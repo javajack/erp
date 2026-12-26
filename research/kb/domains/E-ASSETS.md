@@ -6,6 +6,8 @@ This package covers the life of a fixed asset from acquisition to disposal: regi
 
 Two conventions apply everywhere. "Carrying value" means the value left after depreciation (`value_after_depreciation`), held on the asset header and, for depreciating assets, on each finance book row. Numeric conversion on the server turns missing or unreadable values into zero (E-ASSETS-001).
 
+Fixed values of each record (fields, defaults, mandatory and display conditions, role permissions, naming) are collected under "Records, fields and naming" and "Permissions". Browser-only behaviour is collected under "Form and list behaviour".
+
 ## Entities
 
 | Entity | What it represents | Key data | Relations | Lifecycle |
@@ -20,7 +22,7 @@ Two conventions apply everywhere. "Carrying value" means the value left after de
 | Asset Movement | A receipt, issue or transfer | purpose, date and time, company, reference | Asset, Location, Employee | Submittable (E-ASSETS-211 to E-ASSETS-216) |
 | Asset Movement Item | One asset in a movement | source and target location, sender and recipient | child of Asset Movement | |
 | Location | Tree of physical places with map shapes | parent, group flag, map data, area | movements, assets | Master, nested tree (E-ASSETS-257 to E-ASSETS-264) |
-| Linked Location | A reference to a location | location | child table (defined with the package; no rule reads it) | |
+| Linked Location | A reference to a location | location | child table | No business rule reads it (E-ASSETS-346, E-ASSETS-347) |
 | Asset Capitalization | Consumes stock, assets and services into a composite asset | target asset, three item tables, totals | Asset, stock ledger, general ledger | Submittable (E-ASSETS-112 to E-ASSETS-147) |
 | Asset Capitalization Stock Item | Stock consumed | item, warehouse, quantity, valuation rate, tracking | child of Asset Capitalization | (E-ASSETS-116 to E-ASSETS-120, E-ASSETS-127, E-ASSETS-130) |
 | Asset Capitalization Asset Item | Existing asset consumed | asset, book, current value, disposal date value | child of Asset Capitalization | (E-ASSETS-121 to E-ASSETS-122, E-ASSETS-131, E-ASSETS-136 to E-ASSETS-137) |
@@ -36,6 +38,39 @@ Two conventions apply everywhere. "Carrying value" means the value left after de
 | Asset Shift Allocation | Re-planning of shift-based charges | asset, book, dated rows with shifts | Asset Depreciation Schedule | Submittable (E-ASSETS-238 to E-ASSETS-244) |
 | Asset Shift Factor | Weight of a named shift | name, factor, default flag | schedules | Master (E-ASSETS-245, E-ASSETS-166) |
 | Asset Value Adjustment | Revaluation up or down | date, new value, difference, book, journal | Asset, Journal Entry | Submittable (E-ASSETS-246 to E-ASSETS-256) |
+
+## Records, fields and naming
+
+| Document | Naming and lifecycle | Fields | Role table |
+|---|---|---|---|
+| Asset | E-ASSETS-277 | E-ASSETS-278 to E-ASSETS-282, E-ASSETS-354 | E-ASSETS-283 |
+| Asset Activity | E-ASSETS-284 | E-ASSETS-285 | E-ASSETS-286 |
+| Asset Capitalization | E-ASSETS-287 | E-ASSETS-288, E-ASSETS-289, E-ASSETS-355 | E-ASSETS-290 |
+| Asset Capitalization Asset Item | E-ASSETS-291 | E-ASSETS-292 | child of parent |
+| Asset Capitalization Service Item | E-ASSETS-293 | E-ASSETS-294 | child of parent |
+| Asset Capitalization Stock Item | E-ASSETS-295 | E-ASSETS-296, E-ASSETS-297, E-ASSETS-356 | child of parent |
+| Asset Category | E-ASSETS-298 | E-ASSETS-299 | E-ASSETS-300 |
+| Asset Category Account | E-ASSETS-301 | E-ASSETS-302 | child of parent |
+| Asset Depreciation Schedule | E-ASSETS-303 | E-ASSETS-304, E-ASSETS-305 | E-ASSETS-306 |
+| Asset Finance Book | E-ASSETS-307 | E-ASSETS-308, E-ASSETS-309 | child of parent |
+| Asset Maintenance | E-ASSETS-310 | E-ASSETS-311 | E-ASSETS-312 |
+| Asset Maintenance Log | E-ASSETS-313 | E-ASSETS-314, E-ASSETS-315 | E-ASSETS-316 |
+| Asset Maintenance Task | E-ASSETS-317 | E-ASSETS-318 | child of parent |
+| Asset Maintenance Team | E-ASSETS-319 | E-ASSETS-320 | E-ASSETS-321 |
+| Asset Movement | E-ASSETS-322 | E-ASSETS-323 | E-ASSETS-324 |
+| Asset Movement Item | E-ASSETS-325 | E-ASSETS-326 | child of parent |
+| Asset Repair | E-ASSETS-327 | E-ASSETS-328, E-ASSETS-329, E-ASSETS-357 | E-ASSETS-330 |
+| Asset Repair Consumed Item | E-ASSETS-331 | E-ASSETS-332 | child of parent |
+| Asset Repair Purchase Invoice | E-ASSETS-333 | E-ASSETS-334 | child of parent |
+| Asset Shift Allocation | E-ASSETS-335 | E-ASSETS-336, E-ASSETS-358 | E-ASSETS-337 |
+| Asset Shift Factor | E-ASSETS-338 | E-ASSETS-339 | E-ASSETS-340 |
+| Asset Value Adjustment | E-ASSETS-341 | E-ASSETS-342 | E-ASSETS-343 |
+| Depreciation Schedule | E-ASSETS-344 | E-ASSETS-345 | child of parent |
+| Linked Location | E-ASSETS-346 | E-ASSETS-347 | child of parent |
+| Location | E-ASSETS-348 | E-ASSETS-349, E-ASSETS-350 | E-ASSETS-351 |
+| Maintenance Team Member | E-ASSETS-352 | E-ASSETS-353 | child of parent |
+
+The Item form reads the asset naming series options through a helper (E-ASSETS-057).
 
 ## Lifecycle and states
 
@@ -73,7 +108,7 @@ An explicitly supplied status is stored as is (E-ASSETS-042). Saving derives the
 
 ### B. Cancel an asset
 
-Only Submitted, Partially Depreciated and Fully Depreciated assets can be cancelled; assets in maintenance or repair are refused (E-ASSETS-038). Movements, depreciation journals, schedules and targeting capitalizations are cancelled and the asset voucher is reversed (E-ASSETS-037, E-ASSETS-039 to E-ASSETS-040). Draft schedules are removed on delete (E-ASSETS-041).
+Only Submitted, Partially Depreciated and Fully Depreciated assets can be cancelled; assets in maintenance or repair are refused (E-ASSETS-038). Movements, depreciation journals, schedules and targeting capitalizations are cancelled and the asset voucher is reversed (E-ASSETS-037, E-ASSETS-039 to E-ASSETS-040). Draft schedules and activity records are removed on delete (E-ASSETS-041); deletion also clears repost and unreconciliation references and, by setting, the ledger rows (E-ASSETS-410).
 
 ### C. Book depreciation
 
@@ -94,10 +129,10 @@ Only Submitted, Partially Depreciated and Fully Depreciated assets can be cancel
 
 ### E. Sell or scrap, and restore
 
-1. Sale starts as a sales invoice draft with a fixed asset line (E-ASSETS-058); the invoice itself belongs to another package.
+1. Sale starts as a sales invoice draft with a fixed asset line (E-ASSETS-058, E-ASSETS-412); selling part of the quantity splits the asset after confirmation (E-ASSETS-375). The invoice itself belongs to another package.
 2. Scrap records the disposal date, books depreciation up to it, and makes an Asset Disposal journal (E-ASSETS-092 to E-ASSETS-095, E-ASSETS-097).
 3. Restore reverses depreciation booked for the disposal, rebuilds schedules, clears the date and cancels the scrap journal (E-ASSETS-096, E-ASSETS-099 to E-ASSETS-101).
-4. India only: restore also cancels depreciation of income tax books for the disposal year (E-ASSETS-098).
+4. India only: the disposal step (depreciating up to the disposal date, E-ASSETS-097) also cancels the depreciation of income tax books for the disposal year (E-ASSETS-098).
 
 ### F. Split an asset
 
@@ -105,22 +140,22 @@ A submitted, not disposed asset is split into a new one with a smaller quantity.
 
 ### G. Capitalize into a composite asset
 
-1. Draft a composite asset and a capitalization that names it (E-ASSETS-061, E-ASSETS-119, E-ASSETS-140).
-2. Add stock, assets and services; defaults, values and grouped stock rates are filled in (E-ASSETS-115 to E-ASSETS-117, E-ASSETS-124 to E-ASSETS-126, E-ASSETS-139 to E-ASSETS-147).
+1. Draft a composite asset and a capitalization that names it (E-ASSETS-061, E-ASSETS-119, E-ASSETS-140, E-ASSETS-413); the asset form blocks submission until a capitalization exists (E-ASSETS-361), and the server checks it again (E-ASSETS-033, E-ASSETS-070).
+2. Add stock, assets and services; defaults, values and grouped stock rates are filled in and recomputed on every validation (E-ASSETS-115 to E-ASSETS-117, E-ASSETS-124 to E-ASSETS-126, E-ASSETS-139 to E-ASSETS-147, E-ASSETS-419, E-ASSETS-420). A draft may have no source rows; at least one is required at submission (E-ASSETS-113).
 3. On submit, stock is issued, consumed assets are depreciated to the date and marked Capitalized, ledgers are posted, reposts are queued, and the target's cost rises (E-ASSETS-113, E-ASSETS-127 to E-ASSETS-134, E-ASSETS-136).
 4. A later stock revaluation changes the rate and totals (E-ASSETS-135).
 5. Cancel reverses these and restores consumed assets (E-ASSETS-114, E-ASSETS-137).
 
 ### H. Move an asset
 
-Choose purpose and rows, validate, submit. Location and custodian are recomputed from the latest submitted movement, both on submit and on cancel (E-ASSETS-211 to E-ASSETS-216). Drafts can be made for several assets or submitted immediately (E-ASSETS-063, E-ASSETS-068).
+Choose purpose and rows, validate, submit. Location and custodian are recomputed from the latest submitted movement, both on submit and on cancel (E-ASSETS-211 to E-ASSETS-216). Drafts can be made for several assets or submitted immediately (E-ASSETS-063, E-ASSETS-068, E-ASSETS-414).
 
 ### I. Repair
 
 1. Record the failure; set parts and service invoice shares (E-ASSETS-060, E-ASSETS-217 to E-ASSETS-221, E-ASSETS-223, E-ASSETS-233 to E-ASSETS-237).
 2. While status changes, the asset status is refreshed in the background (E-ASSETS-222).
-3. Submit: parts are issued, actual cost is read back, and if capitalizing the value, life and schedules are updated and ledger entries posted (E-ASSETS-224, E-ASSETS-227 to E-ASSETS-232).
-4. Cancel reverses each step (E-ASSETS-225 to E-ASSETS-226).
+3. Submit: parts are issued, actual cost is read back, and if capitalizing the value, life and schedules are updated and ledger entries posted (E-ASSETS-224, E-ASSETS-227 to E-ASSETS-232, E-ASSETS-428). Activity records are written along the way (E-ASSETS-222, E-ASSETS-430).
+4. Cancel reverses each step (E-ASSETS-225 to E-ASSETS-226); the ledger reversal is rebuilt from current data rather than from the stored rows (E-ASSETS-429).
 
 ### J. Maintenance
 
@@ -133,6 +168,10 @@ Validate dates and due depreciation, submit, post the revaluation journal, updat
 ### L. Change shift allocation
 
 The allocation copies the schedule rows, lets the user change shifts, rebalances the weighted total, and on submit replaces the active schedule; cancel restores the predecessor (E-ASSETS-238 to E-ASSETS-244).
+
+### M. Maintain the location tree
+
+Saving a Location checks coordinates and computes its area; its map features are then rolled up into every ancestor and removed from ancestors it has left, and deletion takes them out again (E-ASSETS-257 to E-ASSETS-261, E-ASSETS-264). Tree nodes are listed and added through two methods (E-ASSETS-262, E-ASSETS-263, E-ASSETS-435).
 
 ## Calculations
 
@@ -148,15 +187,19 @@ The allocation copies the schedule rows, lets the user change shifts, rebalances
 | Calendar helpers | Life in months, booked coverage, fiscal years, period day counts | (E-ASSETS-176 to E-ASSETS-179, E-ASSETS-185 to E-ASSETS-187) |
 | Accumulated amount | Running sum from the opening balance, rounded only when stored | (E-ASSETS-184) |
 | Residual correction | Last or overshooting charge is corrected to reach salvage | (E-ASSETS-171) |
+| Carrying value of one book | Header value without calculation, else the requested or first book row | (E-ASSETS-045) |
+| Month opening test | Whether a date is the first day of its month | (E-ASSETS-168) |
 | Shift rebalancing | Surplus factor removes or lowers later shifts; deficit appends rows | (E-ASSETS-240 to E-ASSETS-242) |
 | Split | Every amount times new quantity over old quantity, rounded twice per schedule row | (E-ASSETS-075, E-ASSETS-077) |
 | Capitalization total | Rounded row amounts summed by category | (E-ASSETS-126, E-ASSETS-116) |
-| Repair | Parts rate times quantity plus invoice shares; downtime in hours | (E-ASSETS-219, E-ASSETS-223, E-ASSETS-228) |
+| Repair | Parts rate times quantity plus invoice shares; downtime in hours, stored as text | (E-ASSETS-219, E-ASSETS-223, E-ASSETS-228, E-ASSETS-433) |
 | Available invoice expense | Net ledger expense minus other submitted allocations | (E-ASSETS-236 to E-ASSETS-237) |
 | Revaluation | Current value less unbooked due charges; difference; salvage moves proportionally | (E-ASSETS-250 to E-ASSETS-251, E-ASSETS-255) |
 | Disposal | Gross, accumulated, gain or loss; preview at a date | (E-ASSETS-102 to E-ASSETS-108) |
 | Next maintenance date | Calendar step by periodicity, bounded by end date | (E-ASSETS-200) |
 | Location area | Spherical approximation of polygons and circles | (E-ASSETS-260 to E-ASSETS-261) |
+| Generation order and row correction | Order in which generation inputs are derived, and how the salvage correction interacts with other row rules | (E-ASSETS-422, E-ASSETS-423) |
+| Browser-side figures | Salvage value and percentage, rate requests, capitalization totals, repair rates, value chart, manual accumulated amounts | (E-ASSETS-370, E-ASSETS-371, E-ASSETS-374, E-ASSETS-384, E-ASSETS-388, E-ASSETS-400) |
 
 ## Ledger postings
 
@@ -168,10 +211,11 @@ The allocation copies the schedule rows, lets the user change shifts, rebalances
 | Regain (return or reversal of sale) | Fixed asset, loss | Accumulated depreciation, gain | Mirror of disposal | (E-ASSETS-102) |
 | Restore reversal | swapped lines of the depreciation journal | | Dated today | (E-ASSETS-100) |
 | Capitalization | Target work in progress or fixed account | Stock or expense accounts, consumed asset accounts | Consumed value; one balancing debit; cancel reverses the voucher | (E-ASSETS-128 to E-ASSETS-133) |
-| Repair, service cost | Fixed asset | Invoice expense accounts | Only when capitalizing | (E-ASSETS-230) |
+| Repair, service cost | Fixed asset | Invoice expense accounts | Only when capitalizing and the total repair cost is above zero; rows are merged and dated on the completion date | (E-ASSETS-230, E-ASSETS-428) |
 | Repair, parts | Fixed asset | Stock entry expense account | Only when stock was consumed | (E-ASSETS-231) |
 | Revaluation up | Fixed asset | Difference account | Difference | (E-ASSETS-253) |
 | Revaluation down | Difference account | Fixed asset | Difference | (E-ASSETS-253) |
+| Repair cancellation | Sides swapped | | Rows are rebuilt from current data, not copied from the stored entries | (E-ASSETS-429) |
 | Split | Copied journal lines for the new asset, original lines reduced | | Ledger reposted | (E-ASSETS-078) |
 
 Stock ledger effects: capitalization consumes stock rows (E-ASSETS-127) and repairs issue parts through a Material Issue stock entry (E-ASSETS-227, E-ASSETS-225).
@@ -181,6 +225,9 @@ Stock ledger effects: capitalization consumes stock rows (E-ASSETS-127) and repa
 | Document | Checks | Rules |
 |---|---|---|
 | Asset | Category, purchase link, quantity ceiling, purchase basis, depreciation prerequisites, company, item, cost center, amounts, books | (E-ASSETS-004 to E-ASSETS-018) |
+| Asset (form only) | Composite submission notice, purchase reference fields, sale quantity, depreciation start date | (E-ASSETS-361, E-ASSETS-366, E-ASSETS-372, E-ASSETS-375) |
+| Related record drafts and sale draft | What is and is not verified when a draft is built from an asset | (E-ASSETS-412 to E-ASSETS-414, E-ASSETS-416) |
+| Manual depreciation history | Account prerequisites | (E-ASSETS-411) |
 | Asset books | Salvage floor, first period length, written down inputs, opening limits, positive periods, start date | (E-ASSETS-025 to E-ASSETS-032) |
 | Asset submit, cancel, split | Capitalization present, availability date, cancellable status, split quantity | (E-ASSETS-033, E-ASSETS-035, E-ASSETS-038, E-ASSETS-073) |
 | Asset scrap and preview | Date bounds | (E-ASSETS-092 to E-ASSETS-093, E-ASSETS-107) |
@@ -192,7 +239,7 @@ Stock ledger effects: capitalization consumes stock rows (E-ASSETS-127) and repa
 | Asset Movement | Duplicates, status, company, location, custodian, chronology | (E-ASSETS-211 to E-ASSETS-214) |
 | Asset Repair | Completion, invoices, expense ceiling, tracking | (E-ASSETS-217 to E-ASSETS-218, E-ASSETS-220 to E-ASSETS-221, E-ASSETS-229) |
 | Asset Shift Allocation and Factor | Booked rows, reducible shifts, unchanged schedule on cancel, positive unique default factor | (E-ASSETS-239, E-ASSETS-241, E-ASSETS-244 to E-ASSETS-245) |
-| Asset Value Adjustment | Status, dates, due depreciation, book, nonzero difference, split barrier | (E-ASSETS-246 to E-ASSETS-249) |
+| Asset Value Adjustment | Status, dates, due depreciation, book, nonzero difference, split barrier; company consistency is not checked | (E-ASSETS-246 to E-ASSETS-249, E-ASSETS-432) |
 | Location | Coordinates | (E-ASSETS-257) |
 
 ## Configuration switches
@@ -210,6 +257,11 @@ Stock ledger effects: capitalization consumes stock rows (E-ASSETS-127) and repa
 | Asset Category nondepreciable flag | Depreciation accounts not filled; cannot be set while assets depreciate | (E-ASSETS-105, E-ASSETS-148) |
 | Finance Book `for_income_tax` | India tax treatment | (E-ASSETS-098, E-ASSETS-193 to E-ASSETS-194) |
 | System Settings `float_precision`, `rounding_method` | Rounding | (E-ASSETS-001, E-ASSETS-052 to E-ASSETS-053) |
+
+| Accounts Settings `delete_linked_ledger_entries` | Deleting a voucher also removes its ledger rows | (E-ASSETS-410) |
+| Immutable ledger switch | A cancelled asset cannot be deleted; repair reversal is dated on the cancellation day | (E-ASSETS-410, E-ASSETS-429) |
+| Company perpetual inventory and `default_expense_account` | Expense account for spare parts and capitalization stock rows when perpetual inventory is off | (E-ASSETS-130, E-ASSETS-231) |
+| Report option `include_default_book_assets` (on by default) | Default book assets appear in the register | (E-ASSETS-268, E-ASSETS-276) |
 
 ## Scheduled and background work
 
@@ -265,24 +317,47 @@ Stock ledger effects: capitalization consumes stock rows (E-ASSETS-127) and repa
 | `asset_repair.asset_repair.get_expense_accounts` | Expense search | E-ASSETS-235 |
 | `asset_repair.asset_repair.get_unallocated_repair_cost` | Available repair amount | E-ASSETS-236 |
 | `asset_value_adjustment.asset_value_adjustment.AssetValueAdjustment.set_current_asset_value` | Effective carrying amount | E-ASSETS-250 |
-| `asset_value_adjustment.asset_value_adjustment.get_value_of_accounting_dimensions` | Dimension projection | E-ASSETS-256 |
+| `asset_value_adjustment.asset_value_adjustment.get_value_of_accounting_dimensions` | Dimension projection | E-ASSETS-256, E-ASSETS-434 |
 | `location.location.get_children` | Location children | E-ASSETS-262 |
 | `location.location.add_node` | Add location | E-ASSETS-263 |
 
 Method names are shown without the `erpnext.assets.doctype.` prefix. Other rules describe internal behaviour behind the same screens, for example form draft builders (E-ASSETS-059 to E-ASSETS-062).
 
+## Form and list behaviour
+
+These exist only in the browser unless a server rule is named.
+
+| Screen | Behaviour | Rules |
+|---|---|---|
+| Asset | Pickers, field visibility and locking, defaults from purchase documents and category, rate and salvage recalculation | (E-ASSETS-354, E-ASSETS-359, E-ASSETS-360, E-ASSETS-362, E-ASSETS-366 to E-ASSETS-372) |
+| Asset | Actions offered by status, split, transfer, scrap, sell, restore, movement drafts | (E-ASSETS-363, E-ASSETS-364, E-ASSETS-375 to E-ASSETS-377) |
+| Asset | Ledger view, failure headline, schedule table, value chart, list colours | (E-ASSETS-365, E-ASSETS-373, E-ASSETS-374, E-ASSETS-378) |
+| Asset Capitalization | Pickers, loading tagged receipt rows, row repricing, company change, totals, ledger views | (E-ASSETS-379 to E-ASSETS-385) |
+| Asset Category, Depreciation Schedule | Account pickers; editable schedule columns and manual totals | (E-ASSETS-386 to E-ASSETS-388) |
+| Maintenance plan and log | Pickers, log dashboard, calendar, live next due date | (E-ASSETS-389, E-ASSETS-390, E-ASSETS-392, E-ASSETS-393, E-ASSETS-424) |
+| Asset Repair | Pickers, ledger view, downtime, consumed rates, serial selection, invoice rows, list colours | (E-ASSETS-397 to E-ASSETS-402, E-ASSETS-404, E-ASSETS-427) |
+| Shift Allocation, Value Adjustment | Editable shift column; value refresh and dimension lookup | (E-ASSETS-405 to E-ASSETS-407, E-ASSETS-434) |
+| Asset Movement | Pickers, prefill and required columns by purpose | (E-ASSETS-426) |
+| Location | Map centring and tree view | (E-ASSETS-408, E-ASSETS-435) |
+
 ## Permissions
+
+- Role tables per document are listed under "Records, fields and naming".
+- Manual depreciation booking needs write on the schedule and on the asset and submit on Journal Entry (E-ASSETS-417).
+- The presence check for a capitalization needs read access to the asset, also when the server calls it (E-ASSETS-070).
+- The record draft builders and the sale draft make no permission check of their own (E-ASSETS-058, E-ASSETS-413), and the next due date calculation is open to any client (E-ASSETS-424).
 
 - Asset Activity visibility follows the user's visibility of the asset (E-ASSETS-110 to E-ASSETS-111).
 - Public helpers check document permissions before reading; internal callers skip these wrappers (E-ASSETS-064, E-ASSETS-069 to E-ASSETS-072, E-ASSETS-106 to E-ASSETS-107, E-ASSETS-138, E-ASSETS-141, E-ASSETS-143 to E-ASSETS-144, E-ASSETS-167, E-ASSETS-233, E-ASSETS-262).
-- The application's event wiring also applies a company-based permission check, defined outside this package, to Asset Maintenance Log and Asset Shift Allocation.
+- Asset Maintenance Log and Asset Shift Allocation are restricted by the company of the record they link to, through the application's event wiring; the log's behaviour is E-ASSETS-425.
 
 ## India-specific behaviour
 
 All of it applies through regional overrides for companies in India when the India Compliance application is installed.
 
 - Books flagged for income tax use an annual or monthly written down value calculation with a half rate when the asset is used for at most 180 days in its first fiscal year (E-ASSETS-193 to E-ASSETS-194).
-- When a disposal is reversed, depreciation of those books from the start of the disposal fiscal year is cancelled (E-ASSETS-098).
+- When an asset is depreciated up to a disposal date (scrap, sale or capitalization), depreciation of those books from the start of the disposal fiscal year is cancelled (E-ASSETS-097, E-ASSETS-098).
+- A first period with no opening depreciation is not prorated once the schedule is flagged as using the tax calculation (E-ASSETS-181).
 
 ## Reports
 
@@ -294,6 +369,10 @@ All of it applies through regional overrides for companies in India when the Ind
 - **Figures:** value is net purchase minus opening depreciation minus period depreciation plus period revaluation, with disposed assets shown as zero unless disposed after the period (E-ASSETS-272). Depreciation and revaluation come from ledger rows (E-ASSETS-270 to E-ASSETS-271). Vendor comes from the purchase documents (E-ASSETS-265).
 - **Chart:** monthly stacked bars of value and depreciation by asset date (E-ASSETS-275).
 
+- **Access and dashboard:** Accounts User and Quality Manager; a total row is added (E-ASSETS-409, E-ASSETS-437). The category-wise and location-wise charts run it grouped, and their asset type filter has no effect (E-ASSETS-437).
+- **First-book assets:** with no effective book, assets whose first row names a book are valued on that book (E-ASSETS-269).
+- **Caveats:** in grouped output the hidden revaluation amount is not a group total (E-ASSETS-436); capitalized spare parts of a repair are not counted in the value (E-ASSETS-431).
+
 The maintenance log count method also serves a dashboard view (E-ASSETS-203).
 
 ## Porting notes
@@ -304,6 +383,9 @@ The maintenance log count method also serves a dashboard view (E-ASSETS-203).
 - **Ordering.** Several results depend on unsorted or first-row choices: default or first book, last row on unmatched shift book, first matching stock row (E-ASSETS-044, E-ASSETS-135, E-ASSETS-239).
 - **Rounding.** Precision differs between header, row and total; keep the rounding sequence exactly (E-ASSETS-077, E-ASSETS-126, E-ASSETS-171, E-ASSETS-184).
 - **Fragile areas.** The draft schedule helper passes arguments in an order its controller does not expect (E-ASSETS-161). The capitalization inventory dimension check misses the stock rows (E-ASSETS-112). Scrap passes a date where a sale amount is expected, which converts to zero (E-ASSETS-103). Rate and straight line formulas have no guard against zero denominators (E-ASSETS-053, E-ASSETS-188). The disposal preview has no empty-list guard (E-ASSETS-108).
+- **Client-only checks.** Several rules above exist only in the browser and need a decision on whether the new system enforces them (E-ASSETS-361, E-ASSETS-372, E-ASSETS-375).
+- **Unverified inputs.** Draft builders and some endpoints copy caller values without checking them (E-ASSETS-412 to E-ASSETS-414).
+- **Repair reversal** rebuilds ledger rows instead of reversing the stored ones (E-ASSETS-429).
 - **Schedules are immutable once active.** Any change is a new schedule replacing the old one (E-ASSETS-163, E-ASSETS-243 to E-ASSETS-244).
 
 ## Open questions
@@ -311,5 +393,15 @@ The maintenance log count method also serves a dashboard view (E-ASSETS-203).
 - Which further defaults the invoice controller adds to a sale draft (E-ASSETS-058).
 - What further restrictions the inherited time and bundle handling impose on capitalization (E-ASSETS-112).
 - How stock valuation modes and equal timestamps decide the previous balance and incoming rate (E-ASSETS-143).
-- Whether the mismatched draft schedule helper is called anywhere (E-ASSETS-161).
+- The mismatched draft schedule helper has no caller in a text search of the application (E-ASSETS-161).
+- Whether any external client still calls the immediate movement endpoint (E-ASSETS-414).
+- Whether the category fetch that the depreciation check relies on behaves as described, and how child rows are written (E-ASSETS-004, E-ASSETS-016).
+- Whether the written down value rate is meant to deduct opening periods twice (E-ASSETS-053).
+- How disposal booking loads a schedule from a list of names (E-ASSETS-097).
+- Whether the remembered fiscal year can suppress a recalculation on a second generation (E-ASSETS-191).
+- Behaviour of the log cancellation filter with an empty task list (E-ASSETS-199) and of the uncast date comparison (E-ASSETS-205).
+- The repair form and definition refer to a `stock_consumption` field that does not exist (E-ASSETS-402).
+- Whether omitting spare parts from the register, and the ineffective dashboard filter, are intended (E-ASSETS-431, E-ASSETS-437).
+- Whether the form applies the looked-up dimensions of a value adjustment by itself (E-ASSETS-434).
+- The asset form tests a `maintenance_schedule` value that the asset definition does not declare (E-ASSETS-364), and the net purchase amount currency option names an undeclared field (E-ASSETS-280).
 - Which extra fields are dropped when a location is added from the tree (E-ASSETS-263).

@@ -1,5 +1,5 @@
 ---
-title: "E-SUBCON: rules 121 to 240"
+title: "E-SUBCON: rules 121 to 245"
 description: "Rule catalogue for Subcontracting, part 2 of 3."
 sidebar:
   hidden: true
@@ -215,11 +215,11 @@ subcontracted_qty = sum(qty) * stock_qty / fg_item_qty
 
 ### E-SUBCON-134 · Work order creation from an inward order
 
-`automation` · trigger `whitelisted make_work_order from the form` · applies to Subcontracting Inward Order · confidence high
+`automation` · trigger `api:make_work_order (from the form)` · applies to Subcontracting Inward Order, Work Order · confidence high
 
-A work order is created for each eligible production item; the names are listed in a message, and a notice says when none was created. The method returns the list of created names; which rows are eligible and how each order is built are owned by other rules of this package.
+`make_work_order` tries to create a work order for every entry returned by `get_production_items` and collects the names of those that were created. The created names are listed in a message. When none was created, a notice tells the user so; this is a message only, not a refusal. The method returns the list of created names, which may be empty. Which rows are eligible and how each order is built are owned by other rules of this package.
 
-**Evidence** [subcontracting_inward_order.py L292–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L292-L307) `SubcontractingInwardOrder.make_work_order`; [subcontracting_inward_order.js L207–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L207-L265) `<module>`
+**Evidence** [subcontracting_inward_order.py L292–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L292-L307) `SubcontractingInwardOrder.make_work_order`; [subcontracting_inward_order.js L207–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L207-L265) `<module>`; [subcontracting_inward_order.py L393–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L393-L400) `SubcontractingInwardOrder.show_list_created_message`
 
 ---
 
@@ -452,23 +452,6 @@ The order may be given by name and is loaded, then `update_status` runs with the
 - Closing a sales order sets each of its submitted inward orders to Closed.
 
 **Evidence** [subcontracting_inward_order.py L651–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L651-L655) `set_subcontracting_inward_order_status`; [sales_order.py L738–750](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L738-L750) `<module>`
-
----
-
-<a id="e-subcon-151"></a>
-
-### E-SUBCON-151 · Manual close and re-open of an inward order
-
-`permission` · trigger `whitelisted update_subcontracting_inward_order_status` · applies to Subcontracting Inward Order · confidence high
-
-The caller needs write permission, the order must be submitted, and the only status that may be set by hand is Closed; an empty status re-derives it.
-
-**Refused when**
-
-- The order is not submitted.
-- A status other than Closed was given.
-
-**Evidence** [subcontracting_inward_order.py L658–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L658-L670) `update_subcontracting_inward_order_status`
 
 ---
 
@@ -875,18 +858,6 @@ Available material for this order alone is computed by the shared material ledge
 
 ---
 
-<a id="e-subcon-178"></a>
-
-### E-SUBCON-178 · Reserving raw materials from the form
-
-`permission` · trigger `whitelisted reserve_raw_materials` · applies to Subcontracting Order · confidence high
-
-Write permission on the order is required before reservations are made.
-
-**Evidence** [subcontracting_order.py L520–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L520-L523) `SubcontractingOrder.reserve_raw_materials`
-
----
-
 <a id="e-subcon-179"></a>
 
 ### E-SUBCON-179 · Raw material reservation entries
@@ -952,18 +923,6 @@ Reservations with transferred or consumed quantity are trimmed; all others are c
 reserved_qty = delivered + transferred + consumed
 
 **Evidence** [subcontracting_order.py L638–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L638-L653) `SubcontractingOrder.release_unused_reserved_qty`
-
----
-
-<a id="e-subcon-184"></a>
-
-### E-SUBCON-184 · Cancelling reservations from the form
-
-`permission` · trigger `whitelisted cancel_stock_reservation_entries` · applies to Subcontracting Order · confidence high
-
-Write permission is required, since method calls on a document only need read; then the reservations of the order, optionally a chosen list, are cancelled.
-
-**Evidence** [subcontracting_order.py L655–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L655-L666) `SubcontractingOrder.cancel_stock_reservation_entries`
 
 ---
 
@@ -1057,30 +1016,13 @@ loss = round0((before + qty) * p / 100) - round0(before * p / 100), with before 
 
 `integration` · trigger `called-by:update_subcontracting_order_status, Stock Entry.update_subcontracting_order_status, PurchaseOrder.close_subcontracting_orders` · applies to Subcontracting Order · confidence high
 
-The internal status routine loads the Subcontracting Order when it is given by name and calls its `update_status` with the status passed in (or none, to derive it). It checks no permission and no document status itself. It is used by the permission-checked callable method ([E-SUBCON-191](/kb/rules/e-subcon-2/#e-subcon-191)), by a Stock Entry that names a `subcontracting_order` and has purpose `Send to Subcontractor` or `Material Transfer`, and by the closing of a subcontracted Purchase Order. Subcontracting Receipts do not go through it; they have their own routine.
+The internal status routine loads the Subcontracting Order when it is given by name and calls its `update_status` with the status passed in (or none, to derive it). It checks no permission and no document status itself. It is used by the permission-checked callable method ([E-SUBCON-318](/kb/rules/e-subcon-3/#e-subcon-318)), by a Stock Entry that names a `subcontracting_order` and has purpose `Send to Subcontractor` or `Material Transfer`, and by the closing of a subcontracted Purchase Order. Subcontracting Receipts do not go through it; they have their own routine.
 
 **Edge cases**
 
 - Closing a Purchase Order sets each of its submitted Subcontracting Orders to `Closed`, only when the Purchase Order `is_subcontracted` and not `is_old_subcontracting_flow`.
 
 **Evidence** [subcontracting_order.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L782-L786) `set_subcontracting_order_status`; [stock_entry.py L6135–6143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6135-L6143) `StockEntry.update_subcontracting_order_status`; [purchase_order.py L832–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L832-L841) `PurchaseOrder.close_subcontracting_orders`
-
----
-
-<a id="e-subcon-191"></a>
-
-### E-SUBCON-191 · Manual close and re-open of a subcontracting order
-
-`permission` · trigger `whitelisted update_subcontracting_order_status` · applies to Subcontracting Order · confidence high
-
-Only Closed (or empty, to re-derive) may be set; write permission is needed and the order must be submitted.
-
-**Refused when**
-
-- A status other than Closed was given.
-- The order is not submitted.
-
-**Evidence** [subcontracting_order.py L789–802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L789-L802) `update_subcontracting_order_status`
 
 ---
 
@@ -1629,25 +1571,13 @@ minimise sum(abs(fg_qty * stock_qty / quantity - receipt qty))
 
 `calculation` · trigger `set_remaining_secondary_qty` · applies to Subcontracting Receipt · confidence high
 
-On a return, for every finished good row that returns the last of its original row ([E-SUBCON-227](/kb/rules/e-subcon-2/#e-subcon-227)), the secondary rows belonging to it (linked by `reference_name` and having a `subcontracting_receipt_item`) take exactly what is left. `received_qty` becomes the absolute received quantity of earlier submitted returns, grouped by item and original row and multiplied by `conversion_factor`, minus the original `received_qty`; `qty` is found the same way from the accepted quantities; and `process_loss_qty` is `received_qty` minus `qty`. Each is rounded to its field precision. The results are negative or zero, and the current draft return is not among the earlier returns.
+On a return, for every finished good row that returns the last of its original row ([E-SUBCON-315](/kb/rules/e-subcon-3/#e-subcon-315)), the secondary rows belonging to it (linked by `reference_name` and having a `subcontracting_receipt_item`) take exactly what is left. `received_qty` becomes the absolute received quantity of earlier submitted returns, grouped by item and original row and multiplied by `conversion_factor`, minus the original `received_qty`; `qty` is found the same way from the accepted quantities; and `process_loss_qty` is `received_qty` minus `qty`. Each is rounded to its field precision. The results are negative or zero, and the current draft return is not among the earlier returns.
 
 **Formula**
 
 qty = (accepted quantity already returned) - original qty; received_qty = (received quantity already returned) - original received_qty; process_loss_qty = received_qty - qty
 
 **Evidence** [subcontracting_receipt.py L646–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L646-L666) `SubcontractingReceipt.set_remaining_secondary_qty`; [sales_and_purchase_return.py L591–614](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L591-L614) `get_already_returned_items`; [sales_and_purchase_return.py L615–619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L615-L619) `get_already_returned_items`
-
----
-
-<a id="e-subcon-227"></a>
-
-### E-SUBCON-227 · Detecting the last finished goods of a row
-
-`calculation` · trigger `returns_last_finished_goods` · applies to Subcontracting Receipt · confidence high
-
-A BOM line is last when the original `returned_qty` minus this return received qty reaches original `received_qty` less process loss, at quantity precision.
-
-**Evidence** [subcontracting_receipt.py L678–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L678-L687) `SubcontractingReceipt.returns_last_finished_goods`
 
 ---
 
@@ -1846,5 +1776,74 @@ Before secondary rows are rebuilt, every item row that has a `secondary_item_typ
 The callable `set_missing_values` first refreshes the raw material quantity available for consumption and then recomputes additional costs and row amounts. It runs during validation of the receipt, and the form calls it whenever a user changes an item code, accepted, rejected or process loss quantity, rate or consumed quantity, removes an item row, or changes or removes an additional cost. It saves nothing by itself.
 
 **Evidence** [subcontracting_receipt.py L859–861](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L859-L861) `SubcontractingReceipt.set_missing_values`; [subcontracting_receipt.py L206–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L206-L208) `SubcontractingReceipt.validate`; [subcontracting_receipt.js L567–575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L567-L575) `<module>`; [subcontracting_receipt.js L398–449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L398-L449) `<module>`
+
+---
+
+<a id="e-subcon-241"></a>
+
+### E-SUBCON-241 · Amount-based cost split needs amounts calculated first
+
+`calculation` · trigger `called-by:set_missing_values, get_secondary_items (recalculate_rate)` · applies to Subcontracting Receipt · confidence high
+
+When additional costs are distributed by `Amount` (`distribute_additional_costs_based_on`) and the receipt has additional cost rows, row quantities and amounts are calculated once before the costs are distributed, so that the split uses current quantities and secondary rows. In every case the additional costs are then set and the quantities and amounts are calculated again.
+
+**Evidence** [subcontracting_receipt.py L863–868](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L863-L868) `SubcontractingReceipt.set_additional_costs_and_amounts`
+
+**Tests cited** `TestSubcontractingReceipt.test_amount_based_split_uses_the_qty_saved`, `TestSubcontractingReceipt.test_resave_keeps_amount_based_split_with_a_co_product`
+
+---
+
+<a id="e-subcon-242"></a>
+
+### E-SUBCON-242 · Source of additional costs depends on whether the receipt is a return
+
+`automation` · trigger `called-by:set_additional_costs_and_amounts` · applies to Subcontracting Receipt · confidence high
+
+For a return that names the returned receipt (`return_against`), the additional cost rows are derived from that receipt. Otherwise the steps are, in order: rebuild the Work Order cost rows, share out the Subcontracting Order cost rows, convert each cost row to company currency, and spread the total over the finished good rows.
+
+**Evidence** [subcontracting_receipt.py L870–877](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L870-L877) `SubcontractingReceipt.set_additional_costs`
+
+---
+
+<a id="e-subcon-243"></a>
+
+### E-SUBCON-243 · Spreading additional costs over finished good rows
+
+`calculation` · trigger `called-by:set_additional_costs` · applies to Subcontracting Receipt · confidence high
+
+`total_additional_costs` is the sum of the cost row amounts. Cost rows that name an item row (`item_row`) are given wholly to that finished good row; naming a row that is not a finished good is refused. The rest, total less the targeted amounts rounded to the total precision, is spread over the finished good rows by quantity, or, when the distribution basis is `Amount`, by row amount less the cost share it took before ([E-SUBCON-257](/kb/rules/e-subcon-3/#e-subcon-257)), rounding the running total so that shares add up exactly. The cost of a row is divided by its accepted plus rejected plus process loss quantity to give `additional_cost_per_qty`, which is 0 when that quantity is zero.
+
+**Refused when**
+
+- A cost row targets an item row that is not a finished good of the receipt.
+- There is a cost to spread but the finished goods have a total quantity (or amount) of zero.
+
+**Evidence** [subcontracting_controller.py L1866–1882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1866-L1882) `SubcontractingController.calculate_additional_costs`; [subcontracting_controller.py L1884–1898](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1884-L1898) `SubcontractingController.get_targeted_additional_costs`; [subcontracting_controller.py L1900–1923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1900-L1923) `SubcontractingController.spread_additional_cost`; [subcontracting_controller.py L1929–1931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1929-L1931) `SubcontractingController.get_qty_for_costing`; [subcontracting_receipt.py L870–877](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L870-L877) `SubcontractingReceipt.set_additional_costs`
+
+**Tests cited** `TestSubcontractingReceipt.test_targeted_additional_cost_goes_to_its_row_only`, `TestSubcontractingReceipt.test_additional_cost_cannot_target_a_row_outside_the_receipt`
+
+---
+
+<a id="e-subcon-244"></a>
+
+### E-SUBCON-244 · Work Order cost rows are rebuilt and keep the chosen account
+
+`automation` · trigger `called-by:set_additional_costs (receipt, not a return)` · applies to Subcontracting Receipt · confidence high
+
+On each recalculation of a non-return receipt, all additional cost rows that carry a `work_order` are removed and rebuilt from the Work Orders whose subcontracted final operation the receipt delivers. An expense account the user had picked on an old row is kept: old accounts are remembered by Work Order, item row and `has_corrective_cost`, in row order, and each rebuilt row takes the next remembered account for its key, otherwise the default. On a document not yet saved, matching ignores the item row, because rows are renamed on first insert.
+
+**Evidence** [subcontracting_receipt.py L879–898](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L879-L898) `SubcontractingReceipt.set_work_order_costs`
+
+---
+
+<a id="e-subcon-245"></a>
+
+### E-SUBCON-245 · Which item rows count as a final operation of a Work Order
+
+`calculation` · trigger `called-by:set_work_order_costs` · applies to Subcontracting Receipt · confidence high
+
+An item row counts for Work Order costs only if it has a `job_card`, has a row name and its `qty` plus `process_loss_qty` is above zero. Its Job Card must have a `work_order` and its `finished_good` must equal its `production_item`, which identifies the final operation. The quantity recorded per Work Order and item row is accepted plus process loss quantity; rejected quantity is not included. The Work Orders are then read with their company, quantity, produced item, `additional_operating_cost` and `corrective_operation_cost`; with no qualifying row nothing is read.
+
+**Evidence** [subcontracting_receipt.py L919–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L919-L944) `SubcontractingReceipt.get_final_operation_qty`; [subcontracting_receipt.py L900–917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L900-L917) `SubcontractingReceipt.get_final_operation_work_orders`
 
 ---

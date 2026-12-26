@@ -56,3 +56,11 @@ The chunk checker reported this function and its three refusals as uncovered in 
 ## 37. E-BUY after the second read: PurchaseOrder.validate_minimum_order_qty
 
 Read the whole function against E-BUY-036 and E-BUY-037. Covered: the empty-order skip, the lookup per distinct item, the sum of stock quantity over all lines of an item, rounding of both sides at the first line's precision, a missing minimum counting as zero, equality passing, the refusal and its three values, and the follow-on marginal warning. Verdict: faithful. The wording is terse and the conditions repeat the statement, which is a style point only.
+
+## 38. E-ASSETS after the second read: Asset.get_written_down_value_rate
+
+Read the whole function against E-ASSETS-053. Covered: the two cases where a supplied rate is kept, the choice of current value, the pending count (total rounded to two places less the opening and booked counts), pending years with the extra life added to months, the formula and its rounding, and the unguarded zero denominators. Verdict: faithful. The rule also states that the opening periods are deducted twice when the booked count is filled; that rests on another function and was not checked here.
+
+## 39. E-ASSETS after the second read: _make_journal_entry_for_depreciation
+
+Read the whole function against E-ASSETS-086. Covered: the skip for a row already linked or dated after the cut-off, the journal built with the credit line before the debit line, saving without permission checks, and submission only when the journal has no approval workflow (with the consequence that a draft leaves the row unbooked for the next run). Verdict: faithful. Style point: the assets rules are written in a clipped style and several repeat the statement in the conditions; accurate but harder to read than other packages.

@@ -1,23 +1,23 @@
 {
  "package": "E-SUBCON",
  "source": "erpnext",
- "rules": 317,
+ "rules": 309,
  "by_kind": {
   "data-model": 46,
   "naming": 13,
-  "permission": 12,
-  "calculation": 79,
-  "automation": 28,
+  "permission": 8,
+  "calculation": 78,
+  "automation": 27,
   "report": 14,
   "validation": 37,
   "defaulting": 26,
   "state": 15,
-  "integration": 29,
+  "integration": 27,
   "posting": 18
  },
  "india_specific": 0,
  "confidence": {
-  "high": 316,
+  "high": 308,
   "medium": 1
  },
  "dispositions": 0,
@@ -30,7 +30,7 @@
  "doctypes": 13,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 718,
+ "citations": 713,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **620 questions in 59 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **643 questions in 60 packages**.
 
 ## Accounts controller and tax totals
 
@@ -385,6 +385,13 @@ Each rule can carry open questions: points its author could not settle from the 
 | [E-STK-RPT-2-287](/kb/rules/e-stk-rpt-2-3/#e-stk-rpt-2-287) | Draft Adjustment Entry from the comparison | How the adjustment plans and their rows are computed belongs to the adjustment module and is not described here. |
 | [E-STK-RPT-2-307](/kb/rules/e-stk-rpt-2-3/#e-stk-rpt-2-307) | Warehouses listed and company permission | Whether the framework list call applies further user permissions is outside this repository. |
 
+## Remaining stock documents, pages and helpers
+
+| Rule | Subject | Open question |
+|---|---|---|
+| [E-STK-REST-070](/kb/rules/e-stk-rest-1/#e-stk-rest-070) | Balance and occupancy of each putaway rule | The rounding method used for the whole-number percentage is the framework system setting, not fixed by this code. |
+| [E-STK-REST-157](/kb/rules/e-stk-rest-2/#e-stk-rest-157) | Framework cache wrapper around the two stock chart sources | The wrapper and result builder read the cache but the cited code never writes it; whether anything stores a value under that key was not established. |
+
 ## Work orders and job cards
 
 | Rule | Subject | Open question |
@@ -522,22 +529,43 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
+| [E-ASSETS-004](/kb/rules/e-assets-1/#e-assets-004) | Category restriction | The fetch behaviour comes from the field definition of `asset_category` (fetched from the item, read only) and the framework link check. |
+| [E-ASSETS-016](/kb/rules/e-assets-1/#e-assets-016) | Missing ownership and books | The statement that child rows are not saved relies on `db_insert` writing only the parent row, which was not traced into the framework here. |
+| [E-ASSETS-053](/kb/rules/e-assets-1/#e-assets-053) | Written down annual rate | Whether the double deduction of opening periods is intended cannot be established from the code. |
 | [E-ASSETS-058](/kb/rules/e-assets-1/#e-assets-058) | Sale draft | Which further defaults does the invoice controller apply. |
+| [E-ASSETS-097](/kb/rules/e-assets-1/#e-assets-097) | Disposal cutoff | Booking on disposal passes the result list of the schedule name lookup, not a name, to the booking function; how the framework loads a document from that list, or from an empty list when a book has no Active schedule, was not traced. |
 | [E-ASSETS-112](/kb/rules/e-assets-1/#e-assets-112) | Capitalization validation | What additional restrictions apply through inherited time and bundle handling. |
 | [E-ASSETS-143](/kb/rules/e-assets-2/#e-assets-143) | Stock balance | How do stock valuation modes and timestamp ties determine previous balance and incoming rate. |
-| [E-ASSETS-161](/kb/rules/e-assets-2/#e-assets-161) | Draft helper | Is this mismatched helper invoked anywhere. |
-| [E-ASSETS-263](/kb/rules/e-assets-3/#e-assets-263) | Add location | Which auxiliary fields are discarded by tree argument normalization. |
+| [E-ASSETS-161](/kb/rules/e-assets-2/#e-assets-161) | Draft helper | The absence of callers rests on a text search of the application. |
+| [E-ASSETS-191](/kb/rules/e-assets-2/#e-assets-191) | Declining-balance charge per fiscal year | Can the same schedule object be regenerated twice in one request, so that the remembered fiscal year suppresses the recalculation for its first row? |
+| [E-ASSETS-199](/kb/rules/e-assets-2/#e-assets-199) | Cancel open logs of removed or cancelled tasks | When a plan has no active task, does the not-in filter with an empty list select all open logs on every supported database? |
+| [E-ASSETS-205](/kb/rules/e-assets-2/#e-assets-205) | Submitting a maintenance log | The comparison of the stored date with the log value is not type-converted; does a text value from the form always count as different? |
+| [E-ASSETS-402](/kb/rules/e-assets-4/#e-assets-402) | Repair form: clearing consumed rows | The Asset Repair definition has no `stock_consumption` field, although it also appears in the mandatory expression of `stock_items`, so this handler and that expression appear never to take effect. |
+| [E-ASSETS-414](/kb/rules/e-assets-4/#e-assets-414) | Permissions and caller values of the immediate movement | Whether any external client still calls this endpoint cannot be established; the last sentence rests on a search of the application, not on these lines. |
+| [E-ASSETS-431](/kb/rules/e-assets-4/#e-assets-431) | Capitalized service cost appears in the register, spare parts do not | Whether omitting spare parts from the register value is intended. |
+| [E-ASSETS-434](/kb/rules/e-assets-4/#e-assets-434) | Accounting dimension lookup is requested when the adjustment asset changes | Whether the framework applies the returned mapping to the form by itself; the form script shows no such step. |
+| [E-ASSETS-437](/kb/rules/e-assets-4/#e-assets-437) | Register roles and the dashboard charts that call it | Whether the dashboard filter on asset type is meant to work. |
 
 ## Projects and timesheets
 
 | Rule | Subject | Open question |
 |---|---|---|
 | [E-PROJECTS-069](/kb/rules/e-projects-1/#e-projects-069) | Project Update browser defaults | Whether the series set by the browser or the definition option wins for documents created by other means was not established. |
-| [E-PROJECTS-151](/kb/rules/e-projects-2/#e-projects-151) | Project validation sequence and date order | The exact comparison and message of `validate_from_to_dates` live in the framework, which is outside the source tree. |
+| [E-PROJECTS-095](/kb/rules/e-projects-1/#e-projects-095) | Ledger entry page for a project | Whether a `page_length` of 0 returns nothing or every entry depends on the framework list query. |
+| [E-PROJECTS-150](/kb/rules/e-projects-2/#e-projects-150) | Project activity summary on load and print | No consumer of `activity_summary` was found in this application's scripts; a print format could use it. |
+| [E-PROJECTS-153](/kb/rules/e-projects-2/#e-projects-153) | Creating tasks from a project template | The defaulted `expected_start_date` and `project_type` appear not to be persisted unless the caller saves the project again; no later write was found. |
+| [E-PROJECTS-162](/kb/rules/e-projects-2/#e-projects-162) | Renaming a duplicated project | No code that fills `copied_from` was found in the package. |
+| [E-PROJECTS-179](/kb/rules/e-projects-2/#e-projects-179) | Hourly progress request | How an empty `from_time` or `to_time` is read depends on the framework's time conversion. |
+| [E-PROJECTS-194](/kb/rules/e-projects-2/#e-projects-194) | Task order for bulk status changes | The cycle error comes from the standard library sorter and is not turned into a user message here. |
+| [E-PROJECTS-195](/kb/rules/e-projects-2/#e-projects-195) | Default holiday list of a company | No caller of this function was found. |
+| [E-PROJECTS-227](/kb/rules/e-projects-2/#e-projects-227) | Project update reminder email: who may run it and what it gathers | No scheduler entry or caller for this method was found in the pinned sources. |
 | [E-PROJECTS-232](/kb/rules/e-projects-2/#e-projects-232) | Customer name lookup for a task | The Task definition has no customer field and no caller was established. |
-| [E-PROJECTS-234](/kb/rules/e-projects-2/#e-projects-234) | Task date checks | The exact comparison of `validate_from_to_dates` lives in the framework. |
-| [E-PROJECTS-249](/kb/rules/e-projects-3/#e-projects-249) | Detecting a changed project task row | No caller of this helper was found. |
+| [E-PROJECTS-249](/kb/rules/e-projects-3/#e-projects-249) | Detecting a changed project task row | A search of the erpnext and hrms sources found no caller of this helper. |
+| [E-PROJECTS-271](/kb/rules/e-projects-3/#e-projects-271) | Project search callable of the task module | No caller of `get_project` was found in the pinned sources. |
 | [E-PROJECTS-311](/kb/rules/e-projects-3/#e-projects-311) | Billable figures of a timesheet | The project branch reads `billing_amt`, which the log query does not select. |
+| [E-PROJECTS-315](/kb/rules/e-projects-3/#e-projects-315) | Timesheet calendar events | The calendar view offers a project filter although the query conditions are built for Timesheet; how a project filter is resolved was not traced. |
+| [E-PROJECTS-316](/kb/rules/e-projects-3/#e-projects-316) | Portal timesheet list: rows | What value the database returns for the combined `sales_invoice` column was not established; a re-implementation probably wants the header invoice, else the row invoice. |
+| [E-PROJECTS-333](/kb/rules/e-projects-3/#e-projects-333) | Task web form definition | How a save with the status Closed is treated was not traced. |
 
 ## Company, masters, authorisation and setup
 

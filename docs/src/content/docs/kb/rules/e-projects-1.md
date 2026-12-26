@@ -1,5 +1,5 @@
 ---
-title: "E-PROJECTS: rules 001 to 120"
+title: "E-PROJECTS: rules 001 to 123"
 description: "Rule catalogue for Projects and timesheets, part 1 of 3."
 sidebar:
   hidden: true
@@ -52,7 +52,7 @@ Only the Projects User role is listed for Activity Cost, with create, read, writ
 
 `data-model` · trigger `validate` · applies to Activity Type · confidence high
 
-Activity Type is a kind of work that time is tracked against. It is named from its mandatory, unique `activity_type` value, may be renamed and imported, allows quick entry, and holds optional default `costing_rate` and `billing_rate` currency amounts and a `disabled` flag that defaults to 0.
+Activity Type is a kind of work that time is tracked against. It is named from its mandatory, unique `activity_type` value, may be renamed and imported, allows quick entry, and holds optional default `costing_rate` and `billing_rate` currency amounts and a `disabled` flag that defaults to 0. Its values are translatable (`translated_doctype`) and lists are ordered by `creation`, oldest first.
 
 **Evidence** [activity_type.json L1–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/activity_type/activity_type.json#L1-L119) `<module>`; [activity_type.py L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/activity_type/activity_type.py#L8-L23) `ActivityType`
 
@@ -280,7 +280,7 @@ The Project form has two computed panels, `overview_dashboard` and `costing_dash
 
 `permission` · trigger `validate` · applies to Project · confidence high
 
-Projects Manager may create, read, write, delete, report, export, email, print and share Projects, and at permission level 1 may also read, write, delete, export, email, print and share. Projects User may create, read, write, delete, report, email, print and share. Desk User has read and report at permission level 1. Employee, HR, Accounts, Delivery, Maintenance, Manufacturing, Purchase, Quality, Sales, Stock and Support Team roles listed have only the select right.
+Projects Manager may create, read, write, delete, report, export, email, print and share Projects, and at permission level 1 may also read, write, delete, report, export, email, print and share. Projects User may create, read, write, delete, report, email, print and share. Desk User has read and report at permission level 1. Projects User has no permission level 1 row of its own, so its access to `users` and `copied_from` comes only from another role. Employee, HR, Accounts, Delivery, Maintenance, Manufacturing, Purchase, Quality, Sales, Stock and Support Team roles listed have only the select right.
 
 **Evidence** [project.json L578–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.json#L578-L702) `<module>`; [project.py L40–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L40-L179) `Project`
 
@@ -352,7 +352,7 @@ A Task is a tree document (`is_tree`) whose parent link is `parent_task`. It is 
 
 `permission` · trigger `validate` · applies to Task · confidence high
 
-Projects User may create, read, write, delete, report, email, print and share Tasks. HR Manager may create, read, write, delete, export and share them. HR User, Accounts User, Employee and Manufacturing User have only the select right.
+Projects User may create, read, write, delete, report, email, print and share Tasks. HR Manager may create, read, write, delete, export, email and share them. HR User, Accounts User, Employee and Manufacturing User have only the select right.
 
 **Evidence** [task.json L447–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L447-L483) `<module>`; [task.py L30–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L30-L31) `CircularReferenceError`
 
@@ -448,9 +448,9 @@ All totals are read-only and may be rewritten after submission: `total_hours` (d
 
 `permission` · trigger `validate` · applies to Timesheet · confidence high
 
-Projects User, Manufacturing User, Accounts User, HR User and HR Manager may create, read, write, submit, cancel and amend Timesheets; HR User has no delete right. Employee may only create, read and write them, so cannot submit. Accounts User additionally has read and write at permission level 1.
+Projects User, Manufacturing User, Accounts User, HR User and HR Manager may create, read, write, submit, cancel and amend Timesheets; HR User has no delete right. Employee may only create, read and write them, so cannot submit. Accounts User additionally has read and write at permission level 1; no other listed role has it. Level 1 covers the `billing_details` section of the Timesheet and the row billing hours, rates and amounts.
 
-**Evidence** [timesheet.json L325–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.json#L325-L406) `<module>`; [timesheet.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L20-L21) `OverlapError`
+**Evidence** [timesheet.json L325–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.json#L325-L406) `<module>`; [timesheet.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L20-L21) `OverlapError`; [timesheet.json L179–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.json#L179-L184) `<module>`
 
 ---
 
@@ -472,9 +472,9 @@ A Timesheet Detail row holds an `activity_type`, `from_time`, `to_time`, `hours`
 
 `data-model` · trigger `validate` · applies to Timesheet Detail · confidence high
 
-`is_billable` defaults to 0. `billing_hours` is shown only when the row is billable. `billing_rate`, `billing_amount`, `costing_rate` and `costing_amount` are in the Timesheet `currency`, are at permission level 1, and the two amounts are read-only with default 0. `base_billing_rate`, `base_billing_amount`, `base_costing_rate` and `base_costing_amount` are read-only company currency values. `sales_invoice` is read-only, not copied and may be set after submission.
+`is_billable` defaults to 0. `billing_hours` is shown only when the row is billable. `billing_rate`, `billing_amount`, `costing_rate` and `costing_amount` are in the Timesheet `currency`, are at permission level 1 (as is `billing_hours`), and the two amounts are read-only with default 0. `base_billing_rate`, `base_billing_amount`, `base_costing_rate` and `base_costing_amount` are read-only company currency values. `sales_invoice` is read-only, not copied and may be set after submission.
 
-**Evidence** [timesheet_detail.json L113–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.json#L113-L219) `<module>`; [timesheet_detail.py L11–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L11-L150) `TimesheetDetail`
+**Evidence** [timesheet_detail.json L113–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.json#L113-L219) `<module>`; [timesheet_detail.py L11–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L11-L150) `TimesheetDetail`; [timesheet_detail.json L113–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.json#L113-L119) `<module>`
 
 ---
 
@@ -502,18 +502,6 @@ The project accounting view names three accounting reports (`ACCOUNTS_REPORTS`):
 
 ---
 
-<a id="e-projects-042"></a>
-
-### E-PROJECTS-042 · Billing card list and page limits
-
-`report` · trigger `called-by:ProjectBilling.build` · applies to Project · confidence high
-
-The Billing card of a project shows at most 5 invoices (`LIST_LIMIT`). It also cuts the sales orders to 5 when a list filter exists that can open the rest, and otherwise lists every order. Counts returned are of the full lists. A further page of invoices requested by the card holds 20 rows (`INVOICE_PAGE`), and a negative start position is treated as 0.
-
-**Evidence** [billing.py L10–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L10-L12) `<module>`; [billing.py L29–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L29-L42) `ProjectBilling.build`; [project_costing.py L46–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L46-L52) `get_project_invoices`
-
----
-
 <a id="e-projects-043"></a>
 
 ### E-PROJECTS-043 · Budget control stages and budget fields read
@@ -535,18 +523,6 @@ Project budget screens consider four control stages in this order (`CONTROL_STAG
 A Budget added from a project may use the action Stop, Warn or Ignore (`ACTIONS`). The chosen starting point decides which stages are checked (`CHECK_FROM`): Expense checks only booked expense; Purchase Order checks Purchase Order and Expense; Material Request checks Material Request, Purchase Order and Expense.
 
 **Evidence** [project_budgets.py L16–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L16-L23) `<module>`
-
----
-
-<a id="e-projects-045"></a>
-
-### E-PROJECTS-045 · Cost driver list limit and understated labour threshold
-
-`calculation` · trigger `called-by:CostDrivers` · applies to Project · confidence high
-
-The cost driver lists of a project (activities, employees, suppliers, items) each show at most 5 groups (`DRIVER_LIMIT`), largest first. Labour cost is treated as understated when the share of logged hours with a costing rate of zero, as a percentage rounded to 1 decimal, is at least 5 (`UNDERSTATED_LABOUR_SHARE`).
-
-**Evidence** [drivers.py L16–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/drivers.py#L16-L18) `<module>`; [drivers.py L34–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/drivers.py#L34-L44) `CostDrivers.build`; [drivers.py L84–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/drivers.py#L84-L113) `<module>`
 
 ---
 
@@ -610,22 +586,6 @@ Breakdowns on the Overview tab list task statuses in the order Open, Working, Pe
 
 ---
 
-<a id="e-projects-051"></a>
-
-### E-PROJECTS-051 · Progress chart step size and closed project statuses
-
-`calculation` · trigger `called-by:progress chart` · applies to Project · confidence high
-
-The planned-against-completed chart spaces its points by a whole number of weeks: the step in days is 7 times the larger of 1 and the ceiling of the span divided by 7 times 60 (`STEP_DAYS`, `MAX_POINTS`). A project that is Completed or Cancelled counts as closed (`CLOSED_PROJECT_STATUSES`) and gets no today marker.
-
-**Formula**
-
-step = 7 * max(1, ceil(span / (7 * 60)))
-
-**Evidence** [project_overview_progress.py L13–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L13-L15) `<module>`; [project_overview_progress.py L116–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L116-L129) `<module>`
-
----
-
 <a id="e-projects-052"></a>
 
 ### E-PROJECTS-052 · Timesheet Billing Summary value columns
@@ -656,7 +616,7 @@ From a Project the user can quick-create a Timesheet, Purchase Order, Purchase R
 
 `validation` · trigger `client` · applies to Project · confidence high
 
-On the Project form the user picker of `users` uses the server search `get_users_for_project`. `department` and `cost_center` are limited to the project's company. `sales_order` offers orders of the company whose `project` is empty or this project (only empty for an unsaved project), also limited to the chosen `customer`. `customer` and `project_template` offer only records that are not disabled. A Sales Order created from the field is prefilled with the customer and project name once the project is saved.
+On the Project form the user picker of `users` uses the server search `get_users_for_project`. `department` and `cost_center` are limited to the project's company. `sales_order` offers orders of the company whose `project` is empty or this project (only empty for an unsaved project), also limited to the chosen `customer`. `customer` and `project_template` offer only records that are not disabled. A Sales Order created from the field is prefilled, once the project is saved, with the customer and with the project document name passed as `project_name`.
 
 **Evidence** [project.js L39–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L39-L101) `<module>`
 
@@ -668,7 +628,7 @@ On the Project form the user picker of `users` uses the server search `get_users
 
 `automation` · trigger `client` · applies to Project · confidence high
 
-On every refresh of a saved project the form adds a website link to the project page and its action buttons. The task and overview areas are shown only to users who can read Task, and the budgets area only to users who can read Budget. The overview panel is asked to reload, budgets are re-rendered and the task list is rebuilt the next time its tab is opened.
+On every refresh of a saved project the form adds a website link to the project page and its action buttons. The task and overview areas are shown only to users who can read Task, and the budgets area only to users who can read Budget. The overview panel is asked to reload, budgets are re-rendered and the task list is discarded and rebuilt when its tab is shown (at once if it is the open tab).
 
 **Evidence** [project.js L104–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L104-L129) `<module>`
 
@@ -716,9 +676,9 @@ Users who can write Task can change status or priority straight from the list; t
 
 `automation` · trigger `client` · applies to Task · confidence high
 
-Add Task opens quick entry with the task's `project` preset and hidden. Clicking a task loads it; a user without write permission is sent to the full form. Otherwise a dialog edits `subject` (required), `status` (Overdue and Template are offered only when the task already has that value), `priority`, assignees (enabled system users), `exp_start_date`, `exp_end_date`, `expected_time` and `description`, and asks for confirmation when the status is changed to Cancelled.
+Add Task opens quick entry with the task's `project` preset and hidden, and reloads the project once the task is created. Clicking a task loads it; a user without write permission is sent to the full form. Otherwise a dialog edits `subject` (required), `status` (Overdue and Template are offered only when the task already has that value), `priority`, assignees (enabled system users), `exp_start_date`, `exp_end_date`, `expected_time` and `description`, and asks for confirmation when the status is changed to Cancelled. The dates and hours fields also show the actual start and the logged hours, and the dialog can open the full form instead.
 
-**Evidence** [project.js L362–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L362-L371) `<module>`; [project.js L426–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L426-L502) `<module>`; [project.js L503–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L503-L551) `<module>`
+**Evidence** [project.js L362–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L362-L371) `<module>`; [project.js L426–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L426-L502) `<module>`; [project.js L503–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L503-L551) `<module>`; [project.js L362–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L362-L371) `<module>`; [project.js L480–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L480-L533) `<module>`
 
 ---
 
@@ -792,7 +752,7 @@ A saved project lists its budgets to users who can read Budget, from `get_projec
 
 `defaulting` · trigger `client` · applies to Budget · confidence high
 
-The add-budget dialog first reads fiscal year defaults with `get_budget_defaults`. It requires an `account` limited to enabled, non-group Expense accounts of the project's company that have no budget yet, and an `amount`. The distribution frequency `split` is Monthly (default), Quarterly, Half-Yearly or Yearly; `distribute_equally` defaults to on; the over-spend `action` is Stop (default), Warn or Ignore; and `check_from` is Purchase Order (default), Material Request or Expense, hidden when the action is Ignore. A full-form link opens a new Budget against the project.
+The add-budget dialog first reads fiscal year defaults with `get_budget_defaults`. It requires an `account` limited to enabled, non-group Expense accounts of the project's company, leaving out the accounts the caller reports as budgeted (the Budgets tab passes those with an Active budget, so an account with only a Draft budget is still offered), and an `amount`. The distribution frequency `split` is Monthly (default), Quarterly, Half-Yearly or Yearly; `distribute_equally` defaults to on; the over-spend `action` is Stop (default), Warn or Ignore; and `check_from` is Purchase Order (default), Material Request or Expense, hidden when the action is Ignore. A full-form link opens a new Budget against the project. The fiscal year range is preset from the defaults, an account may be preselected, and the periods table appears only when an amount is entered and equal distribution is off; its rows cannot be added or removed.
 
 **Evidence** [project.js L735–803](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L735-L803) `<module>`; [project.js L827–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L827-L850) `<module>`; [project.js L877–886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L877-L886) `<module>`
 
@@ -804,7 +764,7 @@ The add-budget dialog first reads fiscal year defaults with `get_budget_defaults
 
 `calculation` · trigger `client` · applies to Budget · confidence high
 
-When the budget is not distributed equally, the periods come from `get_budget_periods` for the chosen split and fiscal years. The amount is shared among the periods marked as inside the project (all periods if none is), each receiving the amount divided by their count rounded to 2 decimals, the last taking the remainder; other periods get 0. On submit, if the period amounts differ from the amount by more than 0.01 the dialog refuses; otherwise it sends `period_amounts` to `create_project_budget`.
+When the budget is not distributed equally, the periods come from `get_budget_periods` for the chosen split and fiscal years. The amount is shared among the periods marked as inside the project (all periods if none is), each receiving the amount divided by their count rounded to 2 decimals, the last taking the remainder; other periods get 0. On submit, if the period amounts differ from the amount by more than 0.01 the dialog refuses; otherwise it sends `period_amounts` to `create_project_budget`. Period labels show the month, or the first and last month. A note under the end year says when the project runs past the last fiscal year set up and, for a range of years, that one amount covers them all. The dialog fields `distribute_equally` and `periods` are not sent to the server; after success the budget list is redrawn.
 
 **Refused when**
 
@@ -814,7 +774,7 @@ When the budget is not distributed equally, the periods come from `get_budget_pe
 
 share = round(amount / max(number of shared periods, 1), 2); last = round(amount - share * (number of shared periods - 1), 2)
 
-**Evidence** [project.js L852–876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L852-L876) `<module>`; [project.js L892–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L892-L923) `<module>`
+**Evidence** [project.js L852–876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L852-L876) `<module>`; [project.js L892–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L892-L923) `<module>`; [project.js L925–986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L925-L986) `<module>`
 
 ---
 
@@ -1006,6 +966,10 @@ The timer dialog requires an activity type and offers project (preset from `pare
 
 Pressing Complete marks the row `completed`, writes back activity, project, task and expected hours, sets `to_time` to the current system time and saves. The stopwatch counts seconds upward, resets if the dialog is closed or beyond 99999 hours, and when `expected_hours` is above 0 plays an alert and warns once when the elapsed seconds reach expected hours times 3600.
 
+**Edge cases**
+
+- Completing sets `to_time` directly on the row, so the browser form handlers that turn start and end into `hours` are not run by this step.
+
 **Evidence** [timer.js L115–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/projects/timer.js#L115-L175) `<module>`; [timesheet.js L70–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L70-L99) `<module>`
 
 ---
@@ -1098,6 +1062,10 @@ The form's start date is the earliest date among the rows' `from_time`, or today
 
 Choosing an `activity_type` calls `get_activity_cost` with employee, activity, currency and start date, and writes the returned `billing_rate` and `costing_rate` on the row. Changing the employee re-reads costs for every activity used and overwrites those rows' rates. A reply is dropped if the employee, currency or start date changed meanwhile, or if nothing is returned.
 
+**Edge cases**
+
+- The fetched `billing_rate` is written even on a row that is not billable.
+
 **Evidence** [timesheet.js L325–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L325-L334) `<module>`; [timesheet.js L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L252-L255) `<module>`; [timesheet.js L437–478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L437-L478) `<module>`
 
 ---
@@ -1185,9 +1153,18 @@ The GET method `get_project_accounts` first requires read permission on the proj
 
 `report` · trigger `api:erpnext.projects.doctype.project.costing.accounts.get_ledger_entries` · applies to Project · confidence high
 
-`get_ledger_entries` requires read permission on the project and returns one page of its GL Entries through the permission-filtered list query. It keeps entries of the project and its company that are not cancelled, dated within the company's fiscal year containing today, on accounts of report type Profit and Loss (optionally only one `root_type`). Entries are ordered newest `posting_date` then newest creation first; a negative `start` is treated as 0 and `page_length` defaults to 20. The fields returned are those of `LEDGER_FIELDS`.
+`get_ledger_entries` requires read permission on the project and returns one page of its GL Entries through the framework's permission-filtered list query, so the user's own GL Entry permissions apply. It keeps entries that name the project, belong to the project's company, are not cancelled (`is_cancelled` 0), are dated within the company's fiscal year containing today (both ends included) and are on that company's accounts of report type Profit and Loss, optionally only the accounts of the given `root_type`. Entries are ordered newest `posting_date` first and then newest creation first. A negative `start` is treated as 0 and `page_length` defaults to 20 with no upper limit set by this method. The fields returned are `name`, `posting_date`, `voucher_type`, `voucher_no`, `account`, `debit` and `credit` (`LEDGER_FIELDS`), so balance-sheet sides of the same vouchers never appear.
 
-**Evidence** [accounts.py L50–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L50-L79) `get_ledger_entries`; [accounts.py L82–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L82-L86) `profit_and_loss_accounts`; [accounts.py L89–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L89-L90) `current_fiscal_year`; [accounts.py L26–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L26-L34) `<module>`
+**Refused when**
+
+- The request is refused as not permitted when the user may not read the project.
+- The request is refused when no active fiscal year of the company contains today.
+
+**Open questions**
+
+- Whether a `page_length` of 0 returns nothing or every entry depends on the framework list query.
+
+**Evidence** [accounts.py L50–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L50-L79) `get_ledger_entries`; [accounts.py L82–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L82-L86) `profit_and_loss_accounts`; [accounts.py L89–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L89-L90) `current_fiscal_year`; [accounts.py L26–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L26-L34) `<module>`; [project_overview.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L45-L47) `check_access`; [utils.py L132–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L132-L144) `get_fiscal_years`
 
 **Tests cited** `TestProjectAccounts.test_ledger_entries_filter_by_root_type`
 
@@ -1199,9 +1176,14 @@ The GET method `get_project_accounts` first requires read permission on the proj
 
 `report` · trigger `called-by:get_project_accounts` · applies to Project · confidence high
 
-The accounts view works on the company's fiscal year containing today and reports the project, company, company default currency, fiscal year name and its start and end dates. It says whether budgets are visible (read permission on Budget), whether budgets can be managed (both create and submit permission on Budget), which of `ACCOUNTS_REPORTS` the user may open, one row per account and a monthly series.
+The accounts view works on the fiscal year of the project's company that contains today. It reports the project, its company, the company's `default_currency`, the fiscal year's name and its start and end dates. It says whether budgets are visible (read permission on Budget), whether budgets can be managed (both create and submit permission on Budget), which of `ACCOUNTS_REPORTS` the user may open, one row for each account and a monthly series. No amount in the view is rounded by this code. This data is what `get_project_accounts` returns; its access checks are stated in [E-PROJECTS-094](/kb/rules/e-projects-1/#e-projects-094).
 
-**Evidence** [accounts.py L102–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L102-L105) `ProjectAccounts.__init__`; [accounts.py L107–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L107-L124) `ProjectAccounts.build`; [accounts.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L25-L25) `<module>`
+**Refused when**
+
+- The view is refused when no active fiscal year of the company contains today.
+- The request is refused when the user may not read the project or may not read GL Entry.
+
+**Evidence** [accounts.py L102–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L102-L105) `ProjectAccounts.__init__`; [accounts.py L107–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L107-L124) `ProjectAccounts.build`; [accounts.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L25-L25) `<module>`; [utils.py L132–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L132-L144) `get_fiscal_years`; [accounts.py L38–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L38-L47) `get_project_accounts`
 
 ---
 
@@ -1209,11 +1191,13 @@ The accounts view works on the company's fiscal year containing today and report
 
 ### E-PROJECTS-097 · Accounts view: which accounts get a row
 
-`report` · trigger `called-by:ProjectAccounts.build` · applies to Project · confidence high
+`report` · trigger `called-by:ProjectAccounts.build` · applies to Project, Budget · confidence high
 
-The accounts listed are those that have ledger entries, an applicable budget, an open order amount or an open request amount for the project. Empty account names are discarded. Only accounts of report type Profit and Loss that the user is permitted to list are kept, ordered by `root_type` descending and then `account_name`; an account hidden by user permissions therefore also hides its budget and commitments.
+The Accounts view lists the accounts that have ledger entries, an applicable budget, an open order amount or an open request amount for the project. Empty account names are discarded. Only accounts of report type Profit and Loss are kept, and they are read through the permission-filtered list, so the user's permissions on Account decide which rows exist and an account hidden from the user also leaves out its budget and commitments. Rows are ordered by `root_type` descending, which places Income accounts before Expense accounts, and then by `account_name`. The monthly series is built from these same accounts only.
 
-**Evidence** [accounts.py L227–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L227-L239) `ProjectAccounts.accounts`
+**Evidence** [accounts.py L227–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L227-L239) `ProjectAccounts.accounts`; [accounts.py L232–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L232-L239) `ProjectAccounts.accounts`; [accounts.py L215–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L215-L215) `ProjectAccounts.monthly`
+
+**Tests cited** `TestProjectAccounts.test_accounts_keep_to_what_the_user_may_read`
 
 ---
 
@@ -1223,13 +1207,13 @@ The accounts listed are those that have ledger entries, an applicable budget, an
 
 `calculation` · trigger `called-by:ProjectAccounts.build` · applies to Project · confidence high
 
-For each account the actual amount is the ledger balance (debit less credit), negated for accounts whose `root_type` is Income. Ordered and requested amounts apply only to Expense accounts and are 0 otherwise; committed is ordered plus requested. Budget spend defaults to `spent` 0 and `spent_to_date` 0. The row carries the number of ledger entries, a budget summary when the account has a budget, and a budget status only for Expense accounts.
+For each account the actual amount is the fiscal-year ledger balance (debit less credit, 0 when the account has no entries), with its sign reversed for accounts whose `root_type` is Income. The ordered and requested commitments apply only to accounts whose `root_type` is Expense and are 0 otherwise, and committed is their sum. When the account has no whole-period budget spend, `spent` and `spent_to_date` are both 0. The row carries the account, its name and type, the actual and committed amounts, the number of ledger entries (0 when none), a budget summary when the account has an applicable budget (of either root type) and a budget status only for Expense accounts (empty for others). The balance and the entry count come from the grouped ledger read of [E-PROJECTS-099](/kb/rules/e-projects-1/#e-projects-099), so an account whose entries net to zero still gets a row.
 
 **Formula**
 
 actual = sign * balance (sign -1 for Income); committed = ordered + requested
 
-**Evidence** [accounts.py L126–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L126-L146) `ProjectAccounts.account_row`
+**Evidence** [accounts.py L126–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L126-L146) `ProjectAccounts.account_row`; [accounts.py L244–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L244-L249) `ProjectAccounts.ledger_totals`; [accounts.py L263–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L263-L274) `ProjectAccounts.ledger_rows`; [accounts.py L232–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L232-L233) `ProjectAccounts.accounts`
 
 **Tests cited** `TestProjectAccounts.test_accounts_join_ledger_commitments_and_budget`
 
@@ -1265,13 +1249,13 @@ Ledger amounts include only GL Entries that the user is permitted to read, that 
 
 `calculation` · trigger `called-by:ProjectAccounts.account_row` · applies to Purchase Order, Project · confidence high
 
-The ordered amount of an expense account is the sum, over Purchase Order Item rows of submitted orders whose status is not Closed, dated (`transaction_date`) inside the fiscal year and not fully billed (`amount` greater than `billed_amt`), of the unbilled amount converted with the order `conversion_rate` (1 when missing).
+The ordered amount of an expense account is the sum, over Purchase Order Item rows that name the project, on submitted Purchase Orders whose status is not Closed, whose `transaction_date` lies inside the fiscal year (both ends) and whose `amount` exceeds `billed_amt`, of the unbilled amount times the order's `conversion_rate` (1 when the rate is null). Rows are grouped by their `expense_account`. The project is matched on the item row only and the query has no company filter.
 
 **Formula**
 
 ordered = sum((amount - billed_amt) * conversion_rate)
 
-**Evidence** [accounts.py L148–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L148-L153) `ProjectAccounts.ordered`; [accounts.py L159–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L159-L172) `ProjectAccounts.ordered_by_account`
+**Evidence** [accounts.py L148–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L148-L153) `ProjectAccounts.ordered`; [accounts.py L159–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L159-L172) `ProjectAccounts.ordered_by_account`; [accounts.py L192–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L192-L204) `ProjectAccounts.by_expense_account`
 
 ---
 
@@ -1281,13 +1265,13 @@ ordered = sum((amount - billed_amt) * conversion_rate)
 
 `calculation` · trigger `called-by:ProjectAccounts.account_row` · applies to Material Request, Project · confidence high
 
-The requested amount of an expense account is summed over rows of submitted Material Requests of type Purchase whose status is not Stopped, dated within the fiscal year, where `stock_qty` exceeds `ordered_qty`.
+The requested amount of an expense account is the sum over Material Request Item rows that name the project, on submitted Material Requests of type Purchase whose status is not Stopped and whose `transaction_date` lies inside the fiscal year, where `stock_qty` exceeds `ordered_qty`. Each row adds the unordered stock quantity times `rate` divided by `conversion_factor`, with no rounding and no currency conversion. Rows are grouped by their `expense_account`, and the query has no company filter.
 
 **Formula**
 
 requested = sum((stock_qty - ordered_qty) * rate / conversion_factor)
 
-**Evidence** [accounts.py L155–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L155-L157) `ProjectAccounts.requested`; [accounts.py L174–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L174-L190) `ProjectAccounts.requested_by_account`
+**Evidence** [accounts.py L155–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L155-L157) `ProjectAccounts.requested`; [accounts.py L174–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L174-L190) `ProjectAccounts.requested_by_account`; [accounts.py L192–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L192-L204) `ProjectAccounts.by_expense_account`
 
 ---
 
@@ -1297,9 +1281,11 @@ requested = sum((stock_qty - ordered_qty) * rate / conversion_factor)
 
 `permission` · trigger `called-by:ProjectAccounts` · applies to Purchase Order, Material Request · confidence high
 
-Commitment amounts are zero for everything when the user may not read the document type. Otherwise only rows naming the project on documents the user may read are summed, grouped by `expense_account`.
+Each kind of commitment (Purchase Order or Material Request) is empty, and so counts as 0 on every account, when the user may not read that document type. Otherwise only item rows naming the project on parent documents the user is permitted to list are summed, grouped by `expense_account`.
 
 **Evidence** [accounts.py L192–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L192-L204) `ProjectAccounts.by_expense_account`
+
+**Tests cited** `TestProjectAccounts.test_accounts_keep_to_what_the_user_may_read`
 
 ---
 
@@ -1309,9 +1295,11 @@ Commitment amounts are zero for everything when the user may not read the docume
 
 `calculation` · trigger `called-by:ProjectAccounts.build` · applies to Project · confidence high
 
-The monthly series runs from the month of the fiscal year start to the earlier of today and the fiscal year end. The expense set is all accounts of `root_type` Expense in the view; when any budget exists it is narrowed to the budgeted ones. For each month both the actual figure and the budget distribution are added cumulatively; the budget value is empty when there are no budgets.
+The monthly series has one row per calendar month from the month in which the fiscal year starts to the month of the earlier of today and the fiscal year end. It covers the listed accounts of `root_type` Expense; when any applicable budget exists (on any account) it is narrowed to the budgeted ones, so it can be empty of accounts if only income accounts are budgeted. The actual line accumulates debit less credit month by month. The budget line accumulates the budget distribution of those accounts for the listed months only, so distribution of months before the fiscal year is left out, unlike the status check of a multi-year budget. The budget value of every row is empty when there are no budgets.
 
 **Evidence** [accounts.py L206–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L206-L225) `ProjectAccounts.monthly`
+
+**Tests cited** `TestProjectAccounts.test_accounts_join_ledger_commitments_and_budget`, `TestProjectAccounts.test_accounts_keep_to_what_the_user_may_read`
 
 ---
 
@@ -1359,9 +1347,11 @@ For budgeted accounts the view also sums debit minus credit of the readable ledg
 
 `report` · trigger `called-by:ProjectCosting.billing` · applies to Project, Sales Order, Sales Invoice · confidence high
 
-The Billing card returns sales orders and invoices for the project with their counts and list filters. Invoices are cut to `LIST_LIMIT` (5). Sales orders are cut to the same number only when an order list filter exists, otherwise all are listed. Orders or invoices the user may not read are reported as absent (empty value) rather than zero.
+The Billing card returns the project's sales orders and invoices with their counts and list filters. Invoices are cut to the first 5 (`LIST_LIMIT`). Sales orders are cut to the same number only when an order list filter exists to reach the rest, and otherwise all of them are listed. Counts are of the full readable lists. When the user may not read Sales Order or Sales Invoice, that list and its count are reported as absent (empty value) rather than zero; a readable but empty list has count 0 and no filter.
 
-**Evidence** [billing.py L21–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L21-L27) `ProjectBilling.__init__`; [billing.py L29–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L29-L42) `ProjectBilling.build`; [billing.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L10-L10) `<module>`
+**Evidence** [billing.py L21–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L21-L27) `ProjectBilling.__init__`; [billing.py L29–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L29-L42) `ProjectBilling.build`; [billing.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L10-L10) `<module>`; [project_costing.py L154–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L154-L154) `get_costing_access`; [project_costing.py L25–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L25-L30) `<module>`
+
+**Tests cited** `TestProjectCosting.test_invoice_filter_finds_the_counted_invoices`
 
 ---
 
@@ -1371,9 +1361,11 @@ The Billing card returns sales orders and invoices for the project with their co
 
 `report` · trigger `called-by:ProjectBilling.build` · applies to Sales Order, Project · confidence high
 
-Without read access to Sales Order nothing is returned. Otherwise the orders that have an amount for the project are read through the permission-filtered list, newest `transaction_date` then name first, each with that amount, its `status`, `base_net_total`, `per_billed` and `project`.
+Without read access to Sales Order nothing (an empty value) is returned, and when no submitted order row counts toward the project an empty list is returned. Otherwise the orders that have an amount for the project (even a net amount of zero) are read through the permission-filtered list, newest `transaction_date` first and then by name descending, each with that amount, its `status`, `base_net_total`, `per_billed` and header `project`. No order status is excluded; only the submitted state is required.
 
-**Evidence** [billing.py L44–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L44-L58) `ProjectBilling.sales_orders`
+**Evidence** [billing.py L44–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L44-L58) `ProjectBilling.sales_orders`; [queries.py L86–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L86-L99) `ProjectCostQueries.ordered_items`
+
+**Tests cited** `TestProjectCosting.test_order_list_follows_row_projects`
 
 ---
 
@@ -1383,9 +1375,15 @@ Without read access to Sales Order nothing is returned. Otherwise the orders tha
 
 `report` · trigger `called-by:ProjectBilling.build` · applies to Sales Invoice, Project · confidence high
 
-Without read access to Sales Invoice nothing is returned. Otherwise the invoices that bill an amount to the project are listed through the permission-filtered query, newest `posting_date` then name first, from offset `start` with at most `page_length` rows when given. The paging method `get_project_invoices` checks read permission on the project, treats a negative start as 0 and uses a page of `INVOICE_PAGE` (20).
+Without read access to Sales Invoice nothing is returned, and when nothing is billed to the project an empty list is returned. Otherwise the invoices that bill an amount to the project are listed through the permission-filtered query, newest `posting_date` first and then by name descending, each with its `status`, header `project` and that amount. By default the list starts at offset 0 with no row limit. The paging method `get_project_invoices` checks read permission on the project, treats a negative start as 0, uses a page of 20 (`INVOICE_PAGE`) and returns an empty list when the user may not read Sales Invoice.
 
-**Evidence** [billing.py L60–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L60-L77) `ProjectBilling.invoices`; [project_costing.py L46–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L46-L52) `get_project_invoices`; [billing.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L12-L12) `<module>`
+**Refused when**
+
+- The paging request is refused as not permitted when the user may not read the project.
+
+**Evidence** [billing.py L60–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L60-L77) `ProjectBilling.invoices`; [project_costing.py L46–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L46-L52) `get_project_invoices`; [billing.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L12-L12) `<module>`; [project_overview.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L45-L47) `check_access`
+
+**Tests cited** `TestProjectCosting.test_invoice_filter_finds_the_counted_invoices`
 
 ---
 
@@ -1395,11 +1393,15 @@ Without read access to Sales Invoice nothing is returned. Otherwise the invoices
 
 `report` · trigger `called-by:ProjectBilling.build` · applies to Sales Order, Sales Invoice · confidence high
 
-If every listed invoice (or order) names the project on its header, the list filter is the header `project`. Otherwise, if every one of them has a row naming the project, the filter is on the item rows' project. A mix of the two gets no filter.
+The list filter is chosen from all readable invoices (or orders), not only those shown on the card. If every one of them names the project on its header, the filter is `project` equal to the project. Otherwise, if every one of them has a submitted item row naming the project, the filter is on `Sales Invoice Item.project` (or `Sales Order Item.project`). A mix of the two gets no filter; for invoices the card then pages with `get_project_invoices`. No filter is produced for an empty or unreadable list.
 
-**Evidence** [billing.py L79–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L79-L87) `ProjectBilling.invoice_filter`; [billing.py L89–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L89-L96) `ProjectBilling.order_filter`
+**Edge cases**
 
-**Tests cited** `TestProjectCosting.test_invoice_filter_finds_the_counted_invoices`
+- A header-based filter can also match documents whose header names the project but none of whose rows count toward it, so the opened list may hold more documents than were counted.
+
+**Evidence** [billing.py L79–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L79-L87) `ProjectBilling.invoice_filter`; [billing.py L89–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L89-L96) `ProjectBilling.order_filter`; [billing.py L32–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L32-L41) `ProjectBilling.build`; [billing.py L98–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L98-L104) `ProjectBilling.ordered_by_order`; [billing.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L106-L112) `ProjectBilling.billed_by_invoice`
+
+**Tests cited** `TestProjectCosting.test_invoice_filter_finds_the_counted_invoices`, `TestProjectCosting.test_order_list_follows_row_projects`
 
 ---
 
@@ -1409,9 +1411,15 @@ If every listed invoice (or order) names the project on its header, the list fil
 
 `calculation` · trigger `called-by:ProjectBilling` · applies to Sales Order, Sales Invoice · confidence high
 
-Per order or invoice, the amount is the sum of `base_net_amount` of the rows counted through the header project plus that of the rows counted through their own project, the two sets being defined by the cost queries. The documents found through rows are remembered for choosing the list filter.
+The amount one order or invoice adds to a project is the sum of `base_net_amount` (company currency, net of tax) over two sets of item rows. The first set is rows whose own project is null or an empty string, on a submitted document whose header names the project. The second set is submitted rows that name the project themselves, whatever the header says. The two sums are added per document, missing values as 0 and without rounding, and the documents found through the second set are remembered for choosing the list filter.
 
-**Evidence** [billing.py L98–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L98-L104) `ProjectBilling.ordered_by_order`; [billing.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L106-L112) `ProjectBilling.billed_by_invoice`; [queries.py L230–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L230-L233) `sum_by`; [queries.py L259–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L259-L269) `combine`
+**Formula**
+
+amount(document) = sum(base_net_amount of inherited rows) + sum(base_net_amount of rows naming the project)
+
+**Evidence** [billing.py L98–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L98-L104) `ProjectBilling.ordered_by_order`; [billing.py L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/billing.py#L106-L112) `ProjectBilling.billed_by_invoice`; [queries.py L230–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L230-L233) `sum_by`; [queries.py L259–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L259-L269) `combine`; [queries.py L86–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L86-L99) `ProjectCostQueries.ordered_items`; [queries.py L192–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L192-L204) `ProjectCostQueries.billed_items`
+
+**Tests cited** `TestProjectCosting.test_order_list_follows_row_projects`
 
 ---
 
@@ -1421,13 +1429,15 @@ Per order or invoice, the amount is the sum of `base_net_amount` of the rows cou
 
 `calculation` · trigger `called-by:ProjectAccounts.account_row` · applies to Budget · confidence high
 
-A budget row shows its `budget_amount`, the strongest control and its label, the amount spent over the budget period, and the amount still available, which may be negative.
+A budget row shows the budget's `budget_amount`, its strongest control and label, the amount spent over the budget's whole period (`spent`), and the amount still available, which is the budget amount less that spend and less the open ordered and requested amounts of the current fiscal year. The available amount may be negative and is not rounded. For an income account the ordered and requested amounts are 0.
 
 **Formula**
 
 available = budget_amount - spent - ordered - requested
 
-**Evidence** [budgets.py L43–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L43-L54) `budget_summary`
+**Evidence** [budgets.py L43–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L43-L54) `budget_summary`; [accounts.py L130–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L130-L136) `ProjectAccounts.account_row`
+
+**Tests cited** `TestProjectAccounts.test_expense_counts_the_budgets_whole_period`
 
 ---
 
@@ -1437,9 +1447,11 @@ available = budget_amount - spent - ordered - requested
 
 `calculation` · trigger `called-by:budget_summary` · applies to Budget · confidence high
 
-The stages a Budget checks are those whose applicability flag is set, each with an annual and a monthly action. The strongest rule is the first Stop action in stage order, else the first Warn action, taking annual and monthly alike. It is labelled by action and stage (for example stopping on orders, warning on total spend); a budget with neither is labelled as tracking only.
+The stages a Budget checks are those whose applicability flag is set, taken in the order Purchase Order, Material Request, Expense and Cumulative, each with an annual and then a monthly action. The strongest rule is the first Stop action in that order, else the first Warn action, taking annual and monthly alike. It is labelled by its action and stage (for example stopping on orders or warning on total spend). A budget with neither Stop nor Warn has no control and is labelled as tracking only.
 
-**Evidence** [budgets.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L74-L82) `budget_control`; [budgets.py L57–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L57-L71) `rule_label`; [budgets.py L85–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L85-L93) `stage_actions`
+**Evidence** [budgets.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L74-L82) `budget_control`; [budgets.py L57–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L57-L71) `rule_label`; [budgets.py L85–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L85-L93) `stage_actions`; [budgets.py L12–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L12-L37) `<module>`
+
+**Tests cited** `TestProjectAccounts.test_budget_rules_follow_erpnext_checks`
 
 ---
 
@@ -1449,13 +1461,19 @@ The stages a Budget checks are those whose applicability flag is set, each with 
 
 `calculation` · trigger `called-by:account_status` · applies to Budget · confidence high
 
-Each checked stage compares an amount with a limit: Purchase Order uses the ordered amount, Material Request the requested amount, Cumulative the sum of ordered, requested and actual, and Expense the spend over the whole budget period (`spent` for annual, `spent_to_date` for monthly). The annual limit is `budget_amount`; the monthly limit is the distribution summed for all months up to and including the current one. A check is exceeded when the difference, rounded to the precision of `budget_amount`, is greater than 0.
+Each checked stage compares an amount with an annual and a monthly limit: the Purchase Order stage uses the ordered amount, Material Request the requested amount, Cumulative the sum of ordered, requested and actual, and Expense the spend over the whole budget period (`spent` for the annual check and `spent_to_date` for the monthly one). The annual limit is `budget_amount`; the monthly limit is the sum of the budget distribution of every month up to and including the current one, counted from the budget's first month. A check is exceeded when the amount minus the limit, rounded to the precision of `budget_amount`, is greater than 0, so reaching the limit exactly is within it. Every checked stage is compared, whatever its configured action, including Ignore or a blank action.
+
+**Edge cases**
+
+- A budget with no distribution rows has a monthly limit of 0, so any positive amount exceeds its monthly checks.
 
 **Formula**
 
 exceeded if round(amount - limit) &gt; 0
 
-**Evidence** [budgets.py L119–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L119-L136) `exceeded_checks`; [budgets.py L139–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L139-L142) `monthly_budget_to_date`
+**Evidence** [budgets.py L119–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L119-L136) `exceeded_checks`; [budgets.py L139–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L139-L142) `monthly_budget_to_date`; [budgets.py L85–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L85-L93) `stage_actions`
+
+**Tests cited** `TestProjectAccounts.test_budget_rules_follow_erpnext_checks`
 
 ---
 
@@ -1465,11 +1483,15 @@ exceeded if round(amount - limit) &gt; 0
 
 `state` · trigger `called-by:ProjectAccounts.account_row` · applies to Budget · confidence high
 
-The status is none without a budget; blocked when any exceeded check has the action Stop; otherwise over when an annual check is exceeded; otherwise over_to_date when only monthly checks are exceeded; otherwise ok.
+The status of an expense account is `none` without an applicable budget; otherwise `blocked` when any exceeded check has the action Stop; otherwise `over` when any annual check is exceeded; otherwise `over_to_date` when some monthly check is exceeded; otherwise `ok`. Only the Stop action is treated differently: an exceeded check whose action is Warn, Ignore or blank still makes the account `over` or `over_to_date`.
 
-**Evidence** [budgets.py L96–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L96-L116) `account_status`
+**Edge cases**
 
-**Tests cited** `TestProjectAccounts.test_status_matches_what_erpnext_enforces`, `TestProjectAccounts.test_budget_rules_follow_erpnext_checks`
+- A budget added from the project sets its monthly actions to Ignore, yet the account still reads `over_to_date` once an amount passes the distribution to date.
+
+**Evidence** [budgets.py L96–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L96-L116) `account_status`; [budgets.py L132–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L132-L136) `exceeded_checks`; [project_budgets.py L214–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L214-L216) `set_checks`
+
+**Tests cited** `TestProjectAccounts.test_budget_rules_follow_erpnext_checks`, `TestProjectAccounts.test_status_matches_what_erpnext_enforces`, `TestProjectAccounts.test_expense_counts_the_budgets_whole_period`
 
 ---
 
@@ -1479,7 +1501,7 @@ The status is none without a budget; blocked when any exceeded check has the act
 
 `automation` · trigger `api:erpnext.projects.doctype.project.costing.project_budgets.create_project_budget` · applies to Budget, Project · confidence high
 
-The POST method `create_project_budget` requires read permission on the project and refuses an `action` outside `ACTIONS` or a `check_from` outside `CHECK_FROM`. It builds a Budget for the project on the given account and amount with equal distribution, sets the chosen checks, inserts it, applies custom `period_amounts` (given as list or JSON text) with a second save when present, and submits it, returning its name. The split defaults to Monthly. Permission to create and submit Budget is left to the framework.
+The POST method `create_project_budget` requires read permission on the project and refuses an `action` outside `ACTIONS` or a `check_from` outside `CHECK_FROM`. It builds a Budget for the project and its company on the given account and amount with equal distribution, taking missing fiscal years from the project defaults, sets the chosen checks (the action on the annual budget, the monthly rule set to Ignore, other stages off), inserts it, applies custom `period_amounts` (given as list or JSON text) with a second save when present, and submits it, returning its name. The split defaults to Monthly. Permission to create and submit Budget is left to the framework.
 
 **Conditions**
 
@@ -1489,7 +1511,7 @@ The POST method `create_project_budget` requires read permission on the project 
 
 - Refused when the action or the starting stage is not one of the allowed values.
 
-**Evidence** [project_budgets.py L26–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L26-L55) `create_project_budget`
+**Evidence** [project_budgets.py L26–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L26-L55) `create_project_budget`; [project_budgets.py L118–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L118-L135) `new_project_budget`; [project_budgets.py L209–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L209-L216) `set_checks`
 
 **Tests cited** `TestProjectAccounts.test_budget_added_from_the_tab`
 
@@ -1501,9 +1523,11 @@ The POST method `create_project_budget` requires read permission on the project 
 
 `defaulting` · trigger `called-by:create_project_budget` · applies to Budget · confidence high
 
-For every control stage in `CONTROL_STAGES`, the stage's applicability flag is set to 1 when the stage is among the chosen stages and 0 otherwise. For checked stages the annual action is the chosen action and the monthly action is Ignore.
+For every control stage in `CONTROL_STAGES`, the stage's applicability flag is set to 1 when the stage is among the chosen stages and 0 otherwise. For a checked stage the annual action is the chosen action and the accumulated monthly action is Ignore. The action fields of unchecked stages are left as they were.
 
 **Evidence** [project_budgets.py L209–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L209-L216) `set_checks`; [project_budgets.py L18–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L18-L23) `<module>`; [budgets.py L12–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L12-L37) `<module>`
+
+**Tests cited** `TestProjectAccounts.test_budget_added_from_the_tab`
 
 ---
 
@@ -1513,17 +1537,23 @@ For every control stage in `CONTROL_STAGES`, the stage's applicability flag is s
 
 `validation` · trigger `called-by:create_project_budget` · applies to Budget · confidence high
 
-The list of amounts must have exactly one entry per distribution row, otherwise the operation is refused. Equal distribution is switched off and each row in order gets the amount (missing as 0) and a percentage of the budget amount.
+Custom period amounts are applied only when a non-empty list is supplied, after the budget has first been inserted with equal distribution. The list must have exactly one entry per distribution row, otherwise the operation is refused. Equal distribution is then switched off and each row in order gets its amount (a missing one as 0) and the unrounded percentage of the budget amount. When the budget is saved again, the Budget's own check refuses the split if the total of the row amounts differs from `budget_amount`, or the total of the percentages differs from 100, by more than 0.10 (the difference rounded to 2 decimals).
+
+**Conditions**
+
+- `period_amounts` is non-empty.
 
 **Refused when**
 
 - Refused when the number of amounts differs from the number of periods.
+- Refused when the amounts do not add up to the budget amount within 0.10.
+- Refused when the percentages do not add up to 100 within 0.10.
 
 **Formula**
 
 percent = amount * 100 / budget_amount
 
-**Evidence** [project_budgets.py L198–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L198-L206) `set_distribution`
+**Evidence** [project_budgets.py L198–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L198-L206) `set_distribution`; [project_budgets.py L48–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L48-L53) `create_project_budget`; [budget.py L273–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L273-L274) `Budget.on_update`; [budget.py L391–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L391-L408) `Budget.validate_distribution_totals`; [budget.py L315–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L315-L332) `Budget.should_regenerate_budget_distribution`
 
 **Tests cited** `TestProjectAccounts.test_budget_added_with_its_own_split`
 
@@ -1535,8 +1565,63 @@ percent = amount * 100 / budget_amount
 
 `defaulting` · trigger `called-by:create_project_budget` · applies to Budget, Project · confidence high
 
-A project budget is built with `budget_against` Project, the project, the project's company and the given `distribution_frequency`. Whichever of the from and to fiscal years is not supplied is taken from the project's default years.
+An unsaved project budget is built with `budget_against` Project, the project, the project's `company`, the given `distribution_frequency` and the two fiscal years. Only when the from or the to fiscal year is not supplied are the project's default years computed (which can refuse the request when the company has no fiscal year), and each missing one is taken from them.
 
-**Evidence** [project_budgets.py L118–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L118-L135) `new_project_budget`
+**Refused when**
+
+- Refused when a fiscal year must be defaulted and the company has no usable fiscal year.
+
+**Evidence** [project_budgets.py L118–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L118-L135) `new_project_budget`; [project_budgets.py L152–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L152-L154) `BudgetYears.defaults`
+
+---
+
+<a id="e-projects-121"></a>
+
+### E-PROJECTS-121 · Budget default fiscal years
+
+`defaulting` · trigger `api:erpnext.projects.doctype.project.costing.project_budgets.get_budget_defaults` · applies to Budget, Project, Fiscal Year · confidence high
+
+The method requires read permission on the project. The start date is the project's `expected_start_date`, or today when it is empty; the end date is `expected_end_date` when set. With no usable fiscal year for the company the request is refused. The from year is the year that the start date maps to, and the to year is the year the end date maps to, or the from year when there is no end or the end year is earlier. The result also lists every usable fiscal year from the from year onwards, and `capped` is true when there is an end date later than the end of the last usable fiscal year.
+
+**Refused when**
+
+- Refused when the user may not read the project.
+- Refused when the company has no usable fiscal year.
+
+**Evidence** [project_budgets.py L58–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L58-L62) `get_budget_defaults`; [project_budgets.py L144–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L144-L149) `BudgetYears.__init__`; [project_budgets.py L151–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L151-L165) `BudgetYears.defaults`; [project_overview.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L45-L47) `check_access`
+
+**Tests cited** `TestProjectAccounts.test_budget_years_follow_the_project_dates`
+
+---
+
+<a id="e-projects-122"></a>
+
+### E-PROJECTS-122 · Fiscal years usable by a company
+
+`report` · trigger `called-by:BudgetYears.defaults` · applies to Fiscal Year · confidence high
+
+The fiscal years usable for a company are the enabled ones (`disabled` 0), ordered by start date, that either list no company at all or list this company. The year a date maps to is the first whose start and end include it. A date before the first year maps to the first year, and any other unmatched date, including one in a gap between two years, maps to the last year.
+
+**Evidence** [project_budgets.py L175–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L175-L187) `company_fiscal_years`; [project_budgets.py L190–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L190-L195) `year_containing`
+
+---
+
+<a id="e-projects-123"></a>
+
+### E-PROJECTS-123 · Budget periods and whether the project runs in them
+
+`report` · trigger `api:erpnext.projects.doctype.project.costing.project_budgets.get_budget_periods` · applies to Budget, Project · confidence high
+
+After checking read permission on the project, an unsaved project budget is built for the chosen split (default Monthly) and fiscal years, and its start and end dates are set from those years. Periods start on the first day of a month, step by 1, 3, 6 or 12 months for Monthly, Quarterly, Half-Yearly and Yearly, and each period end is cut to the budget end date. Each period is returned with `in_project` true when it overlaps the expected dates of the project (start on or before the expected end and end on or after the expected start, both ends included). When either expected date is missing every period counts as inside.
+
+**Refused when**
+
+- Refused when the user may not read the project.
+- Refused when the from fiscal year starts after the to fiscal year ends.
+- Refused when fiscal years must be defaulted and the company has none usable.
+
+**Evidence** [project_budgets.py L65–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L65-L81) `get_budget_periods`; [project_budgets.py L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L167-L172) `BudgetYears.runs_between`; [project_overview.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L45-L47) `check_access`; [budget.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L127-L138) `Budget.set_fiscal_year_dates`; [budget.py L349–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L349-L385) `Budget.get_budget_periods`; [project_budgets.py L152–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L152-L154) `BudgetYears.defaults`
+
+**Tests cited** `TestProjectAccounts.test_budget_years_follow_the_project_dates`
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "E-PROJECTS: rules 241 to 332"
+title: "E-PROJECTS: rules 244 to 362"
 description: "Rule catalogue for Projects and timesheets, part 3 of 3."
 sidebar:
   hidden: true
@@ -9,54 +9,6 @@ pagefind: true
 
 
 Part 3 of 3 for [Projects and timesheets](/kb/assets-projects/e-projects/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-projects-241"></a>
-
-### E-PROJECTS-241 · Template and overdue status normalisation
-
-`state` · trigger `validate` · applies to Task · confidence high
-
-A template task is forced to status Template and a non-template with status Template becomes Open. A task saved as Overdue that is not actually overdue becomes Working if it has `actual_time`, otherwise Open.
-
-**Evidence** [task.py L220–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L220-L226) `Task.validate_status`
-
----
-
-<a id="e-projects-242"></a>
-
-### E-PROJECTS-242 · Completing a task
-
-`state` · trigger `validate` · applies to Task · confidence high
-
-When the status changes to Completed, every task it depends on must be Completed or Cancelled, otherwise the save is refused. A missing `completed_on` becomes today and all assignments of the task are closed, ignoring permissions.
-
-**Refused when**
-
-- Refused when a predecessor is neither completed nor cancelled.
-
-**Evidence** [task.py L227–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L227-L240) `Task.validate_status`
-
-**Tests cited** `TestTask.test_completing_sets_completed_on`
-
----
-
-<a id="e-projects-243"></a>
-
-### E-PROJECTS-243 · Task progress range
-
-`validation` · trigger `validate` · applies to Task · confidence high
-
-`progress` outside 0 to 100 (inclusive bounds allowed) is refused. A Completed task has progress set to 100.
-
-**Refused when**
-
-- Refused when progress is below 0 or above 100.
-
-**Evidence** [task.py L242–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L242-L247) `Task.validate_progress`
-
-**Tests cited** `TestTask.test_negative_progress`
-
----
 
 <a id="e-projects-244"></a>
 
@@ -111,13 +63,14 @@ A task whose completion date (`completed_on`) is later than today is refused on 
 
 `validation` · trigger `validate` · applies to Task · confidence high
 
-A `parent_task` that is not flagged `is_group` refuses the save.
+A `parent_task` that is not flagged `is_group` refuses the save. The framework's tree check also refuses a parent that is the task itself or one of its descendants, when the parent changes.
 
 **Refused when**
 
 - Refused when the parent task is not a group task.
+- Refused when the parent is the task itself or a descendant.
 
-**Evidence** [task.py L286–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L286-L294) `Task.validate_parent_is_group`
+**Evidence** [task.py L286–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L286-L294) `Task.validate_parent_is_group`; [nestedset.py L245–248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L245-L248) `validate_loop`
 
 **Tests cited** `TestTask.test_parent_task_must_be_group`
 
@@ -151,7 +104,7 @@ A helper treats a row as updated when the project is new or there is no stored t
 
 **Open questions**
 
-- No caller of this helper was found.
+- A search of the erpnext and hrms sources found no caller of this helper.
 
 **Evidence** [project.py L256–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L256-L264) `Project.is_row_updated`
 
@@ -287,6 +240,10 @@ Unless the recursion check is switched off (`ignore_recursion_check`), the depen
 
 - Refused when the task depends on itself through other tasks.
 
+**Edge cases**
+
+- A loop in the parent hierarchy is refused separately by the framework's tree check ([E-PROJECTS-247](/kb/rules/e-projects-3/#e-projects-247)).
+
 **Evidence** [task.py L433–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L433-L452) `Task.check_recursion`
 
 **Tests cited** `TestTask.test_circular_reference`
@@ -311,7 +268,7 @@ The schedule end is the later of expected end `exp_end_date` and actual end `act
 
 `calculation` · trigger `on_update` · applies to Task · confidence high
 
-Only dependents with an expected start and status Open, Working or Overdue move. One starting at or before the schedule end moves to start after it. When this task's end moved earlier and the dependent started on the day after the old end, it moves back after the later of the new end and its other predecessors' ends, unless that is not earlier than the old end. Moved tasks are saved as reschedules, without the recursion check, so date conflicts only warn.
+Only dependents with an expected start and status Open, Working or Overdue move. One starting at or before the schedule end moves to start after it. When this task's end moved earlier and the dependent started on the day after the old end, it moves back after the later of the new end and its other predecessors' ends, unless that is not earlier than the old end. Moved tasks are saved as reschedules, without the recursion check, so date conflicts only warn. Each moved task is saved with the original save's permission setting, so a user who may not write a dependent is refused and the whole change fails; a moved task reschedules its own dependents in turn.
 
 **Evidence** [task.py L476–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L476-L493) `Task.reschedule_dependent_tasks`
 
@@ -351,6 +308,11 @@ The task's `exp_start_date` becomes the day after the given date at its previous
 
 From submitted Timesheet Detail rows naming the task: `total_costing_amount` is the sum of `base_costing_amount`, `total_billing_amount` of `base_billing_amount`, `actual_time` of `hours`, `act_start_date` the earliest `from_time` and `act_end_date` the latest `to_time`.
 
+**Edge cases**
+
+- With no submitted row the five values are written as empty.
+- Rows are matched by `task` and document status only.
+
 **Evidence** [task.py L403–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L403-L422) `Task.update_time_and_costing`
 
 ---
@@ -377,7 +339,11 @@ In a web form save of a new task or one whose project changes, the user needs wr
 
 `automation` · trigger `on_update` · applies to Task · confidence high
 
-A task with a parent is appended to the parent's `depends_on` with its subject when not already there, and the parent is saved.
+A task with a parent is appended to the parent's `depends_on` with its subject when not already there, and the parent is saved with the current user's permissions and all task validations.
+
+**Edge cases**
+
+- A user who may save the child but not the parent is refused when the row has to be added.
 
 **Evidence** [task.py L557–564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L557-L564) `Task.populate_depends_on`
 
@@ -401,14 +367,18 @@ When the parent changes (or the task is deleted) the row for this task is remove
 
 `validation` · trigger `on_trash` · applies to Task · confidence high
 
-A task with child tasks cannot be deleted. Otherwise the user needs access to its project (project users pass), the task is removed from its parent's dependencies and the tree updated, and after deletion the project is recalculated.
+A task with child tasks cannot be deleted. Otherwise the user needs access to its project (project users pass, and this is checked even when permissions are ignored), the task is removed from its parent's dependencies, and after deletion the project is recalculated. The tree routine is called with the parent unchanged, so it does not renumber the remaining tree positions.
 
 **Refused when**
 
 - Refused when child tasks exist.
 - Refused when the user may not access the project.
 
-**Evidence** [task.py L581–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L581-L588) `Task.on_trash`; [task.py L590–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L590-L591) `Task.after_delete`
+**Edge cases**
+
+- The framework's link check still refuses deletion while other records, such as another task's dependency rows, link to the task.
+
+**Evidence** [task.py L581–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L581-L588) `Task.on_trash`; [task.py L590–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L590-L591) `Task.after_delete`; [task.py L586–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L586-L588) `Task.on_trash`; [nestedset.py L51–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L51-L61) `update_nsm`; [delete_doc.py L185–198](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L185-L198) `delete_doc`
 
 **Tests cited** `TestTask.test_delete_child_task`
 
@@ -434,7 +404,11 @@ A task is overdue when it has an `exp_end_date` whose date is before today. Mark
 
 Once a day every task not Cancelled, Completed or Template is re-evaluated for Overdue, except Pending Review tasks whose `review_date` is after today.
 
-**Evidence** [task.py L636–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L636-L646) `set_tasks_as_overdue`; [hooks.py L568–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L568-L582) `<module>`
+**Edge cases**
+
+- A Pending Review task with no `review_date` is re-evaluated, since an empty date counts as today.
+
+**Evidence** [task.py L636–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L636-L646) `set_tasks_as_overdue`; [hooks.py L568–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L568-L582) `<module>`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 **Tests cited** `TestTask.test_overdue`
 
@@ -446,25 +420,29 @@ Once a day every task not Cancelled, Completed or Template is re-evaluated for O
 
 `permission` · trigger `api:erpnext.projects.doctype.task.task.check_if_child_exists` · applies to Task · confidence high
 
-With read permission on the task, returns links to all tasks whose `parent_task` is it.
+Before a task is un-grouped, `check_if_child_exists` returns form links to all tasks whose `parent_task` is the named task. Only read permission on the named task is checked: the child tasks are read without the user's permission filter and whatever their status.
 
 **Refused when**
 
 - Refused without read permission on the task.
 
-**Evidence** [task.py L603–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L603-L608) `check_if_child_exists`
+**Evidence** [task.py L603–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L603-L608) `check_if_child_exists`; [task.py L605–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L605-L608) `check_if_child_exists`
 
 ---
 
 <a id="e-projects-271"></a>
 
-### E-PROJECTS-271 · Project search for the task form
+### E-PROJECTS-271 · Project search callable of the task module
 
 `report` · trigger `api:erpnext.projects.doctype.task.task.get_project` · applies to Project · confidence high
 
-A permission-filtered search of projects matching the text on the name or any Project search field, ordered by name with paging.
+The callable `get_project` is a permission-filtered search of projects that match the typed text on the record name or on any Project search field, ordered by name with paging. It ignores any filters passed to it. The Task form does not use it: its `project` picker is set to the query `get_project_name`.
 
-**Evidence** [task.py L611–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L611-L624) `get_project`
+**Open questions**
+
+- No caller of `get_project` was found in the pinned sources.
+
+**Evidence** [task.py L611–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L611-L624) `get_project`; [task.py L613–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L613-L624) `get_project`; [task.js L19–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.js#L19-L23) `<module>`
 
 ---
 
@@ -474,9 +452,13 @@ A permission-filtered search of projects matching the text on the name or any Pr
 
 `state` · trigger `api:erpnext.projects.doctype.task.task.set_multiple_status` · applies to Task · confidence high
 
-The POST method sets the given status on each named task and saves it normally, so all task validations and permissions apply.
+The POST method `set_multiple_status` sets the given status on each named task and saves it normally, so all task validations and permissions apply. Tasks are saved one by one in the order received, with no sorting by dependency, so a request that completes a task before the tasks it depends on is refused and fails as a whole. The Task list offers this action only for the statuses Open and Completed.
 
-**Evidence** [task.py L627–633](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L627-L633) `set_multiple_status`
+**Refused when**
+
+- Refused when any one of the named tasks fails its validation or permission check, for example completing a task whose predecessors are neither Completed nor Cancelled.
+
+**Evidence** [task.py L627–633](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L627-L633) `set_multiple_status`; [task.py L628–633](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L628-L633) `set_multiple_status`; [task.py L227–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L227-L234) `Task.validate_status`; [task_list.js L14–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task_list.js#L14-L22) `<module>`
 
 ---
 
@@ -486,9 +468,18 @@ The POST method sets the given status on each named task and saves it normally, 
 
 `automation` · trigger `api:erpnext.projects.doctype.task.task.make_timesheet` · applies to Task, Timesheet · confidence high
 
-Builds an unsaved Timesheet with `parent_project` set to the task's project and one row with the task, project, `hours` equal to `actual_time`, and `completed` when the task is Completed.
+Builds an unsaved Timesheet with `parent_project` set to the task's project and one row with the task, project, `hours` equal to `actual_time`, and `completed` when the task is Completed. The user needs read permission on the task, and create permission on Timesheet unless strict user permissions are on.
 
-**Evidence** [task.py L649–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L649-L672) `make_timesheet`; [task.py L651–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L651-L661) `make_timesheet.set_missing_values`
+**Refused when**
+
+- Refused without read permission on the task.
+- Refused without create permission on Timesheet when strict user permissions are off.
+
+**Edge cases**
+
+- The row's hours are the task's time already logged, so saving unchanged logs it again.
+
+**Evidence** [task.py L649–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L649-L672) `make_timesheet`; [task.py L651–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L651-L661) `make_timesheet.set_missing_values`; [mapper.py L68–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L68-L101) `get_mapped_doc`
 
 ---
 
@@ -510,9 +501,9 @@ Returns permission-filtered tasks with `docstatus` below 2 under the given task 
 
 `automation` · trigger `api:erpnext.projects.doctype.task.task.add_node` · applies to Task · confidence high
 
-The POST method builds a task from the form values with the subject as name field; a parent equal to All Tasks or to the project is cleared, and the task is inserted with normal permissions.
+The POST method `add_node` builds a task from the form values of the tree view, using the subject as the name field, and inserts it with normal permissions. A parent equal to All Tasks or to the project is cleared. The method sets no project of its own: a node placed under a parent task takes the parent's project (and company) on validation only when it has none ([E-PROJECTS-250](/kb/rules/e-projects-3/#e-projects-250)).
 
-**Evidence** [task.py L703–714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L703-L714) `add_node`
+**Evidence** [task.py L703–714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L703-L714) `add_node`; [task.py L707–714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L707-L714) `add_node`; [task.py L314–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L314-L316) `Task.validate_parent_project`; [task.py L704–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L704-L705) `add_node`
 
 ---
 
@@ -522,9 +513,13 @@ The POST method builds a task from the form values with the subject as name fiel
 
 `automation` · trigger `api:erpnext.projects.doctype.task.task.add_multiple_tasks` · applies to Task · confidence high
 
-Each row with a `subject` becomes a new task. When the parent is All Tasks or the project itself the tasks are roots in that project; otherwise they go under the parent and take its project.
+`add_multiple_tasks` creates one new task for each row that has a `subject`; rows without one are skipped. When the given parent is All Tasks or the project itself the new tasks are roots in that project; otherwise they go under the parent and take the parent's project. The tasks are inserted one by one with the user's permissions in the order given, so a refusal on any one fails the whole request. Only `subject`, parent and project are set; other fields, including the company, take their ordinary defaults.
 
-**Evidence** [task.py L717–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L717-L732) `add_multiple_tasks`
+**Refused when**
+
+- Refused when any one new task fails its validation or permission check.
+
+**Evidence** [task.py L717–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L717-L732) `add_multiple_tasks`; [task.py L719–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L719-L732) `add_multiple_tasks`
 
 ---
 
@@ -534,9 +529,9 @@ Each row with a `subject` becomes a new task. When the parent is All Tasks or th
 
 `data-model` · trigger `called-by:framework` · applies to Task · confidence high
 
-Tasks are indexed on `lft` and `rgt`. The Task dashboard links activity such as Timesheet, and other documents, through the `task` field.
+Tasks are indexed on `lft` and `rgt`. The Task dashboard links Timesheet through the `task` field; with the HR application installed it also shows Expense Claim.
 
-**Evidence** [task.py L739–740](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L739-L740) `on_doctype_update`; [task_dashboard.py L4–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task_dashboard.py#L4-L10) `get_data`
+**Evidence** [task.py L739–740](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L739-L740) `on_doctype_update`; [task_dashboard.py L4–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task_dashboard.py#L4-L10) `get_data`; [dashboard_overrides.py L103–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/dashboard_overrides.py#L103-L108) `get_dashboard_for_project`; [hooks.py L350–350](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L350-L350) `<module>`
 
 ---
 
@@ -546,7 +541,7 @@ Tasks are indexed on `lft` and `rgt`. The Task dashboard links activity such as 
 
 `validation` · trigger `validate` · applies to Timesheet · confidence high
 
-Saving a timesheet runs in order: status, user, missing from times, row date checks, hours and billing hours, project/task/activity and overlap checks, access check on tasks and projects, cancelled task check, header dates, exchange rate, rates and amounts, header totals and percent billed.
+Saving a timesheet runs in order: status, user, missing from times, row date checks, hours and billing hours, project/task/activity and overlap checks, access check on tasks and projects, cancelled task check, header dates, exchange rate, rates and amounts, header totals and percent billed. Status is set first, so it reflects the percent billed held before this save recalculates it. With the HR application, an Inactive employee is also refused on validation ([H-LEAVE-275](/kb/rules/h-leave-3/#h-leave-275)).
 
 **Evidence** [timesheet.py L71–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L84) `Timesheet.validate`
 
@@ -558,15 +553,31 @@ Saving a timesheet runs in order: status, user, missing from times, row date che
 
 `defaulting` · trigger `validate` · applies to Timesheet · confidence high
 
-With no `currency` or the company currency the `exchange_rate` is 1. If the currency changed while the rate did not, the rate for `start_date` is fetched. Otherwise a rate of 0 or 1 is replaced by the looked-up rate when one is found, and a rate with value 0 is set to the lookup result even if empty; other rates are kept. The company currency falls back to the global default.
+With no `currency` or the company currency the `exchange_rate` is 1. If on a saved timesheet the currency changed while the rate did not, the rate on `start_date` is fetched and assigned even if none is found. Otherwise only a rate of 0 or 1 is looked up: an empty rate takes the result, a rate of 1 is kept when a rate exists and is replaced by the empty result when none exists. Other rates are kept. The company currency is that of `company`, else the global default.
+
+**Settings**
+
+- Accounts Settings.allow_stale
+- Accounts Settings.stale_days
+- Currency Exchange Settings.disabled
+
+**Refused when**
+
+- Refused when a non-system user's save needs a rate from the external provider.
+
+**Edge cases**
+
+- The lookup uses stored Currency Exchange records, their inverse, pegged rates and then an external provider; a failed fetch gives 0 with a message, and submission is then refused ([E-PROJECTS-280](/kb/rules/e-projects-3/#e-projects-280)).
+- A lookup that needs the external provider is refused for a user who is not a system user.
+- The stored record used is the latest dated on or before `start_date`, and unless stale rates are allowed it must fall inside the stale window. With the external service `disabled` and no stored or inverse record, the lookup gives 0.
 
 **Formula**
 
-company currency -&gt; exchange_rate = 1
+company currency or no currency -&gt; exchange_rate = 1
 
-**Evidence** [timesheet.py L86–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L86-L98) `Timesheet.set_exchange_rate`; [timesheet.py L100–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L100-L105) `Timesheet.is_currency_changed`; [timesheet.py L116–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L116-L119) `Timesheet.get_company_currency`
+**Evidence** [timesheet.py L86–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L86-L98) `Timesheet.set_exchange_rate`; [timesheet.py L100–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L100-L105) `Timesheet.is_currency_changed`; [timesheet.py L116–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L116-L119) `Timesheet.get_company_currency`; [utils.py L124–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L124-L160) `get_exchange_rate`; [utils.py L201–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L201-L212) `get_exchange_rate`; [utils.py L117–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L117-L137) `get_exchange_rate`; [utils.py L72–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L72-L97) `get_stored_exchange_rate`
 
-**Tests cited** `TestTimesheet.test_exchange_rate_follows_a_changed_currency`, `TestTimesheet.test_foreign_currency_timesheet_gets_the_exchange_rate_on_its_start_date`
+**Tests cited** `TestTimesheet.test_foreign_currency_timesheet_keeps_an_exchange_rate_of_one`, `TestTimesheet.test_draft_with_the_old_fallback_rate_of_one_cannot_be_submitted`, `TestTimesheet.test_company_currency_timesheet_resets_a_foreign_exchange_rate`, `TestTimesheet.test_exchange_rate_follows_a_changed_currency`
 
 ---
 
@@ -626,7 +637,11 @@ Discarding a draft timesheet sets its `status` field to Cancelled directly in th
 
 On a submitted timesheet, access is checked for the tasks and projects of rows whose totals-relevant values change or were removed. Then mandatory row fields are rechecked, tasks and projects updated, and the time logs revalidated.
 
-**Evidence** [timesheet.py L135–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L135-L136) `Timesheet.before_update_after_submit`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`
+**Edge cases**
+
+- The full validation does not run after submit: header totals, percent billed and status are not recalculated, and values that the revalidation changes are made after the rows are written.
+
+**Evidence** [timesheet.py L135–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L135-L136) `Timesheet.before_update_after_submit`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`; [document.py L1760–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1760-L1761) `Document.run_before_save_methods`
 
 ---
 
@@ -665,13 +680,13 @@ Unless permissions are ignored, the user needs select permission on every task i
 
 `calculation` · trigger `validate` · applies to Timesheet, Timesheet Detail · confidence high
 
-For rows with both from and to time, `hours` is the time difference in hours, billing hours are updated, and a row billing more hours than worked gets an orange warning, not a refusal.
+For rows with both from and to time, `hours` is the time difference in hours rounded to 6 decimals, billing hours are updated ([E-PROJECTS-287](/kb/rules/e-projects-3/#e-projects-287)), and a row billing more hours than worked gets an orange warning, not a refusal.
 
 **Formula**
 
 hours = to_time - from_time
 
-**Evidence** [timesheet.py L143–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L143-L148) `Timesheet.calculate_hours`; [timesheet_detail.py L60–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L60-L63) `TimesheetDetail.calculate_hours`; [timesheet_detail.py L155–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L155-L162) `TimesheetDetail.validate_billing_hours`
+**Evidence** [timesheet.py L143–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L143-L148) `Timesheet.calculate_hours`; [timesheet_detail.py L60–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L60-L63) `TimesheetDetail.calculate_hours`; [timesheet_detail.py L155–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L155-L162) `TimesheetDetail.validate_billing_hours`; [data.py L367–369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L367-L369) `time_diff_in_hours`
 
 ---
 
@@ -679,11 +694,24 @@ hours = to_time - from_time
 
 ### E-PROJECTS-287 · Billing hours defaulting
 
-`defaulting` · trigger `validate` · applies to Timesheet Detail · confidence high
+`defaulting` · trigger `validate (also wherever totals are recalculated)` · applies to Timesheet Detail · confidence high
 
-A non-billable row has `billing_hours` 0. A billable row takes `hours` when billing hours are zero, or when the worked hours changed since the last save while billing hours did not. Worked hours come from the times when both are set, else from `hours`.
+A time log row that is not billable (`is_billable` off) gets `billing_hours` 0. A billable row takes `billing_hours` equal to `hours` when the billing hours are zero or empty, or when the worked hours differ from those of the saved row while the billing hours are the same as saved. Worked hours are compared as the difference of `to_time` and `from_time` when both are set, else as `hours`. Otherwise the entered billing hours are kept.
 
-**Evidence** [timesheet_detail.py L65–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L65-L72) `TimesheetDetail.update_billing_hours`; [timesheet_detail.py L74–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L74-L80) `TimesheetDetail.is_hours_changed`; [timesheet_detail.py L82–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L82-L86) `TimesheetDetail.get_hours`; [timesheet.py L180–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L180-L182) `Timesheet.update_billing_hours`
+**Conditions**
+
+- The hours-changed test is true only when a saved version of the row exists.
+
+**Edge cases**
+
+- A billable row cannot keep zero billing hours: zero is replaced by the worked hours.
+- A new row with non-zero billing hours keeps them.
+
+**Porting notes**
+
+- The comparison of worked hours is exact; the saved and current values are both derived from the times where possible because typed hours can carry more decimals.
+
+**Evidence** [timesheet_detail.py L65–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L65-L72) `TimesheetDetail.update_billing_hours`; [timesheet_detail.py L74–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L74-L80) `TimesheetDetail.is_hours_changed`; [timesheet_detail.py L82–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L82-L86) `TimesheetDetail.get_hours`; [timesheet.py L158–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L158-L160) `Timesheet.calculate_total_amounts`; [timesheet_detail.py L98–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L98-L98) `TimesheetDetail.update_cost`; [document.py L1778–1786](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1778-L1786) `Document.load_doc_before_save`
 
 ---
 
@@ -695,7 +723,12 @@ A non-billable row has `billing_hours` 0. A billable row takes `hours` when bill
 
 All rows add to total hours and costing amounts. Only billable rows add to billable hours and billing amounts, and among them rows with a `sales_invoice` add to billed hours and amounts, in document and base currency. A non-billable row has `billing_rate` set to 0.
 
-**Evidence** [timesheet.py L150–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L150-L171) `Timesheet.calculate_total_amounts`; [timesheet.py L422–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L422-L424) `Timesheet.update_time_rates`
+**Edge cases**
+
+- The header totals are not rounded here.
+- The billing rate of a non-billable row is zeroed after its amounts were computed, so a `base_billing_rate` computed from an earlier rate can remain.
+
+**Evidence** [timesheet.py L150–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L150-L171) `Timesheet.calculate_total_amounts`; [timesheet.py L422–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L422-L424) `Timesheet.update_time_rates`; [timesheet_detail.py L106–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L106-L117) `TimesheetDetail.update_cost`; [timesheet.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L82-L83) `Timesheet.validate`
 
 ---
 
@@ -723,9 +756,9 @@ per_billed = total_billed_amount * 100 / total_billable_amount
 
 `state` · trigger `validate` · applies to Timesheet · confidence high
 
-Status follows `docstatus` (Draft, Submitted, Cancelled), becomes Billed when `per_billed` at field precision is at least 100, Partially Billed when between 0 and 100, and Completed when the header has a `sales_invoice`, which overrides the others.
+Status follows `docstatus` (Draft, Submitted, Cancelled), becomes Billed when `per_billed` rounded to field precision is at least 100, Partially Billed when between 0 and 100, and Completed when the header has a `sales_invoice`, which overrides the others, including Cancelled. During a save it is computed before `per_billed` is recalculated. The HR application replaces these rules ([H-CLAIMS-LIFECYCLE-318](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-318)).
 
-**Evidence** [timesheet.py L184–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L184-L194) `Timesheet.set_status`
+**Evidence** [timesheet.py L184–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L184-L194) `Timesheet.set_status`; [timesheet.py L72–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L72-L84) `Timesheet.validate`; [employee_timesheet.py L9–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_timesheet.py#L9-L24) `EmployeeTimesheet.set_status`
 
 ---
 
@@ -735,9 +768,13 @@ Status follows `docstatus` (Draft, Submitted, Cancelled), becomes Billed when `p
 
 `defaulting` · trigger `validate` · applies to Timesheet · confidence high
 
-`user` is the employee's `user_id`, or the document owner without an employee. Unless cancelled, `start_date` is the earliest row `from_time` date and `end_date` the latest `to_time` date.
+`user` is the employee's `user_id` (empty if the employee has none), or the document owner without an employee. Unless cancelled and when there are rows, `start_date` is the earliest row `from_time` date and `end_date` the latest `to_time` date.
 
-**Evidence** [timesheet.py L196–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L196-L197) `Timesheet.set_user`; [timesheet.py L199–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L199-L206) `Timesheet.set_dates`
+**Edge cases**
+
+- A row without `from_time` or `to_time` counts as today in these dates.
+
+**Evidence** [timesheet.py L196–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L196-L197) `Timesheet.set_user`; [timesheet.py L199–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L199-L206) `Timesheet.set_dates`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 ---
 
@@ -781,11 +818,15 @@ On submit every row needs `from_time`; on later saves a row may lack it if it ha
 
 `automation` · trigger `on_submit, on_cancel and on_update_after_submit` · applies to Timesheet, Task, Project · confidence high
 
-Each distinct task gets its time and costing totals recalculated and its status derived from time logs, saved ignoring permissions; a newly completed one without `completed_on` takes the last completed log's date, capped at today. Each distinct project is then recalculated and saved ignoring permissions.
+Each distinct task gets its time and costing totals recalculated and its status derived from time logs, saved ignoring permissions; a newly completed one without `completed_on` takes the last completed log's date, capped at today. Each distinct project is then recalculated and saved ignoring permissions. Saving a task runs all task validations, so completing it through a time log is refused while a predecessor is neither Completed nor Cancelled, which also undoes the submit or cancel.
 
-**Evidence** [timesheet.py L241–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L241-L262) `Timesheet.update_task_and_project`; [timesheet.py L218–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L218-L219) `Timesheet.on_cancel`
+**Refused when**
 
-**Tests cited** `TestTimesheet.test_task_completed_by_a_time_log_is_completed_on_the_log_date`
+- Refused when a predecessor of a task being completed is neither completed nor cancelled.
+
+**Evidence** [timesheet.py L241–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L241-L262) `Timesheet.update_task_and_project`; [timesheet.py L218–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L218-L219) `Timesheet.on_cancel`; [task.py L227–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L227-L234) `Task.validate_status`
+
+**Tests cited** `TestTimesheet.test_task_completed_by_a_time_log_is_completed_on_the_log_date`, `TestTimesheet.test_task_completed_on_ignores_later_unchecked_time_logs`
 
 ---
 
@@ -795,7 +836,7 @@ Each distinct task gets its time and costing totals recalculated and its status 
 
 `state` · trigger `called-by:update_task_and_project` · applies to Task, Timesheet · confidence high
 
-A Completed or Cancelled task keeps its status. Otherwise, from submitted rows for the task: none gives Open, any row marked completed gives Completed, else Working.
+A Completed or Cancelled task keeps its status. Otherwise, from submitted rows for the task: none gives Open, any row marked completed gives Completed, else Working. The derived value replaces any other status, including Pending Review and Overdue.
 
 **Evidence** [timesheet.py L461–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L461-L473) `get_task_status`; [timesheet.py L476–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L476-L481) `get_last_completed_log_time`
 
@@ -842,25 +883,39 @@ Negative `hours` or a `to_time` before `from_time` refuses the save.
 
 `validation` · trigger `validate` · applies to Timesheet Detail · confidence high
 
-Each row gets its to time set, overlap check, project taken from its task, parent project check, task project check and, when the activity type differs from the one saved on a submitted version (always for drafts), the disabled activity check.
+For each row in turn: `to_time` is reset from `from_time` plus `hours`; the overlap checks run; a row with a task and no project takes the task's project; when the timesheet has `parent_project` the row project must equal it, so an empty row project also fails; a row with task and project must not name a task of a different project; and the activity type must not be disabled. The last check is skipped only for a row of a submitted timesheet whose activity type is unchanged.
 
-**Evidence** [timesheet.py L277–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L277-L291) `Timesheet.validate_time_logs`; [timesheet.py L330–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L330-L332) `Timesheet.set_project`; [timesheet.py L334–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L334-L336) `Timesheet.validate_project`
+**Refused when**
+
+- Refused when the row project differs from the timesheet project.
+- Refused when the task belongs to another project.
+- Refused when the activity type is disabled.
+
+**Evidence** [timesheet.py L277–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L277-L291) `Timesheet.validate_time_logs`; [timesheet_detail.py L48–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L48-L53) `TimesheetDetail.set_to_time`; [timesheet_detail.py L57–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L57-L58) `TimesheetDetail.set_project`; [timesheet_detail.py L129–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L129-L136) `TimesheetDetail.validate_parent_project`; [timesheet_detail.py L140–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L140-L147) `TimesheetDetail.validate_task_project`; [timesheet_detail.py L149–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L149-L153) `TimesheetDetail.validate_activity_type`
 
 ---
 
 <a id="e-projects-299"></a>
 
-### E-PROJECTS-299 · Row end time from hours
+### E-PROJECTS-299 · Row end time from start time and hours
 
-`defaulting` · trigger `validate` · applies to Timesheet Detail · confidence high
+`defaulting` · trigger `validate, on_update_after_submit` · applies to Timesheet Detail · confidence medium
 
-With `from_time` and `hours`, `to_time` is reset to from time plus hours when it differs by one second or more.
+When a time log row has both `from_time` and `hours` (non-zero), the system computes `from_time` plus `hours` and writes it to `to_time` if it differs from the current `to_time` by 1 second or more in either direction. Rows lacking either value are left alone. During a draft save the hours of a row with both times have already been recomputed from the times, so this step mainly fills a missing `to_time`.
+
+**Edge cases**
+
+- An empty `to_time` is compared with the current date and time, so it is filled unless the computed end falls within 1 second of now.
+
+**Porting notes**
+
+- On an update after submit the hook runs after the document has been written, so a value changed here stays in memory unless saved separately (inference from the framework event order).
 
 **Formula**
 
 to_time = from_time + hours
 
-**Evidence** [timesheet_detail.py L46–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L46-L53) `TimesheetDetail.set_to_time`
+**Evidence** [timesheet_detail.py L46–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L46-L53) `TimesheetDetail.set_to_time`; [timesheet.py L284–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L284-L285) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`; [timesheet.py L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L85) `Timesheet.validate`; [data.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L151-L166) `get_datetime`; [timesheet.py L143–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L143-L146) `Timesheet.calculate_hours`
 
 ---
 
@@ -868,11 +923,11 @@ to_time = from_time + hours
 
 ### E-PROJECTS-300 · Row project follows the task
 
-`defaulting` · trigger `validate` · applies to Timesheet Detail, Task · confidence high
+`defaulting` · trigger `validate, on_update_after_submit` · applies to Timesheet Detail, Task · confidence high
 
-On save, a time log row that names a task but has no project takes the project stored on that task. A row that already has a project keeps it.
+On save of a draft and on update of a submitted timesheet, a time log row that names a `task` but has no `project` takes the `project` stored on that Task. A row that already has a project keeps it. A Task without a project leaves the row without one. This happens after the overlap check and before the two project checks of [E-PROJECTS-301](/kb/rules/e-projects-3/#e-projects-301), so those checks see the filled value.
 
-**Evidence** [timesheet_detail.py L55–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L55-L58) `TimesheetDetail.set_project`
+**Evidence** [timesheet_detail.py L55–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L55-L58) `TimesheetDetail.set_project`; [timesheet.py L284–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L284-L289) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`
 
 ---
 
@@ -880,16 +935,16 @@ On save, a time log row that names a task but has no project takes the project s
 
 ### E-PROJECTS-301 · Row project must match the timesheet and task
 
-`validation` · trigger `validate` · applies to Timesheet Detail · confidence high
+`validation` · trigger `validate, on_update_after_submit` · applies to Timesheet Detail · confidence high
 
-When the timesheet has a `parent_project` every row must carry that project. A row's task, if it has a project, must be in the row's project.
+When the timesheet has a `parent_project`, every time log row must carry exactly that project; a row with no project also fails. When a row has both a `task` and a `project`, and the Task has a project of its own, the two projects must be the same. A Task without a project is accepted under any row project.
 
 **Refused when**
 
-- Refused when a row project differs from the header project.
-- Refused when the task belongs to another project.
+- A row project differs from (or is missing against) the header project: refused naming the row and the header project.
+- The Task of a row belongs to another project: refused naming the row, the task and the row project.
 
-**Evidence** [timesheet_detail.py L129–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L129-L136) `TimesheetDetail.validate_parent_project`; [timesheet_detail.py L138–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L138-L147) `TimesheetDetail.validate_task_project`
+**Evidence** [timesheet_detail.py L129–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L129-L136) `TimesheetDetail.validate_parent_project`; [timesheet_detail.py L138–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L138-L147) `TimesheetDetail.validate_task_project`; [timesheet.py L288–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L288-L289) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`
 
 ---
 
@@ -897,15 +952,19 @@ When the timesheet has a `parent_project` every row must carry that project. A r
 
 ### E-PROJECTS-302 · Disabled activity types are refused
 
-`validation` · trigger `validate` · applies to Timesheet Detail, Activity Type · confidence high
+`validation` · trigger `validate, on_update_after_submit` · applies to Timesheet Detail, Activity Type · confidence high
 
-A time log row whose Activity Type is flagged `disabled` refuses the save, naming the row and the activity type. A row without an activity type passes this check.
+A time log row whose Activity Type is flagged `disabled` refuses the save, naming the row and the activity type. A row without an activity type passes. When the saved document was already submitted (`docstatus` 1), only rows whose `activity_type` differs from the saved value for the same row are checked, so a submitted timesheet keeps an activity type disabled later. On a draft every row with an activity type is checked.
+
+**Conditions**
+
+- The flag is read through the document cache.
 
 **Refused when**
 
 - Refused when the activity type is disabled.
 
-**Evidence** [timesheet_detail.py L149–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L149-L153) `TimesheetDetail.validate_activity_type`
+**Evidence** [timesheet_detail.py L149–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L149-L153) `TimesheetDetail.validate_activity_type`; [timesheet.py L277–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L277-L291) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`
 
 ---
 
@@ -938,9 +997,13 @@ Each row is checked against other time of the same `user` and of the same `emplo
 
 `calculation` · trigger `called-by:validate_overlap_for` · applies to Timesheet Detail · confidence high
 
-Overlap with other draft or submitted timesheets means the row starts or ends strictly inside an existing log, or covers it entirely; logs touching end to start do not overlap. Rows of the same timesheet sharing the same value are compared the same way, and such an internal overlap reports the timesheet itself.
+Overlap with other draft or submitted timesheets means the row starts or ends strictly inside an existing log, or covers it entirely; logs touching end to start do not overlap. Rows of the same timesheet are compared the same way: rows carry no user or employee field, so the value test matches every other row, and such an internal overlap reports the timesheet itself.
 
-**Evidence** [timesheet.py L351–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L351-L381) `Timesheet.get_overlap_for`; [timesheet.py L383–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L383-L403) `Timesheet.check_internal_overlap`
+**Edge cases**
+
+- A row still without from and to time is compared with other timesheets as if both were the current time.
+
+**Evidence** [timesheet.py L351–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L351-L381) `Timesheet.get_overlap_for`; [timesheet.py L383–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L383-L403) `Timesheet.check_internal_overlap`; [data.py L165–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L165-L166) `get_datetime`
 
 **Tests cited** `TestTimesheet.test_timesheet_not_overlapping_with_continuous_timelogs`
 
@@ -956,21 +1019,33 @@ When the employee of a saved timesheet changes, a row with an activity type whos
 
 **Evidence** [timesheet.py L405–410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L405-L410) `Timesheet.update_cost`; [timesheet.py L412–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L412-L420) `Timesheet.clear_unchanged_rates`
 
+**Tests cited** `TestTimesheet.test_rates_follow_a_changed_employee`, `TestTimesheet.test_rate_changed_with_the_employee_is_kept`
+
 ---
 
 <a id="e-projects-306"></a>
 
 ### E-PROJECTS-306 · Row rates and amounts
 
-`calculation` · trigger `validate` · applies to Timesheet Detail, Activity Cost · confidence high
+`calculation` · trigger `validate (called-by:Timesheet.update_cost)` · applies to Timesheet Detail, Activity Cost · confidence high
 
-A missing costing rate, or billing rate on a billable row, is filled from the activity cost when the row has an activity type and a non-zero exchange rate; entered rates are kept. Amounts are billing rate times billing hours and costing rate times hours; base rates and amounts multiply by the exchange rate, rounded to field precision.
+For each time log row the billing hours are first brought up to date. A rate lookup from the activity cost is made only when the row has an `activity_type`, the timesheet `exchange_rate` is non-zero, and either `costing_rate` is zero or the row is billable and `billing_rate` is zero. Each rate keeps its non-zero entered value and otherwise takes the looked-up value, else 0. `billing_amount` is `billing_rate` times `billing_hours` and `costing_amount` is `costing_rate` times `hours`, neither rounded. The four base values are the rate or amount times the exchange rate, each rounded to the precision of its field.
+
+**Conditions**
+
+- The lookup uses the timesheet `employee`, `currency` and `start_date`.
+
+**Edge cases**
+
+- An empty or zero exchange rate gives base values of 0 and no lookup.
+- A non-billable row can receive a looked-up `billing_rate` here; the totals step then sets `billing_rate` to 0 ([E-PROJECTS-288](/kb/rules/e-projects-3/#e-projects-288)) without recomputing `base_billing_rate`, which keeps the converted rate.
+- When the employee of a saved timesheet changes, unchanged rates are cleared first ([E-PROJECTS-305](/kb/rules/e-projects-3/#e-projects-305)).
 
 **Formula**
 
-billing_amount = billing_rate * billing_hours; costing_amount = costing_rate * hours; base = value * exchange_rate
+billing_amount = billing_rate * billing_hours; costing_amount = costing_rate * hours; each base value = round(document currency value * exchange_rate, precision of the base field)
 
-**Evidence** [timesheet_detail.py L88–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L88-L120) `TimesheetDetail.update_cost`
+**Evidence** [timesheet_detail.py L88–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L88-L120) `TimesheetDetail.update_cost`; [timesheet.py L405–410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L405-L410) `Timesheet.update_cost`; [timesheet.py L422–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L422-L424) `Timesheet.update_time_rates`; [timesheet.py L158–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L158-L160) `Timesheet.calculate_total_amounts`
 
 ---
 
@@ -992,9 +1067,11 @@ Cancelling a Sales Invoice loads each timesheet of its `timesheets` rows, unlink
 
 `report` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_projectwise_timesheet_data` · applies to Timesheet, Timesheet Detail · confidence high
 
-Returns submitted, billable time logs without a `sales_invoice` from timesheets the user may list, restricted to permitted or blank projects, optionally filtered by project, timesheet, customer (or blank customer) and from date range, ordered by `from_time`.
+Returns submitted, billable time logs that have no `sales_invoice`, from timesheets the user may list. Rows are limited to projects the user may list or to rows without a project; when the user may list no project, only rows without a project remain. Optional filters are project, timesheet, customer (rows of that customer or without a customer) and a date range on `from_time`, which applies only when both `from_time` and `to_time` are given. There is no company filter. Results are ordered by `from_time`, and the result is empty when the user may list no timesheet. Sales Invoice uses the query both to add timesheet rows (by project and customer) and to fill billing hours and amount on existing rows.
 
-**Evidence** [timesheet.py L484–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L484-L540) `get_projectwise_timesheet_data`
+**Evidence** [timesheet.py L484–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L484-L540) `get_projectwise_timesheet_data`; [timesheet.py L495–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L495-L540) `get_projectwise_timesheet_data`; [sales_invoice.py L1733–1741](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1733-L1741) `SalesInvoice.add_timesheet_data`; [sales_invoice.py L1671–1674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1671-L1674) `SalesInvoice.set_billing_hours_and_amount`
+
+**Tests cited** `TestTimesheet.test_get_projectwise_timesheet_data_without_allowed_projects`
 
 ---
 
@@ -1004,7 +1081,7 @@ Returns submitted, billable time logs without a `sales_invoice` from timesheets 
 
 `report` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_timesheet_detail_rate` · applies to Timesheet, Timesheet Detail · confidence high
 
-Returns a time log's `billing_amount`, converted from the timesheet currency into the asked currency when the timesheet has one; 0 when not found or not permitted.
+Returns a time log's `billing_amount`, converted from the timesheet currency into the asked currency when the timesheet has one, at today's exchange rate rather than the log date's; 0 when not found or not permitted.
 
 **Evidence** [timesheet.py L543–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L543-L576) `get_timesheet_detail_rate`
 
@@ -1028,13 +1105,13 @@ Lists distinct permitted timesheets with status Submitted or Payslip, submitted 
 
 `report` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_timesheet_data` · applies to Timesheet, Timesheet Detail · confidence medium
 
-With a project, the first unbilled log of that project on the timesheet gives hours, amount and row id (the amount key is read from a field the log query does not return). Without one, hours are `total_billable_hours` and amount is billable minus billed amount.
+The callable `get_timesheet_data` returns billable hours, billing amount and a time log row id for one timesheet. With a project it takes the first unbilled log of that project on the timesheet ([E-PROJECTS-308](/kb/rules/e-projects-3/#e-projects-308)); the amount is read from a key named `billing_amt`, which that log query does not return. Without a project the timesheet is read through a permission-filtered query by name: hours are `total_billable_hours`, amount is `total_billable_amount` minus `total_billed_amount`, and no row id is returned. A timesheet the query does not list gives empty values. No caller of this callable was found; the Sales Invoice form method of the same name calls a different endpoint.
 
 **Open questions**
 
 - The project branch reads `billing_amt`, which the log query does not select.
 
-**Evidence** [timesheet.py L614–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L614-L632) `get_timesheet_data`
+**Evidence** [timesheet.py L614–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L614-L632) `get_timesheet_data`; [timesheet.py L615–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L615-L632) `get_timesheet_data`
 
 ---
 
@@ -1044,18 +1121,27 @@ With a project, the first unbilled log of that project on the timesheet gives ho
 
 `automation` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.make_sales_invoice` · applies to Timesheet, Sales Invoice · confidence high
 
-Requires read permission on the timesheet. Builds an unsaved invoice for the unbilled billable hours, with an average rate, company, project (header project, or the single project of unbilled rows), customer and its price list, currency, an optional item line, and one `timesheets` row per unbilled billable log, then recalculates.
+`make_sales_invoice` requires read permission on the timesheet and builds an unsaved Sales Invoice; it saves nothing and does not test the timesheet status or `docstatus`. The unbilled hours are `total_billable_hours` minus `total_billed_hours`, and the average rate is the unbilled amount (`total_billable_amount` minus `total_billed_amount`) divided by those hours, unrounded. The invoice takes the company, the header project or else the single project of the unbilled billable logs, the customer and its `default_price_list` when a customer is passed, the currency only when `currency` is passed, and an item line with that quantity and rate only when `item_code` is given. One `timesheets` row is added for each billable log that has no `sales_invoice`, copying project name, from and to time, billing hours, billing amount, the log name as `timesheet_detail`, activity type and description. The amounts are copied in the timesheet currency without conversion. Billing amount calculation and missing values are then run on the invoice.
+
+**Conditions**
+
+- The customer and its `default_price_list` are applied only when `customer` is given.
 
 **Refused when**
 
-- Refused when there are no billable hours.
-- Refused when all billable hours are already billed.
+- Refused when the user may not read the timesheet.
+- Refused when the billable hours total is zero or empty.
+- Refused when billable hours and billed hours are exactly equal, that is, all billable hours are already billed.
+
+**Edge cases**
+
+- The invoice project is left empty when the header has none and the unbilled billable logs name more than one project, counting an empty project as one of them.
 
 **Formula**
 
 billing_rate = (total_billable_amount - total_billed_amount) / (total_billable_hours - total_billed_hours)
 
-**Evidence** [timesheet.py L635–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L635-L687) `make_sales_invoice`
+**Evidence** [timesheet.py L635–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L635-L687) `make_sales_invoice`; [timesheet.py L636–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L636-L665) `make_sales_invoice`; [timesheet.py L667–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L667-L687) `make_sales_invoice`
 
 **Tests cited** `TestTimesheet.test_sales_invoice_from_timesheet`, `TestTimesheet.test_sales_invoice_from_timesheet_needs_timesheet_read`
 
@@ -1063,17 +1149,17 @@ billing_rate = (total_billable_amount - total_billed_amount) / (total_billable_h
 
 <a id="e-projects-313"></a>
 
-### E-PROJECTS-313 · Permission to read activity rates
+### E-PROJECTS-313 · Activity cost lookup: permissions and inputs of the callable method
 
 `permission` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_activity_cost` · applies to Activity Cost, Activity Type, Employee · confidence high
 
-The rate lookup is refused without read permission on Timesheet, without select permission on a named Activity Type, or on the given Employee.
+The callable method `get_activity_cost` is refused without read permission on Timesheet, when no activity type is given or the user lacks select permission on it, or when an employee is given and the user lacks select permission on that Employee. The activity type, and the employee when given, are first converted to text, so that a structured value cannot act as a query filter. After the checks it passes `employee`, `activity_type`, `currency` and `transaction_date` to the rate lookup of [E-PROJECTS-314](/kb/rules/e-projects-3/#e-projects-314) and returns its result.
 
 **Refused when**
 
-- Refused without Timesheet read permission.
-- Refused without access to the activity type.
-- Refused without access to the employee.
+- Refused as not permitted when the user may not read Timesheet.
+- Refused when no activity type is given or the user may not select it.
+- Refused when an employee is given and the user may not select it.
 
 **Evidence** [timesheet.py L690–710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L690-L710) `get_activity_cost`
 
@@ -1083,15 +1169,30 @@ The rate lookup is refused without read permission on Timesheet, without select 
 
 ### E-PROJECTS-314 · Activity rate lookup and conversion
 
-`calculation` · trigger `called-by:TimesheetDetail.update_cost` · applies to Activity Cost, Activity Type · confidence high
+`calculation` · trigger `called-by:TimesheetDetail.update_cost, get_activity_cost` · applies to Activity Cost, Activity Type · confidence high
 
-Rates come from the Activity Cost of the employee and activity type, else the Activity Cost with no employee, else the Activity Type. In a currency other than the global default they are converted at the transaction date rate; a missing rate is refused.
+The costing and billing rates for an employee and activity type are taken from the first of these that returns a record: the Activity Cost with that `employee` and `activity_type`; then, only if an employee was given, the Activity Cost of the activity type whose employee is not set; then the Activity Type itself. When no employee is given, the first lookup matches only Activity Cost records with a null employee. If nothing is found the result is empty. When a record is found and a `currency` is given that differs from the global default currency, both rates are multiplied by the exchange rate from the global default currency to that currency on the transaction date, without rounding.
+
+**Conditions**
+
+- No permission check is made here; the callable method does it ([E-PROJECTS-313](/kb/rules/e-projects-3/#e-projects-313)).
 
 **Refused when**
 
-- Refused when no exchange rate is found for the date.
+- A conversion is needed and no exchange rate (or a zero one) is found: refused, asking for a Currency Exchange record for the date.
+- A currency code that does not exist as a Currency is refused by the rate lookup.
 
-**Evidence** [timesheet.py L713–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L713-L752) `_get_activity_cost`
+**Edge cases**
+
+- The stored rates are treated as global default currency amounts, not company currency amounts.
+- Without a transaction date the lookup uses the current date.
+- The first record found is used even when its rates are zero; later sources are not consulted.
+
+**Porting notes**
+
+- The exchange rate lookup tries a stored Currency Exchange record, then the inverse of a reverse record, and may call an external provider (see the shared currency rules).
+
+**Evidence** [timesheet.py L719–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L719-L752) `_get_activity_cost`; [utils.py L105–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L105-L135) `get_exchange_rate`; [query.py L767–784](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L767-L784) `Engine._build_criterion_for_simple_filter`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
 **Tests cited** `TestTimesheet.test_employee_activity_cost_is_converted_to_the_timesheet_currency`, `TestTimesheet.test_default_activity_cost_applies_to_employees_without_their_own`
 
@@ -1101,23 +1202,51 @@ Rates come from the Activity Cost of the employee and activity type, else the Ac
 
 ### E-PROJECTS-315 · Timesheet calendar events
 
-`report` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_events` · applies to Timesheet, Timesheet Detail · confidence high
+`permission` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_events` · applies to Timesheet, Timesheet Detail · confidence high
 
-Returns permission-filtered time logs of draft and submitted timesheets overlapping the window, titled with the timesheet and hours rounded to 2 decimals, not all-day.
+The calendar method `get_events` is refused when the user has no permission to read Timesheet. It applies the caller's filters, which arrive as JSON text, and the user's permission conditions. A time log is returned when its `from_time` is at or before the window end, its `to_time` is at or after the window start and its timesheet has `docstatus` below 2 (draft or submitted). Each event gives the log name, parent timesheet, the log `docstatus` as status, start, end, hours, activity type, project and a title made of the timesheet name and the hours rounded to 2 decimals, with `allDay` 0.
 
-**Evidence** [timesheet.py L755–781](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L755-L781) `get_events`
+**Refused when**
+
+- The user has no read permission on Timesheet: refused as not permitted.
+
+**Edge cases**
+
+- A log missing either time never matches the window.
+
+**Open questions**
+
+- The calendar view offers a project filter although the query conditions are built for Timesheet; how a project filter is resolved was not traced.
+
+**Evidence** [timesheet.py L755–781](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L755-L781) `get_events`; [timesheet.py L756–781](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L756-L781) `get_events`; [calendar.py L24–31](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/calendar.py#L24-L31) `get_event_conditions`; [timesheet_calendar.js L16–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet_calendar.js#L16-L31) `<module>`
 
 ---
 
 <a id="e-projects-316"></a>
 
-### E-PROJECTS-316 · Portal timesheet list
+### E-PROJECTS-316 · Portal timesheet list: rows
 
-`report` · trigger `api:portal` · applies to Timesheet, Timesheet Detail · confidence high
+`report` · trigger `api:portal` · applies to Timesheet, Timesheet Detail · confidence medium
 
-Website users linked to customers see submitted timesheet rows tied to their non-cancelled Sales Invoices or their projects, ordered by `end_date` and paged; others get nothing. The list context sets the title, sidebar, search and templates, and the Timesheet dashboard links Sales Invoice.
+The portal list returns time log rows only for a website user who is a portal user of at least one Customer. It first collects the customers' Sales Invoices that are not cancelled (`docstatus` other than 2) and their Projects; with neither it returns an empty list. It then returns rows of submitted timesheets (`docstatus` 1) where the timesheet `sales_invoice` or the row `sales_invoice` is one of those invoices, or the row `project` is one of those projects. Each row gives the timesheet name, activity type, status, billing hours, project and a `sales_invoice` value, ordered by timesheet `end_date` ascending, 20 per page by default from `limit_start`.
 
-**Evidence** [timesheet.py L784–831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L784-L831) `get_timesheets_list`; [timesheet.py L834–843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L834-L843) `get_list_context`; [timesheet_dashboard.py L4–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet_dashboard.py#L4-L8) `get_data`
+**Conditions**
+
+- Website user (user type Website User) linked through Portal User to a Customer.
+
+**Edge cases**
+
+- Users who are not website users, or have no customer link, get an empty mapping rather than a list.
+- The search text, filters and ordering passed by the portal are ignored.
+- The `sales_invoice` column is built by combining the header and row fields with the query builder operator for logical OR, not by falling back from one to the other, so it does not reliably carry an invoice name.
+
+**Open questions**
+
+- What value the database returns for the combined `sales_invoice` column was not established; a re-implementation probably wants the header invoice, else the row invoice.
+
+**Evidence** [timesheet.py L784–798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L784-L798) `get_timesheets_list`; [timesheet.py L801–831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L801-L831) `get_timesheets_list`; [website_list_for_contact.py L308–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L308-L316) `get_parents_for_user`; [user.py L430–431](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/user.py#L430-L431) `is_website_user`
+
+**Tests cited** `TestTimesheet.test_portal_lists_only_submitted_timesheets`
 
 ---
 
@@ -1127,13 +1256,13 @@ Website users linked to customers see submitted timesheet rows tied to their non
 
 `report` · trigger `report:Daily Timesheet Summary` · applies to Timesheet, Timesheet Detail · confidence high
 
-The date range is validated first. With a from or to date the day bounds 00:00:00 and 24:00:00 are used: rows must start at or after the from date and before the end of the to date. Only submitted timesheets (`docstatus` 1) the user's permission conditions allow are included.
+The report first refuses a From Date later than the To Date. When either date is given, the lower bound is the From Date at 00:00:00 and the upper bound is the To Date at 24:00:00: a row is included when its `from_time` is at or after the lower bound and before the upper bound. Each bound applies only if its date is given. Only rows of submitted timesheets (`docstatus` 1) are read, further limited by the user's Timesheet permission conditions.
 
 **Refused when**
 
-- The framework date range check refuses an invalid range.
+- The From Date is later than the To Date: refused.
 
-**Evidence** [daily_timesheet_summary.py L12–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py#L12-L24) `execute`; [daily_timesheet_summary.py L57–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py#L57-L68) `get_conditions`
+**Evidence** [daily_timesheet_summary.py L12–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py#L12-L24) `execute`; [daily_timesheet_summary.py L57–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py#L57-L68) `get_conditions`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
 
 ---
 
@@ -1143,7 +1272,7 @@ The date range is validated first. With a from or to date the day bounds 00:00:0
 
 `report` · trigger `report:Daily Timesheet Summary` · applies to Timesheet, Timesheet Detail · confidence high
 
-One row per time log: timesheet, employee and name, from and to time, hours, activity type, task, project and timesheet status, ordered by timesheet name.
+The report returns one row per time log with the columns Timesheet, Employee, Employee Name, From Datetime, To Datetime, Hours, Activity Type, Task, Project and the timesheet Status. Rows are ordered by timesheet name only; the order of logs within one timesheet is not specified. No totals are computed.
 
 **Evidence** [daily_timesheet_summary.py L42–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py#L42-L54) `get_data`; [daily_timesheet_summary.py L27–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py#L27-L39) `get_column`
 
@@ -1155,13 +1284,17 @@ One row per time log: timesheet, employee and name, from and to time, hours, act
 
 `report` · trigger `report:Delayed Tasks Summary` · applies to Task · confidence high
 
-After a date range check, permitted tasks are listed with a delay in days: with an `exp_end_date`, completion date minus it when `completed_on` is set, 0 for Completed without it, otherwise today minus it; 0 without an end date. Negative delays mean early. Rows are sorted by delay, largest first.
+After refusing a From Date later than the To Date, the report lists the Tasks the user may see and gives each a delay in whole days. With an `exp_end_date`, the delay is `completed_on` minus `exp_end_date` when `completed_on` is set; 0 when the status is Completed but `completed_on` is empty; otherwise today minus `exp_end_date`. Without an end date it is 0. Negative values mean early or not yet due. Rows are fetched in order of `creation` and then sorted by delay, largest first, so equal delays keep the creation order. Status and priority are returned translated.
+
+**Refused when**
+
+- The From Date is later than the To Date: refused.
 
 **Formula**
 
 delay = date_diff(completed_on or today, exp_end_date)
 
-**Evidence** [delayed_tasks_summary.py L12–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L12-L19) `execute`; [delayed_tasks_summary.py L22–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L22-L59) `get_data`
+**Evidence** [delayed_tasks_summary.py L12–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L12-L19) `execute`; [delayed_tasks_summary.py L22–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L22-L59) `get_data`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
 
 **Tests cited** `TestDelayedTasksSummary.test_delayed_tasks_summary`
 
@@ -1173,9 +1306,14 @@ delay = date_diff(completed_on or today, exp_end_date)
 
 `report` · trigger `report:Delayed Tasks Summary` · applies to Task · confidence high
 
-Template and Cancelled tasks are excluded. Priority, status and project filter directly (a chosen status replaces the Cancelled exclusion). From date requires `exp_end_date` on or after it; to date requires `exp_start_date` before the following day.
+The report excludes template tasks (`is_template`) and Cancelled tasks. The `priority`, `status` and `project` filters match exactly, and a chosen status replaces the Cancelled exclusion. A From Date keeps tasks whose `exp_end_date` is on or after it. A To Date keeps tasks whose `exp_start_date` is before the start of the following day. Columns are task, subject, project, status, priority, progress, expected start date, expected end date, actual end date (`completed_on`) and delay in days.
 
-**Evidence** [delayed_tasks_summary.py L62–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L62-L73) `get_conditions`; [delayed_tasks_summary.py L108–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L108-L137) `get_columns`
+**Edge cases**
+
+- A task with no expected end date is dropped by the From Date filter.
+- A task with no expected start date passes the To Date filter, because the framework replaces the empty date with a very early one for a less-than comparison.
+
+**Evidence** [delayed_tasks_summary.py L62–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L62-L73) `get_conditions`; [delayed_tasks_summary.py L108–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py#L108-L137) `get_columns`; [query.py L2055–2119](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L2055-L2119) `Engine._should_apply_ifnull`; [query.py L2036–2040](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L2036-L2040) `Engine._get_ifnull_fallback`
 
 ---
 
@@ -1197,7 +1335,12 @@ Tasks with delay above 0 count as Delayed and the rest as On Track, shown as a p
 
 `report` · trigger `report:Project Summary` · applies to Project, Task · confidence high
 
-Permitted projects matching the filters, ordered by `expected_end_date`, show status, type, `percent_complete`, dates and counts of all tasks, Completed tasks and tasks with status Overdue. Task counts are read without a permission filter.
+The report lists the Projects the user may see, applying the chosen report filters directly as field filters, ordered by `expected_end_date`. Each row shows name, project name, type, status, total tasks, completed tasks, overdue tasks, `percent_complete`, expected start date and expected end date. Task counts are read once for all listed projects, without a permission check: total tasks counts every status, completed tasks those with status Completed, and overdue tasks those with status Overdue. A project without tasks shows 0.
+
+**Edge cases**
+
+- Cancelled and template tasks are included in the total.
+- Overdue depends on the stored task status, not on the dates at report time.
 
 **Evidence** [project_summary.py L9–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_summary/project_summary.py#L9-L31) `execute`; [project_summary.py L34–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_summary/project_summary.py#L34-L49) `set_task_counts`; [project_summary.py L52–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_summary/project_summary.py#L52-L90) `get_columns`
 
@@ -1211,7 +1354,12 @@ Permitted projects matching the filters, ordered by `expected_end_date`, show st
 
 `report` · trigger `report:Project Summary` · applies to Project · confidence high
 
-A stacked bar chart shows overdue, completed and total tasks for the first 30 projects. The header shows average completion (green above 50, else red), total, completed and overdue tasks (green only when none are overdue); nothing when there are no projects.
+The chart is a stacked bar chart labelled by project name, with the series Overdue, Completed and Total Tasks, limited to the first 30 projects in report order. The header figures cover all listed projects: average completion is the sum of `percent_complete` divided by the number of projects (green when above 50, else red), then total tasks (blue), completed tasks (green) and overdue tasks (green when zero, else red). With no projects there is no header.
+
+**Edge cases**
+
+- The series are stacked although the total already includes the completed and overdue tasks.
+- The average is not weighted by task count and is not rounded here.
 
 **Formula**
 
@@ -1227,9 +1375,13 @@ average completion = sum(percent_complete) / number of projects
 
 `report` · trigger `report:Project wise Stock Tracking` · applies to Project · confidence high
 
-Every project with `docstatus` below 2 is listed without filters or permission filtering, with purchased, issued and delivered item costs (0 when absent), name, status, company, customer, `estimated_costing` as project value and expected dates.
+The report has no filters applied and lists every project with `docstatus` below 2, read without permission filtering. Each row shows the project id, cost of purchased, issued and delivered items (0 when the project has none), project name, status, company, customer, `estimated_costing` as Project Value, expected start date and expected end date (labelled Completion Date).
 
-**Evidence** [project_wise_stock_tracking.py L9–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L9-L34) `execute`; [project_wise_stock_tracking.py L53–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L53-L67) `get_project_details`; [project_wise_stock_tracking.py L37–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L37-L50) `get_columns`
+**Edge cases**
+
+- Costs of projects of all companies appear side by side with no company filter or currency conversion.
+
+**Evidence** [project_wise_stock_tracking.py L9–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L9-L34) `execute`; [project_wise_stock_tracking.py L37–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L37-L50) `get_columns`; [project_wise_stock_tracking.py L53–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L53-L67) `get_project_details`
 
 ---
 
@@ -1239,7 +1391,12 @@ Every project with `docstatus` below 2 is listed without filters or permission f
 
 `calculation` · trigger `report:Project wise Stock Tracking` · applies to Project, Purchase Receipt, Purchase Invoice · confidence high
 
-Purchased cost per project is the sum of `base_net_amount` of submitted Purchase Receipt Item rows with a project plus submitted Purchase Invoice rows with a project on invoices that update stock.
+The purchased items cost of a project is the sum of `base_net_amount` (company currency) of two sets of rows that carry that `project` on the item row: submitted Purchase Receipt Item rows, and rows of submitted Purchase Invoices that update stock (`update_stock` 1). The two sums are added per project. Only the item row project is used; a header project is not consulted.
+
+**Edge cases**
+
+- Negative return rows reduce the cost.
+- Invoices that do not update stock are left out.
 
 **Evidence** [project_wise_stock_tracking.py L70–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L70-L90) `get_purchased_items_cost`; [project_wise_stock_tracking.py L140–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L140-L145) `sum_amount_by_project`
 
@@ -1251,7 +1408,7 @@ Purchased cost per project is the sum of `base_net_amount` of submitted Purchase
 
 `calculation` · trigger `report:Project wise Stock Tracking` · applies to Project, Stock Entry · confidence high
 
-Issued cost is the sum of `amount` of submitted Stock Entry rows without a target warehouse (`t_warehouse`), using the row project, else the header project.
+The issued items cost of a project is the sum of `amount` over rows of submitted Stock Entries that have no target warehouse (`t_warehouse` null or empty). The project of a row is its own `project`, or the Stock Entry header `project` when the row has none; rows with no project are ignored. The Stock Entry purpose is not filtered, so every consuming row counts.
 
 **Evidence** [project_wise_stock_tracking.py L93–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py#L93-L115) `get_issued_items_cost`
 
@@ -1263,7 +1420,7 @@ Issued cost is the sum of `amount` of submitted Stock Entry rows without a targe
 
 `calculation` · trigger `report:Project wise Stock Tracking` · applies to Project, Delivery Note, Sales Invoice · confidence high
 
-Delivered cost is the negated sum of `stock_value_difference` of uncancelled Stock Ledger Entry rows from Delivery Notes and Sales Invoices, grouped by the item row project, else the ledger project.
+The delivered items cost of a project is minus the sum of `stock_value_difference` of Stock Ledger Entries that are not cancelled (`is_cancelled` 0) and belong to a Delivery Note or a Sales Invoice. The project is that of the delivery or invoice item row the entry points to, else the ledger entry `project`; entries with no project are ignored. Returns bring stock back with a positive difference and so reduce the cost.
 
 **Formula**
 
@@ -1281,13 +1438,22 @@ delivered = -sum(stock_value_difference)
 
 `report` · trigger `report:Timesheet Billing Summary` · applies to Timesheet, Timesheet Detail · confidence high
 
-After a date range check, permitted time log rows are read, filtered by employee, row project and row `from_time` within the from date and the end of the to date; submitted timesheets only, or also drafts with `include_draft_timesheets`. Billing amount is in company currency (`base_billing_amount`), ordered by `from_time`, and passed through the framework's permission filtering.
+After refusing a From Date later than the To Date, the report reads one record per time log from the Timesheets the user may see. It filters by the timesheet `employee`, by the row `project`, and by the row `from_time` at or after the From Date and before the day after the To Date. Only submitted timesheets are read, or submitted and draft ones when `include_draft_timesheets` is set. Each record gives date (`from_time`), employee, project, hours, billing hours and billing amount in company currency (`base_billing_amount`), ordered by `from_time`.
 
 **Settings**
 
-- report filter include_draft_timesheets
+- Report filter `include_draft_timesheets`.
 
-**Evidence** [timesheet_billing_summary.py L12–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L12-L27) `execute`; [timesheet_billing_summary.py L97–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L97-L128) `get_data`
+**Refused when**
+
+- The From Date is later than the To Date: refused.
+
+**Edge cases**
+
+- Billing hours and amounts are not filtered by billability here; the report relies on the stored row values.
+- There is no company filter, so company currency amounts of different companies are added together.
+
+**Evidence** [timesheet_billing_summary.py L12–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L12-L27) `execute`; [timesheet_billing_summary.py L97–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L97-L128) `get_data`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
 
 **Tests cited** `TestTimesheetBillingSummary.test_billing_amount_in_company_currency`
 
@@ -1299,9 +1465,9 @@ After a date range check, permitted time log rows are read, filtered by employee
 
 `report` · trigger `report:Timesheet Billing Summary` · applies to Timesheet, Timesheet Detail · confidence high
 
-Columns are date, project, employee, timesheet, working hours, billing hours and billing amount. The grouping column comes first and stays visible; a filtered project or employee column is hidden otherwise.
+The columns are Date, Project, Employee ID, a hidden Employee Name, Timesheet, Working Hours, Billing Hours and Billing Amount. When grouping by date, project or employee, that column is moved to the front and stays visible. Otherwise the Project column is hidden when the report is filtered by project, and the Employee column when it is filtered by employee. The report also tells the framework to add no total row of its own.
 
-**Evidence** [timesheet_billing_summary.py L30–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L30-L94) `get_columns`
+**Evidence** [timesheet_billing_summary.py L30–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L30-L94) `get_columns`; [timesheet_billing_summary.py L27–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L27-L27) `execute`
 
 ---
 
@@ -1311,7 +1477,7 @@ Columns are date, project, employee, timesheet, working hours, billing hours and
 
 `report` · trigger `report:Timesheet Billing Summary` · applies to Timesheet, Timesheet Detail · confidence high
 
-Totals of hours, billing hours and billing amount are computed before grouping. With a group field, rows are grouped (by day for dates), groups sorted with empty last, each with summed header row followed by indented detail rows.
+The three header totals (working hours, billing hours and billing amount) are summed over the ungrouped rows, with missing values counted as 0 and no rounding; there is no header when there are no rows. With a group field, rows are grouped by its value, the date being reduced to the calendar day so that one day is one group. Groups are sorted ascending with the empty value last. Each group is a header row (level 0) carrying the group value and the sums, followed by its detail rows indented one level with the group column blanked. When grouping by employee the header also carries the employee name of the first row.
 
 **Evidence** [timesheet_billing_summary.py L131–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L131-L165) `group_by`; [timesheet_billing_summary.py L168–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L168-L171) `get_group_value`; [timesheet_billing_summary.py L174–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L174-L202) `get_report_summary`
 
@@ -1323,9 +1489,17 @@ Totals of hours, billing hours and billing amount are computed before grouping. 
 
 `report` · trigger `api:erpnext.projects.utils.query_task` · applies to Task · confidence high
 
-A permission-filtered search of tasks whose search field or `subject` contains the text, ordering subject matches at the start first, then name matches, then by name and subject, with paging.
+A permission-filtered search of tasks whose search field or `subject` contains the typed text, returning task name and subject, with paging. The search field name is checked for special characters, `start` and `page_len` are converted to integers, and a document type that does not exist gives an empty result. Rows whose `subject` begins with the text come first, then rows whose search field begins with it, then the order is by search field and subject. No filter on status, template or group tasks is applied, so cancelled and completed tasks are offered to any caller of this search.
 
-**Evidence** [utils.py L10–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/utils.py#L10-L32) `query_task`
+**Refused when**
+
+- The search field name contains a special character: refused as an invalid search field.
+
+**Edge cases**
+
+- The `filters` argument of the search is accepted but not applied.
+
+**Evidence** [utils.py L10–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/utils.py#L10-L32) `query_task`; [__init__.py L1585–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1585-L1598) `validate_and_sanitize_search_inputs`; [search.py L24–29](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/search.py#L24-L29) `sanitize_searchfield`
 
 ---
 
@@ -1335,8 +1509,256 @@ A permission-filtered search of tasks whose search field or `subject` contains t
 
 `naming` · trigger `called-by:web form Tasks` · applies to Task · confidence high
 
-With a `project` in the request, or on the edited document, the web form shows that project as a parent breadcrumb and returns to the projects page for it after saving, with the title escaped.
+When the Tasks web form is opened with a `project` request parameter, the page shows a breadcrumb for that project leading to the projects page for it, and returns there after saving. Without the parameter, the `project` of the document being edited is used in the same way. With neither, nothing changes. The breadcrumb title is HTML-escaped and the project is URL-encoded in the link. The method makes no permission check on the project.
 
 **Evidence** [tasks.py L6–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/web_form/tasks/tasks.py#L6-L17) `get_context`
+
+---
+
+<a id="e-projects-333"></a>
+
+### E-PROJECTS-333 · Task web form definition
+
+`data-model` · trigger `portal` · applies to Task · confidence high
+
+The published `tasks` web form on Task requires login. It allows multiple entries, editing, deletion and comments, but not printing. It asks for `project` (mandatory, read-only), `subject` (mandatory), `status`, `priority`, `description`, `exp_start_date` and `exp_end_date`, the two dates being date only.
+
+**Edge cases**
+
+- The form offers the status Closed, which is not a Task status option, and leaves out Completed and Template.
+- The Task definition holds both expected dates as date and time, while the form collects only a date.
+
+**Open questions**
+
+- How a save with the status Closed is treated was not traced.
+
+**Evidence** [tasks.json L1–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/web_form/tasks/tasks.json#L1-L108) `<module>`; [task.json L119–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L119-L129) `<module>`; [task.json L166–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.json#L166-L201) `<module>`; [tasks.py L6–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/web_form/tasks/tasks.py#L6-L17) `get_context`
+
+---
+
+<a id="e-projects-334"></a>
+
+### E-PROJECTS-334 · Roles that may run the Projects reports
+
+`permission` · trigger `report` · applies to Daily Timesheet Summary, Delayed Tasks Summary, Project Summary, Project wise Stock Tracking, Timesheet Billing Summary · confidence high
+
+Delayed Tasks Summary (on Task), Project Summary and Project wise Stock Tracking (both on Project) are open to Projects User and Projects Manager. Daily Timesheet Summary (on Timesheet) is open to Projects User, HR User, Manufacturing User and Accounts User. Timesheet Billing Summary (on Timesheet) is open to Projects User, Employee, Accounts User, Manufacturing User, HR User and Employee Self Service.
+
+**Evidence** [daily_timesheet_summary.json L1–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.json#L1-L33) `<module>`; [delayed_tasks_summary.json L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.json#L1-L31) `<module>`; [project_summary.json L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_summary/project_summary.json#L1-L28) `<module>`; [project_wise_stock_tracking.json L1–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.json#L1-L27) `<module>`; [timesheet_billing_summary.json L1–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.json#L1-L43) `<module>`; [delayed_tasks_summary.js L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.js#L4-L6) `<module>`
+
+---
+
+<a id="e-projects-335"></a>
+
+### E-PROJECTS-335 · Budget checks that apply to a budget added from a project
+
+`validation` · trigger `called-by:create_project_budget` · applies to Project, Budget · confidence high
+
+For a budget added from the project ([E-PROJECTS-117](/kb/rules/e-projects-1/#e-projects-117)), an unknown action or starting stage is refused before any Budget is built. The Budget then passes the ordinary Budget validations when it is inserted and saved, so the request can be refused by any of them. The amount must be above 0; a fiscal year tied to specific companies must include the project's company; the from fiscal year must not be after the to fiscal year; no other draft or submitted budget for the same company, project and account may cover overlapping fiscal years; the account must be a non-group Profit and Loss account of the company; and the expense already booked in the budget period must not exceed the new `budget_amount`.
+
+**Refused when**
+
+- Refused when the action or the stage to check from is not one of the allowed values.
+- Refused when the amount is 0 or negative.
+- Refused when a fiscal year is not available to the company.
+- Refused when the from fiscal year is after the to fiscal year.
+- Refused as a duplicate when another non-cancelled budget for the same project and account overlaps.
+- Refused when no account is given.
+- Refused when the account is a group account.
+- Refused when the account belongs to another company.
+- Refused when the account is not a Profit and Loss account.
+- Refused when the spend already booked in the period exceeds the budget amount.
+
+**Evidence** [budget.py L98–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L98-L108) `Budget.validate`; [budget.py L110–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L110-L112) `Budget.validate_budget_amount`; [budget.py L120–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L120-L125) `Budget.validate_fiscal_year_company`; [budget.py L137–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L137-L138) `Budget.set_fiscal_year_dates`; [budget.py L140–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L140-L174) `Budget.validate_duplicate`; [budget.py L176–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L176-L193) `Budget.validate_account`; [budget.py L219–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L219-L258) `Budget.validate_existing_expenses`; [project_budgets.py L44–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_budgets.py#L44-L54) `create_project_budget`
+
+**Tests cited** `TestProjectAccounts.test_budget_added_from_the_tab`
+
+---
+
+<a id="e-projects-337"></a>
+
+### E-PROJECTS-337 · Whole-period budget spend: sign, cut-off and scope
+
+`calculation` · trigger `called-by:ProjectAccounts.account_row` · applies to Project, Budget · confidence high
+
+The whole-period spend of [E-PROJECTS-107](/kb/rules/e-projects-1/#e-projects-107) is always debit less credit, without the sign reversal that the actual column applies to Income accounts, so a budgeted income account normally shows a negative `spent`. `spent` counts entries dated anywhere in the budget period, including dates after today, and `spent_to_date` includes entries later in the current month than today. A budgeted account with no matching entry has no figure from this query, and its account row then uses 0 for both.
+
+**Formula**
+
+spent = sum(debit - credit) over the budget period
+
+**Evidence** [accounts.py L284–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L284-L302) `ProjectAccounts.budget_spend`; [accounts.py L127–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L127-L135) `ProjectAccounts.account_row`
+
+---
+
+<a id="e-projects-338"></a>
+
+### E-PROJECTS-338 · Accounts view without Budget read permission
+
+`permission` · trigger `called-by:ProjectAccounts.build` · applies to Project, Budget · confidence high
+
+When the user may not read Budget ([E-PROJECTS-105](/kb/rules/e-projects-1/#e-projects-105)), the view behaves as if the project had no budget: every row has an empty budget summary, every Expense account has the status `none`, no whole-period spend is read, the monthly actual line covers every listed Expense account and the monthly budget value is empty. The `budgets` access flag is false.
+
+**Evidence** [accounts.py L331–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L331-L332) `ProjectAccounts.budgets`; [accounts.py L281–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L281-L282) `ProjectAccounts.budget_spend`; [accounts.py L144–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L144-L145) `ProjectAccounts.account_row`; [accounts.py L216–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L216-L224) `ProjectAccounts.monthly`; [accounts.py L116–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L116-L117) `ProjectAccounts.build`; [budgets.py L109–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/budgets.py#L109-L110) `account_status`
+
+**Tests cited** `TestProjectAccounts.test_budgets_and_ledger_follow_the_viewer_roles`
+
+---
+
+<a id="e-projects-340"></a>
+
+### E-PROJECTS-340 · Project status change: effect of task and project validations
+
+`state` · trigger `api:erpnext.projects.doctype.project.project.set_project_status` · applies to Project · confidence high
+
+Beyond [E-PROJECTS-193](/kb/rules/e-projects-2/#e-projects-193), each task is saved through the normal Task validations with only permissions and rescheduling waived, so a task can still refuse the change and end the operation. The project is then saved with the user's permissions and runs its full validation. For a non-manual project set to Completed or Cancelled, the automatic status step applies: a Completed request is refused when the recalculated percent complete is below 100 on a project not already Completed, while Cancelled is kept as set.
+
+**Refused when**
+
+- Refused when the requested status is neither Completed nor Cancelled.
+- Refused without write permission on the project.
+
+**Evidence** [project.py L1009–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L1009-L1022) `set_project_status`; [project.py L320–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L320-L324) `Project.update_percent_complete`; [project.py L328–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L328-L338) `Project.validate_completed_status`
+
+**Tests cited** `TestProject.test_set_project_status_completes_tasks_in_dependency_order`, `TestProject.test_set_project_status_keeps_dependent_task_dates`, `TestProject.test_set_project_status_by_projects_manager`
+
+---
+
+<a id="e-projects-342"></a>
+
+### E-PROJECTS-342 · Where the project cost center lookup is used
+
+`integration` · trigger `client` · applies to Delivery Note, Sales Invoice, Sales Order · confidence high
+
+The lookup of [E-PROJECTS-177](/kb/rules/e-projects-2/#e-projects-177) is called by the sales transaction forms when a Delivery Note, Sales Invoice or Sales Order has a header `project`. A returned cost center is written to the `cost_center` of every item row and the user is told; an empty result changes nothing. The row update is also covered by [E-CTL-TRADE-296](/kb/rules/e-ctl-trade-3/#e-ctl-trade-296).
+
+**Evidence** [sales_common.js L574–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L574-L596) `<module>`; [project.py L598–601](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L598-L601) `get_cost_center_name`
+
+**Tests cited** `TestProject.test_cost_center_name_needs_project_access`
+
+---
+
+<a id="e-projects-346"></a>
+
+### E-PROJECTS-346 · Task tree: a task filter overrides the expanded node
+
+`report` · trigger `api:erpnext.projects.doctype.task.task.get_children` · applies to Task · confidence high
+
+Beyond [E-PROJECTS-274](/kb/rules/e-projects-3/#e-projects-274): when the tree's `task` filter is set, every request returns the children of that task and ignores the expanded parent.
+
+**Evidence** [task.py L679–683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L679-L683) `get_children`; [task_tree.js L14–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task_tree.js#L14-L19) `<module>`
+
+---
+
+<a id="e-projects-350"></a>
+
+### E-PROJECTS-350 · Time log rate conversion: rate date and failures
+
+`calculation` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_timesheet_detail_rate` · applies to Sales Invoice, Timesheet · confidence high
+
+Beyond [E-PROJECTS-309](/kb/rules/e-projects-3/#e-projects-309): the exchange rate is looked up without a date, so it is today's, and the product is not rounded. When no rate is found the result is 0; the form writes `billing_amount` only for a non-zero result.
+
+**Refused when**
+
+- Refused when a currency passed is not an existing Currency.
+
+**Edge cases**
+
+- An empty target currency gives no rate and the multiplication fails.
+
+**Evidence** [timesheet.py L562–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L562-L576) `get_timesheet_detail_rate`; [utils.py L102–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L102-L115) `get_exchange_rate`; [sales_invoice.js L1208–1224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L1208-L1224) `<module>`
+
+---
+
+<a id="e-projects-351"></a>
+
+### E-PROJECTS-351 · Invoice timesheet picker leaves out partly billed timesheets
+
+`validation` · trigger `api:erpnext.projects.doctype.timesheet.timesheet.get_timesheet` · applies to Sales Invoice, Timesheet · confidence high
+
+Beyond [E-PROJECTS-310](/kb/rules/e-projects-3/#e-projects-310): a Timesheet with status Partially Billed is not offered, although it can still hold unbilled rows, and the picker does not test `sales_invoice` on the rows.
+
+**Evidence** [timesheet.py L599–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L599-L606) `get_timesheet`; [timesheet.py L190–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L190-L191) `Timesheet.set_status`; [timesheet.py L517–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L517-L522) `get_projectwise_timesheet_data`
+
+---
+
+<a id="e-projects-354"></a>
+
+### E-PROJECTS-354 · Portal timesheet page wiring and access
+
+`permission` · trigger `portal` · applies to Timesheet, Sales Invoice · confidence high
+
+Timesheets are published on the portal at `/timesheets`, with a menu entry for the Customer role. The list context turns on the sidebar and search, turns off breadcrumbs, titles the page Timesheets and uses `get_timesheets_list` with its own row and list templates. Opening one Timesheet through the portal is allowed only to a user holding the Customer or Supplier role who passes the shared customer or supplier ownership test. The Timesheet dashboard links Sales Invoice records through their `time_sheet` field.
+
+**Edge cases**
+
+- The ownership test looks for a `customer` equal to one of the user's customers, or a `supplier` field for supplier users.
+
+**Evidence** [hooks.py L248–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L248-L248) `<module>`; [hooks.py L326–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L326-L331) `<module>`; [hooks.py L402–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L402-L402) `<module>`; [website_list_for_contact.py L319–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L319-L334) `has_website_permission`; [website_list_for_contact.py L347–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L347-L351) `get_customer_field_name`; [timesheet.py L834–843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L834-L843) `get_list_context`; [timesheet_dashboard.py L4–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet_dashboard.py#L4-L8) `get_data`
+
+---
+
+<a id="e-projects-355"></a>
+
+### E-PROJECTS-355 · Timesheet Billing Summary: second permission filter
+
+`permission` · trigger `report:Timesheet Billing Summary` · applies to Timesheet, Project, Employee · confidence high
+
+After the data is read, the rows are passed through the framework report filter for Timesheet. It looks at the linked values in the report columns (for example project, employee and timesheet) and drops a row when a value that is filled in falls outside the user's permission restrictions for that document type; timesheets shared with the user are kept. Totals and grouping are computed from the rows that remain.
+
+**Conditions**
+
+- Applies only when the user has permission restrictions on a linked document type; otherwise all rows are kept.
+
+**Evidence** [timesheet_billing_summary.py L20–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py#L20-L25) `execute`; [query_report.py L1004–1048](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L1004-L1048) `get_filtered_data`; [query_report.py L1083–1127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L1083-L1127) `has_match`
+
+---
+
+<a id="e-projects-356"></a>
+
+### E-PROJECTS-356 · Time log duration rounding
+
+`calculation` · trigger `validate` · applies to Timesheet Detail · confidence high
+
+Wherever a row duration is derived from its times (`hours` when both `from_time` and `to_time` are set, see [E-PROJECTS-286](/kb/rules/e-projects-3/#e-projects-286)), it is the number of seconds between them divided by 3600 and rounded to 6 decimals. The result can be negative when the end precedes the start.
+
+**Formula**
+
+hours = round(seconds(to_time - from_time) / 3600, 6)
+
+**Evidence** [timesheet_detail.py L60–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L60-L63) `TimesheetDetail.calculate_hours`; [timesheet_detail.py L82–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L82-L86) `TimesheetDetail.get_hours`; [data.py L367–369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L367-L369) `time_diff_in_hours`
+
+---
+
+<a id="e-projects-357"></a>
+
+### E-PROJECTS-357 · Row hour checks run on the values as sent
+
+`validation` · trigger `validate` · applies to Timesheet Detail · confidence high
+
+The refusals of [E-PROJECTS-297](/kb/rules/e-projects-3/#e-projects-297) are applied after a missing `from_time` has been derived from `to_time` and `hours`, but before `hours` is recomputed from the times. A negative entered `hours` is therefore refused even when the two times would give a positive duration. A row with zero hours passes this check on a draft save.
+
+**Refused when**
+
+- A row has negative `hours`: refused naming the row.
+- A row has `to_time` earlier than `from_time`: refused.
+
+**Evidence** [timesheet.py L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L85) `Timesheet.validate`; [timesheet_detail.py L122–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L122-L127) `TimesheetDetail.validate_dates`
+
+---
+
+<a id="e-projects-362"></a>
+
+### E-PROJECTS-362 · Billing hours warning applies only to rows with both times
+
+`validation` · trigger `validate` · applies to Timesheet Detail · confidence high
+
+This adds to [E-PROJECTS-286](/kb/rules/e-projects-3/#e-projects-286). The warning that billing hours exceed worked hours is raised only when `billing_hours` is strictly greater than `hours`, both read as numbers, and only for rows that have both `from_time` and `to_time`, after the hours have been recomputed from them. It is an on-screen alert and does not stop the save. A row lacking either time is never warned.
+
+**Refused when**
+
+- Not a refusal: a row billing more hours than worked produces an orange alert naming the row.
+
+**Evidence** [timesheet_detail.py L155–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L155-L162) `TimesheetDetail.validate_billing_hours`; [timesheet.py L143–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L143-L148) `Timesheet.calculate_hours`
 
 ---

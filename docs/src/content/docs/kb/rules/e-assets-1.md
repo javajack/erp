@@ -1,6 +1,6 @@
 ---
 title: "E-ASSETS: rules 001 to 120"
-description: "Rule catalogue for Fixed assets, part 1 of 3."
+description: "Rule catalogue for Fixed assets, part 1 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 3 for [Fixed assets](/kb/assets-projects/e-assets/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 4 for [Fixed assets](/kb/assets-projects/e-assets/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-assets-001"></a>
 
@@ -59,45 +59,52 @@ Rounded field = configured rounding of input to field precision
 
 `validation` · trigger `validate` · applies to Asset · confidence high
 
-Check category, precision, linked purchases and row selection before asset values, opening balance, reference, item and cost center. Then fill missing values with category access checking, compare amounts, validate books and synchronize salvage. Clear the fully depreciated marker only for calculated depreciation.
+When an asset is validated, the checks run in a fixed order and the first failure stops the save. The order is: category restriction, amount precision, linked purchase documents, purchase row selection, asset values, opening accumulated depreciation, company and reference match, item eligibility, cost center, missing-value defaults (with the category access check switched on), single-asset cost comparison, finance book uniqueness, and salvage value synchronization. Finally, if `calculate_depreciation` is on, the manual marker `is_fully_depreciated` is set to zero. The method does not call the validation of its parent controller class.
 
 **Conditions**
 
-- Check category, precision, linked purchases and row selection before asset values, opening balance, reference, item and cost center.
-- Then fill missing values with category access checking, compare amounts, validate books and synchronize salvage.
-- Clear the fully depreciated marker only for calculated depreciation.
+- Frappe runs validate on both save and submit of the asset, and not for an update after submission.
+- Validation is skipped when the caller sets the `ignore_validate` flag, as the automatic asset creation from purchase documents does.
 
 **Steps**
 
-1. Check category, precision, linked purchases and row selection before asset values, opening balance, reference, item and cost center.
-2. Then fill missing values with category access checking, compare amounts, validate books and synchronize salvage.
-3. Clear the fully depreciated marker only for calculated depreciation.
+1. Run the thirteen checks and defaulting steps in the order given in the statement.
+2. If `calculate_depreciation` is on, clear `is_fully_depreciated`.
+
+**Refused when**
+
+- An asset marked fully depreciated cannot also calculate depreciation; this is refused by the asset value step before the marker is cleared.
 
 **Edge cases**
 
-- Then fill missing values with category access checking, compare amounts, validate books and synchronize salvage.
+- A calculating asset marked fully depreciated is already refused earlier by the asset value checks, so the final clearing normally changes nothing.
 
-**Evidence** [asset.py L129–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L129-L146) `Asset.validate`
+**Evidence** [asset.py L129–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L129-L146) `Asset.validate`; [document.py L1745–1757](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1745-L1757) `Document.run_before_save_methods`; [buying_controller.py L2046–2047](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2046-L2047) `BuyingController.make_asset`; [asset.py L554–555](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L554-L555) `Asset.validate_asset_values`
 
 ---
 
 <a id="e-assets-003"></a>
 
-### E-ASSETS-003 · Save cost
+### E-ASSETS-003 · Total cost and draft status on save
 
 `calculation` · trigger `before_save` · applies to Asset · confidence high
 
-Before saving, the asset adds additional cost to net purchase amount and derives its base status without the maintenance overlay.
+On a draft save, after validation, the asset sets `total_asset_cost` to `net_purchase_amount` plus `additional_asset_cost` and sets `status` from the base status calculation, without the repair and maintenance overlay. Because the document is still a draft at this point, the status is Work In Progress for a Composite Asset and Draft for every other type.
 
 **Conditions**
 
-- Before saving, the asset adds additional cost to net purchase amount and derives its base status without the maintenance overlay.
+- The step runs only on the save action. Frappe does not run it on submit, cancel or update after submission, so `total_asset_cost` is not recalculated there.
+- It does not run for assets inserted directly into the database by the automatic creation from a purchase document.
+
+**Edge cases**
+
+- The addition uses the raw field values with no rounding and no substitution for a missing value.
 
 **Formula**
 
 Total cost = net purchase amount + additional cost
 
-**Evidence** [asset.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L148-L150) `Asset.before_save`
+**Evidence** [asset.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L148-L150) `Asset.before_save`; [asset.py L938–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L938-L944) `Asset.get_status`; [document.py L1752–1757](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1752-L1757) `Document.run_before_save_methods`; [buying_controller.py L2048–2049](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2048-L2049) `BuyingController.make_asset`
 
 ---
 
@@ -107,24 +114,25 @@ Total cost = net purchase amount + additional cost
 
 `validation` · trigger `called-by:Asset.validate_category` · applies to Asset · confidence high
 
-The initial category lookup uses the supplied category before item defaults. Depreciation may proceed unless that category excludes it.
+The asset reads the `non_depreciable_category` flag of the category currently named in `asset_category` and refuses to continue when the asset calculates depreciation and the flag is set. `asset_category` is a read-only field that the framework fetches from the item when link fields are checked on a new or draft document, so on a normal save the item's category is the one tested.
 
 **Conditions**
 
-- The initial category lookup uses the supplied category before item defaults.
-- Depreciation may proceed unless that category excludes it.
-- If calculation is selected for a nondepreciable category, require disabling it or changing category.
-
-**Steps**
-
-1. The initial category lookup uses the supplied category before item defaults.
-2. Depreciation may proceed unless that category excludes it.
+- `calculate_depreciation` is on and the category is non-depreciable.
 
 **Refused when**
 
-- If calculation is selected for a nondepreciable category, require disabling it or changing category.
+- When depreciation calculation is selected for a non-depreciable category, the save is refused and the user is told to switch calculation off or choose another category.
 
-**Evidence** [asset.py L498–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L498-L507) `Asset.validate_category`
+**Edge cases**
+
+- If `asset_category` is still empty when this check runs (for example because link checking was skipped), the check finds no flag and passes; the default from the item is filled in only by a later step, which does not repeat this check.
+
+**Open questions**
+
+- The fetch behaviour comes from the field definition of `asset_category` (fetched from the item, read only) and the framework link check.
+
+**Evidence** [asset.py L498–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L498-L507) `Asset.validate_category`; [asset.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L519-L520) `Asset.validate_asset_values`
 
 ---
 
@@ -162,7 +170,7 @@ Except during a flagged split, inspect receipt then invoice if present and check
 
 `validation` · trigger `called-by:Asset.validate_asset_qty_with_purchase_doc` · applies to Asset · confidence high
 
-For the selected receipt or invoice and item sum quantities of other assets linked through that field excluding cancelled assets. Compare their total plus requested quantity to the sum across all matching purchase child rows joined by parent. Both empty sums become zero and equality passes.
+For the selected Purchase Receipt or Purchase Invoice, the system adds up `asset_quantity` of all other assets with the same `item_code` that link to that document and are not cancelled (drafts count). It adds the quantity of the asset being saved and compares the total with the sum of the `qty` column of all rows of that item on the purchase document. The save is refused only when the total is strictly greater than the purchased sum.
 
 **Conditions**
 
@@ -180,15 +188,18 @@ For the selected receipt or invoice and item sum quantities of other assets link
 
 **Edge cases**
 
-- Both empty sums become zero and equality passes.
+- Both sums default to zero when there are no matching rows, and equality passes.
+- The purchased figure is the transaction quantity `qty`; no unit conversion factor is applied.
+- The check runs on every validation, both draft save and submit, unless the asset is flagged as a split.
+- Purchase return documents are separate documents and are not subtracted by these queries.
 
 **Porting notes**
 
 - No lock protects the aggregate.
 
-**Evidence** [asset.py L600–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L600-L641) `Asset.validate_asset_qty_with_purchase_doc`
+**Evidence** [asset.py L600–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L600-L641) `Asset.validate_asset_qty_with_purchase_doc`; [asset.py L579–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L579-L580) `Asset.validate_linked_purchase_documents`
 
-**Tests cited** `TestAsset.test_purchase_of_grouped_asset`, `TestAsset.test_manual_assets_use_remaining_purchase_row_quantities`
+**Tests cited** `TestAsset.test_purchase_of_grouped_asset`, `TestAsset.test_manual_assets_use_remaining_purchase_row_quantities`, `TestAsset.test_manual_assets_use_remaining_purchase_row_quantities`
 
 ---
 
@@ -216,6 +227,8 @@ Skip existing and composite assets. Otherwise copy net into purchase amount even
 
 - Skip existing and composite assets.
 - Otherwise copy net into purchase amount even without a reference.
+- When no purchase row qualifies, the stored row identifier is overwritten with an empty value.
+- A Composite Component is not excluded and follows the same steps.
 
 **Evidence** [asset.py L314–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L314-L327) `Asset.set_purchase_doc_row_item`
 
@@ -504,29 +517,37 @@ For an explicit cost center read company and group flag. Otherwise check only th
 
 ### E-ASSETS-016 · Missing ownership and books
 
-`defaulting` · trigger `called-by:Asset.set_missing_values` · applies to Asset · confidence high
+`defaulting` · trigger `validate and called-by:BuyingController.make_asset` · applies to Asset · confidence high
 
-Use cached item category if missing. With an item and empty books, obtain category terms using net amount and availability date, checking category visibility only if requested and permissions are not ignored. Default missing owner company to asset company only for company ownership.
+The method first fills an empty `asset_category` from the cached Item. If the asset has an item and no finance book rows, it copies the category's depreciation terms into `finance_books`, using `net_purchase_amount` and `available_for_use_date`; this happens whether or not depreciation is calculated. Before copying, it checks that the user may see the category, but only when the caller asks for the check and the document does not ignore permissions. Finally, if `asset_owner` is Company and `asset_owner_company` is empty, the asset's own company is used.
 
 **Conditions**
 
-- Use cached item category if missing.
-- With an item and empty books, obtain category terms using net amount and availability date, checking category visibility only if requested and permissions are not ignored.
-- Default missing owner company to asset company only for company ownership.
+- The asset's own validation asks for the category access check.
+- The automatic creation from a purchase document calls the method without asking for the check.
 
 **Steps**
 
-1. Use cached item category if missing.
-2. With an item and empty books, obtain category terms using net amount and availability date, checking category visibility only if requested and permissions are not ignored.
-3. Default missing owner company to asset company only for company ownership.
+1. Fill the category from the item when it is missing.
+2. When `item_code` is set and there are no rows, optionally check category access and then add the category's finance books.
+3. Default the owner company for company-owned assets.
+
+**Refused when**
+
+- When the check applies and the user has no visible category of that name, the operation is refused with a category permission message.
+- A calculating asset that has no finance book rows is refused by the depreciation checks, with a request to enter depreciation details, before this defaulting runs.
 
 **Edge cases**
 
-- Use cached item category if missing.
-- With an item and empty books, obtain category terms using net amount and availability date, checking category visibility only if requested and permissions are not ignored.
-- Default missing owner company to asset company only for company ownership.
+- Rows that already exist are never replaced or merged.
+- The automatically created asset is written with a single-row database insert, so finance book rows appended by this call are not saved with it.
+- Because the depreciation checks require finance books before this step runs, a calculating asset submitted to the server without rows is refused before the rows could be defaulted.
 
-**Evidence** [asset.py L430–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L430-L445) `Asset.set_missing_values`
+**Open questions**
+
+- The statement that child rows are not saved relies on `db_insert` writing only the parent row, which was not traced into the framework here.
+
+**Evidence** [asset.py L430–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L430-L445) `Asset.set_missing_values`; [asset.py L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L139-L139) `Asset.validate`; [buying_controller.py L2046–2049](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2046-L2049) `BuyingController.make_asset`; [asset.py L549–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L549-L553) `Asset.validate_asset_values`; [asset.py L1453–1459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1453-L1459) `check_asset_category_access`
 
 **Tests cited** `TestAsset.test_asset_category_with_other_company_accounts_is_usable`
 
@@ -538,7 +559,7 @@ Use cached item category if missing. With an item and empty books, obtain catego
 
 `validation` · trigger `called-by:Asset.validate_gross_and_purchase_amount` · applies to Asset · confidence high
 
-Existing assets skip this comparison. For others compare truthy net amount directly to purchase amount without another rounding step.
+Unless the asset type is Existing Asset, a non-zero `net_purchase_amount` must be exactly equal to `purchase_amount`; no rounding or tolerance is applied. For types other than Existing Asset and Composite Asset, the earlier row selection step has already copied the net amount into `purchase_amount`, so in practice the refusal can only fire for Composite Assets, whose `purchase_amount` is not overwritten.
 
 **Conditions**
 
@@ -553,13 +574,13 @@ Existing assets skip this comparison. For others compare truthy net amount direc
 
 **Refused when**
 
-- Different amounts require a single asset purchase basis.
+- When the two amounts differ, the save is refused and the user is told that the net amount must equal the purchase amount of one asset and that the cost of several assets must not be booked on one.
 
 **Edge cases**
 
-- Existing assets skip this comparison.
+- A zero or missing net amount is not compared.
 
-**Evidence** [asset.py L643–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L643-L653) `Asset.validate_gross_and_purchase_amount`
+**Evidence** [asset.py L643–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L643-L653) `Asset.validate_gross_and_purchase_amount`; [asset.py L315–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L315-L318) `Asset.set_purchase_doc_row_item`
 
 ---
 
@@ -609,10 +630,8 @@ Skip splits with a source, disabled calculation and zero net cost. Match prior r
 
 **Conditions**
 
-- Skip splits with a source, disabled calculation and zero net cost.
-- If both salvage inputs changed leave both intact.
-- If only value changed and differs at that precision, set percentage at row percentage precision.
-- Otherwise update value when percentage changed or net amount changed with nonzero percentage.
+- The asset is not a split, `calculate_depreciation` is on and `net_purchase_amount` is not zero.
+- The step runs in validation, after the finance book uniqueness check.
 
 **Steps**
 
@@ -628,43 +647,44 @@ Skip splits with a source, disabled calculation and zero net cost. Match prior r
 - Skip splits with a source, disabled calculation and zero net cost.
 - Match prior rows by name, comparing numeric values against zero for new rows.
 - Otherwise update value when percentage changed or net amount changed with nonzero percentage.
+- For a new document the net purchase amount always counts as changed, so a row with a non-zero salvage percentage that did not itself change both inputs gets its expected value recalculated from the percentage.
+- A new row is compared against zero for both salvage inputs.
 
 **Formula**
 
 Value = round(net × (percentage / 100)). Percentage = round(value × 100 / net)
 
-**Evidence** [asset.py L468–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L468-L496) `Asset.sync_salvage_values`; [asset.py L1907–1909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1907-L1909) `_has_changed`
+**Evidence** [asset.py L468–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L468-L496) `Asset.sync_salvage_values`; [asset.py L1907–1909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1907-L1909) `_has_changed`; [document.py L954–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L954-L961) `Document.has_value_changed`
 
-**Tests cited** `TestAsset.test_salvage_percentage_and_value_stay_in_step`
+**Tests cited** `TestAsset.test_salvage_percentage_and_value_stay_in_step`, `TestAsset.test_salvage_percentage_and_value_stay_in_step`
 
 ---
 
 <a id="e-assets-020"></a>
 
-### E-ASSETS-020 · Draft schedule maintenance
+### E-ASSETS-020 · Create or refresh draft depreciation schedules
 
 `automation` · trigger `on_update` · applies to Asset · confidence high
 
-On update initialize rates and values first. Unless split from another asset or calculation is off, fill missing rates in validation mode per book and find its draft. Create, populate and save missing drafts or evaluate existing drafts for regeneration. Show links for all visited schedules if any, then check residual values and set booked counts.
+Every time the asset's on_update event runs (first insert, later draft saves, and also submission, before the submit handler), the asset first re-initialises its carrying value and rates. Then, unless it was split from another asset or does not calculate depreciation, it handles each finance book in turn: an empty `rate_of_depreciation` is computed in validation mode, and the draft Asset Depreciation Schedule of that book is looked up. A missing draft is created, filled and saved; an existing draft is evaluated for regeneration. A message with links to all visited schedules (including unchanged ones) is shown, after which the salvage floor check and the booked-depreciation count run.
 
 **Conditions**
 
-- Unless split from another asset or calculation is off, fill missing rates in validation mode per book and find its draft.
-- Show links for all visited schedules if any, then check residual values and set booked counts.
+- The schedule part is skipped when `split_from` is set or `calculate_depreciation` is off.
+- The draft lookup matches the asset, status Draft, the book (or an empty book) and a document status below cancelled, taking one record.
 
 **Steps**
 
-1. On update initialize rates and values first.
-2. Unless split from another asset or calculation is off, fill missing rates in validation mode per book and find its draft.
-3. Create, populate and save missing drafts or evaluate existing drafts for regeneration.
-4. Show links for all visited schedules if any, then check residual values and set booked counts.
+1. Initialise carrying value and rates.
+2. For each book, fill a missing rate, then create or re-evaluate the draft schedule.
+3. Show the schedule links when at least one schedule was visited.
+4. Check the expected value after useful life, then set the booked counts.
 
 **Edge cases**
 
-- Unless split from another asset or calculation is off, fill missing rates in validation mode per book and find its draft.
-- Create, populate and save missing drafts or evaluate existing drafts for regeneration.
+- Submission regenerates non-manual draft schedules once more just before they are activated.
 
-**Evidence** [asset.py L255–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L258) `Asset.on_update`; [asset.py L152–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L152-L176) `Asset.create_asset_depreciation_schedule`; [asset.py L246–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L246-L253) `Asset.show_schedule_creation_message`
+**Evidence** [asset.py L255–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L258) `Asset.on_update`; [asset.py L152–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L152-L176) `Asset.create_asset_depreciation_schedule`; [asset.py L246–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L246-L253) `Asset.show_schedule_creation_message`; [document.py L1795–1801](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1795-L1801) `Document.run_post_save_methods`; [asset_depreciation_schedule.py L383–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L383-L403) `get_asset_depr_schedule_name`
 
 **Tests cited** `TestDepreciationBasics.test_make_depr_schedule`
 
@@ -676,23 +696,19 @@ On update initialize rates and values first. Unless split from another asset or 
 
 `state` · trigger `called-by:Asset.evaluate_and_recreate_depreciation_schedule` · applies to Asset · confidence high
 
-Recreate and save an existing draft when it has no rows or the method is not Manual. For populated manual drafts regenerate only on differences in net amount, opening balance or count, method, total count, frequency, first scheduled date versus parsed start, or expected residual.
+An existing draft schedule is regenerated and saved when it has no rows or when the finance book's method is not Manual. A populated Manual draft is regenerated only if `net_purchase_amount`, `opening_accumulated_depreciation` or `opening_number_of_booked_depreciations` differ between asset and schedule, or if the book's method, total number of depreciations, frequency, expected value after useful life, or parsed `depreciation_start_date` (compared with the first scheduled date) differs from the schedule. Otherwise the draft, with its hand-entered rows, is left untouched.
 
 **Conditions**
 
 - Recreate and save an existing draft when it has no rows or the method is not Manual.
 - For populated manual drafts regenerate only on differences in net amount, opening balance or count, method, total count, frequency, first scheduled date versus parsed start, or expected residual.
 
-**Steps**
-
-1. Recreate and save an existing draft when it has no rows or the method is not Manual.
-2. For populated manual drafts regenerate only on differences in net amount, opening balance or count, method, total count, frequency, first scheduled date versus parsed start, or expected residual.
-
 **Edge cases**
 
-- Recreate and save an existing draft when it has no rows or the method is not Manual.
+- Changes to `additional_asset_cost`, the rate of depreciation, daily pro-rata or shift settings are not compared, so a populated Manual draft is kept when only those change.
+- A draft schedule with no rows is always regenerated.
 
-**Evidence** [asset.py L178–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L178-L187) `Asset.evaluate_and_recreate_depreciation_schedule`; [asset.py L189–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L189-L196) `Asset.has_asset_details_changed`; [asset.py L198–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L198-L211) `Asset.has_depreciation_settings_changed`; [asset.py L213–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L213-L226) `Asset.should_regenerate_depreciation_schedule`
+**Evidence** [asset.py L178–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L178-L187) `Asset.evaluate_and_recreate_depreciation_schedule`; [asset.py L189–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L189-L196) `Asset.has_asset_details_changed`; [asset.py L198–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L198-L211) `Asset.has_depreciation_settings_changed`; [asset.py L213–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L213-L226) `Asset.should_regenerate_depreciation_schedule`; [asset.py L232–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L232-L237) `Asset.set_depr_rate_and_value_after_depreciation`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_manual_schedule_rows_are_validated`
 
@@ -702,16 +718,14 @@ Recreate and save an existing draft when it has no rows or the method is not Man
 
 ### E-ASSETS-022 · Initial carrying value
 
-`calculation` · trigger `called-by:Asset.set_depr_rate_and_value_after_depreciation` · applies to Asset · confidence high
+`calculation` · trigger `called-by:Asset.create_asset_depreciation_schedule` · applies to Asset · confidence high
 
-Leave splits with a source untouched. Otherwise persist the header without modifying its timestamp. If calculating depreciation set rates then persist the same value on every book. Otherwise clear the in-memory books.
+Unless the asset was split from another, the asset writes `value_after_depreciation` directly to the database as net purchase amount minus opening accumulated depreciation plus additional asset cost, without changing the modification time. When depreciation is calculated, it then processes the rates of every finance book and writes the same value into every finance book row. When depreciation is not calculated, it empties the finance book list in memory.
 
 **Conditions**
 
-- Leave splits with a source untouched.
-- Otherwise persist the header without modifying its timestamp.
-- If calculating depreciation set rates then persist the same value on every book.
-- Otherwise clear the in-memory books.
+- `split_from` is empty.
+- The step runs from on_update, on every draft save and on submission.
 
 **Steps**
 
@@ -722,30 +736,32 @@ Leave splits with a source untouched. Otherwise persist the header without modif
 
 **Edge cases**
 
-- Otherwise persist the header without modifying its timestamp.
-- Otherwise clear the in-memory books.
+- Every book is reset to the same header value, with no deduction of anything other than the opening depreciation.
+- The list is emptied only in memory; this step issues no delete for rows already written by the current save.
+- The book rows are written with the default database update, which also sets their modification stamp.
 
 **Formula**
 
 Carrying amount = numeric net cost − numeric opening depreciation + numeric additional cost
 
-**Evidence** [asset.py L228–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L244) `Asset.set_depr_rate_and_value_after_depreciation`
+**Evidence** [asset.py L228–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L244) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
-**Tests cited** `TestAsset.test_value_after_depreciation_is_stored_for_draft`
+**Tests cited** `TestAsset.test_value_after_depreciation_is_stored_for_draft`, `TestAsset.test_value_after_depreciation_is_stored_for_draft`
 
 ---
 
 <a id="e-assets-023"></a>
 
-### E-ASSETS-023 · Derived rate refresh
+### E-ASSETS-023 · Rate processing per finance book
 
 `state` · trigger `called-by:Asset.set_depreciation_rate` · applies to Asset · confidence high
 
-Validate each book first. Rewrite its rate to the new initial rate only with a previous same-name row, current Written Down Value, nonzero salvage, entered flag off, equal old and new rates at row precision and previous rate classified as derived using previous inputs. Persist entered classification next, suppressing modified timestamps on both writes. Assign the validation-mode rate in memory.
+For each finance book, the asset first validates the row. If the stored Written Down Value rate was derived from the previous values rather than typed, it is derived again from the new values and written to the database. A rate counts as derived and unchanged only when a previous row of the same name exists, the method is Written Down Value, the expected value after useful life is not zero, the entered flag is off, the old and new rates are equal at the rate field's precision, and the previous row is not classified as entered when judged with the previous document. The flag `is_rate_of_depreciation_entered` is then written, both writes leaving the modification time unchanged, and the rate returned in validation mode is assigned to the row in memory.
 
 **Conditions**
 
-- Rewrite its rate to the new initial rate only with a previous same-name row, current Written Down Value, nonzero salvage, entered flag off, equal old and new rates at row precision and previous rate classified as derived using previous inputs.
+- `calculate_depreciation` is on and the asset is not a split.
+- The step runs from on_update, so the row checks it calls are applied on draft save and submission, not in the validate event.
 
 **Steps**
 
@@ -754,9 +770,15 @@ Validate each book first. Rewrite its rate to the new initial rate only with a p
 3. Persist entered classification next, suppressing modified timestamps on both writes.
 4. Assign the validation-mode rate in memory.
 
-**Evidence** [asset.py L686–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L686-L698) `Asset.set_depreciation_rate`; [asset.py L1192–1205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1192-L1205) `Asset.is_derived_rate_unchanged`
+**Edge cases**
 
-**Tests cited** `TestAsset.test_written_down_value_rate_follows_a_changed_salvage_value`, `TestAsset.test_written_down_value_rate_follows_a_changed_net_purchase_amount`, `TestAsset.test_typed_rate_saved_before_the_entered_flag_existed_is_kept`, `TestAsset.test_rate_entered_with_a_changed_salvage_value_is_kept`, `TestAsset.test_derived_rate_of_existing_asset_is_kept_on_save`
+- For Straight Line and Manual books the rate function returns nothing, so the in-memory rate becomes empty.
+- For Double Declining Balance the in-memory rate is always the computed one, and this step does not write it to the database.
+- A new document has no previous row, so no rate is re-derived.
+
+**Evidence** [asset.py L686–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L686-L698) `Asset.set_depreciation_rate`; [asset.py L1192–1205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1192-L1205) `Asset.is_derived_rate_unchanged`; [asset.py L239–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L242) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L1187–1190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1187-L1190) `Asset.get_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
+
+**Tests cited** `TestAsset.test_written_down_value_rate_follows_a_changed_salvage_value`, `TestAsset.test_written_down_value_rate_follows_a_changed_net_purchase_amount`, `TestAsset.test_typed_rate_saved_before_the_entered_flag_existed_is_kept`, `TestAsset.test_rate_entered_with_a_changed_salvage_value_is_kept`, `TestAsset.test_derived_rate_of_existing_asset_is_kept_on_save`, `TestAsset.test_written_down_value_rate_follows_a_changed_salvage_value`
 
 ---
 
@@ -764,7 +786,7 @@ Validate each book first. Rewrite its rate to the new initial rate only with a p
 
 ### E-ASSETS-024 · Entered rate classification
 
-`calculation` · trigger `called-by:Asset.is_entered_depreciation_rate` · applies to Asset · confidence high
+`calculation` · trigger `called-by:Asset.set_depreciation_rate, Asset.is_derived_rate_unchanged and is_depreciation_rate_entered (rescheduling)` · applies to Asset · confidence high
 
 Only a nonzero Written Down Value rate can be entered. Treat it as entered without salvage, otherwise compare to the initial rate at Asset Finance Book rate precision. Compute initial rate using only method, residual, count and frequency as book inputs.
 
@@ -788,9 +810,9 @@ Only a nonzero Written Down Value rate can be entered. Treat it as entered witho
 
 Entered with salvage = rounded supplied rate differs from rounded initial rate
 
-**Evidence** [asset.py L1207–1218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1207-L1218) `Asset.is_entered_depreciation_rate`; [asset.py L1220–1227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1220-L1227) `Asset.get_initial_depreciation_rate`
+**Evidence** [asset.py L1207–1218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1207-L1218) `Asset.is_entered_depreciation_rate`; [asset.py L1220–1227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1220-L1227) `Asset.get_initial_depreciation_rate`; [asset_depreciation_schedule.py L287–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L287-L293) `is_depreciation_rate_entered`
 
-**Tests cited** `TestAsset.test_typed_rate_saved_before_the_entered_flag_existed_is_kept`, `TestAsset.test_written_down_value_rate_is_kept_when_salvage_value_is_cleared`
+**Tests cited** `TestAsset.test_typed_rate_saved_before_the_entered_flag_existed_is_kept`, `TestAsset.test_written_down_value_rate_is_kept_when_salvage_value_is_cleared`, `TestAsset.test_typed_rate_saved_before_the_entered_flag_existed_is_kept`, `TestAsset.test_rate_entered_with_a_changed_salvage_value_is_kept`, `TestAsset.test_written_down_value_rate_is_kept_when_salvage_value_is_cleared`
 
 ---
 
@@ -807,6 +829,7 @@ Round expected residual to net amount precision and default a missing start to t
 - Clear both opening figures unless existing, in which case validate them.
 - Negative rounded residual requires a nonnegative value.
 - Residual reaching or exceeding numeric net cost must be reduced.
+- The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split.
 
 **Steps**
 
@@ -822,9 +845,9 @@ Round expected residual to net amount precision and default a missing start to t
 
 **Edge cases**
 
-- Round expected residual to net amount precision and default a missing start to the last day of the availability month.
+- These changes to the row and to the header opening figures are made in memory after the current save has been written; this step does not itself write them to the database.
 
-**Evidence** [asset.py L700–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L700-L726) `Asset.validate_asset_finance_books`
+**Evidence** [asset.py L700–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L700-L726) `Asset.validate_asset_finance_books`; [asset.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L230) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L240) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L687–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L687-L688) `Asset.set_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
 **Tests cited** `TestDepreciationBasics.test_expected_value_after_useful_life_greater_than_purchase_amount`
 
@@ -843,6 +866,7 @@ Skip without availability or with nonzero integer opening count. Subtract the in
 - Skip without availability or with nonzero integer opening count.
 - Subtract the integer frequency in months from posting start, restoring month end if start is month end.
 - Earlier availability fails because the first interval exceeds one period.
+- The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split.
 
 **Steps**
 
@@ -858,7 +882,7 @@ Skip without availability or with nonzero integer opening count. Subtract the in
 
 - Skip without availability or with nonzero integer opening count.
 
-**Evidence** [asset.py L728–743](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L728-L743) `Asset.validate_first_depreciation_period`
+**Evidence** [asset.py L728–743](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L728-L743) `Asset.validate_first_depreciation_period`; [asset.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L230) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L240) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L687–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L687-L688) `Asset.set_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
 **Tests cited** `TestDepreciationBasics.test_depreciation_start_date_against_available_for_use_date`
 
@@ -876,6 +900,7 @@ For Written Down Value at least one of numeric rate and residual must be nonzero
 
 - For Written Down Value at least one of numeric rate and residual must be nonzero.
 - If both are zero require either a rate or an expected residual.
+- The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split.
 
 **Steps**
 
@@ -886,7 +911,7 @@ For Written Down Value at least one of numeric rate and residual must be nonzero
 
 - If both are zero require either a rate or an expected residual.
 
-**Evidence** [asset.py L745–755](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L745-L755) `Asset.validate_written_down_value_rate`
+**Evidence** [asset.py L745–755](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L745-L755) `Asset.validate_written_down_value_rate`; [asset.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L230) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L240) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L687–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L687-L688) `Asset.set_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_wdv_requires_rate_or_salvage_value`
 
@@ -907,6 +932,7 @@ Round residual then net less residual to net amount precision. Compare opening b
 - Excess opening depreciation reports the book ceiling.
 - Opening depreciation without count requires booked periods.
 - Total periods at or below opening count require a longer schedule.
+- The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split.
 
 **Steps**
 
@@ -925,7 +951,7 @@ Round residual then net less residual to net amount precision. Compare opening b
 
 - A truthy opening must carry a count, otherwise clear count.
 
-**Evidence** [asset.py L757–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L757-L784) `Asset.validate_opening_depreciation_values`
+**Evidence** [asset.py L757–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L757-L784) `Asset.validate_opening_depreciation_values`; [asset.py L720–724](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L720-L724) `Asset.validate_asset_finance_books`; [asset.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L230) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L240) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L687–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L687-L688) `Asset.set_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
 **Tests cited** `TestDepreciationBasics.test_opening_accumulated_depreciation`, `TestDepreciationBasics.test_opening_booked_depreciations`
 
@@ -945,6 +971,7 @@ Check the raw period count then frequency for each book. Both must be strictly p
 - Both must be strictly positive.
 - Nonpositive count requires more periods.
 - Nonpositive frequency requires a positive interval.
+- The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split.
 
 **Steps**
 
@@ -956,7 +983,7 @@ Check the raw period count then frequency for each book. Both must be strictly p
 - Nonpositive count requires more periods.
 - Nonpositive frequency requires a positive interval.
 
-**Evidence** [asset.py L786–793](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L786-L793) `Asset.validate_total_number_of_depreciations_and_frequency`
+**Evidence** [asset.py L786–793](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L786-L793) `Asset.validate_total_number_of_depreciations_and_frequency`; [asset.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L230) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L240) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L687–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L687-L688) `Asset.set_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
 **Tests cited** `TestDepreciationBasics.test_number_of_depreciations`
 
@@ -976,6 +1003,7 @@ Compare parsed start against purchase then availability. Equality with either da
 - Start before purchase requires a later posting.
 - Start before availability requires a later posting.
 - No start requires a depreciation date.
+- The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split.
 
 **Steps**
 
@@ -988,7 +1016,11 @@ Compare parsed start against purchase then availability. Equality with either da
 - Start before availability requires a later posting.
 - No start requires a depreciation date.
 
-**Evidence** [asset.py L795–812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L795-L812) `Asset.validate_depreciation_start_date`
+**Edge cases**
+
+- An empty start date is filled with a month end before this check, so the missing-date refusal is not normally reachable.
+
+**Evidence** [asset.py L795–812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L795-L812) `Asset.validate_depreciation_start_date`; [asset.py L714–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L714-L716) `Asset.validate_asset_finance_books`; [asset.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L228-L230) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L239-L240) `Asset.set_depr_rate_and_value_after_depreciation`; [asset.py L687–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L687-L688) `Asset.set_depreciation_rate`; [asset.py L255–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L256) `Asset.on_update`
 
 **Tests cited** `TestDepreciationBasics.test_depreciation_start_date_is_before_purchase_date`, `TestDepreciationBasics.test_depreciation_start_date_against_available_for_use_date`
 
@@ -998,9 +1030,9 @@ Compare parsed start against purchase then availability. Equality with either da
 
 ### E-ASSETS-031 · Booked count
 
-`calculation` · trigger `called-by:Asset.set_total_booked_depreciations` · applies to Asset · confidence high
+`calculation` · trigger `on_update and called-by:journal entry depreciation posting and depreciation.py` · applies to Asset · confidence high
 
-Persist each book count from opening count plus one for every active schedule row with a journal link. Without a schedule retain only opening count.
+For each finance book, the booked count `total_number_of_booked_depreciations` is written as the asset's opening number of booked depreciations plus one for every row of the book's Active depreciation schedule that has a journal entry. When the book has no Active schedule (as on a draft), the opening number alone is written.
 
 **Conditions**
 
@@ -1016,7 +1048,7 @@ Persist each book count from opening count plus one for every active schedule ro
 
 Booked = opening count + linked row count
 
-**Evidence** [asset.py L814–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L814-L823) `Asset.set_total_booked_depreciations`
+**Evidence** [asset.py L814–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L814-L823) `Asset.set_total_booked_depreciations`; [journal_entry.py L436–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L436-L439) `JournalEntry.update_asset_on_depreciation`; [asset.py L255–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L258) `Asset.on_update`; [depreciation.py L528–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L528-L528) `reset_depreciation_schedule`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_update_total_number_of_booked_depreciations`
 
@@ -1036,6 +1068,7 @@ For each book with draft rows take maximum accumulated amount. Skip zero maxima.
 - Skip zero maxima.
 - Round net less that maximum to net amount precision and assign this in memory when expected residual is falsy.
 - A nonzero residual below that result requires at least the computed minimum.
+- The check runs from on_update, after the draft schedules were created or refreshed.
 
 **Steps**
 
@@ -1051,10 +1084,12 @@ For each book with draft rows take maximum accumulated amount. Skip zero maxima.
 **Edge cases**
 
 - Skip zero maxima.
+- The filled-in expected value is assigned after the rows were written and is not saved by this step.
+- An asset without draft schedules, such as a split, is not checked.
 
-**Evidence** [asset.py L825–851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L825-L851) `Asset.validate_expected_value_after_useful_life`
+**Evidence** [asset.py L825–851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L825-L851) `Asset.validate_expected_value_after_useful_life`; [asset.py L255–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L255-L257) `Asset.on_update`
 
-**Tests cited** `TestDepreciationBasics.test_asset_expected_value_after_useful_life`
+**Tests cited** `TestDepreciationBasics.test_asset_expected_value_after_useful_life`, `TestDepreciationBasics.test_asset_expected_value_after_useful_life`
 
 ---
 
@@ -1064,7 +1099,7 @@ For each book with draft rows take maximum accumulated amount. Skip zero maxima.
 
 `validation` · trigger `before_submit` · applies to Asset · confidence high
 
-Only composite assets need submitted capitalization. A split can rely on an active capitalization of its source if none targets itself.
+Before a Composite Asset is submitted, there must be a submitted Asset Capitalization whose target is this asset. A split asset is also accepted when the asset it was split from has such a capitalization. The capitalization lookup itself requires read permission on the asset it is asked about.
 
 **Conditions**
 
@@ -1079,11 +1114,12 @@ Only composite assets need submitted capitalization. A split can rely on an acti
 
 **Refused when**
 
-- With neither qualifying target require capitalization before submission.
+- When neither the asset nor its split source has a submitted capitalization, submission is refused and the user is told to capitalize the asset first.
+- When the user lacks read permission on the asset being looked up, the lookup refuses with a permission error.
 
-**Evidence** [asset.py L260–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L260-L264) `Asset.before_submit`
+**Evidence** [asset.py L260–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L260-L264) `Asset.before_submit`; [asset.py L1619–1625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1619-L1625) `has_active_capitalization`
 
-**Tests cited** `TestDepreciationBasics.test_split_asset_created_via_capitalization`
+**Tests cited** `TestDepreciationBasics.test_split_asset_created_via_capitalization`, `TestDepreciationBasics.test_split_asset_created_via_capitalization`
 
 ---
 
@@ -1093,23 +1129,23 @@ Only composite assets need submitted capitalization. A split can rely on an acti
 
 `state` · trigger `on_submit` · applies to Asset · confidence high
 
-Check availability, create the receipt movement and reload. Attempt ledger posting only when unbooked, not a composite component and eligible. Activate drafts only for calculated assets without split source. Set status and log submission.
+On submission the asset checks the in-use dates, creates and submits its receipt movement and reloads itself. It then posts the capital ledger entries only if `booked_fixed_asset` is not set, the type is not Composite Component and the eligibility test passes. If depreciation is calculated and the asset is not a split, the Draft schedule of each finance book is submitted (books without a draft are skipped). Finally the status is recomputed and written, and an activity record saying the asset was submitted is added.
 
 **Conditions**
 
-- Attempt ledger posting only when unbooked, not a composite component and eligible.
-- Activate drafts only for calculated assets without split source.
+- Validation and the pre-submit check have passed, and the on_update handler, which refreshes the draft schedules, has already run.
 
 **Steps**
 
-1. Check availability, create the receipt movement and reload.
-2. Attempt ledger posting only when unbooked, not a composite component and eligible.
-3. Activate drafts only for calculated assets without split source.
-4. Set status and log submission.
+1. Check in-use dates.
+2. Create the receipt movement and reload.
+3. Post ledger entries when eligible.
+4. Activate draft schedules.
+5. Set the status and log the submission.
 
-**Evidence** [asset.py L266–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L266-L279) `Asset.on_submit`
+**Evidence** [asset.py L266–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L266-L279) `Asset.on_submit`; [asset_depreciation_schedule.py L223–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L223-L230) `convert_draft_asset_depr_schedules_into_active`; [document.py L1797–1799](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1797-L1799) `Document.run_post_save_methods`; [asset_activity.py L27–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_activity/asset_activity.py#L27-L36) `add_asset_activity`
 
-**Tests cited** `TestAsset.test_purchase_asset`, `TestAsset.test_accounts_user_can_submit_and_cancel_asset_with_receipt_movement`
+**Tests cited** `TestAsset.test_purchase_asset`, `TestAsset.test_accounts_user_can_submit_and_cancel_asset_with_receipt_movement`, `TestAsset.test_purchase_asset`, `TestAsset.test_cwip_accounting`
 
 ---
 
@@ -1136,7 +1172,12 @@ Composite components alone may lack availability. Independently compare every bo
 - Missing required availability blocks submission.
 - An earlier book posting requires a date on or after availability.
 
-**Evidence** [asset.py L417–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L417-L428) `Asset.validate_in_use_date`
+**Edge cases**
+
+- The comparison loop runs for every finance book present, even when depreciation is not calculated.
+- For a Composite Component without an availability date, the date parser returns the current date for the empty value, so book start dates earlier than today are refused.
+
+**Evidence** [asset.py L417–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L417-L428) `Asset.validate_in_use_date`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 ---
 
@@ -1175,7 +1216,7 @@ Insert a Receipt movement ignoring permissions and submit it with asset identifi
 
 `state` · trigger `on_cancel` · applies to Asset · confidence high
 
-Validate status then cancel movements, reload, cancel depreciation entries and schedules, set status and cancel targeting capitalizations. Ignore ledger and stock ledger links, also capitalization links when cancellation came from one. Except for composite components reverse this Asset voucher and clear its fixed asset booking flag. Log cancellation.
+Cancelling an asset first checks that its status allows it. It then cancels the asset's movements, reloads, cancels its depreciation journals and the Active depreciation schedule of each book, sets the status (which becomes Cancelled) and cancels the submitted capitalizations that target it. Links from ledger entries and stock ledger entries do not block the cancellation, nor do capitalization links when a capitalization initiated it. Unless the asset is a Composite Component, all uncancelled general ledger rows of this Asset voucher are reversed and `booked_fixed_asset` is cleared. An activity record is added.
 
 **Conditions**
 
@@ -1189,7 +1230,23 @@ Validate status then cancel movements, reload, cancel depreciation entries and s
 3. Except for composite components reverse this Asset voucher and clear its fixed asset booking flag.
 4. Log cancellation.
 
-**Evidence** [asset.py L281–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L281-L295) `Asset.on_cancel`
+**Edge cases**
+
+- When the asset posted nothing, the reversal finds no rows and does nothing.
+- With the immutable ledger enabled, the original rows stay active and the reversing rows are dated on the cancellation day; otherwise the originals are marked cancelled and the reversals are stored as cancelled rows.
+- Draft schedules are not cancelled by this step.
+
+**Porting notes**
+
+- The original ledger rows are selected with a row lock. Period closing, freezing date and accounting period checks of the general ledger can refuse the reversal.
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | accounts credited by the original asset posting | accounts debited by the original asset posting | the original company and account currency amounts, swapped | this is the reversal |
+
+**Evidence** [asset.py L281–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L281-L295) `Asset.on_cancel`; [general_ledger.py L744–775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L744-L775) `make_reverse_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [asset_depreciation_schedule.py L233–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L233-L240) `cancel_asset_depr_schedules`
 
 **Tests cited** `TestAsset.test_accounts_user_can_submit_and_cancel_asset_with_receipt_movement`
 
@@ -1253,7 +1310,7 @@ Cancel every submitted capitalization targeting this asset except the initiating
 
 `automation` · trigger `called-by:Asset.delete_depreciation_entries` · applies to Asset · confidence high
 
-When calculation is enabled cancel every linked journal in each active book schedule, skipping empty schedules and unlinked terms. Otherwise cancel all manual depreciation vouchers as journals and persist net less opening depreciation without additional cost.
+When depreciation is calculated, cancellation cancels every journal entry linked from the rows of each book's Active schedule. Otherwise it reads the manual depreciation ledger rows of this asset, cancels the journal entry named by each row, and writes `value_after_depreciation` back as net purchase amount minus opening accumulated depreciation, leaving out any additional asset cost.
 
 **Conditions**
 
@@ -1267,10 +1324,11 @@ When calculation is enabled cancel every linked journal in each active book sche
 
 **Edge cases**
 
-- When calculation is enabled cancel every linked journal in each active book schedule, skipping empty schedules and unlinked terms.
-- Otherwise cancel all manual depreciation vouchers as journals and persist net less opening depreciation without additional cost.
+- Books without an Active schedule and schedule rows without a journal are skipped.
+- The manual lookup returns one record per ledger row and does not remove duplicate voucher numbers, so one journal with two expense debits against the asset would be cancelled twice; the code has no guard for this.
+- The value write-back happens only in the branch without calculation.
 
-**Evidence** [asset.py L888–905](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L888-L905) `Asset.delete_depreciation_entries`
+**Evidence** [asset.py L888–905](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L888-L905) `Asset.delete_depreciation_entries`; [asset.py L1023–1039](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1023-L1039) `Asset.get_manual_depreciation_entries`
 
 **Tests cited** `TestDepreciationBasics.test_depreciation_entry_cancellation`
 
@@ -1278,16 +1336,15 @@ When calculation is enabled cancel every linked journal in each active book sche
 
 <a id="e-assets-041"></a>
 
-### E-ASSETS-041 · Creation and deletion
+### E-ASSETS-041 · Activity log and draft schedule clean-up on create and delete
 
-`state` · trigger `on_trash` · applies to Asset · confidence high
+`state` · trigger `after_insert, on_trash, after_delete` · applies to Asset · confidence high
 
-Log insertion. During trash run inherited cleanup then delete each draft schedule by asset. After deletion remove all activity records for the asset.
+After an asset is inserted, an activity record saying it was created is added. When an asset is deleted, the inherited transaction clean-up runs first and then every draft Asset Depreciation Schedule of the asset is deleted, because its link would otherwise block the deletion. After the deletion, all Asset Activity records of the asset are removed from the database.
 
 **Conditions**
 
-- During trash run inherited cleanup then delete each draft schedule by asset.
-- After deletion remove all activity records for the asset.
+- Only schedules with document status zero (draft) are deleted.
 
 **Steps**
 
@@ -1307,7 +1364,7 @@ Log insertion. During trash run inherited cleanup then delete each draft schedul
 
 `state` · trigger `called-by:Asset.set_status` · applies to Asset · confidence high
 
-Persist an explicit truthy status unchanged. Otherwise compute base status. For submitted assets without disposal a Pending repair below cancelled document status overrides even full depreciation with Out of Order. Otherwise maintenance required and any draft Planned or Overdue log due through today give In Maintenance unless fully depreciated. Keep base status otherwise.
+When a caller passes a status, that status is written unchanged. Otherwise the base status is computed and overlaid: a submitted asset without a disposal date that has an Asset Repair still Pending and not cancelled becomes Out of Order, even if fully depreciated. Failing that, a submitted, not disposed asset with `maintenance_required` and a draft maintenance log that is Planned or Overdue and due today or earlier becomes In Maintenance, unless the base status is Fully Depreciated. The status is written directly to the database.
 
 **Conditions**
 
@@ -1326,12 +1383,10 @@ Persist an explicit truthy status unchanged. Otherwise compute base status. For 
 
 **Edge cases**
 
-- Persist an explicit truthy status unchanged.
-- Otherwise compute base status.
-- Otherwise maintenance required and any draft Planned or Overdue log due through today give In Maintenance unless fully depreciated.
-- Keep base status otherwise.
+- An explicit status such as the one passed for capitalization or sale bypasses both overlays.
+- The base calculation has no branch for Capitalized, so a later recomputation without an explicit status does not restore that value.
 
-**Evidence** [asset.py L907–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L907-L911) `Asset.set_status`; [asset.py L913–920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L913-L920) `Asset.get_maintenance_status`; [asset.py L922–926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L922-L926) `Asset.has_due_maintenance`; [asset.py L928–936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L928-L936) `Asset.has_pending_repair`; [asset.py L1295–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1295-L1306) `has_due_maintenance`
+**Evidence** [asset.py L907–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L907-L911) `Asset.set_status`; [asset.py L913–920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L913-L920) `Asset.get_maintenance_status`; [asset.py L922–926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L922-L926) `Asset.has_due_maintenance`; [asset.py L928–936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L928-L936) `Asset.has_pending_repair`; [asset.py L1295–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1295-L1306) `has_due_maintenance`; [asset_capitalization.py L689–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L689-L689) `AssetCapitalization.set_consumed_asset_status`; [asset.py L938–971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L938-L971) `Asset.get_status`
 
 **Tests cited** `TestAssetMaintenance.test_asset_is_in_maintenance_while_a_due_log_is_open`, `TestAssetRepair.test_asset_stays_out_of_order_while_another_repair_is_pending`
 
@@ -1357,7 +1412,7 @@ Draft composites show Work In Progress and other drafts show Draft. Cancelled re
 
 **Evidence** [asset.py L938–955](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L938-L955) `Asset.get_status`; [asset.py L969–971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L969-L971) `Asset.get_status`; [asset.py L973–986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L973-L986) `Asset.is_sold`
 
-**Tests cited** `TestAsset.test_sold_status_survives_status_recompute`
+**Tests cited** `TestAsset.test_sold_status_survives_status_recompute`, `TestAsset.test_sold_status_survives_status_recompute`
 
 ---
 
@@ -1383,8 +1438,11 @@ For submitted assets outside scrap and sale, calculated depreciation uses the de
 **Edge cases**
 
 - Numeric carrying value at or below residual means Fully Depreciated, otherwise below net amount means Partially Depreciated.
+- The comparison for partial depreciation is with `net_purchase_amount`, not total cost, so capitalised additional cost can keep a depreciated asset in Submitted.
+- An existing asset with opening accumulated depreciation is Partially Depreciated as soon as it is submitted if its carrying value is below the net amount.
+- The book is the one matching the default finance book, else the first row.
 
-**Evidence** [asset.py L953–968](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L953-L968) `Asset.get_status`
+**Evidence** [asset.py L953–968](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L953-L968) `Asset.get_status`; [asset.py L1013–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1013-L1020) `Asset.get_default_finance_book_idx`
 
 **Tests cited** `TestAsset.test_is_fully_depreciated_asset_status`
 
@@ -1427,7 +1485,7 @@ Result = selected carrying value rounded at net precision
 
 ### E-ASSETS-046 · Synchronize default value
 
-`state` · trigger `called-by:Asset.sync_value_after_depreciation` · applies to Asset · confidence high
+`state` · trigger `called-by:Asset.sync_value_after_depreciation (journal entry depreciation posting, value adjustment and repair)` · applies to Asset · confidence high
 
 When calculating with books, persist header value reread from the database for the default row or first row. If default is absent with company present, populate it from the company default cached locally by company. Use first matching integer child index less one.
 
@@ -1448,9 +1506,10 @@ When calculating with books, persist header value reread from the database for t
 
 **Edge cases**
 
-- If default is absent with company present, populate it from the company default cached locally by company.
+- If no row matches the default book, or the company has none, the first row is used.
+- Nothing is written when the asset does not calculate depreciation or has no finance books.
 
-**Evidence** [asset.py L1002–1011](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1002-L1011) `Asset.sync_value_after_depreciation`; [asset.py L1013–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1013-L1020) `Asset.get_default_finance_book_idx`; [__init__.py L94–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L94-L104) `<module>`
+**Evidence** [asset.py L1002–1011](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1002-L1011) `Asset.sync_value_after_depreciation`; [asset.py L1013–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1013-L1020) `Asset.get_default_finance_book_idx`; [__init__.py L94–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L94-L104) `<module>`; [journal_entry.py L434–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L434-L434) `JournalEntry.update_asset_on_depreciation`; [asset_value_adjustment.py L335–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py#L335-L335) `AssetValueAdjustment.update_asset_value_after_depreciation`; [asset_repair.py L308–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L308-L308) `AssetRepair.update_asset_value`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_asset_value_follows_default_finance_book`
 
@@ -1462,16 +1521,7 @@ When calculating with books, persist header value reread from the database for t
 
 `integration` · trigger `api:erpnext.assets.doctype.asset.asset.Asset.get_manual_depreciation_entries` · applies to Asset · confidence high
 
-Resolve the category and company depreciation expense account. Return voucher number, debit and posting date for uncancelled ledger rows against this asset on that account with nonzero debit, sorted by posting date then creation ascending without voucher type restriction.
-
-**Conditions**
-
-- Return voucher number, debit and posting date for uncancelled ledger rows against this asset on that account with nonzero debit, sorted by posting date then creation ascending without voucher type restriction.
-
-**Steps**
-
-1. Resolve the category and company depreciation expense account.
-2. Return voucher number, debit and posting date for uncancelled ledger rows against this asset on that account with nonzero debit, sorted by posting date then creation ascending without voucher type restriction.
+The method `get_manual_depreciation_entries` lists the manual depreciation booked for an asset. It resolves the depreciation expense account from the asset category and company, then reads general ledger entries whose `against_voucher` is the asset name, whose account is that expense account, whose `debit` is not zero and which are not cancelled. Each result gives the voucher number as `name`, the debit as `value` and the posting date, ordered by posting date and then creation time. The voucher type is not filtered.
 
 **Evidence** [asset.py L1022–1039](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1022-L1039) `Asset.get_manual_depreciation_entries`
 
@@ -1485,7 +1535,7 @@ Resolve the category and company depreciation expense account. Return voucher nu
 
 `validation` · trigger `called-by:Asset.validate_make_gl_entry` · applies to Asset · confidence high
 
-Accept composites immediately. Otherwise choose stock-updating invoice or receipt and stop without one. Resolve fixed and work in progress accounts. Search ledger by voucher number and account alone, including cancelled rows. For an invoice a fixed account hit prevents posting, else a work in progress hit permits it. For receipt require that account and return matching rows as the truth test.
+A Composite Asset is always eligible for ledger posting. Otherwise the purchase document is the Purchase Invoice if it updates stock, else the Purchase Receipt; without one the asset is not eligible. The fixed asset account is then required, and the work-in-progress account is looked up. Ledger rows are searched by the purchase document number and the account only, including cancelled rows. For an invoice, a row on the fixed asset account means not eligible; otherwise a row on the work-in-progress account means eligible; with neither, the test returns nothing and no entry is posted. For a receipt, a work-in-progress account is needed and the asset is eligible only if rows exist on it.
 
 **Conditions**
 
@@ -1503,11 +1553,12 @@ Accept composites immediately. Otherwise choose stock-updating invoice or receip
 
 **Edge cases**
 
-- Otherwise choose stock-updating invoice or receipt and stop without one.
+- The missing fixed asset account refusal (see the capital accounts rule) applies even when work-in-progress accounting is disabled, so it can block submission of a purchased asset.
+- If the invoice does not update stock and there is no receipt, nothing is posted.
 
 **Evidence** [asset.py L1041–1076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1041-L1076) `Asset.validate_make_gl_entry`; [asset.py L1078–1084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1078-L1084) `Asset.get_purchase_document`
 
-**Tests cited** `TestAsset.test_cwip_accounting`, `TestAsset.test_asset_cwip_toggling_cases`
+**Tests cited** `TestAsset.test_cwip_accounting`, `TestAsset.test_asset_cwip_toggling_cases`, `TestAsset.test_asset_cwip_toggling_cases`
 
 ---
 
@@ -1538,9 +1589,10 @@ Require the category fixed asset account for this company. Look up work in progr
 
 **Edge cases**
 
-- Look up work in progress via category and company fallback, swallowing any lookup exception unless explicitly enabled (default off).
+- The fixed asset account is read from the category's row for the company only; there is no company-level fallback.
+- The posting step asks for the work-in-progress account without enabling errors, so a failed lookup leaves that account empty on the ledger row it builds.
 
-**Evidence** [asset.py L1086–1099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1086-L1099) `Asset.get_fixed_asset_account`; [asset.py L1101–1112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1101-L1112) `Asset.get_cwip_account`
+**Evidence** [asset.py L1086–1099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1086-L1099) `Asset.get_fixed_asset_account`; [asset.py L1101–1112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1101-L1112) `Asset.get_cwip_account`; [asset.py L1121–1121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1121-L1121) `Asset.make_gl_entries`
 
 **Tests cited** `TestAsset.test_asset_cwip_toggling_cases`
 
@@ -1571,6 +1623,13 @@ Skip when the capitalization check suppresses posting. Resolve purchase and acco
 **Edge cases**
 
 - Skip when the capitalization check suppresses posting.
+- The amount is `purchase_amount`; `additional_asset_cost` is not included.
+- A missing availability date is read as the current date by the date parser, so it does not by itself stop posting.
+- A future availability date posts nothing and leaves `booked_fixed_asset` unset, so the daily job posts it once the date arrives.
+
+**Porting notes**
+
+- The general ledger posting applies its own budget, accounting period, disabled account and freezing checks, which can refuse the submission.
 
 **Ledger effects**
 
@@ -1578,9 +1637,9 @@ Skip when the capitalization check suppresses posting. Resolve purchase and acco
 |---|---|---|---|---|
 | general | fixed asset | work in progress | purchase amount identical in company and account amounts | Reverse Asset voucher and clear booking except components |
 
-**Evidence** [asset.py L1114–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1114-L1160) `Asset.make_gl_entries`; [asset.py L292–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L292-L294) `Asset.on_cancel`
+**Evidence** [asset.py L1114–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1114-L1160) `Asset.make_gl_entries`; [asset.py L292–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L292-L294) `Asset.on_cancel`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`; [asset.py L1317–1320](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1317-L1320) `make_post_gl_entry`; [asset.py L232–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L232-L237) `Asset.set_depr_rate_and_value_after_depreciation`
 
-**Tests cited** `TestAsset.test_cwip_accounting`, `TestAsset.test_cwip_asset_is_capitalised_after_a_missed_daily_run`
+**Tests cited** `TestAsset.test_cwip_accounting`, `TestAsset.test_cwip_asset_is_capitalised_after_a_missed_daily_run`, `TestAsset.test_cwip_accounting`
 
 ---
 
@@ -1631,7 +1690,9 @@ Decode string inputs as JSON. Dispatch only Double Declining Balance and Written
 
 **Edge cases**
 
-- Dispatch only Double Declining Balance and Written Down Value, returning no rate otherwise.
+- Other methods, including Straight Line and Manual, produce no rate.
+- A supplied rate is ignored for Double Declining Balance.
+- A zero count or frequency divides by zero; there is no guard in this function.
 
 **Formula**
 
@@ -1670,14 +1731,20 @@ Keep a supplied truthy rate during validation or without numeric residual. Other
 
 **Edge cases**
 
-- Otherwise use nonzero current value or net less opening balance.
-- Neither zero denominator is guarded.
+- `total_number_of_booked_depreciations` on a finance book already includes the opening number, yet this formula subtracts both, so the opening periods are deducted twice whenever the booked count is filled.
+- The computed current value excludes `additional_asset_cost`.
+- `increase_in_asset_life` is added to the pending months.
+- An expected value of zero gives a rate of one hundred percent; neither a zero current value nor zero pending years is guarded.
+
+**Open questions**
+
+- Whether the double deduction of opening periods is intended cannot be established from the code.
 
 **Formula**
 
 Rate = round(100 × (1 − (residual / current value) raised to reciprocal pending years), system precision)
 
-**Evidence** [asset.py L1180–1190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1180-L1190) `Asset.get_depreciation_rate`; [asset.py L1242–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1242-L1267) `Asset.get_written_down_value_rate`
+**Evidence** [asset.py L1180–1190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1180-L1190) `Asset.get_depreciation_rate`; [asset.py L1242–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1242-L1267) `Asset.get_written_down_value_rate`; [asset.py L817–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L817-L823) `Asset.set_total_booked_depreciations`; [asset.py L232–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L232-L237) `Asset.set_depr_rate_and_value_after_depreciation`
 
 **Tests cited** `TestDepreciationMethods.test_depreciation_entry_for_wdv_without_pro_rata`, `TestAsset.test_written_down_value_rate_is_kept_when_salvage_value_is_cleared`
 
@@ -1705,10 +1772,11 @@ Recompute and persist status for all submitted assets requiring maintenance with
 
 - Recompute and persist status for all submitted assets requiring maintenance with no disposal date.
 - Load each separately and skip all other assets.
+- There is no per-asset error handling, so a failure on one asset stops the rest of the run.
 
 **Evidence** [asset.py L1286–1292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1286-L1292) `update_maintenance_status`; [hooks.py L569–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L578) `<module>`
 
-**Tests cited** `TestAssetRepair.test_daily_status_update_finds_pending_repair_by_asset`
+**Tests cited** `TestAssetRepair.test_daily_status_update_finds_pending_repair_by_asset`, `TestAsset.test_asset_under_due_maintenance_keeps_depreciating`
 
 ---
 
@@ -1736,7 +1804,7 @@ Scan all categories with integer work in progress switch on. Process each submit
 
 **Evidence** [asset.py L1309–1326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1309-L1326) `make_post_gl_entry`; [hooks.py L569–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L579) `<module>`
 
-**Tests cited** `TestAsset.test_cwip_asset_is_capitalised_after_a_missed_daily_run`
+**Tests cited** `TestAsset.test_cwip_asset_is_capitalised_after_a_missed_daily_run`, `TestAsset.test_cwip_asset_is_capitalised_after_a_missed_daily_run`
 
 ---
 
@@ -1759,7 +1827,7 @@ Create a savepoint per asset, reload and post only if eligible. On any exception
 
 **Evidence** [asset.py L1329–1342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1329-L1342) `post_cwip_gl_entry`
 
-**Tests cited** `TestAsset.test_cwip_daily_run_continues_after_a_failing_asset`
+**Tests cited** `TestAsset.test_cwip_daily_run_continues_after_a_failing_asset`, `TestAsset.test_cwip_daily_run_continues_after_a_failing_asset`
 
 ---
 
@@ -1767,15 +1835,15 @@ Create a savepoint per asset, reload and post only if eligible. On any exception
 
 ### E-ASSETS-057 · Series discovery
 
-`naming` · trigger `called-by:get_asset_naming_series` · applies to Asset · confidence high
+`naming` · trigger `called-by:Item onload and erpnext.stock.doctype.item.item.get_asset_naming_series` · applies to Asset · confidence high
 
-Read current Asset metadata and return all options for the naming series field without filtering.
+The function reads the Asset document type metadata and returns the options text of its `naming_series` field unchanged. The Item form receives it when an item is loaded.
 
 **Conditions**
 
 - Read current Asset metadata and return all options for the naming series field without filtering.
 
-**Evidence** [asset.py L1345–1347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1345-L1347) `get_asset_naming_series`
+**Evidence** [asset.py L1345–1347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1345-L1347) `get_asset_naming_series`; [item.py L165–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L165-L167) `Item.onload`
 
 ---
 
@@ -1785,22 +1853,11 @@ Read current Asset metadata and return all options for the naming series field w
 
 `integration` · trigger `api:erpnext.assets.doctype.asset.asset.make_sales_invoice` · applies to Asset · confidence medium
 
-Load the asset and return an unsaved invoice for supplied company in its cached default currency. Add a fixed asset line using supplied item, asset, serial and sale quantity with disposal income account and depreciation center. Copy dimensions including center and project from asset with dimension defaults as fallback, then request invoice defaults.
+`make_sales_invoice` builds an unsaved Sales Invoice for selling an asset, in the given company and in that company default currency. It adds one line with the given item, asset, serial number and sale quantity, flagged `is_fixed_asset`, with the company disposal account as income account and the company depreciation cost center as cost center. Every accounting dimension, including cost center and project, is set on the invoice header from the asset value, or else from the dimension default. The invoice then fills its own missing values (`set_missing_values`). The routine itself performs no permission check.
 
 **Conditions**
 
-- Add a fixed asset line using supplied item, asset, serial and sale quantity with disposal income account and depreciation center.
-- Copy dimensions including center and project from asset with dimension defaults as fallback, then request invoice defaults.
-
-**Steps**
-
-1. Load the asset and return an unsaved invoice for supplied company in its cached default currency.
-2. Add a fixed asset line using supplied item, asset, serial and sale quantity with disposal income account and depreciation center.
-3. Copy dimensions including center and project from asset with dimension defaults as fallback, then request invoice defaults.
-
-**Edge cases**
-
-- Copy dimensions including center and project from asset with dimension defaults as fallback, then request invoice defaults.
+- Called with the asset, item code, company, sale quantity and optionally a serial number.
 
 **Open questions**
 
@@ -1874,16 +1931,7 @@ Return a new unsaved value adjustment with supplied asset, company and category.
 
 `integration` · trigger `api:erpnext.assets.doctype.asset.asset.transfer_asset` · applies to Asset · confidence high
 
-On POST decode JSON, replacing quantity with newline-separated serial count for truthy serial data. Apply arguments to a movement, insert, submit, explicitly commit and display its link.
-
-**Conditions**
-
-- On POST decode JSON, replacing quantity with newline-separated serial count for truthy serial data.
-
-**Steps**
-
-1. On POST decode JSON, replacing quantity with newline-separated serial count for truthy serial data.
-2. Apply arguments to a movement, insert, submit, explicitly commit and display its link.
+`transfer_asset` accepts only POST requests with a JSON object. When the object has a non-empty `serial_no`, its `quantity` is set to the number of newline-separated entries in it. The values are applied to a new Asset Movement, which is inserted, submitted and committed to the database at once, and a message with a link to the movement is shown.
 
 **Evidence** [asset.py L1426–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1426-L1444) `transfer_asset`
 
@@ -1945,7 +1993,7 @@ In cached category row order copy book, method, count, interval, daily and shift
 
 `defaulting` · trigger `called-by:get_asset_account` · applies to Asset · confidence high
 
-Resolve requested account from category using asset when supplied, otherwise category and company. Fall back to cached company field of the same name.
+The function resolves an account by its field name. With an asset given, it reads the category's account row for the company, taking the category and company from the asset when either argument is missing; without an asset it reads the row by the category and company given. If that yields nothing, the Company field of the same name is used. If that is also empty, the operation is refused.
 
 **Conditions**
 
@@ -1960,14 +2008,14 @@ Resolve requested account from category using asset when supplied, otherwise cat
 
 **Refused when**
 
-- Without category a missing result requires company setup.
-- With category a missing result requires category or company setup.
+- When nothing is found and the caller passed no category, the user is told to set the account in the company.
+- When nothing is found and a category was passed, the user is told to set it in the category or the company.
 
 **Edge cases**
 
-- Resolve requested account from category using asset when supplied, otherwise category and company.
+- A caller that passes only the asset gets the company-only message even though a category exists on the asset.
 
-**Evidence** [asset.py L1486–1509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1486-L1509) `get_asset_account`
+**Evidence** [asset.py L1486–1509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1486-L1509) `get_asset_account`; [asset_category.py L210–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_category/asset_category.py#L210-L223) `get_asset_category_account`
 
 ---
 
@@ -1977,28 +2025,11 @@ Resolve requested account from category using asset when supplied, otherwise cat
 
 `integration` · trigger `api:erpnext.assets.doctype.asset.asset.make_journal_entry` · applies to Asset · confidence high
 
-Require asset read access and resolve depreciation accounts. Return an unsaved depreciation journal for its company using company series and asset reference remark. Append expense with asset center or company depreciation center, then accumulated depreciation without center. Both reference the asset and carry no specified amounts.
-
-**Conditions**
-
-- Require asset read access and resolve depreciation accounts.
-- Append expense with asset center or company depreciation center, then accumulated depreciation without center.
-- Denied asset read blocks mapping.
-
-**Steps**
-
-1. Require asset read access and resolve depreciation accounts.
-2. Return an unsaved depreciation journal for its company using company series and asset reference remark.
-3. Append expense with asset center or company depreciation center, then accumulated depreciation without center.
-4. Both reference the asset and carry no specified amounts.
+`make_journal_entry` requires read access to the asset and returns an unsaved Journal Entry of voucher type Depreciation Entry for the asset company, using the company series for depreciation entries (`series_for_depreciation_entry`) and a remark naming the asset. It has two lines that reference the asset: the depreciation expense account, with the asset cost center or else the company depreciation cost center, and the accumulated depreciation account without a cost center. No amounts are filled in.
 
 **Refused when**
 
-- Denied asset read blocks mapping.
-
-**Edge cases**
-
-- Both reference the asset and carry no specified amounts.
+- A user without read access to the asset is refused.
 
 **Evidence** [asset.py L1512–1552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1512-L1552) `make_journal_entry`
 
@@ -2012,30 +2043,29 @@ Require asset read access and resolve depreciation accounts. Return an unsaved d
 
 `integration` · trigger `api:erpnext.assets.doctype.asset.asset.make_asset_movement` · applies to Asset · confidence high
 
-Decode a string list if necessary. Set quantity to list length. Convert each supplied name to string, check select permission and load actual asset. Append its source location and prior custodian. Last asset supplies company. Return movement data with rows, ignoring purpose argument.
+`make_asset_movement` builds an unsaved Asset Movement from a list of assets and returns it as data only. A text argument is decoded from JSON first, and an empty list is refused. The header `quantity` is set to the number of entries. For each entry the name is converted to text and the caller must hold select permission on that asset; the asset is then loaded and one row is added with the asset, its `location` as `source_location` and its `custodian` as `from_employee`. The `company` of the movement is overwritten by every asset, so the last one decides it. The `purpose` argument is ignored and nothing is saved.
 
 **Conditions**
 
-- Decode a string list if necessary.
-- Return movement data with rows, ignoring purpose argument.
-- An empty list requires a selection.
-- Blank or inaccessible names cause a permission denial with traceback disabled.
+- Every entry is checked before its row is added; a refusal stops the whole call.
 
 **Steps**
 
-1. Decode a string list if necessary.
-2. Set quantity to list length.
-3. Convert each supplied name to string, check select permission and load actual asset.
-4. Append its source location and prior custodian.
-5. Last asset supplies company.
-6. Return movement data with rows, ignoring purpose argument.
+1. Decode the text list if necessary and refuse an empty list.
+2. Set the header quantity to the list length.
+3. For each entry check the name and select permission, load the asset, set the company and append the row.
+4. Return the movement only when it has rows.
 
 **Refused when**
 
-- An empty list requires a selection.
-- Blank or inaccessible names cause a permission denial with traceback disabled.
+- An empty list is refused with a request to select at least one asset.
+- A blank asset name, or an asset on which the caller lacks select permission, is refused with a generic permission error that does not name the asset and carries no traceback.
 
-**Evidence** [asset.py L1555–1584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1555-L1584) `make_asset_movement`; [__init__.py L256–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L256-L258) `<module>`
+**Edge cases**
+
+- Assets of different companies are not rejected here.
+
+**Evidence** [asset.py L1555–1584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1555-L1584) `make_asset_movement`; [__init__.py L256–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L256-L258) `<module>`; [asset.py L1559–1570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1559-L1570) `make_asset_movement`
 
 **Tests cited** `TestAsset.test_make_asset_movement_respects_location_user_permission`, `TestAsset.test_make_asset_movement_refuses_forbidden_missing_and_malformed_names`
 
@@ -2047,31 +2077,18 @@ Decode a string list if necessary. Set quantity to list length. Convert each sup
 
 `permission` · trigger `api:erpnext.assets.doctype.asset.asset.get_asset_value_after_depreciation` · applies to Asset · confidence high
 
-Require write on at least one of Asset Value Adjustment, Asset Capitalization and Asset Repair, then document select for select-only users or read otherwise. Internal lookup bypasses this wrapper, returning numeric header directly without rounding if calculation is off or requested book lookup otherwise.
-
-**Conditions**
-
-- Require write on at least one of Asset Value Adjustment, Asset Capitalization and Asset Repair, then document select for select-only users or read otherwise.
-- Internal lookup bypasses this wrapper, returning numeric header directly without rounding if calculation is off or requested book lookup otherwise.
-- No qualifying write right denies access.
-- Insufficient asset access prevents lookup.
-
-**Steps**
-
-1. Require write on at least one of Asset Value Adjustment, Asset Capitalization and Asset Repair, then document select for select-only users or read otherwise.
-2. Internal lookup bypasses this wrapper, returning numeric header directly without rounding if calculation is off or requested book lookup otherwise.
+The public endpoint for an asset's value after depreciation first requires that the caller has write permission on at least one of the document types Asset Value Adjustment, Asset Capitalization or Asset Repair. It then requires permission on the specific asset: select permission for users who only hold select on Asset, read permission otherwise. Code inside the application calls the internal function without these checks. The internal function returns the header `value_after_depreciation` as a number, without rounding, when the asset does not calculate depreciation, and otherwise the value of the requested finance book (rule [E-ASSETS-045](/kb/rules/e-assets-1/#e-assets-045)).
 
 **Refused when**
 
-- No qualifying write right denies access.
-- Insufficient asset access prevents lookup.
+- A caller with write permission on none of the three document types is refused as not permitted.
+- A caller without the needed permission on the asset is refused by the permission check.
 
 **Edge cases**
 
-- Require write on at least one of Asset Value Adjustment, Asset Capitalization and Asset Repair, then document select for select-only users or read otherwise.
-- Internal lookup bypasses this wrapper, returning numeric header directly without rounding if calculation is off or requested book lookup otherwise.
+- With depreciation calculated and no book given, the first book's value is returned; a book that the asset does not have gives no value.
 
-**Evidence** [asset.py L1591–1606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1591-L1606) `get_asset_value_after_depreciation`; [asset.py L1609–1615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1609-L1615) `_get_asset_value_after_depreciation`
+**Evidence** [asset.py L1591–1606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1591-L1606) `get_asset_value_after_depreciation`; [asset.py L1609–1615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1609-L1615) `_get_asset_value_after_depreciation`; [asset.py L993–1000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L993-L1000) `Asset.get_value_after_depreciation`
 
 **Tests cited** `TestAsset.test_asset_mappers_need_asset_read_permission`
 
@@ -2083,17 +2100,17 @@ Require write on at least one of Asset Value Adjustment, Asset Capitalization an
 
 `permission` · trigger `api:erpnext.assets.doctype.asset.asset.has_active_capitalization` · applies to Asset · confidence high
 
-Check document permission on the asset then return whether submitted capitalizations targeting it have positive count.
+`has_active_capitalization` first requires read permission on the asset asked about, raising when it is missing, and then returns true when at least one submitted Asset Capitalization has that asset as `target_asset`. The same function is used on the server when a Composite Asset is submitted ([E-ASSETS-033](/kb/rules/e-assets-1/#e-assets-033)), so the submitting user needs that permission on the asset and, when the split source has to be looked up, on the source too.
 
 **Conditions**
 
-- Failed asset permission blocks the count.
+- Only capitalizations with document status submitted are counted.
 
 **Refused when**
 
-- Failed asset permission blocks the count.
+- A caller without read permission on the asset is refused.
 
-**Evidence** [asset.py L1618–1625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1618-L1625) `has_active_capitalization`
+**Evidence** [asset.py L1618–1625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1618-L1625) `has_active_capitalization`; [asset.py L1619–1625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1619-L1625) `has_active_capitalization`; [asset.py L261–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L261-L262) `Asset.before_submit`
 
 ---
 
@@ -2140,30 +2157,31 @@ Accept only Purchase Receipt or Purchase Invoice. Require Asset write, purchase 
 
 `calculation` · trigger `api:erpnext.assets.doctype.asset.asset.get_values_from_purchase_doc` · applies to Asset · confidence high
 
-Subtract summed linked quantities per detail for asset status below two excluding supplied asset. Prefer its current row on the same document via stable sort. Take first strictly positive remainder. Return company, posting date as purchase date, remainder, row or parent center, row location and matching detail name clearing the opposite link.
+For the Asset form, the system picks a row of the purchase document for the item. It sums the `asset_quantity` of non-cancelled assets (drafts included, the supplied asset excluded) linked to each row, and takes the first row whose `qty` minus that sum is strictly positive; if the supplied asset already points to this document, its current row is tried first. It returns the document's company and posting date (as purchase date), the unallocated quantity, a net purchase amount of valuation rate times conversion factor (one when missing) times that quantity, the row's cost center or else the document's, the row's asset location, and the row name in the receipt or invoice item field, with the other field empty.
 
 **Conditions**
 
-- No remaining quantity reports fully allocated rows.
-
-**Steps**
-
-1. Subtract summed linked quantities per detail for asset status below two excluding supplied asset.
-2. Prefer its current row on the same document via stable sort.
-3. Take first strictly positive remainder.
-4. Return company, posting date as purchase date, remainder, row or parent center, row location and matching detail name clearing the opposite link.
+- The document type, permissions and item checks of rule [E-ASSETS-071](/kb/rules/e-assets-1/#e-assets-071) have passed.
 
 **Refused when**
 
+- A document type other than Purchase Receipt or Purchase Invoice is refused as invalid (rule [E-ASSETS-071](/kb/rules/e-assets-1/#e-assets-071)).
+- A selected document with no row for the item code is refused, naming the document type and the item code (rule [E-ASSETS-071](/kb/rules/e-assets-1/#e-assets-071)).
 - No remaining quantity reports fully allocated rows.
+
+**Edge cases**
+
+- The amount is not rounded.
+- The unallocated quantity uses the row quantity `qty`, not the stock quantity, while the amount multiplies by the conversion factor.
+- The quantity returned is the whole remainder of one row only; remainders of several rows are not added.
 
 **Formula**
 
 Net amount = valuation rate × (conversion factor or one) × remaining quantity
 
-**Evidence** [asset.py L1653–1681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1653-L1681) `get_values_from_purchase_doc`; [buying_controller.py L2203–2213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2203-L2213) `<module>`
+**Evidence** [asset.py L1653–1681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1653-L1681) `get_values_from_purchase_doc`; [buying_controller.py L2203–2213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2203-L2213) `<module>`; [asset.py L1634–1651](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1634-L1651) `get_values_from_purchase_doc`
 
-**Tests cited** `TestAsset.test_manual_assets_use_remaining_purchase_row_quantities`
+**Tests cited** `TestAsset.test_manual_assets_use_remaining_purchase_row_quantities`, `TestAsset.test_manual_assets_use_remaining_purchase_row_quantities`
 
 ---
 
@@ -2173,30 +2191,23 @@ Net amount = valuation rate × (conversion factor or one) × remaining quantity
 
 `validation` · trigger `api:erpnext.assets.doctype.asset.asset.split_asset` · applies to Asset · confidence high
 
-Load the asset and convert requested quantity to integer before validation. Accept only submitted assets outside Sold, Scrapped and Capitalized with quantity strictly inside the original quantity.
-
-**Conditions**
-
-- Load the asset and convert requested quantity to integer before validation.
-- Accept only submitted assets outside Sold, Scrapped and Capitalized with quantity strictly inside the original quantity.
-- Ineligible state blocks splitting.
-- Zero or negative split requires positive quantity.
-- Full or larger split requires leaving some quantity.
-
-**Steps**
-
-1. Load the asset and convert requested quantity to integer before validation.
-2. Accept only submitted assets outside Sold, Scrapped and Capitalized with quantity strictly inside the original quantity.
+Splitting loads the asset and converts the requested quantity to an integer. The asset must be submitted and its status must not be Sold, Scrapped or Capitalized, and the requested quantity must be greater than zero and strictly less than `asset_quantity`. The remaining quantity is the difference.
 
 **Refused when**
 
-- Ineligible state blocks splitting.
-- Zero or negative split requires positive quantity.
-- Full or larger split requires leaving some quantity.
+- An asset that is not submitted, or is Sold, Scrapped or Capitalized, cannot be split and the message names its status.
+- A split quantity of zero or less is refused; a positive quantity is required.
+- A split quantity equal to or above the asset quantity is refused; some quantity must remain.
+
+**Edge cases**
+
+- A non-numeric quantity converts to zero and is refused.
+- The endpoint makes no permission check of its own; only the permissions applied by the later insert, submit and save operations limit it.
+- Other statuses, including In Maintenance and Out of Order, are accepted.
 
 **Evidence** [asset.py L1684–1697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1684-L1697) `split_asset`; [asset.py L1700–1709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1700-L1709) `validate_asset_split`
 
-**Tests cited** `TestAsset.test_split_asset_validations`
+**Tests cited** `TestAsset.test_split_asset_validations`, `TestAsset.test_split_asset_validations`
 
 ---
 
@@ -2206,25 +2217,28 @@ Load the asset and convert requested quantity to integer before validation. Acce
 
 `state` · trigger `api:erpnext.assets.doctype.asset.asset.split_asset` · applies to Asset · confidence high
 
-Compute remaining quantity before changes. Process a copy for requested units first, then original for remainder. Set split flag and scale values on each. Insert the new asset, log source, submit and set status, or log the new asset against the original. Update books after logging each side. Return new asset.
+A split first builds the new asset as a copy of the original for the requested quantity, then reduces the original to the remaining quantity; each side is flagged as a split asset. The new asset has its values scaled, is inserted, gets an activity record naming the source, is submitted and has its status set. The original is scaled and saved, and gets an activity record naming the new asset. After each side, its finance books and depreciation schedules are rebuilt, and the endpoint returns the new asset.
 
 **Conditions**
 
-- Compute remaining quantity before changes.
-- Update books after logging each side.
+- The checks of rule [E-ASSETS-073](/kb/rules/e-assets-1/#e-assets-073) have passed.
 
 **Steps**
 
-1. Compute remaining quantity before changes.
-2. Process a copy for requested units first, then original for remainder.
-3. Set split flag and scale values on each.
-4. Insert the new asset, log source, submit and set status, or log the new asset against the original.
-5. Update books after logging each side.
-6. Return new asset.
+1. Copy the original and scale it for the split quantity.
+2. Insert, log, submit and set the status of the new asset.
+3. Rebuild the new asset's schedules and share the booked journals.
+4. Scale, save and log the original.
+5. Rebuild the original's schedules.
 
-**Evidence** [asset.py L1690–1697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1690-L1697) `split_asset`; [asset.py L1700–1709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1700-L1709) `validate_asset_split`; [asset.py L1712–1714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1712-L1714) `create_new_asset_from_split`; [asset.py L1717–1719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1717-L1719) `update_existing_asset_after_split`; [asset.py L1722–1734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1722-L1734) `process_asset_split`; [asset.py L1760–1777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1760-L1777) `log_asset_activity`
+**Edge cases**
 
-**Tests cited** `TestAsset.test_asset_splitting`
+- The copy keeps fields marked as not to be copied, such as the purchase links and `booked_fixed_asset`, because the framework copy removes them only on request.
+- The new asset goes through normal validation and submission, so it gets its own receipt movement; the split flag skips the purchased quantity checks, and `split_from` skips schedule creation.
+
+**Evidence** [asset.py L1690–1697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1690-L1697) `split_asset`; [asset.py L1700–1709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1700-L1709) `validate_asset_split`; [asset.py L1712–1714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1712-L1714) `create_new_asset_from_split`; [asset.py L1717–1719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1717-L1719) `update_existing_asset_after_split`; [asset.py L1722–1734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1722-L1734) `process_asset_split`; [asset.py L1760–1777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1760-L1777) `log_asset_activity`; [document.py L4071–4072](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4071-L4072) `copy_doc`; [asset.py L579–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L579-L580) `Asset.validate_linked_purchase_documents`; [asset.py L268–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L268-L268) `Asset.on_submit`; [asset.py L270–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L270-L277) `Asset.on_submit`
+
+**Tests cited** `TestAsset.test_asset_splitting`, `TestAsset.test_asset_splitting`
 
 ---
 
@@ -2234,27 +2248,22 @@ Compute remaining quantity before changes. Process a copy for requested units fi
 
 `calculation` · trigger `called-by:process_asset_split` · applies to Asset · confidence high
 
-Scale net, additional, opening depreciation, carrying value and numeric adjustment. Mirror net to purchase and rebuild total from net plus additional. Replace quantity, link source only on new copy and clear it on original. Scale carrying, residual and adjustment in each book. Save original bypassing submitted update checks.
+Each side of a split is scaled by its quantity divided by the original asset quantity. Net purchase amount, additional asset cost, opening accumulated depreciation, value after depreciation and value adjustment amount are multiplied by that factor; `purchase_amount` is set to the new net amount and `total_asset_cost` to net plus additional cost. In every finance book the value after depreciation, expected value after useful life and value adjustment amount are scaled too. `asset_quantity` is set to the side's quantity, `split_from` is set to the original only on the new asset and emptied on the original, and the original is saved while bypassing the checks on editing a submitted document.
 
-**Conditions**
+**Edge cases**
 
-- Replace quantity, link source only on new copy and clear it on original.
-
-**Steps**
-
-1. Scale net, additional, opening depreciation, carrying value and numeric adjustment.
-2. Mirror net to purchase and rebuild total from net plus additional.
-3. Replace quantity, link source only on new copy and clear it on original.
-4. Scale carrying, residual and adjustment in each book.
-5. Save original bypassing submitted update checks.
+- No amount is rounded in this step, so the two sides need not add up exactly at currency precision.
+- An original that was itself split from another asset loses its `split_from` link.
+- The opening number of booked depreciations is not scaled.
+- The save of the submitted original is an update after submission, so its validation method is not run again.
 
 **Formula**
 
 Each scaled amount = old amount × (allocated quantity / original quantity)
 
-**Evidence** [asset.py L1724–1729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1724-L1729) `process_asset_split`; [asset.py L1737–1757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1737-L1757) `set_split_asset_values`
+**Evidence** [asset.py L1724–1729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1724-L1729) `process_asset_split`; [asset.py L1737–1757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1737-L1757) `set_split_asset_values`; [document.py L1752–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1752-L1761) `Document.run_before_save_methods`
 
-**Tests cited** `TestAsset.test_split_shares_value_adjustment`
+**Tests cited** `TestAsset.test_split_shares_value_adjustment`, `TestAsset.test_split_shares_value_adjustment`
 
 ---
 
@@ -2264,21 +2273,14 @@ Each scaled amount = old amount × (allocated quantity / original quantity)
 
 `state` · trigger `called-by:update_finance_books` · applies to Asset · confidence high
 
-For every book with active original schedule copy it, bind destination and book, fetch details, scale terms, note both assets and operation and mark rescheduled. Only for original replacement cancel old schedule preserving journals. Submit replacement. On new side revisit active rows to redistribute each linked journal.
+For every finance book of the side being processed, the Active depreciation schedule of the original asset is copied, bound to that side and its book row, refilled with that side's asset details, scaled, annotated with a note naming both assets, and marked as rescheduled. A book with no Active schedule is skipped. When the side is the original, the old schedule is cancelled with a flag that keeps its journal entries, and then the copy is submitted; for the new asset the copy is only submitted. After the new asset's schedules exist, every journal entry linked from them is redistributed between the two assets.
 
-**Conditions**
+**Edge cases**
 
-- For every book with active original schedule copy it, bind destination and book, fetch details, scale terms, note both assets and operation and mark rescheduled.
-- Only for original replacement cancel old schedule preserving journals.
+- The redistribution loop reads the new asset's Active schedule of each book without a check, so a book that had no schedule to copy would make it fail.
+- The redistributed amount is the already scaled amount of the new schedule row.
 
-**Steps**
-
-1. For every book with active original schedule copy it, bind destination and book, fetch details, scale terms, note both assets and operation and mark rescheduled.
-2. Only for original replacement cancel old schedule preserving journals.
-3. Submit replacement.
-4. On new side revisit active rows to redistribute each linked journal.
-
-**Evidence** [asset.py L1780–1796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1780-L1796) `update_finance_books`; [asset.py L1799–1820](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1799-L1820) `reschedule_depr_for_updated_asset`; [asset.py L1823–1829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1823-L1829) `create_new_depr_schedule`; [asset.py L1846–1852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1846-L1852) `add_depr_schedule_notes`
+**Evidence** [asset.py L1780–1796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1780-L1796) `update_finance_books`; [asset.py L1799–1820](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1799-L1820) `reschedule_depr_for_updated_asset`; [asset.py L1823–1829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1823-L1829) `create_new_depr_schedule`; [asset.py L1846–1852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1846-L1852) `add_depr_schedule_notes`; [asset_depreciation_schedule.py L193–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L193-L210) `AssetDepreciationSchedule.fetch_asset_details`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_manual_asset_split_with_rounded_rows`
 
@@ -2290,23 +2292,13 @@ For every book with active original schedule copy it, bind destination and book,
 
 `calculation` · trigger `called-by:update_depreciation_terms` · applies to Asset · confidence high
 
-Start from numeric copied schedule opening. Multiply each term by split factor, rounding to term depreciation precision. Store it and add it to running balance rounding again at the same precision before writing accumulated amount.
-
-**Conditions**
-
-- Store it and add it to running balance rounding again at the same precision before writing accumulated amount.
-
-**Steps**
-
-1. Start from numeric copied schedule opening.
-2. Multiply each term by split factor, rounding to term depreciation precision.
-3. Store it and add it to running balance rounding again at the same precision before writing accumulated amount.
+On a copied schedule, the running total starts at the opening accumulated depreciation taken from the already scaled asset. Each row's depreciation amount is multiplied by the split factor and rounded to the precision of `depreciation_amount`; the running total adds it, is rounded again at the same precision and is stored as the row's accumulated amount.
 
 **Formula**
 
 Next balance = round(previous + round(term × factor))
 
-**Evidence** [asset.py L1832–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1832-L1843) `update_depreciation_terms`
+**Evidence** [asset.py L1832–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1832-L1843) `update_depreciation_terms`; [asset_depreciation_schedule.py L193–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L193-L197) `AssetDepreciationSchedule.fetch_asset_details`; [asset.py L1823–1828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1823-L1828) `create_new_depr_schedule`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_manual_asset_split_with_rounded_rows`
 
@@ -2318,19 +2310,20 @@ Next balance = round(previous + round(term × factor))
 
 `posting` · trigger `called-by:add_reference_in_jv_on_split` · applies to Asset · confidence high
 
-Copy every journal line whose reference name equals original, subtract split term from credit if truthy else debit if truthy. Append copies referencing new asset with sequential indexes after last count and same side set to split amount. Use exchange rate times term for corresponding account currency reductions and replacements. Save bypassing submitted edit validation and repost under cancelled then submitted status.
-
-**Conditions**
-
-- Copy every journal line whose reference name equals original, subtract split term from credit if truthy else debit if truthy.
-- Append copies referencing new asset with sequential indexes after last count and same side set to split amount.
+For each journal entry shared after a split, every line whose reference name is the original asset is copied and then reduced by the new asset's amount: the credit side if it has a credit, otherwise the debit side. The account currency figure is reduced by the line's exchange rate times that amount. The copies are pointed at the new asset, carry exactly that amount on the same side, are numbered after the existing lines and appended. The submitted entry is saved while bypassing edit checks, then its ledger entries are cancelled and posted again.
 
 **Steps**
 
-1. Copy every journal line whose reference name equals original, subtract split term from credit if truthy else debit if truthy.
-2. Append copies referencing new asset with sequential indexes after last count and same side set to split amount.
-3. Use exchange rate times term for corresponding account currency reductions and replacements.
-4. Save bypassing submitted edit validation and repost under cancelled then submitted status.
+1. Copy and reduce the original asset's lines.
+2. Append the copies for the new asset.
+3. Save the entry.
+4. Cancel and repost its ledger entries.
+
+**Edge cases**
+
+- Lines are matched by reference name only, not by reference type.
+- No rounding is applied to the reduced or new amounts.
+- The account currency change multiplies the schedule amount by the exchange rate, although that amount is used unchanged as the company currency figure.
 
 **Ledger effects**
 
@@ -2542,8 +2535,9 @@ Default date to today. Load schedule and asset, resolve accounts, center, series
 **Edge cases**
 
 - Iterate zero-based start inclusive to end exclusive, using zero and row count respectively for falsy bounds.
+- Because the last failure is raised after the loop, the automatic batch rolls back the whole range, including rows that had posted successfully in it.
 
-**Evidence** [depreciation.py L195–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L195-L238) `_make_depreciation_entry`
+**Evidence** [depreciation.py L195–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L195-L238) `_make_depreciation_entry`; [depreciation.py L68–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L68-L70) `book_depreciation_entries`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_index_range_does_not_repost_booked_or_future_rows`
 
@@ -2575,8 +2569,9 @@ Skip linked or later than cutoff terms. Otherwise create a Depreciation Entry da
 
 - Skip linked or later than cutoff terms.
 - Otherwise create a Depreciation Entry dated at term with optional series, asset company, schedule book and remark identifying asset and amount.
+- When Journal Entry has a workflow the entry stays a draft; the schedule row is linked only on journal submission, so a later run would treat the row as still unbooked.
 
-**Evidence** [depreciation.py L241–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L241-L269) `_make_journal_entry_for_depreciation`; [depreciation.py L272–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L272-L282) `setup_journal_entry_metadata`
+**Evidence** [depreciation.py L241–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L241-L269) `_make_journal_entry_for_depreciation`; [depreciation.py L272–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L272-L282) `setup_journal_entry_metadata`; [journal_entry.py L463–463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L463-L463) `JournalEntry.update_journal_entry_link_on_depr_schedule`
 
 **Tests cited** `TestDepreciationBasics.test_post_depreciation_entries`
 
@@ -2605,6 +2600,7 @@ Reference the asset and apply chosen center to both lines. For each supplied dim
 **Edge cases**
 
 - Otherwise apply only matching company defaults when mandatory for balance sheet on credit or profit and loss on debit.
+- The balance sheet flag is applied to the credit line and the profit and loss flag to the debit line, even when an income type expense account swaps which account is on each side.
 
 **Evidence** [depreciation.py L285–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L285-L314) `get_credit_and_debit_entry`; [accounting_dimension.py L318–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L318-L332) `<module>`
 
@@ -2906,8 +2902,13 @@ Only calculated assets reschedule using disposal date and notes, book through di
 **Edge cases**
 
 - Reset instead reschedules without disposal and updates booked counts only for calculated assets.
+- Rescheduling on disposal skips books whose value after depreciation is already at or below the expected value after useful life.
 
-**Evidence** [depreciation.py L504–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L504-L514) `depreciate_asset`; [depreciation.py L518–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L518-L522) `cancel_depreciation_entries`; [depreciation.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L138-L141) `make_depreciation_entry_on_disposal`; [depreciation.py L525–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L525-L528) `reset_depreciation_schedule`
+**Open questions**
+
+- Booking on disposal passes the result list of the schedule name lookup, not a name, to the booking function; how the framework loads a document from that list, or from an empty list when a book has no Active schedule, was not traced.
+
+**Evidence** [depreciation.py L504–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L504-L514) `depreciate_asset`; [depreciation.py L518–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L518-L522) `cancel_depreciation_entries`; [depreciation.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L138-L141) `make_depreciation_entry_on_disposal`; [depreciation.py L525–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L525-L528) `reset_depreciation_schedule`; [asset_depreciation_schedule.py L244–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L244-L248) `reschedule_depreciation`
 
 **Tests cited** `TestAssetDepreciationSchedule.test_depreciation_schedule_after_sale_of_asset`
 
@@ -2919,22 +2920,11 @@ Only calculated assets reschedule using disposal date and notes, book through di
 
 `automation` · trigger `called-by:cancel_depreciation_entries` · applies to Asset · India-specific · confidence high
 
-Resolve region by flagged company country then country flag or system country without a company. Last installed matching override wins. Under the India Compliance override obtain disposal fiscal year start without company and map all finance book tax flags. Skip unnamed or unmarked books. For each other active schedule cancel every linked journal dated on or after that start without upper bound.
+When the company's region is served by the India Compliance override, disposing of an asset also removes the depreciation of the disposal year from tax books. The override takes the start date of the fiscal year containing the disposal date, without passing a company. For each finance book of the asset that has a name and is marked `for_income_tax`, it cancels every journal entry linked from the Active schedule rows dated on or after that start date, with no upper date limit. Outside that region the hook does nothing.
 
 **Conditions**
 
-- Resolve region by flagged company country then country flag or system country without a company.
-- Under the India Compliance override obtain disposal fiscal year start without company and map all finance book tax flags.
-- Skip unnamed or unmarked books.
-- For each other active schedule cancel every linked journal dated on or after that start without upper bound.
-
-**Steps**
-
-1. Resolve region by flagged company country then country flag or system country without a company.
-2. Last installed matching override wins.
-3. Under the India Compliance override obtain disposal fiscal year start without company and map all finance book tax flags.
-4. Skip unnamed or unmarked books.
-5. For each other active schedule cancel every linked journal dated on or after that start without upper bound.
+- The region is the country of the flagged company, else the flagged or system country, and the last installed override wins.
 
 **Settings**
 
@@ -2942,7 +2932,8 @@ Resolve region by flagged company country then country flag or system country wi
 
 **Edge cases**
 
-- Skip unnamed or unmarked books.
+- Books without a name or without the tax flag are skipped.
+- A tax book without an Active schedule is not guarded against and would fail.
 
 **Evidence** [depreciation.py L518–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L518-L522) `cancel_depreciation_entries`; [__init__.py L121–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L121-L155) `<module>`; [hooks.py L378–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L378-L412) `<module>`; [asset_depreciation_schedule.py L120–141](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L120-L141) `<module>`
 
@@ -3271,6 +3262,7 @@ Select first matching requested book by child index or first by default. Build t
 **Edge cases**
 
 - Build temporary schedule through disposal and take last accumulated amount without empty list protection.
+- The preview subtracts the accumulated depreciation from `net_purchase_amount` only, so additional asset cost and value adjustments are not in the result.
 
 **Formula**
 
@@ -3395,25 +3387,19 @@ Check posting time and fill defaults before target, stock, asset, duplicate, dis
 
 <a id="e-assets-113"></a>
 
-### E-ASSETS-113 · Capitalize
+### E-ASSETS-113 · Source rows are required only at submission
 
 `automation` · trigger `before_submit` · applies to Asset Capitalization · confidence high
 
-Before submission require some source rows. On submission build bundles from legacy fields, update stock, dispose consumed assets, post accounts, request future stock and accounting repost and update target in that order.
+Before an Asset Capitalization is submitted, at least one of the consumed stock items (`stock_items`), consumed assets (`asset_items`) or service items (`service_items`) tables must have a row. The check runs only before submission, not on ordinary validation, so a draft with all three tables empty can be saved. On submission the document then builds bundles from the legacy serial and batch fields, updates the stock ledger (`update_stock_ledger`), disposes the consumed assets (`dispose_consumed_assets`), posts the accounts (`make_gl_entries`), requests the repost of later stock and accounting entries (`repost_future_sle_and_gle`) and updates the target asset (`update_target_asset`), in that order.
 
 **Conditions**
 
-- Before submission require some source rows.
-- All three consumption tables empty requires at least one source.
-
-**Steps**
-
-1. Before submission require some source rows.
-2. On submission build bundles from legacy fields, update stock, dispose consumed assets, post accounts, request future stock and accounting repost and update target in that order.
+- The check runs in the before-submit step.
 
 **Refused when**
 
-- All three consumption tables empty requires at least one source.
+- Submission is refused when the stock item, asset item and service item tables are all empty; the user is told that one of the three is mandatory.
 
 **Evidence** [asset_capitalization.py L114–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L114-L115) `AssetCapitalization.before_submit`; [asset_capitalization.py L118–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L118-L124) `AssetCapitalization.on_submit`; [asset_capitalization.py L357–363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L357-L363) `AssetCapitalization.validate_source_mandatory`
 

@@ -1,22 +1,22 @@
 {
  "package": "E-STK-REST",
  "source": "erpnext",
- "rules": 154,
+ "rules": 158,
  "by_kind": {
-  "data-model": 10,
+  "data-model": 11,
   "permission": 9,
   "validation": 14,
   "automation": 3,
-  "report": 58,
-  "integration": 7,
-  "calculation": 38,
+  "report": 59,
+  "integration": 8,
+  "calculation": 39,
   "defaulting": 6,
   "posting": 1,
   "state": 8
  },
  "india_specific": 0,
  "confidence": {
-  "high": 154
+  "high": 158
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -28,7 +28,7 @@
  "doctypes": 1,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 293,
+ "citations": 371,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

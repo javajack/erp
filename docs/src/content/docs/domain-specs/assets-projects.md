@@ -165,7 +165,7 @@ stateDiagram-v2
 |---|---|---|---|---|
 | Project | Open to Completed and back | automatic from percent complete, unless On hold or Cancelled or method Manual | hand completion below 100 percent refused | ([E-PROJECTS-163](/kb/rules/e-projects-2/#e-projects-163), [E-PROJECTS-166](/kb/rules/e-projects-2/#e-projects-166), [E-PROJECTS-167](/kb/rules/e-projects-2/#e-projects-167)) |
 | Project | to Completed or Cancelled with tasks | set-status action | all tasks set, predecessors first | ([E-PROJECTS-193](/kb/rules/e-projects-2/#e-projects-193), [E-PROJECTS-194](/kb/rules/e-projects-2/#e-projects-194)) |
-| Task | to Completed | user, time log | predecessors closed; assignments closed | ([E-PROJECTS-242](/kb/rules/e-projects-3/#e-projects-242), [E-PROJECTS-295](/kb/rules/e-projects-3/#e-projects-295)) |
+| Task | to Completed | user, time log | predecessors closed; assignments closed | ([E-PROJECTS-242](/kb/rules/e-projects-2/#e-projects-242), [E-PROJECTS-295](/kb/rules/e-projects-3/#e-projects-295)) |
 | Task | to Overdue | daily job | not Pending Review with a future review date | ([E-PROJECTS-268](/kb/rules/e-projects-3/#e-projects-268), [E-PROJECTS-269](/kb/rules/e-projects-3/#e-projects-269)) |
 | Task | Completed to other | user | completion data cleared | ([E-PROJECTS-244](/kb/rules/e-projects-3/#e-projects-244)) |
 | Timesheet | Draft, Submitted, Cancelled; derived Partially Billed, Billed, Completed | submit, billing | see part 4 | ([E-PROJECTS-290](/kb/rules/e-projects-3/#e-projects-290)) |

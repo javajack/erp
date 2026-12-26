@@ -23,7 +23,7 @@ A Subcontracting BOM links a finished good to the non-stock service item that is
 | Subcontracting Inward Order Received Item | A raw material of one finished good | required, received, consumed, returned and work order quantities; `is_customer_provided_item`, `rate` | Finished good row (`reference_name`) | Child | E-SUBCON-013 to E-SUBCON-016 |
 | Subcontracting Inward Order Secondary Item | A co-product, by-product, scrap or extra finished good produced | `produced_qty`, `delivered_qty`, `warehouse`, `secondary_item_type` | Finished good row | Child | E-SUBCON-017, E-SUBCON-018 |
 | Subcontracting Inward Order Service Item | The service being sold | `item_code`, `qty`, `rate`, `fg_item`, `fg_item_qty` | Sales Order row | Child | E-SUBCON-019 to E-SUBCON-022 |
-| Subcontracting Order | Order placed on a job worker | `purchase_order`, `supplier`, `supplier_warehouse`, costs, `per_received`, `reserve_stock` | Purchase Order | Submittable | E-SUBCON-024 to E-SUBCON-029 |
+| Subcontracting Order | Order placed on a job worker | `purchase_order`, `supplier`, `supplier_warehouse`, costs, `per_received`, `reserve_stock` | Purchase Order | Submittable | E-SUBCON-023 to E-SUBCON-029 |
 | Subcontracting Order Item | Finished good ordered | `qty`, `bom`, `rm_cost_per_qty`, `service_cost_per_qty`, `additional_cost_per_qty`, `rate` | Purchase Order row, Material Request, Job Card | Child | E-SUBCON-030 to E-SUBCON-033 |
 | Subcontracting Order Service Item | Service being bought | `qty`, `rate` in supplier currency, base values, `fg_item` | Purchase Order row | Child | E-SUBCON-034, E-SUBCON-035 |
 | Subcontracting Order Supplied Item | Material to send to the supplier | `required_qty`, `supplied_qty`, `consumed_qty`, `returned_qty`, `stock_reserved_qty`, `reserve_warehouse` | Order line | Child | E-SUBCON-036 to E-SUBCON-038 |
@@ -35,12 +35,14 @@ A Subcontracting BOM links a finished good to the non-stock service item that is
 
 | Document | Statuses | How the status is derived | Rules |
 |---|---|---|---|
-| Subcontracting Order | Draft, Open, Partial Material Transferred, Material Transferred, Partially Received, Completed, Closed, Cancelled | `per_received` first, then material transfer totals per raw material | E-SUBCON-172 to E-SUBCON-174, E-SUBCON-191 |
+| Subcontracting Order | Draft, Open, Partial Material Transferred, Material Transferred, Partially Received, Completed, Closed, Cancelled | `per_received` first, then material transfer totals per raw material | E-SUBCON-172 to E-SUBCON-174, E-SUBCON-310, E-SUBCON-318 |
 | Subcontracting Receipt | Draft, Completed, Return, Return Issued, Cancelled | Return flag and `per_returned` | E-SUBCON-273 |
-| Subcontracting Inward Order | Draft, Open, Ongoing, Produced, Delivered, Returned, Closed, Cancelled | Returned, then delivered, then produced percentage, then whether material arrived | E-SUBCON-131, E-SUBCON-132, E-SUBCON-151 |
+| Subcontracting Inward Order | Draft, Open, Ongoing, Produced, Delivered, Returned, Closed, Cancelled | Returned, then delivered, then produced percentage, then whether material arrived | E-SUBCON-131, E-SUBCON-132, E-SUBCON-306 |
 
 Points to note:
-- Only Closed can be set by hand (or an empty status to re-derive it). This needs write permission on a submitted order (E-SUBCON-151, E-SUBCON-191). A recalculation without an explicit status can move an order out of Closed (E-SUBCON-132, E-SUBCON-172).
+- Only Closed can be set by hand (or an empty status to re-derive it). This needs write permission on a submitted order (E-SUBCON-306, E-SUBCON-318). A recalculation without an explicit status can move an order out of Closed (E-SUBCON-132, E-SUBCON-172).
+- A return receipt re-derives the order status but leaves a Closed order Closed (E-SUBCON-310). Closing a sales order closes its submitted inward orders (E-SUBCON-150), and closing a subcontracted purchase order closes its subcontracting orders (E-SUBCON-190).
+- Cancelling a Subcontracting Order does not itself cancel its reservation entries (E-SUBCON-175), whereas cancelling an inward order does (E-SUBCON-130).
 - A Closed order cannot be changed while its sales order or purchase order is Closed or On Hold (E-SUBCON-132, E-SUBCON-172).
 - Closing a Subcontracting Order releases its reservations (E-SUBCON-173, E-SUBCON-182, E-SUBCON-183). A Closed or On Hold order also blocks submitting and cancelling non-return receipts (E-SUBCON-209).
 
@@ -52,8 +54,8 @@ Points to note:
 2. Create the Subcontracting Order from a submitted subcontracted purchase order. Lines are built from the service rows using the open quantity (E-SUBCON-064, E-SUBCON-171), then validated (E-SUBCON-155 to E-SUBCON-162) and costed (E-SUBCON-163 to E-SUBCON-167).
 3. Submit. Status, the purchase order's `subcontracted_qty` and reservations are updated (E-SUBCON-175, E-SUBCON-176, E-SUBCON-179, E-SUBCON-180).
 4. Send material to the supplier with a stock entry, allowed up to the transfer allowance (E-SUBCON-072, E-SUBCON-073, E-SUBCON-075). Unused material can be brought back (E-SUBCON-071).
-5. Make the Subcontracting Receipt from the order (E-SUBCON-070, E-SUBCON-079, E-SUBCON-186 to E-SUBCON-189).
-6. Validate and submit the receipt (E-SUBCON-196 to E-SUBCON-206, E-SUBCON-268 to E-SUBCON-271).
+5. Make the Subcontracting Receipt from the order (E-SUBCON-070, E-SUBCON-079, E-SUBCON-186 to E-SUBCON-189, E-SUBCON-317).
+6. Validate and submit the receipt (E-SUBCON-196 to E-SUBCON-206, E-SUBCON-240, E-SUBCON-268 to E-SUBCON-271).
 7. Make the service Purchase Receipt, by hand or automatically (E-SUBCON-281, E-SUBCON-285 to E-SUBCON-293).
 8. Return goods if needed: a normal return, or a return of rejected goods (E-SUBCON-078, E-SUBCON-283, E-SUBCON-284).
 
@@ -64,12 +66,12 @@ Points to note:
 3. Submit (E-SUBCON-130, E-SUBCON-133).
 4. Receive the customer's material by stock entry (E-SUBCON-139 to E-SUBCON-141).
 5. Create work orders for the producible quantity (E-SUBCON-134 to E-SUBCON-137).
-6. Deliver finished goods, and optionally secondary items (E-SUBCON-144 to E-SUBCON-146).
+6. Deliver finished goods, and optionally secondary items (E-SUBCON-144 to E-SUBCON-146, E-SUBCON-307).
 7. Take customer returns of finished goods, or send unused material back (E-SUBCON-142, E-SUBCON-143, E-SUBCON-147 to E-SUBCON-149).
 
 ### Order of processing on receipt submit and cancel
 
-Submit (E-SUBCON-204): refuse closed orders (non-returns), check quantities against the BOM, update order received quantity and status, make return or legacy bundles, validate returned serials, update reservations, post the stock ledger, set consumed quantities on the order, check consumed batches, post the general ledger, queue reposting, update status, auto-create the Purchase Receipt, update job cards and production plan.
+Submit (E-SUBCON-204): refuse closed orders (non-returns), check quantities against the BOM, update order received quantity and status, make return or legacy bundles, validate returned serials, update reservations, post the stock ledger, set consumed quantities on the order, check consumed batches, post the general ledger, queue reposting, update status, auto-create the Purchase Receipt, update job cards and production plan. Before submission, validation rebuilds supplied rows, applies the posting time rule, computes costs and rebuilds secondary rows of new documents (E-SUBCON-196, E-SUBCON-198, E-SUBCON-199). The linked order statuses are re-derived once, without bin or work order refresh (E-SUBCON-310).
 
 Cancel (E-SUBCON-207): refuse closed orders (non-returns), recompute order figures and status, reverse the stock ledger and reservations, cancel and repost ledger entries, set status, delete automatic batches, update job cards and production plan.
 
@@ -119,7 +121,7 @@ Sequence: E-SUBCON-240 and E-SUBCON-241.
 | Topic | Rules |
 |---|---|
 | Original rows are loaded; secondary rows are linked to them, including pre-version-16 rows | E-SUBCON-223 to E-SUBCON-225 |
-| The last finished goods take the secondary remainder; rows that round to nothing are dropped | E-SUBCON-226 to E-SUBCON-228 |
+| The last finished goods take the secondary remainder; rows that round to nothing are dropped | E-SUBCON-226, E-SUBCON-228, E-SUBCON-315 |
 | The cost share moved to secondary items comes from the returned receipt | E-SUBCON-230 |
 | Secondary rate comes from the returned stock ledger | E-SUBCON-261, E-SUBCON-262 |
 | Additional cost per unit and cost rows are derived from the returned receipt, scaled negatively; some order costs stay behind | E-SUBCON-253 to E-SUBCON-256 |
@@ -143,7 +145,8 @@ Sequence: E-SUBCON-240 and E-SUBCON-241.
 - Purchase order `subcontracted_qty`, snapped to the full quantity when complete (E-SUBCON-176); sales order `subcontracted_qty` (E-SUBCON-133).
 - Order `received_qty` and `per_received`, and return roll-ups (E-SUBCON-193, E-SUBCON-272).
 - Bin ordered and reserved quantities (E-SUBCON-168, E-SUBCON-169), work order material quantities (E-SUBCON-170, E-SUBCON-185), job cards and production plan (E-SUBCON-210, E-SUBCON-211, E-SUBCON-214).
-- Reservation quantities (E-SUBCON-181, E-SUBCON-183).
+- Reservation quantities (E-SUBCON-181, E-SUBCON-183), and material still at the supplier for one order (E-SUBCON-177).
+- On a receipt that draws on reserved stock, the reservation usage is updated from `consumed_qty` (E-SUBCON-282). The form also learns whether rejected quantity is still to be returned (E-SUBCON-195).
 
 ## Ledger postings
 
@@ -158,7 +161,7 @@ Within this package only the receipt posts to the general ledger, and only under
 | Material consumed | Material or row expense account | Supplier warehouse inventory account | material row amount | E-SUBCON-279 |
 | Landed cost | Item expense account, as a negative credit | Charge account | voucher charge entry amount | E-SUBCON-280 |
 
-A warehouse without an inventory account gets no finished good lines and is only reported in a message (E-SUBCON-277). Stock ledger movements: material leaves the supplier warehouse, accepted and rejected goods enter their warehouses (E-SUBCON-200).
+A non-group warehouse for which no inventory account can be found (own, ancestor, company default or only stock account) refuses the operation; only a row for which no account results without a refusal, such as one without a warehouse, skips its finished good lines and is listed in a message (E-SUBCON-277). Stock ledger movements: material leaves the supplier warehouse, accepted and rejected goods enter their warehouses (E-SUBCON-200).
 
 ## Validations by document
 
@@ -167,17 +170,22 @@ A warehouse without an inventory account gets no finished good lines and is only
 | Subcontracting BOM | Finished good enabled, stock, subcontracted, with BOM; BOM of the item or template, active and submitted while the record is active | E-SUBCON-108, E-SUBCON-109 |
 | Subcontracting BOM | Service item enabled and non-stock; positive quantities; one active record per finished good | E-SUBCON-110 to E-SUBCON-112 |
 | Subcontracting Order | Purchase order usable; header and rows agree with it; project matches | E-SUBCON-157, E-SUBCON-158, E-SUBCON-160, E-SUBCON-161 |
-| Subcontracting Order | Whole units, service rows, reservation switch | E-SUBCON-156, E-SUBCON-159 |
+| Subcontracting Order | Whole units, enabled units, service rows present and non-stock; the reservation switch is cleared, not refused, when reservation is off | E-SUBCON-156, E-SUBCON-159 |
 | Subcontracting Order | Reserve warehouse differs from supplier warehouse | E-SUBCON-162 |
+| Subcontracting Order | Manual status: only Closed or empty, write permission, submitted | E-SUBCON-318 |
 | Subcontracting Inward Order | Sales order state, customer material, warehouse, row links | E-SUBCON-122 to E-SUBCON-126 |
+| Subcontracting Inward Order | Manual status: write permission, submitted, only Closed or empty | E-SUBCON-306 |
 | Subcontracting Receipt | Dates, shared terms, return warehouse, row links, quantities present | E-SUBCON-198, E-SUBCON-201 to E-SUBCON-203, E-SUBCON-215 |
 | Subcontracting Receipt | Secondary rows complete; accepted warehouse rules; consumption covers BOM; consumed batches | E-SUBCON-205, E-SUBCON-268 to E-SUBCON-271 |
+| Subcontracting Receipt | Posting date not after today; additional cost accounts in company currency; whole units | E-SUBCON-198, E-SUBCON-199 |
+| Subcontracting Receipt | Received quantity within the allowance (a named role gets only a warning); sign of quantities matches receipt or return; lines keep the project of their source rows | E-SUBCON-193, E-SUBCON-203 |
+| Subcontracting Receipt | Putaway capacity; serial and batch bundle not held by another draft; no disabled batch consumed | E-SUBCON-200, E-SUBCON-205, E-SUBCON-206 |
 | Subcontracting Receipt | Order cost row used once; targeted cost rows name a finished good | E-SUBCON-243, E-SUBCON-248 |
-| Purchase Receipt | One non-return receipt per Subcontracting Receipt; preconditions and shared terms | E-SUBCON-285, E-SUBCON-286, E-SUBCON-292, E-SUBCON-293 |
+| Purchase Receipt | One non-return receipt per Subcontracting Receipt; preconditions and shared terms | E-SUBCON-285, E-SUBCON-286, E-SUBCON-292, E-SUBCON-293, E-SUBCON-106 |
 
-Permissions: role rights are in E-SUBCON-003, E-SUBCON-009, E-SUBCON-029 and E-SUBCON-047. BOM lookups need read access to Purchase Order or Sales Order (E-SUBCON-115). Reserving and unreserving need write permission (E-SUBCON-178, E-SUBCON-184). Internal status updates skip permission checks so stock users can trigger them (E-SUBCON-150, E-SUBCON-190).
+Permissions: role rights are in E-SUBCON-003, E-SUBCON-009, E-SUBCON-029 and E-SUBCON-047. BOM lookups need read access to Purchase Order or Sales Order (E-SUBCON-115). Reserving and unreserving need write permission (E-SUBCON-308, E-SUBCON-316). Internal status updates make no permission check of their own (E-SUBCON-150, E-SUBCON-190). Work order creation makes no explicit permission check (E-SUBCON-137), while the stock entry mappings check read on the order and create on the entry (E-SUBCON-139, E-SUBCON-142, E-SUBCON-307).
 
-Defaults set on the server: BOM choice (E-SUBCON-113), receipt expense accounts, cost centres and BOM (E-SUBCON-197, E-SUBCON-212, E-SUBCON-213, E-SUBCON-216, E-SUBCON-218, E-SUBCON-219). Inventory dimensions survive material rebuilding (E-SUBCON-220).
+Defaults set on the server: BOM choice (E-SUBCON-113), receipt expense accounts, cost centres and BOM (E-SUBCON-197, E-SUBCON-212, E-SUBCON-213, E-SUBCON-216, E-SUBCON-218, E-SUBCON-219, E-SUBCON-309). Current stock at the supplier is filled on supplied rows (E-SUBCON-301), header warehouses are cleared when rows differ (E-SUBCON-303, E-SUBCON-312), and inventory dimensions survive material rebuilding (E-SUBCON-220). Under BOM consumption the supplied rows are rebuilt, or only re-rated when they carry batch or serial data (E-SUBCON-221).
 
 Browser-only behaviour (pickers, buttons, grid rules, list colours) is in E-SUBCON-059 to E-SUBCON-104. A new server must decide which of these checks to enforce itself.
 
@@ -196,6 +204,10 @@ Browser-only behaviour (pickers, buttons, grid rules, list colours) is in E-SUBC
 | Selling Settings `deliver_secondary_items` | Include secondary items in deliveries | E-SUBCON-146 |
 | Manufacturing Settings corrective cost switch | Adds corrective operation cost to valuation | E-SUBCON-247 |
 | Company perpetual inventory | Whether the receipt posts to the general ledger | E-SUBCON-274 |
+| Company inventory accounts per item | Takes stock accounts from the item instead of the warehouse | E-SUBCON-277, E-SUBCON-279 |
+| Company default accounts (`default_expense_account`, `stock_adjustment_account`, `default_operating_cost_account`) | Fallback expense account, loss account and work order cost account | E-SUBCON-212, E-SUBCON-213, E-SUBCON-246, E-SUBCON-276 |
+| Putaway Rule records | When any is enabled, the receipt is checked against warehouse capacity | E-SUBCON-200 |
+| User default `enable_serial_and_batch_no_for_item` | Off hides serial and batch columns on the receipt form | E-SUBCON-302 |
 | Order flag `reserve_stock` | Reserve raw materials | E-SUBCON-066, E-SUBCON-179 |
 | Receipt `distribute_additional_costs_based_on` | Cost spread by quantity or amount | E-SUBCON-241, E-SUBCON-243 |
 
@@ -209,14 +221,15 @@ The application hooks define no scheduled job for this package. They register th
 |---|---|---|
 | `finished_good_bom_query` | BOM search for a finished good | E-SUBCON-114 |
 | `get_subcontracting_boms_for_finished_goods`, `get_subcontracting_boms_for_service_item` | Active recipe lookups | E-SUBCON-105, E-SUBCON-115 to E-SUBCON-117 |
-| `make_subcontracting_receipt` | Order to receipt | E-SUBCON-186 to E-SUBCON-189 |
-| `update_subcontracting_order_status` | Close or re-open | E-SUBCON-190, E-SUBCON-191 |
-| `reserve_raw_materials`, `cancel_stock_reservation_entries` | Reservations | E-SUBCON-178, E-SUBCON-179, E-SUBCON-184 |
+| `make_subcontracting_receipt` | Order to receipt | E-SUBCON-186 to E-SUBCON-189, E-SUBCON-317 |
+| `update_subcontracting_order_status` | Close or re-open | E-SUBCON-190, E-SUBCON-318 |
+| `reserve_raw_materials`, `cancel_stock_reservation_entries` | Reservations | E-SUBCON-179, E-SUBCON-308, E-SUBCON-316 |
 | `make_work_order` | Work orders for an inward order | E-SUBCON-134 to E-SUBCON-138 |
 | `make_rm_stock_entry_inward`, `make_rm_return` | Receive or return customer material | E-SUBCON-139 to E-SUBCON-143 |
-| `make_subcontracting_delivery`, `make_subcontracting_return` | Deliver or take back finished goods | E-SUBCON-144 to E-SUBCON-149 |
-| `update_subcontracting_inward_order_status` | Close or re-open | E-SUBCON-150, E-SUBCON-151 |
-| `reset_raw_materials` | Rebuild material rows | E-SUBCON-085, E-SUBCON-208 |
+| `make_subcontracting_delivery`, `make_subcontracting_return` | Deliver or take back finished goods | E-SUBCON-144 to E-SUBCON-149, E-SUBCON-307 |
+| `update_subcontracting_inward_order_status` | Close or re-open | E-SUBCON-150, E-SUBCON-306 |
+| `reset_raw_materials` | Rebuild material rows | E-SUBCON-085, E-SUBCON-208, E-SUBCON-313 |
+| `get_current_stock` | Refresh stock at the supplier on supplied rows | E-SUBCON-301 |
 | `get_secondary_items` | Rebuild secondary rows | E-SUBCON-081, E-SUBCON-222 |
 | `set_missing_values` | Recalculate quantities and costs | E-SUBCON-240 |
 | `make_subcontract_return`, `make_subcontract_return_against_rejected_warehouse` | Returns | E-SUBCON-283, E-SUBCON-284 |
@@ -228,7 +241,7 @@ None was found in this package: no rule is flagged as India-specific.
 
 ## Reports
 
-All three inward reports list submitted inward orders of one company in a date range, optionally for one customer; a from date after the to date is refused and user permissions apply (E-SUBCON-103, E-SUBCON-295, E-SUBCON-103).
+All three inward reports list submitted inward orders of one company in a date range, optionally for one customer; a from date after the to date is refused and user permissions apply (E-SUBCON-103, E-SUBCON-295). Each is open to the roles Stock User, Sales Manager and Sales User.
 
 | Report | Question | Rows and columns | Figures | Rules |
 |---|---|---|---|---|
@@ -246,9 +259,13 @@ Other views: list colours (E-SUBCON-100 to E-SUBCON-102), order line colour (E-S
 - Cost allocation percentages are read from the BOM at calculation time, so editing a BOM record changes later recalculations (E-SUBCON-231).
 - Much recalculation is triggered by the browser (E-SUBCON-086, E-SUBCON-240), and the server runs it again during validation.
 - Possible hazards: matching by row position between inward lines and service lines in the browser (E-SUBCON-091, E-SUBCON-092), while the server order costing matches by key and keeps only the last duplicate (E-SUBCON-165).
-- Unguarded divisions: some inward percentages (E-SUBCON-131), and a finished good row with both accepted and rejected quantity zero (E-SUBCON-265).
+- Unguarded divisions: some inward percentages (E-SUBCON-131), and a finished good row with both accepted and rejected quantity zero (E-SUBCON-265). A sales order row with a zero `fg_item_qty` also fails the inward calculations (E-SUBCON-127), and a finished good with no customer material that has a required quantity makes the whole work order call fail (E-SUBCON-135).
 - A failed automatic submit of the Purchase Receipt becomes a comment, not an error (E-SUBCON-291).
-- Pairing of old secondary rows searches combinations and exists only for documents made before version 16 (E-SUBCON-225).
+- Pairing of old secondary rows searches combinations and exists only for documents made before version 16 (E-SUBCON-225, E-SUBCON-314).
+- Item group and brand defaults for the service and item expense accounts are never reached (E-SUBCON-212, E-SUBCON-213), and the cost center of a supplied row needs all three default lookups to return data (E-SUBCON-309). Decide whether to copy either behaviour.
+- Listed reservation entries are not checked against the order being unreserved (E-SUBCON-316).
+- Fallback Purchase Receipt lines are added after totals are calculated (E-SUBCON-290).
+- The receipt status routine relies on the list of orders having been collected earlier in the same run (E-SUBCON-310).
 - A work order over-production error is swallowed silently for that item (E-SUBCON-137).
 
 ## Open questions
@@ -257,6 +274,8 @@ Other views: list colours (E-SUBCON-100 to E-SUBCON-102), order line colour (E-S
 - How fallback Purchase Receipt lines treat receipt rows without a purchase order was not established (E-SUBCON-290).
 - A row with zero accepted and zero rejected quantity would divide by zero in the final rate step (E-SUBCON-265); whether it can reach that step is not settled.
 - The mapped receipt `amount` ignores a smaller chosen quantity and process loss; later recalculation probably replaces it (E-SUBCON-188).
-- The producible-quantity minimum has no fallback when a finished good has no customer material with a required quantity (E-SUBCON-135).
+- Which currency the service rows use on the inward and subcontracting orders is resolved by the framework and not shown here (E-SUBCON-019, E-SUBCON-034).
+- The date used for the exchange rate lookup on the order form, which has no posting date, is not shown (E-SUBCON-300).
+- What happens to reservation entries still linked to a cancelled Subcontracting Order is not established (E-SUBCON-175).
 - No caller was found for the job card received quantity function (E-SUBCON-214).
 - E-SUBCON-262 (Return rate of a secondary item comes from the returned stock ledger) is rated medium confidence.

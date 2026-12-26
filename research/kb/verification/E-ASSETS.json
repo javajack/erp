@@ -1,24 +1,24 @@
 {
  "package": "E-ASSETS",
  "source": "erpnext",
- "rules": 276,
+ "rules": 429,
  "by_kind": {
-  "calculation": 53,
-  "validation": 68,
-  "defaulting": 21,
-  "integration": 21,
-  "automation": 26,
-  "state": 40,
-  "posting": 15,
-  "naming": 1,
-  "permission": 17,
-  "report": 13,
-  "data-model": 1
+  "calculation": 68,
+  "validation": 75,
+  "defaulting": 42,
+  "integration": 25,
+  "automation": 32,
+  "state": 44,
+  "posting": 17,
+  "naming": 27,
+  "permission": 38,
+  "report": 17,
+  "data-model": 44
  },
  "india_specific": 3,
  "confidence": {
-  "high": 271,
-  "medium": 5
+  "high": 420,
+  "medium": 9
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -30,7 +30,7 @@
  "doctypes": 26,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 562,
+ "citations": 1202,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],
