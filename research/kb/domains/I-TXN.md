@@ -6,7 +6,7 @@ This chapter describes the India Compliance version-16 checkout at `e5fa88154747
 
 Start by separating three decisions. **Registration** determines whether ordinary checks run. **Scope** can exclude a registered transaction. **Tax treatment** determines how each item is reported. An opening invoice can be excluded while retaining its tax rows. An import can be taxable without a GST row. A payment can have a place of supply without getting a template. See I-TXN-040 to I-TXN-044, I-TXN-083 and I-TXN-099.
 
-The source checklist contains 27 server files, no client scripts and no new document schemas. The records below belong to the surrounding applications. The JSONL catalog gives the conditions, algorithms, failure paths and source ranges for each numbered rule.
+The source checklist contains 27 server files, no client scripts and no new document schemas. The catalog also records form behaviour from the browser scripts wired to these functions (see Browser behaviour); much of it has no server counterpart or differs from the server. The records below belong to the surrounding applications. The JSONL catalog gives the conditions, algorithms, failure paths and source ranges for each numbered rule.
 
 ## Entities
 
@@ -50,7 +50,7 @@ The event map below resolves the document events, virtual resolvers, dashboard r
 | Subcontracting Order and Subcontracting Receipt | Validate and run custom pre-save handling. Map the order after purchase conversion. Receipt sets the child map before mapping, loads log info and checks original references after custom pre-save handling. | I-TXN-198 to I-TXN-207, I-TXN-211 to I-TXN-218 |
 | Stock Entry and Asset Movement | On load project registrations then load waybill info. Validate and run custom pre-save handling. Stock Entry maps after conversion and checks original references before submission. | I-TXN-198 to I-TXN-215, I-TXN-217 to I-TXN-234 |
 
-The separate virtual-field hooks run on load and before print. The nine detailed transaction types receive the GST breakdown. Sales Order, Delivery Note and Sales Invoice also receive the marketplace category. Purchase Receipt adds its ineligibility reason. Stock Entry and Asset Movement receive four address displays. On load these live in response metadata. Printing merges them into the document. The dashboard overrides cover both ordinary invoices, Delivery Note, Purchase Receipt, Asset Movement, Stock Entry and Subcontracting Receipt (I-TXN-123 to I-TXN-127, I-TXN-197, I-TXN-204). Resolvers run in subscription order, starting with the breakdown where subscribed. Later values replace earlier ones with the same key. An empty resolver list gives an empty mapping.
+The separate virtual-field hooks run on load and before print. The nine detailed transaction types receive the GST breakdown. Sales Order, Delivery Note and Sales Invoice also receive the marketplace category. Purchase Receipt adds its ineligibility reason (I-TXN-127). Stock Entry and Asset Movement receive four address displays. On load these live in response metadata. Printing merges them into the document. The dashboard overrides cover both ordinary invoices, Delivery Note, Purchase Receipt, Asset Movement, Stock Entry and Subcontracting Receipt (I-TXN-123 to I-TXN-127, I-TXN-197, I-TXN-204). Resolvers run in subscription order, starting with the breakdown where subscribed. Later values replace earlier ones with the same key. An empty resolver list gives an empty mapping.
 
 ### Regional entry points
 
@@ -101,15 +101,33 @@ The separate virtual-field hooks run on load and before print. The nine detailed
 
 **Taxable value.** Only the nine ordinary sales and buying documents rebuild item values. Start from each base net amount. Use the first previous-total reference among nonzero GST rows, considering zero rows only if all GST rows have zero amounts. A missing or malformed reference on a selected row converts to zero and selects the last row after index subtraction. With GST but no qualifying row, allocate nothing. With charges but no GST rows, use the last total and remove signed withholding. Allocate the difference from base net total by value, then quantity, then equal shares as denominators vanish. Round each share at taxable value precision and give the last item the exact residual (I-TXN-096 to I-TXN-097, I-TXN-275 to I-TXN-276).
 
+**Buying valuation.** The ordinary rate is computed first and denied GST is added afterwards (I-TXN-143, I-TXN-147, I-TXN-292 to I-TXN-294).
+
+**Item component rounding.** Each component is rounded cumulatively across items; what remains against the posted tax total goes to the last item that received any tax, and a remaining deviation above one unit is refused (I-TXN-104 to I-TXN-109).
+
 **Rounding.** Ordinary numeric conversion removes commas and treats a failed conversion as zero. With precision it rounds signed values using the configured method. Legacy rounding breaks exact halves to even at zero precision and toward positive infinity otherwise (I-TXN-289). Use the company-currency component field precision, falling back to the configured float precision or three places. A percentage applies to taxable value divided by 100. Quantity cess uses quantity. Round each cumulative component sum, subtract the preceding rounded sum and round the delta. Apply remaining discrepancies to the last item with any tax. Reject deviations above one unit per component. Whole-account rounding is skipped for nonzero exchange rates other than one. Portal serialization separately rounds magnitudes before restoring signs (I-TXN-103 to I-TXN-111, I-TXN-236 to I-TXN-237).
 
 **Credit example.** In `TestIneligibleITC.test_purchase_invoice_with_update_stock`, the restricted stock line has three units at 19 with 18 percent GST. Its 10.26 of restricted tax increases valuation by 3.42 per unit to 22.42. The test’s restricted asset and service add 179.82 and 179.64. The combined 369.72 credits two input heads by 184.86 each. The expense account shows both a debit and a credit of 369.72 (I-TXN-146 to I-TXN-153).
 
 **Advance example.** In `TestAdvancePaymentEntry.test_advance_payment_entry`, allocating 100 out of a net 500 carrying two taxes of 45 reverses 9 per head. Receivables fall by 118. Cancelling the invoice releases the payment links. A new payment adjustment tolerates an excess of one party currency unit. The invoice check instead blocks any positive excess after rounding (I-TXN-166 to I-TXN-180).
 
-**Material value.** For subcontract delivery divide consumed value by actual produced stock units before multiplying by delivered stock units. A raw-material return replaces the movement value with declared value by adding the difference. The adjustment can be negative. Independently round the movement amount and the addition before summing. Custom taxes accumulate in row order (I-TXN-222 to I-TXN-231). Actual charges retain their numeric amounts. For other custom charges only eligible regional heads round to whole units, using native nearest-even rounding. India’s GST rounding switch must be on and the conversion rate must be absent, numerically zero or one (I-TXN-111, I-TXN-230).
+**Material value.** For subcontract delivery divide consumed value by actual produced stock units before multiplying by delivered stock units. A raw-material return replaces the movement value with declared value by adding the difference. The adjustment can be negative. Independently round the movement amount and the addition before summing. Custom taxes accumulate in row order (I-TXN-222 to I-TXN-231). Actual charges retain their numeric amounts. For other custom charges only eligible regional heads round to whole units, using native nearest-even rounding. India’s GST rounding switch must be on and the conversion rate must be absent, numerically zero or one (I-TXN-111, I-TXN-230). The browser copy instead uses the tax row rate for items missing from the rate map and rounds halves with `Math.round`, so it can differ from the server. Bill of Entry reuses this calculation on assessable value plus customs duty (I-TXN-230).
 
-**Electronic totals.** Sum individually rounded line values even when grouped. In `TestTransactionData.test_transaction_total_equals_sum_of_rounded_item_values`, three inclusive lines each contribute 5,275.42. The result is 15,826.26. Rounding the unrounded sum would add a cent. Assign the entire line magnitude to taxable value for Taxable or Zero-Rated treatment and to nontaxable value otherwise. Zero the other field. Grouped and zero lines also receive all five component amounts. Subtract signed discounted base refunds from the extended header and round to two places even with no taxes. Reconcile the remaining header difference as rounding only in the open interval from −0.1 to zero. A positive difference becomes charges and other nonpositive values increase discount by magnitude (I-TXN-238 to I-TXN-241, I-TXN-247 to I-TXN-251).
+**Electronic totals.** Sum individually rounded line values even when grouped. In `TestTransactionData.test_transaction_total_equals_sum_of_rounded_item_values`, three inclusive lines each contribute 5,275.42. The result is 15,826.26. Rounding the unrounded sum would add a cent. Assign the entire line magnitude to taxable value for Taxable or Zero-Rated treatment and to nontaxable value otherwise. Zero the other field. Grouped and zero lines also receive all five component amounts. Subtract signed discounted base refunds from the extended header and round to two places even with no taxes. Reconcile the remaining header difference as rounding only in the open interval from −0.1 to zero. A positive difference becomes charges and other nonpositive values increase discount by magnitude (I-TXN-238 to I-TXN-241, I-TXN-247 to I-TXN-251). The refund subtraction uses the signed row amount against an already positive total, so return documents may move the total the other way (I-TXN-240). Distance of 4000 or more is sent as zero (I-TXN-243).
+
+### Value an ordinary purchase before GST capitalization
+
+1. Before save and again before submission the buying document recomputes its valuation (I-TXN-143). Only tax rows marked Valuation or Valuation and Total count, with Deduct rows negative (I-TXN-292).
+2. Pooled net-total charges and each separately spread charge are shared over items by base net amount, falling back to quantity; rejected quantity can stand in on some receipt rows (I-TXN-292, I-TXN-293).
+3. The per-unit rate is stored for stock and fixed asset rows with a quantity or rejected quantity, then the denied GST of I-TXN-147 is added on top (I-TXN-294).
+
+### Rebuild an invoice payment schedule after advances
+
+Point-of-sale and opening invoices drop the payment terms template and skip the schedule. Otherwise totals less write-off and gross advance are derived in both currencies, and terms are either copied from a single common sales order or recalculated row by row (I-TXN-297, I-TXN-298).
+
+### Carry customs GST into landed cost
+
+Purchase invoice lines are linked to customs rows directly for stock-updating invoices, otherwise through submitted receipt lines (prorating duty by quantity when found by invoice). The full denied GST of each matched customs row is then added to the applicable charges (I-TXN-156, I-TXN-158, I-TXN-296).
 
 ## Ledger postings
 
@@ -118,6 +136,7 @@ The table gives ordinary directions. A return interchanges debit and credit for 
 | Event | Debit | Credit | Basis and reversal | Rules |
 |---|---|---|---|---|
 | Invoice or customs input reversal | Company GST expense | Each mapped input head | Full restricted item value against component shares. Voucher cancellation reverses the batch. | I-TXN-149, I-TXN-269 |
+| Receipt transfer (fixed asset or stock rows) | Asset received but not billed, or stock received but not billed | Company GST expense | Restricted value. Only marked stock rows then get the stock correction below; other receipt rows post nothing. | I-TXN-150, I-TXN-154 |
 | Expense transfer | Item expense, warehouse account, fixed asset or work in progress | Company GST expense | Full restricted value. Skip a separate debit if stock valuation already carries it under the invoice conditions. Reverse on voucher cancellation. | I-TXN-150 to I-TXN-154 |
 | Receipt stock correction | Company expense or stock received but not billed | Stock account | Increase the first matching expense debit and decrease the stock debit. Append missing sides instead. Match exact item cost center. Returns operate on credits. | I-TXN-155 |
 | Customs stock or asset | Subsequent landed cost allocation | GST expense used as landed cost source | Customs skips direct transfer for these rows. The voucher receives additional charges and one aggregate expense row for a nonzero sum. | I-TXN-156 to I-TXN-158 |
@@ -137,12 +156,31 @@ A receipt never performs the invoice’s input reversal. Invoice processing also
 | Ordinary transaction | Enforce required links and place, consistent repeated-item templates when taxes are frozen, permitted accounts, geography, common reference and signs. On sales outside reverse charge, refunds must be nonpositive, or nonnegative on returns. Even a zero refund requires all recognized discounted base taxes to balance at field precision. Missing template accounts warn. Item treatment conflicts block. | I-TXN-052 to I-TXN-078, I-TXN-091 to I-TXN-110 |
 | Quotation and POS Invoice | A noncustomer quotation can default an absent category. POS Invoice rejects qualifying overseas transactions. | I-TXN-054, I-TXN-058 |
 | Sales Invoice and Delivery Note | Missing export port warns. A sales invoice rejects incompatible note options, invalid numbering, inconsistent grouped items and excessive gross advances. | I-TXN-176 to I-TXN-184, I-TXN-246 |
+| Purchase, stock and subcontracting custom accounts | Movement documents check account direction, the same-party restriction, geography and quantity cess only. Identical registrations are allowed for Asset Movement and nonreturn material transfer or issue. | I-TXN-205 to I-TXN-207 |
+| Sales parties on ordinary transactions | Refuse online-service-provider (OIDAR) buyers, reverse charge without a buyer GSTIN, unsupported overseas combinations and invalid or inactive registrations for the date. | I-TXN-054, I-TXN-057 to I-TXN-065 |
 | Purchase Invoice | In-scope import categories require strict HSN even in drafts. Reject reverse charge on goods imports. Enforce supplier numbering when configured. Distributor goods, inward discrepancies and filing of a chosen claim period produce notices. | I-TXN-129 to I-TXN-139 |
 | Payment Entry | Noncustomer advances reject nonzero recognized GST. Customer tax rows enable export payment and enter sales-mode checks. Active customer payments and sales reject OIDAR billing registrations, including applicable submitted sales edits. Only recognized nonzero GST triggers the payment filing cutoff. | I-TXN-063, I-TXN-122, I-TXN-161 to I-TXN-162 |
 | Movement and subcontracting | Block non-GST charges with value and Actual rows when applicable. A returning material transfer requires an original reference before submit. A nonreturn subcontract receipt warns on save. | I-TXN-201, I-TXN-205 to I-TXN-207, I-TXN-217, I-TXN-232 |
-| Electronic upload | A waybill uses the supplier bill number only on a nonreturn Purchase Invoice with that number populated. Otherwise the document name applies. Strict numbering, date order, supported percentages and complete location data are separate from draft validation. The direct HSN check uses lengths four, six and eight independently of the ordinary settings. It warns on drafts and combines defects into a refusal on submission. | I-TXN-242 to I-TXN-257, I-TXN-274 |
+| Electronic upload | A cancelled document is refused. A waybill uses the supplier bill number only on a nonreturn Purchase Invoice with that number populated. Otherwise the document name applies. Strict numbering, date order, supported percentages and complete location data are separate from draft validation. The direct HSN check uses lengths four, six and eight independently of the ordinary settings. It warns on drafts and combines defects into a refusal on submission. | I-TXN-242 to I-TXN-257, I-TXN-274 |
 
 **Upload addresses.** The cached address must exist. A failed lookup can stop preparation before labelled field errors. State number 97 substitutes postal code 999999. Foreign addresses use state number 96 and the same code. Indian addresses need six digits with a nonzero first digit. The selected fields omit the state name, so the prefix table below does not apply to uploads. Stored GSTIN validation defaults off. When required, it precedes any transaction override. After filtering, title and city need three characters, line one needs one, and a short second line becomes null. City is limited to 50 characters and the other fields to 100 (I-TXN-253 to I-TXN-257, I-TXN-284 to I-TXN-287).
+
+## Browser behaviour
+
+These rules run only in the form. A replacement must decide for each whether to keep it in the interface or enforce it on the server.
+
+| Area | What the form does | Rules |
+|---|---|---|
+| Company and party setup | Offers tax template creation and print label choices, confirms propagation of a replaced GSTIN. | I-TXN-007, I-TXN-021, I-TXN-026 |
+| Address and party entry | Infers category and PAN as typed (without preserving composition, SEZ, deemed export or distributor), checks duplicates, sets party type, prefills the transporter ID, autofills from a GSTIN in quick entry and checks registration status. | I-TXN-307, I-TXN-310, I-TXN-312, I-TXN-329, I-TXN-332 |
+| Item masters | Fills or completes item tax template rates and copies classification taxes onto items without the net-rate limits. | I-TXN-305, I-TXN-306 |
+| Any transaction | Refreshes GST details on field changes, blocks the overseas category when disabled, previews marketplace supply type, restricts port and waybill status choices, reminds about missing waybill addresses. | I-TXN-304, I-TXN-322, I-TXN-323, I-TXN-328, I-TXN-330, I-TXN-331 |
+| Sales Invoice | Comments on a taxable sale that charges no GST. | I-TXN-324 |
+| Purchases | Moves a draft claim period with the posting date (the server alone would keep it), locks reverse charge for imported goods, refuses uncoded import lines, offers Bill of Entry and ISD follow-ups, shows reconciliation status (also on drafts, an apparent defect) and links the new invoice back to reconciliation. | I-TXN-316 to I-TXN-321 |
+| Payment Entry | Flags unreconciled bills, refreshes customer address and supply details. | I-TXN-313 to I-TXN-315 |
+| Journal Entry | Offers and requires the company GSTIN when GST accounts are used. | I-TXN-308 |
+| Movement and subcontracting | Fills asset values and movement addresses, collects original references, limits tax templates, loads supplier details. | I-TXN-081, I-TXN-309, I-TXN-325 to I-TXN-327 |
+| Delivery Note | Loads waybill hints and details; server validation adds only the export port notice. | I-TXN-303, I-TXN-304 |
 
 ## Configuration switches
 
@@ -150,12 +188,14 @@ Unqualified settings belong to GST Settings. Field names identify data that must
 
 | Setting | Effect | Rules |
 |---|---|---|
-| `enable_api`, `api_secret` or site `ic_api_secret`, `sandbox_mode`, `autofill_party_info` | API and sandbox default off, autofill on. API access needs the switch and a secret. Production autofill excludes sandbox and imports. Custom waybill eligibility checks the raw switch directly. | I-TXN-002, I-TXN-198 |
+| `enable_api`, `api_secret` or site `ic_api_secret`, `sandbox_mode`, `autofill_party_info` | API and sandbox default off, autofill on. API access needs the switch and a secret. Autofill is skipped in sandbox mode and during a data import, when the category is only inferred locally; a lookup reporting an unregistered registration leads to a refusal because a GSTIN is present (I-TXN-002, I-TXN-004). Custom waybill eligibility checks the raw switch directly. | I-TXN-002, I-TXN-198 |
 | `gst_accounts`, `enable_reverse_charge_in_sales` | Map account roles and tolerate a missing sales reverse charge group when disabled. Sales reverse charge defaults off. | I-TXN-025, I-TXN-048, I-TXN-051, I-TXN-288 |
 | `validate_hsn_code`, `min_hsn_digits` | Ordinary sales checks default on with a six-digit minimum. Imports and electronic requests use separate checks. | I-TXN-030, I-TXN-060, I-TXN-129, I-TXN-245 |
-| `enable_overseas_transactions` | Defaults off. Permission for qualifying overseas or SEZ processing leaves the POS restriction in force. | I-TXN-058 |
+| `enable_overseas_transactions` | Defaults off. Permission for qualifying overseas or SEZ processing leaves the POS restriction in force. Forms also warn after saving an import-category party and refuse the category on transactions. | I-TXN-058, I-TXN-311, I-TXN-330 |
+| `enable_sales_through_ecommerce_operators` | Gates only the form preview of the marketplace supply type. | I-TXN-125, I-TXN-331 |
+| System Settings `apply_strict_user_permissions` | When off, a multi-value accounting dimension filter on advance payments also accepts blank values. | I-TXN-291 |
 | `enable_rcm_for_unregistered_supplier`, `rcm_threshold` | Defaults off with threshold 5,000. A nonzero total must exceed it. A missing or zero total passes this test. | I-TXN-045 to I-TXN-047 |
-| `validate_gstin_status`, `gstin_status_refresh_interval` | Defaults on. Refresh stale registrations at or beyond the interval, initially 30 days, when the production API and transaction date are available. | I-TXN-064 to I-TXN-065, I-TXN-267 |
+| `validate_gstin_status`, `gstin_status_refresh_interval` | Defaults on. Refresh stale registrations at or beyond the interval, initially 30 days, when the production API and transaction date are available. The form runs its own check on field change. | I-TXN-064 to I-TXN-065, I-TXN-267, I-TXN-332 |
 | `round_off_gst_values`, System Settings `rounding_method`, `float_precision` | Whole-unit GST rounding defaults off. System settings govern numeric conversion, legacy banker rounding fallback and missing precision. | I-TXN-103, I-TXN-111, I-TXN-236 to I-TXN-237, I-TXN-289 |
 | `restrict_changes_after_gstr_1`, `role_allowed_to_modify` | Defaults off. Protect dates through the filed cutoff with a role or Administrator exception. Allowed actions request stale-data marking. | I-TXN-112, I-TXN-265 |
 | `require_supplier_invoice_no` | Defaults on. Exempt Unregistered suppliers and drafts with mandatory validation suppressed. | I-TXN-136 |
@@ -178,7 +218,7 @@ No periodic job in the extracted schedule targets these modules. Work is event-d
 
 After the sales filing and validation checks, API-enabled automatic generation dispatches a Pending invoice with throwing disabled. This ends the submission handler on both dispatch paths. Otherwise an automatic Pending waybill can run for an ordinary sale excluding returns and debit notes. The purchase handler checks API access, automatic invoicing and Pending status. After commit, a waiting request with a responsive portal defers work until after the response. Other requests use the dedicated GST queue when configured or the short queue otherwise (I-TXN-187, I-TXN-193 to I-TXN-196, I-TXN-264).
 
-Deferred cancellation reloads with permission and checks current identifiers and API access. Automatic invoice cancellation takes priority. A linked waybill cancellation commits first outside tests, so it survives an IRN failure. Otherwise an ineligible invoice can still allow independent waybill cancellation. For codes one to four, invoice reasons are Duplicate, Data Entry Mistake, Order Cancelled and Others. Waybills exchange the middle two. Send the identifier, mapped code and remark or reason. The invoice log keeps the original reason and uses the current time for text error code 9999. Clear the IRN, persist the resulting status and save a version. Waybill cleanup removes matching attached PDFs (I-TXN-264, I-TXN-271 to I-TXN-273, I-TXN-299).
+Deferred cancellation reloads with permission and checks current identifiers and API access. Automatic invoice cancellation takes priority. A linked waybill cancellation commits first outside tests, so it survives an IRN failure. Otherwise an ineligible invoice can still allow independent waybill cancellation. For codes one to four, invoice reasons are Duplicate, Data Entry Mistake, Order Cancelled and Others. Waybills exchange the middle two. Send the identifier, mapped code and remark or reason. The invoice log keeps the original reason and uses the current time for text error code 9999. Clear the IRN, persist the resulting status and save a version. A waybill is cancelled through the invoice API only for a sandbox Sales Invoice with an IRN that is neither return nor debit note; its log takes the current time on response error 312. Waybill cleanup removes matching attached PDFs (I-TXN-264, I-TXN-271 to I-TXN-273, I-TXN-299).
 
 ## Callable methods
 
@@ -214,7 +254,7 @@ Apply these character tests after normalization. Letters in this table are upper
 | UIN Holders | Four digits, three letters, five digits, U or O, N, one alphanumeric. |
 | Overseas | Four digits, three letters, five digits, NR and one alphanumeric. Alternatively use two nines, two digits, three letters, five digits, OS and one alphanumeric for OIDAR. |
 
-The place and address checks use the following exact names and two-character numbers. A range covers both endpoints of the first three postal digits. A dash means no mapped prefix check. Address master validation uses the state name for the prefix check. The upload projection can check only the format of Indian postal codes (I-TXN-010 to I-TXN-011, I-TXN-056, I-TXN-285, I-TXN-290).
+The place and address checks use the following exact names and two-character numbers. A range covers both endpoints of the first three postal digits. A dash means no mapped prefix check. Address master validation uses the state name for the prefix check. The upload projection can check only the format of Indian postal codes (I-TXN-010 to I-TXN-011, I-TXN-285, I-TXN-290).
 
 | Number | State or territory | Postal prefixes |
 |---|---|---|
@@ -307,3 +347,10 @@ The first column identifies HSN/SAC or item. HSN grouping also keys on the first
 1. Which integration guarantees prevent simultaneous recovery of a delinked payment entry from creating duplicate payment ledger rows? The regional existence checks alone supply no lock (I-TXN-169).
 2. What should happen if payment cancellation reconstructs a batch while a previously posted adjustment is suppressed by the duplicate check? Preserve that ordering until the replacement’s cancellation tests cover the case (I-TXN-169, I-TXN-270).
 3. Can the port distinguish GST heads used only as deductions when another tax keeps the payment tax total nonzero? The existing summary filters on the total and can include those heads (I-TXN-172).
+4. Does the signed refund subtraction give the intended total on a return upload (I-TXN-240)?
+5. Does a missing read permission on one of the related record types really interrupt an ordinary party save? This was inferred from the query engine, not tested (I-TXN-006).
+6. Which roles may create a GST Return Log when the filing gate records an exception (I-TXN-265)?
+7. What does the framework return for a party-name lookup with an empty record key (I-TXN-277)?
+8. Do Subcontracting Order and Receipt carry `company_address`, which the inherited geography check reads (I-TXN-206)?
+9. Must the two child-item filters of the return receipt search match the same row (I-TXN-220)?
+10. What happens in a form with a PAN field when the browser check reads characters from an emptied GSTIN (I-TXN-310)?

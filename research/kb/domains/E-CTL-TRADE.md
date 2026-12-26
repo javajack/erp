@@ -8,13 +8,15 @@ The package defines no document schemas, reports or test cases in its checklists
 
 Follow three quantities independently. A purchase line has accepted and rejected quantities in the transaction unit. Its stock movements use converted units. A prior order or receipt can use a third representation for measuring progress, such as an aggregate rounded only after summing. Keeping the original row link matters whenever a partial return can exhaust the posted balance through rounding. See E-CTL-TRADE-056, E-CTL-TRADE-061–E-CTL-TRADE-067, E-CTL-TRADE-091–E-CTL-TRADE-092 and E-CTL-TRADE-108–E-CTL-TRADE-121.
 
+The second half of the rule set (E-CTL-TRADE-407 onwards) covers the services these controllers lean on: numeric rounding and precision, serial and batch bundles, stock posting guards, stock valuation, reservations, pricing, tax templates, currency quotes, advances, budgets and browser rounding.
+
 ## Entities
 
 | Entity | What it represents | Key data | Relations | Lifecycle flags |
 |---|---|---|---|---|
 | Supplier Quotation, Purchase Order | Offered and ordered purchases | Supplier, terms, unit prices, scheduled quantities | Supplier, Material Request, purchase details | Submitted, expired, stopped, ordered, on hold, closed, cancelled (E-CTL-TRADE-238, E-CTL-TRADE-240) |
 | Purchase Receipt, Purchase Invoice | Acceptance, rejection and billing | Received, accepted and rejected units, factor, stock and valuation amounts | Order rows, receipt details, supplier, transit and rejection warehouses | Stock update, return, old subcontract flow, document status (E-CTL-TRADE-003, E-CTL-TRADE-052–E-CTL-TRADE-060) |
-| Subcontracting Receipt | Finished goods with a separate return path | Acceptance, rejection, process loss and supplier location | Original receipt child and subcontracting order | Return from rejected location (E-CTL-TRADE-131–E-CTL-TRADE-132, E-CTL-TRADE-144) |
+| Subcontracting Receipt | Finished goods with a separate return path | Acceptance, rejection, process loss and supplier location | Original receipt child and subcontracting order | Return from rejected location (E-CTL-TRADE-131–E-CTL-TRADE-132, E-CTL-TRADE-518) |
 | Lead, Opportunity, Quotation | Potential customer and proposed sale | Party, quotation references, alternatives, ordered stock | Customer, quotation items and orders | Lost, converted, ordered, closed (E-CTL-TRADE-235–E-CTL-TRADE-237) |
 | Sales Order, Delivery Note | Order commitment and physical fulfillment | Ordered, delivered, billed and returned quantities | Reservations, packed items, picks and invoice links | Skip delivery, advance request, return, hold and close (E-CTL-TRADE-188–E-CTL-TRADE-192, E-CTL-TRADE-239, E-CTL-TRADE-241) |
 | Sales Invoice, POS Invoice | Customer billing and refunds | Stock flag, party currency, tenders, change | Delivery, original invoice, POS details, payment rows | Consolidated, POS, debit note, return (E-CTL-TRADE-122–E-CTL-TRADE-129, E-CTL-TRADE-156–E-CTL-TRADE-160) |
@@ -29,6 +31,12 @@ Follow three quantities independently. A purchase line has accepted and rejected
 | Material Request | Requested procurement, production or movement | Request type, ordered and received percentages | Order and receipt rows | Stopped, pending, partial or complete (E-CTL-TRADE-243, E-CTL-TRADE-279) |
 | POS Opening Entry, POS Closing Entry, Transaction Deletion Record | Other users of the shared status map | Closing link and current status | Session or deletion workflow | Open, queued, failed, completed and cancellation as applicable (E-CTL-TRADE-244–E-CTL-TRADE-246) |
 | Payment Schedule, Payment Request, Quality Inspection | Installments, requests and inspection links | Dates, amount, reference, sample size and inspection direction | Header and individual rows | Selected, saved, permitted and linked (E-CTL-TRADE-298, E-CTL-TRADE-308–E-CTL-TRADE-310, E-CTL-TRADE-367, E-CTL-TRADE-370–E-CTL-TRADE-371) |
+| Item Price, Blanket Order | Stored prices and framework agreements | List, unit, party, batch, validity, agreed and ordered quantity | Item, party, order rows | Valid dates, submitted, stopped or closed rows (E-CTL-TRADE-450, E-CTL-TRADE-461, E-CTL-TRADE-478–E-CTL-TRADE-483) |
+| Currency Exchange, Pegged Currencies | Stored and pegged quotes | Date, direction, rate, ratio | Price lists and documents | Stale cutoff, provider disabled (E-CTL-TRADE-466–E-CTL-TRADE-467) |
+| Item Tax Template, Sales and Purchase Taxes and Charges Template | Reusable tax rates and charge rows | Effective date, rate band, category, accounts | Item, item group, party, company | Disabled, effective (E-CTL-TRADE-471–E-CTL-TRADE-474) |
+| Payment Entry, Journal Entry | Advances to allocate | Party account, unallocated amount, exchange rate | Orders and invoices | Submitted, linked or unallocated (E-CTL-TRADE-468–E-CTL-TRADE-470) |
+| Budget | Spending limits by dimension and account | Annual and monthly amounts, actions | Company, fiscal year, orders, requests, ledger | Submitted, Stop, Warn (E-CTL-TRADE-485–E-CTL-TRADE-491) |
+| Item Standard Cost, Repost Item Valuation, Stock Closing Entry, Period Closing Voucher | Valuation boundaries and freezes | Effective date, status, closing date | Stock ledger | Queued, skipped, outdated (E-CTL-TRADE-419–E-CTL-TRADE-420, E-CTL-TRADE-503) |
 
 ## Lifecycle and states
 
@@ -51,6 +59,10 @@ A new amendment starts in Draft in the mapped status setter. An ordinary new doc
 ## Main flows
 
 ### Receive and value purchases
+
+A Purchase Order replaces the buying load step, so it gets neither the backflush flag nor the draft terms display (E-CTL-TRADE-005–E-CTL-TRADE-006). A Request for Quotation does not run the buying validation (E-CTL-TRADE-002).
+
+Buying setup exempts its price list fields from field permission levels (E-CTL-TRADE-001). Documents without stock or asset items move valuation tax categories to Total (E-CTL-TRADE-025), selected addresses are rendered (E-CTL-TRADE-032), rows must be purchasable items (E-CTL-TRADE-090) and price list currency and exchange rates are defaulted (E-CTL-TRADE-414).
 
 1. Resolve terms and standalone debit prices before inherited validation. Fill supplier and party gaps, prefer the first applicable supplier default and preserve explicit contact choices. For a changed manufacturer only replace an unchanged invalid part number. See E-CTL-TRADE-002–E-CTL-TRADE-007 and E-CTL-TRADE-018–E-CTL-TRADE-024.
 2. Check units, infer a missing received total, validate acceptance and rejection, and determine which stock can be routed through the selected warehouses. Stock-updating invoices cannot include an existing receipt. Check projected stock, duplicates, item life and putaway capacity (E-CTL-TRADE-055–E-CTL-TRADE-060, E-CTL-TRADE-381–E-CTL-TRADE-387).
@@ -86,7 +98,41 @@ A new amendment starts in Draft in the mapped status setter. An ordinary new doc
 1. On load configure party searches, supported fields and default warehouses. Supplier, customer, company and project changes can trigger dependent address, account, tax and cost center changes. Draft purchase actions include splitting quantities against pending material requests and importing product bundles (E-CTL-TRADE-266–E-CTL-TRADE-297, E-CTL-TRADE-299, E-CTL-TRADE-305–E-CTL-TRADE-307, E-CTL-TRADE-325–E-CTL-TRADE-328).
 2. Item selection runs on the server by default when legacy reactivity is off. The legacy path resets the prior unit and discounts, checks prerequisites and requests a fully contextual item lookup. Quantity edits deliberately preserve mapped prices. The document-wide mapping test inspects only the first item (E-CTL-TRADE-312–E-CTL-TRADE-320, E-CTL-TRADE-339–E-CTL-TRADE-343, E-CTL-TRADE-401).
 3. Recompute discounts, currencies, price-list data, cross-item promotions, free items and tax maps using the event order in E-CTL-TRADE-300–E-CTL-TRADE-304, E-CTL-TRADE-332–E-CTL-TRADE-338 and E-CTL-TRADE-348–E-CTL-TRADE-361. A date-only rate refresh preserves fixed amounts. A currency switch can rescale them.
-4. Before saving, recalculate totals and conditionally confirm a posting date reset. The form can also create inspection and payment documents, update repeat references and apply putaway allocations (E-CTL-TRADE-308–E-CTL-TRADE-310, E-CTL-TRADE-321–E-CTL-TRADE-324, E-CTL-TRADE-362–E-CTL-TRADE-378).
+4. Date changes move manual due dates and refresh rates (E-CTL-TRADE-329–E-CTL-TRADE-331). Item removal adjusts mapped discounts and weight, and currency labels, columns and unit-price notices follow the document currency (E-CTL-TRADE-345–E-CTL-TRADE-347, E-CTL-TRADE-379). New local documents load default taxes (E-CTL-TRADE-311). Before saving, recalculate totals and conditionally confirm a posting date reset. The form can also create inspection and payment documents, update repeat references and apply putaway allocations (E-CTL-TRADE-308–E-CTL-TRADE-310, E-CTL-TRADE-321–E-CTL-TRADE-324, E-CTL-TRADE-362–E-CTL-TRADE-378).
+
+### Prepare and check serial and batch bundles
+
+1. On transfer receipts, copy the delivering bundle as a draft, keeping the in-transit package when there is no rejected stock and excluding rejected serials and batch quantity already received (E-CTL-TRADE-409–E-CTL-TRADE-410, E-CTL-TRADE-505).
+2. At validation attach the bundles to the row, then normalize entry signs and compare bundle and row totals at row precision (E-CTL-TRADE-411–E-CTL-TRADE-412).
+3. On a return, choose the rows that still need tracking, pick from the original's remaining serials and batches, and persist ordinary and rejected picks separately (E-CTL-TRADE-428–E-CTL-TRADE-431). Batch history expansion keeps the last quantity per batch (E-CTL-TRADE-427).
+4. When packing sales bundles, exclude serials and batches already used and reject disabled or expired new batches (E-CTL-TRADE-437–E-CTL-TRADE-438).
+
+### Guard and complete stock posting
+
+1. Lock existing bins in name order before pre-save work (E-CTL-TRADE-397).
+2. Apply closed-period rules, mark later stock closings outdated, apply the Standard Cost boundary and interlock with queued reposts (E-CTL-TRADE-419–E-CTL-TRADE-420).
+3. Route inventory dimensions (E-CTL-TRADE-421). Test current negative stock against reservations, then future balances and reserved batches (E-CTL-TRADE-422–E-CTL-TRADE-424).
+4. Write batch quantities after posting (E-CTL-TRADE-432) and refresh ordered and subcontract reservation balances in the bin (E-CTL-TRADE-417–E-CTL-TRADE-418).
+5. Purchase and order-based sales documents run their submit and cancel work in a fixed order (E-CTL-TRADE-442–E-CTL-TRADE-444).
+6. Reservation cancellation reads other deliveries, restores by tracking mode and removes excess (E-CTL-TRADE-433–E-CTL-TRADE-436). Then reservation status, bin and order reserved quantities, sales demand, pick locations and blanket commitments are refreshed (E-CTL-TRADE-439–E-CTL-TRADE-441, E-CTL-TRADE-445, E-CTL-TRADE-450).
+
+### Price, tax and party services used by the forms
+
+1. Selecting an item on the server computes price, inserts tax heads and free items, applies internal cost pricing and refreshes units and weight (E-CTL-TRADE-401, E-CTL-TRADE-446–E-CTL-TRADE-449).
+2. A party change builds the request, applies the response, renders addresses and picks the tax category and template (E-CTL-TRADE-455–E-CTL-TRADE-458). The party account and due date are resolved separately (E-CTL-TRADE-463–E-CTL-TRADE-465).
+3. A price request is authorized, the list currency and rate are determined, one Item Price is chosen, converted into the transaction currency and optionally written back (E-CTL-TRADE-477–E-CTL-TRADE-483). Mapped prices can be locked to the source row (E-CTL-TRADE-479). Cleanup of pricing rules resets only the recognized effects (E-CTL-TRADE-484).
+4. Currency quotes come from stored records, then pegged ratios, then a cached or external provider (E-CTL-TRADE-466–E-CTL-TRADE-467).
+5. Tax templates are validated and copied, the effective item tax template is resolved up the item group tree and its rate map built (E-CTL-TRADE-471–E-CTL-TRADE-474).
+6. Advances: journal rows come first, then payment entries, and allocation walks them in order (E-CTL-TRADE-468–E-CTL-TRADE-470).
+7. Other helpers: pending material request selection, bundle import unit conversion, batch listing, inspection creation, blanket order search, lost enquiry saving and valuation request authorization (E-CTL-TRADE-453–E-CTL-TRADE-454, E-CTL-TRADE-459–E-CTL-TRADE-462, E-CTL-TRADE-475–E-CTL-TRADE-476).
+
+### Check budgets
+
+1. With the current controller the whole document is checked, and with the legacy setting each submitted item row (E-CTL-TRADE-081).
+2. Current check: match budgets by dimension and account, total ordered and requested commitments before and after actual expense, and compare individual then cumulative limits (E-CTL-TRADE-485–E-CTL-TRADE-487).
+3. Legacy check: locate budgets for expense accounts and dimensions, apply annual and accumulated monthly thresholds including unfulfilled commitments (E-CTL-TRADE-488–E-CTL-TRADE-490).
+4. Budgets with a Stop action are locked and version-stamped so competing decisions serialize (E-CTL-TRADE-491).
+
 
 ## Calculations
 
@@ -101,6 +147,17 @@ A deduction flips the sign of the discounted base tax. Separate net-total taxes,
 **Refunds.** Reduce original tender by cash change before negating payments. Start with cash on the change account, then any mode there, then another cash payment. Spread any remaining change across the other rows in original order. Round the net tender before translating it to company currency. A debit note instead negates both paid totals and removes its payment schedule (E-CTL-TRADE-127–E-CTL-TRADE-129).
 
 **Completion and excess.** For each detail use the lesser absolute actual or absolute reference. Divide their sum by total absolute reference, multiply by 100 and round to six places. A zero denominator gives zero. Snap values of at least 99.999999 to 100. A keyword label counts values below 0.001 as no progress. Zero-value billing has a different path that rounds the quantity ratio to two places before percentage conversion. Strict limits tolerate 0.01 in absolute units. Percentage limits tolerate an additional 0.01 percentage points over allowance (E-CTL-TRADE-254–E-CTL-TRADE-265).
+
+**Numbers and precision.** Server conversion turns missing or invalid input into zero and rounds only when a precision is given, by the configured method (E-CTL-TRADE-407, E-CTL-TRADE-415). The browser uses its own parser and rounding variants (E-CTL-TRADE-451–E-CTL-TRADE-452). Return rows count stock units as quantity times factor, except unlinked delivery rows, and the stored sales value is rounded only when stock unit editing is on (E-CTL-TRADE-506, E-CTL-TRADE-512–E-CTL-TRADE-515). Transit value is the converted quantity times the transit rate divided by the factor, unrounded (E-CTL-TRADE-507). Unit conversion searches the item, its template, then general conversions (E-CTL-TRADE-413).
+
+**Landed cost.** Each row takes the sum of applicable submitted Landed Cost Item charges for its detail (E-CTL-TRADE-408).
+
+**Stock valuation.** Standard Cost uses the dated standard rate. Otherwise tracked bundles, serials and batches take priority over the untracked queue (E-CTL-TRADE-398). Untracked Moving Average uses the ledger rate and FIFO or LIFO walks the queue (E-CTL-TRADE-399). Missing values fall back to the latest ledger rate and then item masters or a buying price (E-CTL-TRADE-400). Serial and batch receipts use bundle totals. Outward serials are priced from their receipts, with a legacy recovery (E-CTL-TRADE-492–E-CTL-TRADE-495). Batches are split between individual valuation and a pool (E-CTL-TRADE-496–E-CTL-TRADE-499). Return rows take their original cost under the conditions in E-CTL-TRADE-516–E-CTL-TRADE-517, and a batch is expired only after its expiry date (E-CTL-TRADE-519).
+
+**Sales item price.** A blanket rate or list price, plus margin, less discount, rounded at rate precision (E-CTL-TRADE-446, E-CTL-TRADE-448). An Item Price is chosen by party, batch, unit and date, with packing increments, and converted by list and document rates (E-CTL-TRADE-478, E-CTL-TRADE-480–E-CTL-TRADE-482).
+
+**Availability and demand.** Ordered and subcontract reserved bin figures, sales reserved demand, reservation status and pick delivery percentages are derived as in E-CTL-TRADE-417–E-CTL-TRADE-418, E-CTL-TRADE-439–E-CTL-TRADE-441 and E-CTL-TRADE-445.
+
 
 ## Ledger postings
 
@@ -117,12 +174,15 @@ The table reads from the perspective of an ordinary submission. Stock rows denot
 
 The ledger service uses the first stock row to determine cancellation, negates prepared quantities and can recover a missing directional rate. Zero movements do not create trade stock entries. The GL reversal service reads active rows under lock. Immutable accounting preserves active originals and books active offsets dated on cancellation. Ordinary reversal marks the affected records cancelled. Payment rows created by return mapping and browser payment requests are document data. The actual posting services are outside this controller package (E-CTL-TRADE-076, E-CTL-TRADE-127–E-CTL-TRADE-129, E-CTL-TRADE-309–E-CTL-TRADE-310, E-CTL-TRADE-396).
 
+Submitted purchase documents can also be revalued without validation by a Landed Cost Voucher, a billing rate adjustment or a stock repost. These rewrite item valuation and, where applicable, stock ledger rates and later postings (E-CTL-TRADE-503–E-CTL-TRADE-504).
+
+
 ## Validations by document
 
 | Document or operation | Conditions and refusal | Rules |
 |---|---|---|
 | Buying and selling | Terms must be active for the correct side. Enforced units must belong to the permitted item or compatible template. Recurrence end cannot precede start. | E-CTL-TRADE-380–E-CTL-TRADE-382 |
-| Purchase order and receipt | Posting cannot precede a linked order. Schedule cannot precede transaction. Closed or cancelled links have specific return exceptions. Legacy supply needs the relevant warehouse and bill of material. | E-CTL-TRADE-007, E-CTL-TRADE-052–E-CTL-TRADE-054, E-CTL-TRADE-077–E-CTL-TRADE-078, E-CTL-TRADE-089, E-CTL-TRADE-388 |
+| Purchase order and receipt | Posting cannot precede a linked order. Schedule cannot precede transaction. Closed or cancelled links have specific return exceptions. Legacy supply needs the relevant warehouses. The buying-side bill of material test never fires (E-CTL-TRADE-053), so only a Purchase Order enforces bills of material, in its own validation outside this package. | E-CTL-TRADE-007, E-CTL-TRADE-052–E-CTL-TRADE-054, E-CTL-TRADE-077–E-CTL-TRADE-078, E-CTL-TRADE-089, E-CTL-TRADE-388 |
 | Receipt and purchase invoice | A stock invoice cannot also reference a receipt. Reconcile acceptance and rejection at received precision, separate locations, require stock locations where applicable, enforce capacity and item validity. Restrict duplicates and valuation-only deductions. | E-CTL-TRADE-026–E-CTL-TRADE-031, E-CTL-TRADE-055–E-CTL-TRADE-060, E-CTL-TRADE-383–E-CTL-TRADE-387 |
 | Asset returns and cancellation | Submitted assets can block the entire return. Detail-linked assets still needed after a partial return cannot exceed what remains. Resolve draft and submitted links separately on cancellation. | E-CTL-TRADE-028–E-CTL-TRADE-029, E-CTL-TRADE-086–E-CTL-TRADE-088 |
 | Sales order and quotation | Test sales eligibility, duplicates, permitted discounts, purchase and stock cost floors and geographic list suitability. Debits, returns and internal transfers have different exemptions. | E-CTL-TRADE-167, E-CTL-TRADE-181–E-CTL-TRADE-184, E-CTL-TRADE-207–E-CTL-TRADE-210 |
@@ -130,6 +190,14 @@ The ledger service uses the first stock row to determine cancellation, negates p
 | Linked return | Require the appropriate original, party, timestamp, currency, permitted stock flag, negative evidence and sufficient row, component and location capacity. A missing unlinked item can be a warning. | E-CTL-TRADE-093–E-CTL-TRADE-115, E-CTL-TRADE-147–E-CTL-TRADE-155 |
 | Linked progress | Sign checks scan children before joining targets. Only eligible targets undergo allowance checks. Warnings for permitted overflow can be shown in draft without refusing submission. | E-CTL-TRADE-249–E-CTL-TRADE-258 |
 | Form-only actions | Check manufacturer parts, prerequisites for item lookup, service stop bounds, blanket selection, tracking, posting date confirmation, recurrence, putaway and schedule selection before proceeding. | E-CTL-TRADE-276, E-CTL-TRADE-310, E-CTL-TRADE-315, E-CTL-TRADE-323, E-CTL-TRADE-344, E-CTL-TRADE-362, E-CTL-TRADE-368, E-CTL-TRADE-372, E-CTL-TRADE-378 |
+| Stock posting | Refuses entries behind a stock closing, breaches of the Standard Cost boundary, current or future negative stock, and reserved batch shortfalls. | E-CTL-TRADE-419–E-CTL-TRADE-420, E-CTL-TRADE-422–E-CTL-TRADE-424 |
+| Serial and batch bundles | Return rows need available tracking. Bundle totals must match row quantities and new outward batches must be enabled and unexpired. | E-CTL-TRADE-147, E-CTL-TRADE-412, E-CTL-TRADE-438 |
+| Budgets | A positive excess stops or warns according to the action. A company exception approver is only warned. | E-CTL-TRADE-487, E-CTL-TRADE-489 |
+| Pricing, currency and party requests | Require supported document types, access to the document and parties, and a matching price list side. | E-CTL-TRADE-462–E-CTL-TRADE-463, E-CTL-TRADE-468, E-CTL-TRADE-477 |
+| Server item selection | The parent field must be a child table. | E-CTL-TRADE-401 |
+| Reserved delivery | Order rows expose the warehouses still holding reserved stock, earliest first. | E-CTL-TRADE-520 |
+
+Two easily missed points. A submitted automatic asset or asset movement still blocks purchase cancellation despite forced deletion (E-CTL-TRADE-086–E-CTL-TRADE-087). The return party check compares customers only on Sales Invoice and Delivery Note, so a POS Invoice return compares the supplier field and does not test the customer (E-CTL-TRADE-097), and it also skips the price ceiling (E-CTL-TRADE-104).
 
 ## Configuration switches
 
@@ -161,10 +229,26 @@ The ledger service uses the first stock row to determine cancellation, negates p
 | UOM — `must_be_whole_number`, Tax Withholding Category — `round_off_tax_amount` | Constrain quantity representation and withholding precision. | E-CTL-TRADE-092, E-CTL-TRADE-120, E-CTL-TRADE-304 |
 | System and user defaults — `disable_rounded_total`, `editable_price_list_rate`, `use_serial_batch_fields`, `allow_stale` | Control total wording, price editing, direct tracking and exchange rate editing. | E-CTL-TRADE-035, E-CTL-TRADE-173, E-CTL-TRADE-266, E-CTL-TRADE-285, E-CTL-TRADE-299, E-CTL-TRADE-333 |
 | Boot and form flags — `use_legacy_js_reactivity`, `disable_serial_no_and_batch_selector`, `sms_gateway_enabled`, `make_payment_via_journal_entry` | Select item lookup path, automatic tracking dialog, SMS action and payment mapper. | E-CTL-TRADE-313–E-CTL-TRADE-318, E-CTL-TRADE-366 |
+| Stock Settings or Item — `allow_negative_stock` | Permits negative stock during valuation and posting. | E-CTL-TRADE-422 |
+| Selling Settings — `dont_reserve_sales_order_qty_on_sales_return` | Returned units reduce sales demand in the bin. | E-CTL-TRADE-439 |
+| Selling Settings — `blanket_order_allowance`, Buying Settings — `blanket_order_allowance` | Allowed excess over the blanket quantity for each side. | E-CTL-TRADE-372 |
+| Stock Settings — `pick_serial_and_batch_based_on` | Outward selection order for return bundles. | E-CTL-TRADE-431 |
+| Stock Reposting Settings — `do_not_fetch_incoming_rate_from_serial_no` | Suppresses serial master rates during reposting. | E-CTL-TRADE-495 |
+| Accounts Settings — `add_taxes_from_item_tax_template` | Inserts missing tax heads from item templates. | E-CTL-TRADE-447, E-CTL-TRADE-474 |
+| Accounts Settings — `determine_address_tax_category_from` | Chooses the address that overrides the tax category. | E-CTL-TRADE-457 |
+| Accounts Settings — `allow_stale`, `stale_days`, `allow_pegged_currencies_exchange_rates`, Currency Exchange Settings — `disabled` | Control quote age, pegging and external lookup. | E-CTL-TRADE-466–E-CTL-TRADE-467 |
+| Accounts Settings — `only_include_allocated_payments` | Limits advances to those linked to orders. | E-CTL-TRADE-469–E-CTL-TRADE-470 |
+| Buying Settings — `maintain_same_rate`, Selling Settings — `maintain_same_sales_rate` | Lock mapped prices to source rows. | E-CTL-TRADE-479 |
+| Stock Settings — `auto_insert_price_list_rate_if_missing`, `update_existing_price_list_rate`, `update_price_list_based_on` | Write item prices back and choose the rate written. | E-CTL-TRADE-483 |
+| Company — `exception_budget_approver_role` | Holders are warned instead of stopped. | E-CTL-TRADE-487 |
+| User default — `enable_serial_and_batch_no_for_item` | Zero or unset hides tracking fields. | E-CTL-TRADE-500 |
+| Tax row — `allocate_by_item_wise_tax` | Shares previous-row valuation charges by item-wise tax. | E-CTL-TRADE-039, E-CTL-TRADE-511 |
+| System Settings — `rounding_method`, `float_precision`, `currency_precision` | Set rounding method and missing precision. | E-CTL-TRADE-407, E-CTL-TRADE-415, E-CTL-TRADE-451–E-CTL-TRADE-452 |
+| Site — `bin_lock_wait_timeout`, `currency_exchange_request_timeout` | Replace lock and provider timeouts. | E-CTL-TRADE-397, E-CTL-TRADE-467 |
 
 ## Scheduled and background work
 
-There is no package scheduler or queue producer in the checked wiring. Queued and Failed are recognized POS closing states (E-CTL-TRADE-245). The browser updates Auto Repeat links on request and calculates recurring dates (E-CTL-TRADE-275, E-CTL-TRADE-295, E-CTL-TRADE-362–E-CTL-TRADE-363). These handlers do not themselves create the next occurrence. The serial-entry delay and asynchronous tax and price requests run in the browser (E-CTL-TRADE-320–E-CTL-TRADE-321, E-CTL-TRADE-360).
+There is no package scheduler or queue producer in the checked wiring. A background Repost Item Valuation can recalculate and write purchase valuation rates, and reposting recreates sales stock entries as a cancellation then a submission (E-CTL-TRADE-200, E-CTL-TRADE-503–E-CTL-TRADE-504). Queued and Failed are recognized POS closing states (E-CTL-TRADE-245). The browser updates Auto Repeat links on request and calculates recurring dates (E-CTL-TRADE-275, E-CTL-TRADE-295, E-CTL-TRADE-362–E-CTL-TRADE-363). These handlers do not themselves create the next occurrence. The serial-entry delay and asynchronous tax and price requests run in the browser (E-CTL-TRADE-320–E-CTL-TRADE-321, E-CTL-TRADE-360).
 
 ## Callable methods
 
@@ -177,11 +261,13 @@ The four exposed methods below are the package's whitelisted methods. The first 
 | `is_invoice_returnable` | Authorize first. Exclude drafts and returns, then test whether any original quantity differs from its returned sum. This test does not explicitly reject cancellation. | E-CTL-TRADE-157, E-CTL-TRADE-159 |
 | `SellingController.process_item_selection` | Select by child table and index, optionally reset item fields, process fetched values and update eligible gross profit. | E-CTL-TRADE-204–E-CTL-TRADE-205, E-CTL-TRADE-401 |
 
-Useful internal integration points include `make_return_doc` (E-CTL-TRADE-122–E-CTL-TRADE-137), `validate_return` (E-CTL-TRADE-093–E-CTL-TRADE-115), `get_rate_for_return` (E-CTL-TRADE-138–E-CTL-TRADE-144), the controllers' `update_stock_ledger` methods (E-CTL-TRADE-072–E-CTL-TRADE-076, E-CTL-TRADE-200–E-CTL-TRADE-202), and `StatusUpdater.update_prevdoc_status` (E-CTL-TRADE-248–E-CTL-TRADE-265). Calling a helper alone does not imply that every document event ran first.
+The server item selection method also reaches the pricing, tax and unit services in E-CTL-TRADE-446–E-CTL-TRADE-449. The form services in E-CTL-TRADE-453–E-CTL-TRADE-483 are request handlers that the browser scripts call; several of them live outside this package, and their rules give the authorization each applies.
+
+Useful internal integration points include `make_return_doc` (E-CTL-TRADE-122–E-CTL-TRADE-137), `validate_return` (E-CTL-TRADE-093–E-CTL-TRADE-115), `get_rate_for_return` (E-CTL-TRADE-138–E-CTL-TRADE-143, E-CTL-TRADE-518), the controllers' `update_stock_ledger` methods (E-CTL-TRADE-072–E-CTL-TRADE-076, E-CTL-TRADE-200–E-CTL-TRADE-202), and `StatusUpdater.update_prevdoc_status` (E-CTL-TRADE-248–E-CTL-TRADE-265). Calling a helper alone does not imply that every document event ran first.
 
 ## India-specific behaviour
 
-No rule in these files branches on India. The purchase valuation extension has an empty base implementation (E-CTL-TRADE-038). The return mapper carries withholding fields, including `apply_tds`, and the browser previews withholding (E-CTL-TRADE-126, E-CTL-TRADE-133, E-CTL-TRADE-135, E-CTL-TRADE-304). These operations do not establish a country-specific tax formula.
+The seven core files do not themselves branch on India, and the purchase valuation extension is empty by default (E-CTL-TRADE-038, E-CTL-TRADE-508). The India Compliance application replaces that extension. For an Indian registered company, outside opening entries, ineligible CGST, SGST, IGST and cess amounts on a row are added to the valuation rate of stock items under perpetual inventory and of fixed asset rows. The amount per unit is the sum of absolute taxes divided by stock units, negated on returns and not rounded (E-CTL-TRADE-501). The same application recomputes valuation before save and before submit on receipts and purchase invoices, starting from fresh row amounts so the tax is not added twice (E-CTL-TRADE-502). The return mapper carries withholding fields, including `apply_tds`, and the browser previews withholding (E-CTL-TRADE-126, E-CTL-TRADE-133, E-CTL-TRADE-135, E-CTL-TRADE-304). These operations do not establish a country-specific tax formula.
 
 ## Porting notes
 
@@ -191,10 +277,19 @@ No rule in these files branches on India. The purchase valuation extension has a
 - Reproduce the database precision of each field. Keep raw and stored quantities distinct. Preserve the floor after six-place noise reduction, commercial rate matching at nine places, and the strict reservation tolerance after nine-place rounding (E-CTL-TRADE-095, E-CTL-TRADE-111, E-CTL-TRADE-217, E-CTL-TRADE-229). Status expressions use restricted access to the document, dates and selected lookups. Configuration supplies SQL expressions and must be trusted (E-CTL-TRADE-234, E-CTL-TRADE-259–E-CTL-TRADE-260).
 - Keep browser request sequencing explicit. The partner and salesperson handlers ignore stale responses. Unit changes check both item and unit. Internal valuation and tax map requests track request identity. The common selector accepts callback parameters that its implementation does not forward (E-CTL-TRADE-288, E-CTL-TRADE-291, E-CTL-TRADE-318, E-CTL-TRADE-320, E-CTL-TRADE-339, E-CTL-TRADE-360, E-CTL-TRADE-377).
 - Preserve observed edge cases for compatibility review. Rejected-history selection filters for positive rejection but reads ordinary bundle IDs. POS rate lookup and POS mapping use different detail identifiers. Purchase order billing above 100 can miss the completion test. The common browser list-price condition uses a comma expression. These cases merit dedicated regression fixtures (E-CTL-TRADE-135, E-CTL-TRADE-138, E-CTL-TRADE-145–E-CTL-TRADE-146, E-CTL-TRADE-240, E-CTL-TRADE-319).
+- Asset metadata helpers count draft and submitted assets and can exclude one named asset (E-CTL-TRADE-509). Expense account fallbacks replace both accounts based only on the expense account (E-CTL-TRADE-510). Return price and tracking maps are collected without converting received or rejected quantities (E-CTL-TRADE-514–E-CTL-TRADE-515).
+- Field copying and hook order in the return mapper affect which values survive (E-CTL-TRADE-425).
+- Budget serialization, batch quantity writes and several valuation reads use row locks, while others, such as the PostgreSQL fallback rate read, do not (E-CTL-TRADE-432, E-CTL-TRADE-491, E-CTL-TRADE-497, E-CTL-TRADE-499).
+- Browser and server rounding differ, as does the parsing of blank input (E-CTL-TRADE-407, E-CTL-TRADE-451–E-CTL-TRADE-452).
 
 ## Open questions
 
 1. Which further serial and batch restrictions does the inherited assignment service enforce after purchase valuation and package synchronization? The package-specific gates and ordering are covered in E-CTL-TRADE-003 and E-CTL-TRADE-008–E-CTL-TRADE-017.
 2. Which limits and override policies do the external budget controllers apply after the selection and date handling in E-CTL-TRADE-081?
 3. How do the specialized serial and batch valuation providers price mixed historical lots after the selection logic in E-CTL-TRADE-398? The untracked queue and missing-price alternatives are covered in E-CTL-TRADE-399–E-CTL-TRADE-400.
-
+4. On a rejection-only return, does a later step replace the accepted-side serial numbers with the rejected ones (E-CTL-TRADE-132)?
+5. No caller was found for the helpers in E-CTL-TRADE-172, E-CTL-TRADE-188 and E-CTL-TRADE-189, and no form reaches the base coupon handler (E-CTL-TRADE-374) or obviously declares a `campaign` field (E-CTL-TRADE-288).
+6. What does bundle validation do when a copied pick bundle has no entries left (E-CTL-TRADE-221)?
+7. The payment terms startup trigger tests a form-level `docstatus` that was not found to be assigned, so it may never fire (E-CTL-TRADE-306).
+8. Does a deployed system supply a row-level price list field (E-CTL-TRADE-449)? Is the orientation of the direct-peg exchange branches intended (E-CTL-TRADE-467)?
+9. The bill of material check on buying rows compares a row with item names and never fires; whether this is intended cannot be told from the code (E-CTL-TRADE-053).

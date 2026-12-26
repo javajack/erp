@@ -7,13 +7,13 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,174**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
+Generated from the verification and audit files. Rules in total: **25,243**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
 
 | Package | Area | Lines | Rules | Mechanical check | Audit 1 faithful | Audit 2 faithful | Behaviours missed in whole-function checks |
 |---|---|---:|---:|---|---|---|---|
 | [E-CTL-ACC](/kb/accounting/e-ctl-acc/) | Accounts controller and tax totals | 7387 | 483 | pass | 39 of 70 | 7 of 20 | 14 of 73 |
-| [E-CTL-TRADE](/kb/trade/e-ctl-trade/) | Buying, selling, returns and status tracking controllers | 7002 | 499 | pass | 48 of 70 | not run | 9 of 78 (round 1) |
-| [E-CTL-STOCK](/kb/inventory/e-ctl-stock/) | Stock and subcontracting controllers | 7462 | 435 | pass | 48 of 70 | not run | 7 of 72 (round 1) |
+| [E-CTL-TRADE](/kb/trade/e-ctl-trade/) | Buying, selling, returns and status tracking controllers | 7002 | 515 | pass | 48 of 70 | not run | 9 of 78 (round 1) |
+| [E-CTL-STOCK](/kb/inventory/e-ctl-stock/) | Stock and subcontracting controllers | 7462 | 449 | fail | 48 of 70 | not run | 7 of 72 (round 1) |
 | [E-ACC-BUDGET](/kb/accounting/e-acc-budget/) | Budgets, subscriptions, dunning, statements and report templates | 7537 | 385 | pass | not run | not run | not run |
 | [E-CTL-MISC](/kb/trade/e-ctl-misc/) | Link queries, trends, item variants and other shared controllers | 3303 | 167 | pass | not run | not run | not run |
 | [E-ACC-GL](/kb/accounting/e-acc-gl/) | General ledger, payment ledger, party and deferred accounting | 6607 | 486 | pass | 40 of 70 | 7 of 20 | 6 of 57 |
@@ -27,7 +27,7 @@ Generated from the verification and audit files. Rules in total: **25,174**. Fir
 | [E-ACC-RPT-CORE-2](/kb/accounting/e-acc-rpt-core-2/) | Financial statements, ledgers and receivable or payable reports (part 2) | 5688 | 216 | pass | not run | not run | not run |
 | [E-ACC-RPT-OTHER](/kb/accounting/e-acc-rpt-other/) | Registers, margin, tax and other accounting reports | 8713 | 272 | pass | not run | not run | not run |
 | [E-ACC-REST](/kb/accounting/e-acc-rest/) | Remaining accounting documents and helpers | 1259 | 118 | pass | not run | not run | not run |
-| [E-STK-LEDGER](/kb/inventory/e-stk-ledger/) | Stock ledger, valuation, bins, reposting and stock closing | 10742 | 496 | pass | 45 of 70 | not run | 29 of 104 (round 1) |
+| [E-STK-LEDGER](/kb/inventory/e-stk-ledger/) | Stock ledger, valuation, bins, reposting and stock closing | 10742 | 488 | pass | 45 of 70 | not run | 29 of 104 (round 1) |
 | [E-STK-SERIAL](/kb/inventory/e-stk-serial/) | Serial numbers, batches and serial-batch bundles | 8007 | 328 | pass | not run | not run | not run |
 | [E-STK-ENTRY](/kb/inventory/e-stk-entry/) | Stock entry | 8379 | 421 | pass | not run | not run | not run |
 | [E-STK-RCPT-DLV](/kb/inventory/e-stk-rcpt-dlv/) | Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection | 9010 | 1007 | pass | not run | not run | not run |
@@ -57,8 +57,8 @@ Generated from the verification and audit files. Rules in total: **25,174**. Fir
 | [H-PAY-SLIP](/kb/payroll/h-pay-slip/) | Salary structures, components and salary slip calculation | 6041 | 382 | pass | 46 of 70 | 7 of 20 | 8 of 41 |
 | [H-PAY-RUN-TAX](/kb/payroll/h-pay-run-tax/) | Payroll runs, income tax, benefits, gratuity and payroll reports | 6068 | 612 | pass | 42 of 70 | not run | 25 of 74 (round 1) |
 | [H-REST](/kb/hr/h-rest/) | India payroll rules, APIs, setup and hooks | 3571 | 208 | pass | not run | not run | not run |
-| [I-TXN](/kb/india-gst/i-txn/) | GST on transactions: validation, tax determination, ineligible credit and overrides | 7102 | 302 | pass | 45 of 64 | not run | 14 of 82 (round 1) |
-| [I-EINV-EWB](/kb/india-gst/i-einv-ewb/) | E-invoice, e-way bill, GSTIN and PAN checks and the government API clients | 8112 | 461 | pass | 34 of 70 | not run | 23 of 95 (round 1) |
+| [I-TXN](/kb/india-gst/i-txn/) | GST on transactions: validation, tax determination, ineligible credit and overrides | 7102 | 331 | pass | 45 of 64 | not run | 14 of 82 (round 1) |
+| [I-EINV-EWB](/kb/india-gst/i-einv-ewb/) | E-invoice, e-way bill, GSTIN and PAN checks and the government API clients | 8112 | 479 | pass | 34 of 70 | not run | 23 of 95 (round 1) |
 | [I-GSTR1](/kb/india-gst/i-gstr1/) | GSTR-1: data, sections, books mapping, filing and logs | 8264 | 275 | pass | 39 of 64 | not run | 16 of 71 (round 1) |
 | [I-GSTR2-RECO](/kb/india-gst/i-gstr2-reco/) | Inward supplies, GSTR-2A and 2B, purchase reconciliation and invoice management | 7023 | 263 | pass | not run | not run | not run |
 | [I-GSTR3B-ISD](/kb/india-gst/i-gstr3b-isd/) | GSTR-3B, input service distribution, ITC-04, bill of entry and return export | 7260 | 369 | pass | not run | not run | not run |

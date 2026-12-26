@@ -1,5 +1,5 @@
 ---
-title: "E-CTL-TRADE: rules 361 to 480"
+title: "E-CTL-TRADE: rules 362 to 485"
 description: "Rule catalogue for Buying, selling, returns and status tracking controllers, part 4 of 5."
 sidebar:
   hidden: true
@@ -10,29 +10,13 @@ pagefind: true
 
 Part 4 of 5 for [Buying, selling, returns and status tracking controllers](/kb/trade/e-ctl-trade/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
-<a id="e-ctl-trade-361"></a>
-
-### E-CTL-TRADE-361 · Individual item tax changes
-
-`defaulting` · trigger `client` · applies to all transactions · confidence high
-
-Outside party updates, a populated template triggers a JSON map request against the document. On success assign `item_tax_rate`, add template taxes and recalculate totals. Clearing the template assigns an empty serialized object and recalculates totals.
-
-**Conditions**
-
-- Outside party updates, a populated template triggers a JSON map request against the document.
-
-**Evidence** [transaction.js L2877–2904](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2877-L2904) `<module>`
-
----
-
 <a id="e-ctl-trade-362"></a>
 
 ### E-CTL-TRADE-362 · Recurring setup
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-Recurring mode requires a saved document. Clearing the flag sets no new defaults. Default an absent `recurring_id` to document name. Join nonempty owner and contact email with comma and space, resolving Administrator to its email. Set `repeat_on_day_of_month` to the posting day.
+Recurring mode requires a saved document. Clearing the flag sets no new defaults. When enabled, default an absent `recurring_id` to the document name. Every time the handler runs with the flag set it overwrites `notification_email_address` with the nonempty values of owner email and `contact_email` joined by comma and space, resolving Administrator to its user email, and sets `repeat_on_day_of_month` to the day of `posting_date`.
 
 **Conditions**
 
@@ -41,6 +25,11 @@ Recurring mode requires a saved document. Clearing the flag sets no new defaults
 **Refused when**
 
 - When enabled before saving, warn to save first, reset the flag to zero and stop.
+
+**Edge cases**
+
+- The day is always derived from `posting_date`, with no fallback for a form that dates itself by another field.
+- A manually edited recipient list is replaced when the handler runs again.
 
 **Evidence** [transaction.js L2906–2936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2906-L2936) `<module>`
 
@@ -186,6 +175,10 @@ Without an item filter by company if supplied, otherwise apply no filter. For co
 - Reject a nonstring code or a supplied group other than a string or null as invalid.
 - Deny lookup without item read access.
 
+**Porting notes**
+
+- The server appends each item group's tax rows to the list object taken from the cached item record. When the item has its own tax rows this mutates the cached list, so later readers of the same cached record could see group rows as item rows. Build a new list instead.
+
 **Evidence** [transaction.js L3283–3303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3283-L3303) `<module>`; [queries.py L1112–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L1112-L1170) `get_tax_template`
 
 ---
@@ -264,17 +257,26 @@ A populated warehouse and nonempty destination table are required. Overwrite eve
 
 <a id="e-ctl-trade-374"></a>
 
-### E-CTL-TRADE-374 · Common coupon change
+### E-CTL-TRADE-374 · Base coupon change reset
 
-`state` · trigger `client` · applies to all transactions · confidence high
+`state` · trigger `client` · applies to transactions without their own coupon handler · confidence medium
 
-The current or last coupon is populated. Save `ignore_pricing_rule`, temporarily enable it and trigger removal. Restore the original choice, trigger pricing and remember the current coupon. With neither coupon skip the reset.
+The base transaction controller has a coupon handler that runs when the current or the last remembered coupon is populated. It saves `ignore_pricing_rule`, temporarily sets it, triggers rule removal, restores the saved value, triggers rule application and remembers the current coupon. The selling controller defines its own coupon handler, which replaces this one and only zeros the document discounts ([E-CTL-TRADE-289](/kb/rules/e-ctl-trade-3/#e-ctl-trade-289)). The coupon fields found in the sales definitions belong to forms that use the selling controller, so this reset is not reached there.
 
 **Conditions**
 
-- The current or last coupon is populated.
+- A controller that does not define its own coupon handler.
+- The current coupon or the previously remembered coupon is populated.
 
-**Evidence** [transaction.js L3462–3474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3462-L3474) `<module>`
+**Edge cases**
+
+- With neither a current nor a remembered coupon nothing happens.
+
+**Open questions**
+
+- No form was found on which this base handler is reached; a customisation could add one.
+
+**Evidence** [transaction.js L3462–3474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3462-L3474) `<module>`; [sales_common.js L604–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L604-L607) `<module>`
 
 ---
 
@@ -669,11 +671,19 @@ For old subcontracting sum supplied rows whose `reference_name` matches the fini
 
 - For old subcontracting sum supplied rows whose `reference_name` matches the finished row. Reprice only stock raw materials with `reset_outgoing_rate` enabled.
 
+**Refused when**
+
+- For a stock raw material that is repriced, the incoming rate lookup refuses when no rate can be found, because it keeps the default of raising an error.
+
+**Edge cases**
+
+- A supplied row of a non-stock item keeps its stored rate.
+
 **Formula**
 
 `rm_supp_cost` equals sum of round(`consumed_qty` × rate, amount precision).
 
-**Evidence** [buying_controller.py L971–978](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L971-L978) `BuyingController.update_valuation_rate`; [subcontracting_controller.py L1822–1851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1822-L1851) `SubcontractingController.get_supplied_items_cost`
+**Evidence** [buying_controller.py L971–978](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L971-L978) `BuyingController.update_valuation_rate`; [subcontracting_controller.py L1822–1851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1822-L1851) `SubcontractingController.get_supplied_items_cost`; [utils.py L415–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L415-L415) `_get_incoming_rate`
 
 ---
 
@@ -739,11 +749,15 @@ For each purchase expense and contra entry, apply document dimensions with popul
 
 - When a foreign account lacks conversion, reject the account and identify its currency.
 
+**Edge cases**
+
+- Purchase Invoice expense entries are added after the invoice has stamped transaction currency fields on the earlier entries, so this pair does not get them.
+
 **Formula**
 
 Foreign account amount equals base amount divided by the effective conversion rate and rounded to 2 places.
 
-**Evidence** [buying_controller.py L855–881](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L855-L881) `BuyingController.set_gl_entry_for_purchase_expense`; [stock_controller.py L2491–2518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2491-L2518) `StockController.add_gl_entry`; [accounts_controller.py L1729–1780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1729-L1780) `AccountsController.get_gl_dict`; [accounts_controller.py L1821–1825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1821-L1825) `AccountsController.get_value_in_transaction_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`
+**Evidence** [buying_controller.py L855–881](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L855-L881) `BuyingController.set_gl_entry_for_purchase_expense`; [stock_controller.py L2491–2518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2491-L2518) `StockController.add_gl_entry`; [accounts_controller.py L1729–1780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1729-L1780) `AccountsController.get_gl_dict`; [accounts_controller.py L1821–1825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1821-L1825) `AccountsController.get_value_in_transaction_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`; [purchase_invoice.py L1129–1130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1129-L1130) `PurchaseInvoice.get_gl_entries`
 
 **Audit** round 1: incomplete
 
@@ -821,6 +835,11 @@ An incoming-rate lookup has item and company context. Construct a posting timest
 
 - Item.`use_serial_no_wise_valuation` governs individual serial handling.
 - Stock Settings.`do_not_use_batchwise_valuation` permits pooling unless a Batch has `use_batchwise_valuation`.
+
+**Edge cases**
+
+- A rate returned by the serial or batch providers is returned at once, with no fallback to other prices and no missing-rate refusal, even when it is zero.
+- When the item has no method and a company is given but the company has none either, no method is selected. The lookup then goes straight to the fallback of [E-CTL-TRADE-400](/kb/rules/e-ctl-trade-4/#e-ctl-trade-400) unless a tracked provider applies.
 
 **Formula**
 
@@ -951,38 +970,6 @@ For a bundle return locate delivered component rows using `dn_detail` for a deli
 
 ---
 
-<a id="e-ctl-trade-405"></a>
-
-### E-CTL-TRADE-405 · Empty bundle values and resizing
-
-`integration` · trigger `validate` · applies to Purchase Receipt, Purchase Invoice · confidence high
-
-For a non-return internal supplier stock receipt, fetch every referenced delivery or invoice detail by name and merge the packed item results last. Keep even keys with empty bundle values. Only a map with no keys stops processing. With any key, try resizing every existing accepted bundle to the converted accepted quantity even if that row lacks a usable delivery match.
-
-**Conditions**
-
-- The supplier is internal and the non-return is a Purchase Receipt or stock-updating Purchase Invoice.
-
-**Evidence** [buying_controller.py L186–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L186-L219) `BuyingController.create_package_for_transfer`; [buying_controller.py L242–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L242-L256) `BuyingController.get_component_packages`; [buying_controller.py L409–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L409-L429) `BuyingController.resize_package`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`
-
----
-
-<a id="e-ctl-trade-406"></a>
-
-### E-CTL-TRADE-406 · Prior batch use for rejection
-
-`integration` · trigger `validate` · applies to Purchase Receipt, Purchase Invoice · confidence high
-
-For each internal supplier stock receipt row on a non-return, prefer the receipt’s delivery detail or invoice’s sales detail, falling back to the packed detail. When this key resolves to a populated source bundle, pass its prior batch use to rejection handling even after resizing an existing accepted bundle. Only a fresh rejection copy deducts this use. An existing selection supplies its own batches.
-
-**Conditions**
-
-- The resolved reference and its bundle are both populated on an eligible non-return.
-
-**Evidence** [buying_controller.py L189–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L189-L224) `BuyingController.create_package_for_transfer`; [buying_controller.py L290–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L290-L292) `BuyingController.get_delivered_row`; [buying_controller.py L357–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L357-L395) `BuyingController.set_rejected_package`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`
-
----
-
 <a id="e-ctl-trade-407"></a>
 
 ### E-CTL-TRADE-407 · Server numeric conversions and rounding
@@ -1020,7 +1007,7 @@ Scale by 10 raised to precision and divide back afterward. Modern banker’s eps
 
 ### E-CTL-TRADE-408 · Landed costs by purchase detail
 
-`calculation` · trigger `validate` · applies to Purchase Receipt, Purchase Invoice · confidence high
+`calculation` · trigger `validate (receipts and stock-updating invoices) and Landed Cost Voucher processing (E-CTL-TRADE-504)` · applies to Purchase Receipt, Purchase Invoice · confidence high
 
 For receipts and stock-updating invoices group submitted Landed Cost Item records matching this document name by `purchase_receipt_item`. Write the sum of applicable charges to each matching row’s landed cost amount and zero for an absent group. If the row has no cost center and the group maximum cost center is populated, persist that center directly.
 
@@ -1032,7 +1019,7 @@ For receipts and stock-updating invoices group submitted Landed Cost Item record
 
 The amount is the sum of `applicable_charges` by detail.
 
-**Evidence** [buying_controller.py L83–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L94) `BuyingController.validate`; [stock_controller.py L1604–1610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1604-L1610) `StockController.set_landed_cost_voucher_amount`; [stock_controller.py L1612–1625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1612-L1625) `StockController.get_landed_cost_by_receipt_row`
+**Evidence** [buying_controller.py L83–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L94) `BuyingController.validate`; [stock_controller.py L1604–1610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1604-L1610) `StockController.set_landed_cost_voucher_amount`; [stock_controller.py L1612–1625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1612-L1625) `StockController.get_landed_cost_by_receipt_row`; [landed_cost_voucher.py L514–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L514-L515) `LandedCostVoucher.update_landed_cost`
 
 ---
 
@@ -1062,7 +1049,7 @@ Keep the lesser of absolute entry quantity and remaining request. After each tak
 
 `state` · trigger `called-by:StockController.make_package_for_transfer` · applies to buying transactions · confidence high
 
-After any requested nonserial total adjustment, set entry quantity and value difference to absolute values, negating both and setting the outward flag only for outward copies. Propagate warehouse, timestamp, voucher identity and detail, direction and item to each entry. Refresh rates and recalculate amounts. Bypass permissions and validation, save a draft when `do_not_submit` is set or submit otherwise and check future entries unless cancelling. Return the new bundle name. For a nonzero requested total without serial tracking, set the last quantity before sign normalization to the absolute request less the sum of earlier magnitudes.
+After any requested nonserial total adjustment, set entry quantity and value difference to absolute values, negating both and setting the outward flag only for outward copies. Propagate warehouse, timestamp, voucher identity and detail, direction and item to each entry. Refresh rates and recalculate amounts. Bypass permissions and validation, save the copy as a draft when `do_not_submit` is set. Otherwise submit it and, unless the parent is cancelled, check for future stock entries. Return the new bundle name. For a nonzero requested total without serial tracking, set the last quantity before sign normalization to the absolute request less the sum of earlier magnitudes.
 
 **Conditions**
 
@@ -1116,6 +1103,10 @@ Normalize entries to magnitudes, capping serialized quantities at one each and n
 **Refused when**
 
 - A difference over 0.01 rejects the bundle and identifies both quantities, item and voucher.
+
+**Porting notes**
+
+- The quantity reset loops while a requested quantity remains, so a bundle whose entries are all zero or empty would not terminate.
 
 **Formula**
 
@@ -1182,26 +1173,6 @@ Resolve each field on the main type or the specified child table and cache preci
 - The float default is `float_precision`. System Settings `use_number_format_from_currency` permits currency-specific formatting.
 
 **Evidence** [buying_controller.py L941–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L941-L946) `BuyingController.update_valuation_rate`; [document.py L3551–3578](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3551-L3578) `Document.precision`; [meta.py L940–954](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L954) `get_field_precision`; [meta.py L957–967](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L957-L967) `get_precision_from_currency_format`
-
----
-
-<a id="e-ctl-trade-416"></a>
-
-### E-CTL-TRADE-416 · Preserve earlier charge allocations
-
-`calculation` · trigger `called-by:BuyingController._spread_charge_over_items` · applies to buying transactions · confidence high
-
-Valuation accumulates every individual general and restricted charge in the same result. Add each rounded proportional share or final rounded residual to the amount already held under that row index, starting absent keys at zero. Add qualifying item-wise amounts afterward. Zero charges, empty participants and zero fallback totals leave the accumulator intact.
-
-**Conditions**
-
-- A row has nonzero weight for the charge or a qualifying indexed item-wise amount.
-
-**Formula**
-
-The new index total equals the previous total or zero plus the allocation, with no further rounding of the accumulator.
-
-**Evidence** [buying_controller.py L1090–1102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1090-L1102) `BuyingController.distribute_actual_tax_amount`; [buying_controller.py L1121–1147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1121-L1147) `BuyingController._spread_charge_over_items`
 
 ---
 
@@ -1403,22 +1374,6 @@ Run the target’s before-mapping hook before validating and copying the source.
 
 ---
 
-<a id="e-ctl-trade-426"></a>
-
-### E-CTL-TRADE-426 · Batch history detail reference
-
-`integration` · trigger `called-by:get_returned_batches` · applies to sales and purchase returns · confidence high
-
-For submitted returns linked to the original, require the original child name in the field derived by lowercasing the child type and replacing spaces and hyphens with underscores. Delivery Note Item uses `dn_detail` instead. Exclude the specified ignored child when supplied, and require strictly positive rejection only for the rejected bundle field.
-
-**Conditions**
-
-- The parent is a submitted return against the given document and the selected child reference matches.
-
-**Evidence** [sales_and_purchase_return.py L1520–1549](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1520-L1549) `get_returned_batches`; [__init__.py L863–865](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L863-L865) `scrub`
-
----
-
 <a id="e-ctl-trade-427"></a>
 
 ### E-CTL-TRADE-427 · Batch expansion with empty identifiers
@@ -1431,6 +1386,11 @@ Collect one ordinary bundle value per matching history row, including nulls even
 
 - At least one matched row triggers expansion even when no identifier is usable. Direct batches require an empty requested bundle.
 
+**Edge cases**
+
+- The expansion query has no batch filter for a list of bundles, so serial or batchless entries can produce an empty batch key.
+- The quantity kept per batch is the signed bundle entry quantity.
+
 **Evidence** [sales_and_purchase_return.py L1531–1560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1531-L1560) `get_returned_batches`; [serial_batch_bundle.py L721–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L721-L738) `get_batches_from_bundle`
 
 ---
@@ -1441,7 +1401,7 @@ Collect one ordinary bundle value per matching history row, including nulls even
 
 `integration` · trigger `called-by:StockController.make_bundle_for_sales_purchase_return` · applies to sales and purchase returns · confidence high
 
-On a return process ordinary rows before rejected quantities, defaulting to items. Use the normalized document item reference, except `dn_detail` for Delivery Note. Gather linked tracked items without direct fields needing an ordinary bundle for nonzero quantity outside rejected-warehouse mode. For packed rows also gather matching parent references missing the bundle unless legacy direct tracking has no bundled component on that original parent. Without references skip the lookup.
+On a return, tracking bundles are prepared for ordinary rows first and, on `Purchase Invoice`, `Purchase Receipt` and `Subcontracting Receipt`, then for rejected quantities. The original-row link field depends on the document type (`dn_detail` on a delivery). A row contributes its link when its item has serial or batch numbers, it has a nonzero quantity, is not a rejected-warehouse row, has no bundle yet and does not use `use_serial_batch_fields`. For packed rows the links of the matching parent item row are added as well when that parent row has no bundle, unless the packed row is legacy: it has a serial or batch value and no bundled original packed row exists for that parent detail and item. With no links nothing is looked up.
 
 **Conditions**
 
@@ -1449,10 +1409,9 @@ On a return process ordinary rows before rejected quantities, defaulting to item
 
 **Refused when**
 
-- A missing Item prevents tracking selection and is identified.
-- When the resulting mapping is empty, report that no serial or batch selection is available.
+- A row naming an item that does not exist is refused, identifying the item.
 
-**Evidence** [sales_and_purchase_return.py L1563–1577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1563-L1577) `<module>`; [stock_controller.py L674–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L684) `StockController.make_bundle_for_sales_purchase_return`; [stock_controller.py L739–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L739-L751) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L804-L846) `StockController.get_reference_ids`; [stock_controller.py L848–861](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L848-L861) `StockController.is_legacy_packed_item`; [stock_controller.py L863–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L863-L873) `StockController.is_serial_batch_item`
+**Evidence** [stock_controller.py L674–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L684) `StockController.make_bundle_for_sales_purchase_return`; [stock_controller.py L739–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L739-L751) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L804-L846) `StockController.get_reference_ids`; [stock_controller.py L848–861](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L848-L861) `StockController.is_legacy_packed_item`; [stock_controller.py L863–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L863-L873) `StockController.is_serial_batch_item`; [sales_and_purchase_return.py L1563–1564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1563-L1564) `available_serial_batch_for_return`
 
 ---
 
@@ -1508,11 +1467,17 @@ For missing outward selections request serials or available batches by item and 
 
 - Stock Settings `pick_serial_and_batch_based_on` determines the outward selection basis.
 
+**Edge cases**
+
+- If the picked serial or batch map is empty on an outward return, the builder selects any available stock by the configured basis, not only what the original row moved.
+- If an inward return supplies neither a usable batch nor serial selection, a new batch or new serial numbers are created.
+- Without serial or batch valuations the entry rate is the builder `incoming_rate`, which this return path does not pass.
+
 **Formula**
 
 Assign one unit per serial or round each batch quantity at entry quantity precision. Multiply by minus one for outward and one otherwise.
 
-**Evidence** [sales_and_purchase_return.py L1853–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1853-L1872) `make_serial_batch_bundle_for_return`; [serial_batch_bundle.py L1328–1355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1328-L1355) `SerialBatchCreation.make_serial_and_batch_bundle`; [serial_batch_bundle.py L1382–1390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1382-L1390) `SerialBatchCreation.add_serial_nos_for_batch_item`; [serial_batch_bundle.py L1426–1477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1426-L1477) `SerialBatchCreation.set_auto_serial_batch_entries_for_outward`; [serial_batch_bundle.py L1479–1488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1479-L1488) `SerialBatchCreation.get_reservation_kwargs`; [serial_batch_bundle.py L1490–1504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1490-L1504) `SerialBatchCreation.set_auto_serial_batch_entries_for_inward`; [serial_batch_bundle.py L1559–1605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1559-L1605) `SerialBatchCreation.set_serial_batch_entries`; [serial_batch_bundle.py L1607–1624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1607-L1624) `SerialBatchCreation.get_standard_cost_rate`
+**Evidence** [sales_and_purchase_return.py L1853–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1853-L1872) `make_serial_batch_bundle_for_return`; [serial_batch_bundle.py L1328–1355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1328-L1355) `SerialBatchCreation.make_serial_and_batch_bundle`; [serial_batch_bundle.py L1382–1390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1382-L1390) `SerialBatchCreation.add_serial_nos_for_batch_item`; [serial_batch_bundle.py L1426–1477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1426-L1477) `SerialBatchCreation.set_auto_serial_batch_entries_for_outward`; [serial_batch_bundle.py L1479–1488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1479-L1488) `SerialBatchCreation.get_reservation_kwargs`; [serial_batch_bundle.py L1559–1605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1559-L1605) `SerialBatchCreation.set_serial_batch_entries`; [serial_batch_bundle.py L1607–1624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1607-L1624) `SerialBatchCreation.get_standard_cost_rate`; [serial_batch_bundle.py L1490–1504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1490-L1504) `SerialBatchCreation.set_auto_serial_batch_entries_for_inward`; [sales_and_purchase_return.py L1853–1869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1853-L1869) `make_serial_batch_bundle_for_return`
 
 ---
 
@@ -1743,7 +1708,7 @@ A Delivery Note updates earlier documents and billing, restores reservations bef
 
 `state` · trigger `called-by:PurchaseReceipt.on_submit and invoice or cancellation counterparts` · applies to buying transactions · confidence high
 
-Purchase Receipt and stock-updating Purchase Invoice process return bundles then legacy tracking before posting stock on submission. Receipt then posts accounts, requests future reposts, updates subcontract consumption and reserves stock. On cancellation it updates prior progress and billing before reversing stock, accounting and requesting reposts. Invoice cancellation deletes automatically created batches after reversing stock. Invoice subcontract consumption updates on either path require the old flow independently of stock updating.
+Purchase Receipt and stock-updating Purchase Invoice process return bundles then legacy tracking before posting stock on submission. Receipt then posts accounts, requests future reposts, updates subcontract consumption and reserves stock. On cancellation it updates prior progress and billing before reversing stock, accounting and requesting reposts. Invoice cancellation deletes automatically created batches after reversing stock. Invoice subcontract consumption is updated on either path only when stock updating is on and the invoice uses the old flow.
 
 **Conditions**
 
@@ -1781,6 +1746,10 @@ For Quotation, Sales Order and Purchase Order prefer a nonzero blanket rate mult
 
 - A selected coded row outside Request for Quotation receives item details.
 
+**Edge cases**
+
+- Unless internal cost pricing applies, a later step of the same selection replaces the rate with the discounted list price when both a list price and a discount percentage are present, which drops any margin ([E-CTL-TRADE-448](/kb/rules/e-ctl-trade-4/#e-ctl-trade-448)).
+
 **Formula**
 
 Rate equals rounded margin price after discount at item rate precision.
@@ -1795,7 +1764,7 @@ Rate equals rounded margin price after discount at item rate precision.
 
 `integration` · trigger `api:erpnext.controllers.selling_controller.SellingController.process_item_selection` · applies to selling transactions · confidence high
 
-With fetched item tax rates and template tax insertion enabled, append each missing applicable account as an On Net Total charge at zero rate. For each returned free item reuse the first previously free sibling matching code and pricing rules or append a row. Set all supplied fields, then copy available expense and income accounts and accounting dimensions from the first sibling. Newly appended rows do not enter the initial match list.
+With fetched item tax rates and template tax insertion enabled, append each missing applicable account as an On Net Total charge at zero rate. For each returned free item reuse the first previously free sibling matching code and pricing rules or append a row. Set all supplied fields, then copy available expense and income accounts and accounting dimensions from the first row of the same child table. Newly appended rows do not enter the initial match list.
 
 **Conditions**
 
@@ -1805,27 +1774,45 @@ With fetched item tax rates and template tax insertion enabled, append each miss
 
 - Accounts Settings `add_taxes_from_item_tax_template` permits inserting tax heads.
 
+**Edge cases**
+
+- The copy takes the values of the table first row whether or not that row is a free item, and it also overwrites those fields on a reused free row.
+
 **Evidence** [transaction_base.py L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L514-L522) `TransactionBase.process_item_selection`; [transaction_base.py L582–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L582-L598) `TransactionBase.add_taxes_from_item_template`; [transaction_base.py L607–612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L607-L612) `TransactionBase.copy_from_first_row`; [transaction_base.py L614–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L614-L636) `TransactionBase.add_free_item`; [selling_controller.py L1009–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1009-L1014) `SellingController.process_item_selection`
 
 ---
 
 <a id="e-ctl-trade-448"></a>
 
-### E-CTL-TRADE-448 · Reprice selected internal items
+### E-CTL-TRADE-448 · Reprice selected rows for internal parties or list discounts
 
 `integration` · trigger `api:erpnext.controllers.selling_controller.SellingController.process_item_selection` · applies to selling transactions · confidence high
 
-With internal customer or supplier and internal valuation enabled, look up cost for quantity times factor, negated only for non-return internal customers. Use the source warehouse for purchase receipt and invoice, otherwise the row warehouse. Orders use transaction date and time, other documents use posting date and time with serial, batch and zero valuation flag. Multiply cost by factor for the row rate. Otherwise overwrite rate only with both a list price and percentage discount, rounding discounted list price to rate precision.
+This step runs during item selection, after free items are added. When the document marks an internal customer or internal supplier and the accounts setting for valuation pricing is on, the server looks up the stock cost for quantity times `conversion_factor`, negated only for an internal customer on a non-return. Purchase Receipt and Purchase Invoice use the row source warehouse `from_warehouse`, other documents the row warehouse. Purchase and Sales Orders pass the transaction date and time. Other documents pass the posting date and time with the serial number, batch number and zero valuation flag. The row rate becomes that cost times `conversion_factor`, without rounding here. In every other case the row rate is replaced only when both a list price and a discount percentage are non-zero, by the list price less that percentage, rounded at rate precision.
 
 **Conditions**
 
-- Item selection continues outside Request for Quotation.
+- A selected coded row outside Request for Quotation receives item details.
+- The valuation branch does not test whether the party represents the billing company.
 
 **Settings**
 
 - Accounts Settings `fetch_valuation_rate_for_internal_transaction` enables cost pricing.
 
-**Evidence** [transaction_base.py L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L514-L522) `TransactionBase.process_item_selection`; [transaction_base.py L536–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L536-L580) `TransactionBase.handle_internal_parties`; [transaction_base.py L600–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L600-L605) `TransactionBase.set_rate_based_on_price_list`; [selling_controller.py L1009–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1009-L1014) `SellingController.process_item_selection`
+**Refused when**
+
+- The cost lookup uses its default settings, so it can refuse the selection for a missing valuation rate as in [E-CTL-TRADE-400](/kb/rules/e-ctl-trade-4/#e-ctl-trade-400).
+
+**Edge cases**
+
+- The non-internal branch runs for every ordinary selection and overwrites the rate computed with margin and discount amount, so a margin is lost when a discount percentage is present.
+- The flag is passed under the name `allow_zero_valuation_rate`, while the lookup reads `allow_zero_valuation`, so a row that allows zero valuation can still be refused for a missing cost.
+
+**Formula**
+
+Internal: rate = incoming cost × conversion_factor. Otherwise: rate = round(price_list_rate × (1 − discount_percentage / 100), rate precision).
+
+**Evidence** [transaction_base.py L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L514-L522) `TransactionBase.process_item_selection`; [transaction_base.py L536–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L536-L580) `TransactionBase.handle_internal_parties`; [transaction_base.py L600–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L600-L605) `TransactionBase.set_rate_based_on_price_list`; [selling_controller.py L1009–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1009-L1014) `SellingController.process_item_selection`; [utils.py L415–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L415-L415) `_get_incoming_rate`; [utils.py L526–537](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L526-L537) `_get_incoming_rate`
 
 ---
 
@@ -1840,6 +1827,15 @@ Where stock quantity exists, round quantity times factor at stock quantity preci
 **Conditions**
 
 - Item selection continues outside Request for Quotation.
+
+**Edge cases**
+
+- The repricing request looks for `selling_price_list` or `buying_price_list` on the selected row itself, not on the document header. The standard sales and purchase item rows were not found to define either field, so for them the repricing is skipped.
+- When price fetching is suppressed, the stock unit price is not updated either.
+
+**Open questions**
+
+- Whether a custom field supplies a row price list in deployed systems cannot be established from the code.
 
 **Evidence** [transaction_base.py L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L514-L522) `TransactionBase.process_item_selection`; [transaction_base.py L638–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L638-L656) `TransactionBase.conversion_factor`; [transaction_base.py L658–660](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L658-L660) `TransactionBase.calculate_stock_uom_rate`; [transaction_base.py L694–696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L694-L696) `TransactionBase.calculate_net_weight`; [transaction_base.py L698–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L698-L746) `TransactionBase._apply_price_list`; [selling_controller.py L1009–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1009-L1014) `SellingController.process_item_selection`
 
@@ -2158,7 +2154,7 @@ Start with bill date or posting date for a named party. Look for payment terms o
 
 `calculation` · trigger `client` · applies to all transactions · confidence high
 
-Require template read access and process its rows in table order. A separately selected term requires select access. For a template row include its term identifier. Copy description, invoice portion, discount type and value, payment mode, credit fields, discount validity and both date bases. Multiply numeric portion by each numeric total independently and divide by 100 without rounding. Initialize both outstanding amounts to those payments. From bill date or posting date compute due date by adding integer days directly or from month end, or taking month end after adding credit months. For a nonzero discount use its own basis and integer validity in the same way, else clear the discount date. Unknown bases produce null before clamping due dates earlier than the starting date to that date. With no date skip date assignments.
+Require template read access and process its rows in table order. A separately selected term requires select access. For a template row include its term identifier. Copy description, invoice portion, discount type and value, payment mode, credit fields, discount validity and both date bases. Multiply numeric portion by each numeric total independently and divide by 100 without rounding. Initialize both outstanding amounts to those payments. From bill date or posting date compute due date by adding integer days directly or from month end, or taking month end after adding credit months. For a nonzero discount use its own basis and integer validity in the same way, else clear the discount date. A due date earlier than the starting date is raised to the starting date. An unknown basis produces no due date; the comparison then treats the empty value as the current day, so the starting date is filled in only when it lies after today, and otherwise the due date stays empty. With no date skip date assignments.
 
 **Conditions**
 
@@ -2174,7 +2170,7 @@ Require template read access and process its rows in table order. A separately s
 
 `payment_amount` and `base_payment_amount` equal `invoice_portion` times the respective total divided by 100.
 
-**Evidence** [transaction.js L3305–3337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3305-L3337) `<module>`; [transaction.js L3339–3378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3339-L3378) `<module>`; [accounts_controller.py L4395–4409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4395-L4409) `get_payment_terms`; [accounts_controller.py L4412–4425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4412-L4425) `_get_payment_terms`; [accounts_controller.py L4429–4476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4429-L4476) `get_payment_term_details`; [accounts_controller.py L4479–4488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4479-L4488) `get_due_date`; [accounts_controller.py L4491–4500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4491-L4500) `get_discount_date`
+**Evidence** [transaction.js L3305–3337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3305-L3337) `<module>`; [transaction.js L3339–3378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3339-L3378) `<module>`; [accounts_controller.py L4395–4409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4395-L4409) `get_payment_terms`; [accounts_controller.py L4412–4425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4412-L4425) `_get_payment_terms`; [accounts_controller.py L4429–4476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4429-L4476) `get_payment_term_details`; [accounts_controller.py L4479–4488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4479-L4488) `get_due_date`; [accounts_controller.py L4491–4500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4491-L4500) `get_discount_date`; [data.py L119–133](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L133) `getdate`
 
 ---
 
@@ -2224,6 +2220,18 @@ If pegging is enabled, map each Pegged Currencies child by source to base curren
 
 - A nonsystem user cannot fetch an uncached provider rate.
 - An invalid or failed provider result prompts for a manual exchange record.
+
+**Edge cases**
+
+- The two direct-peg cases return the ratio from the pegged currency to its base, and its reciprocal the other way. The two-pegged formula instead treats the ratio as units of the pegged currency per unit of base, so under that reading the direct results are inverted.
+
+**Porting notes**
+
+- Confirm the intended meaning of `pegged_exchange_rate` and use one orientation in every branch.
+
+**Open questions**
+
+- Whether the orientation of the direct-peg branches is intended cannot be told from the cited functions.
 
 **Evidence** [transaction.js L1734–1766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1734-L1766) `<module>`; [utils.py L18–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L18-L32) `get_pegged_currencies`; [utils.py L35–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L35-L63) `get_pegged_rate`; [utils.py L136–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L136-L210) `get_exchange_rate`; [utils.py L213–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L213-L218) `format_ces_api`
 
@@ -2483,5 +2491,119 @@ Without a list return no parent details. Otherwise obtain list currency and unit
 - The price list handler passes the request guards.
 
 **Evidence** [transaction.js L2584–2618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2584-L2618) `<module>`; [get_item_details.py L41–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L41-L48) `<module>`; [get_item_details.py L2029–2060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2029-L2060) `_apply_price_list`; [get_item_details.py L2089–2125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2089-L2125) `get_price_list_currency_and_exchange_rate`
+
+---
+
+<a id="e-ctl-trade-481"></a>
+
+### E-CTL-TRADE-481 · Select an item price and packing increment
+
+`integration` · trigger `client` · applies to all transactions · confidence high
+
+Try the item then its variant template only on a null result. Use the filters and descending order of [E-CTL-TRADE-478](/kb/rules/e-ctl-trade-4/#e-ctl-trade-478) allowing a blank batch as well as the requested one. Read all matches. With matches and truthy requested units take the first without a packing increment or with a nonzero numeric quantity exactly divisible by that increment. If this yields no party price for a named party in a different unit, prefer a fitting party price in stock units. Test the converted quantity rounded to child stock quantity precision, falling back to Item Price packing precision. Only when the original query found no rows, optionally retry ignoring party if requested, then try a different stock unit if still missing, taking one without a packing test. For a different price unit multiply by the numeric factor unless the list is unit independent. When the first query does find rows but the requested quantity is zero or missing, none of them is selected and no price is returned.
+
+**Conditions**
+
+- A nonlocked row requests a price.
+
+**Edge cases**
+
+- A zero requested quantity yields no price even though matching Item Price records exist.
+
+**Evidence** [transaction.js L2399–2425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2399-L2425) `<module>`; [transaction.js L2592–2597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2592-L2597) `<module>`; [get_item_details.py L1347–1352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1347-L1352) `get_item_or_template_rate`; [get_item_details.py L1479–1496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1479-L1496) `get_item_price`; [get_item_details.py L1535–1572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1535-L1572) `_get_item_price_query`; [get_item_details.py L1575–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1575-L1585) `_order_item_prices`; [get_item_details.py L1611–1658](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1611-L1658) `get_price_list_rate_for`; [get_item_details.py L1661–1669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1661-L1669) `get_party_price_in_stock_uom`; [get_item_details.py L1672–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1672-L1684) `get_stock_qty_precision`; [get_item_details.py L1687–1688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1687-L1688) `is_party_price`; [get_item_details.py L1691–1699](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1691-L1699) `get_prices_fitting_packing_unit`
+
+---
+
+<a id="e-ctl-trade-482"></a>
+
+### E-CTL-TRADE-482 · Convert list prices into transaction currency
+
+`integration` · trigger `client` · applies to all transactions · confidence high
+
+Resolve a false factor through [E-CTL-TRADE-413](/kb/rules/e-ctl-trade-4/#e-ctl-trade-413) and compute stock units without rounding. Outside source locks, a selected list with missing exchange and an available price skips the entire row. With missing exchange and no price only pricing rules remain. Otherwise for currency-bearing transactions default a missing domestic rate to one and recheck foreign parity unless ignored, retaining one if lookup fails. Validate and round transaction conversion at field precision. Once priced validate the list currency and rate and round the latter when supported. Convert the price without further rounding. For zero converted buying prices outside internal suppliers and with purchase history enabled, request last purchase details before applying pricing rules.
+
+**Conditions**
+
+- List application receives an item without a locked rate.
+
+**Settings**
+
+- Buying Settings `disable_last_purchase_rate` prevents the buying history fallback.
+
+**Refused when**
+
+- Reject missing document conversion and require the exchange rate.
+- Require a selected list currency when converting a list price.
+- Reject missing list conversion and request a currency exchange record.
+
+**Edge cases**
+
+- When the purchase history fallback brings a discount amount, the context is flagged with `has_last_purchase_discount`, so that a later Rate pricing rule replacing the list rate drops that carried discount.
+
+**Formula**
+
+Transaction list rate equals list amount × rounded list conversion / rounded document conversion.
+
+**Evidence** [transaction.js L2592–2618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2592-L2618) `<module>`; [get_item_details.py L2063–2086](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2063-L2086) `apply_price_list_on_item`; [get_item_details.py L1292–1344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1292-L1344) `get_price_list_rate`; [get_item_details.py L1721–1744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1721-L1744) `validate_conversion_rate`; [get_item_details.py L1747–1764](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1747-L1764) `validate_price_list_conversion_rate`; [accounts_controller.py L3962–3972](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3962-L3972) `validate_conversion_rate`
+
+---
+
+<a id="e-ctl-trade-483"></a>
+
+### E-CTL-TRADE-483 · Maintain stock unit item prices
+
+`integration` · trigger `client` · applies to all transactions · confidence high
+
+Price lookup can request a write for an absent price or when updating is enabled. Require a list, truthy context rate, external parties, matching list and document currencies, auto-insertion and Item Price write permission. Match by item, list, currency and stock unit, allowing blank or matching customer, supplier and batch. Sort descending by these three fields, then dated starts before null, newest validity start then newest creation. Prefer the first valid inclusive interval at posting date, transaction date, posting timestamp or today, otherwise the first candidate. An existing candidate requires updates enabled and a changed nonzero stock unit rate. Update a valid candidate or insert a new price starting that day if invalid or absent. Alert after writing.
+
+**Conditions**
+
+- The pricing context supplies a rate and meets all currency, party, setting and write-access guards.
+
+**Settings**
+
+- Stock Settings `auto_insert_price_list_rate_if_missing` gates writes, `update_existing_price_list_rate` permits changes and `update_price_list_based_on` chooses the rate.
+
+**Edge cases**
+
+- A newly inserted price record carries only price list, item, currency, rate, stock unit and `valid_from`. It gets no customer, supplier or batch, even when the replaced candidate or the context was specific to one.
+
+**Formula**
+
+Use transaction rate unless configured for list rate, which falls back to transaction rate only without a candidate. Divide by factor when truthy.
+
+**Evidence** [transaction.js L2592–2597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2592-L2597) `<module>`; [get_item_details.py L1312–1321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1312-L1321) `get_price_list_rate`; [get_item_details.py L1355–1376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1355-L1376) `get_item_prices_to_auto_update`; [get_item_details.py L1379–1472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1379-L1472) `insert_item_price`; [get_item_details.py L1475–1476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1475-L1476) `_get_stock_uom_rate`
+
+---
+
+<a id="e-ctl-trade-484"></a>
+
+### E-CTL-TRADE-484 · Reset recognized rule effects
+
+`state` · trigger `client` · applies to all transactions · confidence high
+
+Validate each supplied parent context and process only rows with pricing rules for bulk removal. Skip missing rule records. For price rules based on rate or either discount reset both discounts and use supplied list rate or zero. For percentage or fixed margins zero the margin and clear its type. For product rules with enforced free units mark the same or specified free code for removal. Mixed or cross-item rules set the normalized target field and comma-separated affected values. Finally clear pricing rules and flag removal even when no referenced rule survived.
+
+**Conditions**
+
+- An individual or bulk pricing reset reaches the server.
+
+**Evidence** [transaction.js L2277–2291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2277-L2291) `<module>`; [transaction.js L2297–2328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2297-L2328) `<module>`; [pricing_rule.py L854–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L854-L858) `remove_pricing_rule_for_item`; [pricing_rule.py L861–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L861-L900) `reset_pricing_rule_details`; [pricing_rule.py L904–918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L904-L918) `remove_pricing_rules`
+
+---
+
+<a id="e-ctl-trade-485"></a>
+
+### E-CTL-TRADE-485 · Match whole-document budgets
+
+`validation` · trigger `called-by:BuyingController.validate_budget` · applies to buying transactions · confidence high
+
+Use transaction date even for material requests and derive the fiscal year from it. Fetch submitted company budgets whose inclusive dates contain it. Build keys by normalized dimension field, value and account, expanding tree groups to all nodes within their inclusive tree bounds. Later rows replace duplicate budget keys without explicit query ordering. Group purchase order or material request items by each populated accounting dimension, project and cost center and expense account. Check just intersecting keys. Sum each matched budget’s distribution amounts starting on or before transaction date for its accumulated monthly limit, defaulting to zero.
+
+**Conditions**
+
+- The legacy controller is off and [E-CTL-TRADE-081](/kb/rules/e-ctl-trade-1/#e-ctl-trade-081) requests validation.
+
+**Evidence** [buying_controller.py L1907–1929](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1907-L1929) `BuyingController.validate_budget`; [budget_controller.py L19–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L19-L41) `BudgetValidation.__init__`; [budget_controller.py L48–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L48-L91) `BudgetValidation.build_validation_map`; [budget_controller.py L116–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L116-L120) `BudgetValidation.get_child_nodes`; [budget_controller.py L126–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L126-L143) `BudgetValidation.build_budget_keys`; [budget_controller.py L149–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L149-L166) `BudgetValidation.build_item_keys`; [budget_controller.py L168–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L168-L177) `BudgetValidation.get_dimensions`; [budget_controller.py L179–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L179-L223) `BudgetValidation.get_budget_records`; [budget.py L877–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L877-L893) `get_accumulated_monthly_budget`
 
 ---

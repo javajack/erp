@@ -7,9 +7,9 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (7,462 lines of logic in 3 files). **435 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (7,462 lines of logic in 3 files). **449 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful (first audit, before corrections: 48 of 70). Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **not passed**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful (first audit, before corrections: 48 of 70). Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -216,5 +216,5 @@ The package exposes two simulations. Neither is a registered report. Both take c
 |---|---|
 | [Part 1](/kb/rules/e-ctl-stock-1/) | E-CTL-STOCK-001 to E-CTL-STOCK-120 |
 | [Part 2](/kb/rules/e-ctl-stock-2/) | E-CTL-STOCK-121 to E-CTL-STOCK-240 |
-| [Part 3](/kb/rules/e-ctl-stock-3/) | E-CTL-STOCK-241 to E-CTL-STOCK-360 |
-| [Part 4](/kb/rules/e-ctl-stock-4/) | E-CTL-STOCK-361 to E-CTL-STOCK-435 |
+| [Part 3](/kb/rules/e-ctl-stock-3/) | E-CTL-STOCK-241 to E-CTL-STOCK-361 |
+| [Part 4](/kb/rules/e-ctl-stock-4/) | E-CTL-STOCK-362 to E-CTL-STOCK-451 |

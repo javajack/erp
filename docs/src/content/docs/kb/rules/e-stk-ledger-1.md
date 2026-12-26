@@ -1,5 +1,5 @@
 ---
-title: "E-STK-LEDGER: rules 001 to 120"
+title: "E-STK-LEDGER: rules 001 to 121"
 description: "Rule catalogue for Stock ledger, valuation, bins, reposting and stock closing, part 1 of 5."
 sidebar:
   hidden: true
@@ -12,11 +12,19 @@ Part 1 of 5 for [Stock ledger, valuation, bins, reposting and stock closing](/kb
 
 <a id="e-stk-ledger-001"></a>
 
-### E-STK-LEDGER-001 · Install roles and groups
+### E-STK-LEDGER-001 · Declare stock roles and item groups
 
-`defaulting` · trigger `called-by:install_docs` · applies to Role, Item Group · confidence high
+`defaulting` · trigger `called-by:install_docs` · applies to Role, Item Group · confidence medium
 
-The stock installation list defines Stock Manager, Item Manager, Stock User and Quality Manager. It places a leaf named Default under the group All Item Groups.
+The stock module declares a list named `install_docs` with the roles Stock Manager, Item Manager, Stock User and Quality Manager and two item groups: the group node All Item Groups (`is_group` 1) and, under it, the leaf Default (`is_group` 0).
+
+**Porting notes**
+
+- Only the declaration is stated here. A replacement needs these roles and item groups as seed data if its own setup does not create them elsewhere.
+
+**Open questions**
+
+- No code that reads the stock module `install_docs` list was found in erpnext or frappe (the framework installer uses a list of its own), so whether this declaration is still applied at installation is not established.
 
 **Evidence** [__init__.py L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L4-L16) `<module>`
 
@@ -26,9 +34,9 @@ The stock installation list defines Stock Manager, Item Manager, Stock User and 
 
 ### E-STK-LEDGER-002 · Resolve warehouse map
 
-`integration` · trigger `called-by:get_warehouse_account_map` · applies to Stock Ledger Entry · confidence high
+`integration` · trigger `called-by:get_warehouse_account_map (StockController inventory account map, accounting reposting, warehouse balance helpers, account validation, incorrect stock value report, India ineligible ITC override)` · applies to Stock Ledger Entry · confidence high
 
-When the company map or its container is empty, or during tests, scan warehouses in ascending left then right tree order, restricting by company if supplied. Prefetch stock accounts per company with missing assignments. Resolve missing accounts without raising, omit unresolved warehouses and add cached account currency to each retained record. Store and return a company submap for scoped calls or replace the entire flag with a flat map for unscoped calls. An unscoped call always rebuilds. Each retained record includes name, resolved account, parent, company, group flag and currency. Rules [E-STK-LEDGER-003](/kb/rules/e-stk-ledger-1/#e-stk-ledger-003) and [E-STK-LEDGER-004](/kb/rules/e-stk-ledger-1/#e-stk-ledger-004) specify the account search.
+When the company map or its container is empty, or during tests, scan warehouses in ascending left then right tree order, restricting by company if supplied. Prefetch stock accounts per company with missing assignments. Resolve missing accounts without raising, omit unresolved warehouses and add cached account currency to each retained record. Store and return a company submap for scoped calls or replace the entire flag with a flat map for unscoped calls. An unscoped call always rebuilds. Each retained record includes name, resolved account, parent, company, group flag and currency. Rules [E-STK-LEDGER-003](/kb/rules/e-stk-ledger-1/#e-stk-ledger-003) and [E-STK-LEDGER-004](/kb/rules/e-stk-ledger-1/#e-stk-ledger-004) specify the account search. The account search during this scan is handed the map built so far, so a child warehouse can inherit the already resolved account of its parent, including one the parent itself obtained from a fallback. Records are kept only when an account was resolved.
 
 **Conditions**
 
@@ -36,7 +44,8 @@ When the company map or its container is empty, or during tests, scan warehouses
 
 **Porting notes**
 
-- The two call shapes share the same request flag.
+- The two call shapes share the same request flag `warehouse_account_map`: an unscoped call replaces the per-company dictionary with a flat warehouse map.
+- Within one request a scoped result is not rebuilt when a warehouse or company account changes, except in tests.
 
 **Evidence** [__init__.py L19–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L19-L64) `get_warehouse_account_map`; [__init__.py L111–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L111-L114) `get_company_stock_accounts`
 
@@ -46,9 +55,9 @@ When the company map or its container is empty, or during tests, scan warehouses
 
 ### E-STK-LEDGER-003 · Inherit a warehouse account
 
-`defaulting` · trigger `called-by:get_warehouse_account` · applies to Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:get_warehouse_account (warehouse map build, Warehouse, Purchase Receipt and stock controller account lookups)` · applies to Stock Ledger Entry · confidence high
 
-Use the warehouse account directly when present. For a blank account with a parent and a nonempty supplied map, look only at the immediate parent in that map. Without a populated map, select the nonempty account of the same-company enclosing tree node with greatest left boundary.
+Use the warehouse account directly when present. For a blank account with a parent and a nonempty supplied map, look only at the immediate parent in that map. Without a populated map, select the nonempty account of the same-company enclosing tree node with greatest left boundary. When the map is empty it counts as not supplied, so the tree query runs. When a populated map lacks the immediate parent, no higher ancestor is searched and the final fallbacks of [E-STK-LEDGER-004](/kb/rules/e-stk-ledger-1/#e-stk-ledger-004) apply. The tree query therefore finds an explicitly assigned ancestor account at any depth, which the map path reaches only through resolved parents.
 
 **Conditions**
 
@@ -78,6 +87,11 @@ If the account is still missing and a company exists, try its cached default, th
 
 - When `raise_error` is enabled by default and a company leaf still lacks an account, require a warehouse or company inventory assignment.
 
+**Edge cases**
+
+- The Stock account lookup filters only on account type, non-group flag and company, so a disabled account is not excluded by these lines.
+- A company with zero or several leaf Stock accounts yields no inferred account.
+
 **Evidence** [__init__.py L88–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L88-L104) `get_warehouse_account`; [__init__.py L107–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L107-L108) `get_company_default_inventory_account`; [__init__.py L111–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L111-L114) `get_company_stock_accounts`
 
 ---
@@ -86,9 +100,9 @@ If the account is still missing and a company exists, try its cached default, th
 
 ### E-STK-LEDGER-005 · Recalculate from saved data
 
-`permission` · trigger `api:erpnext.stock.doctype.bin.bin.Bin.recalculate_values` · applies to Bin · confidence high
+`permission` · trigger `api:erpnext.stock.doctype.bin.bin.Bin.recalculate_values (form button; also called by company transaction deletion and a data patch)` · applies to Bin · confidence high
 
-The POST method requires write access to Repost Item Valuation. Reload the saved bin before deriving ledger, pending, reserved and projected figures. Send the rate, value and projection inputs as floats to the column updater, ignoring submitted edits to other fields. The updater writes the modification time and projection atomically and clears the bin cache.
+The POST method requires write access to Repost Item Valuation. Reload the saved bin before deriving ledger, pending, reserved and projected figures. Send the rate, value and projection inputs as floats to the column updater, ignoring submitted edits to other fields. The updater writes the modification time and projection atomically and clears the bin cache. The separately maintained `reserved_stock` column is not among the recalculated fields and keeps its value.
 
 **Conditions**
 
@@ -104,7 +118,7 @@ The POST method requires write access to Repost Item Valuation. Reload the saved
 
 - Without write access the permission check stops recalculation.
 
-**Evidence** [bin.py L52–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L52-L61) `Bin.recalculate_values`; [bin.py L51–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L51-L51) `<module>`; [bin.py L12–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L19) `<module>`; [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L253-L254) `get_projected_qty_term.qty`
+**Evidence** [bin.py L52–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L52-L61) `Bin.recalculate_values`; [bin.py L51–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L51-L51) `<module>`; [bin.py L12–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L19) `<module>`; [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L253-L254) `get_projected_qty_term.qty`; [transaction_deletion_record.py L775–778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L775-L778) `TransactionDeletionRecord.delete_bins`; [recalculate_bins_for_production_plan_items.py L23–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/recalculate_bins_for_production_plan_items.py#L23-L23) `execute`
 
 **Tests cited** `TestBin.test_stock_manager_can_recalculate_values`, `TestBin.test_recalculate_values_ignores_client_supplied_fields`
 
@@ -134,17 +148,21 @@ For the item and warehouse, exclude cancelled rows and take the first entry in d
 
 `calculation` · trigger `called-by:Bin.set_stock_values_from_ledger` · applies to Bin · confidence high
 
-The bin refresh takes quantity, rate and value from the latest noncancelled movement for this item and warehouse. With Standard Cost the bin keeps that recorded rate but recalculates stock value using the latest submitted item cost for the company effective by today, breaking ties by newest creation. Other methods keep the recorded value. With no history all three ledger inputs are zero. A missing standard rate also multiplies as zero.
+A bin recalculation takes quantity, valuation rate and stock value from the latest noncancelled ledger row of this item and warehouse ([E-STK-LEDGER-006](/kb/rules/e-stk-ledger-1/#e-stk-ledger-006)), all zero when there is no history. The valuation method is resolved from the item, then from the company of the bin; only when no company is supplied does it fall back to Stock Settings and then FIFO. When the method is Standard Cost, the stock value is replaced by floating `actual_qty` times the floating standard rate effective today ([E-STK-LEDGER-390](/kb/rules/e-stk-ledger-4/#e-stk-ledger-390)), while the recorded valuation rate is kept. A missing standard rate multiplies as zero. Other methods keep the recorded stock value.
 
 **Conditions**
 
 - The override requires Standard Cost.
 
+**Settings**
+
+- Item `valuation_method`, then Company `valuation_method`, then Stock Settings `valuation_method` (only without a company) select the method.
+
 **Formula**
 
 Standard value = `actual_qty` × standard rate.
 
-**Evidence** [bin.py L63–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L63-L76) `Bin.set_stock_values_from_ledger`; [bin.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L322-L338) `get_last_sle_values`; [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`
+**Evidence** [bin.py L63–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L63-L76) `Bin.set_stock_values_from_ledger`; [bin.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L322-L338) `get_last_sle_values`; [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`
 
 **Tests cited** `TestBin.test_recalculate_values_without_sle`
 
@@ -156,9 +174,13 @@ Standard value = `actual_qty` × standard rate.
 
 `state` · trigger `called-by:Bin.set_pending_and_reserved_qty` · applies to Bin · confidence high
 
-For the bin’s item and warehouse, replace planned, requested, ordered and sales-reserved units with balances from the respective source documents. Obtain production reservations from work orders. Recompute subcontract and production plan commitments with individual writes disabled and defer the plan’s projection refresh. Rules [E-STK-LEDGER-020](/kb/rules/e-stk-ledger-1/#e-stk-ledger-020) through [E-STK-LEDGER-025](/kb/rules/e-stk-ledger-1/#e-stk-ledger-025) give the order calculations. Apply [E-STK-LEDGER-391](/kb/rules/e-stk-ledger-4/#e-stk-ledger-391) for production, [E-STK-LEDGER-012](/kb/rules/e-stk-ledger-1/#e-stk-ledger-012) with Subcontracting Order for supplied materials and [E-STK-LEDGER-010](/kb/rules/e-stk-ledger-1/#e-stk-ledger-010) with [E-STK-LEDGER-392](/kb/rules/e-stk-ledger-4/#e-stk-ledger-392) for plans.
+For the bin’s item and warehouse, replace planned, requested, ordered and sales-reserved units with balances from the respective source documents. Obtain production reservations from work orders. Recompute subcontract and production plan commitments with individual writes disabled and defer the plan’s projection refresh. Rules [E-STK-LEDGER-020](/kb/rules/e-stk-ledger-1/#e-stk-ledger-020) through [E-STK-LEDGER-025](/kb/rules/e-stk-ledger-1/#e-stk-ledger-025) give the order calculations. Apply [E-STK-LEDGER-391](/kb/rules/e-stk-ledger-4/#e-stk-ledger-391) for production, [E-STK-LEDGER-012](/kb/rules/e-stk-ledger-1/#e-stk-ledger-012) with Subcontracting Order for supplied materials and [E-STK-LEDGER-010](/kb/rules/e-stk-ledger-1/#e-stk-ledger-010) with [E-STK-LEDGER-392](/kb/rules/e-stk-ledger-4/#e-stk-ledger-392) for plans. The subcontract figure is rebuilt from Subcontracting Order data only, because no order type is passed.
 
-**Evidence** [bin.py L78–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L78-L93) `Bin.set_pending_and_reserved_qty`
+**Edge cases**
+
+- A reservation that was written from an old-flow Purchase Order is replaced by the Subcontracting Order total during a recalculation, so it can drop to zero.
+
+**Evidence** [bin.py L78–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L78-L93) `Bin.set_pending_and_reserved_qty`; [bin.py L164–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L172) `Bin.update_reserved_qty_for_sub_contracting`
 
 ---
 
@@ -174,6 +196,10 @@ For a new bin or missing unit, copy the cached item stock unit. Always recompute
 
 - The unit changes only on local creation or when empty.
 
+**Porting notes**
+
+- Projection is recomputed by this hook only on full document saves; the direct column writes used elsewhere must compute it themselves. No rounding is applied.
+
 **Formula**
 
 `projected_qty` = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` − `reserved_qty` − `reserved_qty_for_production` − `reserved_qty_for_sub_contract` − `reserved_qty_for_production_plan`.
@@ -188,9 +214,9 @@ For a new bin or missing unit, copy the cached item stock unit. Always recompute
 
 ### E-STK-LEDGER-010 · Refresh production plan demand
 
-`state` · trigger `called-by:Bin.update_reserved_qty_for_production_plan` · applies to Bin · confidence high
+`state` · trigger `called-by:Bin.update_reserved_qty_for_production_plan (Production Plan bin refresh, work order reservation refresh, bin recalculation, deprecated sub-assembly method)` · applies to Bin · confidence high
 
-Read the plan reservation for this pair, including subassemblies. If it is absent and the stored quantity is already falsy, do nothing. Otherwise assign its float value and persist it when `update_qty` is enabled. Independently recompute and persist projection unless `skip_project_qty_update` is set. Both writes update modification time.
+Read the plan reservation for this pair, including subassemblies. If it is absent and the stored quantity is already falsy, do nothing. Otherwise assign its float value and persist it when `update_qty` is enabled. Independently recompute and persist projection unless `skip_project_qty_update` is set. Both writes update modification time. A Production Plan refresh covers its material request rows and its In House subassembly rows that have a warehouse, creating a missing bin and locking it for update.
 
 **Conditions**
 
@@ -207,7 +233,7 @@ Read the plan reservation for this pair, including subassemblies. If it is absen
 
 - The old subassembly method forwards here.
 
-**Evidence** [bin.py L112–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L112-L137) `Bin.update_reserved_qty_for_production_plan`; [bin.py L145–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L145-L146) `Bin.update_reserved_qty_for_for_sub_assembly`; [bin.py L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L139-L144) `<module>`; [production_plan.py L2992–3004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2992-L3004) `get_reserved_qty_for_production_plan`; [production_plan.py L3022–3025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3022-L3025) `_get_plan_reservations`; [production_plan.py L3045–3063](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3045-L3063) `_get_sub_assembly_plan_query`
+**Evidence** [bin.py L112–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L112-L137) `Bin.update_reserved_qty_for_production_plan`; [bin.py L145–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L145-L146) `Bin.update_reserved_qty_for_for_sub_assembly`; [bin.py L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L139-L144) `<module>`; [production_plan.py L2992–3004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2992-L3004) `get_reserved_qty_for_production_plan`; [production_plan.py L3022–3025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3022-L3025) `_get_plan_reservations`; [production_plan.py L3045–3063](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3045-L3063) `_get_sub_assembly_plan_query`; [production_plan.py L914–925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L914-L925) `ProductionPlan.update_bin_qty`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -217,9 +243,9 @@ Read the plan reservation for this pair, including subassemblies. If it is absen
 
 ### E-STK-LEDGER-011 · Refresh manufacturing demand
 
-`state` · trigger `called-by:Bin.update_reserved_qty_for_production` · applies to Bin · confidence high
+`state` · trigger `called-by:Bin.update_reserved_qty_for_production (Work Order, Subcontracting Order quantity sync, item merge)` · applies to Bin · confidence high
 
-Write the work order reservation as a float, then refresh plan reservations with the projection update suppressed. Recompute and persist the projection once, updating modification time.
+Write the work order reservation as a float, then refresh plan reservations with the projection update suppressed. Recompute and persist the projection once, updating modification time. A Work Order triggers this only for required items that have a source warehouse, creating the bin if needed.
 
 **Steps**
 
@@ -227,7 +253,7 @@ Write the work order reservation as a float, then refresh plan reservations with
 2. Refresh production plan demand without recomputing projected units.
 3. Write projected units once using the resulting commitments.
 
-**Evidence** [bin.py L148–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L148-L162) `Bin.update_reserved_qty_for_production`
+**Evidence** [bin.py L148–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L148-L162) `Bin.update_reserved_qty_for_production`; [work_order.py L2179–2184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2179-L2184) `WorkOrder.update_reserved_qty_for_production`; [subcontracting_order.py L707–707](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L707-L707) `update_subcontracted_qty`; [item.py L1672–1675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1672-L1675) `rebuild_bin_reservations`
 
 ---
 
@@ -235,7 +261,7 @@ Write the work order reservation as a float, then refresh plan reservations with
 
 ### E-STK-LEDGER-012 · Reserve subcontract components
 
-`calculation` · trigger `called-by:Bin.update_reserved_qty_for_sub_contracting` · applies to Bin · confidence high
+`calculation` · trigger `called-by:Bin.update_reserved_qty_for_sub_contracting (Subcontracting Order, old-flow Purchase Order, Stock Entry supply updates, item merge, bin recalculation)` · applies to Bin · confidence high
 
 Match raw material and reserve warehouse on supplied rows of submitted orders below 100 percent received that are not Closed. Use Subcontracting Order by default. For Purchase Order use its supplied rows and require the old subcontract flow. Group by order before flooring shortfalls, treating null quantities as zero. Assign the total and, unless `update_qty` is disabled, write it and the refreshed projection with modification times.
 
@@ -252,11 +278,16 @@ Match raw material and reserve warehouse on supplied rows of submitted orders be
 2. Total required and supplied units within each order before discarding negative shortfalls.
 3. Combine the remaining shortfalls and update the bin and projection when requested.
 
+**Edge cases**
+
+- A Stock Entry linked to a `purchase_order` updates the Purchase Order supplied rows but then refreshes the bin with the default Subcontracting Order source, so the bin figure then ignores old-flow Purchase Order demand.
+- Returned quantities are not read separately; only `required_qty` and `total_supplied_qty` enter the sum.
+
 **Formula**
 
 Reservation = sum over orders of max(sum(`required_qty`) − sum(`total_supplied_qty`), 0).
 
-**Evidence** [bin.py L164–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L205) `Bin.update_reserved_qty_for_sub_contracting`
+**Evidence** [bin.py L164–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L205) `Bin.update_reserved_qty_for_sub_contracting`; [stock_entry.py L5974–5981](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5974-L5981) `StockEntry.update_subcontract_order_supplied_items`; [stock_entry.py L277–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L277-L285) `StockEntry.__init__`; [purchase_order.py L775–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L775-L776) `PurchaseOrder.update_reserved_qty_for_subcontract`; [subcontracting_order.py L344–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L344-L345) `SubcontractingOrder.update_reserved_qty_for_subcontracting`; [item.py L1672–1675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1672-L1675) `rebuild_bin_reservations`
 
 ---
 
@@ -266,9 +297,17 @@ Reservation = sum over orders of max(sum(`required_qty`) − sum(`total_supplied
 
 `state` · trigger `called-by:Bin.update_reserved_stock` · applies to Bin · confidence high
 
-When reservation entries change, obtain the reservation provider’s item and warehouse total. Write its float value to `reserved_stock` with a modification timestamp and leave the projection untouched. Use the first grouped floating sum of reserved units less deliveries, transfers and consumption from submitted entries with deliveries below reservations, defaulting to zero.
+When stock reservation entries change (also on item merge and company transaction deletion), the bin sums, over submitted Stock Reservation Entry rows of its item whose `delivered_qty` is below `reserved_qty`, the quantity `reserved_qty` minus `delivered_qty`, `transferred_qty` and `consumed_qty`, restricted to its warehouse. The first grouped total, or zero when there is none, is written as a float to `reserved_stock` with a new modification time. The projected quantity is not touched.
 
-**Evidence** [bin.py L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L207-L216) `Bin.update_reserved_stock`; [stock_reservation_entry.py L1008–1028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1008-L1028) `get_sre_reserved_qty_for_item_and_warehouse`
+**Conditions**
+
+- Only submitted entries with `delivered_qty` below `reserved_qty` count.
+
+**Formula**
+
+reserved_stock = sum of (`reserved_qty` − `delivered_qty` − `transferred_qty` − `consumed_qty`) over qualifying rows
+
+**Evidence** [bin.py L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L207-L216) `Bin.update_reserved_stock`; [stock_reservation_entry.py L1008–1028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1008-L1028) `get_sre_reserved_qty_for_item_and_warehouse`; [item.py L1672–1675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1672-L1675) `rebuild_bin_reservations`
 
 ---
 
@@ -290,7 +329,7 @@ Schema update adds a unique constraint on the combination of item and warehouse 
 
 ### E-STK-LEDGER-015 · Project from current columns
 
-`calculation` · trigger `called-by:update_bin_columns` · applies to Bin · confidence high
+`calculation` · trigger `called-by:update_bin_columns (bin recalculation, ledger reposting bin refresh, commitment quantity updates)` · applies to Bin · confidence high
 
 Update the named bin and modification time in one database statement. For each projection term use the supplied float if present and otherwise the current database column with null treated as zero. Clear the document cache afterwards.
 
@@ -300,6 +339,11 @@ Update the named bin and modification time in one database statement. For each p
 2. Write the changes, projection and timestamp together for the named bin.
 3. Invalidate its document cache after the database update.
 
+**Edge cases**
+
+- The commitment-update caller passes only fields whose floating value differs from the stored one and skips the write when none differ.
+- No rounding is applied to the projection.
+
 **Porting notes**
 
 - Using current columns preserves concurrent changes to omitted quantities.
@@ -308,7 +352,7 @@ Update the named bin and modification time in one database statement. For each p
 
 Projection = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` − `reserved_qty` − `reserved_qty_for_production` − `reserved_qty_for_sub_contract` − `reserved_qty_for_production_plan`.
 
-**Evidence** [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L253-L254) `get_projected_qty_term.qty`; [bin.py L12–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L18) `<module>`
+**Evidence** [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L253-L254) `get_projected_qty_term.qty`; [bin.py L12–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L18) `<module>`; [stock_ledger.py L2721–2721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2721-L2721) `update_entries_after.update_bin`; [stock_balance.py L283–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L283-L289) `update_bin_qty`
 
 **Tests cited** `TestBin.test_update_bin_qty_keeps_stock_movement_after_read`, `TestBin.test_bin_column_update_clears_cached_bin`
 
@@ -320,7 +364,7 @@ Projection = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` − `
 
 `calculation` · trigger `called-by:update_qty` · applies to Bin · confidence high
 
-Start from the bin’s actual quantity or zero. Replace it from the latest ledger balance on cancellation or when future entries exist. Add floating deltas to ordered, reserved, requested and planned quantities while retaining manufacturing and subcontract deductions. Prepare the new quantities and projection for persistence. A refreshed balance comes from the first active pair row by descending posting instant then descending creation, or zero. Missing deltas count as zero. See [E-STK-LEDGER-417](/kb/rules/e-stk-ledger-4/#e-stk-ledger-417) for future detection.
+Start from the bin’s actual quantity or zero. Replace it from the latest ledger balance on cancellation or when future entries exist. Add floating deltas to ordered, reserved, requested and planned quantities while retaining manufacturing and subcontract deductions. Prepare the new quantities and projection for persistence. A refreshed balance comes from the first active pair row by descending posting instant then descending creation, or zero. Missing deltas count as zero. See [E-STK-LEDGER-417](/kb/rules/e-stk-ledger-4/#e-stk-ledger-417) for future detection. The only caller is ledger posting of a stock item, which passes the ledger row as the delta source, after the current voucher has been reposted.
 
 **Conditions**
 
@@ -332,11 +376,19 @@ Start from the bin’s actual quantity or zero. Replace it from the latest ledge
 2. Add the supplied commitment changes to their previous amounts.
 3. Recalculate projected stock with the existing production, subcontract and plan deductions.
 
+**Edge cases**
+
+- A non-stock item never reaches the bin update and the user is only told it was ignored.
+
+**Porting notes**
+
+- Commitment columns are read and written back without a lock in these lines, so a concurrent commitment change between read and write can be overwritten.
+
 **Formula**
 
 Projection = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` − `reserved_qty` − `reserved_qty_for_production` − `reserved_qty_for_sub_contract` − `reserved_qty_for_production_plan`.
 
-**Evidence** [bin.py L266–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L266-L302) `update_qty`; [bin.py L223–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L223-L238) `get_bin_details`; [bin.py L318–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L318-L319) `get_actual_qty`; [bin.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L322-L338) `get_last_sle_values`
+**Evidence** [bin.py L266–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L266-L302) `update_qty`; [bin.py L223–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L223-L238) `get_bin_details`; [bin.py L318–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L318-L319) `get_actual_qty`; [bin.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L322-L338) `get_last_sle_values`; [stock_ledger.py L320–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L320-L327) `make_sl_entries`; [stock_ledger.py L313–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L313-L314) `make_sl_entries`; [stock_ledger.py L328–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L328-L331) `make_sl_entries`
 
 **Tests cited** `TestBin.test_cancelling_last_entry_resets_bin`, `TestBin.test_cancelling_transfer_restores_bin_stock_value`
 
@@ -366,7 +418,7 @@ For Standard Cost add a stock value calculated at the company standard rate to t
 
 ### E-STK-LEDGER-018 · Rebuild every pair
 
-`automation` · trigger `called-by:repost` · applies to Bin · confidence high
+`automation` · trigger `called-by:repost (a maintenance function with no caller in the application; run manually)` · applies to Bin · confidence high
 
 Enable automatic commits for large write counts. If requested, save and temporarily enable negative stock globally. Process each distinct item and warehouse from the union of bins and ledger rows, passing all options through. Commit each success outside tests, roll back each exception and continue. Restore the changed setting and disable automatic commits at the end.
 
@@ -386,9 +438,16 @@ Enable automatic commits for large write counts. If requested, save and temporar
 
 - Stock Settings `allow_negative_stock` is changed only for the requested override.
 
+**Edge cases**
+
+- A failure for one pair is rolled back without being logged or reported, and the run continues.
+- The pairs include every item and warehouse of any bin or ledger row, including cancelled ledger rows.
+- The full rebuild of a pair can be refused by the repost request checks of [E-STK-LEDGER-506](/kb/rules/e-stk-ledger-4/#e-stk-ledger-506), in which case nothing of that pair, not even its committed quantities, is updated.
+
 **Porting notes**
 
 - This changes shared configuration and restoration is outside a finally block.
+- The temporary setting is written inside the same transaction as the first pair, so a rollback of that pair before any commit also undoes it.
 
 **Evidence** [stock_balance.py L13–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L13-L42) `repost`
 
@@ -398,15 +457,21 @@ Enable automatic commits for large write counts. If requested, save and temporar
 
 ### E-STK-LEDGER-019 · Select rebuild scope
 
-`state` · trigger `called-by:repost_stock` · applies to Bin · confidence high
+`state` · trigger `called-by:repost; called-by:Item.recalculate_bin_qty (after items are merged by rename)` · applies to Bin · confidence high
 
-Unless `only_bin` is set, request item and warehouse reposting from 1900-01-01 at 00:01 with the supplied negative and zero rate options. With both keys present and `only_actual` off, refresh sales reservations, requested, ordered and planned amounts. In bin-only mode also take actual quantity from the newest noncancelled balance by posting timestamp then creation, or zero if absent. The request builder omits negative permission and validation enables it regardless of the argument. Changed bin values go through [E-STK-LEDGER-026](/kb/rules/e-stk-ledger-1/#e-stk-ledger-026).
+Unless `only_bin` is set, a queued repost request of the item and warehouse is created from 1900-01-01 00:01, which recomputes actual quantity later. When both keys are present and `only_actual` is off, sales order reserved quantity, material requested quantity, ordered quantity and planned quantity are recalculated at once and written to the bin. With `only_bin` set, the actual quantity is also taken directly from the newest non-cancelled ledger entry (by posting instant, then creation; zero if there is none). The `allow_zero_rate` option is passed to the request; the `allow_negative_stock` argument is dropped by the request builder, and the request's validation turns negative stock on in any case. After an item merge the caller turns on negative stock globally, deletes all bins of the surviving item, rebuilds warehouses that have ledger rows fully and warehouses that only had bins with `only_bin`, and then restores the setting.
 
 **Conditions**
 
-- Both scope flags default off. Enabling both skips both branches.
+- Both scope flags default off. Setting both does nothing at all.
+- A missing item or warehouse skips the quantity refresh but not the repost request.
+- An error from the repost request is not caught here, so it stops the quantity refresh of that pair.
 
-**Evidence** [stock_balance.py L45–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L45-L66) `repost_stock`; [stock_balance.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L69-L79) `repost_actual_qty`; [stock_balance.py L82–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L82-L91) `get_balance_qty_from_sle`; [stock_controller.py L3315–3334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3315-L3334) `create_repost_item_valuation_entry`; [repost_item_valuation.py L361–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L361-L366) `RepostItemValuation.reset_field_values`
+**Settings**
+
+- Stock Settings `allow_negative_stock` is turned on for the duration of the item merge rebuild and then restored.
+
+**Evidence** [stock_balance.py L45–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L45-L66) `repost_stock`; [stock_balance.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L69-L79) `repost_actual_qty`; [stock_balance.py L82–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L82-L91) `get_balance_qty_from_sle`; [stock_controller.py L3315–3334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3315-L3334) `create_repost_item_valuation_entry`; [repost_item_valuation.py L361–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L361-L366) `RepostItemValuation.reset_field_values`; [item.py L874–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L874-L902) `Item.recalculate_bin_qty`
 
 **Tests cited** `TestBin.test_repost_recomputes_projected_qty`, `TestBin.test_repost_resets_bin_without_sle`
 
@@ -416,7 +481,7 @@ Unless `only_bin` is set, request item and warehouse reposting from 1900-01-01 a
 
 ### E-STK-LEDGER-020 · Sales order reservations
 
-`calculation` · trigger `called-by:get_reserved_qty` · applies to Bin · confidence high
+`calculation` · trigger `called-by:SalesOrder.update_reserved_qty (order submit, cancel, status change, item update and linked deliveries); called-by:repost_stock; called-by:Bin.recalculate_values; data patches` · applies to Bin · confidence high
 
 Union distinct matching stock order lines and packed component rows differing from their parent item for submitted orders outside On Hold and Closed. Direct lines allow null or false supplier delivery. Packed rows use parent detail quantities, allowing null supplier delivery for ordered quantity but requiring false for delivered and returned quantities. Ignore rows delivered above ordered quantity. Scale direct stock quantity or packed quantity by the remaining share and return the floating sum or zero.
 
@@ -434,6 +499,9 @@ Union distinct matching stock order lines and packed component rows differing fr
 **Edge cases**
 
 - There is no explicit zero denominator guard.
+- A packed component row whose order line has a null supplier delivery flag gets no delivered quantity, so the ordered-versus-delivered comparison is unknown and the row is left out.
+- A replacement delivery after a return cannot push a row's share below zero.
+- No rounding is applied to the result.
 
 **Formula**
 
@@ -449,7 +517,7 @@ Contribution = component or stock quantity × max(ordered − delivered − appl
 
 ### E-STK-LEDGER-021 · Net material requests
 
-`calculation` · trigger `called-by:get_indented_qty` · applies to Bin · confidence high
+`calculation` · trigger `called-by:MaterialRequest.update_requested_qty; called-by:repost_stock; called-by:Bin.recalculate_values; data patches` · applies to Bin · confidence high
 
 Include submitted, non-Stopped requests with stock quantity above ordered quantity for the pair. Add pending Purchase, Manufacture, Customer Provided, Material Transfer and Subcontracting amounts. Subtract pending Material Issue amounts. Other types contribute zero and an empty result gives zero.
 
@@ -470,7 +538,7 @@ Net requested = inward sum of (`stock_qty` − `ordered_qty`) − issue sum of (
 
 ### E-STK-LEDGER-022 · Combine outstanding orders
 
-`calculation` · trigger `called-by:get_ordered_qty` · applies to Bin · confidence high
+`calculation` · trigger `called-by:PurchaseOrder.update_ordered_qty; called-by:SubcontractingOrder.update_ordered_qty_for_subcontracting; called-by:repost_stock; called-by:Bin.recalculate_values; data patches` · applies to Bin · confidence high
 
 If the cached item stock unit exists and requires whole numbers, pass the Bin ordered quantity precision to both order calculators. Otherwise pass no precision. Add both results as floats.
 
@@ -494,7 +562,7 @@ Ordered quantity = purchase balance + subcontracting balance.
 
 ### E-STK-LEDGER-023 · Outstanding purchase receipts
 
-`calculation` · trigger `called-by:get_purchase_order_qty` · applies to Bin · confidence high
+`calculation` · trigger `called-by:get_ordered_qty` · applies to Bin · confidence high
 
 For the pair use submitted orders outside Closed and Delivered, excluding supplier deliveries and allowing a null supplier flag. Include only quantities above receipts. Round each converted difference in the database if precision was supplied and sum the results. Database rounding includes precision zero. Return the first aggregate unchanged, including null, or zero if there is no row. The ordered quantity caller converts a null aggregate to floating zero.
 
@@ -518,7 +586,7 @@ Pending per row = (qty − `received_qty`) × `conversion_factor` before optiona
 
 ### E-STK-LEDGER-024 · Outstanding subcontract receipts
 
-`calculation` · trigger `called-by:get_subcontracting_order_qty` · applies to Bin · confidence high
+`calculation` · trigger `called-by:get_ordered_qty` · applies to Bin · confidence high
 
 For the pair use submitted orders outside Closed and Completed with quantities above receipts. Round each converted shortfall before summing only when a precision is supplied. Database rounding includes precision zero. Return the first aggregate unchanged, including null, or zero if there is no row. The ordered quantity caller converts a null aggregate to floating zero.
 
@@ -540,21 +608,26 @@ Pending per row = (qty − `received_qty`) × `conversion_factor` before optiona
 
 ### E-STK-LEDGER-025 · Remaining production
 
-`calculation` · trigger `called-by:get_planned_qty` · applies to Bin · confidence high
+`calculation` · trigger `called-by:WorkOrder.update_planned_qty; called-by:repost_stock; called-by:Bin.recalculate_values; data patches` · applies to Bin · confidence high
 
 For each submitted Work Order matching the production item and finished goods warehouse, exclude Stopped, Completed and Closed orders. Subtract produced units from the target. Also subtract process loss unless completion is based on Manufactured Qty. Sum strictly positive remainders only and return the floating result or zero.
 
 **Conditions**
 
-- The work order is submitted and outside Stopped, Completed and Closed.
-- The production item and finished goods warehouse match the requested pair and pending units exceed zero.
-- The loss deduction is zero for Manufactured Qty and equals the order’s process loss otherwise.
+- The work order is submitted and its status is not Stopped, Completed or Closed.
+- The production item and finished goods warehouse match the requested pair and the pending quantity is above zero.
+- The loss deduction is zero when `complete_work_order_based_on` is Manufactured Qty and equals `process_loss_qty` otherwise, including when the basis is empty.
+- The live update from a work order is skipped entirely when the order has `track_semi_finished_goods` set; the other callers do not apply that exclusion.
+
+**Edge cases**
+
+- The live update from a work order also refreshes the requested quantity of its linked Material Request row.
 
 **Formula**
 
 Planned units = sum of positive values of `qty` − `produced_qty` − applicable `process_loss_qty`.
 
-**Evidence** [stock_balance.py L258–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L258-L276) `get_planned_qty`; [work_order.py L3978–3979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3978-L3979) `counted_process_loss_qty`
+**Evidence** [stock_balance.py L258–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L258-L276) `get_planned_qty`; [work_order.py L3978–3979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3978-L3979) `counted_process_loss_qty`; [work_order.py L1698–1710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1698-L1710) `WorkOrder.update_planned_qty`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -564,13 +637,17 @@ Planned units = sum of positive values of `qty` − `produced_qty` − applicabl
 
 ### E-STK-LEDGER-026 · Write changed bin fields
 
-`state` · trigger `called-by:update_bin_qty` · applies to Bin · confidence high
+`state` · trigger `called-by:repost_stock, SalesOrder.update_reserved_qty, PurchaseOrder.update_ordered_qty, SubcontractingOrder.update_ordered_qty_for_subcontracting, MaterialRequest.update_requested_qty, WorkOrder.update_planned_qty and data patches` · applies to Bin · confidence high
 
 Read the bin for the pair and compare each proposed float with the corresponding bin float. Send only changed values to the column updater and skip the write entirely for an empty difference. Bin resolution can create a missing bin. The column updater recalculates projection and clears the cache.
 
 **Conditions**
 
 - A quantity mapping is expected even though the argument defaults to null.
+
+**Porting notes**
+
+- The write is a direct column update that stamps `modified` and runs no document events.
 
 **Evidence** [stock_balance.py L279–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L279-L289) `update_bin_qty`; [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L253-L254) `get_projected_qty_term.qty`; [bin.py L12–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L18) `<module>`
 
@@ -582,9 +659,9 @@ Read the bin for the pair and compare each proposed float with the corresponding
 
 ### E-STK-LEDGER-027 · Reconcile serial counts
 
-`calculation` · trigger `called-by:set_stock_balance_as_per_serial_no` · applies to Bin · confidence high
+`calculation` · trigger `called-by:set_stock_balance_as_per_serial_no (a maintenance function with no caller in the application)` · applies to Bin · confidence high
 
-Scan bins of serialized items, optionally restricted to one item. Count serial records with document status below 2 per pair. Select company and rate from the latest noncancelled entry ordered by posting date alone. Use that rate only for an increase and otherwise zero. Missing history gives zero company and rate.
+For every bin of a serialized item (optionally only the given `item_code`), the function counts the Serial No records of that item and warehouse whose document status is below 2, regardless of their status field. The correction quantity is that count minus the bin's `actual_qty`. It reads `valuation_rate` and `company` from a non-cancelled ledger entry of the pair, ordered by posting date only. The incoming rate is that valuation rate only when the count is above the bin quantity and history exists, otherwise zero; the company is zero when there is no history.
 
 **Conditions**
 
@@ -593,6 +670,8 @@ Scan bins of serialized items, optionally restricted to one item. Count serial r
 **Edge cases**
 
 - Ties on posting date have no secondary order.
+- The difference is measured against the bin, not the ledger balance.
+- A zero difference still produces a record.
 
 **Formula**
 
@@ -606,13 +685,21 @@ Scan bins of serialized items, optionally restricted to one item. Count serial r
 
 ### E-STK-LEDGER-028 · Insert manual count corrections
 
-`posting` · trigger `called-by:set_stock_balance_as_per_serial_no` · applies to Bin · confidence high
+`posting` · trigger `called-by:set_stock_balance_as_per_serial_no (a maintenance function with no caller in the application)` · applies to Bin · confidence high
 
 Default missing posting date and time independently to now. Insert a manual stock reconciliation ledger record using today as transaction date, the stock unit and blank voucher, detail, serial and batch references. Bypass validation and links and request reposting for the pair from that posting instant, even for a zero difference. The supplied fiscal year is unused. A copy receives the inserted entry identifier but the repost request receives only pair and posting date and time.
 
 **Conditions**
 
 - Each scanned bin produces an insert.
+
+**Edge cases**
+
+- The inserted ledger record stays unsubmitted and the bin is not updated directly.
+
+**Open questions**
+
+- The record is only inserted, never submitted, and validation is bypassed; `posting_datetime` is normally set by validation, so whether it is filled for this record depends on framework behaviour not visible here.
 
 **Ledger effects**
 
@@ -663,6 +750,14 @@ When time limits are active, parse both times and move the end to the next day o
 
 - Stock Reposting Settings `limit_reposting_timeslot` activates normalization of `start_time` and `end_time`.
 
+**Edge cases**
+
+- The method describes the minimum window as twelve hours, but the comparison and the replacement use 10.
+
+**Open questions**
+
+- What instant does the date parser supply for an empty start or end time when a server caller skips the form requirement?
+
 **Evidence** [stock_reposting_settings.py L34–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L34-L35) `StockRepostingSettings.validate`; [stock_reposting_settings.py L47–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L47-L61) `StockRepostingSettings.set_minimum_reposting_time_slot`
 
 **Tests cited** `TestStockRepostingSettings.test_widened_overnight_timeslot_runs_past_midnight`
@@ -673,9 +768,9 @@ When time limits are active, parse both times and move the end to the next day o
 
 ### E-STK-LEDGER-031 · Convert queued work to item scope
 
-`automation` · trigger `api:erpnext.stock.doctype.stock_reposting_settings.stock_reposting_settings.StockRepostingSettings.convert_to_item_wh_reposting` · applies to Stock Reposting Settings · confidence high
+`automation` · trigger `api:erpnext.stock.doctype.stock_reposting_settings.stock_reposting_settings.StockRepostingSettings.convert_to_item_wh_reposting, client` · applies to Stock Reposting Settings · confidence high
 
-On POST require settings write permission. Select submitted Transaction requests in Queued or In Progress. Read ledger rows by voucher number alone, without cancellation or voucher type restrictions. Keep the earliest posting date per item and warehouse and create one replacement per pair. Mark all selected originals Skipped even without matches, enable item-based processing and notify the user.
+On POST require settings write permission. Select all submitted Repost Item Valuation requests based on Transaction whose status is Queued or In Progress. Read stock ledger rows by their voucher numbers alone, with no cancellation or voucher type filter, keep the earliest posting date per item and warehouse and submit one replacement request per pair. Then set every selected original to Skipped, even without ledger matches, write item based reposting as enabled and notify the user. The form offers this as a button on every refresh, with no state condition.
 
 **Conditions**
 
@@ -693,7 +788,17 @@ On POST require settings write permission. Select submitted Transaction requests
 
 - The conversion is denied without settings write access.
 
-**Evidence** [stock_reposting_settings.py L64–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L64-L90) `StockRepostingSettings.convert_to_item_wh_reposting`; [stock_reposting_settings.py L63–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L63-L63) `<module>`; [stock_reposting_settings.py L93–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L93-L98) `get_reposting_entries`; [stock_reposting_settings.py L101–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L101-L106) `get_stock_ledgers`
+**Edge cases**
+
+- Requests already In Progress are also marked Skipped.
+- The enabling write and the status changes are direct database writes, so the settings save hooks do not run and parallel settings are not normalized.
+- The conversion does not check whether item based reposting is already enabled.
+
+**Open questions**
+
+- If one replacement request is refused during submission, does the request transaction undo the replacements already submitted?
+
+**Evidence** [stock_reposting_settings.py L64–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L64-L90) `StockRepostingSettings.convert_to_item_wh_reposting`; [stock_reposting_settings.py L63–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L63-L63) `<module>`; [stock_reposting_settings.py L93–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L93-L98) `get_reposting_entries`; [stock_reposting_settings.py L101–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L101-L106) `get_stock_ledgers`; [stock_reposting_settings.js L4–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.js#L4-L22) `<module>`
 
 ---
 
@@ -703,7 +808,7 @@ On POST require settings write permission. Select submitted Transaction requests
 
 `defaulting` · trigger `called-by:create_repost_item_valuation` · applies to Stock Reposting Settings · confidence high
 
-Submit each item and warehouse request as Queued with company from the cached warehouse, the chosen date and time 00:00:01. Explicitly allow negative stock.
+For each item and warehouse, submit a Repost Item Valuation based on Item and Warehouse with status Queued, the company of the warehouse, the chosen posting date and posting time 00:00:01, and negative stock explicitly allowed.
 
 **Evidence** [stock_reposting_settings.py L109–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L109-L122) `create_repost_item_valuation`
 
@@ -750,7 +855,16 @@ Suppress submission comments and combine date and time before checking required 
 3. Normalize the time, resolve fiscal year and check warehouse type and posting order.
 4. Check later adjustments before dimension balances and serial assignments.
 
-**Evidence** [stock_ledger_entry.py L92–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L92-L107) `StockLedgerEntry.validate`; [stock_ledger_entry.py L109–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L109-L112) `StockLedgerEntry.set_posting_datetime`; [stock_ledger_entry.py L371–373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L371-L373) `StockLedgerEntry.scrub_posting_time`; [stock_ledger_entry.py L399–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L399-L402) `StockLedgerEntry.block_transactions_against_group_warehouse`
+**Edge cases**
+
+- The posting timestamp is derived before the time replacement. The combine helper converts only text and time differences, so a missing time or date reaches the combining call unconverted and fails before the required field messages.
+- None of the required field, batch expiry, warehouse, fiscal year, group warehouse or posting order steps is skipped for entries marked cancelled.
+
+**Open questions**
+
+- Does the document framework always supply a posting time before validation, so that the failing combination cannot occur in practice?
+
+**Evidence** [stock_ledger_entry.py L92–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L92-L107) `StockLedgerEntry.validate`; [stock_ledger_entry.py L109–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L109-L112) `StockLedgerEntry.set_posting_datetime`; [stock_ledger_entry.py L371–373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L371-L373) `StockLedgerEntry.scrub_posting_time`; [stock_ledger_entry.py L399–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L399-L402) `StockLedgerEntry.block_transactions_against_group_warehouse`; [utils.py L919–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L919-L931) `get_combine_datetime`
 
 ---
 
@@ -814,6 +928,10 @@ Check a supplied batch outside Stock Entry. Exempt negative Purchase Receipt and
 
 - For a nonexempt posting later than expiry, identify both the expired batch and the affected item and refuse the movement.
 
+**Edge cases**
+
+- Only the batch number stored on the ledger entry itself is checked here. Batches held in a linked bundle are not read by this check.
+
 **Evidence** [stock_ledger_entry.py L375–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L375-L387) `StockLedgerEntry.validate_batch`
 
 ---
@@ -824,22 +942,21 @@ Check a supplied batch outside Stock Entry. Exempt negative Purchase Receipt and
 
 `defaulting` · trigger `validate` · applies to Stock Ledger Entry · confidence high
 
-Resolve an enabled fiscal year for the posting date and company even if a year was supplied. From the company cache or a fresh query, prefer explicitly assigned years over unrestricted ones and then newest start first. Take the first inclusive date match. Set an absent year directly, otherwise validate with the posting date label and the entry, overwriting a mismatch and retaining a match.
+A fiscal year is resolved from the posting date and company even when the entry already names one. Candidate years are the enabled years that are either assigned to the company or assigned to no company, read from cache or queried, with company assigned years first and then the newest start date first. The first year whose range includes the posting date wins. An empty year is filled with it. A supplied year that differs from it is overwritten.
 
 **Conditions**
 
-- The posting date and company are required. Supplied and absent years both require an eligible period.
+- A year without a matching period is refused whether or not one was supplied.
 
 **Refused when**
 
-- If the posting date has no eligible fiscal year, report the date and company and raise `FiscalYearError`.
-- A missing warehouse stops validation and identifies the warehouse field.
-- If the posting date is missing, validation stops and identifies the posting date field.
-- If the voucher type is missing, validation stops and identifies the voucher type field.
-- If the voucher number is missing, validation stops and identifies the voucher number field.
-- If the company is missing, validation stops and identifies the company field.
+- If no enabled fiscal year covers the posting date for the company, report the date and company and raise `FiscalYearError`.
 
-**Evidence** [stock_ledger_entry.py L389–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L389-L397) `StockLedgerEntry.validate_and_set_fiscal_year`; [utils.py L86–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L86-L96) `get_fiscal_year`; [utils.py L115–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L191–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L191-L195) `validate_fiscal_year`; [stock_ledger_entry.py L319–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L319-L324) `StockLedgerEntry.validate_mandatory`
+**Edge cases**
+
+- A supplied year that also covers the date but is not the first match is replaced.
+
+**Evidence** [stock_ledger_entry.py L389–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L389-L397) `StockLedgerEntry.validate_and_set_fiscal_year`; [utils.py L86–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L86-L96) `get_fiscal_year`; [utils.py L115–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L191–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L191-L195) `validate_fiscal_year`
 
 **Audit** round 1: inaccurate, then corrected
 
@@ -924,7 +1041,7 @@ Closing quantity = rounded(available + movement).
 
 ### E-STK-LEDGER-042 · Check later dimension balances
 
-`validation` · trigger `called-by:StockLedgerEntry.validate_future_dimension_balance_after_voucher` · applies to Stock Ledger Entry · confidence high
+`validation` · trigger `called-by:run_pending_dimension_checks and validate_inventory_dimension_negative_stock` · applies to Stock Ledger Entry · confidence high
 
 After a voucher, restart at the matching sum through its timestamp rounded at float precision or 2, without adding the movement again. In either forward check, group strictly later movements by timestamp, voucher type and number. Visit groups by timestamp then earliest creation and round after each addition. Match the active item, warehouse and company with every populated dimension enabled for negative validation. Apply the system rounding choice in [E-STK-LEDGER-422](/kb/rules/e-stk-ledger-4/#e-stk-ledger-422).
 
@@ -942,11 +1059,15 @@ After a voucher, restart at the matching sum through its timestamp rounded at fl
 
 - Stop at the first negative rounded group balance and report a dimension shortage.
 
+**Edge cases**
+
+- Stock ledger creation collects the entries of a voucher and runs the deferred checks once they are all posted, unless the caller defers them further.
+
 **Formula**
 
 Next balance = rounded(previous balance + group quantity).
 
-**Evidence** [stock_ledger_entry.py L132–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L132-L142) `StockLedgerEntry.validate_future_dimension_balance_after_voucher`; [stock_ledger_entry.py L144–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L144-L148) `StockLedgerEntry.validate_future_inventory_dimension_balance`; [stock_ledger_entry.py L161–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L161-L171) `StockLedgerEntry.get_future_dimension_qty`; [stock_ledger_entry.py L205–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L205-L215) `StockLedgerEntry._get_inventory_dimensions`; [stock_ledger_entry.py L173–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L173-L184) `StockLedgerEntry.get_dimension_sle_query`; [inventory_dimension.py L484–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L484-L496) `get_inventory_dimensions`; [stock_ledger_entry.py L150–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L150-L159) `StockLedgerEntry.get_available_qty_after_prev_transaction`
+**Evidence** [stock_ledger_entry.py L132–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L132-L142) `StockLedgerEntry.validate_future_dimension_balance_after_voucher`; [stock_ledger_entry.py L144–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L144-L148) `StockLedgerEntry.validate_future_inventory_dimension_balance`; [stock_ledger_entry.py L161–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L161-L171) `StockLedgerEntry.get_future_dimension_qty`; [stock_ledger_entry.py L205–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L205-L215) `StockLedgerEntry._get_inventory_dimensions`; [stock_ledger_entry.py L173–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L173-L184) `StockLedgerEntry.get_dimension_sle_query`; [inventory_dimension.py L484–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L484-L496) `get_inventory_dimensions`; [stock_ledger_entry.py L150–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L150-L159) `StockLedgerEntry.get_available_qty_after_prev_transaction`; [stock_ledger.py L338–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L338-L345) `validate_future_dimension_balances`; [stock_ledger.py L348–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L348-L350) `run_pending_dimension_checks`; [stock_ledger.py L333–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L333-L333) `make_sl_entries`
 
 ---
 
@@ -1008,30 +1129,6 @@ Join bundle children by parent, also allowing delimited legacy serial matches on
 **Evidence** [stock_ledger_entry.py L257–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L257-L296) `StockLedgerEntry.get_last_inward_dimensions`; [serial_and_batch_bundle.py L4366–4371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4366-L4371) `get_legacy_serial_no_condition`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`
 
 **Tests cited** `TestStockLedgerEntry.test_last_inward_dimensions_with_many_serial_nos`
-
----
-
-<a id="e-stk-ledger-046"></a>
-
-### E-STK-LEDGER-046 · Submit through tracking controls
-
-`integration` · trigger `on_submit` · applies to Stock Ledger Entry · confidence high
-
-Check stock freeze first. Skip bundle work for tests with the ignore flag and for adjustments without bundles. Otherwise invoke bundle processing with the entry, item, warehouse and company unless via landed cost, then validate tracking even for landed costs.
-
-**Conditions**
-
-- Stock freeze is checked before any early return.
-- The bundle path is bypassed for the specified test override or an adjustment without a bundle.
-- Landed cost bypasses bundle processing while retaining validation.
-
-**Steps**
-
-1. Apply the stock freeze before examining the tracking exemptions.
-2. Return for an exempt test or an adjustment that has no bundle.
-3. Unless posting via landed cost, invoke the tracking processor. Then validate tracking on the resulting entry.
-
-**Evidence** [stock_ledger_entry.py L298–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L298-L317) `StockLedgerEntry.on_submit`; [stock_ledger_entry.py L368–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L368-L369) `StockLedgerEntry.check_stock_frozen_date`
 
 ---
 
@@ -1130,9 +1227,9 @@ Create one index on voucher number then type and another on item, warehouse, pos
 
 ### E-STK-LEDGER-052 · Apply absolute stock freeze
 
-`permission` · trigger `called-by:check_stock_frozen_date` · applies to Stock Ledger Entry · confidence high
+`permission` · trigger `called-by:StockLedgerEntry.on_submit and RepostItemValuation.validate_stock_freeze` · applies to Stock Ledger Entry · confidence high
 
-When a freeze date exists, block postings through that date inclusive unless the user has the stock authorization role. Later dates pass this check.
+When a freeze date is set, a posting dated on or before it is refused unless the user holds the stock authorization role. Later dates pass. The check runs first when any stock ledger entry is submitted, before every submission exemption, and also when a Repost Item Valuation is checked against the freeze.
 
 **Conditions**
 
@@ -1146,7 +1243,12 @@ When a freeze date exists, block postings through that date inclusive unless the
 
 - Report the frozen date, settings link and field labels and suggest changing the cutoff or using an authorized poster.
 
-**Evidence** [stock_ledger_entry.py L453–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L467) `check_stock_frozen_date`; [stock_ledger_entry.py L482–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L482-L493) `throw_stock_freeze_error`
+**Edge cases**
+
+- With no authorization role configured, no user passes.
+- Submission does not exempt entries marked cancelled, so reversal rows dated within the frozen period are also refused.
+
+**Evidence** [stock_ledger_entry.py L453–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L467) `check_stock_frozen_date`; [stock_ledger_entry.py L482–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L482-L493) `throw_stock_freeze_error`; [stock_ledger_entry.py L298–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L298-L299) `StockLedgerEntry.on_submit`; [stock_ledger_entry.py L368–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L368-L369) `StockLedgerEntry.check_stock_frozen_date`; [repost_item_valuation.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L358-L359) `RepostItemValuation.validate_stock_freeze`
 
 **Tests cited** `TestRepostItemValuation.test_repost_refused_inside_stock_freeze`
 
@@ -1156,7 +1258,7 @@ When a freeze date exists, block postings through that date inclusive unless the
 
 ### E-STK-LEDGER-053 · Apply rolling stock freeze
 
-`permission` · trigger `called-by:check_stock_frozen_date` · applies to Stock Ledger Entry · confidence high
+`permission` · trigger `called-by:StockLedgerEntry.on_submit and RepostItemValuation.validate_stock_freeze` · applies to Stock Ledger Entry · confidence high
 
 Convert the freeze age to an integer. A nonzero age blocks postings whose date plus that many days is today or earlier, except for holders of the stock authorization role. Zero disables this test.
 
@@ -1172,7 +1274,11 @@ Convert the freeze age to an integer. A nonzero age blocks postings whose date p
 
 - Describe the age restriction and point to the setting and authorized role.
 
-**Evidence** [stock_ledger_entry.py L453–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L454) `check_stock_frozen_date`; [stock_ledger_entry.py L469–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L469-L479) `check_stock_frozen_date`; [stock_ledger_entry.py L482–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L482-L493) `throw_stock_freeze_error`
+**Edge cases**
+
+- The age test compares against the current date of the server and applies in addition to the fixed freeze date.
+
+**Evidence** [stock_ledger_entry.py L453–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L454) `check_stock_frozen_date`; [stock_ledger_entry.py L469–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L469-L479) `check_stock_frozen_date`; [stock_ledger_entry.py L482–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L482-L493) `throw_stock_freeze_error`; [stock_ledger_entry.py L298–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L298-L299) `StockLedgerEntry.on_submit`; [repost_item_valuation.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L358-L359) `RepostItemValuation.validate_stock_freeze`
 
 **Tests cited** `TestRepostItemValuation.test_repost_refused_inside_stock_freeze`
 
@@ -1182,7 +1288,7 @@ Convert the freeze age to an integer. A nonzero age blocks postings whose date p
 
 ### E-STK-LEDGER-054 · Total outstanding lots
 
-`calculation` · trigger `called-by:BinWiseValuation.get_total_stock_and_value` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:StockLedger valuation (update_queue_values), get_fifo_rate and get_lifo_rate, and bundle rate calculation for non-batch-wise batches` · applies to Stock Ledger Entry · confidence high
 
 Accumulate floating quantities and products of quantity and rate independently. Replace each total with zero only when its absolute magnitude is strictly below the threshold. Otherwise keep its full floating value.
 
@@ -1190,11 +1296,15 @@ Accumulate floating quantities and products of quantity and rate independently. 
 
 - The zero test applies to each summed quantity and value separately and uses a strict absolute threshold.
 
+**Edge cases**
+
+- The stock ledger takes the change in stock value of an entry as the queue total after the movement less the total before it.
+
 **Formula**
 
 Quantity = sum of quantities. Value = sum of quantity × rate. Threshold = 1 / 10 raised to precision, default 7.
 
-**Evidence** [valuation.py L33–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L33-L41) `BinWiseValuation.get_total_stock_and_value`; [valuation.py L274–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L274-L281) `round_off_if_near_zero`
+**Evidence** [valuation.py L33–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L33-L41) `BinWiseValuation.get_total_stock_and_value`; [valuation.py L274–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L274-L281) `round_off_if_near_zero`; [stock_ledger.py L2523–2547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2523-L2547) `update_entries_after.update_queue_values`; [utils.py L610–621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L610-L621) `_get_fifo_lifo_rate`
 
 **Tests cited** `TestStockLedgerEntry.test_fifo_rate_survives_a_balance_below_qty_precision`, `TestStockLedgerEntry.test_queue_rate_for_small_leftover`
 
@@ -1228,6 +1338,15 @@ FIFO and LIFO use the supplied list directly or an empty list when absent. Seed 
 
 - The nonpositive tail retains its old rate when the combined quantity stays nonpositive.
 
+**Edge cases**
+
+- Rates are compared for exact equality with no rounding. A tail lot of exactly zero quantity counts as not positive, so a receipt at another rate replaces it.
+- A receipt that lifts a shortage above zero leaves the whole remaining quantity at the new rate.
+
+**Porting notes**
+
+- The supplied list is held by reference and changed in place, so the caller sees every change to its queue or stack.
+
 **Evidence** [valuation.py L70–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L70-L71) `FIFOValuation.__init__`; [valuation.py L74–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L74-L76) `FIFOValuation.state`; [valuation.py L78–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L78-L100) `FIFOValuation.add_stock`; [valuation.py L178–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L178-L179) `LIFOValuation.__init__`; [valuation.py L182–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L182-L184) `LIFOValuation.state`; [valuation.py L186–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L186-L210) `LIFOValuation.add_stock`
 
 **Tests cited** `TestStockLedgerEntry.test_negative_fifo_valuation`
@@ -1238,7 +1357,7 @@ FIFO and LIFO use the supplied list directly or an empty list when absent. Seed 
 
 ### E-STK-LEDGER-057 · Choose FIFO consumption lot
 
-`calculation` · trigger `called-by:FIFOValuation.remove_stock` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:update_entries_after.update_queue_values, get_fifo_rate, bundle rate calculation` · applies to Stock Ledger Entry · confidence high
 
 While quantity remains, seed an empty queue with zero units at the generated rate or zero without a generator. For a positive outgoing rate or a purchase return choose the first rate matching after commercial rounding to 9 places. Without a match or either condition choose the oldest lot.
 
@@ -1246,11 +1365,15 @@ While quantity remains, seed an empty queue with zero units at the generated rat
 
 - A purchase return can match even a zero rate.
 
+**Edge cases**
+
+- The stock ledger passes the absolute quantity, the entry outgoing rate, a fallback rate generator and the purchase return flag. The rate helpers that call without them get the oldest lot.
+
 **Formula**
 
 Match when rounded lot rate equals rounded outgoing rate.
 
-**Evidence** [valuation.py L102–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L102-L140) `FIFOValuation.remove_stock`; [valuation.py L269–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L269-L271) `round_rate`
+**Evidence** [valuation.py L102–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L102-L140) `FIFOValuation.remove_stock`; [valuation.py L269–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L269-L271) `round_rate`; [stock_ledger.py L2538–2543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2538-L2543) `update_entries_after.update_queue_values`; [utils.py L617–621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L617-L621) `_get_fifo_lifo_rate`
 
 **Tests cited** `TestStockLedgerEntry.test_purchase_return_valuation_reposting`, `TestStockLedgerEntry.test_fifo_dependent_consumption`
 
@@ -1296,6 +1419,11 @@ For either method, if demand reaches or exceeds the selected quantity, subtract 
 2. Reduce remaining demand and clear a difference strictly below the near-zero threshold.
 3. When stock runs out, retain the unfilled amount as a negative lot and include its positive counterpart in the consumed list.
 
+**Edge cases**
+
+- When the only lot is already negative, the demand reaches or exceeds it, so it is removed and listed as consumed. Its shortage is added to the demand, and the combined amount becomes the new negative lot at the outgoing rate, or at the old lot rate when the outgoing rate is zero.
+- The fallback rate generator runs only when the queue or stack is empty while demand remains, and its default returns zero.
+
 **Evidence** [valuation.py L141–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L141-L159) `FIFOValuation.remove_stock`; [valuation.py L248–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L248-L266) `LIFOValuation.remove_stock`; [valuation.py L274–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L274-L281) `round_off_if_near_zero`; [valuation.py L102–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L102-L140) `FIFOValuation.remove_stock`; [valuation.py L269–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L269-L271) `round_rate`; [valuation.py L212–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L212-L247) `LIFOValuation.remove_stock`
 
 **Tests cited** `TestStockLedgerEntry.test_negative_fifo_valuation`, `TestStockLedgerEntry.test_queue_rate_for_small_leftover`
@@ -1330,7 +1458,7 @@ When enabled, enqueue one long job per company each week with a 3600 second time
 
 `automation` · trigger `called-by:audit_company_stock_ledger_entries` · applies to Stock Ledger Entry · confidence high
 
-Look up today’s fiscal year without raising if missing and skip that company when absent. From the year start timestamp onward scan distinct company item and warehouse pairs with noncancelled rows. Snapshot pending pairs before iterating and use stock value precision for amounts.
+Look up today’s fiscal year without raising if missing and skip that company when absent. From the year start timestamp onward scan distinct company item and warehouse pairs with noncancelled rows. Snapshot pending pairs before iterating and use stock value precision for amounts. The year is the first non-disabled Fiscal Year containing today, among years linked to the company or linked to no company, with company-linked years tried first and then later start dates.
 
 **Conditions**
 
@@ -1340,7 +1468,7 @@ Look up today’s fiscal year without raising if missing and skip that company w
 
 - System Settings `float_precision` controls quantity comparisons and falls back to 3.
 
-**Evidence** [stock_ledger_audit.py L32–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L32-L35) `audit_company_stock_ledger_entries`; [stock_ledger_audit.py L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L39-L44) `StockLedgerAudit.__init__`; [stock_ledger_audit.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L46-L48) `StockLedgerAudit.run`; [stock_ledger_audit.py L58–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L58-L69) `StockLedgerAudit.get_item_warehouses`
+**Evidence** [stock_ledger_audit.py L32–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L32-L35) `audit_company_stock_ledger_entries`; [stock_ledger_audit.py L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L39-L44) `StockLedgerAudit.__init__`; [stock_ledger_audit.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L46-L48) `StockLedgerAudit.run`; [stock_ledger_audit.py L58–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L58-L69) `StockLedgerAudit.get_item_warehouses`; [utils.py L121–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L121-L130) `get_fiscal_years`; [utils.py L147–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L168) `_get_fiscal_years`
 
 ---
 
@@ -1348,9 +1476,9 @@ Look up today’s fiscal year without raising if missing and skip that company w
 
 ### E-STK-LEDGER-062 · Exclude active repairs
 
-`automation` · trigger `called-by:StockLedgerAudit.get_item_warehouses_in_repost` · applies to Stock Ledger Entry · confidence high
+`automation` · trigger `called-by:StockLedgerAudit.__init__` · applies to Stock Ledger Entry · confidence high
 
-Skip pairs present on submitted company requests in Queued or In Progress. Include direct item and warehouse requests plus all pairs obtained by joining transaction requests on voucher type and number unless accounting only. The joined ledger rows have no cancellation filter.
+Skip pairs present on submitted company requests in Queued or In Progress. Include direct item and warehouse requests plus all pairs obtained by joining transaction requests on voucher type and number unless accounting only. The joined ledger rows have no cancellation filter. Failed requests do not suppress a pair, and item and warehouse requests are not filtered on the accounting-only flag.
 
 **Conditions**
 
@@ -1362,33 +1490,32 @@ Skip pairs present on submitted company requests in Queued or In Progress. Inclu
 
 <a id="e-stk-ledger-063"></a>
 
-### E-STK-LEDGER-063 · Rebuild audit expectations
+### E-STK-LEDGER-063 · Compute running audit expectations
 
 `calculation` · trigger `called-by:StockLedgerAudit.get_first_incorrect_sle` · applies to Stock Ledger Entry · confidence high
 
-Seed quantity and value from the last noncancelled pair entry strictly before the start, newest timestamp then creation first, or zero. Walk active rows from the start by ascending posting timestamp and creation. Add movements and value changes. For Stock Reconciliation without batch, bundle or adjustment flag replace cumulative quantity with detail quantity, using the recorded balance if null. For an issue the check also calculates consumption rate by dividing signed value change by signed movement quantity. Resolve the valuation method using the warehouse company. Outside Moving Average check lot totals unless the row uses a bundle, inline serials or a direct batch marked for batchwise valuation. Compare recorded units and value with summed lot units and products, and the recorded value change with the difference between separately currency-rounded consecutive queue values. Return the first failure or nothing. Both unit gaps must round to zero at integer float precision or three, all three value gaps to zero at stock value precision and the absolute rate gap times absolute recorded units must be strictly below one currency step. Missing gaps count as zero. Use an empty queue for missing data. The opening has no queue comparison. Only the immediately preceding scanned row with a queue value enables the queue movement test. A queue’s implied rate and difference are diagnostic only. The calculation annotates the whole ordered list before the audit selects the first failed row.
+The audit walks the active ledger entries of one item and warehouse from the audit start, ordered by posting instant and then creation. It seeds running quantity and value from the latest active entry strictly before the start, newest first, or zero when none exists. Each entry adds its `actual_qty` and `stock_value_difference`; an issue also gets a consumption rate equal to value change divided by quantity change. A Stock Reconciliation entry with no direct batch, no bundle and no adjustment flag then replaces the running quantity with the counted `qty` of its detail row, or the recorded balance when that is null. The entry is annotated with three gaps: recorded minus expected quantity, running minus recorded value, and recorded valuation rate minus recorded value per unit.
 
 **Conditions**
 
-- Only active history for the specified item and warehouse at or after the start enters the walk. The opening must precede the start strictly.
-- A reconciliation overrides units only when it lacks a direct batch, a bundle and the adjustment flag.
-- Only negative movements have a consumption rate calculated here.
-- Queue checks exclude Moving Average, bundles, inline serials and individually valued direct batches. The queue movement check also requires a preceding queue value.
-- Both quantity gaps must round to zero at float precision and the cumulative, queue and queue movement value gaps to zero at currency precision.
-- The absolute rate gap times balance quantity in magnitude must be strictly below 1 / 10 raised to currency precision.
+- Only active entries of the pair at or after the start are walked; the opening entry must be strictly earlier.
+- The rate gap is left empty when the recorded quantity is zero or the value per unit is zero.
 
 **Steps**
 
-1. Read the last eligible position before the audit start.
-2. Apply each signed change, using an absolute quantity for the specified plain counts.
-3. Compare the recorded balance and its implied rate to this running position.
-4. Apply the queue and precision checks before selecting the first failing row.
+1. Read the opening balance.
+2. Apply each entry to the running quantity and value in order, applying the reconciliation override.
+3. Record the gaps and, for queue-valued rows, the queue figures of [E-STK-LEDGER-064](/kb/rules/e-stk-ledger-1/#e-stk-ledger-064).
+
+**Edge cases**
+
+- Value changes are added even on a reconciliation row whose quantity is overridden.
 
 **Formula**
 
-Quantity gap = recorded − expected. Value gap = cumulative − recorded. Rate gap = recorded rate − recorded value / recorded quantity, omitted for zero quantity or a falsy quotient.
+Quantity gap = recorded − expected. Value gap = running value − recorded `stock_value`. Rate gap = `valuation_rate` − `stock_value` / `qty_after_transaction`.
 
-**Evidence** [stock_ledger_audit.py L99–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L99-L117) `StockLedgerAudit.get_first_incorrect_sle`; [stock_ledger_audit.py L119–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L119-L131) `StockLedgerAudit.get_opening_sle`; [stock_ledger_invariant_check.py L55–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L55-L101) `add_invariant_check_fields`; [stock_ledger_invariant_check.py L100–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L100-L111) `add_invariant_check_fields`; [stock_ledger_invariant_check.py L114–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L114-L120) `maintains_fifo_queue`; [stock_ledger_invariant_check.py L123–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L123-L145) `add_fifo_fields`; [stock_ledger_invariant_check.py L148–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L148-L155) `is_sle_has_correct_data`; [stock_ledger_audit.py L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L39-L44) `StockLedgerAudit.__init__`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [utils.py L579–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L579-L579) `<module>`; [utils.py L592–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L592-L597) `clear_valuation_method_cache`
+**Evidence** [stock_ledger_audit.py L99–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L99-L117) `StockLedgerAudit.get_first_incorrect_sle`; [stock_ledger_audit.py L119–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L119-L131) `StockLedgerAudit.get_opening_sle`; [stock_ledger_invariant_check.py L55–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L55-L101) `add_invariant_check_fields`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -1396,27 +1523,31 @@ Quantity gap = recorded − expected. Value gap = cumulative − recorded. Rate 
 
 <a id="e-stk-ledger-064"></a>
 
-### E-STK-LEDGER-064 · Detect the first audit failure
+### E-STK-LEDGER-064 · Select the first failing audit row
 
 `validation` · trigger `called-by:StockLedgerAudit.get_first_incorrect_sle` · applies to Stock Ledger Entry · confidence high
 
-Check queue amounts except for Moving Average, bundle or serial rows and batches using batchwise valuation. Sum lot quantities and quantity times rate. Compare recorded quantity and value against these totals and, for consecutive queue rows, subtract separately currency-rounded totals and compare that movement with recorded change. Return the first row failing any test, otherwise none. Use the company of the warehouse for the item method. Quantity precision defaults to three and currency precision comes from the ledger stock value field. The queue rate comparison is diagnostic only. Use the item method first, then the warehouse company method, falling back to stock settings and FIFO only without a company. Compute the queue diagnostic as lot value divided by nonzero lot units, then subtract that rate from the recorded rate only when the quotient is truthy.
+A row is queue-checked only when the item method of the warehouse company is not Moving Average and the row has no bundle, no inline serial numbers and no batch marked for batchwise valuation. For such a row the audit sums lot quantities and quantity times rate from the stored queue (an empty queue when missing) and records recorded quantity minus lot quantity and recorded value minus lot value. When the immediately preceding row also carried queue figures, it subtracts the two lot values, each rounded at currency precision, and compares that movement with the recorded value change. A row passes only when both quantity gaps round to zero at the float precision, the three value gaps round to zero at the currency precision and the absolute rate gap times recorded quantity is strictly below one currency step. The first failing row is returned; missing gaps count as zero.
 
 **Conditions**
 
-- Queue checks exclude Moving Average, bundles, inline serials and individually valued direct batches. The queue movement check also requires a preceding queue value.
-- Both quantity gaps must round to zero at float precision and the cumulative, queue and queue movement value gaps to zero at currency precision.
-- The absolute rate gap times balance quantity in magnitude must be strictly below 1 / 10 raised to currency precision.
+- Queue gaps exist only for queue-checked rows.
+- The movement check needs queue figures on the immediately preceding walked row.
+
+**Settings**
+
+- System Settings `float_precision` sets the quantity precision, default 3.
 
 **Edge cases**
 
-- A missing queue is treated as empty. The queue’s implied rate is absent for zero lot quantity. A falsy implied rate leaves its diagnostic rate difference blank.
+- The comparison of recorded rate with the queue rate is computed for display only and does not fail a row.
+- Standard Cost rows are queue-checked because only Moving Average is excluded by method.
 
 **Formula**
 
-Queue quantity gap = recorded units − total lot units. Queue value gap = recorded value − total lot value. Movement gap = rounded current lot value − rounded previous lot value − recorded value change.
+Movement gap = (rounded lot value − rounded previous lot value) − `stock_value_difference`. Currency step = 1 / 10 ^ currency precision.
 
-**Evidence** [stock_ledger_audit.py L99–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L99-L117) `StockLedgerAudit.get_first_incorrect_sle`; [stock_ledger_invariant_check.py L100–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L100-L111) `add_invariant_check_fields`; [stock_ledger_invariant_check.py L114–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L114-L120) `maintains_fifo_queue`; [stock_ledger_invariant_check.py L123–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L123-L145) `add_fifo_fields`; [stock_ledger_invariant_check.py L148–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L148-L155) `is_sle_has_correct_data`; [stock_ledger_invariant_check.py L55–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L55-L71) `add_invariant_check_fields`; [stock_ledger_audit.py L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L39-L44) `StockLedgerAudit.__init__`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [utils.py L579–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L579-L579) `<module>`; [utils.py L592–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L592-L597) `clear_valuation_method_cache`
+**Evidence** [stock_ledger_invariant_check.py L114–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L114-L120) `maintains_fifo_queue`; [stock_ledger_invariant_check.py L123–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L123-L145) `add_fifo_fields`; [stock_ledger_invariant_check.py L148–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L148-L156) `is_sle_has_correct_data`; [stock_ledger_invariant_check.py L60–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L60-L65) `add_invariant_check_fields`; [stock_ledger_invariant_check.py L67–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L67-L70) `add_invariant_check_fields`; [stock_ledger_invariant_check.py L100–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L100-L104) `add_invariant_check_fields`; [stock_ledger_audit.py L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L39-L44) `StockLedgerAudit.__init__`; [stock_ledger_audit.py L115–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L115-L117) `StockLedgerAudit.get_first_incorrect_sle`
 
 ---
 
@@ -1432,6 +1563,10 @@ For a nonpending pair with an inconsistent entry, skip if a submitted scheduler 
 
 - The first inconsistent row exists and has no matching submitted scheduler request.
 
+**Edge cases**
+
+- Only a validation error is caught when creating the request; any other error ends the company run. The duplicate test compares item, warehouse, posting date and time but not company.
+
 **Evidence** [stock_ledger_audit.py L50–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L50-L56) `StockLedgerAudit.audit`; [stock_ledger_audit.py L133–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L133-L144) `StockLedgerAudit.has_scheduler_repost`; [stock_ledger_audit.py L146–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L146-L167) `StockLedgerAudit.create_repost`
 
 ---
@@ -1440,7 +1575,7 @@ For a nonpending pair with an inconsistent entry, skip if a submitted scheduler 
 
 ### E-STK-LEDGER-066 · Find a protected company closing
 
-`integration` · trigger `called-by:apply_unscoped_filters` · applies to Stock Closing Entry · confidence high
+`integration` · trigger `called-by:validate_stock_frozen_by_closing_entry` · applies to Stock Closing Entry · confidence high
 
 Find the maximum end of submitted Period Closing Vouchers for the company. If absent return nothing. Otherwise cache by request the name and end of the latest submitted Completed stock closing ending on or before that cutoff. Require warehouse, item, item group and warehouse type to be unset wherever those fields exist.
 
@@ -1450,7 +1585,13 @@ Find the maximum end of submitted Period Closing Vouchers for the company. If ab
 - The stock closing belongs to that company, is submitted and Completed and ends no later than the maximum closed period end.
 - Where supported, warehouse, item, item group and warehouse type must all be unset.
 
-**Evidence** [stock_closing_entry.py L29–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L29-L35) `apply_unscoped_filters`; [stock_closing_entry.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L26) `<module>`; [stock_closing_entry.py L38–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L38-L45) `get_closing_entry_for_closed_period`; [stock_closing_entry.py L82–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L82-L84) `<module>`; [stock_closing_entry.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L83-L84) `_get_completed_closing_entry`; [stock_closing_entry.py L87–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L87-L103) `get_completed_closing_entry`
+**Edge cases**
+
+- The standard Stock Closing Entry record declares none of the fields `warehouse`, `item_code`, `item_group` or `warehouse_type`, so these restrictions take effect only where such fields have been added.
+- The same lookup of the latest completed closing also serves the Stock Ageing report with its own cutoff date. Stock ledger creation, repost openings and batch valuation openings use the closed period variant.
+- Submitting a Period Closing Voucher applies the same scope filters when it looks for a submitted closing whose end equals the period end date.
+
+**Evidence** [stock_closing_entry.py L29–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L29-L35) `apply_unscoped_filters`; [stock_closing_entry.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L26) `<module>`; [stock_closing_entry.py L38–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L38-L45) `get_closing_entry_for_closed_period`; [stock_closing_entry.py L82–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L82-L84) `<module>`; [stock_closing_entry.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L83-L84) `_get_completed_closing_entry`; [stock_closing_entry.py L87–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L87-L103) `get_completed_closing_entry`; [stock_closing_entry.py L110–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L110-L120) `StockClosingEntry`; [stock_ageing.py L374–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L374-L381) `FIFOSlots._load_closing_balance`; [stock_ledger.py L128–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L128-L139) `validate_stock_frozen_by_closing_entry`; [repost_item_valuation.py L314–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L314-L319) `RepostItemValuation.get_closing_stock_balance`; [serial_batch_bundle.py L977–990](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L977-L990) `BatchNoValuation.get_closing_entry_for_seeding`; [period_closing_voucher.py L284–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L284-L292) `PeriodClosingVoucher.validate_stock_closing_entry`
 
 **Tests cited** `TestStockClosingEntryDates.test_reposting_ignores_completed_draft_closing`, `TestStockClosingEntryDates.test_backdated_entry_before_open_closing_is_reposted`
 
@@ -1460,16 +1601,26 @@ Find the maximum end of submitted Period Closing Vouchers for the company. If ab
 
 ### E-STK-LEDGER-067 · Invalidate affected closings
 
-`state` · trigger `called-by:mark_closing_entries_outdated` · applies to Stock Closing Entry · confidence high
+`state` · trigger `called-by:make_sl_entries, RepostItemValuation.on_submit and repost` · applies to Stock Closing Entry · confidence high
 
-Coordination applies when a submitted company closing ends on or after posting and is Queued, In Progress or Completed. The coordination lock reads the company for update. Invalidation selects only submitted Completed closings covering that cutoff or later, locks them while skipping locked rows and sets each status to Outdated.
+A submitted closing of the company that ends on or after the posting day and is Queued, In Progress or Completed requires coordination. Creating stock ledger entries takes the earliest posting date among them, locks the company row for update only when such a closing exists, and then in every case runs the invalidation. Invalidation selects only submitted Completed closings ending on or after that date, locks them while skipping rows already locked and sets each status to Outdated. Submitting a Repost Item Valuation and running it also invoke the invalidation with its company and posting date, without the company lock.
 
 **Conditions**
 
 - The submitted company closing ends on or after the posting day.
 - Queued, In Progress and Completed trigger coordination. Only unlocked Completed records become Outdated.
 
-**Evidence** [stock_closing_entry.py L48–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L48-L63) `mark_closing_entries_outdated`; [stock_closing_entry.py L66–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L66-L75) `has_closing_entry_to_coordinate`; [stock_closing_entry.py L78–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L78-L79) `lock_company_for_closing`
+**Steps**
+
+1. When new ledger entries are created, take their company, or the warehouse company if absent, and their earliest posting date. Do nothing if no entry carries a posting date.
+2. Lock the company row if a coordinating closing exists.
+3. Set each unlocked Completed closing ending on or after that date to Outdated.
+
+**Edge cases**
+
+- A Completed closing whose row is locked by another transaction is skipped and keeps its status.
+
+**Evidence** [stock_closing_entry.py L48–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L48-L63) `mark_closing_entries_outdated`; [stock_closing_entry.py L66–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L66-L75) `has_closing_entry_to_coordinate`; [stock_closing_entry.py L78–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L78-L79) `lock_company_for_closing`; [stock_ledger.py L154–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L154-L172) `mark_stock_closing_outdated`; [stock_ledger.py L275–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L277) `make_sl_entries`; [repost_item_valuation.py L409–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L409-L409) `RepostItemValuation.on_submit`; [repost_item_valuation.py L669–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L669-L669) `repost`
 
 **Tests cited** `TestStockClosingEntryDates.test_backdated_entry_outdates_open_closing_for_reports`, `TestStockClosingEntryDates.test_completed_closings_are_found_with_a_locking_read`, `TestStockClosingEntryDates.test_posting_into_an_open_closing_takes_the_company_lock`, `TestStockClosingEntryDates.test_posting_into_a_completed_closing_takes_the_company_lock`
 
@@ -1481,11 +1632,11 @@ Coordination applies when a submitted company closing ends on or after posting a
 
 `state` · trigger `before_save` · applies to Stock Closing Entry · confidence high
 
-Before saving default to Queued, replacing it with Draft for document status 0 and Cancelled for 2. Persist when explicitly requested. Submission persists this state then calls the queue method. Discard directly persists Cancelled.
+The status routine sets Queued, replaces it with Cancelled for document status 2 and with Draft for document status 0, and writes it to the database only when asked. Saving a draft therefore shows Draft. Submission writes Queued and immediately calls the queue method, which writes In Progress or refuses the submission. Discarding a draft writes Cancelled directly.
 
 **Conditions**
 
-- The status write requires the save flag or discard.
+- The explicit status write requires the save flag. Discard always writes.
 
 **Evidence** [stock_closing_entry.py L123–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L123-L124) `StockClosingEntry.on_discard`; [stock_closing_entry.py L126–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L126-L127) `StockClosingEntry.before_save`; [stock_closing_entry.py L129–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L129-L138) `StockClosingEntry.set_status`; [stock_closing_entry.py L216–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L216-L218) `StockClosingEntry.on_submit`
 
@@ -1552,7 +1703,12 @@ Look for submitted company closings whose start or end falls inclusively in the 
 
 - When a submitted closing satisfies the overlap and scope predicates, refuse the range and link the first conflict.
 
-**Evidence** [stock_closing_entry.py L186–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L186-L214) `StockClosingEntry.validate_duplicate`; [stock_closing_entry.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L26) `<module>`
+**Edge cases**
+
+- The third overlap test does not catch an existing closing whose range wholly contains the proposed range.
+- The standard record declares none of the scope fields, so the scope narrowing has no effect unless such fields are added.
+
+**Evidence** [stock_closing_entry.py L186–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L186-L214) `StockClosingEntry.validate_duplicate`; [stock_closing_entry.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L26) `<module>`; [stock_closing_entry.py L110–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L110-L120) `StockClosingEntry`
 
 ---
 
@@ -1688,9 +1844,9 @@ Check pending reposting through the closing end for the same company with the he
 
 ### E-STK-LEDGER-078 · Queue balance generation
 
-`automation` · trigger `api:erpnext.stock.doctype.stock_closing_entry.stock_closing_entry.StockClosingEntry.enqueue_job` · applies to Stock Closing Entry · confidence high
+`automation` · trigger `api:erpnext.stock.doctype.stock_closing_entry.stock_closing_entry.StockClosingEntry.enqueue_job, on_submit, client` · applies to Stock Closing Entry · confidence high
 
-On POST require write permission, submitted state and no pending reposts. Persist In Progress before dispatching a long job after commit by closing name with a 1500 second timeout. Notify the user that processing is queued. Pending work means a submitted Queued or In Progress repost for the company dated on or before the closing end, including accounting-only work.
+On POST require write permission, submitted status and no pending repost, in that order. Persist In Progress and then enqueue the build on the long queue after commit, passing the closing name, with a 1500 second timeout, and tell the user it was queued. Submitting the closing calls this method at once, so any refusal here also refuses the submission. The form offers a generate button while the status is Queued or Failed. A repost is pending when a submitted Queued or In Progress Repost Item Valuation of the company is dated on or before the closing end, including accounting-only requests.
 
 **Conditions**
 
@@ -1709,7 +1865,7 @@ On POST require write permission, submitted state and no pending reposts. Persis
 - An unsubmitted closing is refused with a prompt to submit it first.
 - A pending repost through the closing end prevents generation and the user is asked to retry after processing.
 
-**Evidence** [stock_closing_entry.py L340–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L340-L357) `StockClosingEntry.enqueue_job`; [stock_closing_entry.py L339–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L339-L339) `<module>`; [stock_closing_entry.py L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L276-L282) `StockClosingEntry.validate_submitted`; [stock_closing_entry.py L284–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L284-L292) `StockClosingEntry.validate_no_pending_reposts`; [stock_closing_entry.py L294–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L294-L297) `StockClosingEntry.has_pending_reposts`; [stock_closing_entry.py L330–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L330-L333) `StockClosingEntry.get_pending_reposts_message`; [utils.py L786–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L786-L797) `check_pending_reposting`
+**Evidence** [stock_closing_entry.py L340–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L340-L357) `StockClosingEntry.enqueue_job`; [stock_closing_entry.py L339–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L339-L339) `<module>`; [stock_closing_entry.py L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L276-L282) `StockClosingEntry.validate_submitted`; [stock_closing_entry.py L284–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L284-L292) `StockClosingEntry.validate_no_pending_reposts`; [stock_closing_entry.py L294–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L294-L297) `StockClosingEntry.has_pending_reposts`; [stock_closing_entry.py L330–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L330-L333) `StockClosingEntry.get_pending_reposts_message`; [utils.py L786–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L786-L797) `check_pending_reposting`; [stock_closing_entry.py L216–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L216-L218) `StockClosingEntry.on_submit`; [stock_closing_entry.js L10–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.js#L10-L23) `<module>`
 
 **Tests cited** `TestStockClosingEntryDates.test_closing_balance_is_generated_only_for_submitted_entry`, `TestStockClosingEntryDates.test_closing_balance_waits_for_pending_reposts`
 
@@ -1719,7 +1875,7 @@ On POST require write permission, submitted state and no pending reposts. Persis
 
 ### E-STK-LEDGER-079 · Regenerate the last balance
 
-`automation` · trigger `api:erpnext.stock.doctype.stock_closing_entry.stock_closing_entry.StockClosingEntry.regenerate_closing_balance` · applies to Stock Closing Entry · confidence high
+`automation` · trigger `api:erpnext.stock.doctype.stock_closing_entry.stock_closing_entry.StockClosingEntry.regenerate_closing_balance, client` · applies to Stock Closing Entry · confidence high
 
 On POST require write permission and submitted state. Check the closed period lock and later closing dependency in that order. Delete the existing balance rows and invoke the usual queue method. Pending work means a submitted Queued or In Progress repost for the company dated on or before the closing end, including accounting-only work. Queueing rechecks permission, submission and pending work after deletion.
 
@@ -1742,11 +1898,15 @@ On POST require write permission and submitted state. Check the closed period lo
 - A later submitted closing blocks regeneration and the user is directed to cancel that closing first.
 - If the company has pending reposts through the closing end, raise `PendingRepostingError` and ask the user to retry after those requests finish.
 
+**Edge cases**
+
+- The server method does not check the processing status. Only the form restricts the button to Completed or Outdated closings.
+
 **Porting notes**
 
 - A subsequent queue failure relies on transactional rollback.
 
-**Evidence** [stock_closing_entry.py L360–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L360-L366) `StockClosingEntry.regenerate_closing_balance`; [stock_closing_entry.py L359–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L359-L359) `<module>`; [stock_closing_entry.py L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L276-L282) `StockClosingEntry.validate_submitted`; [stock_closing_entry.py L239–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L239-L246) `StockClosingEntry.validate_later_closing_entry_for_regenerate`; [stock_closing_entry.py L248–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L248-L259) `StockClosingEntry.get_later_closing_entry`; [stock_closing_entry.py L261–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L261-L274) `StockClosingEntry.validate_closed_period_lock`; [utils.py L786–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L786-L797) `check_pending_reposting`; [stock_closing_entry.py L340–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L340-L345) `StockClosingEntry.enqueue_job`; [stock_closing_entry.py L284–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L284-L292) `StockClosingEntry.validate_no_pending_reposts`; [stock_closing_entry.py L294–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L294-L297) `StockClosingEntry.has_pending_reposts`; [stock_closing_entry.py L330–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L330-L333) `StockClosingEntry.get_pending_reposts_message`
+**Evidence** [stock_closing_entry.py L360–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L360-L366) `StockClosingEntry.regenerate_closing_balance`; [stock_closing_entry.py L359–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L359-L359) `<module>`; [stock_closing_entry.py L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L276-L282) `StockClosingEntry.validate_submitted`; [stock_closing_entry.py L239–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L239-L246) `StockClosingEntry.validate_later_closing_entry_for_regenerate`; [stock_closing_entry.py L248–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L248-L259) `StockClosingEntry.get_later_closing_entry`; [stock_closing_entry.py L261–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L261-L274) `StockClosingEntry.validate_closed_period_lock`; [utils.py L786–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L786-L797) `check_pending_reposting`; [stock_closing_entry.py L340–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L340-L345) `StockClosingEntry.enqueue_job`; [stock_closing_entry.py L284–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L284-L292) `StockClosingEntry.validate_no_pending_reposts`; [stock_closing_entry.py L294–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L294-L297) `StockClosingEntry.has_pending_reposts`; [stock_closing_entry.py L330–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L330-L333) `StockClosingEntry.get_pending_reposts_message`; [stock_closing_entry.js L25–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.js#L25-L38) `<module>`
 
 **Tests cited** `TestStockClosingEntryDates.test_cannot_regenerate_closing_with_later_closing`
 
@@ -1856,7 +2016,11 @@ Use the first attachment if any, decompress its contents as gzip, decode UTF-8 a
 
 - No alternate attachment is tried on decoding failure.
 
-**Evidence** [stock_closing_entry.py L401–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L401-L412) `StockClosingEntry.get_prepared_data`
+**Edge cases**
+
+- The method is not exposed for external calls, and no caller of it or writer of the attachment appears in the closing generation code.
+
+**Evidence** [stock_closing_entry.py L401–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L401-L412) `StockClosingEntry.get_prepared_data`; [stock_closing_entry.py L368–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L368-L399) `StockClosingEntry.create_stock_closing_balance_entries`
 
 ---
 
@@ -1878,7 +2042,11 @@ Load inventory dimensions and the latest submitted Completed company closing end
 2. Include each tagged opening row before the activity stream.
 3. Read through the requested end, starting immediately after the opening or at the historical lower bound.
 
-**Evidence** [stock_closing_entry.py L453–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L453-L459) `StockClosing.__init__`; [stock_closing_entry.py L651–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L651-L665) `StockClosing.get_last_stock_closing_entry`; [stock_closing_entry.py L553–612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L553-L612) `StockClosing.get_sle_entries`
+**Edge cases**
+
+- The same predecessor lookup runs when the Stock Balance and Batch-Wise Balance History reports choose their opening closing, using the report start date.
+
+**Evidence** [stock_closing_entry.py L453–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L453-L459) `StockClosing.__init__`; [stock_closing_entry.py L651–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L651-L665) `StockClosing.get_last_stock_closing_entry`; [stock_closing_entry.py L553–612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L553-L612) `StockClosing.get_sle_entries`; [stock_balance.py L143–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.py#L143-L149) `StockBalanceReport.get_entries_from_stock_closing_balance`; [batch_wise_balance_history.py L99–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L99-L102) `get_stock_ledger_entries`
 
 **Tests cited** `TestStockClosingEntry.test_closing_includes_non_submitted_ledger_entries`, `TestStockClosingEntry.test_closing_entry_reads_previous_closing_balance`, `TestStockClosingEntry.test_chained_closing_does_not_double_count_batch_rows`
 
@@ -1934,7 +2102,7 @@ Always include the item and warehouse pair. Add separate keys for direct and chi
 
 **Edge cases**
 
-- Direct and child batch keys are appended independently.
+- Direct and child batch keys are appended independently, so a ledger row carrying both with the same batch contributes to that batch key twice.
 
 **Evidence** [stock_closing_entry.py L681–723](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L681-L723) `StockClosing.get_keys`
 
@@ -1995,6 +2163,10 @@ Group by the tuple of values. For an existing group add child quantity when non-
 - An aggregate for the tuple already exists.
 - Replace accumulated quantity only when child quantity is null, movement is falsy and the recorded balance is non-null.
 
+**Edge cases**
+
+- The replacement by the recorded balance applies to every key the row contributes to, including batch and dimension keys.
+
 **Porting notes**
 
 - Different dimension fields with identical value tuples can share a group.
@@ -2013,7 +2185,7 @@ New value change = prior total + attributed contribution.
 
 ### E-STK-LEDGER-092 · Read opening balances
 
-`integration` · trigger `called-by:StockClosing.get_stock_closing_balance` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
+`integration` · trigger `called-by:get_stock_closing_balance in the Batch-Wise Balance History report` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
 
 Return an empty list without a previous closing. Otherwise select all columns of its balances. Use equality or membership for ordinary filters. For the dimension key recognize only the unset tuple and match null or blank. Batch mode additionally requires non-null batch and null or blank dimension key. Batch mode defaults off. Normalize dictionary arguments to a framework mapping. Only list and tuple values trigger membership for ordinary fields. Return dictionary rows without explicit sorting or a row limit.
 
@@ -2021,7 +2193,11 @@ Return an empty list without a previous closing. Otherwise select all columns of
 
 - Other dimension key filters have no effect.
 
-**Evidence** [stock_closing_entry.py L725–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L753) `StockClosing.get_stock_closing_balance`
+**Edge cases**
+
+- A blank batch value still passes the non-null batch test of batch mode.
+
+**Evidence** [stock_closing_entry.py L725–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L753) `StockClosing.get_stock_closing_balance`; [batch_wise_balance_history.py L110–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L110-L128) `get_stock_closing_balance`
 
 **Tests cited** `TestStockClosingEntryDates.test_stock_balance_filters_apply_to_closing_opening`
 
@@ -2043,15 +2219,19 @@ The closing dashboard lists Stock Closing Balance records by their `stock_closin
 
 ### E-STK-LEDGER-094 · Prune resolved requests
 
-`automation` · trigger `called-by:RepostItemValuation.clear_old_logs` · applies to Repost Item Valuation · confidence high
+`automation` · trigger `scheduler:daily_maintenance (framework log cleanup through Log Settings)` · applies to Repost Item Valuation · confidence high
 
-Clear logs with their references only for Completed or Skipped requests created strictly before now minus the supplied days. Falsy retention defaults to 90 days. In batches of 1000 names permanently delete attached files ignoring permissions, remove linked Comment, Version, ToDo, DocShare, View Log, Document Follow and Notification Log rows, then delete the requests.
+Clear logs with their references only for Completed or Skipped requests created strictly before now minus the supplied days. Falsy retention defaults to 90 days. In batches of 1000 names permanently delete attached files ignoring permissions, remove linked Comment, Version, ToDo, DocShare, View Log, Document Follow and Notification Log rows, then delete the requests. The application registers this document type for framework log cleanup with a retention of 60 days, and Log Settings passes its configured number of days, so 90 applies only when no value is passed. Request rows are deleted directly, so their deletion hooks do not run.
 
 **Conditions**
 
 - Other statuses and the boundary instant are retained.
 
-**Evidence** [repost_item_valuation.py L92–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L92-L100) `RepostItemValuation.clear_old_logs`; [__init__.py L11–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/__init__.py#L11-L19) `<module>`; [__init__.py L22–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/__init__.py#L22-L35) `clear_logs_with_references`
+**Settings**
+
+- Log Settings row for Repost Item Valuation sets the retention days, registered with 60.
+
+**Evidence** [repost_item_valuation.py L92–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L92-L100) `RepostItemValuation.clear_old_logs`; [__init__.py L11–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/__init__.py#L11-L19) `<module>`; [__init__.py L22–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/__init__.py#L22-L35) `clear_logs_with_references`; [hooks.py L792–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L792-L794) `<module>`; [log_settings.py L89–97](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/log_settings/log_settings.py#L89-L97) `LogSettings.clear_logs`; [hooks.py L343–350](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/hooks.py#L343-L350) `<module>`
 
 **Tests cited** `TestRepostItemValuation.test_clear_old_logs`
 
@@ -2059,50 +2239,25 @@ Clear logs with their references only for Completed or Skipped requests created 
 
 <a id="e-stk-ledger-095"></a>
 
-### E-STK-LEDGER-095 · Order request validation
+### E-STK-LEDGER-095 · Order of request validation
 
 `state` · trigger `validate` · applies to Repost Item Valuation · confidence high
 
-Default only a null time to now and require a date. Clear accounting-only mode outside Transaction and reject accounting-only GL Entry before checking write access and deriving company from the transaction or warehouse. Require stock updates on sales and purchase invoices outside accounting-only mode and permit recalculation only for Transaction requests on Purchase Receipt or stock-updating Purchase Invoice. Enforce inclusive period and stock closing cutoffs and applicable accounting periods, including active affected pairs from the posting instant for perpetual inventory outside accounting-only work. Prepare existing status or Queued without writing, clear the pair for Transaction and always enable negative stock. Apply account and stock date and age freezes with their role exceptions, warning for authorized account overrides, then disable recreation outside Transaction and refuse recreation for serialized or batched candidates including active submitted voucher bundles.
-
-**Conditions**
-
-- The entry needs a posting date. Only null time defaults to now. Accounting-only mode requires Transaction and excludes GL Entry. Company resolution requires write access.
-- Outside accounting-only mode both invoice types require stock updates. Rate recalculation requires Transaction plus a Purchase Receipt or a stock-updating Purchase Invoice.
-- Apply the submitted period and protected stock closing cutoffs inclusively. The current accounting period check requires a voucher type. Later period checks require perpetual inventory, stock work and affected pairs, excluding the source number if given and applicable role exemptions.
-- An authorized account freeze user gets a warning at or before the cutoff. Stock authorization exempts both the date and nonzero age restrictions.
-- Only Transaction retains recreation. Reject tracked items found through voucher movements or active submitted bundles of the same voucher type and number.
+Every validation of a repost request runs these steps in this order, and the first refusal stops the rest: default the posting time and require the date ([E-STK-LEDGER-096](/kb/rules/e-stk-ledger-1/#e-stk-ledger-096)); clear and check the accounting-only switch ([E-STK-LEDGER-097](/kb/rules/e-stk-ledger-1/#e-stk-ledger-097)); derive the company ([E-STK-LEDGER-107](/kb/rules/e-stk-ledger-1/#e-stk-ledger-107)); require stock-updating invoices ([E-STK-LEDGER-098](/kb/rules/e-stk-ledger-1/#e-stk-ledger-098)); check recalculation eligibility ([E-STK-LEDGER-099](/kb/rules/e-stk-ledger-1/#e-stk-ledger-099)); check period closing, accounting period and stock closing cutoffs ([E-STK-LEDGER-101](/kb/rules/e-stk-ledger-1/#e-stk-ledger-101), [E-STK-LEDGER-398](/kb/rules/e-stk-ledger-4/#e-stk-ledger-398), [E-STK-LEDGER-102](/kb/rules/e-stk-ledger-1/#e-stk-ledger-102)); check later vouchers in closed periods ([E-STK-LEDGER-103](/kb/rules/e-stk-ledger-1/#e-stk-ledger-103)); prepare the status ([E-STK-LEDGER-108](/kb/rules/e-stk-ledger-1/#e-stk-ledger-108)); reset scope inputs ([E-STK-LEDGER-106](/kb/rules/e-stk-ledger-1/#e-stk-ledger-106)); check the account freeze ([E-STK-LEDGER-105](/kb/rules/e-stk-ledger-1/#e-stk-ledger-105)) and the stock freeze ([E-STK-LEDGER-503](/kb/rules/e-stk-ledger-4/#e-stk-ledger-503)); and finally reset and check ledger recreation ([E-STK-LEDGER-100](/kb/rules/e-stk-ledger-1/#e-stk-ledger-100)).
 
 **Steps**
 
-1. Normalize posting inputs and accounting scope and reject an invalid accounting source before company resolution.
-2. Check invoice stock updates, recalculation eligibility, closed periods and later transactions.
-3. Prepare the processing status and reset scope-specific inputs.
-4. Enforce account and stock freezes before normalizing and checking recreation.
+1. Normalize time, accounting scope and company.
+2. Check the voucher type restrictions and closed periods.
+3. Prepare status and reset inputs.
+4. Check freezes, then recreation.
 
-**Settings**
+**Edge cases**
 
-- Company `accounts_frozen_till_date` sets the cutoff and `role_allowed_for_frozen_entries` identifies exceptions.
-- Stock Settings `stock_frozen_upto` and `stock_auth_role` define the inclusive freeze and exception.
-- Stock Settings `stock_frozen_upto_days` sets the age and `stock_auth_role` permits exceptions.
+- The company is derived before the invoice, period and freeze checks, so all of them use the derived company.
+- Recalculation and invoice checks see item and warehouse values that are cleared only later.
 
-**Refused when**
-
-- Refuse a request without a posting date and request the missing date.
-- Refuse an accounting-only request against a GL Entry as an unsupported voucher type.
-- Deny company resolution without write permission.
-- For stock processing, reject a Sales Invoice or Purchase Invoice with stock updates off and identify the invoice.
-- Refuse a recalculation request for any ineligible basis or voucher and identify Purchase Receipt and stock-updating Purchase Invoice as the eligible transaction sources.
-- Reject a date through the company’s latest submitted period end and report the cutoff.
-- Reject a voucher type closed in a matching enabled accounting period when the user lacks its exemption. Identify the closed period.
-- Reject dates through a protected closing end and link the closing with its date.
-- When a later affected voucher is closed without an exemption, raise `ClosedAccountingPeriod` and identify the starting date, voucher and period.
-- On or before the account freeze, refuse users outside the designated role, including when no role is configured. Identify the company and cutoff and suggest changing the date or using an authorized user.
-- When the date is frozen without a stock role exception, report the cutoff and suggest changing it or using an authorized poster.
-- When the age reaches the nonzero freeze threshold without an exemption, explain the age limit and identify the setting and authorized role.
-- List and reject all candidate items marked for serial or batch tracking.
-
-**Evidence** [repost_item_valuation.py L108–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L108-L122) `RepostItemValuation.validate`; [repost_item_valuation.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L358-L359) `RepostItemValuation.validate_stock_freeze`; [repost_item_valuation.py L124–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L124-L129) `RepostItemValuation.set_default_posting_time`; [repost_item_valuation.py L131–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L131-L133) `RepostItemValuation.reset_repost_only_accounting_ledgers`; [repost_item_valuation.py L135–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L135-L146) `RepostItemValuation.validate_repost_only_accounting_ledgers`; [repost_item_valuation.py L375–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L375-L381) `RepostItemValuation.set_company`; [repost_item_valuation.py L374–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L374-L374) `<module>`; [repost_item_valuation.py L148–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L148-L158) `RepostItemValuation.validate_update_stock`; [repost_item_valuation.py L160–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L160-L166) `RepostItemValuation.validate_recalculate_valuation_rate`; [repost_item_valuation.py L168–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L168-L178) `RepostItemValuation.can_recalculate_valuation_rate`; [repost_item_valuation.py L211–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L211-L231) `RepostItemValuation.validate_period_closing_voucher`; [repost_item_valuation.py L322–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L322-L331) `RepostItemValuation.get_max_period_closing_date`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`; [repost_item_valuation.py L233–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L233-L242) `RepostItemValuation.validate_period_closing_voucher`; [repost_item_valuation.py L314–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L314-L319) `RepostItemValuation.get_closing_stock_balance`; [stock_closing_entry.py L29–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L29-L35) `apply_unscoped_filters`; [stock_closing_entry.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L26) `<module>`; [stock_closing_entry.py L38–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L38-L45) `get_closing_entry_for_closed_period`; [stock_closing_entry.py L82–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L82-L84) `<module>`; [stock_closing_entry.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L83-L84) `_get_completed_closing_entry`; [stock_closing_entry.py L87–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L87-L103) `get_completed_closing_entry`; [repost_item_valuation.py L248–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L248-L269) `RepostItemValuation.validate_later_vouchers_in_closed_period`; [repost_item_valuation.py L271–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L271-L279) `RepostItemValuation.get_item_warehouses_to_repost`; [stock_ledger.py L724–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L724-L742) `get_items_to_be_repost`; [repost_item_valuation.py L281–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L281-L312) `RepostItemValuation.get_later_voucher_in_closed_period`; [repost_item_valuation.py L383–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L383-L390) `RepostItemValuation.set_status`; [repost_item_valuation.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L102-L103) `RepostItemValuation.on_discard`; [repost_item_valuation.py L361–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L361-L366) `RepostItemValuation.reset_field_values`; [repost_item_valuation.py L333–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L333-L356) `RepostItemValuation.validate_accounts_freeze`; [user.py L465–481](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/user.py#L465-L481) `get_users_with_role`; [stock_ledger_entry.py L453–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L467) `check_stock_frozen_date`; [stock_ledger_entry.py L482–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L482-L493) `throw_stock_freeze_error`; [stock_ledger_entry.py L469–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L469-L479) `check_stock_frozen_date`; [repost_item_valuation.py L244–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L244-L246) `RepostItemValuation.reset_recreate_stock_ledgers`; [repost_item_valuation.py L180–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L180-L209) `RepostItemValuation.validate_recreate_stock_ledgers`; [__init__.py L79–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L90) `is_perpetual_inventory_enabled`
+**Evidence** [repost_item_valuation.py L108–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L108-L122) `RepostItemValuation.validate`
 
 **Tests cited** `TestRepostItemValuation.test_repost_refused_inside_stock_freeze`
 
@@ -2224,18 +2379,17 @@ Clear recreation outside Transaction during validation. When enabled, collect vo
 
 `validation` · trigger `validate` · applies to Repost Item Valuation · confidence high
 
-Find the greatest submitted period end for the company. A missing maximum permits the request to continue. If a voucher type is present also pass company, posting date and type to accounting period validation. For a matching enabled company period closing this type on the posting date inclusive, require the first result’s nonempty exempt role among the user’s roles. The query is unordered.
+The request is refused when its posting date is on or before the greatest `period_end_date` of the submitted Period Closing Voucher records of the request company. When the company has no submitted voucher the check passes. The message shows that end date.
 
 **Conditions**
 
-- The closing cutoff is inclusive.
+- The cutoff is inclusive.
 
 **Refused when**
 
-- Refuse dates on or before the maximum end and give that date.
-- Reject creation or cancellation of accounting movements in the identified closed period.
+- Refuse a posting date on or before the latest submitted period end and report that date.
 
-**Evidence** [repost_item_valuation.py L211–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L211-L231) `RepostItemValuation.validate_period_closing_voucher`; [repost_item_valuation.py L322–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L322-L331) `RepostItemValuation.get_max_period_closing_date`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`
+**Evidence** [repost_item_valuation.py L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L211-L217) `RepostItemValuation.validate_period_closing_voucher`; [repost_item_valuation.py L322–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L322-L331) `RepostItemValuation.get_max_period_closing_date`
 
 ---
 
@@ -2254,6 +2408,10 @@ For the request company, find the latest submitted Completed company-wide stock 
 **Refused when**
 
 - Reject reposting through the closing and link the closing with its date.
+
+**Edge cases**
+
+- The eligible closing ends on or before the latest period closing cutoff, which the preceding period voucher check already refuses, so in the normal validation order this refusal is not expected to fire.
 
 **Evidence** [repost_item_valuation.py L233–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L233-L242) `RepostItemValuation.validate_period_closing_voucher`; [repost_item_valuation.py L314–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L314-L319) `RepostItemValuation.get_closing_stock_balance`; [stock_closing_entry.py L29–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L29-L35) `apply_unscoped_filters`; [stock_closing_entry.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L26) `<module>`; [stock_closing_entry.py L38–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L38-L45) `get_closing_entry_for_closed_period`; [stock_closing_entry.py L82–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L82-L84) `<module>`; [stock_closing_entry.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L83-L84) `_get_completed_closing_entry`; [stock_closing_entry.py L87–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L87-L103) `get_completed_closing_entry`
 
@@ -2280,6 +2438,10 @@ Skip accounting-only requests and companies without perpetual inventory. Transac
 **Refused when**
 
 - Reject a conflict with `ClosedAccountingPeriod`, identifying start date, voucher and period.
+
+**Edge cases**
+
+- A Transaction request whose voucher has no ledger rows yet yields no pairs and skips this check.
 
 **Evidence** [repost_item_valuation.py L248–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L248-L269) `RepostItemValuation.validate_later_vouchers_in_closed_period`; [repost_item_valuation.py L271–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L271-L279) `RepostItemValuation.get_item_warehouses_to_repost`; [stock_ledger.py L724–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L724-L742) `get_items_to_be_repost`; [__init__.py L79–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L90) `is_perpetual_inventory_enabled`
 
@@ -2328,6 +2490,8 @@ Without a freeze date or after that date no restriction applies. On or before th
 **Edge cases**
 
 - An authorized user sees a warning about the effect on frozen accounts and can proceed.
+- Administrator is never in the role member list, so Administrator is refused on a frozen date too.
+- The check applies to accounting-only requests as well.
 
 **Evidence** [repost_item_valuation.py L333–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L333-L356) `RepostItemValuation.validate_accounts_freeze`; [user.py L465–481](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/user.py#L465-L481) `get_users_with_role`
 
@@ -2357,7 +2521,7 @@ Clear item and warehouse for Transaction and retain them otherwise. Always enabl
 
 `permission` · trigger `api:erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.RepostItemValuation.set_company` · applies to Repost Item Valuation · confidence high
 
-Require write permission. For a transaction copy the cached voucher company. Otherwise use the cached warehouse company if a warehouse is set and leave the existing company alone when absent.
+Require write permission. For a transaction copy the cached voucher company. Otherwise use the cached warehouse company if a warehouse is set and leave the existing company alone when absent. The permission check also runs during every validation; it is bypassed by documents created with the ignore-permissions flag, as the generated accounting-only requests are. The form also calls this method when the voucher type and number are both set.
 
 **Conditions**
 
@@ -2367,7 +2531,7 @@ Require write permission. For a transaction copy the cached voucher company. Oth
 
 - Deny company resolution without write permission.
 
-**Evidence** [repost_item_valuation.py L375–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L375-L381) `RepostItemValuation.set_company`; [repost_item_valuation.py L374–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L374-L374) `<module>`
+**Evidence** [repost_item_valuation.py L375–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L375-L381) `RepostItemValuation.set_company`; [repost_item_valuation.py L374–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L374-L374) `<module>`; [repost_item_valuation.py L112–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L112-L112) `RepostItemValuation.validate`; [repost_item_valuation.py L1114–1115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L1114-L1115) `make_reposting_for_accounting_ledgers`; [repost_item_valuation.js L177–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L177-L180) `<module>`
 
 ---
 
@@ -2399,6 +2563,11 @@ On cancellation or trash, force-delete files attached to this request’s `repos
 
 - Only files matching document type, name and field qualify.
 
+**Edge cases**
+
+- Cancellation changes no processing status here, so a cancelled request keeps the status it had, for example Failed or Completed.
+- Unlike the successful-run cleanup, this deletion does not ask for permanent deletion.
+
 **Evidence** [repost_item_valuation.py L368–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L368-L369) `RepostItemValuation.on_cancel`; [repost_item_valuation.py L371–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L371-L372) `RepostItemValuation.on_trash`; [repost_item_valuation.py L392–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L392-L397) `RepostItemValuation.clear_attachment`; [repost_item_valuation.py L756–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L756-L765) `get_reposting_data_file_names`
 
 **Tests cited** `TestRepostItemValuation.test_remove_attached_file`, `TestRepostItemValuation.test_clear_attachment_skips_referenced_data_file`
@@ -2411,7 +2580,7 @@ On cancellation or trash, force-delete files attached to this request’s `repos
 
 `automation` · trigger `on_submit` · applies to Repost Item Valuation · confidence high
 
-On submission mark submitted Completed stock closings for the company ending on or after the posting date Outdated. Lock matching rows for update and skip locked rows. Run the repost immediately only in tests when neither suppression flag is set. The separate immediate method calls the worker directly.
+On submission mark submitted Completed stock closings for the company ending on or after the posting date Outdated. Lock matching rows for update and skip locked rows. Run the repost immediately only in tests when neither suppression flag is set. The separate immediate method calls the worker directly. Outside tests submission does not process the request, which stays queued for the scheduled jobs.
 
 **Conditions**
 
@@ -2450,7 +2619,7 @@ Before cancellation check the request status. Only Queued or In Progress prevent
 
 ### E-STK-LEDGER-112 · Restart saved failures
 
-`state` · trigger `api:erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.RepostItemValuation.restart_reposting` · applies to Repost Item Valuation · confidence high
+`state` · trigger `api:erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.RepostItemValuation.restart_reposting (form Restart button shown for submitted Failed requests, and bulk restart)` · applies to Repost Item Valuation · confidence high
 
 On POST reload from storage before checking write permission. For a submitted Failed request set Queued, zero both indices, repost count, total vouchers and posted count, clear distinct pairs, saved work and attachments, then update the database directly. Delete progress-field attachments forcibly ignoring permissions and clear the file link if populated. The reset does not explicitly clear the error log.
 
@@ -2470,7 +2639,12 @@ On POST reload from storage before checking write permission. For a submitted Fa
 - Refuse a caller without write access.
 - Refuse any other stored state and explain the submitted failure requirement.
 
-**Evidence** [repost_item_valuation.py L430–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L430-L445) `RepostItemValuation.restart_reposting`; [repost_item_valuation.py L429–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L429-L429) `<module>`; [repost_item_valuation.py L368–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L368-L369) `RepostItemValuation.on_cancel`; [repost_item_valuation.py L371–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L371-L372) `RepostItemValuation.on_trash`; [repost_item_valuation.py L392–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L392-L397) `RepostItemValuation.clear_attachment`; [repost_item_valuation.py L756–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L756-L765) `get_reposting_data_file_names`
+**Edge cases**
+
+- The restart writes with a direct database update, so no validation such as freeze or period checks runs again.
+- A merged pair list is discarded, and the formerly merged requests stay queued to run on their own.
+
+**Evidence** [repost_item_valuation.py L430–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L430-L445) `RepostItemValuation.restart_reposting`; [repost_item_valuation.py L429–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L429-L429) `<module>`; [repost_item_valuation.py L368–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L368-L369) `RepostItemValuation.on_cancel`; [repost_item_valuation.py L371–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L371-L372) `RepostItemValuation.on_trash`; [repost_item_valuation.py L392–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L392-L397) `RepostItemValuation.clear_attachment`; [repost_item_valuation.py L756–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L756-L765) `get_reposting_data_file_names`; [repost_item_valuation.js L89–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L89-L98) `<module>`
 
 **Tests cited** `TestRepostItemValuation.test_restart_only_failed_reposts`, `TestRepostItemValuation.test_restart_checks_the_saved_status`, `TestStockClosingEntryDates.test_restarted_repost_outdates_closing_made_while_it_failed`
 
@@ -2522,13 +2696,16 @@ For accounting-only deduplication find submitted Queued transaction accounting r
 
 `state` · trigger `called-by:RepostItemValuation.deduplicate_similar_repost` · applies to Repost Item Valuation · confidence high
 
-After completion, accounting-only work marks submitted Queued accounting-only Transaction requests for the same voucher type and number Skipped only when a reference is set and its request is Completed. It then returns. Otherwise only Item and Warehouse work proceeds. For item and warehouse requests mark other submitted Queued requests for the same pair and basis Skipped only if their combined posting time is strictly later and they were created no later than this run’s start, defaulting to now. If a saved coverage boundary exists for the pair require the later request to have `skip_unchanged_entries` equal to 1 and a posting instant strictly earlier than the boundary. An absent boundary adds no limit.
+This runs after a run ends as Completed. Accounting-only work only performs the skipping of [E-STK-LEDGER-114](/kb/rules/e-stk-ledger-1/#e-stk-ledger-114) and returns, and Transaction based work does nothing. For Item and Warehouse work, other submitted Queued Item and Warehouse requests for the same pair are marked Skipped when their combined posting instant is strictly later than this one and they were created no later than the start of this run, or now when no start is set. If a saved coverage end exists for the pair, the later request must also have `skip_unchanged_entries` equal to 1 and a posting instant strictly before that end; with no saved end no such limit applies.
 
 **Conditions**
 
-- The scheduler deduplicates after completion. The accounting branch requires a matching queued submitted accounting transaction with a reference to a Completed request.
 - The candidate is a different submitted Queued request for the same pair and basis, strictly later in posting time and created by the start cutoff.
 - When the pair has a coverage end, the candidate allows unchanged entries to be skipped and posts before that end.
+
+**Edge cases**
+
+- Only the pair of the request itself is used; the pairs of merged members do not extend this skipping.
 
 **Evidence** [repost_item_valuation.py L477–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L477-L502) `RepostItemValuation.deduplicate_similar_repost`; [repost_item_valuation.py L504–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L504-L505) `RepostItemValuation.get_item_wh_reposted_till`; [repost_item_valuation.py L507–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L507-L508) `RepostItemValuation.get_repost_started_at`; [stock_ledger.py L578–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L578-L581) `get_reposted_till_condition`; [repost_item_valuation.py L447–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L447-L467) `RepostItemValuation.skipped_similar_reposts`; [repost_item_valuation.py L469–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L469-L475) `RepostItemValuation.deduplicate_similar_repost`; [repost_item_valuation.py L1010–1023](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L1010-L1023) `_execute_reposting_entry`
 
@@ -2540,11 +2717,11 @@ After completion, accounting-only work marks submitted Queued accounting-only Tr
 
 <a id="e-stk-ledger-116"></a>
 
-### E-STK-LEDGER-116 · Decide whether to combine work
+### E-STK-LEDGER-116 · Decide whether to merge and store the merged list
 
 `state` · trigger `called-by:RepostItemValuation.merge_queued_item_reposts` · applies to Repost Item Valuation · confidence high
 
-Merge only fresh Item and Warehouse work without a saved list, progress file, landed cost or accounting-only flag. Require parallel processing off and no submitted Failed company pair request containing more than one saved row. Take at most 500 other submitted Queued company pair requests created by the run start, ordered by combined posting instant then creation. Exclude the same pair even if its date differs. Require matching negative stock, zero rate and skip-unchanged flags, and exclude landed cost, rate recalculation, recreation and accounting-only candidates. If any qualify, persist JSON containing the current request first then each selected request, with pair, posting date, time, combined instant and request name. Otherwise leave the list unchanged.
+A starting run merges other queued work only when it is Item and Warehouse based, has no saved work list, no progress file, no landed cost flag and no accounting-only flag, parallel reposting is off, and no submitted Failed pair request of the company holds a saved list longer than one. When candidates are selected ([E-STK-LEDGER-117](/kb/rules/e-stk-ledger-1/#e-stk-ledger-117)), the request stores in `items_to_be_repost` a JSON list with its own entry first and then each candidate, each entry holding item, warehouse, posting date, posting time, combined instant and request name. With no candidates nothing is stored.
 
 **Conditions**
 
@@ -2557,6 +2734,11 @@ Merge only fresh Item and Warehouse work without a saved list, progress file, la
 **Settings**
 
 - Stock Reposting Settings `enable_parallel_reposting` disables merging.
+
+**Edge cases**
+
+- A resumed run already has a saved list or progress file and therefore never merges again.
+- The merged candidates stay Queued until the run succeeds.
 
 **Evidence** [repost_item_valuation.py L514–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L514-L528) `RepostItemValuation.merge_queued_item_reposts`; [repost_item_valuation.py L530–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L530-L539) `RepostItemValuation.can_merge_queued_item_reposts`; [repost_item_valuation.py L598–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L598-L610) `has_failed_merged_repost`; [repost_item_valuation.py L613–638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L613-L638) `get_mergeable_item_reposts`; [repost_item_valuation.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L50-L50) `<module>`; [repost_item_valuation.py L641–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L641-L649) `get_repost_item`; [repost_item_valuation.py L507–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L507-L508) `RepostItemValuation.get_repost_started_at`
 
@@ -2580,6 +2762,10 @@ Take at most 500 other submitted Queued company pair requests created by the run
 - Negative permission, zero-rate permission and unchanged-entry skipping must agree.
 - Exclude landed cost, valuation recalculation, recreation and accounting-only requests.
 
+**Edge cases**
+
+- A candidate may be dated earlier than the merging request; each entry keeps its own posting instant for replay.
+
 **Evidence** [repost_item_valuation.py L613–638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L613-L638) `get_mergeable_item_reposts`; [repost_item_valuation.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L50-L50) `<module>`; [repost_item_valuation.py L507–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L507-L508) `RepostItemValuation.get_repost_started_at`
 
 **Tests cited** `TestRepostItemValuation.test_queued_item_reposts_are_merged_into_one_pass`, `TestRepostItemValuation.test_earlier_repost_of_same_item_wh_is_not_merged`
@@ -2598,7 +2784,11 @@ Decode the saved item list only using it when longer than one. Otherwise reconst
 
 - Skipping requires pair basis and additional members.
 
-**Evidence** [repost_item_valuation.py L541–547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L541-L547) `RepostItemValuation.get_item_reposts`; [repost_item_valuation.py L641–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L641-L649) `get_repost_item`; [repost_item_valuation.py L549–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L549-L559) `RepostItemValuation.skip_merged_reposts`
+**Edge cases**
+
+- The stock closing invalidation of the worker and the direct accounting dependency query use the posting date of the merging request only, not the earlier date a member might have.
+
+**Evidence** [repost_item_valuation.py L541–547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L541-L547) `RepostItemValuation.get_item_reposts`; [repost_item_valuation.py L641–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L641-L649) `get_repost_item`; [repost_item_valuation.py L549–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L549-L559) `RepostItemValuation.skip_merged_reposts`; [repost_item_valuation.py L669–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L669-L669) `repost`; [repost_item_valuation.py L851–857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L851-L857) `_get_directly_dependent_vouchers`
 
 **Tests cited** `TestRepostItemValuation.test_queued_item_reposts_are_merged_into_one_pass`, `TestRepostItemValuation.test_transfer_target_queued_before_the_transfer_is_reposted_once`
 
@@ -2610,13 +2800,17 @@ Decode the saved item list only using it when longer than one. Otherwise reconst
 
 `integration` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation · confidence high
 
-Load the source voucher and, for an internal supplier, set sales incoming rates for transfer first. Invoke voucher valuation recalculation and persist each resulting item valuation rate separately. The worker calls this before recreation for flagged Purchase Receipts and Purchase Invoices, even on the accounting-only path. The preparatory sales rates are in-memory inputs. Persist only each item valuation rate after [E-STK-LEDGER-481](/kb/rules/e-stk-ledger-5/#e-stk-ledger-481) through [E-STK-LEDGER-484](/kb/rules/e-stk-ledger-5/#e-stk-ledger-484).
+Load the source voucher and, for an internal supplier, set sales incoming rates for transfer first. Invoke voucher valuation recalculation and persist each resulting item valuation rate separately. The worker calls this before recreation for flagged Purchase Receipts and Purchase Invoices, even on the accounting-only path. The preparatory sales rates are in-memory inputs. Persist only each item valuation rate after [E-STK-LEDGER-481](/kb/rules/e-stk-ledger-4/#e-stk-ledger-481) through [E-STK-LEDGER-484](/kb/rules/e-stk-ledger-4/#e-stk-ledger-484).
 
 **Conditions**
 
 - The request targets Purchase Receipt or Purchase Invoice with recalculation enabled. Only internal suppliers receive preliminary sales pricing.
 
-**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`
+**Edge cases**
+
+- The source items are saved directly on the rows without saving the voucher, and this step is repeated every time the run is started again, because no progress marker records it.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [repost_item_valuation.py L666–678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L666-L678) `repost`
 
 **Tests cited** `TestRepostItemValuation.test_recalculate_valuation_rate_for_purchase_receipt`, `TestRepostItemValuation.test_recalculate_valuation_rate_skips_later_vouchers`
 
@@ -2637,9 +2831,23 @@ For a transaction with recreation enabled, write source document status 2 and up
 **Porting notes**
 
 - Source status is changed directly without a local restoration handler.
+- A failure is undone only by the rollback of the worker, so changes committed earlier stay.
+- No progress marker records that recreation ran, so a resumed run cancels and rebuilds the movements again.
 
-**Evidence** [repost_item_valuation.py L570–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L570-L578) `RepostItemValuation.recreate_stock_ledger_entries`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`
+**Evidence** [repost_item_valuation.py L570–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L570-L578) `RepostItemValuation.recreate_stock_ledger_entries`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [repost_item_valuation.py L695–701](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L695-L701) `repost`
 
 **Audit** round 1: inaccurate, then corrected
+
+---
+
+<a id="e-stk-ledger-121"></a>
+
+### E-STK-LEDGER-121 · Index request lookups
+
+`data-model` · trigger `on_doctype_update` · applies to Repost Item Valuation · confidence high
+
+Add indexes ordered by warehouse then item, and by voucher number then type then processing status.
+
+**Evidence** [repost_item_valuation.py L652–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L652-L654) `on_doctype_update`
 
 ---

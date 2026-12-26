@@ -1,5 +1,5 @@
 ---
-title: "E-STK-LEDGER: rules 361 to 480"
+title: "E-STK-LEDGER: rules 368 to 508"
 description: "Rule catalogue for Stock ledger, valuation, bins, reposting and stock closing, part 4 of 5."
 sidebar:
   hidden: true
@@ -10,155 +10,23 @@ pagefind: true
 
 Part 4 of 5 for [Stock ledger, valuation, bins, reposting and stock closing](/kb/inventory/e-stk-ledger/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
-<a id="e-stk-ledger-361"></a>
-
-### E-STK-LEDGER-361 · Transfer sales cost to purchases
-
-`calculation` · trigger `called-by:get_incoming_rate_for_inter_company_transfer` · applies to Stock Ledger Entry · confidence high
-
-Use the original detail link named for the scrubbed child type when present, otherwise the current detail. Purchase Receipt looks for a delivery note detail then packed delivery component. Other types use a sales invoice detail. Read its incoming rate or start at zero without a reference. Return it unchanged for outbound or rejected movements. For accepted stock add detail landed costs per absolute movement unit.
-
-**Conditions**
-
-- No landed amount is added for zero stock quantity.
-
-**Formula**
-
-Accepted rate = linked incoming rate + `landed_cost_voucher_amount` / absolute quantity for nonzero units.
-
-**Evidence** [stock_ledger.py L3654–3690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3654-L3690) `get_incoming_rate_for_inter_company_transfer`; [stock_ledger.py L3693–3699](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3693-L3699) `get_landed_cost_rate`
-
-**Tests cited** `TestStockLedgerEntry.test_transfer_invariants`
-
----
-
-<a id="e-stk-ledger-362"></a>
-
-### E-STK-LEDGER-362 · Sum earlier ledger changes
-
-`calculation` · trigger `called-by:get_stock_value_difference` · applies to Stock Ledger Entry · confidence high
-
-For the active item and warehouse sum value changes using the combined posting instant. With creation include equal instants only for earlier creations. Without it include the full instant. Exclude supplied detail while retaining null details, otherwise exclude supplied voucher number. Default the result to floating zero.
-
-**Conditions**
-
-- Detail exclusion takes precedence over voucher exclusion.
-
-**Formula**
-
-Cumulative amount = sum of eligible `stock_value_difference`.
-
-**Evidence** [stock_ledger.py L3714–3737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3714-L3737) `get_stock_value_difference`; [stock_ledger.py L3041–3047](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3041-L3047) `get_prior_ledger_condition`
-
-**Tests cited** `TestStockClosingEntry.test_adjustment_entry_write_off_uses_ledger_basis_for_batched_item`
-
----
-
-<a id="e-stk-ledger-363"></a>
-
-### E-STK-LEDGER-363 · Price tracked issue children
-
-`calculation` · trigger `called-by:get_serial_from_sabb` · applies to Stock Ledger Entry · confidence high
-
-Request-cache bundle children by parent in index order. A serial takes its absolute mapped incoming rate or zero. Other rows use absolute batch average unless a queue exists for FIFO or LIFO and the batch is pooled. In that case withdraw negative movement by magnitude or append a nonnegative layer at absolute batch average. Serialize the resulting queue onto the child. Resolve the method for this item and company under [E-STK-LEDGER-156](/kb/rules/e-stk-ledger-2/#e-stk-ledger-156). Decode the provider queue when present and measure value before and after withdrawal using [E-STK-LEDGER-054](/kb/rules/e-stk-ledger-1/#e-stk-ledger-054). The withdrawal uses no outgoing price preference. A missing batch average converts to zero.
-
-**Conditions**
-
-- Queue mutation requires all three queue, method and pooled batch tests.
-
-**Formula**
-
-Queue issue rate = absolute queue value change / absolute movement quantity.
-
-**Evidence** [stock_ledger.py L3741–3747](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3741-L3747) `get_serial_from_sabb`; [stock_ledger.py L3740–3740](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3740-L3740) `<module>`; [stock_ledger.py L3750–3784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3750-L3784) `get_incoming_rate_for_serial_and_batch`; [valuation.py L33–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L33-L41) `BinWiseValuation.get_total_stock_and_value`; [valuation.py L274–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L274-L281) `round_off_if_near_zero`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [utils.py L579–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L579-L579) `<module>`; [utils.py L592–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L592-L597) `clear_valuation_method_cache`; [valuation.py L102–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L102-L120) `FIFOValuation.remove_stock`; [valuation.py L212–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L212-L230) `LIFOValuation.remove_stock`
-
-**Tests cited** `TestStockLedgerEntry.test_batchwise_item_valuation_fifo`, `TestStockLedgerEntry.test_batchwise_item_valuation_moving_average`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
-<a id="e-stk-ledger-364"></a>
-
-### E-STK-LEDGER-364 · Identify production outputs
-
-`validation` · trigger `called-by:is_repack_entry` · applies to Stock Ledger Entry · confidence high
-
-Recognize repack by cached Stock Entry purpose and the broader production category by Manufacture or Repack. A manufactured finished good specifically requires a positive Stock Entry movement, Manufacture purpose and a marked finished detail.
-
-**Conditions**
-
-- Only the finished-good check requires a positive signed quantity and detail flag.
-
-**Evidence** [stock_ledger.py L3788–3789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3788-L3789) `is_repack_entry`; [stock_ledger.py L3792–3798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3792-L3798) `is_manufactured_finished_good`; [stock_ledger.py L3801–3802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3801-L3802) `is_manufacture_or_repack_entry`; [stock_ledger.py L3787–3787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3787-L3787) `<module>`
-
-**Tests cited** `TestStockLedgerEntry.test_fifo_dependent_consumption`, `TestStockLedgerEntry.test_fifo_multi_item_repack_consumption`
-
----
-
-<a id="e-stk-ledger-365"></a>
-
-### E-STK-LEDGER-365 · Trust a serial reconciliation balance
-
-`validation` · trigger `called-by:has_correct_data` · applies to Stock Ledger Entry · confidence high
-
-Request the previous pair balance at the posting time excluding the named entry. With no predecessor or a falsy balance accept the data. Otherwise require an active negative movement for the same voucher detail. A missing negative leg returns false. Use the last active pair row through that posting instant by descending posting and creation, without a lock or creation cutoff. This may select a later sibling. The negative leg lookup has no additional item, warehouse, time or voucher condition.
-
-**Conditions**
-
-- A nonzero preceding balance activates the detail check.
-
-**Evidence** [stock_ledger.py L3805–3827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3805-L3827) `has_correct_data`; [stock_ledger.py L2829–2847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2829-L2847) `get_previous_sle`; [stock_ledger.py L2850–2895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2850-L2895) `get_stock_ledger_entries`; [stock_ledger.py L2897–2940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2897-L2940) `get_stock_ledger_entries`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
-<a id="e-stk-ledger-366"></a>
-
-### E-STK-LEDGER-366 · Offer bin recalculation
-
-`permission` · trigger `client` · applies to Bin · confidence high
-
-On refresh show recalculation only to users with Repost Item Valuation write permission. Invoke the document method with the form frozen and show a two-second success alert on callback.
-
-**Conditions**
-
-- No write permission means no button.
-
-**Evidence** [bin.js L4–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.js#L4-L25) `<module>`
-
----
-
-<a id="e-stk-ledger-367"></a>
-
-### E-STK-LEDGER-367 · Filter request choices
-
-`integration` · trigger `client` · applies to Repost Item Valuation · confidence high
-
-On setup limit warehouse choices to leaves and additionally match a supplied company. Offer Purchase Receipt, Purchase Invoice, Delivery Note, Sales Invoice, Stock Entry, Stock Reconciliation and Subcontracting Receipt as voucher types. Install a submitted same-company voucher filter only if company exists at setup.
-
-**Conditions**
-
-- No voucher number filter is installed by this block without a company.
-
-**Evidence** [repost_item_valuation.js L4–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L4-L42) `<module>`
-
----
-
 <a id="e-stk-ledger-368"></a>
 
 ### E-STK-LEDGER-368 · Reset incompatible inputs
 
 `defaulting` · trigger `client` · applies to Repost Item Valuation · confidence high
 
-Changing to Transaction clears item and warehouse. Changing to Item and Warehouse clears voucher type and number. Changes to either voucher field request company resolution only when both are present.
+Changing `based_on` in the browser to Transaction clears `item_code` and `warehouse`, and changing it to Item and Warehouse clears `voucher_type` and `voucher_no`. A change to either voucher field calls the server method `set_company` only when both are filled. That method requires write permission on the request and, for Transaction requests, copies the company of the named voucher into `company`.
 
 **Conditions**
 
 - Other basis values clear nothing.
 
-**Evidence** [repost_item_valuation.js L49–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L49-L63) `<module>`; [repost_item_valuation.js L169–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L169-L182) `<module>`
+**Edge cases**
+
+- The browser does not call `set_company` when only the warehouse changes; a request by item and warehouse takes its company from the fetch on the warehouse ([E-STK-LEDGER-378](/kb/rules/e-stk-ledger-4/#e-stk-ledger-378)).
+
+**Evidence** [repost_item_valuation.js L49–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L49-L63) `<module>`; [repost_item_valuation.js L169–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L169-L182) `<module>`; [repost_item_valuation.py L374–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L374-L381) `RepostItemValuation.set_company`
 
 ---
 
@@ -168,13 +36,18 @@ Changing to Transaction clears item and warehouse. Changing to Item and Warehous
 
 `state` · trigger `client` · applies to Repost Item Valuation · confidence high
 
-Subscribe during setup unless Completed and display progress on refresh unless Completed. Process events only for the same named In Progress document. A truthy index replaces index and item list from the payload. A truthy posted count replaces posted and total voucher counts. Reset and redraw the dashboard even if neither count changes.
+When the request form is set up for a document that is not Completed, the browser subscribes to the `item_reposting_progress` event, and on each refresh of a request that is not Completed it draws the progress bars. An event is applied only when its `name` matches the open request and the status is In Progress. A truthy `current_index` overwrites both `current_index` and `items_to_be_repost` from the event, and a truthy `vouchers_posted` overwrites `total_vouchers` and `vouchers_posted`; the dashboard is then reset and redrawn.
 
 **Conditions**
 
 - Zero counters do not replace prior values.
+- The subscription is decided by the status at form setup.
 
-**Evidence** [repost_item_valuation.js L44–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L44-L47) `<module>`; [repost_item_valuation.js L65–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L65-L86) `<module>`; [repost_item_valuation.js L100–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L100-L102) `<module>`
+**Edge cases**
+
+- The server sends two different events: one with `current_index` and `total_reposting_count`, and one with `total_vouchers` and `vouchers_posted`. Neither carries `items_to_be_repost`, so applying the first kind clears the item list held by the form and the item and warehouse bar of [E-STK-LEDGER-371](/kb/rules/e-stk-ledger-4/#e-stk-ledger-371) is not drawn until the document is loaded again.
+
+**Evidence** [repost_item_valuation.js L44–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L44-L47) `<module>`; [repost_item_valuation.js L65–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L65-L86) `<module>`; [repost_item_valuation.js L100–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L100-L102) `<module>`; [stock_ledger.py L645–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L645-L654) `update_args_in_repost_item_valuation`; [stock_ledger.py L1392–1402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1392-L1402) `update_entries_after.publish_real_time_progress`
 
 ---
 
@@ -184,13 +57,17 @@ Subscribe during setup unless Completed and display progress on refresh unless C
 
 `automation` · trigger `client` · applies to Repost Item Valuation · confidence high
 
-On refresh a submitted Failed request gets a primary restart action that calls the document method and reloads on callback. A submitted Queued request gets the site-wide execution action and reports a background start only on a truthy response.
+On refresh, a submitted request (`docstatus` 1) with status Failed gets a primary restart button that calls `restart_reposting` and then reloads the document ([E-STK-LEDGER-112](/kb/rules/e-stk-ledger-1/#e-stk-ledger-112)). A submitted request with status Queued gets a start button that calls `execute_repost_item_valuation`, which dispatches the site-wide reposting job rather than only this request ([E-STK-LEDGER-136](/kb/rules/e-stk-ledger-2/#e-stk-ledger-136)). The browser reports a background start only when the call returns a truthy value, so a refusal for being outside the allowed time slot is not reported as started.
 
 **Conditions**
 
 - Other statuses and unsubmitted documents get neither action.
 
-**Evidence** [repost_item_valuation.js L88–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L88-L120) `<module>`; [repost_item_valuation.js L159–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L159-L167) `<module>`
+**Edge cases**
+
+- The buttons are not conditioned on the user permissions in the browser; the server methods check write permission.
+
+**Evidence** [repost_item_valuation.js L88–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L88-L120) `<module>`; [repost_item_valuation.js L159–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js#L159-L167) `<module>`; [repost_item_valuation.py L1072–1096](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L1072-L1096) `execute_repost_item_valuation`
 
 **Tests cited** `TestStockRepostingSettings.test_manual_start_outside_timeslot_is_not_reported_as_started`
 
@@ -208,6 +85,11 @@ Parse the saved work list for its length or use zero. Show pair progress only ab
 
 - The voucher denominator has no separate zero guard.
 
+**Edge cases**
+
+- A live progress event can clear `items_to_be_repost` in the form ([E-STK-LEDGER-369](/kb/rules/e-stk-ledger-4/#e-stk-ledger-369)), after which the list length is zero and no item and warehouse bar is drawn.
+- The voucher bar is drawn even when only one item and warehouse pair exists or the request is by Item and Warehouse.
+
 **Formula**
 
 Pair percent = 100 × `current_index` / list length. Voucher percent = 100 × `vouchers_posted` / `total_vouchers`.
@@ -218,17 +100,17 @@ Pair percent = 100 × `current_index` / list length. Voucher percent = 100 × `v
 
 <a id="e-stk-ledger-372"></a>
 
-### E-STK-LEDGER-372 · Color and restart list rows
+### E-STK-LEDGER-372 · Colour list rows and restart selected requests
 
 `integration` · trigger `client` · applies to Repost Item Valuation · confidence high
 
-Use green for Completed, red for Queued or Failed, orange for In Progress and blue otherwise. The named states filter by status. On load add a bulk restart action for selected Failed entries. Load status, name, voucher type and voucher number. The blue fallback supplies a boolean indicator argument instead of a status equality filter.
+The request list shows Completed in green, Queued and Failed in red, In Progress in orange and any other status in blue; the four named statuses also act as a status filter, while the blue fallback passes a boolean in place of a filter. The list offers a bulk restart action that sends the names of all ticked rows, whatever their status, together with a `status` value of Failed to `bulk_restart_reposting`. That server method accepts only `names`, so the framework drops the extra value, and the method itself skips every request whose status is not Failed. The list refreshes after a successful response.
 
 **Conditions**
 
-- The selection call filters for Failed.
+- The browser does not filter the ticked rows by status.
 
-**Evidence** [repost_item_valuation_list.js L1–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation_list.js#L1-L27) `<module>`
+**Evidence** [repost_item_valuation_list.js L1–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation_list.js#L1-L27) `<module>`; [repost_item_valuation.py L581–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L581-L595) `bulk_restart_reposting`; [base_list.js L637–649](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/list/base_list.js#L637-L649) `<module>`; [__init__.py L1164–1171](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1164-L1171) `call`; [__init__.py L1192–1213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1192-L1213) `get_newargs`
 
 ---
 
@@ -238,13 +120,17 @@ Use green for Completed, red for Queued or Failed, orange for In Progress and bl
 
 `automation` · trigger `client` · applies to Stock Closing Entry · confidence high
 
-On refresh show generation for Queued or Failed and regeneration for Completed or Outdated. Both calls freeze the form and reload after callback. Other states show neither action. The list uses the status as a filter and derives color through the framework.
+On refresh the closing form offers a generate button when the status is Queued or Failed, calling `enqueue_job`, and a regenerate button when the status is Completed or Outdated, calling `regenerate_closing_balance`. Both calls freeze the screen and reload the document after the callback. Draft, In Progress and Cancelled entries get neither button. The list shows the status with a colour guessed by the framework and lets it be used as a filter.
 
 **Conditions**
 
-- The buttons depend on status alone.
+- The buttons depend on status alone; the browser checks neither the document status nor permissions.
 
-**Evidence** [stock_closing_entry.js L4–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.js#L4-L39) `<module>`; [stock_closing_entry_list.js L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry_list.js#L1-L10) `<module>`
+**Edge cases**
+
+- Both server methods require write permission and check that the entry is submitted before doing any work.
+
+**Evidence** [stock_closing_entry.js L4–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.js#L4-L39) `<module>`; [stock_closing_entry_list.js L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry_list.js#L1-L10) `<module>`; [stock_closing_entry.py L339–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L339-L346) `StockClosingEntry.enqueue_job`; [stock_closing_entry.py L359–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L359-L366) `StockClosingEntry.regenerate_closing_balance`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -270,7 +156,7 @@ Whenever the ledger entry form refreshes, hide the page’s secondary button wit
 
 `integration` · trigger `client` · applies to Stock Reposting Settings · confidence high
 
-Every refresh adds an item-based conversion action. Invoke the settings document conversion method and reload only when the response carries no exception.
+Every refresh of Stock Reposting Settings adds a button to convert to item based reposting, whether or not `item_based_reposting` is already set. It calls the settings method `convert_to_item_wh_reposting`, described by [E-STK-LEDGER-031](/kb/rules/e-stk-ledger-1/#e-stk-ledger-031), and reloads the form only when the response carries no exception.
 
 **Conditions**
 
@@ -286,13 +172,17 @@ Every refresh adds an item-based conversion action. Invoke the settings document
 
 <a id="e-stk-ledger-376"></a>
 
-### E-STK-LEDGER-376 · Define a bin
+### E-STK-LEDGER-376 · Define the bin record and its identity
 
 `data-model` · trigger `called-by:schema` · applies to Bin · confidence high
 
-Use a random hash name and required read-only Item and Warehouse links. All balances and commitments are read-only floats. Explicitly default actual, ordered, requested, sales-reserved and reserved stock to zero. Link stock unit to UOM and fetch company from warehouse. Hide the toolbar, enable quick entry and order by ascending creation using item as title. Store valuation rate and stock value as read-only floats. Use item and warehouse as search fields.
+A Bin is the stock summary record with a random hash name. It requires the `item_code` link to Item and the `warehouse` link to Warehouse, both read-only, shown in the list and offered as standard filters, with a search index on `warehouse`. The type is marked `in_create`, so users are not offered manual creation, hides the toolbar, enables quick entry, searches by `item_code` and `warehouse`, uses `item_code` as the title and sorts by `creation` ascending. It is not submittable.
 
-**Evidence** [bin.py L24–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L24-L48) `<module>`; [bin.json L1–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L1-L103) `<module>`; [bin.json L104–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L104-L170) `<module>`; [bin.json L191–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L191-L197) `<module>`; [bin.json L222–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L222-L232) `<module>`; [bin.json L271–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L271-L278) `<module>`; [bin.json L104–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L104-L197) `<module>`
+**Edge cases**
+
+- The pair of item and warehouse is made unique by the database constraint of the bin controller, stated in [E-STK-LEDGER-004](/kb/rules/e-stk-ledger-1/#e-stk-ledger-004).
+
+**Evidence** [bin.py L24–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L24-L48) `<module>`; [bin.json L1–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L1-L70) `<module>`; [bin.json L222–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L222-L232) `<module>`; [bin.json L271–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L271-L278) `<module>`
 
 ---
 
@@ -314,7 +204,7 @@ Sales User, Purchase User and Stock User can read, report, print and email. Stoc
 
 `data-model` · trigger `called-by:schema` · applies to Repost Item Valuation · confidence high
 
-Use a submittable hash-named record with import and bulk edit enabled. Require basis defaulting to Transaction and always require posting date. For Transaction show and require document type and its dynamic voucher link, fetching date and time as read-only from the voucher. For Item and Warehouse show and require both corresponding links. Fetch company from warehouse. Item and Warehouse mode leaves both posting fields editable. The posting time and company lack a mandatory flag.
+Repost Item Valuation is a submittable document with a random hash name, with import and bulk edit enabled. `based_on` is mandatory, offers Transaction or Item and Warehouse and defaults to Transaction, and `posting_date` is always mandatory. For Transaction the form shows and requires `voucher_type` (a link to DocType) and `voucher_no` (a dynamic link using it), and `posting_date` and `posting_time` are fetched from the voucher and read-only. For Item and Warehouse it shows and requires `item_code` (Item) and `warehouse` (Warehouse), and the two posting fields are editable. `company` links to Company, is fetched from `warehouse.company` and, like `posting_time`, is not mandatory. `voucher_type` and `voucher_no` are list columns and standard filters.
 
 **Conditions**
 
@@ -326,15 +216,20 @@ Use a submittable hash-named record with import and bulk edit enabled. Require b
 
 <a id="e-stk-ledger-379"></a>
 
-### E-STK-LEDGER-379 · Initialize request options and progress
+### E-STK-LEDGER-379 · Declare request options and progress fields
 
 `defaulting` · trigger `called-by:schema` · applies to Repost Item Valuation · confidence high
 
-Read-only status starts Queued and permits In Progress, Completed, Skipped, Failed and Cancelled. Negative stock defaults on. Landed cost, zero rate, hidden recalculation, hidden unchanged skipping, scheduler origin, recreation and accounting-only switches default off. Show recreation and accounting-only for Transaction, reference for accounting-only, error section for Failed and scheduler marker only when true. Do not copy status, amendment link, error, scheduler flag, work list, indices, totals, posted count or progress attachment. Hide work list and indices, default accounting index to zero and keep progress fields read-only. Keep the accounting reference read-only, hide the voucher progress section and suppress the list and current item index in print.
+`status` is read-only, starts as Queued and allows In Progress, Completed, Skipped, Failed and Cancelled. The check `allow_negative_stock` defaults to 1, while `via_landed_cost_voucher`, `allow_zero_rate`, `recalculate_valuation_rate`, `skip_unchanged_entries`, `created_by_scheduler`, `recreate_stock_ledgers` and `repost_only_accounting_ledgers` default to 0; `recalculate_valuation_rate` and `skip_unchanged_entries` are hidden. `recreate_stock_ledgers` and `repost_only_accounting_ledgers` are shown only for Transaction, the read-only and search-indexed `reposting_reference` only for accounting-only requests, `error_log` sits in a section shown only for Failed, and `created_by_scheduler` shows only when set. `items_to_be_repost` (code), `current_index` and `gl_reposting_index` (integers, the latter defaulting to 0) are hidden and read-only; `total_reposting_count`, `total_vouchers`, `vouchers_posted` (integers) and the `reposting_data_file` attachment are read-only. Amendment copies none of `status`, `error_log`, `amended_from`, `created_by_scheduler`, the progress fields or the attachment.
 
 **Conditions**
 
-- The amendment link is read-only and hidden in print.
+- The amendment link and progress fields are never edited by the user.
+
+**Edge cases**
+
+- `amended_from` is read-only and hidden in print; `items_to_be_repost` and `current_index` are also hidden in print.
+- The section holding `total_vouchers` and `vouchers_posted` is hidden.
 
 **Evidence** [repost_item_valuation.py L53–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L53-L89) `<module>`; [repost_item_valuation.json L79–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json#L79-L115) `<module>`; [repost_item_valuation.json L151–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json#L151-L234) `<module>`; [repost_item_valuation.json L235–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json#L235-L290) `<module>`
 
@@ -354,13 +249,13 @@ System Manager, Stock Manager and Accounts Manager can create, read, write, dele
 
 <a id="e-stk-ledger-381"></a>
 
-### E-STK-LEDGER-381 · Define closing snapshots
+### E-STK-LEDGER-381 · Define closing snapshot rows
 
 `data-model` · trigger `called-by:schema` · applies to Stock Closing Balance · confidence high
 
-The copy-enabled list record has read-only fields and no explicit naming series or required fields. Link item, warehouse, batch, company, closing, group and stock unit. Store item name, separate date and time, timestamp, floating quantity, dimension key and ageing queue. Rate and balance use company default currency. The change is Currency without a specific currency option. Hide the toolbar.
+Stock Closing Balance is a non-submittable record in which every field is read-only and none is mandatory; users are not offered manual creation (`in_create`), the toolbar is hidden and copying is allowed. It links `item_code` (Item), `warehouse`, `batch_no` (Batch), `company`, `stock_closing_entry`, `item_group` and `stock_uom` (UOM), and stores `item_name`, `posting_date`, `posting_time`, `posting_datetime`, the float `actual_qty`, the currency fields `valuation_rate`, `stock_value` and `stock_value_difference`, the small text `inventory_dimension_key` and the long text `fifo_queue`. `valuation_rate` and `stock_value` use the company default currency; `stock_value_difference` names no currency option. Search indexes are set on `item_code`, `warehouse`, `posting_date`, `posting_datetime`, `company`, `stock_closing_entry` and `batch_no`. The type declares no naming rule and its controller adds no naming method, so the framework gives rows a hash name unless a site naming rule applies.
 
-**Evidence** [stock_closing_balance.py L8–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.py#L8-L36) `<module>`; [stock_closing_balance.json L1–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json#L1-L135) `<module>`; [stock_closing_balance.json L136–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json#L136-L243) `<module>`
+**Evidence** [stock_closing_balance.py L8–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.py#L8-L36) `<module>`; [stock_closing_balance.json L1–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json#L1-L135) `<module>`; [stock_closing_balance.json L136–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json#L136-L243) `<module>`; [naming.py L181–199](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L181-L199) `set_new_name`
 
 ---
 
@@ -433,6 +328,10 @@ Use hash naming and allow copying and bulk editing. Store item, warehouse, posti
 - Refuse the first missing required header field and identify its label.
 - Refuse a falsy movement quantity outside Stock Reconciliation and request the actual quantity.
 
+**Edge cases**
+
+- Manual creation of these records from the desk is disabled by the `in_create` setting.
+
 **Evidence** [stock_ledger_entry.py L43–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L43-L85) `<module>`; [stock_ledger_entry.json L3–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L3-L151) `<module>`; [stock_ledger_entry.json L152–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L152-L281) `<module>`; [stock_ledger_entry.json L302–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L302-L362) `<module>`; [stock_ledger_entry.py L92–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L92-L99) `StockLedgerEntry.validate`; [stock_ledger_entry.py L319–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L319-L326) `StockLedgerEntry.validate_mandatory`
 
 **Audit** round 1: incomplete, then corrected
@@ -475,7 +374,7 @@ Stock User receives read, export, print and report rights. Accounts Manager rece
 
 `data-model` · trigger `called-by:schema` · applies to Stock Reposting Settings · confidence high
 
-Use one change-tracked settings record. Time limits default off. When enabled display and require start and end and offer a blank or any weekday as optional exemption. Allow a notification Role link. System Manager alone receives create, delete, email, print, read, share and write permissions. The schema also enables bulk editing and renaming.
+Stock Reposting Settings is a single record with change tracking. `limit_reposting_timeslot` defaults to 0; when it is set the form shows and requires `start_time` and `end_time` and shows the optional weekday `limits_dont_apply_on`, which may be blank. `notify_reposting_error_to_role` is an optional link to Role. Only System Manager has create, delete, email, print, read, share and write permission. The schema also enables bulk editing and renaming.
 
 **Conditions**
 
@@ -491,7 +390,7 @@ Use one change-tracked settings record. Time limits default off. When enabled di
 
 `defaulting` · trigger `called-by:schema` · applies to Stock Reposting Settings · confidence high
 
-Item-based processing starts enabled. Show parallel processing and separate accounting only with item-based processing and default both off. Show parallel count only when both item and parallel switches equal 1 and default it to 4. Weekly automatic repair and the option to derive legacy serial cost from inward transactions instead of the serial master default off.
+`item_based_reposting` defaults to 1. `enable_parallel_reposting` and `enable_separate_reposting_for_gl` are shown only when item based reposting is on and default to 0. `no_of_parallel_reposting` defaults to 4 and is shown only when both `item_based_reposting` and `enable_parallel_reposting` equal 1. `repost_incorrect_valuation_entries`, which the schema describes as a weekly automatic repair, and `do_not_fetch_incoming_rate_from_serial_no`, which derives the cost of legacy serial numbers from their inward transaction instead of the serial number record, default to 0.
 
 **Conditions**
 
@@ -501,6 +400,10 @@ Item-based processing starts enabled. Show parallel processing and separate acco
 
 - Stock Reposting Settings `do_not_fetch_incoming_rate_from_serial_no` describes the legacy pricing choice.
 
+**Edge cases**
+
+- On save the server can switch `enable_parallel_reposting` off or fill in the parallel count ([E-STK-LEDGER-029](/kb/rules/e-stk-ledger-1/#e-stk-ledger-029)).
+
 **Evidence** [stock_reposting_settings.py L10–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L10-L32) `<module>`; [stock_reposting_settings.json L63–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.json#L63-L131) `<module>`
 
 ---
@@ -509,15 +412,15 @@ Item-based processing starts enabled. Show parallel processing and separate acco
 
 ### E-STK-LEDGER-390 · Look up effective standard cost
 
-`defaulting` · trigger `called-by:Bin.set_stock_values_from_ledger` · applies to Bin, Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:get_item_standard_rate` · applies to Bin, Stock Ledger Entry · confidence high
 
-For bin refresh use today. For ledger valuation use the posting date. Within the company and item take the latest submitted cost effective by that day, breaking ties by newest creation. No eligible row returns null, which bin multiplication converts to floating zero.
+For bin refresh use today. For ledger valuation use the posting date. Within the company and item take the latest submitted cost effective by that day, breaking ties by newest creation. No eligible row returns null, which bin multiplication converts to floating zero. The result is cached for the duration of the request.
 
 **Conditions**
 
 - Only Standard Cost takes this path.
 
-**Evidence** [bin.py L71–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L71-L76) `Bin.set_stock_values_from_ledger`; [bin.py L308–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L308-L313) `update_qty`; [stock_ledger.py L1512–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1512-L1515) `update_entries_after.process_standard_cost`; [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`
+**Evidence** [bin.py L71–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L71-L76) `Bin.set_stock_values_from_ledger`; [bin.py L308–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L308-L313) `update_qty`; [stock_ledger.py L1512–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1512-L1515) `update_entries_after.process_standard_cost`; [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`; [item_standard_cost.py L344–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L344-L349) `get_item_standard_rate`
 
 ---
 
@@ -564,71 +467,6 @@ Matched = total plan − total remaining. Unmatched = min(total order requiremen
 **Evidence** [bin.py L112–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L112-L126) `Bin.update_reserved_qty_for_production_plan`; [production_plan.py L2992–3004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2992-L3004) `get_reserved_qty_for_production_plan`; [production_plan.py L3007–3019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3007-L3019) `_get_remaining_reserved_qty`; [production_plan.py L3022–3025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3022-L3025) `_get_plan_reservations`; [production_plan.py L3028–3042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3028-L3042) `_get_material_request_plan_query`; [production_plan.py L3045–3063](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3045-L3063) `_get_sub_assembly_plan_query`; [production_plan.py L3066–3067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3066-L3067) `_is_open_plan`; [production_plan.py L3070–3090](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3070-L3090) `_get_work_order_reservations`; [production_plan.py L3093–3098](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3093-L3098) `_group_by_plan_and_warehouse`
 
 **Audit** round 1: faithful, then none-needed
-
----
-
-<a id="e-stk-ledger-393"></a>
-
-### E-STK-LEDGER-393 · Compute explicit reservation balance
-
-`calculation` · trigger `called-by:Bin.update_reserved_stock` · applies to Bin · confidence high
-
-Sum submitted reservation entries for the item whose delivered quantity is below reserved quantity. Restrict by warehouse when supplied. Group by item and warehouse and use the first total or zero if empty.
-
-**Conditions**
-
-- Fully delivered reservations are excluded.
-
-**Formula**
-
-Total = sum of `reserved_qty` − `delivered_qty` − `transferred_qty` − `consumed_qty` per qualifying row.
-
-**Evidence** [bin.py L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L207-L216) `Bin.update_reserved_stock`; [stock_reservation_entry.py L1008–1028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1008-L1028) `get_sre_reserved_qty_for_item_and_warehouse`
-
----
-
-<a id="e-stk-ledger-394"></a>
-
-### E-STK-LEDGER-394 · Count losses toward production
-
-`calculation` · trigger `called-by:get_planned_qty` · applies to Bin · confidence high
-
-For each submitted Work Order matching the production item and finished goods warehouse, exclude Stopped, Completed and Closed orders. Subtract produced units from the target. Also subtract process loss unless completion is based on Manufactured Qty. Sum strictly positive remainders only and return the floating result or zero.
-
-**Conditions**
-
-- The work order is submitted and outside Stopped, Completed and Closed.
-- The production item and finished goods warehouse match the requested pair and pending units exceed zero.
-- The loss deduction is zero for Manufactured Qty and equals the order’s process loss otherwise.
-- The loss deduction is zero for Manufactured Qty and equals the order’s process loss otherwise.
-
-**Formula**
-
-Planned units = sum of positive values of `qty` − `produced_qty` − applicable `process_loss_qty`.
-
-**Evidence** [stock_balance.py L258–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L258-L276) `get_planned_qty`; [work_order.py L3978–3979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3978-L3979) `counted_process_loss_qty`
-
-**Audit** round 1: incomplete, then corrected
-
----
-
-<a id="e-stk-ledger-395"></a>
-
-### E-STK-LEDGER-395 · Apply fiscal year precedence
-
-`defaulting` · trigger `validate` · applies to Stock Ledger Entry · confidence high
-
-Use cached enabled fiscal years. For a company include its assigned years and unassigned years, preferring explicit assignments. Within priority sort newest start first. Choose the first period containing the posting date inclusively and replace an inconsistent supplied year on the document with that result.
-
-**Conditions**
-
-- The document is supplied to the validator.
-
-**Refused when**
-
-- If the posting date has no eligible fiscal year, report the date and company and raise `FiscalYearError`.
-
-**Evidence** [stock_ledger_entry.py L389–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L389-L397) `StockLedgerEntry.validate_and_set_fiscal_year`; [utils.py L86–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L86-L96) `get_fiscal_year`; [utils.py L115–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L191–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L191-L195) `validate_fiscal_year`
 
 ---
 
@@ -766,6 +604,11 @@ Read active accounting rows from the start date for batch voucher numbers and gr
 
 - A different pair of nonempty cost centers skips the amount comparison without negating account existence.
 
+**Edge cases**
+
+- Stored rows dated before the request posting date are not read, so such a voucher looks different and is regenerated.
+- Two rows on one account with different amounts and no distinguishing cost centers always compare as different.
+
 **Evidence** [repost_item_valuation.py L819–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L819-L824) `repost_gl_entries`; [utils.py L1820–1842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1820-L1842) `repost_gle_for_stock_vouchers`; [utils.py L1954–1979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1954-L1979) `get_voucherwise_gl_entries`; [utils.py L1982–2005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1982-L2005) `compare_existing_and_expected_gle`
 
 **Tests cited** `TestRepostItemValuation.test_gl_repost_leaves_a_cancelled_voucher_alone`, `TestRepostItemValuation.test_gl_complete_gl_reposting`
@@ -783,6 +626,10 @@ For a submitted source with nonempty expected rows but missing or divergent stor
 **Conditions**
 
 - The delete is by type and number without a cancellation filter.
+
+**Edge cases**
+
+- Advance Payment Ledger Entry rows are not deleted by this replacement.
 
 **Ledger effects**
 
@@ -851,6 +698,10 @@ With item context and overwrite requested prefer the context’s `set_warehouse`
 
 - The company fallback requires a company and no earlier selection.
 
+**Edge cases**
+
+- The context `set_warehouse` and `warehouse` values are taken without a user permission test; only the item, item group, brand and company defaults are filtered.
+
 **Evidence** [utils.py L896–916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L896-L916) `_update_item_info`; [get_item_details.py L835–862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L835-L862) `get_item_warehouse_`; [get_item_details.py L865–878](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L865-L878) `get_accessible_warehouse`
 
 ---
@@ -859,9 +710,9 @@ With item context and overwrite requested prefer the context’s `set_warehouse`
 
 ### E-STK-LEDGER-406 · Value serials from inward history
 
-`calculation` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
-Positive movements take the bundle total. For other movements prefer supplied serials then bundle serials. Match submitted noncancelled positive inward children for the item, excluding a supplied voucher number. Take the first matching warehouse per serial by latest posting instant then creation. With an instant restrict to earlier entries or equal instants with an active linked ledger created earlier when an anchor creation exists. Accumulate matched rates and send missing ones to legacy pricing. Query serials in groups of 500. A tied timestamp always requires an active linked ledger, even without an anchor. A zero rate is known and only absent or null rates reach legacy lookup. Outside zero-quantity reconciliation the final division has no zero guard.
+Positive movements take the bundle total. For other movements prefer supplied serials then bundle serials. Match submitted noncancelled positive inward children for the item, excluding a supplied voucher number. Read the matched rows newest first by posting instant then creation and keep, per serial, the rate of the first row whose warehouse is this warehouse. With an instant restrict to earlier entries or equal instants with an active linked ledger created earlier when an anchor creation exists. Accumulate matched rates and send missing ones to legacy pricing. Query serials in groups of 500. A tied timestamp always requires an active linked ledger, even without an anchor. A zero rate is known and only absent or null rates reach legacy lookup. Outside zero-quantity reconciliation the final division has no zero guard.
 
 **Conditions**
 
@@ -897,6 +748,10 @@ Outside Standard Cost use nonblank inline serial text only without a bundle and 
 
 - MariaDB forces the pair and time index on legacy inward lookup. Other zero-quantity vouchers lack a division guard.
 
+**Open questions**
+
+- A positive quantity on this path asks for the total of a bundle that is not supplied; the value returned by the framework for a missing name was not established.
+
 **Formula**
 
 Legacy value addition = sum of accumulated serial rates.
@@ -911,7 +766,7 @@ Legacy value addition = sum of accumulated serial rates.
 
 ### E-STK-LEDGER-408 · Partition bundle batches
 
-`defaulting` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 Prefer supplied batch data over bundle extraction. A nonempty explicit batchwise list takes priority. Otherwise Moving Average with global batch pooling treats all as pooled. Else separate flagged batches from the remainder. A positive movement uses bundle total amount. Other movements initialize per-batch balances and include closing, child and legacy data before computing rates. Without supplied data group bundle children with set batches by batch, summing quantities in index order. This returns no child names and an absent bundle or empty result yields an empty mapping.
 
@@ -923,6 +778,10 @@ Prefer supplied batch data over bundle extraction. A nonempty explicit batchwise
 
 - Stock Settings `do_not_use_batchwise_valuation` pools Moving Average batches. Batch `use_batchwise_valuation` identifies separate lots otherwise.
 
+**Open questions**
+
+- A positive quantity on the direct batch path without a bundle still asks for the total of a bundle that is not supplied; the value returned by the framework for a missing name was not established.
+
 **Evidence** [utils.py L468–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L468-L482) `_get_incoming_rate`; [serial_batch_bundle.py L929–938](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L929-L938) `BatchNoValuation.__init__`; [serial_batch_bundle.py L940–959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L940-L959) `BatchNoValuation.calculate_avg_rate`; [serial_batch_bundle.py L1076–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1076-L1104) `BatchNoValuation.prepare_batches`; [serial_batch_bundle.py L1106–1110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1106-L1110) `BatchNoValuation.get_batch_nos`; [serial_batch_bundle.py L1160–1175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1160-L1175) `get_batch_nos`
 
 **Tests cited** `TestStockLedgerEntry.test_batchwise_item_valuation_fifo`, `TestStockLedgerEntry.test_batchwise_item_valuation_moving_average`
@@ -933,7 +792,7 @@ Prefer supplied batch data over bundle extraction. A nonempty explicit batchwise
 
 ### E-STK-LEDGER-409 · Seed and extend valued batches
 
-`calculation` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 With separately priced batches and a posting day strictly after a protected closing, seed quantity and value changes from matching pair and batch snapshots without dimension keys. Resume at midnight on the following day. Sum and lock submitted active inward and outward children for the pair and batches, excluding Pick List and the current detail or otherwise current voucher. When dated use prior bundle order, requiring an active earlier-created linked ledger at equal time when creation is known. Resolve company from the movement or warehouse and use [E-STK-LEDGER-066](/kb/rules/e-stk-ledger-1/#e-stk-ledger-066) for the protected closing. A tied child timestamp always needs an active linked ledger. Only a known creation anchor adds the strict creation comparison.
 
@@ -955,7 +814,7 @@ Available units and value = closing totals + subsequent eligible child totals be
 
 ### E-STK-LEDGER-410 · Include legacy batch balances
 
-`calculation` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 Only for separately priced batches with legacy history add grouped noncancelled ledger quantity and value changes for pair and batch under update lock. Exclude the named entry and respect the closing lower limit. With timestamp and creation use strict ledger order. Without creation use strictly before timestamp plus one millisecond. Without timestamp omit the upper condition. The preliminary request-cached probe takes the first direct ledger batch match without checking item, warehouse or cancellation. Empty batch input fails the probe.
 
@@ -977,7 +836,7 @@ Legacy addition = sum of `actual_qty` and sum of `stock_value_difference` separa
 
 ### E-STK-LEDGER-411 · Finish separate batch rates
 
-`calculation` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 For a separately valued batch with nonzero available quantity divide accumulated value by quantity. Otherwise use the latest eligible nonzero-quantity child’s absolute change per unit or zero. Order by posting instant then linked active ledger creation or child creation descending, locking outside PostgreSQL. Add each selected rate times its signed batch movement. When movement quantity is falsy substitute the sum of available batch quantities, returning zero if still falsy. Use the child eligibility and time exclusions of [E-STK-LEDGER-409](/kb/rules/e-stk-ledger-4/#e-stk-ledger-409) without the closing lower bound for the latest-rate search. Substituting available units mutates the movement. If warehouse state was supplied, add the change to value using [E-STK-LEDGER-054](/kb/rules/e-stk-ledger-1/#e-stk-ledger-054)’s near-zero cutoff, add movement to units and update rate by division only when resulting units are nonzero.
 
@@ -999,7 +858,7 @@ Returned rate = absolute accumulated movement value / absolute effective movemen
 
 ### E-STK-LEDGER-412 · Price nonindividual batches
 
-`calculation` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 For each pooled batch use its balance value per unit only with positive units and value. Otherwise subtract separately valued batches from the preceding warehouse totals. Use the remaining quotient if both positive, then the full warehouse quotient if both positive, otherwise zero. Add signed changes to totals and pool balances and write signed value and absolute rate only for named bundled children.
 
@@ -1017,24 +876,6 @@ Movement value = selected rate × signed child quantity.
 
 ---
 
-<a id="e-stk-ledger-413"></a>
-
-### E-STK-LEDGER-413 · Match packed locations
-
-`integration` · trigger `called-by:update_entries_after.update_rate_on_delivery_and_sales_return` · applies to Stock Ledger Entry · confidence high
-
-When updating packed components, refine the detail and item filter by bundle when supplied. Otherwise use the warehouse. No separate batch predicate is added by this helper.
-
-**Conditions**
-
-- Only the component update uses the extra location filter.
-
-**Evidence** [stock_ledger.py L2350–2364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2350-L2364) `update_entries_after.update_rate_on_delivery_and_sales_return`; [packed_item.py L340–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L340-L344) `get_location_filters`
-
-**Tests cited** `TestStockLedgerEntry.test_reposting_of_sales_return_for_packed_item`
-
----
-
 <a id="e-stk-ledger-414"></a>
 
 ### E-STK-LEDGER-414 · Locate a returned movement
@@ -1046,6 +887,10 @@ Match type, original number and item, adding the original detail when linked by 
 **Conditions**
 
 - The subcontract override requires an original detail.
+
+**Edge cases**
+
+- When `get_rate_for_return` is called from stock ledger replay no item row is passed, so the original detail is read from the stored return row.
 
 **Evidence** [stock_ledger.py L2160–2190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2160-L2190) `update_entries_after.get_incoming_outgoing_rate_from_transaction`; [sales_and_purchase_return.py L1208–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1208-L1238) `get_rate_for_return`; [sales_and_purchase_return.py L1366–1375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1366-L1375) `get_return_against_item_fields`; [sales_and_purchase_return.py L1378–1430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1378-L1430) `get_filters`; [sales_and_purchase_return.py L1433–1441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1433-L1441) `get_subcontracting_return_warehouse`; [sales_and_purchase_return.py L1444–1450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1444-L1450) `is_rejected_subcontracting_return`; [sales_and_purchase_return.py L1453–1467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1453-L1467) `get_warehouses_for_return`; [sales_and_purchase_return.py L1262–1265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1262-L1265) `get_rate_for_return`
 
@@ -1059,7 +904,7 @@ Match type, original number and item, adding the original detail when linked by 
 
 `defaulting` · trigger `called-by:update_entries_after.get_incoming_outgoing_rate_from_transaction` · applies to Stock Ledger Entry · confidence high
 
-For a standalone Sales Invoice or Delivery Note return of a batch and expiry-tracked item with the expired-batch option, explicitly save and return zero if the detail batch is expired on the posting day. Otherwise try packed component pricing then the filtered ledger rate on null. For sales without a truthy rate and original reference together, use detail incoming rate, obtaining internal incoming pricing without missing-rate error if null and a movement exists. For a still-falsy sales rate use the detail selling rate if zero valuation is disallowed. Expiry requires a stored expiry date strictly before the posting day. On the expiry date itself and without an expiry date the override is skipped.
+For a standalone Sales Invoice or Delivery Note return of a batch and expiry-tracked item with the expired-batch option, explicitly save and return zero if the detail batch is expired on the posting day. Otherwise try packed component pricing then the filtered ledger rate on null. For sales without a truthy rate and original reference together, use detail incoming rate, obtaining internal incoming pricing without missing-rate error if null and a movement exists. For a still-falsy sales rate use the detail selling rate if zero valuation is disallowed. Expiry requires a stored expiry date strictly before the posting day. On the expiry date itself and without an expiry date the override is skipped. Purchase and subcontracting returns have no further fallback: a missing ledger value stays zero. The final selling rate is the `rate` field of the item row as stored, with no conversion to company currency at this step.
 
 **Conditions**
 
@@ -1109,6 +954,10 @@ Invalidate by voucher type and number before and after posting. An unlocked prob
 
 - No voucher pairs means no query result.
 
+**Edge cases**
+
+- In a posting batch the probe runs before the new rows are inserted, and its cached counts are reused by later checks of the same voucher, including the bin update.
+
 **Evidence** [stock_ledger.py L285–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L285-L287) `make_sl_entries`; [stock_ledger.py L335–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L335-L335) `make_sl_entries`; [stock_controller.py L3192–3194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3192-L3194) `invalidate_future_sle_cache`; [stock_controller.py L3197–3249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3197-L3249) `future_sle_exists`; [stock_controller.py L3252–3264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3252-L3264) `validate_future_sle_not_exists`; [stock_controller.py L3267–3277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3267-L3277) `get_cached_data`; [stock_controller.py L3280–3287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3280-L3287) `get_voucher_sle_creation`; [stock_controller.py L3290–3296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3290-L3296) `get_sle_entries_against_voucher`; [stock_controller.py L3299–3312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3299-L3312) `get_conditions_to_validate_future_sle`
 
 **Tests cited** `TestStockLedgerEntry.test_repost_decision_ignores_stale_future_sle_result`, `TestStockLedgerEntry.test_locking_future_sle_read_scans_only_item_warehouse_ranges`
@@ -1137,7 +986,7 @@ For each distinct pair returned by the voucher work query submit one item and wa
 
 ### E-STK-LEDGER-419 · Construct a controller repost request
 
-`defaulting` · trigger `called-by:repost_actual_qty` · applies to Repost Item Valuation · confidence high
+`defaulting` · trigger `called-by:repost_actual_qty; also create_repost_item_valuation_entry callers: set_stock_balance_as_per_serial_no, the cancelled-voucher repair, a stock controller path and data patches` · applies to Repost Item Valuation · confidence high
 
 Use a supplied basis or default to Transaction for a voucher number and Item and Warehouse otherwise. Copy source identity, pair, date, time, company and zero-rate, landed-cost and unchanged-skip choices. Bypass link and permission checks, save and submit. No negative-stock option is copied in this builder.
 
@@ -1157,7 +1006,7 @@ Use a supplied basis or default to Transaction for a voucher number and Item and
 
 ### E-STK-LEDGER-420 · Choose pooled history
 
-`defaulting` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 Use a supplied previous ledger attribute even if empty. Otherwise lock the latest active pair row before the timestamp, including earlier creations at equal time or extending the upper limit by one millisecond when creation is absent. Exclude the named entry and current bundle if supplied. Decode any prior queue. Use separate pooled batch balances only for Moving Average with the global pooling switch off. Build a missing instant from date and time when dated. Order by descending posting instant then descending creation, taking one row or an empty mapping. Parse a string queue with a falsy decoded result replaced by an empty list.
 
@@ -1179,7 +1028,7 @@ Use a supplied previous ledger attribute even if empty. Otherwise lock the lates
 
 ### E-STK-LEDGER-421 · Build pooled batch totals
 
-`calculation` · trigger `called-by:_get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay` · applies to Stock Ledger Entry · confidence high
 
 Outside Standard Cost and the prior serialized bundle branch, price batch-tracked bundles when tracking pricing is enabled and either the global disable switch is off or a selected batch uses batchwise valuation. Copy requested units to movement. Receipts take the bundle amount. For nonpositive movements with pooled batches, lock matching active legacy rows when the legacy probe succeeds and submitted active Inward or Outward children, joining Batch and grouping each query by batch. Exclude the named legacy row, current bundle and Pick List children. Accumulate availability, using separate unflagged batch values and units only for Moving Average with the disable switch off.
 
@@ -1187,13 +1036,11 @@ Outside Standard Cost and the prior serialized bundle branch, price batch-tracke
 
 - A truthy explicit separate-batch list takes priority. Otherwise the disable switch pools all Moving Average batches, else only unflagged batches enter the pool.
 - For legacy rows require an earlier timestamp or earlier creation at equal time. For children use the current creation or active bundle ledger creation and require an earlier active linked ledger creation on ties. Without creation extend each strict time bound by one millisecond.
-- Only positive units and positive value permit a balance quotient. Only named children with a bundle receive writes.
 
 **Steps**
 
 1. Resolve previous warehouse history under [E-STK-LEDGER-420](/kb/rules/e-stk-ledger-4/#e-stk-ledger-420). In warehouse mode add previous warehouse figures for nonzero legacy availability. After child aggregation overwrite every availability key, even zero balances, with warehouse totals when previous history exists.
-2. Compute fallback once from the warehouse less separately priced batch balances, then the full warehouse, then zero, requiring positive value and units at each division.
-3. Use pool value divided by pool units when both are positive, otherwise use that fallback. Save opening pool value, add rate times signed quantity to the change and pool value and add signed units to the pool. Write signed change and absolute incoming rate on eligible children. The normal grouped bundle lookup supplies no names.
+2. Price each pooled batch, move the pool balances and write eligible child rows as in [E-STK-LEDGER-412](/kb/rules/e-stk-ledger-4/#e-stk-ledger-412). The normal grouped bundle lookup supplies no names.
 
 **Settings**
 
@@ -1213,15 +1060,15 @@ Batch totals = legacy sums + child sums in separate pool mode.
 
 <a id="e-stk-ledger-422"></a>
 
-### E-STK-LEDGER-422 · Convert and round ledger numbers
+### E-STK-LEDGER-422 · Convert and round a ledger number
 
-`calculation` · trigger `called-by:update_entries_after.process_sle` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:update_entries_after.process_sle, reached from both current-voucher processing (make_sl_entries) and forward replay (reposting)` · applies to Stock Ledger Entry · confidence high
 
-For floating conversion take null as zero and strip commas from strings. Convert to a floating number, rounding only for non-null precision. Conversion and rounding errors yield zero except an invalid method which propagates. Prefer an explicit rounding choice, then system setting, then legacy banker rounding. Convert precision to an integer. Round running stock value at currency precision and force it to zero when quantity rounds to zero at float precision. Clear incoming rate for negative movement. Subtract the previous stock value to get the change, advance that baseline and assign rounded units, running rate, value and JSON queue to the entry.
+The shared number conversion takes null as zero and strips commas from text, converts to a floating number and rounds only when a precision is given. A conversion or rounding failure yields zero, except an invalid rounding method, which is passed on. Rounding uses an explicit method, else the System Settings `rounding_method`, else legacy banker rounding, after converting the precision to an integer. The ledger's finalization that uses it is [E-STK-LEDGER-293](/kb/rules/e-stk-ledger-3/#e-stk-ledger-293).
 
 **Conditions**
 
-- Only a supplied precision requests rounding. A negative movement clears incoming rate. Zero rounded units clear value even when the previous value was nonzero.
+- Rounding happens only when a precision is supplied.
 
 **Settings**
 
@@ -1231,10 +1078,6 @@ For floating conversion take null as zero and strip commas from strings. Convert
 
 - When no rounding method matches, report the unsupported choice by name.
 - The floating conversion helper propagates the invalid-method exception instead of substituting zero.
-
-**Formula**
-
-Value change = currency-rounded stock value after the zero-unit override − previous stock value.
 
 **Evidence** [stock_ledger.py L1664–1679](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1664-L1679) `update_entries_after.process_sle`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `rounded`
 
@@ -1248,7 +1091,7 @@ Value change = currency-rounded stock value after the zero-unit override − pre
 
 ### E-STK-LEDGER-423 · Resolve banker rounding ties
 
-`calculation` · trigger `called-by:update_entries_after.process_sle` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:update_entries_after.process_sle, reached from both current-voucher processing (make_sl_entries) and forward replay (reposting)` · applies to Stock Ledger Entry · confidence high
 
 For legacy rounding scale by ten to the precision and round to 8 decimal places. At exact halves choose even for zero precision and the higher integer otherwise. For current banker rounding use the absolute scaled magnitude rounded to 12 places. Return zero for zero input or zero scaled result. Treat a fractional part strictly within epsilon of a half as a tie only when epsilon is below a half. Otherwise use ordinary nearest-even integer rounding. Restore scale and sign.
 
@@ -1268,7 +1111,7 @@ Current epsilon = 2 raised to (base 2 logarithm of scaled magnitude − 52.0).
 
 ### E-STK-LEDGER-424 · Apply commercial rounding
 
-`calculation` · trigger `called-by:round_rate` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:FIFO and LIFO lot matching and purchase return rate matching` · applies to Stock Ledger Entry · confidence high
 
 Return zero for zero input. For finite values whose floating spacing reaches one quarter of the decimal step, quantize the exact floating value as decimal with half ties away from zero and convert back. Otherwise add one spacing in the sign direction before nearest-even rounding to requested precision. Lot rate comparison requests 9 decimal places.
 
@@ -1290,9 +1133,9 @@ Decimal step = 10 raised to negative precision.
 
 ### E-STK-LEDGER-425 · Resolve currency precision
 
-`defaulting` · trigger `called-by:get_stock_value_precision` · applies to Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:get_stock_value_precision (expected valuation tolerances, ledger audit and valuation reports)` · applies to Stock Ledger Entry · confidence high
 
-Use explicit truthy field precision first. For Currency fields such as ledger stock value prefer a configured currency precision, including zero. If absent derive precision from the number format, using a cached currency-specific format when enabled and available or the default format otherwise. Other field types use integer float precision or 3. The stock value call supplies no currency or document, so the company currency field option cannot resolve a currency here. Even when currency formats are enabled this lookup has no company-derived currency key.
+The stock value precision is resolved from the `stock_value` field of Stock Ledger Entry, with no document and no currency. Use explicit truthy field precision first. For Currency fields such as ledger stock value prefer a configured currency precision, including zero. If absent derive precision from the number format, using a cached currency-specific format when enabled and available or the default format otherwise. Other field types use integer float precision or 3. The stock value call supplies no currency or document, so the company currency field option cannot resolve a currency here. Even when currency formats are enabled this lookup has no company-derived currency key.
 
 **Conditions**
 
@@ -1302,7 +1145,7 @@ Use explicit truthy field precision first. For Currency fields such as ledger st
 
 - System Settings `use_number_format_from_currency` controls format lookup. Defaults `currency_precision` and `float_precision` supply numeric choices.
 
-**Evidence** [utils.py L957–958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L957-L958) `get_stock_value_precision`; [stock_ledger_entry.json L215–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L215-L223) `<module>`; [meta.py L940–954](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L954) `get_field_precision`; [meta.py L957–967](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L957-L967) `get_precision_from_currency_format`; [data.py L1410–1413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1410-L1413) `get_currency_precision`; [meta.py L890–896](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L890-L896) `get_field_currency`
+**Evidence** [utils.py L957–958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L957-L958) `get_stock_value_precision`; [stock_ledger_entry.json L215–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L215-L223) `<module>`; [meta.py L940–954](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L954) `get_field_precision`; [meta.py L957–967](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L957-L967) `get_precision_from_currency_format`; [data.py L1410–1413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1410-L1413) `get_currency_precision`; [meta.py L890–896](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L890-L896) `get_field_currency`; [expected_valuation.py L657–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L657-L661) `ValuationSettings.__init__`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -1400,61 +1243,11 @@ Clear the normal detail link and also the rejected link for Purchase Receipt, Pu
 
 - The processor runs on cancellation outside the exemptions and protections of [E-STK-LEDGER-397](/kb/rules/e-stk-ledger-4/#e-stk-ledger-397).
 
+**Edge cases**
+
+- The delinking runs for every cancelled entry that reaches the processor, whether or not its item is serial or batch tracked.
+
 **Evidence** [stock_ledger_entry.py L298–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L298-L317) `StockLedgerEntry.on_submit`; [serial_batch_bundle.py L86–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L86-L95) `SerialBatchBundle.__init__`; [serial_batch_bundle.py L487–516](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L487-L516) `SerialBatchBundle.delink_serial_and_batch_bundle`; [serial_batch_bundle.py L412–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L412-L427) `SerialBatchBundle.child_doctype`; [serial_batch_bundle.py L563–583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L563-L583) `SerialBatchBundle.is_pos_or_asset_repair_transaction`; [serial_batch_bundle.py L919–925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L919-L925) `is_rejected`
-
----
-
-<a id="e-stk-ledger-431"></a>
-
-### E-STK-LEDGER-431 · Default the opening batch filter
-
-`integration` · trigger `called-by:StockClosing.get_stock_closing_balance` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
-
-When reading a previous closing, leave batch mode off unless requested. Enabling it requires a non-null batch and a blank or null dimension key. A blank batch can still pass the non-null test.
-
-**Conditions**
-
-- A previous closing exists. Only a truthy batch option adds these filters.
-
-**Evidence** [stock_closing_entry.py L725–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L753) `StockClosing.get_stock_closing_balance`
-
-**Tests cited** `TestStockClosingEntryDates.test_stock_balance_filters_apply_to_closing_opening`
-
----
-
-<a id="e-stk-ledger-432"></a>
-
-### E-STK-LEDGER-432 · Normalize opening selection arguments
-
-`integration` · trigger `called-by:StockClosing.get_stock_closing_balance` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
-
-Convert dictionary arguments into a framework mapping. For ordinary columns use membership for lists and tuples and equality for other values. Only a dimension-key tuple whose first two elements are `is` and `not set` selects null or blank keys. Ignore other dimension comparisons.
-
-**Conditions**
-
-- A previous closing exists. Other dimension-key comparisons are ignored.
-
-**Evidence** [stock_closing_entry.py L725–745](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L745) `StockClosing.get_stock_closing_balance`
-
-**Tests cited** `TestStockClosingEntryDates.test_stock_balance_filters_apply_to_closing_opening`
-
----
-
-<a id="e-stk-ledger-433"></a>
-
-### E-STK-LEDGER-433 · Return closing rows as mappings
-
-`integration` · trigger `called-by:StockClosing.get_stock_closing_balance` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
-
-Without a previous closing return an empty list. Otherwise return all columns of every matching balance for that closing as dictionary rows without ordering or a limit.
-
-**Conditions**
-
-- The applicable filters are described in [E-STK-LEDGER-092](/kb/rules/e-stk-ledger-1/#e-stk-ledger-092).
-
-**Evidence** [stock_closing_entry.py L725–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L753) `StockClosing.get_stock_closing_balance`
-
-**Tests cited** `TestStockClosingEntryDates.test_stock_balance_filters_apply_to_closing_opening`
 
 ---
 
@@ -1478,33 +1271,11 @@ Net debit = max(debit − credit, 0). Net credit = max(credit − debit, 0), usi
 
 ---
 
-<a id="e-stk-ledger-435"></a>
-
-### E-STK-LEDGER-435 · Default incoming pricing options
-
-`defaulting` · trigger `api:erpnext.stock.utils.get_incoming_rate` · applies to Stock Ledger Entry · confidence high
-
-The public rate lookup enables both raising on missing rates and using fallbacks when omitted. Forward the two choices independently and return the internal calculator’s result after authorization.
-
-**Conditions**
-
-- The public method accepts independent fallback and missing-rate options. It checks document select for a supplied mapping item or type select without it, then applies the warehouse and company restrictions.
-
-**Refused when**
-
-- Deny a warehouse outside the nonempty unscoped set.
-- Raise a permission denial identifying that company.
-- Deny callers lacking the applicable select permission.
-
-**Evidence** [utils.py L375–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L375-L388) `<module>`; [utils.py L405–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L405-L415) `get_incoming_rate`; [utils.py L390–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L390-L412) `get_incoming_rate`; [utils.py L99–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L99-L108) `check_company`; [company_restriction.py L63–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L63-L70) `get_allowed_companies`; [permissions.py L809–811](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L809-L811) `get_allowed_docs_for_doctype`; [permissions.py L814–825](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L825) `filter_allowed_docs_for_doctype`
-
----
-
 <a id="e-stk-ledger-436"></a>
 
 ### E-STK-LEDGER-436 · Authorize each rate company
 
-`permission` · trigger `api:erpnext.stock.utils.get_incoming_rate` · applies to Stock Ledger Entry · confidence high
+`permission` · trigger `api:erpnext.stock.utils.get_incoming_rate, called from the transaction, Stock Entry and Asset Repair forms` · applies to Stock Ledger Entry · confidence high
 
 After warehouse permission checks, test the company supplied in a mapping and independently the cached company of a supplied warehouse. Skip a missing company. For each present one take the session user’s Company grants with no scope or Item scope. An empty allowed set permits access and a nonempty set requires membership.
 
@@ -1523,17 +1294,21 @@ After warehouse permission checks, test the company supplied in a mapping and in
 
 <a id="e-stk-ledger-437"></a>
 
-### E-STK-LEDGER-437 · Classify expected balance resets
+### E-STK-LEDGER-437 · Decide whether a reconciliation entry sets the balance
 
-`state` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
+`state` · trigger `report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation` · applies to Stock Ledger Entry · confidence high
 
-First dispatch only Stock Reconciliation vouchers found among Adjustment Entry purpose headers. Next dispatch Standard Cost. An ordinary Stock Reconciliation can set a balance only without an adjustment flag, direct batch or populated dimension. For entirely pooled serial items without batch tracking, a bundled count with a known detail and full-count flag off moves lots instead. In other cases outside that serial exception, a bundle or inline serial prevents a balance reset.
+An entry sets the pool balance outright only when it is a Stock Reconciliation entry that is not flagged `is_adjustment_entry`, has no direct `batch_no` and has no value in any configured inventory dimension field. For a serialized item with serial number wise valuation off and without batch numbers, such an entry sets the balance even when it carries a bundle or inline serial numbers, except when it counts selected serial numbers only: it has a bundle, its reconciliation row is found and that row's `reconcile_all_serial_batch` is off. For every other item the entry sets the balance only when it has neither a serial and batch bundle nor inline serial numbers. An entry that does not set the balance is replayed as a movement of its lots.
 
 **Conditions**
 
-- The all-pooled override requires serial tracking with serial-wise valuation off. A missing detail does not prove a specific serial count.
+- The voucher type is Stock Reconciliation.
+- The serial exception needs `has_serial_no` set, `use_serial_no_wise_valuation` off and `has_batch_no` off.
+- A bundle entry whose reconciliation row cannot be found is not treated as a selected serial count.
 
-**Evidence** [expected_valuation.py L474–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L474-L497) `value_ledger_entry`; [expected_valuation.py L717–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L717-L735) `ValuationDetails.__init__`; [expected_valuation.py L737–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L737-L738) `ValuationDetails.is_valued_batch_wise`; [expected_valuation.py L745–760](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L745-L760) `ValuationDetails.is_reconciled_balance`; [expected_valuation.py L762–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L762-L767) `ValuationDetails.is_specific_serial_batch_count`; [expected_valuation.py L918–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L918-L933) `get_adjustment_vouchers`; [expected_valuation.py L87–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L87-L87) `<module>`; [expected_valuation.py L740–743](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L740-L743) `ValuationDetails.is_adjustment_voucher`; [expected_valuation.py L936–948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L936-L948) `get_adjustment_rows`; [expected_valuation.py L951–959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L951-L959) `get_adjustment_last_entries`
+**Evidence** [expected_valuation.py L745–760](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L745-L760) `ValuationDetails.is_reconciled_balance`; [expected_valuation.py L762–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L762-L767) `ValuationDetails.is_specific_serial_batch_count`; [expected_valuation.py L723–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L723-L726) `ValuationDetails.__init__`
+
+**Tests cited** `TestStockValuationComparison.test_serial_no_reconciliation_without_serial_no_wise_valuation`, `TestStockValuationComparison.test_specific_serial_no_reconciliation_without_serial_no_wise_valuation`
 
 ---
 
@@ -1541,7 +1316,7 @@ First dispatch only Stock Reconciliation vouchers found among Adjustment Entry p
 
 ### E-STK-LEDGER-438 · Remember a replay movement rate
 
-`calculation` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation` · applies to Stock Ledger Entry · confidence high
 
 Before applying an ordinary entry, store the absolute quotient of floating value change and movement as the current ledger rate. Store zero for a falsy converted movement. This supplies the final fallback after the warehouse average and remembered rates.
 
@@ -1559,33 +1334,42 @@ Ledger rate = abs(value change / movement) for nonzero movement, else zero.
 
 <a id="e-stk-ledger-439"></a>
 
-### E-STK-LEDGER-439 · Select the counted rate and units
+### E-STK-LEDGER-439 · Counted quantity and rate of a balance reset
 
-`state` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
+`state` · trigger `report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation` · applies to Stock Ledger Entry · confidence high
 
-For a balance reset use the linked reconciliation detail’s counted quantity and valuation rate. Substitute its current rate for a negative movement carrying a bundle or inline serial. Without a detail use recorded balance units and rate. Float-convert both and replace the pool balance.
+A balance reset takes the quantity and valuation rate from the reconciliation row named by the entry's `voucher_detail_no`. When the entry's movement is negative and it carries a bundle or inline serial numbers, the row's `current_valuation_rate` is used as the rate instead. When no row is found, the ledger entry's own `qty_after_transaction` and `valuation_rate` are used. Both values are converted to floats (missing values become zero) and replace the pool only: a moving average pool takes that quantity and rate, and a FIFO or LIFO pool becomes a single layer of them, remembering the rate as last rate when it is not zero. Batch lots and serial lots are left as they are.
 
 **Conditions**
 
-- An ordinary entry qualifies under [E-STK-LEDGER-437](/kb/rules/e-stk-ledger-4/#e-stk-ledger-437) and a negative tracked movement changes the rate source only with a detail.
+- The entry has qualified as a balance reset.
 
-**Evidence** [expected_valuation.py L486–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L486-L489) `value_ledger_entry`; [expected_valuation.py L374–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L374-L375) `ItemWarehouseStock.set_reconciled_balance`; [expected_valuation.py L769–778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L769-L778) `ValuationDetails.get_reconciled_balance`; [expected_valuation.py L962–978](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L962-L978) `get_reconciled_balances`
+**Edge cases**
+
+- Without a reconciliation row the reset adopts the figures of the very entry being checked, so it cannot reveal an error in them.
+
+**Evidence** [expected_valuation.py L769–778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L769-L778) `ValuationDetails.get_reconciled_balance`; [expected_valuation.py L486–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L486-L489) `value_ledger_entry`; [expected_valuation.py L374–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L374-L375) `ItemWarehouseStock.set_reconciled_balance`; [expected_valuation.py L172–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L172-L174) `MovingAveragePool.set_balance`; [expected_valuation.py L254–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L254-L256) `QueuePool.set_balance`
+
+**Tests cited** `TestStockValuationComparison.test_stock_reconciliation_sets_qty_and_rate`, `TestStockValuationComparison.test_stock_reconciliation_rate_below_currency_precision`
 
 ---
 
 <a id="e-stk-ledger-440"></a>
 
-### E-STK-LEDGER-440 · Record the reasons for replay pricing
+### E-STK-LEDGER-440 · Route lot movements and label their pricing
 
-`state` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
+`state` · trigger `report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation` · applies to Stock Ledger Entry · confidence high
 
-Label receipts with the incoming basis. For issues prefer the held serial’s receipt rate, then a separately priced batch’s average for batch movements, reporting missing stock when that serial or positive batch balance is absent. Pool movements use a non-null purchase return preference even if zero, otherwise the method basis for positive prior pool units or missing stock. Join distinct explanations once in first occurrence order.
+Every movement of an entry is routed to a serial lot when it names a serial number, otherwise to a batch lot when its batch is valued batch wise, otherwise to the pool. Receipts are priced at the movement's rate and labelled as incoming rate. An issued serial is labelled with its receipt rate when it was on hand and as fallback (no stock) when not. An issued batch is labelled batch average when the batch had a positive quantity and fallback when not. A pool issue passes the purchase return rate of the entry (when one exists, even zero) as the preferred rate and is then labelled as return rate; without one it is labelled with the pool's method (FIFO, LIFO or moving average) when the pool quantity was positive before the issue and as fallback when not. Different labels of one entry are joined once each in order of first occurrence.
 
 **Conditions**
 
-- Positive and negative ordinary movements reach receipt and issue handling respectively after the reset check. Serial movements take precedence over batch and pool movements.
+- The entry was not a balance reset or a zero-quantity write-off.
+- The return rate applies to pool movements only, never to serial or batch lots.
 
-**Evidence** [expected_valuation.py L486–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L486-L497) `value_ledger_entry`; [expected_valuation.py L582–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L582-L591) `receive_stock`; [expected_valuation.py L594–615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L594-L615) `issue_stock`; [expected_valuation.py L834–844](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L834-L844) `ValuationDetails.get_purchase_return_rate`; [expected_valuation.py L89–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L89-L89) `<module>`; [expected_valuation.py L1005–1044](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L1005-L1044) `get_purchase_return_rates`; [expected_valuation.py L313–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L313-L314) `ItemWarehouseStock.pool_basis`
+**Evidence** [expected_valuation.py L582–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L582-L591) `receive_stock`; [expected_valuation.py L594–615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L594-L615) `issue_stock`; [expected_valuation.py L312–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L312-L314) `ItemWarehouseStock.pool_basis`
+
+**Tests cited** `TestStockValuationComparison.test_batch_wise_valued_batches_go_out_at_their_own_rate`, `TestStockValuationComparison.test_batches_without_batch_wise_valuation_go_through_the_fifo_queue`, `TestStockValuationComparison.test_serial_nos_go_out_at_their_receipt_rate`, `TestStockValuationComparison.test_fifo_purchase_return_goes_out_at_the_returned_receipt_rate`
 
 ---
 
@@ -1593,91 +1377,44 @@ Label receipts with the incoming basis. For issues prefer the held serial’s re
 
 ### E-STK-LEDGER-441 · Discard immaterial residual holdings
 
-`state` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
+`state` · trigger `report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation` · applies to Stock Ledger Entry · confidence high
 
-When total absolute units fall below quantity tolerance, empty the pool but retain its remembered rate and both serial maps. Remove only batch lots with absolute units below 1e-9. Clear carried value even when the projected residual is small. Add the write-off explanation once when the magnitude of unrounded previous carry plus raw change reaches the value tolerance.
+After an ordinary entry, when the absolute total quantity held is strictly below the quantity tolerance, the leftover value is written off. The pool is emptied (a moving average pool keeps its rate and a queue keeps its last rate), batch lots whose absolute quantity is below 1e-9 are removed, larger batch lots and both serial maps are kept, and the carried value is set to zero. The write-off label is appended to the basis, unless the basis already is exactly that label, when the absolute value of the previous carried value plus the raw value change is at or above the value tolerance. The published stock value is then zero and the value difference is minus the previous carried value.
 
 **Conditions**
 
-- The quantity threshold is strict. The explanation threshold includes equality.
+- The quantity threshold is strict; the value threshold for the label includes equality.
+- The tolerances are one unit in the last place of the site float precision and of the ledger currency precision.
 
-**Evidence** [expected_valuation.py L499–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L499-L503) `value_ledger_entry`; [expected_valuation.py L386–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L386-L389) `ItemWarehouseStock.write_off_leftover_value`; [expected_valuation.py L176–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L176-L177) `MovingAveragePool.clear`; [expected_valuation.py L258–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L258-L259) `QueuePool.clear`; [expected_valuation.py L657–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L657-L665) `ValuationSettings.__init__`; [expected_valuation.py L1092–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L1092-L1095) `get_inventory_dimension_fields`
+**Evidence** [expected_valuation.py L499–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L499-L503) `value_ledger_entry`; [expected_valuation.py L386–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L386-L389) `ItemWarehouseStock.write_off_leftover_value`; [expected_valuation.py L176–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L176-L177) `MovingAveragePool.clear`; [expected_valuation.py L258–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L258-L259) `QueuePool.clear`; [expected_valuation.py L657–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L657-L665) `ValuationSettings.__init__`; [expected_valuation.py L645–651](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L645-L651) `make_expected_values`
 
 ---
 
 <a id="e-stk-ledger-442"></a>
 
-### E-STK-LEDGER-442 · Select full moving average valuation
+### E-STK-LEDGER-442 · Round the carried value after an ordinary entry
 
-`calculation` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation` · applies to Stock Ledger Entry · confidence high
 
-For pooled Moving Average or a balance reset round full raw stock value at currency precision. A serial item with serial-wise valuation off always qualifies as pooled. Otherwise pooling excludes bundles, inline serials and separately valued direct batches. For a moving average pool alone holding all nonzero units, synchronize its rate with rounded carry.
+When stock remains after an ordinary entry, the carried stock value is updated in one of two ways, each rounded to currency precision. A balance reset (basis exactly the reconciled label) or a pooled Moving Average entry takes the whole raw holding value, and then a moving average pool that alone holds the entire nonzero quantity has its rate replaced by carried value divided by pool quantity. Every other entry adds its change in raw holding value to the previously carried value, and the pool rate is not adjusted.
 
 **Conditions**
 
-- Absolute units must reach tolerance. Full valuation also covers balance resets independently of method.
+- The absolute total quantity is at or above the quantity tolerance.
+
+**Steps**
+
+1. Pick whole or incremental valuation.
+2. Round the carried value.
+3. After a whole valuation only, synchronize the moving average rate.
 
 **Formula**
 
-Synchronized rate = rounded carry / pool units.
+Whole entry: carried = round(raw value, currency precision); pool rate = carried / pool quantity. Other entry: carried = round(previous carried + (raw value after - raw value before), currency precision).
 
-**Evidence** [expected_valuation.py L499–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L499-L510) `value_ledger_entry`; [expected_valuation.py L568–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L568-L572) `carry_moving_average_rate_from_rounded_value`; [expected_valuation.py L717–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L717-L735) `ValuationDetails.__init__`; [expected_valuation.py L737–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L737-L738) `ValuationDetails.is_valued_batch_wise`; [expected_valuation.py L780–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L780-L784) `ValuationDetails.is_valued_as_a_whole`; [expected_valuation.py L786–788](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L786-L788) `ValuationDetails.is_rated_by_queue`; [expected_valuation.py L790–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L790-L799) `ValuationDetails.is_valued_in_pool`
+**Evidence** [expected_valuation.py L499–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L499-L510) `value_ledger_entry`; [expected_valuation.py L568–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L568-L572) `carry_moving_average_rate_from_rounded_value`; [expected_valuation.py L482–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L482-L483) `value_ledger_entry`; [expected_valuation.py L780–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L780-L784) `ValuationDetails.is_valued_as_a_whole`
 
----
-
-<a id="e-stk-ledger-443"></a>
-
-### E-STK-LEDGER-443 · Request a queue-derived rate
-
-`state` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
-
-Request queue pricing for FIFO and LIFO entries when serial-wise pricing is disabled for a serialized item or when there is no bundle, inline serial or separately valued direct batch. Otherwise do not request queue pricing.
-
-**Conditions**
-
-- The method must be FIFO or LIFO and the entry must qualify as pooled.
-
-**Evidence** [expected_valuation.py L512–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L512-L512) `value_ledger_entry`; [expected_valuation.py L717–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L717-L735) `ValuationDetails.__init__`; [expected_valuation.py L737–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L737-L738) `ValuationDetails.is_valued_batch_wise`; [expected_valuation.py L780–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L780-L784) `ValuationDetails.is_valued_as_a_whole`; [expected_valuation.py L786–788](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L786-L788) `ValuationDetails.is_rated_by_queue`; [expected_valuation.py L790–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L790-L799) `ValuationDetails.is_valued_in_pool`
-
----
-
-<a id="e-stk-ledger-444"></a>
-
-### E-STK-LEDGER-444 · Preserve the raw queue rate
-
-`calculation` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
-
-When queue pricing is requested and nonzero pool units exactly equal total units, set the last rate to unrounded pool value divided by pool units. Otherwise use carried value per total unit when total units are nonzero. Leave the prior rate untouched at zero.
-
-**Conditions**
-
-- A partial queue cannot determine the whole warehouse rate.
-
-**Formula**
-
-Queue rate = sequential sum of layer quantities times their rates / pool quantity.
-
-**Evidence** [expected_valuation.py L512–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L512-L512) `value_ledger_entry`; [expected_valuation.py L634–644](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L634-L644) `make_expected_values`; [expected_valuation.py L197–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L197-L199) `QueuePool.value`; [expected_valuation.py L780–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L780-L784) `ValuationDetails.is_valued_as_a_whole`; [expected_valuation.py L786–788](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L786-L788) `ValuationDetails.is_rated_by_queue`; [expected_valuation.py L790–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L790-L799) `ValuationDetails.is_valued_in_pool`
-
----
-
-<a id="e-stk-ledger-445"></a>
-
-### E-STK-LEDGER-445 · Return expected movement results
-
-`state` · trigger `called-by:value_ledger_entry` · applies to Stock Ledger Entry · confidence high
-
-Return total remaining units, the new carried value, its signed difference from saved carry, the updated or retained last rate and the movement’s pricing basis. Use the saved carry from before applying the ordinary entry.
-
-**Conditions**
-
-- Build the result after the carry and rate decisions.
-
-**Formula**
-
-Expected value change = new carry − opening carry.
-
-**Evidence** [expected_valuation.py L482–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L482-L484) `value_ledger_entry`; [expected_valuation.py L512–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L512-L512) `value_ledger_entry`; [expected_valuation.py L634–651](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L634-L651) `make_expected_values`
+**Tests cited** `TestStockValuationComparison.test_moving_average_with_fractional_rates_has_no_rounding_differences`, `TestStockValuationComparison.test_fifo_issues_without_currency_precision_round_like_the_ledger`, `TestStockValuationComparison.test_fifo_issue_at_a_half_cent_rounds_like_the_ledger`
 
 ---
 
@@ -1705,9 +1442,9 @@ Net floating counted minus current units per pair. Include only changes exceedin
 
 ### E-STK-LEDGER-447 · Update batches after reset
 
-`state` · trigger `on_submit` · applies to Stock Reconciliation · confidence high
+`state` · trigger `on_submit, on_cancel` · applies to Stock Reconciliation · confidence high
 
-Find all bundles with positive document status for the voucher type and number. Group their children with a set batch by batch, summing signed quantity. For each batch lock the current quantity or use floating zero, then add the total rounded at Batch quantity precision, reversing its sign for cancelled document status. Store the resulting batch quantity after validation.
+After all pairs are reset on submission, and after the reversing entries on cancellation, find all bundles with positive document status for the voucher type and number. Group their children with a set batch by batch, summing signed quantity. For each batch lock the current quantity or use floating zero, then add the total rounded at Batch quantity precision, reversing its sign for cancelled document status. Store the resulting batch quantity after validation.
 
 **Conditions**
 
@@ -1721,7 +1458,7 @@ Find all bundles with positive document status for the voucher type and number. 
 
 New batch quantity = existing quantity + signed aggregate rounded at batch quantity precision, reversing the aggregate on cancellation.
 
-**Evidence** [valuation_adjustment.py L464–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L464-L472) `AdjustmentEntry.post`; [serial_batch_bundle.py L1777–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1777-L1790) `update_batch_qty`; [serial_batch_bundle.py L1793–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1793-L1798) `get_batch_current_qty`; [serial_batch_bundle.py L1801–1808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1801-L1808) `throw_negative_batch_validation`; [serial_batch_bundle.py L1811–1830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1811-L1830) `get_batchwise_qty`
+**Evidence** [valuation_adjustment.py L464–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L464-L472) `AdjustmentEntry.post`; [serial_batch_bundle.py L1777–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1777-L1790) `update_batch_qty`; [serial_batch_bundle.py L1793–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1793-L1798) `get_batch_current_qty`; [serial_batch_bundle.py L1801–1808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1801-L1808) `throw_negative_batch_validation`; [serial_batch_bundle.py L1811–1830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1811-L1830) `get_batchwise_qty`; [stock_controller.py L1842–1845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1842-L1845) `StockController.make_sl_entries`
 
 ---
 
@@ -1729,72 +1466,15 @@ New batch quantity = existing quantity + signed aggregate rounded at batch quant
 
 ### E-STK-LEDGER-448 · Default future replay inputs
 
-`defaulting` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:repost_future_sle, run by repost_sl_entries when a Repost Item Valuation request is processed` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
 
-The work list, voucher type and number, request and forced negative permission start unspecified. Zero-rate permission and landed-cost mode default off. A falsy negative override leaves the item policy in control. The global negative stock switch or a nonzero integer item allowance grants policy permission.
+The work list, voucher type and number, request and forced negative permission start unspecified, and zero-rate permission and landed cost mode default off. A falsy negative override leaves the global Stock Settings switch or the item's own allowance in control. The request processor passes the request's `allow_negative_stock`, landed cost and zero-rate flags; a Transaction based request passes its voucher type and number, and any other request passes its item list from `get_item_reposts`. Because request validation sets `allow_negative_stock` to 1, a validated request replays with negative stock allowed.
 
 **Conditions**
 
 - Apply each default independently when omitted.
 
-**Evidence** [stock_ledger.py L456–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L456-L464) `repost_future_sle`; [stock_ledger.py L906–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L906-L912) `update_entries_after.set_item_settings`; [stock_ledger.py L3646–3651](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3646-L3651) `is_negative_stock_allowed`
-
----
-
-<a id="e-stk-ledger-449"></a>
-
-### E-STK-LEDGER-449 · Resolve work before checkpoint recovery
-
-`state` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-Treat an empty work list like a missing one. Before reading a checkpoint, decode any saved request list. If still empty and both voucher identifiers exist, read matching ledger rows grouped by pair in ascending creation order with date, time, instant and creation. Include cancelled rows. Without a source leave the list empty.
-
-**Conditions**
-
-- A nonempty explicit list bypasses resolution. Loaded checkpoint data does not replace this list.
-
-**Evidence** [stock_ledger.py L465–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L465-L472) `repost_future_sle`; [stock_ledger.py L724–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L724-L742) `get_items_to_be_repost`
-
----
-
-<a id="e-stk-ledger-450"></a>
-
-### E-STK-LEDGER-450 · Reject unusable progress files
-
-`validation` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-For a request with a file link, locate its File by URL and progress field before checking for empty work. Read bytes, encoding text in UTF-8 if needed, decompress gzip, decode UTF-8 and parse JSON. Stop on a missing record or corrupt encoding, compression or JSON.
-
-**Conditions**
-
-- The request and file reference are present.
-
-**Refused when**
-
-- Refuse missing files and request restart to avoid omitting accounting transactions.
-- Refuse corrupt compressed or JSON data and require restart for the same reason.
-
-**Evidence** [stock_ledger.py L471–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L471-L480) `repost_future_sle`; [stock_ledger.py L777–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L777-L809) `get_reposting_data`
-
-**Tests cited** `TestRepostItemValuation.test_missing_or_corrupt_reposting_data_file_fails_loudly`, `TestRepostItemValuation.test_reposting_data_file_is_read_as_bytes`
-
----
-
-<a id="e-stk-ledger-451"></a>
-
-### E-STK-LEDGER-451 · Restore replay collections independently
-
-`state` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-Use a set of voucher tuples for affected transactions, a mapping with saved string keys for resume cursors and a mapping with evaluated pair keys for coverage ends. Supply an empty set and empty maps respectively for missing collections before testing whether work remains.
-
-**Conditions**
-
-- A saved member populates only its own collection.
-
-**Evidence** [stock_ledger.py L474–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L474-L480) `repost_future_sle`; [stock_ledger.py L745–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L745-L752) `get_affected_transactions`; [stock_ledger.py L755–762](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L755-L762) `get_item_wh_wise_last_posted_sle_from_reposting_data`; [stock_ledger.py L765–774](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L765-L774) `get_item_wh_reposted_till_from_reposting_data`
-
-**Tests cited** `TestRepostItemValuation.test_queue_progress_serialization`
+**Evidence** [stock_ledger.py L456–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L456-L464) `repost_future_sle`; [stock_ledger.py L906–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L906-L912) `update_entries_after.set_item_settings`; [stock_ledger.py L3646–3651](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3646-L3651) `is_negative_stock_allowed`; [repost_item_valuation.py L768–785](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L768-L785) `repost_sl_entries`; [repost_item_valuation.py L361–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L361-L366) `RepostItemValuation.reset_field_values`
 
 ---
 
@@ -1810,85 +1490,13 @@ Pass an empty pending list for every nonmerged pass even if saved pending data e
 
 - A transaction request or absent request never qualifies for merging.
 
+**Edge cases**
+
+- A merged run resumed with a saved empty pending list starts no further pairs.
+
 **Evidence** [stock_ledger.py L482–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L482-L503) `repost_future_sle`; [stock_ledger.py L524–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L524-L526) `is_merged_repost`; [stock_ledger.py L529–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L529-L533) `get_pending_item_wh`
 
 **Tests cited** `TestRepostItemValuation.test_queued_item_reposts_are_merged_into_one_pass`
-
----
-
-<a id="e-stk-ledger-453"></a>
-
-### E-STK-LEDGER-453 · Require complete replay coordinates
-
-`validation` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-Before each valuation, inspect the current work row for item, warehouse, posting date and posting time in that order. Stop at the first null or empty string. Other falsy values pass this check.
-
-**Conditions**
-
-- The current index remains below the work list length.
-
-**Refused when**
-
-- Identify the first missing field as required for replay.
-
-**Evidence** [stock_ledger.py L485–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L485-L490) `repost_future_sle`; [stock_ledger.py L717–721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L717-L721) `validate_item_warehouse`
-
----
-
-<a id="e-stk-ledger-454"></a>
-
-### E-STK-LEDGER-454 · Propagate landed cost separately
-
-`state` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-Construct the valuation run with the caller’s landed-cost voucher flag unchanged alongside independent zero-rate and negative-stock choices. The flag defaults off and suppresses the inline serial trigger for shortage testing. A disallowed negative balance still triggers testing.
-
-**Conditions**
-
-- The current row has passed validation and the loop is active.
-
-**Evidence** [stock_ledger.py L456–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L456-L464) `repost_future_sle`; [stock_ledger.py L485–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L485-L507) `repost_future_sle`; [stock_ledger.py L861–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L861-L872) `update_entries_after.__init__`; [stock_ledger.py L1570–1577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1570-L1577) `update_entries_after.process_sle`
-
----
-
-<a id="e-stk-ledger-455"></a>
-
-### E-STK-LEDGER-455 · Bound dependent request retirement
-
-`state` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-Use each dated dependent pair after valuation to mark other submitted Queued Item and Warehouse requests for that pair Skipped. Require posting at or after the dependent start and creation through the saved run start or now. When a truthy end exists, also require unchanged-entry skipping enabled and posting strictly before that end.
-
-**Conditions**
-
-- The request and dependent start must exist. No transaction request qualifies.
-
-**Evidence** [stock_ledger.py L509–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L509-L514) `repost_future_sle`; [stock_ledger.py L536–575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L536-L575) `skip_reposts_covered_by_dependant_repost`; [stock_ledger.py L578–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L578-L581) `get_reposted_till_condition`; [repost_item_valuation.py L507–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L507-L508) `RepostItemValuation.get_repost_started_at`
-
-**Tests cited** `TestRepostItemValuation.test_dependant_repost_keeps_requests_queued_after_start`
-
----
-
-<a id="e-stk-ledger-456"></a>
-
-### E-STK-LEDGER-456 · Commit the completed pass checkpoint
-
-`state` · trigger `called-by:repost_future_sle` · applies to Repost Item Valuation, Stock Ledger Entry · confidence high
-
-After retiring covered dependencies write the updated affected transactions, coverage ends and original run start. The final call omits resume cursors and pending pairs so both are saved empty. Persist the advanced index, JSON work list, count and progress file together. Commit outside tests and publish the name, index and count for the request.
-
-**Conditions**
-
-- Write this checkpoint after a completed pass. Increment the current index for an individual pass or use the list length for merged work.
-
-**Porting notes**
-
-- The writer dereferences the request. A caller supplying work without a request cannot complete this checkpoint.
-
-**Evidence** [stock_ledger.py L509–521](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L509-L521) `repost_future_sle`; [stock_ledger.py L608–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L608-L654) `update_args_in_repost_item_valuation`
-
-**Tests cited** `TestRepostItemValuation.test_resumed_repost_keeps_its_first_start_time`
 
 ---
 
@@ -1896,7 +1504,7 @@ After retiring covered dependencies write the updated affected transactions, cov
 
 ### E-STK-LEDGER-457 · Recover reconciliation current amounts
 
-`calculation` · trigger `called-by:update_entries_after.update_rate_on_stock_reconciliation` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:update_entries_after.update_outgoing_rate_on_transaction` · applies to Stock Ledger Entry · confidence high
 
 Sum active voucher and detail value changes or use zero. Round at amount-difference precision. Round counted quantity times valuation rate at amount precision and subtract the rounded difference to get current amount at its precision. Use [E-STK-LEDGER-459](/kb/rules/e-stk-ledger-4/#e-stk-ledger-459) for current units. Persist those fields, current amount divided by current units at current-rate precision or zero without units, and counted less current units at quantity precision, without advancing modification time.
 
@@ -1916,7 +1524,7 @@ Current amount = rounded(rounded count amount − rounded detail change).
 
 ### E-STK-LEDGER-458 · Refresh a value-only reconciliation row
 
-`state` · trigger `called-by:update_entries_after.update_rate_on_stock_reconciliation` · applies to Stock Ledger Entry · confidence high
+`state` · trigger `called-by:update_entries_after.update_outgoing_rate_on_transaction` · applies to Stock Ledger Entry · confidence high
 
 Cache the set of active adjustment detail identifiers for the voucher on first use. For a selected member, use the preceding position of [E-STK-LEDGER-459](/kb/rules/e-stk-ledger-4/#e-stk-ledger-459) or zeros. Round quantity, rate and stock value independently at the respective current field precisions. Persist current figures, set amount to current amount, quantity difference to zero and amount difference to the rounded active detail change. Leave modification time unchanged.
 
@@ -1932,7 +1540,7 @@ Cache the set of active adjustment detail identifiers for the voucher on first u
 
 ### E-STK-LEDGER-459 · Locate pre-count stock
 
-`state` · trigger `called-by:update_entries_after.update_rate_on_stock_reconciliation` · applies to Stock Ledger Entry · confidence high
+`state` · trigger `called-by:update_entries_after.update_outgoing_rate_on_transaction` · applies to Stock Ledger Entry · confidence high
 
 Prefer the absolute rounded total quantity of the current bundle. Otherwise a selected subset with a new bundle and full-count option off starts at zero. For other rows look up an active voucher and detail anchor without explicit ordering. Without an anchor retain the row’s current quantity. With an anchor select the latest active pair row strictly earlier by posting instant and creation, descending on both with one result, using zero if no predecessor exists. Round units at current quantity precision.
 
@@ -1944,53 +1552,21 @@ Prefer the absolute rounded total quantity of the current bundle. Otherwise a se
 
 ---
 
-<a id="e-stk-ledger-460"></a>
-
-### E-STK-LEDGER-460 · Retain the stored posting instant for the caller
-
-`state` · trigger `called-by:get_sle_against_current_voucher` · applies to Stock Ledger Entry · confidence high
-
-Keep a truthy input posting timestamp. Otherwise write the timestamp read by ledger entry name into the arguments when a name exists. If the timestamp is still missing, combine posting date and time and write that result into the same arguments.
-
-**Conditions**
-
-- Read the named entry only when no usable timestamp was supplied.
-
-**Evidence** [stock_ledger.py L2743–2752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2743-L2752) `get_sle_against_current_voucher`
-
-**Tests cited** `TestStockLedgerEntry.test_repost_with_diverged_posting_datetime`
-
----
-
-<a id="e-stk-ledger-461"></a>
-
-### E-STK-LEDGER-461 · Return complete rows for the locked posting instant
-
-`integration` · trigger `called-by:get_sle_against_current_voucher` · applies to Stock Ledger Entry · confidence high
-
-Return a list of dictionaries with every ledger column, in ascending creation order, for active entries matching item, warehouse and the resolved instant. Lock the matches for update and force the item, warehouse, posting instant and creation index on MariaDB. Restrict creation to exact equality except during cancellation, which returns all active siblings even across voucher numbers.
-
-**Conditions**
-
-- Only cancellation drops the creation filter. No voucher identity filter or result limit applies.
-
-**Evidence** [stock_ledger.py L2754–2774](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2754-L2774) `get_sle_against_current_voucher`; [stock_ledger.py L2743–2752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2743-L2752) `get_sle_against_current_voucher`
-
-**Tests cited** `TestStockLedgerEntry.test_locking_read_of_current_voucher_sle_scans_only_its_item_warehouse`, `TestStockLedgerEntry.test_cancel_first_of_two_same_timestamp_entries`
-
----
-
 <a id="e-stk-ledger-462"></a>
 
 ### E-STK-LEDGER-462 · Aggregate outstanding batch reservations
 
-`calculation` · trigger `called-by:validate_reserved_batch_nos` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:none (no caller found)` · applies to Stock Ledger Entry · confidence high
 
-Join submitted Stock Reservation Entries for this item and warehouse to their children by parent. Require Serial and Batch mode and delivered quantity strictly below reserved quantity. Restrict children to requested batches only for a nonempty list. Group by batch, order by child creation and return the resulting mapping. An empty map ends validation before the availability lookup.
+Join submitted Stock Reservation Entries for this item and warehouse to their children by parent. Require Serial and Batch mode and delivered quantity strictly below reserved quantity. Restrict children to requested batches only for a nonempty list. Group by batch, order by child creation and return the resulting mapping. An empty map ends validation before the availability lookup. In this chunk it is reached only from the batch reservation check, which has no caller.
 
 **Conditions**
 
 - The parent must have positive remaining units. No separate child status filter applies.
+
+**Open questions**
+
+- No caller of the reservation checks in the stock ledger module was found at this commit; a custom app could call them.
 
 **Formula**
 
@@ -2004,13 +1580,17 @@ Reserved units per batch = sum of child quantity minus child delivered quantity.
 
 ### E-STK-LEDGER-463 · Deduct point-of-sale and reservation quantities in automatic availability
 
-`calculation` · trigger `called-by:validate_reserved_batch_nos` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:none (no caller found)` · applies to Stock Ledger Entry · confidence high
 
-For outstanding batch reservations, automatic selection receives the pair and current instant without any reservation bypass. For submitted unconsolidated POS Invoices with matching item and warehouse, sum signed children of the matching active submitted item bundles by batch and warehouse in child index order. Subtract signed stock quantity for named batches without bundles. Next subtract outstanding child units grouped by batch and warehouse for submitted Serial and Batch reservations of this pair with delivered units below reserved. Apply each aggregate to existing keys only, rounding each addition at ledger movement precision. The separate validation subtraction in [E-STK-LEDGER-358](/kb/rules/e-stk-ledger-3/#e-stk-ledger-358) can therefore charge reserved units again.
+For outstanding batch reservations, automatic selection receives the pair and current instant without any reservation bypass. For submitted unconsolidated POS Invoices with matching item and warehouse, sum signed children of the matching active submitted item bundles by batch and warehouse in child index order. Subtract signed stock quantity for named batches without bundles. Next subtract outstanding child units grouped by batch and warehouse for submitted Serial and Batch reservations of this pair with delivered units below reserved. Apply each aggregate to existing keys only, rounding each addition at ledger movement precision. The separate validation subtraction in [E-STK-LEDGER-358](/kb/rules/e-stk-ledger-3/#e-stk-ledger-358) can therefore charge reserved units again. In this chunk it is reached only from the batch reservation check, which has no caller.
 
 **Conditions**
 
 - No sales order, pick list, company, voucher exclusion or stock-level mode is supplied.
+
+**Open questions**
+
+- No caller of the reservation checks in the stock ledger module was found at this commit; a custom app could call them.
 
 **Formula**
 
@@ -2024,13 +1604,21 @@ Adjusted units = rounded(rounded(available units + signed POS adjustment) − ou
 
 ### E-STK-LEDGER-464 · Cap usable batches at the later balance
 
-`calculation` · trigger `called-by:validate_reserved_batch_nos` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:none (no caller found)` · applies to Stock Ledger Entry · confidence high
 
-For nonempty current availability set the batch filter to the returned numbers and retain the current expiry cutoff. Remove the posting instant and query again without posting date or quantity limit, allowing negative results and disabling repeated future checks. Index that result by batch and warehouse. Cap only positive current rows with a corresponding later balance. Afterward retain only quantities strictly positive when rounded at Stock Ledger Entry movement precision, without limiting the amount requested.
+For nonempty current availability set the batch filter to the returned numbers and retain the current expiry cutoff. Remove the posting instant and query again without posting date or quantity limit, allowing negative results and disabling repeated future checks. Index that result by batch and warehouse. Cap only positive current rows with a corresponding later balance. Afterward retain only quantities strictly positive when rounded at Stock Ledger Entry movement precision, without limiting the amount requested. In this chunk it is reached only from the batch reservation check, which has no caller.
 
 **Conditions**
 
 - The initial reservation check supplies a posting instant and disables neither reservation nor future checks. Missing future keys leave current quantities intact.
+
+**Edge cases**
+
+- The second query keeps the reservation and point-of-sale deductions, so the later balance used as the cap already has them applied.
+
+**Open questions**
+
+- No caller of the reservation checks in the stock ledger module was found at this commit; a custom app could call them.
 
 **Formula**
 
@@ -2040,33 +1628,21 @@ Capped units = max(0, min(current units, later units)).
 
 ---
 
-<a id="e-stk-ledger-465"></a>
-
-### E-STK-LEDGER-465 · Choose the last available quantity by batch
-
-`calculation` · trigger `called-by:validate_reserved_batch_nos` · applies to Stock Ledger Entry · confidence high
-
-After the reservation map succeeds, index the automatic results by batch number alone. Later rows overwrite earlier quantities even if warehouses differ. For each requested batch, treat either missing quantity as zero before subtracting reserved from available units.
-
-**Conditions**
-
-- Only requested batches are tested and no check runs for an empty reservation map.
-
-**Evidence** [stock_ledger.py L3617–3635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3617-L3635) `validate_reserved_batch_nos`
-
----
-
 <a id="e-stk-ledger-466"></a>
 
 ### E-STK-LEDGER-466 · Combine bundled and direct stock for batch reservation checks
 
-`calculation` · trigger `called-by:validate_reserved_batch_nos` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:none (no caller found)` · applies to Stock Ledger Entry · confidence high
 
-Read active ledger entries for the pair through the current instant. Join bundle parents to their children and Batch records, summing signed child units by child batch and warehouse for enabled batches. Separately sum direct ledger movements by non-null batch and warehouse joined to Batch, without testing disabled status. Both searches admit undated expiry or expiry on or after today and order by batch creation ascending. Add direct quantities to matching bundle rows at ledger movement precision and append unmatched direct rows before reservation deductions.
+Read active ledger entries for the pair through the current instant. Join bundle parents to their children and Batch records, summing signed child units by child batch and warehouse for enabled batches. Separately sum direct ledger movements by non-null batch and warehouse joined to Batch, without testing disabled status. Both searches admit undated expiry or expiry on or after today and order by batch creation ascending. Add direct quantities to matching bundle rows at ledger movement precision and append unmatched direct rows before reservation deductions. In this chunk it is reached only from the batch reservation check, which has no caller.
 
 **Conditions**
 
 - The reservation map is nonempty and the automatic lookup has no creation bound, company, batch restriction, picking order or quantity limit.
+
+**Open questions**
+
+- No caller of the reservation checks in the stock ledger module was found at this commit; a custom app could call them.
 
 **Evidence** [stock_ledger.py L3617–3628](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3617-L3628) `validate_reserved_batch_nos`; [serial_and_batch_bundle.py L4038–4106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4038-L4106) `get_available_batches`; [serial_and_batch_bundle.py L4388–4454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4388-L4454) `get_stock_ledgers_batches`; [serial_and_batch_bundle.py L3847–3890](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3847-L3890) `get_auto_batch_nos`; [serial_and_batch_bundle.py L4021–4035](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4021-L4035) `update_available_batches`; [serial_and_batch_bundle.py L4582–4584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4582-L4584) `get_expiry_from`
 
@@ -2096,7 +1672,7 @@ Common source factor = source-to-stock value / source-to-price value. Common tar
 
 ### E-STK-LEDGER-468 · Price a returned supplied material
 
-`defaulting` · trigger `called-by:update_entries_after.get_incoming_outgoing_rate_from_transaction` · applies to Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:update_entries_after.get_dynamic_incoming_outgoing_rate` · applies to Stock Ledger Entry · confidence high
 
 Match the supplied row’s finished detail to its original receipt detail and raw material. For nonstandard returns, a flagged return from the original rejected warehouse with a truthy matching warehouse takes zero. Otherwise prefer a non-null tracked rate from [E-STK-LEDGER-469](/kb/rules/e-stk-ledger-4/#e-stk-ledger-469), then the floating weighted rate from original supplied children with nonzero consumed units, grouped by reference and material. When neither applies or for Standard Cost use internal incoming pricing for the material at the supplier warehouse, passing receipt posting fields, company, type, number, supplied detail, bundle, serial, batch and inline tracking flag. Pass consumed units unchanged on returns and negated otherwise.
 
@@ -2116,7 +1692,7 @@ Original material rate = sum of rate × consumed units / sum of consumed units.
 
 ### E-STK-LEDGER-469 · Weight the original consumption rates by returned identity
 
-`defaulting` · trigger `called-by:update_entries_after.get_incoming_outgoing_rate_from_transaction` · applies to Stock Ledger Entry · confidence high
+`defaulting` · trigger `called-by:update_entries_after.get_dynamic_incoming_outgoing_rate` · applies to Stock Ledger Entry · confidence high
 
 For a linked Subcontracting Receipt return join supplied rows of the submitted original and submitted returns against it, excluding this receipt, to referenced items and bundle children, optionally resolving serial numbers. Order by supplied and child index, processing nonpositive quantities before positive ones. For each original detail (or the item itself when its original link is null) and raw material, create a serial and batch identity on first negative quantity using its incoming rate. Subtract each signed quantity for known identities without excluding exhausted identities from pricing. For a returned bundle match its children by serial and batch, using absolute child units. Otherwise give unit weight to each original identity matching the parsed serial numbers case-insensitively or, without serials, the supplied nonempty batch.
 
@@ -2173,6 +1749,10 @@ After basic pricing, fill each missing cost currency from the expense account or
 
 - If the foreign rate lookup cannot resolve the expense account, require a valid account.
 - If the resulting exchange rate remains falsy, identify the row and require a rate.
+
+**Edge cases**
+
+- Because the account lookup returns one for a falsy rate, the missing-rate refusal is not expected to fire on this path.
 
 **Open questions**
 
@@ -2277,11 +1857,15 @@ For Manufacture and Repack divide remaining consumption value among finished tar
 - Refuse a raw row lacking finished, secondary and valuation markers when the work order uses recorded consumption, and direct consumption to its own entry.
 - Refuse another submitted Manufacture entry for that work order and identify the order.
 
+**Edge cases**
+
+- The BOM estimate reads exploded components when the entry has `use_multi_level_bom` on, and asks for quantities that are not converted to stock units.
+
 **Formula**
 
 Base output rate = max(consumed cost − deducted outputs − manual finished value, 0) / eligible units, before BOM allocation.
 
-**Evidence** [stock_ledger.py L2328–2335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2328-L2335) `update_entries_after.recalculate_amounts_in_stock_entry`; [stock_entry.py L2347–2362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2347-L2362) `StockEntry.set_basic_rate`; [stock_entry.py L2435–2440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2435-L2440) `StockEntry.has_consumption_basis`; [stock_entry.py L2442–2447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2442-L2447) `StockEntry.is_rm_cost_from_consumption_entries`; [stock_entry.py L2449–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2449-L2461) `StockEntry.get_consumption_entries`; [stock_entry.py L2500–2511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2500-L2511) `StockEntry.get_finished_items_qty`; [stock_entry.py L2517–2527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2517-L2527) `StockEntry.get_manually_rated_finished_items`; [stock_entry.py L2529–2541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2529-L2541) `StockEntry.get_finished_good_cost_allocation_per`; [stock_entry.py L2543–2549](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2543-L2549) `StockEntry.get_basic_rate_for_repacked_items`; [stock_entry.py L2577–2579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2577-L2579) `StockEntry.get_costed_out_items_cost`; [stock_entry.py L2581–2582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2581-L2582) `StockEntry.is_costed_out`; [stock_entry.py L2584–2591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2584-L2591) `StockEntry.is_sub_assembly_secondary_item`; [stock_entry.py L2689–2703](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2689-L2703) `StockEntry._fetch_consumption_entry_cost`; [stock_entry.py L2705–2765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2705-L2765) `StockEntry.get_basic_rate_for_manufactured_item`; [stock_ledger.py L2144–2149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2144-L2149) `update_entries_after.get_incoming_outgoing_rate_from_transaction`; [stock_ledger.py L2320–2326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2320-L2326) `update_entries_after.update_rate_on_stock_entry`
+**Evidence** [stock_ledger.py L2328–2335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2328-L2335) `update_entries_after.recalculate_amounts_in_stock_entry`; [stock_entry.py L2347–2362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2347-L2362) `StockEntry.set_basic_rate`; [stock_entry.py L2435–2440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2435-L2440) `StockEntry.has_consumption_basis`; [stock_entry.py L2442–2447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2442-L2447) `StockEntry.is_rm_cost_from_consumption_entries`; [stock_entry.py L2449–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2449-L2461) `StockEntry.get_consumption_entries`; [stock_entry.py L2500–2511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2500-L2511) `StockEntry.get_finished_items_qty`; [stock_entry.py L2517–2527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2517-L2527) `StockEntry.get_manually_rated_finished_items`; [stock_entry.py L2529–2541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2529-L2541) `StockEntry.get_finished_good_cost_allocation_per`; [stock_entry.py L2543–2549](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2543-L2549) `StockEntry.get_basic_rate_for_repacked_items`; [stock_entry.py L2577–2579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2577-L2579) `StockEntry.get_costed_out_items_cost`; [stock_entry.py L2581–2582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2581-L2582) `StockEntry.is_costed_out`; [stock_entry.py L2584–2591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2584-L2591) `StockEntry.is_sub_assembly_secondary_item`; [stock_entry.py L2689–2703](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2689-L2703) `StockEntry._fetch_consumption_entry_cost`; [stock_entry.py L2705–2765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2705-L2765) `StockEntry.get_basic_rate_for_manufactured_item`; [stock_ledger.py L2144–2149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2144-L2149) `update_entries_after.get_incoming_outgoing_rate_from_transaction`; [stock_ledger.py L2320–2326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2320-L2326) `update_entries_after.update_rate_on_stock_entry`; [stock_entry.py L4958–4965](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4958-L4965) `StockEntry.get_bom_raw_materials`
 
 **Tests cited** `TestStockLedgerEntry.test_fifo_multi_item_repack_consumption`
 
@@ -2293,7 +1877,7 @@ Base output rate = max(consumed cost − deducted outputs − manual finished va
 
 `calculation` · trigger `called-by:update_entries_after.recalculate_amounts_in_stock_entry` · applies to Stock Ledger Entry, Stock Entry · confidence high
 
-Apply the linked BOM secondary allocation percentage to the consumed cost less deducted outputs. Substitute submitted consumption costs under [E-STK-LEDGER-475](/kb/rules/e-stk-ledger-4/#e-stk-ledger-475) only for Manufacture with work order, both consumption options, consumption entries and falsy outgoing cost. With positive remaining basis and automatic finished units subtract manual finished value with a floor of zero. For a secondary link from another BOM instead use its component cost under [E-STK-LEDGER-477](/kb/rules/e-stk-ledger-4/#e-stk-ledger-477). Divide the allocated share by summed transfer units on rows sharing the secondary link without source, manual rate or own-cost classification.
+Apply the linked BOM secondary allocation percentage to the consumed cost less deducted outputs. Substitute submitted consumption costs under [E-STK-LEDGER-475](/kb/rules/e-stk-ledger-4/#e-stk-ledger-475) only for Manufacture with work order, both consumption options, consumption entries and falsy outgoing cost. With positive remaining basis and automatic finished units subtract manual finished value with a floor of zero. For a secondary link from another BOM the starting basis is instead its component cost under [E-STK-LEDGER-477](/kb/rules/e-stk-ledger-4/#e-stk-ledger-477), and the same manual finished value deduction then applies to it. Divide the allocated share by summed transfer units on rows sharing the secondary link without source, manual rate or own-cost classification.
 
 **Conditions**
 
@@ -2340,6 +1924,10 @@ Multiply each supplied item’s consumed units by its rate and sum by finished d
 **Conditions**
 
 - Follow the receipt lock under [E-STK-LEDGER-317](/kb/rules/e-stk-ledger-3/#e-stk-ledger-317). Defer other secondary allocations on nonreturns until own costs are known.
+
+**Edge cases**
+
+- The valuation lookup for a Valuation Rate row keeps its default refusal, so it can stop the repost for a missing rate ([E-STK-LEDGER-344](/kb/rules/e-stk-ledger-3/#e-stk-ledger-344)).
 
 **Formula**
 
@@ -2391,5 +1979,564 @@ For ordinary rows combine material, service, additional and landed costs per uni
 BOM amount = basis × (100 − allocated percentage) / 100. Rate = amount / (accepted units or rejected units).
 
 **Evidence** [stock_ledger.py L2420–2424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2420-L2424) `update_entries_after.update_rate_on_subcontracting_receipt`; [subcontracting_receipt.py L1280–1339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1280-L1339) `SubcontractingReceipt.calculate_items_qty_and_amount`; [subcontracting_receipt.py L1341–1358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1341-L1358) `SubcontractingReceipt.get_returned_costs`; [subcontracting_receipt.py L1360–1380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1360-L1380) `SubcontractingReceipt.get_received_qty_ratios_for_return`; [subcontracting_controller.py L1929–1931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1929-L1931) `SubcontractingController.get_qty_for_costing`
+
+---
+
+<a id="e-stk-ledger-481"></a>
+
+### E-STK-LEDGER-481 · Recover sales rates for internal purchase recalculation
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation, Purchase Receipt, Purchase Invoice · confidence high
+
+On an internal supplier purchase, prefer the linked original purchase row’s sales incoming rate for a return. Next use a referenced delivery Packed Item’s incoming rate when present in the name map. Otherwise use the linked Delivery Note Item for Purchase Receipt or Sales Invoice Item for Purchase Invoice. Without that link request internal incoming pricing for negated stock units in the source warehouse using posting or transaction date, posting time or now, bundle, company, voucher, detail and zero allowance, with missing-rate errors disabled. Multiply all but the original purchase return rate by the conversion factor or one.
+
+**Conditions**
+
+- Only a flagged purchase recalculation for an internal supplier reaches this step. A linked sales detail supplies its incoming rate.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [buying_controller.py L226–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L226-L240) `BuyingController.get_component_incoming_rates`; [buying_controller.py L1255–1305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1255-L1305) `BuyingController.set_sales_incoming_rate_for_internal_transfer`; [buying_controller.py L902–909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L902-L909) `BuyingController.update_valuation_rate`
+
+---
+
+<a id="e-stk-ledger-482"></a>
+
+### E-STK-LEDGER-482 · Classify valuation taxes for purchase recalculation
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation, Purchase Receipt, Purchase Invoice · confidence high
+
+For Valuation and Valuation and Total charges take the base amount after discount, negating deductions. Pool On Net Total charges and retain each account and sign. Apply Actual charges marked for full allocation solely to stock and asset items. Use per-item taxes for On Item Quantity and for nonzero On Previous Row Amount or On Previous Row Total charges with item allocation enabled. Take signed floating amounts by tax index and item index from populated transient details or map saved tax and item row names to indices. Spread every other charge independently over all coded items.
+
+**Conditions**
+
+- Only valuation categories affect cost. Shares of nonstock, nonasset rows in a general allocation are not capitalized.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [buying_controller.py L910–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L910-L944) `BuyingController.update_valuation_rate`; [buying_controller.py L49–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L49-L49) `<module>`; [buying_controller.py L1034–1059](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1034-L1059) `BuyingController.get_tax_details`; [buying_controller.py L1078–1102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1078-L1102) `BuyingController.distribute_actual_tax_amount`; [buying_controller.py L1104–1119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1104-L1119) `BuyingController.get_item_wise_tax_amounts`; [buying_controller.py L2244–2254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2244-L2254) `is_valued_by_item_wise_tax`
+
+---
+
+<a id="e-stk-ledger-483"></a>
+
+### E-STK-LEDGER-483 · Allocate each purchase charge and its rounding remainder
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation, Purchase Receipt, Purchase Invoice · confidence high
+
+For each nonzero charge with eligible coded rows use base net amounts as weights. If they sum to zero use quantity. On a Purchase Receipt outside same-company internal transfer with rejected valuation enabled, substitute rejected quantity on zero accepted rows except returns whose original receipt detail accepted units or had no tax amount. Skip a zero aggregate basis. Compute shares in document order for nonzero weights only and add each to the item index balance. Round each share at item tax amount precision and give the last participating row the rounded remaining charge.
+
+**Conditions**
+
+- Use all coded items or only stock and assets as specified by [E-STK-LEDGER-482](/kb/rules/e-stk-ledger-4/#e-stk-ledger-482).
+
+**Formula**
+
+Nonfinal share = rounded(charge × row basis / aggregate basis). Last share = rounded(charge − preceding rounded shares).
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [buying_controller.py L1078–1102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1078-L1102) `BuyingController.distribute_actual_tax_amount`; [buying_controller.py L1121–1147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1121-L1147) `BuyingController._spread_charge_over_items`; [buying_controller.py L1149–1165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1149-L1165) `BuyingController.get_chargeable_qty`; [buying_controller.py L1167–1174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1167-L1174) `BuyingController.get_uncharged_receipt_rows`; [accounts_controller.py L3435–3449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3449) `AccountsController.is_internal_transfer`
+
+---
+
+<a id="e-stk-ledger-484"></a>
+
+### E-STK-LEDGER-484 · Recalculate purchase stock-unit value in company currency
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation, Purchase Receipt, Purchase Invoice · confidence high
+
+Zero the rate for missing item or neither accepted nor rejected quantity. Otherwise consume the net-total tax share under [E-STK-LEDGER-485](/kb/rules/e-stk-ledger-4/#e-stk-ledger-485) even for a nonstock, nonasset item whose rate becomes zero. For stock or asset items round the combined tax share at item tax precision, round row floats except conversion factor and replace a zero factor under [E-STK-LEDGER-345](/kb/rules/e-stk-ledger-3/#e-stk-ledger-345). Start from base net amount or, with a truthy sales incoming rate, use separately rounded stock units times that rate divided by conversion factor. For a falsy amount and rejected units with rejected valuation enabled use rejected units times base net rate. Apply the stock denominator of [E-STK-LEDGER-486](/kb/rules/e-stk-ledger-4/#e-stk-ledger-486) and call the default regional hook, which performs no further calculation.
+
+**Conditions**
+
+- The transit amount uses accepted quantity except for a same-company internal supplier stock receipt with zero accepted quantity, when it uses rejected units. Stock receipts are Purchase Receipt and stock-updating Purchase Invoice.
+
+**Settings**
+
+- Buying Settings `set_valuation_rate_for_rejected_materials` enables rejected amount substitution.
+
+**Formula**
+
+Valuation rate = (net amount + item tax + landed costs + purchase invoice amount difference) / valued stock units. For old subcontracting replace invoice difference by supplied material cost.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [buying_controller.py L902–989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L902-L989) `BuyingController.update_valuation_rate`; [buying_controller.py L1408–1412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1408-L1412) `BuyingController.get_internal_transfer_qty`; [buying_controller.py L1414–1415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1414-L1415) `BuyingController.is_internal_receipt`; [buying_controller.py L2257–2259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2257-L2259) `get_stock_qty`; [buying_controller.py L2276–2278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2276-L2278) `get_transit_amount`; [buying_controller.py L2199–2200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2199-L2200) `update_regional_item_valuation_rate`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`; [accounts_controller.py L3435–3449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3449) `AccountsController.is_internal_transfer`
+
+**Tests cited** `TestRepostItemValuation.test_recalculate_valuation_rate_for_purchase_receipt`
+
+---
+
+<a id="e-stk-ledger-485"></a>
+
+### E-STK-LEDGER-485 · Consume the On Net Total remainder by purchase row position
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation, Purchase Receipt, Purchase Invoice · confidence high
+
+For coded rows with accepted or rejected quantity, assign the remaining signed On Net Total pool when the iteration position equals the maximum item index, counting from one. Otherwise parse the item tax rate mapping when present and sum signed contributions for the retained tax accounts. Use zero for missing rates and skip `N/A`. Subtract the result from the pool before testing whether the item is stock or an asset. Add the other allocations of [E-STK-LEDGER-482](/kb/rules/e-stk-ledger-4/#e-stk-ledger-482) by item index for eligible items.
+
+**Conditions**
+
+- A skipped final position does not pass its remainder back to earlier rows. A truthy sales incoming rate replaces the base net amount with accepted units times that rate.
+
+**Edge cases**
+
+- A row without an item tax rate mapping receives no On Net Total share unless it is at the last position, which receives the whole remainder.
+
+**Formula**
+
+Account contribution = net basis × rate / 100 × sign, with negative sign for a deduction.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [buying_controller.py L919–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L919-L946) `BuyingController.update_valuation_rate`; [buying_controller.py L1034–1059](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1034-L1059) `BuyingController.get_tax_details`; [buying_controller.py L1061–1076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1061-L1076) `BuyingController.get_item_tax_amount`; [get_item_details.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L50-L50) `<module>`
+
+---
+
+<a id="e-stk-ledger-486"></a>
+
+### E-STK-LEDGER-486 · Determine the purchase valuation denominator
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation, Purchase Receipt, Purchase Invoice · confidence high
+
+Convert accepted units at the row conversion factor and round at stock quantity precision. Add separately converted and rounded rejected units only on a stock-updating Purchase Invoice outside a same-company internal transfer with both rejected valuation and rejected billing enabled. On a falsy resulting quantity use converted rounded rejected units, then accepted units times conversion factor without rounding. Do not apply final rate rounding here.
+
+**Conditions**
+
+- Require a stock or asset item with accepted or rejected quantity. The fallback to rejected units also applies when they were excluded initially.
+
+**Settings**
+
+- Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` and `set_valuation_rate_for_rejected_materials` together permit the additional invoice units.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [buying_controller.py L952–989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L952-L989) `BuyingController.update_valuation_rate`; [buying_controller.py L1026–1032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1026-L1032) `BuyingController.get_valued_stock_qty`; [buying_controller.py L2257–2259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2257-L2259) `get_stock_qty`; [buying_settings.py L77–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L77-L94) `is_rejected_material_valued`; [buying_settings.py L103–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L103-L116) `bills_rejected_quantity`
+
+**Tests cited** `TestRepostItemValuation.test_recalculate_valuation_rate_for_purchase_receipt`
+
+---
+
+<a id="e-stk-ledger-487"></a>
+
+### E-STK-LEDGER-487 · Include supplied costs under old subcontracting
+
+`calculation` · trigger `called-by:RepostItemValuation._recalculate_valuation_rate` · applies to Repost Item Valuation · confidence high
+
+When a qualifying purchase uses the old subcontracting flow, take only supplied children referencing the purchase detail. The recalculation defaults to resetting outgoing rates. For stock raw materials request incoming pricing for negated consumed quantity in the supplier warehouse with posting fields, child identifier, bundle, serial and batch. Replace the child rate in memory only if the retrieved rate is positive. Sum all matching child amounts and assign the sum to the purchase row’s supplied cost.
+
+**Conditions**
+
+- Nonstock supplied children retain their original rate. The repost routine explicitly persists the resulting purchase item valuation rates only.
+
+**Formula**
+
+Child amount = consumed units × rate rounded at child amount precision. A missing group contributes zero.
+
+**Evidence** [repost_item_valuation.py L561–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L561-L568) `RepostItemValuation._recalculate_valuation_rate`; [buying_controller.py L902–909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L902-L909) `BuyingController.update_valuation_rate`; [buying_controller.py L965–989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L965-L989) `BuyingController.update_valuation_rate`; [subcontracting_controller.py L1822–1851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1822-L1851) `SubcontractingController.get_supplied_items_cost`
+
+---
+
+<a id="e-stk-ledger-488"></a>
+
+### E-STK-LEDGER-488 · Dispatch bundle pricing for returns and inward stock
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+On the document path select rates only for Inward or Outward bundles outside Installation Note, Job Card, Maintenance Schedule and Pick List. For a named Delivery Note, Sales Invoice, Purchase Invoice, Purchase Receipt, POS Invoice or Subcontracting Receipt read the return flag and original number. Both must be truthy to select linked return pricing. Without that link use the ordinary handler for the bundle direction. When original pricing supplies no details only Inward falls back to ordinary pricing.
+
+**Conditions**
+
+- The bundle exists and the movement is nonnegative or is a negative return outside Stock Reconciliation and Asset Capitalization.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L492–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L492-L498) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L575–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L575-L577) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L989–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L989-L1014) `SerialandBatchBundle.get_return_against`
+
+---
+
+<a id="e-stk-ledger-489"></a>
+
+### E-STK-LEDGER-489 · Locate original bundle rows for tracked returns
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+Without a return detail use no original prices. Resolve the original item link by voucher type, retrying through the packed parent detail on a sales miss. Select submitted children of active bundles for original number, item and original detail by ascending bundle creation then child index. On purchase and subcontract receipts and purchase invoices restrict child warehouse when it matches a submitted original accepted or rejected warehouse. For sales, find one delivered packed bundle via the return packed link matching the detail directly or its parent detail and current bundle, without explicit ordering. Move its rows last so they win repeated keys.
+
+**Conditions**
+
+- Linked returns follow [E-STK-LEDGER-488](/kb/rules/e-stk-ledger-4/#e-stk-ledger-488). A missing Subcontracting Receipt link selects the supplied-material search of [E-STK-LEDGER-490](/kb/rules/e-stk-ledger-4/#e-stk-ledger-490) instead.
+
+**Open questions**
+
+- POS Invoice is recognised as a linked return but has no entry in the original-row field map, so what the lookup with no field name returns depends on framework behaviour.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L634–697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L634-L697) `SerialandBatchBundle.get_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L757–780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L757-L780) `SerialandBatchBundle.get_delivered_packed_item_bundle`; [serial_and_batch_bundle.py L782–790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L782-L790) `SerialandBatchBundle.get_return_against_packed_item`; [sales_and_purchase_return.py L1453–1467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1453-L1467) `get_warehouses_for_return`
+
+---
+
+<a id="e-stk-ledger-490"></a>
+
+### E-STK-LEDGER-490 · Recover identity prices from supplied or legacy movements
+
+`calculation` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+For a missing subcontract detail link follow the returned supplied row through the receipt item to its original and consumed material with the same reference and raw item. Restrict consumed rows to the original receipt and submitted children, excluding an item warehouse equal to the original rejected warehouse or its blank substitute. Order by consumed index then child index. For other tracked returns lacking bundle results, read active unbundled ledger rows with null bundle for original number, detail, item and any applicable warehouse, without explicit ordering. Expand inline serials or use the batch, taking incoming rate except on issues where absolute value change per unit applies. Keep the last rate per serial and price each batch from the last contributing bundle only.
+
+**Conditions**
+
+- A linked return requires original detail pricing under [E-STK-LEDGER-489](/kb/rules/e-stk-ledger-4/#e-stk-ledger-489). An empty result gives no price map. Legacy rows carry no weighting quantity.
+
+**Formula**
+
+Batch price = sum of signed units × rate / sum of signed units, using the last rate for one row or zero total units.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L634–697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L634-L697) `SerialandBatchBundle.get_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L699–729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L699-L729) `SerialandBatchBundle.get_valuation_rate_for_returned_supplied_item`; [serial_and_batch_bundle.py L732–755](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L732-L755) `SerialandBatchBundle.get_valuation_details`; [serial_and_batch_bundle.py L792–838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L792-L838) `SerialandBatchBundle.get_legacy_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L4568–4575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4568-L4575) `get_average_rate`
+
+---
+
+<a id="e-stk-ledger-491"></a>
+
+### E-STK-LEDGER-491 · Apply original tracking rates and update return queues
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+With original pricing validate serial and batch membership unless replaying outside tests. Skip rate writes when serial-wise pricing is disabled for a serialized item. Otherwise take the serial rate or, without a serial, the batch rate. On replay replace a null match with the corresponding sorted key at the child’s one-based index. Apply [E-STK-LEDGER-492](/kb/rules/e-stk-ledger-4/#e-stk-ledger-492) before conversion to float. For nonserialized FIFO or LIFO with unflagged batch children, seed from the prior queue when available and process those children in order.
+
+**Conditions**
+
+- Original prices exist under [E-STK-LEDGER-489](/kb/rules/e-stk-ledger-4/#e-stk-ledger-489) or [E-STK-LEDGER-490](/kb/rules/e-stk-ledger-4/#e-stk-ledger-490). Only a missing price during replay uses positional substitution.
+
+**Steps**
+
+1. For eligible pooled batches append positive units and rate, or remove absolute negative units using the return price and purchase-return matching. Serialize the resulting queue onto the child.
+2. Save each priced child’s incoming rate, signed quantity times rate and queue.
+
+**Refused when**
+
+- When membership checks apply, reject a serial absent from the original and identify the serial and original voucher.
+- When membership checks apply, reject a batch absent from the original and identify the batch and original voucher.
+
+**Edge cases**
+
+- The positional substitution is not bounds checked, so a child whose index exceeds the number of original serial numbers or batches fails with an index error.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L492–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L492-L577) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L616–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L616-L632) `SerialandBatchBundle.validate_returned_serial_batch_no`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`
+
+---
+
+<a id="e-stk-ledger-492"></a>
+
+### E-STK-LEDGER-492 · Override the original outward batch return rate
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+For Outward returns without serial tracking collect populated batch identifiers and select only batches with individual valuation enabled. Restrict the outward pricing input to those batches. For each nonserial child with nonzero available quantity replace the original price with the absolute current batch average, including a zero average. Absent or zero availability preserves the original price.
+
+**Conditions**
+
+- Require original return pricing. Skip this override for Moving Average with global batchwise valuation disabled, for serial tracking, for Inward, or when no eligible batches exist.
+
+**Settings**
+
+- Stock Settings `do_not_use_batchwise_valuation` suppresses this override for Moving Average.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L492–548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L492-L548) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L579–614](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L579-L614) `SerialandBatchBundle.get_batchwise_return_avg_rates`; [serial_and_batch_bundle.py L964–986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L964-L986) `SerialandBatchBundle.get_sle_for_outward_transaction`
+
+---
+
+<a id="e-stk-ledger-493"></a>
+
+### E-STK-LEDGER-493 · Choose the initial inward bundle price
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+Start with zero and read a linked detail when both voucher and detail are supplied. Use valuation rate except for Sales Invoice, Delivery Note and Quotation using incoming rate and POS Invoice using rate. Use the voucher Item table except Stock Entry Detail, Asset Capitalization Stock Item, Asset Repair Consumed Item and Quotation Packed Item. Subcontracting Receipt requires a detail and uses rate on the supplied row if present, otherwise the receipt item. On null sales detail pricing try packed incoming rate by parent detail and item then by detail name. For rejected purchase transit stock prefer a truthy sales incoming rate divided by conversion factor or one.
+
+**Conditions**
+
+- Use on ordinary Inward pricing or the Inward fallback under [E-STK-LEDGER-488](/kb/rules/e-stk-ledger-4/#e-stk-ledger-488). A numeric zero sales rate does not start the packed lookup.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L575–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L575-L577) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L1016–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1016-L1085) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`; [serial_and_batch_bundle.py L1567–1584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1567-L1584) `SerialandBatchBundle.get_transit_rate`; [serial_and_batch_bundle.py L1925–1940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1925-L1940) `SerialandBatchBundle.child_table`; [buying_settings.py L96–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L96-L100) `is_material_from_in_transit_warehouse`
+
+---
+
+<a id="e-stk-ledger-494"></a>
+
+### E-STK-LEDGER-494 · Write inward bundle children and preserve packed prices
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+Prefer the transfer identity map from [E-STK-LEDGER-495](/kb/rules/e-stk-ledger-4/#e-stk-ledger-495) or, when empty, original consumed identity rates from [E-STK-LEDGER-469](/kb/rules/e-stk-ledger-4/#e-stk-ledger-469) for nonrejected, nonstandard supplied returns. Default missing keys to the row rate of [E-STK-LEDGER-493](/kb/rules/e-stk-ledger-4/#e-stk-ledger-493). Force rejected units to zero on Subcontracting Receipt or when unvalued under the purchase settings, except transit stock is valued. Otherwise skip a child only for equal rates at incoming precision, no queue, no queue treatment and truthy quantity and value change. A packed fallback preserves a truthy existing child rate even after the zero override. Write a floating rate, recomputing signed value for truthy quantity only.
+
+**Conditions**
+
+- An inward rate refresh is due under [E-STK-LEDGER-488](/kb/rules/e-stk-ledger-4/#e-stk-ledger-488). For FIFO or LIFO with unflagged batches initialize the queue from a populated predecessor queue when available. Append each unflagged batch child’s units and rate and serialize onto the child. Use the grouped writes of [E-STK-LEDGER-307](/kb/rules/e-stk-ledger-3/#e-stk-ledger-307).
+
+**Settings**
+
+- Outside transit, rejected valuation requires Buying Settings `set_valuation_rate_for_rejected_materials` and for Purchase Invoice also `bill_for_rejected_quantity_in_purchase_invoice`.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L1016–1118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1016-L1118) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`; [serial_and_batch_bundle.py L1538–1565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1538-L1565) `SerialandBatchBundle.get_subcontracting_return_rates`; [buying_settings.py L77–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L77-L94) `is_rejected_material_valued`; [buying_settings.py L96–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L96-L100) `is_material_from_in_transit_warehouse`; [serial_and_batch_bundle.py L4539–4556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4539-L4556) `save_entry_rates`; [serial_and_batch_bundle.py L4559–4565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4559-L4565) `group_by_rate`
+
+---
+
+<a id="e-stk-ledger-495"></a>
+
+### E-STK-LEDGER-495 · Carry outward identity rates into transfer receipts
+
+`calculation` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+For an inward bundle with a detail and tracking pricing enabled, select uncancelled Outward bundles by voucher type, detail and item. Use only submitted matches if any, otherwise all matches. Read their children by parent without a specified order and keep the last price per serial and batch combination. Stock Entry needs a source warehouse and adds detail additional cost per transfer unit. Delivery Note and Sales Invoice need a target warehouse and add nothing. Purchase Receipt and Purchase Invoice need a source warehouse and add landed charges per stock unit except for rejected or zero stock quantity which add nothing.
+
+**Conditions**
+
+- Other types, missing warehouse links, no matching bundles or a serialized item with serial-wise pricing disabled yield an empty map.
+
+**Formula**
+
+Identity price = outward child incoming rate + transfer cost per unit.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L1085–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1085-L1092) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`; [serial_and_batch_bundle.py L1463–1499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1463-L1499) `SerialandBatchBundle.get_transfer_rates`; [serial_and_batch_bundle.py L1501–1536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1501-L1536) `SerialandBatchBundle.get_transfer_added_cost_per_unit`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`
+
+---
+
+<a id="e-stk-ledger-496"></a>
+
+### E-STK-LEDGER-496 · Check outward bundle batches on the document path
+
+`state` · trigger `called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+
+Skip ordinary Outward pricing when serial-wise valuation is disabled for a serialized item. Otherwise construct the movement with bundle instant, creation, pair, company, type, detail and bundle, adding voucher number only on submission. Normalize child quantities and values to negative magnitudes, capping serial quantities at one in magnitude, save total quantity and use it as movement. Use serial valuation when tracked and batch valuation otherwise, with child queue pricing under [E-STK-LEDGER-363](/kb/rules/e-stk-ledger-3/#e-stk-ledger-363). For batch pricing round available quantity at child quantity precision and add the separately rounded child quantity only on a submitted bundle. Save child rates, signed changes and queues under [E-STK-LEDGER-307](/kb/rules/e-stk-ledger-3/#e-stk-ledger-307).
+
+**Conditions**
+
+- Only ordinary Outward pricing reached under [E-STK-LEDGER-488](/kb/rules/e-stk-ledger-4/#e-stk-ledger-488) applies. Check batch deficits only when negative stock is disallowed. Exempt an outward Stock Reconciliation detail whose absolute count exactly matches the absolute shortage.
+
+**Refused when**
+
+- Reject a nonexempt negative batch balance and report batch, item, warehouse and negative quantity.
+
+**Evidence** [stock_ledger.py L1797–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1812) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L840–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L840-L852) `SerialandBatchBundle.calculate_total_qty`; [serial_and_batch_bundle.py L867–939](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L867-L939) `SerialandBatchBundle.set_incoming_rate_for_outward_transaction`; [serial_and_batch_bundle.py L941–948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L941-L948) `SerialandBatchBundle.validate_negative_batch`; [serial_and_batch_bundle.py L950–961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L950-L961) `SerialandBatchBundle.is_stock_reco_for_valuation_adjustment`; [serial_and_batch_bundle.py L964–986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L964-L986) `SerialandBatchBundle.get_sle_for_outward_transaction`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`
+
+---
+
+<a id="e-stk-ledger-497"></a>
+
+### E-STK-LEDGER-497 · Define the bin quantity fields
+
+`data-model` · trigger `called-by:schema` · applies to Bin · confidence high
+
+A Bin holds these read-only float quantities: `actual_qty`, `planned_qty`, `indented_qty` (requested quantity), `ordered_qty`, `reserved_qty` (reserved for sales), `reserved_qty_for_production`, `reserved_qty_for_sub_contract`, `reserved_qty_for_production_plan`, `projected_qty` and `reserved_stock`. The fields `actual_qty`, `ordered_qty`, `indented_qty` and `reserved_qty` default to 0.00 and `reserved_stock` defaults to 0; the other five declare no default. The list view shows `reserved_qty`, `actual_qty` and `ordered_qty`.
+
+**Evidence** [bin.py L24–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L24-L48) `<module>`; [bin.json L63–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L63-L130) `<module>`; [bin.json L165–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L165-L197) `<module>`
+
+---
+
+<a id="e-stk-ledger-498"></a>
+
+### E-STK-LEDGER-498 · Define the bin unit and value fields
+
+`data-model` · trigger `called-by:schema` · applies to Bin · confidence high
+
+A Bin links `stock_uom` to UOM and `company` to Company, the latter fetched from `warehouse.company`. It stores `valuation_rate` and `stock_value` as plain floats rather than currency fields. All four are read-only.
+
+**Evidence** [bin.py L24–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L24-L48) `<module>`; [bin.json L131–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.json#L131-L164) `<module>`
+
+---
+
+<a id="e-stk-ledger-499"></a>
+
+### E-STK-LEDGER-499 · Declare movement identity and reference fields
+
+`data-model` · trigger `called-by:schema` · applies to Stock Ledger Entry · confidence high
+
+A movement row identifies stock by `item_code` (link to Item) and `warehouse` (link to Warehouse), and time by `posting_date`, `posting_time` and `posting_datetime`. Its origin is `voucher_type` (link to DocType), `voucher_no` (dynamic link), `voucher_detail_no` and `dependant_sle_voucher_detail_no`. Tracking is held in `serial_and_batch_bundle` (link), the long text `serial_no` and the plain data field `batch_no`, and context in `company`, `fiscal_year` (plain data), `project` (link to Project) and `stock_uom` (UOM). Search indexes are set on `batch_no`, `voucher_type`, `voucher_detail_no`, `project` and `serial_and_batch_bundle`.
+
+**Edge cases**
+
+- The schema does not mark `project`, `dependant_sle_voucher_detail_no`, `serial_and_batch_bundle` or `posting_datetime` read-only; no role has write permission on the type ([E-STK-LEDGER-387](/kb/rules/e-stk-ledger-4/#e-stk-ledger-387)).
+
+**Evidence** [stock_ledger_entry.py L46–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L46-L85) `<module>`; [stock_ledger_entry.json L48–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L48-L164) `<module>`; [stock_ledger_entry.json L182–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L182-L192) `<module>`; [stock_ledger_entry.json L240–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L240-L269) `<module>`; [stock_ledger_entry.json L277–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L277-L281) `<module>`; [stock_ledger_entry.json L310–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L310-L348) `<module>`
+
+---
+
+<a id="e-stk-ledger-500"></a>
+
+### E-STK-LEDGER-500 · Declare movement quantity, rate and value fields
+
+`data-model` · trigger `called-by:schema` · applies to Stock Ledger Entry · confidence high
+
+A movement row stores the quantity change `actual_qty` and the balance `qty_after_transaction` as floats, `incoming_rate`, `outgoing_rate`, `valuation_rate` (the average rate), the balance value `stock_value` and the change `stock_value_difference` as currency fields in the company default currency, and the FIFO queue of quantity and rate pairs in the long text `stock_queue`. All of these are read-only, and `stock_queue` is left out of print.
+
+**Evidence** [stock_ledger_entry.py L46–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L46-L85) `<module>`; [stock_ledger_entry.json L153–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L153-L181) `<module>`; [stock_ledger_entry.json L193–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json#L193-L239) `<module>`
+
+---
+
+<a id="e-stk-ledger-501"></a>
+
+### E-STK-LEDGER-501 · Declare closing entry field properties
+
+`data-model` · trigger `called-by:schema` · applies to Stock Closing Entry · confidence high
+
+The closing entry fields are `naming_series` with the single series CBAL-.#####, the mandatory and search-indexed `company` link, the read-only `status` (default Draft, shown in the list and preview), the read-only and uncopied date `from_date`, the mandatory date `to_date`, and the read-only, uncopied, print-hidden and search-indexed `amended_from` link to another closing entry. The type is submittable and may be renamed.
+
+**Evidence** [stock_closing_entry.py L106–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L106-L121) `<module>`; [stock_closing_entry.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.json#L1-L20) `<module>`; [stock_closing_entry.json L21–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.json#L21-L84) `<module>`
+
+---
+
+<a id="e-stk-ledger-502"></a>
+
+### E-STK-LEDGER-502 · Leave the stock ledger out of linked document discovery
+
+`integration` · trigger `called-by:get_linked_doctypes` · applies to Stock Ledger Entry · confidence high
+
+The Stock Ledger Entry module sets `exclude_from_linked_with` to true. When the framework builds the list of document types that link to a record, it loads the module of each non-custom candidate type and removes those with this flag, so ledger rows are not offered as linked documents of an item, warehouse or voucher through that lookup.
+
+**Edge cases**
+
+- Custom document types are not tested for the flag.
+
+**Porting notes**
+
+- The same framework lookup is also imported by the user permission screens to list the types a restriction can apply to.
+
+**Evidence** [stock_ledger_entry.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L43-L43) `<module>`; [linked_with.py L972–993](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/linked_with.py#L972-L993) `remove_excluded_doctypes`; [linked_with.py L939–950](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/linked_with.py#L939-L950) `_get_linked_doctypes`
+
+---
+
+<a id="e-stk-ledger-503"></a>
+
+### E-STK-LEDGER-503 · Apply the stock freeze to repost requests
+
+`validation` · trigger `validate` · applies to Repost Item Valuation · confidence high
+
+Every repost request, whatever its basis and including accounting-only ones, checks its `posting_date` against the two freeze settings of Stock Settings. A date on or before `stock_frozen_upto` is refused unless the current user holds `stock_auth_role`. Independently, when `stock_frozen_upto_days` is not zero, a posting date that plus that many days is today or earlier is refused unless the user holds the same role.
+
+**Conditions**
+
+- The date check applies only when `stock_frozen_upto` is set.
+- The age check applies only when `stock_frozen_upto_days` converts to a nonzero integer.
+
+**Settings**
+
+- Stock Settings `stock_frozen_upto` sets the last frozen date.
+- Stock Settings `stock_frozen_upto_days` sets the age limit in days.
+- Stock Settings `stock_auth_role` names the only role that may pass either check.
+
+**Refused when**
+
+- A posting date on or before the freeze date is refused as a frozen stock transaction for a user without the role.
+- A posting date that has reached the age limit is refused for a user without the role, naming the number of days.
+
+**Edge cases**
+
+- With no role configured, neither check has a role that a user can hold, so the frozen dates are refused.
+- The posting time plays no part.
+
+**Porting notes**
+
+- The settings are read from the cached settings document.
+
+**Formula**
+
+age refusal when posting_date + stock_frozen_upto_days &lt;= today
+
+**Evidence** [repost_item_valuation.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L358-L359) `RepostItemValuation.validate_stock_freeze`; [stock_ledger_entry.py L453–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L479) `check_stock_frozen_date`; [repost_item_valuation.py L108–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L108-L122) `RepostItemValuation.validate`
+
+**Tests cited** `TestRepostItemValuation.test_repost_refused_inside_stock_freeze`
+
+---
+
+<a id="e-stk-ledger-504"></a>
+
+### E-STK-LEDGER-504 · Restate only pool stock on a count
+
+`calculation` · trigger `called-by:value_ledger_entry; report:Stock Valuation Comparison` · applies to Stock Ledger Entry · confidence high
+
+Applying a reconciled balance in the expected valuation replaces only the untracked pool with the counted quantity and rate. Batch lots, held serial rates and serials issued before receipt are left as they are and still count toward the warehouse quantity and value.
+
+**Conditions**
+
+- The replayed reconciliation entry sets an absolute balance.
+
+**Evidence** [expected_valuation.py L374–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L374-L375) `ItemWarehouseStock.set_reconciled_balance`; [expected_valuation.py L295–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L295-L301) `ItemWarehouseStock.qty`; [expected_valuation.py L304–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L304-L310) `ItemWarehouseStock.value`; [expected_valuation.py L486–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L486-L488) `value_ledger_entry`
+
+---
+
+<a id="e-stk-ledger-505"></a>
+
+### E-STK-LEDGER-505 · Mark a voucher’s ledger entries cancelled
+
+`state` · trigger `called-by:make_sl_entries on cancellation; api:fix_uncancelled_entries (Stock Ledger Entries of Cancelled Vouchers report)` · applies to Stock Ledger Entry · confidence high
+
+All active Stock Ledger Entries of a voucher type and number are marked `is_cancelled` with the current time and user as last modification, by one direct update with no document events. Besides normal cancellation, a repair action uses this for vouchers that are already cancelled (document status 2) but still have active entries: it is limited to the Stock Manager and System Manager roles, checks user permissions, marks the entries, cancels the voucher's serial and batch bundles and queues reposting.
+
+**Conditions**
+
+- Only entries with `is_cancelled` off are changed.
+- The repair does nothing for a voucher that is not cancelled or has no active entry.
+
+**Refused when**
+
+- The repair is refused when the user's record-level permissions do not cover the voucher, its ledger entries or its bundles.
+
+**Evidence** [stock_ledger.py L429–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L429-L435) `set_as_cancel`; [stock_ledger_entries_of_cancelled_vouchers.py L205–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py#L205-L219) `fix_uncancelled_entries`; [stock_ledger_entries_of_cancelled_vouchers.py L226–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py#L226-L253) `validate_voucher_permission`; [stock_ledger_entries_of_cancelled_vouchers.py L256–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.py#L256-L269) `fix_voucher`
+
+---
+
+<a id="e-stk-ledger-506"></a>
+
+### E-STK-LEDGER-506 · Freeze and closing checks can refuse the full quantity rebuild
+
+`validation` · trigger `called-by:repost_actual_qty (validation of the request it submits)` · applies to Repost Item Valuation, Bin · confidence high
+
+The full rebuild of a pair submits a repost request dated 1900-01-01, and that request is validated like any other. It is therefore refused when the company has a submitted Period Closing Voucher ending on or after that date, when a protected Stock Closing Entry covers it, when the company's accounts frozen date or the stock freeze settings cover it for a user without the exempting role, or when a later voucher falls in a closed Accounting Period. In practice a company with any such closing or freeze cannot use this rebuild.
+
+**Conditions**
+
+- The request's company is derived from the warehouse before these checks.
+
+**Settings**
+
+- Company `accounts_frozen_till_date` and `role_allowed_for_frozen_entries`; Stock Settings `stock_frozen_upto`, `stock_frozen_upto_days` and `stock_auth_role`.
+
+**Refused when**
+
+- The request is refused when a period closing covers its posting date.
+- The request is refused when a stock closing entry covers its posting date.
+- The request is refused when the accounts are frozen for that date and the user lacks the allowed role.
+- The request is refused when stock transactions are frozen up to a date or by age and the user lacks the authorised role.
+- The request is refused when a later voucher of the pair falls in a closed accounting period.
+
+**Edge cases**
+
+- The accounting period check of later vouchers applies only with perpetual inventory enabled.
+
+**Evidence** [stock_balance.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L69-L79) `repost_actual_qty`; [repost_item_valuation.py L108–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L108-L122) `RepostItemValuation.validate`; [repost_item_valuation.py L211–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L211-L242) `RepostItemValuation.validate_period_closing_voucher`; [repost_item_valuation.py L248–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L248-L269) `RepostItemValuation.validate_later_vouchers_in_closed_period`; [repost_item_valuation.py L333–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L333-L356) `RepostItemValuation.validate_accounts_freeze`; [repost_item_valuation.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L358-L359) `RepostItemValuation.validate_stock_freeze`; [stock_ledger_entry.py L453–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L453-L480) `check_stock_frozen_date`
+
+---
+
+<a id="e-stk-ledger-507"></a>
+
+### E-STK-LEDGER-507 · Commercial rounding of ledger numbers
+
+`calculation` · trigger `called-by:update_entries_after.process_sle, reached from both current-voucher processing (make_sl_entries) and forward replay (reposting)` · applies to Stock Ledger Entry · confidence high
+
+When the rounding method is Commercial Rounding, zero returns zero. Otherwise, if the number is finite and its unit in the last place is at least a quarter of the rounding step (10 to the power of minus the precision), the number is rounded exactly in decimal with halves away from zero. In all other cases one unit in the last place, with the number's sign, is added before ordinary rounding at the precision.
+
+**Conditions**
+
+- The System Settings `rounding_method` or the explicit method is Commercial Rounding.
+
+**Settings**
+
+- System Settings `rounding_method`.
+
+**Evidence** [stock_ledger.py L1664–1667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1664-L1667) `update_entries_after.process_sle`; [data.py L1246–1255](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1246-L1255) `rounded`; [data.py L1282–1313](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1282-L1313) `_round_away_from_zero`
+
+---
+
+<a id="e-stk-ledger-508"></a>
+
+### E-STK-LEDGER-508 · A missing bundle leaves the balance unchanged
+
+`state` · trigger `called-by:update_entries_after.process_sle, reached from both current-voucher processing (make_sl_entries) and forward replay (reposting)` · applies to Stock Ledger Entry · confidence high
+
+When an entry is routed to bundle valuation but its Serial and Batch Bundle record does not exist, the bundle routine returns at once. Neither the running quantity nor the running value or rate is changed by the entry's movement, no error is raised, and the entry is then finalized and written with the unchanged running balance, giving a value difference equal to the rounded running value minus the previous value.
+
+**Conditions**
+
+- The entry has a `serial_and_batch_bundle`, serial and batch valuation is not skipped and the method is not Standard Cost.
+- The availability check did not already stop the entry.
+
+**Evidence** [stock_ledger.py L1797–1799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1797-L1799) `update_entries_after.calculate_valuation_for_serial_batch_bundle`; [stock_ledger.py L1604–1609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1604-L1609) `update_entries_after.process_sle`; [stock_ledger.py L1664–1683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1664-L1683) `update_entries_after.process_sle`
 
 ---

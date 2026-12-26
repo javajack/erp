@@ -1,22 +1,22 @@
 {
  "package": "I-EINV-EWB",
  "source": "india-compliance",
- "rules": 461,
+ "rules": 479,
  "by_kind": {
-  "validation": 93,
-  "defaulting": 53,
-  "state": 63,
-  "integration": 102,
-  "automation": 46,
+  "validation": 101,
+  "defaulting": 51,
+  "state": 61,
+  "integration": 106,
+  "automation": 50,
   "naming": 4,
-  "calculation": 26,
-  "permission": 25,
+  "calculation": 28,
+  "permission": 29,
   "data-model": 49
  },
- "india_specific": 446,
+ "india_specific": 464,
  "confidence": {
-  "high": 453,
-  "medium": 8
+  "high": 469,
+  "medium": 10
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -28,7 +28,7 @@
  "doctypes": 9,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1710,
+ "citations": 1994,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

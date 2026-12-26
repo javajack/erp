@@ -16,23 +16,19 @@ Part 1 of 4 for [E-invoice, e-way bill, GSTIN and PAN checks and the government 
 
 `validation` · trigger `called-by:BaseAPI.__init__` · applies to GST API clients · India-specific · confidence high
 
-The client reads cached GST Settings before subclass setup. It requires `enable_api` and either `api_secret` or the site secret `ic_api_secret`. It prefers the decrypted settings value for x-api-key, inherits `sandbox_mode` and starts without authentication or a company registration. It initializes empty log defaults and no custom support address before invoking setup with the caller’s arguments.
+Every GST API client, before any service-specific setup, reads the cached GST Settings. It refuses to start unless `enable_api` is set and an API secret is available, either `api_secret` in settings or the site configuration value `ic_api_secret`. The x-api-key header takes the decrypted `api_secret` and falls back to `ic_api_secret` when the settings value is empty. The client copies `sandbox_mode`, starts with no company registration, no authentication strategy, no support address and empty log defaults, and then runs the service setup with the caller's arguments.
 
 **Conditions**
 
-- The client reads cached GST Settings before subclass setup.
-- It requires `enable_api` and either `api_secret` or the site secret `ic_api_secret`.
-- It prefers the decrypted settings value for x-api-key, inherits `sandbox_mode` and starts without authentication or a company registration.
-- If the API or its secret is missing, initialization asks the user to enable API access.
+- The check applies to every client class, including the static-file and download clients.
 
 **Settings**
 
-- GST Settings — It requires `enable_api` and either `api_secret` or the site secret `ic_api_secret`.
-- GST Settings — It prefers the decrypted settings value for x-api-key, inherits `sandbox_mode` and starts without authentication or a company registration.
+- GST Settings `enable_api` and `api_secret` (or site `ic_api_secret`) gate every client; `sandbox_mode` is copied onto the client.
 
 **Refused when**
 
-- If the API or its secret is missing, initialization asks the user to enable API access.
+- When the API is not enabled or no secret exists, construction is refused and the user is asked to enable API access in GST Settings for the named service.
 
 **Evidence** [base.py L66–83](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L66-L83) `BaseAPI.__init__`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`
 
@@ -44,24 +40,30 @@ The client reads cached GST Settings before subclass setup. It requires `enable_
 
 `defaulting` · trigger `called-by:BaseAPI.fetch_credentials` · applies to GST API clients · India-specific · confidence high
 
-The client selects the first GST Settings row matching GSTIN and service. It takes username and company, reuses a truthy application key or generates and persists a 32-character key by client GSTIN, username and service. It then retrieves the password, required by default, decodes the session key from Base64 with an empty fallback, and copies expiry, token and IP.
+To load credentials, the client takes the first GST Settings credential row whose GSTIN and service both equal the requested values, and refuses when none does. It copies the row's username and company. It reuses the row's application key, or generates and saves a new one ([I-EINV-EWB-003](/kb/rules/i-einv-ewb-1/#i-einv-ewb-003)) before reading the password. It then decrypts the password, decodes the stored session key from Base64 (empty when unset) and copies the session expiry, authentication token and session IP.
 
 **Conditions**
 
-- The row must match both requested values. The caller can make password retrieval optional.
+- The row must match both the GSTIN and the service name.
+- The password is required by default; a caller may make it optional, as the Returns client does.
 
 **Steps**
 
-1. The client selects the first GST Settings row matching GSTIN and service.
-2. It takes username and company, reuses a truthy application key or generates and persists a 32-character key by client GSTIN, username and service.
-3. It then retrieves the password, required by default, decodes the session key from Base64 with an empty fallback, and copies expiry, token and IP.
+1. Find the matching credential row.
+2. Set username and company.
+3. Reuse or create the application key.
+4. Read the password, session key, expiry, token and IP.
 
 **Refused when**
 
-- If no row matches, a missing-record error identifies the GSTIN and API.
-- Required password retrieval can fail after key creation.
+- No row for the GSTIN and service: a missing-record error names the GSTIN and the API.
+- A required password that cannot be read fails the load, after any new key has already been saved.
 
-**Evidence** [base.py L89–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L89-L105) `BaseAPI.fetch_credentials`; [base.py L107–112](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L107-L112) `BaseAPI._fetch_credentials`; [base.py L422–435](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L422-L435) `BaseAPI.generate_app_key`
+**Porting notes**
+
+- The row is read from the cached settings document, so values written directly to the database are only seen after the cache is cleared.
+
+**Evidence** [base.py L89–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L89-L105) `BaseAPI.fetch_credentials`; [base.py L107–112](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L107-L112) `BaseAPI._fetch_credentials`; [base.py L422–435](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L422-L435) `BaseAPI.generate_app_key`; [taxpayer_base.py L342–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L342-L343) `TaxpayerBaseAPI.setup`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -73,17 +75,17 @@ The client selects the first GST Settings row matching GSTIN and service. It tak
 
 `state` · trigger `called-by:BaseAPI.generate_app_key` · applies to GST API clients · India-specific · confidence high
 
-When asked for an application key, the client generates a 32-character hash and stores it on GST Credential by company GSTIN, username and service before returning it.
+When a credential row has no application key, the client generates a random 32-character string and writes it to GST Credential for the client's company GSTIN, the username just read and the requested service, then returns it. The write goes directly to the database and the step does not clear the cached GST Settings.
 
 **Conditions**
 
-- When asked for an application key, the client generates a 32-character hash and stores it on GST Credential by company GSTIN, username and service before returning it.
+- Only rows without a stored application key reach this step.
 
 **Porting notes**
 
-- Concurrent first requests can generate competing keys.
+- Until the settings cache is cleared, a later client can still see an empty key and generate a different one, replacing the stored key. Concurrent first requests can also generate competing keys.
 
-**Evidence** [base.py L422–435](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L422-L435) `BaseAPI.generate_app_key`
+**Evidence** [base.py L422–435](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L422-L435) `BaseAPI.generate_app_key`; [base.py L102–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L102-L104) `BaseAPI.fetch_credentials`
 
 ---
 
@@ -93,7 +95,7 @@ When asked for an application key, the client generates a 32-character hash and 
 
 `integration` · trigger `called-by:BaseAPI.get_url` · applies to GST API clients · India-specific · confidence high
 
-When the first part begins with https, the client uses that part alone. Otherwise it strips surrounding slashes per component and joins the sandbox prefix test if enabled, the nonempty base path and supplied components against https://asp.resilient.tech.
+The destination address is built from the endpoint. When the first supplied part begins with https it is used alone, with no base path and no sandbox prefix. Otherwise the client places the service base path (if not empty) before the parts, places `test` before that in sandbox mode, strips surrounding slashes from each part, joins them with slashes and resolves the result against https://asp.resilient.tech. Because an empty endpoint is still joined, a call with no endpoint ends in a slash after the base path.
 
 **Conditions**
 
@@ -102,9 +104,9 @@ When the first part begins with https, the client uses that part alone. Otherwis
 
 **Edge cases**
 
-- Otherwise it strips surrounding slashes per component and joins the sandbox prefix test if enabled, the nonempty base path and supplied components against https://asp.resilient.tech.
+- A sandbox address is prefix, base path, endpoint in that order.
 
-**Evidence** [base.py L114–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L114-L126) `BaseAPI.get_url`; [base.py L29–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L29-L30) `<module>`
+**Evidence** [base.py L114–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L114-L126) `BaseAPI.get_url`; [base.py L29–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L29-L30) `<module>`; [base.py L151–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L151-L153) `BaseAPI._make_request`
 
 ---
 
@@ -114,18 +116,18 @@ When the first part begins with https, the client uses that part alone. Otherwis
 
 `validation` · trigger `called-by:BaseAPI._make_request` · applies to GST API clients · India-specific · confidence high
 
-The client uppercases the verb and checks portal availability before allowing supplied headers to override defaults. It logs a header copy and query parameters. Only POST and PUT carry nonempty JSON, logged by shallow copy alone or alongside parameters as body. The log includes the client defaults and URL. Method rejection and the portal check precede the protected request, so neither triggers its final logging step.
+For each call the client uppercases the verb, rejects anything other than GET, POST or PUT, and checks the portal outage flag ([I-EINV-EWB-013](/kb/rules/i-einv-ewb-1/#i-einv-ewb-013)). Headers are the client defaults overridden by the supplied headers. The audit record starts from the client's log defaults, the address, the query parameters and a copy of the headers. Only POST and PUT send a non-empty JSON body; the record keeps a shallow copy of it, alone when there are no query parameters and otherwise under `params` and `body`. Both copies are taken before the authentication or encryption step, so the record holds the unencrypted body and lacks headers added by that step, such as the token header.
 
 **Conditions**
 
-- The client uppercases the verb and checks portal availability before allowing supplied headers to override defaults.
-- Only POST and PUT carry nonempty JSON, logged by shallow copy alone or alongside parameters as body.
+- A JSON body is sent only for POST and PUT and only when it is non-empty.
 
 **Refused when**
 
-- Any verb outside GET, POST and PUT fails with the offending method.
+- Any other verb is refused with the offending method.
+- An active portal outage flag refuses the call before anything is sent or logged.
 
-**Evidence** [base.py L128–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L128-L129) `BaseAPI.get`; [base.py L131–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L131-L132) `BaseAPI.post`; [base.py L134–135](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L134-L135) `BaseAPI.put`; [base.py L137–178](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L137-L178) `BaseAPI._make_request`; [base.py L180–184](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L180-L184) `BaseAPI._make_request`
+**Evidence** [base.py L128–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L128-L129) `BaseAPI.get`; [base.py L131–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L131-L132) `BaseAPI.post`; [base.py L134–135](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L134-L135) `BaseAPI.put`; [base.py L137–178](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L137-L178) `BaseAPI._make_request`; [base.py L180–184](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L180-L184) `BaseAPI._make_request`; [auth.py L55–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L55-L61) `StandardAuth.prepare_request`
 
 ---
 
@@ -166,24 +168,17 @@ After optional authentication preparation the client times the request monotonic
 
 `state` · trigger `called-by:BaseAPI._make_request` · applies to GST API clients · confidence high
 
-When elapsed time exceeds 5 seconds on a fail-fast client outside sandbox or in tests, the client sets a shared slow flag for 600 seconds. Other replies leave it alone. Independently, it records any x-amzn-`RequestId` on both client and log.
+After a reply is received, if more than 5 seconds have passed since dispatch and the client tracks portal health (a fail-fast client that is not in sandbox mode, or running tests), it sets a slow-portal flag, shared across sites, for 600 seconds. A call that times out or fails to connect does not reach this step. Separately, a reply carrying the x-amzn-RequestId header stores that value on the client and on the audit record.
 
 **Conditions**
 
-- When elapsed time exceeds 5 seconds on a fail-fast client outside sandbox or in tests, the client sets a shared slow flag for 600 seconds.
-- Independently, it records any x-amzn-`RequestId` on both client and log.
-
-**Steps**
-
-1. When elapsed time exceeds 5 seconds on a fail-fast client outside sandbox or in tests, the client sets a shared slow flag for 600 seconds.
-2. Other replies leave it alone.
-3. Independently, it records any x-amzn-`RequestId` on both client and log.
+- The slow flag needs a received reply, elapsed time strictly above 5 seconds and portal-health tracking.
 
 **Edge cases**
 
-- When elapsed time exceeds 5 seconds on a fail-fast client outside sandbox or in tests, the client sets a shared slow flag for 600 seconds.
+- Fast replies leave an existing flag untouched.
 
-**Evidence** [base.py L197–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L197-L202) `BaseAPI._make_request`; [base.py L316–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L316-L318) `BaseAPI.tracks_portal_health`; [__init__.py L1280–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1280-L1299) `<module>`; [__init__.py L1347–1348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1347-L1348) `<module>`
+**Evidence** [base.py L197–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L197-L202) `BaseAPI._make_request`; [base.py L316–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L316-L318) `BaseAPI.tracks_portal_health`; [__init__.py L1280–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1280-L1299) `<module>`; [__init__.py L1347–1348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1347-L1348) `<module>`; [base.py L187–190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L187-L190) `BaseAPI._make_request`
 
 **Tests cited** `TestRequestTimeout.test_slow_response_marks_portal_slow`, `TestRequestTimeout.test_fast_response_does_not_mark_portal_slow`, `TestRequestTimeout.test_slow_response_ignored_for_apis_that_dont_fail_fast`, `TestRequestTimeout.test_slow_sandbox_does_not_mark_portal_slow`
 
@@ -195,7 +190,7 @@ When elapsed time exceeds 5 seconds on a fail-fast client outside sandbox or in 
 
 `integration` · trigger `called-by:BaseAPI._make_request` · applies to GST API clients · confidence medium
 
-The client tries dictionary JSON decoding, maps special HTTP statuses and then raises remaining HTTP failures. A falsy payload falls back to raw content only for URLs containing tar.gz. It checks API errors before optional strategy processing, saves the response and recursively repeats the original request on `invalid_public_key`. Otherwise it returns result if present or the processed response.
+On a reply, the client tries to decode JSON into attribute dictionaries and ignores a decoding failure. It then maps the special HTTP statuses ([I-EINV-EWB-014](/kb/rules/i-einv-ewb-1/#i-einv-ewb-014) and [I-EINV-EWB-015](/kb/rules/i-einv-ewb-1/#i-einv-ewb-015)) and raises for any other error status. If the decoded payload is empty, the raw bytes are used when the address contains tar.gz and otherwise the call fails. The payload then goes through response processing, which in the base client checks service errors, applies the authentication strategy and remembers the reply on the client. If the processed reply has `error_type` equal to `invalid_public_key`, the whole request is made again with the same arguments. Otherwise the `result` member is returned when present, else the whole processed reply.
 
 **Conditions**
 
@@ -213,16 +208,18 @@ The client tries dictionary JSON decoding, maps special HTTP statuses and then r
 
 **Refused when**
 
-- Missing or empty JSON outside the archive path produces a parse error showing the content.
+- Any other HTTP error status raises the HTTP library's error.
+- An empty or non-JSON reply on a non-archive address raises a parsing error that shows the content.
 
 **Edge cases**
 
-- Otherwise it returns result if present or the processed response.
+- An empty JSON object or list counts as no payload.
 
 **Porting notes**
 
-- No recursion bound is visible. Raw bytes need an override before dictionary operations.
-- The response processor must supply mapping behavior to the common transport layer.
+- The retry has no limit on repetitions.
+- The retry passes the same body object, which the Returns client may already have encrypted in place ([I-EINV-EWB-464](/kb/rules/i-einv-ewb-4/#i-einv-ewb-464)).
+- The Returns and download clients replace response processing, so for them the base error check, strategy step and remembered reply differ.
 
 **Evidence** [base.py L204–228](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L204-L228) `BaseAPI._make_request`; [base.py L263–270](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L263-L270) `BaseAPI.process_response`
 
@@ -234,7 +231,7 @@ The client tries dictionary JSON decoding, maps special HTTP statuses and then r
 
 `state` · trigger `called-by:BaseAPI._make_request` · applies to GST API clients · confidence high
 
-On request failure the client logs the exception text. Only provider server errors excluding limit exhaustion mark that portal down for 60 seconds across sites, and only for fail-fast clients outside sandbox or during tests.
+When anything fails during dispatch or reply handling, the client records the error text and raises the same exception again. It first marks that API's portal as down for 60 seconds, in a flag shared across sites, only when the client tracks portal health and the exception is a provider server error other than usage-limit exhaustion. Gateway timeouts are a kind of provider server error, so connection and read timeouts, HTTP 504, HTTP 502 and 503, connection failures and the recognised outage messages all mark the portal down.
 
 **Conditions**
 
@@ -244,12 +241,15 @@ On request failure the client logs the exception text. Only provider server erro
 **Refused when**
 
 - Every caught exception is raised again with its original detail.
+- A request timeout is raised as a gateway timeout.
+- HTTP 502 or 503 is raised as a provider server error.
+- HTTP 504 is raised as a gateway timeout.
 
 **Edge cases**
 
 - Only provider server errors excluding limit exhaustion mark that portal down for 60 seconds across sites, and only for fail-fast clients outside sandbox or during tests.
 
-**Evidence** [base.py L230–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L230-L237) `BaseAPI._make_request`; [base.py L316–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L316-L318) `BaseAPI.tracks_portal_health`; [base.py L320–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L320-L326) `BaseAPI.is_outage`; [__init__.py L1286–1288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1286-L1288) `<module>`; [__init__.py L1331–1334](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1331-L1334) `<module>`
+**Evidence** [base.py L230–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L230-L237) `BaseAPI._make_request`; [base.py L316–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L316-L318) `BaseAPI.tracks_portal_health`; [base.py L320–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L320-L326) `BaseAPI.is_outage`; [__init__.py L1286–1288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1286-L1288) `<module>`; [__init__.py L1331–1334](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1331-L1334) `<module>`; [exceptions.py L4–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/exceptions.py#L4-L16) `GatewayTimeoutError`; [base.py L289–298](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L289-L298) `BaseAPI`; [base.py L191–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L191-L192) `BaseAPI._make_request`; [base.py L357–362](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L357-L362) `BaseAPI.handle_http_code`
 
 **Tests cited** `TestRequestTimeout.test_timeout_marks_server_down`, `TestRequestTimeout.test_gateway_timeout_response_marks_server_down`, `TestRequestTimeout.test_server_down_response_marks_server_down`, `TestRequestTimeout.test_other_errors_do_not_mark_server_down`, `TestRequestTimeout.test_bad_gateway_marks_server_down`, `TestRequestTimeout.test_service_unavailable_marks_server_down`
 
@@ -261,23 +261,29 @@ On request failure the client logs the exception text. Only provider server erro
 
 `automation` · trigger `called-by:BaseAPI._make_request` · applies to GST API clients · confidence high
 
-Even on failure the client copies a truthy processed output or records status and text for a truthy raw response. It masks the log and queues the integration record. In sandbox it alerts once and sets a request flag to suppress repetitions.
+Whether the call succeeds or fails, a final step fills the audit record's output: a shallow copy of the latest payload (the processed one on success, the raw decoded one when processing failed) if it is non-empty, otherwise the HTTP status and body text when a response object is present and truthy. The record is then redacted ([I-EINV-EWB-017](/kb/rules/i-einv-ewb-1/#i-einv-ewb-017)) and queued for saving ([I-EINV-EWB-420](/kb/rules/i-einv-ewb-4/#i-einv-ewb-420)). In sandbox mode an alert that a sandbox request was made is shown once per web request.
 
 **Conditions**
 
-- Even on failure the client copies a truthy processed output or records status and text for a truthy raw response.
+- The step runs for every request that got past the verb and outage checks.
 
 **Steps**
 
-1. Even on failure the client copies a truthy processed output or records status and text for a truthy raw response.
-2. It masks the log and queues the integration record.
-3. In sandbox it alerts once and sets a request flag to suppress repetitions.
+1. Set the output.
+2. Redact.
+3. Queue the Integration Request.
+4. Show the sandbox alert if not yet shown.
 
 **Edge cases**
 
-- In sandbox it alerts once and sets a request flag to suppress repetitions.
+- The status and text branch depends on the truthiness of the response object.
 
-**Evidence** [base.py L239–257](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L239-L257) `BaseAPI._make_request`
+**Porting notes**
+
+- In the HTTP library used, a response with status 400 or above is falsy, so an error status with a non-JSON body would leave no output (library behaviour, not visible in this code).
+- If processing of a raw archive reply raises, the payload is still bytes, which have no copy method; this final step then fails and replaces the original error without saving a record.
+
+**Evidence** [base.py L239–257](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L239-L257) `BaseAPI._make_request`; [base.py L217–218](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L217-L218) `BaseAPI._make_request`; [base.py L223–224](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L223-L224) `BaseAPI._make_request`
 
 ---
 
@@ -287,19 +293,17 @@ Even on failure the client copies a truthy processed output or records status an
 
 `validation` · trigger `called-by:BaseAPI.handle_error_response` · applies to GST API clients · India-specific · confidence high
 
-The base client assumes success when the flag is absent. For strings it recognizes true and one as true, false and zero as false, ignoring case without trimming. Other strings retain their own truth value. On failure it checks provider patterns first and then gives the subclass a chance to suppress the failure. An unhandled failure uses the message or the full response with four-space indentation.
+In the base error check, a reply without a `success` member counts as successful. A string value is converted to a Boolean, ignoring case: true or one mean success and false or zero mean failure, while any other string is judged by its own truthiness. On failure the client first looks for provider outage or limit patterns in the reply message ([I-EINV-EWB-012](/kb/rules/i-einv-ewb-1/#i-einv-ewb-012)) and then asks the subclass whether the error may be ignored; the default implementation ignores nothing. An error not ignored is raised with the reply message, or the whole reply as indented JSON when there is no message.
 
 **Conditions**
 
-- The base client assumes success when the flag is absent.
-- For strings it recognizes true and one as true, false and zero as false, ignoring case without trimming.
-- An unhandled failure uses the message or the full response with four-space indentation.
+- Used by clients that do not replace the error check: the GSP-encrypted NIC clients, the public GSTIN client and the static-resource client.
 
 **Refused when**
 
 - An unignored failure reports the provider message or the formatted response if missing.
 
-**Evidence** [base.py L272–287](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L272-L287) `BaseAPI.handle_error_response`; [data.py L1218–1239](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1218-L1239) `sbool`
+**Evidence** [base.py L272–287](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L272-L287) `BaseAPI.handle_error_response`; [data.py L1218–1239](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1218-L1239) `sbool`; [base.py L328–330](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L328-L330) `BaseAPI.is_ignored_error`
 
 ---
 
@@ -313,7 +317,7 @@ The client searches nonempty error texts by substring in pattern order. `GSPGSTD
 
 **Conditions**
 
-- At least one nonempty error message must contain one of the configured patterns for provider-specific classification.
+- At least one nonempty error message must contain one of the patterns.
 
 **Refused when**
 
@@ -321,7 +325,7 @@ The client searches nonempty error texts by substring in pattern order. `GSPGSTD
 
 **Edge cases**
 
-- `GSPGSTDOWN`, `GSPERR300`, a connection reset or a missing route to the host take precedence over `GEN5005`.
+- Matching is by substring, and the outage patterns are tried before the usage limit pattern.
 
 **Evidence** [base.py L289–307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L289-L307) `BaseAPI.handle_server_error`
 
@@ -361,7 +365,7 @@ Only fail-fast clients check the portal-specific shared down flag. The lookup by
 
 `validation` · trigger `called-by:BaseAPI.handle_http_code` · applies to GST API clients · India-specific · confidence high
 
-HTTP 401 and 403 with `access_denied` route to support, with 401 unconditional. The mail link uses the override or default support address, appends any company to the subject and URL-encodes the subject and error or a request for details. Without an override the support destination is api-support@indiacompliance.app.
+HTTP 401, and HTTP 403 whose payload `error` equals `access_denied`, are reported as a GSP connection problem with a mail link to support. The link uses the client's support address when set and otherwise api-support@indiacompliance.app; its subject gets the company name appended when the client has one, and its body holds the reply payload, or a request to describe the issue when there is none; both are URL-encoded. HTTP 429 is reported as exhausted API credits. Any other HTTP 403 is reported as an invalid API key.
 
 **Conditions**
 
@@ -374,7 +378,11 @@ HTTP 401 and 403 with `access_denied` route to support, with 401 unconditional. 
 - HTTP 429 reports depleted API credits.
 - Other HTTP 403 responses report an invalid API key.
 
-**Evidence** [base.py L332–355](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L332-L355) `BaseAPI.handle_http_code`; [base.py L364–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L364-L379) `BaseAPI.get_support_email_link`; [base.py L30–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L30-L30) `<module>`
+**Open questions**
+
+- The client initialises the support address to empty and no code in this application was found to set it.
+
+**Evidence** [base.py L332–355](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L332-L355) `BaseAPI.handle_http_code`; [base.py L364–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L364-L379) `BaseAPI.get_support_email_link`; [base.py L30–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L30-L30) `<module>`; [base.py L81–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L81-L81) `BaseAPI.__init__`
 
 ---
 
@@ -419,13 +427,17 @@ The client prefixes IC to a generated hash two characters shorter than the reque
 
 `automation` · trigger `called-by:BaseAPI.mask_sensitive_info` · applies to GST API clients · confidence high
 
-The client deep-copies the mask map and substitutes entire overridden sections. It replaces each present key with five asterisks, skipping missing targets and empty key sets. Header keys are x-api-key, auth-token, `auth_token`, `AuthToken`, password and Password. Output keys are the three token variants plus `sek`, Sek, `rek` and Rek. Top-level data and its body cover `app_key`, `AppKey`, both password forms and `auth_token`. Matching is case sensitive and does not recursively mask nested values or the lowercase unseparated waybill token.
+Before saving, the client copies the default mask map, lets a subclass replace whole sections, and overwrites each listed key that exists with five asterisks in the request headers, the output, the data and the `body` member of the data. Header keys are x-api-key, auth-token, `auth_token`, `AuthToken`, password and Password. Output keys are the three token spellings plus sek, Sek, rek and Rek. Data and body keys are `app_key`, `AppKey`, both password spellings and `auth_token`. Matching is case sensitive and top level only, so the waybill token field `authtoken`, a nested token and a submitted `otp` are saved in clear.
 
 **Conditions**
 
 - It replaces each present key with five asterisks, skipping missing targets and empty key sets.
 
-**Evidence** [base.py L36–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L36-L36) `<module>`; [base.py L44–64](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L44-L64) `<module>`; [base.py L384–397](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L384-L397) `BaseAPI.mask_sensitive_info`; [base.py L399–409](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L399-L409) `BaseAPI._get_sensitive_info_mapping`; [base.py L411–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L411-L412) `BaseAPI._get_sensitive_info_overrides`; [base.py L414–420](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L414-L420) `BaseAPI._mask_sensitive_info`; [e_waybill.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L37-L45) `<module>`
+**Edge cases**
+
+- Missing targets, empty key lists and absent keys are skipped.
+
+**Evidence** [base.py L36–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L36-L36) `<module>`; [base.py L44–64](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L44-L64) `<module>`; [base.py L384–397](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L384-L397) `BaseAPI.mask_sensitive_info`; [base.py L399–409](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L399-L409) `BaseAPI._get_sensitive_info_mapping`; [base.py L411–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L411-L412) `BaseAPI._get_sensitive_info_overrides`; [base.py L414–420](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L414-L420) `BaseAPI._mask_sensitive_info`; [e_waybill.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L37-L45) `<module>`; [taxpayer_base.py L174–182](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L174-L182) `TaxpayerAuthenticate.autheticate_with_otp`
 
 **Tests cited** `TestMaskSensitiveInfo.test_base_api_mask_sensitive_info_mapping`, `TestMaskSensitiveInfo.test_mask_sensitive_info_headers_only`, `TestMaskSensitiveInfo.test_mask_sensitive_info_with_request_body`, `TestMaskSensitiveInfo.test_mask_sensitive_info_comprehensive`, `TestMaskSensitiveInfo.test_mask_sensitive_info_handles_missing_data`, `TestMaskSensitiveInfo.test_mask_sensitive_info_no_false_positives`
 
@@ -508,7 +520,7 @@ The enriched strategy passes requests and responses through and considers itself
 
 `integration` · trigger `called-by:StandardAuth.prepare_request` · applies to NIC authentication · India-specific · confidence high
 
-For nonempty JSON the strategy serializes the body. URLs ending in auth use Base64 of the serialized bytes, PEM public-key encryption with `PKCS1v15` padding and Base64 output, preferring `nic_public_key` over a static download. Other requests use session-key AES. It replaces the body with Data followed by the removed query parameters. Even without JSON it adds the token header unless the URL ends in auth. Query values overwrite a colliding Data key. With no body, query parameters stay in place.
+Before a standard NIC call, a non-empty JSON body is encrypted. For an address ending in auth, the body is serialised, Base64-encoded, encrypted with RSA and `PKCS1v15` padding under the NIC public key and Base64-encoded again; the key is `nic_public_key` from GST Settings or, if empty, is downloaded. For other addresses the serialised body is AES-encrypted with the session key (ECB mode, 16-byte block padding, Base64 output). The body becomes a `Data` member holding the ciphertext, merged with the query parameters, which are removed from the query string and win over a member of the same name. With no body the query parameters stay. Every address not ending in auth then gets the token header named by the client, with the stored token.
 
 **Conditions**
 
@@ -527,9 +539,13 @@ For nonempty JSON the strategy serializes the body. URLs ending in auth use Base
 
 **Settings**
 
-- GST Settings — URLs ending in auth use Base64 of the serialized bytes, PEM public-key encryption with `PKCS1v15` padding and Base64 output, preferring `nic_public_key` over a static download.
+- GST Settings `nic_public_key` supplies the public key.
 
-**Evidence** [auth.py L55–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L55-L61) `StandardAuth.prepare_request`; [auth.py L67–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L67-L68) `StandardAuth._is_authentication_api`; [auth.py L79–100](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L79-L100) `StandardAuth._encrypt_request`; [auth.py L17–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L17-L23) `encrypt_using_public_key`; [auth.py L171–176](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L171-L176) `StandardAuth._get_public_key`
+**Porting notes**
+
+- ECB mode with no initialisation vector is what the portal interface expects here; reproduce it exactly.
+
+**Evidence** [auth.py L55–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L55-L61) `StandardAuth.prepare_request`; [auth.py L67–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L67-L68) `StandardAuth._is_authentication_api`; [auth.py L79–100](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L79-L100) `StandardAuth._encrypt_request`; [auth.py L17–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L17-L23) `encrypt_using_public_key`; [auth.py L171–176](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L171-L176) `StandardAuth._get_public_key`; [cryptography.py L15–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L15-L27) `aes_encrypt_data`; [e_invoice.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L37-L45) `EInvoiceAPI`; [e_waybill.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L37-L45) `EWaybillAPI`
 
 **Tests cited** `TestStandardAuth.test_encrypt_using_public_key`, `TestStandardAuth.test_auth_request_encryption_with_public_key`, `TestStandardAuth.test_regular_request_encryption_with_session_key`, `TestStandardAuth.test_prepare_request_adds_auth_token`, `TestStandardAuth.test_prepare_request_skips_auth_token_for_auth_api`
 
@@ -541,11 +557,12 @@ For nonempty JSON the strategy serializes the body. URLs ending in auth use Base
 
 `state` · trigger `called-by:StandardAuth.process_response` · applies to NIC authentication · India-specific · confidence high
 
-The strategy inspects the configured data member or the whole response and skips empty data. A dictionary containing the token key selects login processing. It stores any truthy token and decrypts any supplied session key using the Base64-decoded application key, expiring it six hours from now. If either branch supplied values, even identical values, it writes the token and/or Base64 session key with expiry to the combined waybill and invoice credential by registration and username and clears cached GST Settings.
+After a standard NIC call, the strategy looks at the data member of the reply, or the whole reply when that member is empty, and does nothing if that is empty. A dictionary holding the token key is a login reply. A non-empty token is stored on the client. A non-empty session key is decrypted with the Base64-decoded application key, stored, and given an expiry six hours from now. Whatever was obtained (token, and/or Base64 session key with expiry) is written to the combined e-Waybill / e-Invoice credential of the client's GSTIN and username and the cached GST Settings are cleared, even when the values equal the stored ones; nothing is written when both are empty. Any other reply is handled as ordinary data ([I-EINV-EWB-023](/kb/rules/i-einv-ewb-1/#i-einv-ewb-023)).
 
 **Conditions**
 
-- The configured data field or fallback response must be a nonempty dictionary containing the token key. Token and encrypted session key are then tested independently for truthiness.
+- The reply's data member, or the reply itself, must be a dictionary containing the token key.
+- Token and session key are tested independently.
 
 **Steps**
 
@@ -554,7 +571,11 @@ The strategy inspects the configured data member or the whole response and skips
 3. It stores any truthy token and decrypts any supplied session key using the Base64-decoded application key, expiring it six hours from now.
 4. If either branch supplied values, even identical values, it writes the token and/or Base64 session key with expiry to the combined waybill and invoice credential by registration and username and clears cached GST Settings.
 
-**Evidence** [auth.py L63–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L63-L65) `StandardAuth.process_response`; [auth.py L102–115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L102-L115) `StandardAuth._decrypt_response`; [auth.py L117–147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L117-L147) `StandardAuth._decrypt_session_key`
+**Edge cases**
+
+- The invoice client Base64-encodes its application key before sending it, so decoding returns the original key text. The waybill client sends the stored 32-character key as is, and the same decoding yields a shorter binary value, three quarters of that length, which becomes the decryption key.
+
+**Evidence** [auth.py L63–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L63-L65) `StandardAuth.process_response`; [auth.py L102–115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L102-L115) `StandardAuth._decrypt_response`; [auth.py L117–147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L117-L147) `StandardAuth._decrypt_session_key`; [e_invoice.py L189–190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L189-L190) `StandardEInvoiceAPI.setup`; [e_waybill.py L171–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L171-L175) `StandardEWaybillAPI.setup`; [base.py L423–423](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L423-L423) `BaseAPI.generate_app_key`
 
 **Tests cited** `TestStandardAuth.test_auth_response_decryption`, `TestStandardAuth.test_process_response_calls_decrypt`
 
@@ -566,7 +587,7 @@ The strategy inspects the configured data member or the whole response and skips
 
 `validation` · trigger `called-by:StandardAuth._decrypt_response_data` · applies to NIC authentication · India-specific · confidence high
 
-The strategy decrypts any response key using the session key. For nonempty string data it removes and decrypts the field with the response key or session key. If a digest is supplied it compares against HMAC over Base64 plaintext using the decrypted response key. Only truthy decoded JSON becomes result.
+For a standard NIC data reply, a response key, when present, is AES-decrypted with the session key. When the data member is a non-empty string it is removed and decrypted with that response key, or with the session key if there is none. A supplied digest is compared with the Base64 HMAC (SHA-256) of the Base64 form of the plaintext, keyed by the decrypted response key. The plaintext is parsed as JSON and becomes `result` only if the parsed value is truthy. Data that is empty or not a string is left as it is.
 
 **Conditions**
 
@@ -578,7 +599,11 @@ The strategy decrypts any response key using the session key. For nonempty strin
 
 - An unequal digest stops processing with an integrity warning.
 
-**Evidence** [auth.py L149–169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L149-L169) `StandardAuth._decrypt_response_data`
+**Edge cases**
+
+- A digest sent without a response key gives the digest calculation no key and would fail.
+
+**Evidence** [auth.py L149–169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L149-L169) `StandardAuth._decrypt_response_data`; [cryptography.py L41–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L41-L43) `hmac_sha256`
 
 **Tests cited** `TestStandardAuth.test_regular_response_decryption`, `TestStandardAuth.test_hmac_validation`, `TestStandardAuth.test_hmac_mismatch_error`
 
@@ -588,7 +613,7 @@ The strategy decrypts any response key using the session key. For nonempty strin
 
 ### I-EINV-EWB-024 · Invoice client selection
 
-`integration` · trigger `called-by:EInvoiceAPI.create` · applies to e-Invoice API · India-specific · confidence high
+`integration` · trigger `called-by:EInvoiceAPI.create; reached from e-invoice generation, duplicate-IRN lookup and cancellation, GSTIN status lookup, IRN-based e-waybill generation and sandbox e-waybill cancellation` · applies to e-Invoice API · India-specific · confidence high
 
 An explicit subclass constructs itself. Otherwise `sandbox_mode` or `use_fallback_for_nic` selects enriched access and the default is standard. Both check feature enablement then scheduler availability, prefer the document GSTIN and log its reference when supplied, otherwise use the explicit GSTIN. Fail-fast timeouts are 10 seconds to connect and 30 to read.
 
@@ -629,18 +654,12 @@ An explicit subclass constructs itself. Otherwise `sandbox_mode` or `use_fallbac
 
 `defaulting` · trigger `called-by:EnrichedEInvoiceAPI.setup` · applies to e-Invoice API · India-specific · confidence high
 
-The enriched client uses ei/api and the fixed test account for 02AMBPG7773M002 in sandbox. Otherwise it loads the combined service credentials. It sets enriched authentication and sends `gstin`, `user_name`, password and `requestid` headers.
+The GSP-encrypted e-invoice client uses the path ei/api. In sandbox mode it replaces the company GSTIN, even one taken from the document, with 02AMBPG7773M002 and uses a fixed test username and password. Otherwise it loads the combined e-Waybill / e-Invoice credentials for the company GSTIN. It then installs the pass-through authentication strategy and adds the `gstin`, `user_name`, password and a fresh `requestid` headers.
 
 **Conditions**
 
 - The enriched client uses ei/api and the fixed test account for 02AMBPG7773M002 in sandbox.
 - Otherwise it loads the combined service credentials.
-
-**Steps**
-
-1. The enriched client uses ei/api and the fixed test account for 02AMBPG7773M002 in sandbox.
-2. Otherwise it loads the combined service credentials.
-3. It sets enriched authentication and sends `gstin`, `user_name`, password and `requestid` headers.
 
 **Settings**
 
@@ -648,8 +667,7 @@ The enriched client uses ei/api and the fixed test account for 02AMBPG7773M002 i
 
 **Edge cases**
 
-- The enriched client uses ei/api and the fixed test account for 02AMBPG7773M002 in sandbox.
-- Otherwise it loads the combined service credentials.
+- The audit reference still names the document even though the sandbox registration replaces its GSTIN.
 
 **Evidence** [e_invoice.py L152–166](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L152-L166) `EnrichedEInvoiceAPI.setup`; [e_invoice.py L72–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L72-L80) `EInvoiceAPI.set_default_headers`
 
@@ -661,20 +679,12 @@ The enriched client uses ei/api and the fixed test account for 02AMBPG7773M002 i
 
 `integration` · trigger `called-by:StandardEInvoiceAPI.setup` · applies to e-Invoice API · India-specific · confidence high
 
-The standard/ei/api client requires company GSTIN even under `bypass_auth`. Unless bypassed it loads combined credentials, Base64-encodes the application key, sets default headers and starts standard authentication. Login posts `UserName`, Password, `AppKey` and false `ForceRefreshAccessToken` to auth. It uses `AuthToken`, Data, Sek, Rek and Hmac as wire keys.
+The standard e-invoice client uses standard/ei/api and requires a company GSTIN, even when `bypass_auth` is set. Unless that flag is set it loads the combined credentials, Base64-encodes the application key, sets the default headers and runs standard authentication, which logs in only when no unexpired token and session key are stored ([I-EINV-EWB-020](/kb/rules/i-einv-ewb-1/#i-einv-ewb-020)). Login posts `UserName`, `Password`, `AppKey` and `ForceRefreshAccessToken` set to false to the auth endpoint. The wire names of the reply are `AuthToken`, `Data`, `Sek`, `Rek` and `Hmac`.
 
 **Conditions**
 
-- The standard/ei/api client requires company GSTIN even under `bypass_auth`.
-- Unless bypassed it loads combined credentials, Base64-encodes the application key, sets default headers and starts standard authentication.
-- Missing company registration prevents invoice access.
-
-**Steps**
-
-1. The standard/ei/api client requires company GSTIN even under `bypass_auth`.
-2. Unless bypassed it loads combined credentials, Base64-encodes the application key, sets default headers and starts standard authentication.
-3. Login posts `UserName`, Password, `AppKey` and false `ForceRefreshAccessToken` to auth.
-4. It uses `AuthToken`, Data, Sek, Rek and Hmac as wire keys.
+- A company GSTIN is mandatory.
+- Credential loading and login are skipped when `bypass_auth` is set.
 
 **Settings**
 
@@ -688,7 +698,7 @@ The standard/ei/api client requires company GSTIN even under `bypass_auth`. Unle
 
 - Unless bypassed it loads combined credentials, Base64-encodes the application key, sets default headers and starts standard authentication.
 
-**Evidence** [e_invoice.py L179–193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L179-L193) `StandardEInvoiceAPI.setup`; [e_invoice.py L206–214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L206-L214) `StandardEInvoiceAPI.authenticate`; [e_invoice.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L37-L45) `<module>`; [e_invoice.py L72–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L72-L80) `EInvoiceAPI.set_default_headers`
+**Evidence** [e_invoice.py L179–193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L179-L193) `StandardEInvoiceAPI.setup`; [e_invoice.py L206–214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L206-L214) `StandardEInvoiceAPI.authenticate`; [e_invoice.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L37-L45) `<module>`; [e_invoice.py L72–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L72-L80) `EInvoiceAPI.set_default_headers`; [auth.py L32–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L32-L40) `Auth.authenticate`
 
 **Tests cited** `TestEInvoiceAuth.test_full_einvoice_cycle_with_auth`
 
@@ -700,18 +710,17 @@ The standard/ei/api client requires company GSTIN even under `bypass_auth`. Unle
 
 `integration` · trigger `called-by:StandardEInvoiceAPI._make_request` · applies to e-Invoice API · India-specific · confidence high
 
-Only error 1005 clears the token and invokes authentication again. The client repeats the original base request once and returns its response without another token check here.
+After any standard e-invoice call, including the login call itself, a reply whose `error_code` is 1005 (invalid token, set by the ignored-error check) makes the client drop its token in memory, authenticate again and repeat the original request once. The second reply is returned without a further token check of its own.
 
 **Conditions**
 
-- Only error 1005 clears the token and invokes authentication again.
-- The client repeats the original base request once and returns its response without another token check here.
+- Only error 1005 triggers the retry.
 
 **Edge cases**
 
-- The client repeats the original base request once and returns its response without another token check here.
+- With `bypass_auth` no authentication strategy exists, so this retry path could not authenticate.
 
-**Evidence** [e_invoice.py L195–204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L195-L204) `StandardEInvoiceAPI._make_request`
+**Evidence** [e_invoice.py L195–204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L195-L204) `StandardEInvoiceAPI._make_request`; [e_invoice.py L188–193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L188-L193) `StandardEInvoiceAPI.setup`; [e_invoice.py L206–214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L206-L214) `StandardEInvoiceAPI.authenticate`
 
 ---
 
@@ -740,16 +749,16 @@ Enriched access matches a trimmed message prefix and retains the message. Standa
 
 `validation` · trigger `called-by:StandardEInvoiceAPI.handle_error_response` · applies to e-Invoice API · India-specific · confidence high
 
-Only numeric zero Status denotes failure. The client formats each detail as code and message and checks server errors before allowing ignored codes.
+The standard e-invoice client replaces the base error check: only a reply whose `Status` equals numeric zero is a failure, and a missing status counts as success. Each entry of `ErrorDetails` is formatted as code and message. Those texts are first checked for provider outage or limit patterns ([I-EINV-EWB-012](/kb/rules/i-einv-ewb-1/#i-einv-ewb-012)), and only then may the error be ignored as recoverable ([I-EINV-EWB-028](/kb/rules/i-einv-ewb-1/#i-einv-ewb-028)).
 
 **Conditions**
 
-- Only numeric zero Status denotes failure.
-- The client formats each detail as code and message and checks server errors before allowing ignored codes.
+- `Status` equals 0.
 
 **Refused when**
 
-- A remaining error reports invoice failure with all details separated by breaks or the formatted response when none exist.
+- A failure that is not ignored is reported as an e-invoice error with all details on separate lines, or with the whole formatted reply when there are none.
+- A detail matching an outage or limit pattern raises that provider error first.
 
 **Edge cases**
 
@@ -823,7 +832,7 @@ For an enriched result list the client picks the first `DUPIRN` information entr
 
 `defaulting` · trigger `called-by:EInvoiceAPI.update_distance` · applies to e-Invoice API · India-specific · confidence high
 
-The client takes the first `EWBPPD` alert in enriched info or standard `InfoDtls`. If its Desc contains digits it assigns the first digit run as integer distance. Missing information or a failed match leaves distance unchanged.
+After invoice or e-waybill generation through the e-invoice client, the distance chosen by the portal is read from the information list of the last processed reply: the `info` member for the GSP client and the `InfoDtls` member for the standard client. The first entry whose `InfCd` is `EWBPPD` is taken, and the first run of digits in its `Desc` is written to the result's `distance` as a whole number. With no list, no such entry, no description or no digits, the result is unchanged.
 
 **Conditions**
 
@@ -840,7 +849,11 @@ The client takes the first `EWBPPD` alert in enriched info or standard `InfoDtls
 
 - Missing information or a failed match leaves distance unchanged.
 
-**Evidence** [e_invoice.py L129–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L129-L140) `EInvoiceAPI.update_distance`; [e_invoice.py L168–169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L168-L169) `EnrichedEInvoiceAPI.get_response_info`; [e_invoice.py L258–259](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L258-L259) `StandardEInvoiceAPI.get_response_info`; [__init__.py L1486–1486](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1486-L1486) `<module>`
+**Open questions**
+
+- For the standard client the list is read from the outer reply, not from the decrypted result that duplicate handling reads; whether the portal puts it there is not shown by the code.
+
+**Evidence** [e_invoice.py L129–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L129-L140) `EInvoiceAPI.update_distance`; [e_invoice.py L168–169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L168-L169) `EnrichedEInvoiceAPI.get_response_info`; [e_invoice.py L258–259](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L258-L259) `StandardEInvoiceAPI.get_response_info`; [__init__.py L1486–1486](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1486-L1486) `<module>`; [base.py L269–270](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L269-L270) `BaseAPI.process_response`
 
 ---
 
@@ -848,7 +861,7 @@ The client takes the first `EWBPPD` alert in enriched info or standard `InfoDtls
 
 ### I-EINV-EWB-033 · Waybill client selection
 
-`integration` · trigger `called-by:EWaybillAPI.create` · applies to e-Waybill API · India-specific · confidence high
+`integration` · trigger `called-by:EWaybillAPI.create; reached from e-waybill generation, cancellation, vehicle and transporter update, validity extension, portal fetch by number or date, and transporter status lookup` · applies to e-Waybill API · India-specific · confidence high
 
 An explicit subclass wins. Otherwise `sandbox_mode` or `use_fallback_for_nic` selects enriched access, with standard as default. Both check enablement then scheduler availability and use document registration and log references when given, otherwise the explicit GSTIN. Fail-fast timeouts are 10 seconds to connect and 30 to read.
 
@@ -911,7 +924,7 @@ The ewb/`ewayapi` client uses the fixed 05AAACG2115R1ZN test identity in sandbox
 
 `integration` · trigger `called-by:StandardEWaybillAPI.setup` · applies to e-Waybill API · India-specific · confidence high
 
-The standard/ewb/ewayapi client requires company registration even when authentication is bypassed. Unless `bypass_auth` is set, it loads combined credentials, sets GSTIN, username, password and request identifier headers and authenticates. Login posts action ACCESSTOKEN with username, password and `app_key` to auth under standard/ewb. Wire keys are authtoken, data, sek, rek and hmac.
+The standard e-waybill client uses standard/ewb/ewayapi and requires a company GSTIN, even when `bypass_auth` is set. Unless that flag is set it loads the combined credentials, sets the `gstin`, `username`, `password` and `requestid` headers and runs standard authentication, which logs in only when no unexpired session is stored. Login posts action `ACCESSTOKEN` with `username`, `password` and `app_key` (the stored key, not Base64-encoded) to auth under standard/ewb, using the same request wrapper as other calls. The wire names of the reply are `authtoken`, `data`, `sek`, `rek` and `hmac`.
 
 **Conditions**
 
@@ -923,7 +936,7 @@ The standard/ewb/ewayapi client requires company registration even when authenti
 
 - Missing company GSTIN blocks standard waybill access.
 
-**Evidence** [e_waybill.py L161–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L161-L175) `StandardEWaybillAPI.setup`; [e_waybill.py L191–200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L191-L200) `StandardEWaybillAPI.authenticate`; [e_waybill.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L37-L45) `<module>`; [e_waybill.py L72–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L72-L80) `EWaybillAPI.set_default_headers`
+**Evidence** [e_waybill.py L161–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L161-L175) `StandardEWaybillAPI.setup`; [e_waybill.py L191–200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L191-L200) `StandardEWaybillAPI.authenticate`; [e_waybill.py L37–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L37-L45) `<module>`; [e_waybill.py L72–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L72-L80) `EWaybillAPI.set_default_headers`; [auth.py L32–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/auth.py#L32-L40) `Auth.authenticate`
 
 **Tests cited** `TestEWaybillAuth.test_ewaybill_with_auth`
 
@@ -949,7 +962,7 @@ Lists and tuples return directly. For other replies only error 238 clears the to
 
 ### I-EINV-EWB-037 · Waybill queries
 
-`integration` · trigger `called-by:EWaybillAPI.get_transporter_details, EWaybillAPI.get_e_waybill, EWaybillAPI.get_e_waybills_by_date` · applies to e-Waybill API · India-specific · confidence high
+`integration` · trigger `called-by:EWaybillAPI.get_transporter_details (transporter status lookup), EWaybillAPI.get_e_waybill and EWaybillAPI.get_e_waybills_by_date (fetching e-waybills from the portal)` · applies to e-Waybill API · India-specific · confidence high
 
 The waybill client performs independent GET requests. Transporter lookup passes `trn_no` to `GetTransporterDetails` under ewb/Master for enriched access or standard/ewb/master for standard access. Number lookup sends `ewbNo` to getewaybill in sandbox or GetEwayBill otherwise. Date lookup sends date to GetEwayBillsByDate and returns an empty list only for string error code 418, otherwise returning the reply.
 
@@ -1000,13 +1013,13 @@ The client posts JSON with an action parameter. Generation uses `GENEWAYBILL` an
 
 `defaulting` · trigger `called-by:EWaybillAPI.update_distance` · applies to e-Waybill API · India-specific · confidence high
 
-Only an alert containing Distance and a digit run changes the result. The client converts the first run to integer distance.
+After direct e-waybill generation, the client looks at the reply's `alert` text. Only when it is non-empty, contains the word Distance and has a run of digits is the first digit run anywhere in the text written to `distance` as a whole number; otherwise the reply is unchanged.
 
 **Conditions**
 
-- Only an alert containing Distance and a digit run changes the result.
+- Applies to generation through the e-waybill client only.
 
-**Evidence** [e_waybill.py L130–136](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L130-L136) `EWaybillAPI.update_distance`; [__init__.py L1486–1486](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1486-L1486) `<module>`
+**Evidence** [e_waybill.py L130–136](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L130-L136) `EWaybillAPI.update_distance`; [__init__.py L1486–1486](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1486-L1486) `<module>`; [e_waybill.py L113–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L113-L116) `EWaybillAPI.generate_e_waybill`
 
 ---
 
@@ -1110,7 +1123,7 @@ The client trims `errorCode` and suppresses `RET13510` and `FO8000`, retaining t
 
 ### I-EINV-EWB-044 · OTP exception boundary
 
-`integration` · trigger `called-by:otp_handler` · applies to GST Credential · confidence high
+`integration` · trigger `called-by:otp_handler, which wraps the OTP request, OTP login, EVC OTP, duplicate-IRN lookup and the return download and upload endpoints` · applies to GST Credential · confidence high
 
 The wrapper returns the attached service response for a requested or invalid OTP so the caller can continue the challenge.
 
@@ -1140,11 +1153,11 @@ The static client retrieves `gstn_public_certificate` and persists the message i
 
 **Conditions**
 
-- The static client retrieves `gstn_public_certificate` and persists the message in settings only on change, returning the new value.
+- The certificate is saved only when the retrieved message differs from the stored `gstn_public_certificate`.
 
 **Settings**
 
-- GST Settings — The static client retrieves `gstn_public_certificate` and persists the message in settings only on change, returning the new value.
+- GST Settings `gstn_public_certificate` is compared with the response and overwritten when different.
 
 **Refused when**
 
@@ -1193,6 +1206,11 @@ The file client decodes the Base64 key once and reads each URL in order with its
 - The file client decodes the Base64 key once and reads each URL in order with its hash under standard/gstn_/files, using absolute HTTPS endpoints directly.
 - For matching keys it recursively merges dictionaries, concatenates lists, adds numeric pairs, ignores incoming nulls and otherwise replaces by deep copy.
 
+**Edge cases**
+
+- Booleans count as numbers in the merge and are added.
+- An incoming null does not overwrite an existing value, but a null under a new key is copied.
+
 **Evidence** [taxpayer_base.py L75–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L75-L92) `FilesAPI.get_all`; [__init__.py L1192–1212](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1192-L1212) `<module>`; [base.py L114–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L114-L126) `BaseAPI.get_url`; [base.py L29–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L29-L30) `<module>`
 
 ---
@@ -1203,21 +1221,28 @@ The file client decodes the Base64 key once and reads each URL in order with its
 
 `validation` · trigger `called-by:FilesAPI.process_response` · applies to GST Credential · India-specific · confidence high
 
-The client compares the raw archive `sha256` digest in hexadecimal with the supplied hash before reading the first extractable .json member as UTF-8. It AES-decrypts that text, Base64-decodes the result and parses JSON into framework mappings.
+Each downloaded archive skips the normal service error check and authentication strategy. The client compares the hexadecimal SHA-256 of the raw bytes with the hash listed for the file. It then reads the first member of the gzip tar archive whose name ends in .json, as UTF-8, AES-decrypts it with the decoded file key, Base64-decodes the plaintext and parses the JSON into attribute dictionaries.
 
 **Conditions**
 
-- The client compares the raw archive `sha256` digest in hexadecimal with the supplied hash before reading the first extractable .json member as UTF-8.
+- The bytes reach this step when the reply is not JSON and the address contains tar.gz.
+
+**Steps**
+
+1. Verify the hash.
+2. Extract the first .json member.
+3. Decrypt, Base64-decode and parse.
 
 **Refused when**
 
 - A digest mismatch stops the download and identifies the possibly damaged file by URL.
+- A reply that is not JSON on an address without tar.gz is refused as unparseable before this step.
 
 **Porting notes**
 
 - No default result is assigned for an archive lacking a readable JSON member.
 
-**Evidence** [taxpayer_base.py L94–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L94-L105) `FilesAPI.process_response`; [taxpayer_base.py L107–109](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L107-L109) `FilesAPI.decrypt_data`; [__init__.py L1215–1232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1215-L1232) `<module>`; [cryptography.py L46–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L46-L47) `hash_sha256`
+**Evidence** [taxpayer_base.py L94–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L94-L105) `FilesAPI.process_response`; [taxpayer_base.py L107–109](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L107-L109) `FilesAPI.decrypt_data`; [__init__.py L1215–1232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1215-L1232) `<module>`; [cryptography.py L46–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L46-L47) `hash_sha256`; [base.py L216–223](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L216-L223) `BaseAPI._make_request`; [cryptography.py L30–38](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L30-L38) `aes_decrypt_data`
 
 ---
 
@@ -1227,7 +1252,7 @@ The client compares the raw archive `sha256` digest in hexadecimal with the supp
 
 `integration` · trigger `called-by:TaxpayerAuthenticate.request_otp` · applies to GST Credential · India-specific · confidence high
 
-The client posts `OTPREQUEST` with application key and username to authenticate. Only `status_cd` equal to 1 produces an `otp_requested` response tagged with company GSTIN. Otherwise this method returns nothing.
+To ask for an OTP, the Returns client posts action `OTPREQUEST` with its application key (encrypted by [I-EINV-EWB-054](/kb/rules/i-einv-ewb-1/#i-einv-ewb-054)) and username to authenticate, bypassing the token routing. Only when `status_cd` equals 1 does it add `error_type` `otp_requested` and the company GSTIN to the reply and raise the OTP-requested signal carrying it, which the OTP wrapper turns back into a normal return value. Otherwise the method returns nothing.
 
 **Conditions**
 
@@ -1243,13 +1268,13 @@ The client posts `OTPREQUEST` with application key and username to authenticate.
 
 **Refused when**
 
-- Successful challenge dispatch interrupts the operation with a request for the OTP and carries the tagged reply.
+- A successfully sent challenge interrupts the operation with the OTP-requested signal.
 
 **Edge cases**
 
-- Otherwise this method returns nothing.
+- When nothing is returned, the request routing that expected a reply object fails on the empty value.
 
-**Evidence** [taxpayer_base.py L130–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L130-L145) `TaxpayerAuthenticate.request_otp`
+**Evidence** [taxpayer_base.py L130–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L130-L145) `TaxpayerAuthenticate.request_otp`; [taxpayer_base.py L368–371](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L368-L371) `TaxpayerBaseAPI._request`; [gstr_utils.py L38–42](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_utils.py#L38-L42) `request_otp`
 
 ---
 
@@ -1284,23 +1309,27 @@ With no OTP a background job registers a token reset after completion. Interacti
 
 <a id="i-einv-ewb-051"></a>
 
-### I-EINV-EWB-051 · Submit OTP or request filing verification
+### I-EINV-EWB-051 · Submit the OTP
 
-`integration` · trigger `called-by:TaxpayerAuthenticate.autheticate_with_otp, TaxpayerAuthenticate.initiate_otp_for_evc` · applies to GST Credential · India-specific · confidence high
+`integration` · trigger `called-by:TaxpayerAuthenticate.autheticate_with_otp; api:india_compliance.gst_india.utils.gstr_utils.authenticate_otp` · applies to GST Credential · India-specific · confidence high
 
-With an OTP the client posts `AUTHTOKEN`, application key, username and OTP to authenticate, then caches authentication for that GSTIN for 15 minutes and returns the reply. A filing challenge instead uses GET with `EVCOTP`, PAN and `form_type`.
+With an OTP supplied, the Returns client posts action `AUTHTOKEN` with application key, username and the encrypted OTP to authenticate. After the reply it sets a cache marker that the GSTIN is authenticated, lasting 15 minutes, and returns the reply. An invalid-session error raises and sets no marker. Errors that are only classified and not raised, such as an expired or incorrect OTP (`RET13506`), still set the marker.
 
 **Conditions**
 
-- With an OTP the client posts `AUTHTOKEN`, application key, username and OTP to authenticate, then caches authentication for that GSTIN for 15 minutes and returns the reply.
-- A filing challenge instead uses GET with `EVCOTP`, PAN and `form_type`.
+- An OTP was supplied.
+
+**Refused when**
+
+- The reply carries an invalid-session error code (`AUTH4033`): `InvalidOTPError` is raised before the authenticated marker is set, telling the user in substance that the OTP or session is not accepted.
+- The reply carries an OTP-requested code (`RETOTPREQUEST` or `EVCREQUEST`): `OTPRequestedError` is raised and no authenticated marker is set.
 
 **Edge cases**
 
-- With an OTP the client posts `AUTHTOKEN`, application key, username and OTP to authenticate, then caches authentication for that GSTIN for 15 minutes and returns the reply.
-- A filing challenge instead uses GET with `EVCOTP`, PAN and `form_type`.
+- The OTP login endpoint passes the returned reply through response processing a second time.
+- On the whitelisted OTP endpoint, `otp_handler` catches `InvalidOTPError` and `OTPRequestedError` and returns the error reply to the browser instead of raising it.
 
-**Evidence** [taxpayer_base.py L174–190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L174-L190) `TaxpayerAuthenticate.autheticate_with_otp`; [taxpayer_base.py L212–217](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L212-L217) `TaxpayerAuthenticate.initiate_otp_for_evc`
+**Evidence** [taxpayer_base.py L174–190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L174-L190) `TaxpayerAuthenticate.autheticate_with_otp`; [taxpayer_base.py L116–128](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L116-L128) `TaxpayerAuthenticate`; [taxpayer_base.py L468–487](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L468-L487) `TaxpayerBaseAPI.is_ignored_error`; [gstr_utils.py L45–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_utils.py#L45-L52) `authenticate_otp`; [taxpayer_base.py L33–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L33-L48) `otp_handler`
 
 ---
 
@@ -1360,26 +1389,26 @@ Session expiry is now plus the smaller of integer expiry and 360 minutes.
 
 `integration` · trigger `called-by:TaxpayerAuthenticate.encrypt_request` · applies to GST Credential · India-specific · confidence high
 
-The client skips empty JSON. A supplied application key field receives session-key encryption during `REFRESHTOKEN` and certificate encryption otherwise. It uses the saved GSTN certificate or downloads a missing one and downloads again if validity ends before now. A supplied OTP receives application-key encryption. Both substitutions require truthy field values. Certificate encryption rechecks expiration as in [I-EINV-EWB-079](/kb/rules/i-einv-ewb-1/#i-einv-ewb-079).
+Before a Returns call, a non-empty body has its login fields encrypted in place. A non-empty `app_key` is replaced by the client's application key, AES-encrypted with the session key when the action is `REFRESHTOKEN` and otherwise RSA-encrypted under the GSTN public certificate. The certificate is the stored `gstn_public_certificate`, downloaded if empty, and downloaded again if its validity ended before the current time. A non-empty `otp` is AES-encrypted with the application key.
 
 **Conditions**
 
-- The client skips empty JSON.
-- A supplied application key field receives session-key encryption during `REFRESHTOKEN` and certificate encryption otherwise.
-- It uses the saved GSTN certificate or downloads a missing one and downloads again if validity ends before now.
+- The body is non-empty; each field is replaced only when present and non-empty.
 
-**Steps**
+**Refused when**
 
-1. The client skips empty JSON.
-2. A supplied application key field receives session-key encryption during `REFRESHTOKEN` and certificate encryption otherwise.
-3. It uses the saved GSTN certificate or downloads a missing one and downloads again if validity ends before now.
-4. A supplied OTP receives application-key encryption.
+- A replacement download that equals the stored certificate is refused ([I-EINV-EWB-462](/kb/rules/i-einv-ewb-4/#i-einv-ewb-462)).
+- An expired certificate is refused at encryption time ([I-EINV-EWB-079](/kb/rules/i-einv-ewb-1/#i-einv-ewb-079)).
 
 **Edge cases**
 
 - The client skips empty JSON.
 - A supplied application key field receives session-key encryption during `REFRESHTOKEN` and certificate encryption otherwise.
 - It uses the saved GSTN certificate or downloads a missing one and downloads again if validity ends before now.
+
+**Porting notes**
+
+- The certificate end date is compared with the site's current time; time zones are not converted.
 
 **Evidence** [taxpayer_base.py L254–266](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L254-L266) `TaxpayerAuthenticate.encrypt_request`; [taxpayer_base.py L268–280](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L268-L280) `TaxpayerAuthenticate.get_public_certificate`
 
@@ -1429,23 +1458,19 @@ A background request lacking the required OTP registers a reset after the job. T
 
 `integration` · trigger `called-by:TaxpayerBaseAPI.setup` · applies to GST Credential · India-specific · confidence high
 
-The standard/gstn_ service loads Returns credentials without requiring a password. Headers include registration, its first two characters as state-cd, username, a 32-character transaction identifier and saved session IP.
+The standard/gstn_ service loads Returns credentials without requiring a password. Headers include registration, its first two characters as state-cd, username, a 32-character transaction identifier and saved session IP. This class also adds RT-`R1R3BAV`-1007 to the handled codes as an authorization failure, under [I-EINV-EWB-061](/kb/rules/i-einv-ewb-1/#i-einv-ewb-061).
 
 **Conditions**
 
-- The standard/gstn_ service loads Returns credentials without requiring a password.
+- Sandbox mode is off.
 
 **Settings**
 
-- GST Settings — The standard/gstn_ service loads Returns credentials without requiring a password.
+- GST Settings sandbox mode, when on, refuses Returns access.
 
 **Refused when**
 
 - Sandbox mode prevents Returns access.
-
-**Edge cases**
-
-- The standard/gstn_ service loads Returns credentials without requiring a password.
 
 **Evidence** [taxpayer_base.py L329–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L329-L353) `TaxpayerBaseAPI.setup`
 
@@ -1459,15 +1484,15 @@ The standard/gstn_ service loads Returns credentials without requiring a passwor
 
 `integration` · trigger `called-by:TaxpayerBaseAPI._request` · applies to GST Credential · India-specific · confidence medium
 
-The taxpayer client reads a token only with a strictly future expiry. Without one or with a supplied OTP it initiates authentication, returning challenge or invalid-code replies directly if returned. It sends the previously read token, even if null, plus a truthy type in both role and type headers and a truthy period in the period header. Caller parameters override action and the default GET registration. POST and PUT enable GSTR Action linkage on the instance for subsequent logging as well. Authorization failure starts a fresh OTP flow without replay.
+For a Returns data call, the client first reads its token, which counts only while the expiry is strictly in the future. If there is none, or an OTP was supplied, it runs authentication and returns that reply at once when its `error_type` is `otp_requested` or `invalid_otp`. It then sends the token read earlier in the auth-token header, puts a supplied return type in the `rtn_typ` and `userrole` headers and a supplied period in `ret_period`, and sends `action` plus the caller's parameters, which win over it. GET adds the company `gstin` parameter; POST and PUT mark the client's audit records for GSTR Action linking. If the reply's `error_type` is `authorization_failed`, it starts a new OTP login and returns that result without repeating the data call.
 
 **Conditions**
 
-- The taxpayer client reads a token only with a strictly future expiry.
-- Without one or with a supplied OTP it initiates authentication, returning challenge or invalid-code replies directly if returned.
-- It sends the previously read token, even if null, plus a truthy type in both role and type headers and a truthy period in the period header.
-- POST and PUT enable GSTR Action linkage on the instance for subsequent logging as well.
-- Authorization failure starts a fresh OTP flow without replay.
+- Token present and unexpired, otherwise authentication runs first.
+
+**Edge cases**
+
+- An expired-or-incorrect-OTP reply is not one of the two early-return types, so the data call still proceeds.
 
 **Porting notes**
 
@@ -1518,21 +1543,13 @@ After error checks, replies with an authentication token use login processing. O
 
 `integration` · trigger `called-by:TaxpayerBaseAPI.encrypt_request` · applies to GST Credential · India-specific · confidence high
 
-After login-field protection, the client serializes truthy data to JSON, Base64-encodes it and encrypts the encoded text with the session key. EVC writes sign using the encoded `sid` as HMAC key. Other submissions write `hmac` using the session key. Both digest the Base64 bytes before encryption.
+After the login fields are protected, a non-empty `data` member of a Returns body is serialised to JSON, Base64-encoded and AES-encrypted with the session key, replacing the member. When `st` equals `EVC`, a `sign` member is added: the HMAC (SHA-256) of the Base64 text keyed by the `sid` value. Otherwise an `hmac` member is added, keyed by the session key. Both digests are Base64 text computed on the data before encryption.
 
 **Conditions**
 
-- After login-field protection, the client serializes truthy data to JSON, Base64-encodes it and encrypts the encoded text with the session key.
-- Both digest the Base64 bytes before encryption.
+- The body and its `data` member are non-empty.
 
-**Steps**
-
-1. After login-field protection, the client serializes truthy data to JSON, Base64-encodes it and encrypts the encoded text with the session key.
-2. EVC writes sign using the encoded `sid` as HMAC key.
-3. Other submissions write `hmac` using the session key.
-4. Both digest the Base64 bytes before encryption.
-
-**Evidence** [taxpayer_base.py L434–449](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L434-L449) `TaxpayerBaseAPI.encrypt_request`
+**Evidence** [taxpayer_base.py L434–449](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L434-L449) `TaxpayerBaseAPI.encrypt_request`; [cryptography.py L41–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L41-L43) `hmac_sha256`
 
 ---
 
@@ -1542,7 +1559,7 @@ After login-field protection, the client serializes truthy data to JSON, Base64-
 
 `validation` · trigger `called-by:TaxpayerBaseAPI.handle_error_response` · applies to GST Credential · India-specific · confidence high
 
-Only numeric zero `status_cd` invokes ignored-error classification. A resulting `invalid_public_key` triggers a static certificate refresh with an invalid-key diagnostic.
+In the Returns client, a reply is a failure only when `status_cd` equals numeric zero; the failure is then classified ([I-EINV-EWB-061](/kb/rules/i-einv-ewb-1/#i-einv-ewb-061)). Independently of status, when the reply's `error_type` is `invalid_public_key`, the client downloads the GSTN certificate again. If it differs it is saved and the request is repeated ([I-EINV-EWB-464](/kb/rules/i-einv-ewb-4/#i-einv-ewb-464)); if it is unchanged the operation stops.
 
 **Conditions**
 
@@ -1551,13 +1568,14 @@ Only numeric zero `status_cd` invokes ignored-error classification. A resulting 
 
 **Refused when**
 
-- Unclassified failures display the nested error message or the entire formatted response.
+- An unclassified failure shows the nested error message, or the whole formatted reply when there is none.
+- An unchanged certificate after an invalid-key reply is refused with a message saying the GSTN key used for encryption appears invalid.
 
 **Edge cases**
 
 - Only numeric zero `status_cd` invokes ignored-error classification.
 
-**Evidence** [taxpayer_base.py L451–466](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L451-L466) `TaxpayerBaseAPI.handle_error_response`
+**Evidence** [taxpayer_base.py L451–466](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L451-L466) `TaxpayerBaseAPI.handle_error_response`; [taxpayer_base.py L54–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L54-L62) `StaticResourcesAPI.get_gstn_public_certificate`; [base.py L225–226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L225-L226) `BaseAPI._make_request`
 
 ---
 
@@ -1567,21 +1585,11 @@ Only numeric zero `status_cd` invokes ignored-error classification. A resulting 
 
 `integration` · trigger `called-by:TaxpayerBaseAPI.is_ignored_error` · applies to GST Credential · India-specific · confidence high
 
-The client annotates known errors with registration and type. `RETOTPREQUEST` and `EVCREQUEST` request a challenge, `AUTH4033` means invalid OTP, and `AUTH158`, `AUTH4038`, `OTP0011` and RT-`R1R3BAV`-1007 mean authorization failed. `TEC4002` means invalid public key except during renewal when it means authorization failed. `RET13506`, `RET00003` and `RET09001` carry expired or wrong code, filing readiness and missing summary outcomes respectively. Unknown codes remain unhandled.
+When a Returns reply fails, the client reads the code in `error.error_cd` and, if it is a known one, records a classification in `error_type` and its own GSTIN on the reply. `RETOTPREQUEST` and `EVCREQUEST` give `otp_requested` and `AUTH4033` gives `invalid_otp`; both raise a signal carrying the reply. `AUTH158`, `AUTH4038`, `OTP0011` and `RT-R1R3BAV-1007` give `authorization_failed`. `TEC4002` gives `invalid_public_key`, or `authorization_failed` while the client is renewing its token. For `RET13506`, `RET00003` and `RET09001` the `error_type` is a free-text description (expired or wrong OTP, form already ready to file, latest summary missing), not a category name. Unknown codes are left unhandled.
 
 **Conditions**
 
-- The client annotates known errors with registration and type.
-- `TEC4002` means invalid public key except during renewal when it means authorization failed.
-- `RET13506`, `RET00003` and `RET09001` carry expired or wrong code, filing readiness and missing summary outcomes respectively.
-
-**Steps**
-
-1. The client annotates known errors with registration and type.
-2. `RETOTPREQUEST` and `EVCREQUEST` request a challenge, `AUTH4033` means invalid OTP, and `AUTH158`, `AUTH4038`, `OTP0011` and RT-`R1R3BAV`-1007 mean authorization failed.
-3. `TEC4002` means invalid public key except during renewal when it means authorization failed.
-4. `RET13506`, `RET00003` and `RET09001` carry expired or wrong code, filing readiness and missing summary outcomes respectively.
-5. Unknown codes remain unhandled.
+- The reply is a failure and carries a code in `error.error_cd`.
 
 **Refused when**
 
@@ -1590,7 +1598,8 @@ The client annotates known errors with registration and type. `RETOTPREQUEST` an
 
 **Edge cases**
 
-- `RET13506`, `RET00003` and `RET09001` carry expired or wrong code, filing readiness and missing summary outcomes respectively.
+- Code that branches on category names does not recognise the free-text classifications.
+- Return and e-invoice clients add their own codes to this table ([I-EINV-EWB-067](/kb/rules/i-einv-ewb-1/#i-einv-ewb-067), [I-EINV-EWB-065](/kb/rules/i-einv-ewb-1/#i-einv-ewb-065)).
 
 **Evidence** [taxpayer_base.py L116–128](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L116-L128) `<module>`; [taxpayer_base.py L332–336](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L332-L336) `<module>`; [taxpayer_base.py L468–487](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L468-L487) `TaxpayerBaseAPI.is_ignored_error`
 
@@ -1604,22 +1613,19 @@ The client annotates known errors with registration and type. `RETOTPREQUEST` an
 
 `integration` · trigger `called-by:TaxpayerBaseAPI.get_files` · applies to GST Credential · India-specific · confidence high
 
-An optional OTP goes to a separate authentication step. The file-detail GET to the chosen endpoint includes action, GSTIN, period and token, also sending the period header when populated. The client returns queued and `no_docs_found` results unchanged. It passes any other returned reply to the complete file loader in [I-EINV-EWB-047](/kb/rules/i-einv-ewb-1/#i-einv-ewb-047). A supplied OTP travels with application key and username to authentication. The file request itself has no OTP parameter. The wrapper can return challenge or invalid-code data or restart authentication on authorization failure under [I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057).
+To fetch a file-based download, the client sends a GET with the given action and endpoint, the period header `ret_period`, and the parameters `gstin`, `ret_period` and `token`. A supplied OTP is used only to authenticate before that GET. If the reply's `error_type` is `queued` or `no_docs_found` the reply is returned as it is. Every other reply, including one with any other classification, is handed to the file loader ([I-EINV-EWB-047](/kb/rules/i-einv-ewb-1/#i-einv-ewb-047)), which reads the decryption key `ek` and the list `urls` from it.
 
 **Conditions**
 
-- The file-detail GET to the chosen endpoint includes action, GSTIN, period and token, also sending the period header when populated.
-- Only queued and no-document results bypass file loading when the request wrapper returns a response.
+- The token reference comes from an earlier request that the portal queued or prepared.
 
-**Steps**
+**Edge cases**
 
-1. An optional OTP goes to a separate authentication step.
-2. The file-detail GET to the chosen endpoint includes action, GSTIN, period and token, also sending the period header when populated.
-3. The client returns queued and `no_docs_found` results unchanged.
-4. It passes any other returned reply to the complete file loader in [I-EINV-EWB-047](/kb/rules/i-einv-ewb-1/#i-einv-ewb-047).
-5. A supplied OTP travels with application key and username to authentication.
-6. The file request itself has no OTP parameter.
-7. The wrapper can return challenge or invalid-code data or restart authentication on authorization failure under [I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057).
+- A classification such as not generated or not applicable is not returned early, so the loader receives a reply without a key and would fail.
+
+**Open questions**
+
+- Whether the portal can return such a classification to a file-detail call is not shown by the code.
 
 **Evidence** [taxpayer_base.py L489–501](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L489-L501) `TaxpayerBaseAPI.get_files`; [taxpayer_base.py L366–391](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L366-L391) `TaxpayerBaseAPI._request`; [taxpayer_base.py L393–395](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L393-L395) `TaxpayerBaseAPI.get`; [taxpayer_base.py L174–182](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L174-L182) `TaxpayerAuthenticate.autheticate_with_otp`
 
@@ -1631,19 +1637,17 @@ An optional OTP goes to a separate authentication step. The file-detail GET to t
 
 ### I-EINV-EWB-063 · Probe login
 
-`validation` · trigger `called-by:TaxpayerBaseAPI.validate_auth_token, TaxpayerBaseAPI.fetch_filing_preference` · applies to GST Credential · India-specific · confidence high
+`validation` · trigger `called-by:TaxpayerBaseAPI.validate_auth_token from the GSTR-1, invoice management, return export and purchase reconciliation actions; TaxpayerBaseAPI.fetch_filing_preference also from the filing preference lookup` · applies to GST Credential · India-specific · confidence high
 
-A cached authenticated registration skips probing. Otherwise the client requests `GETPREF` for the current financial year at returns and on completion marks that registration authenticated for 15 minutes. The preference lookup returns the response member. The probe ignores its value and caches success on normal return.
+Before interactive Returns work, the client checks the cache marker saying this GSTIN is authenticated and does nothing when it exists. Otherwise it requests `GETPREF` at returns for the current financial year, only to prove the session works; a missing or rejected token starts an OTP login through the normal routing. When the request returns normally the marker is set for 15 minutes. The preference lookup itself returns the reply's `response` member.
 
 **Conditions**
 
-- A cached authenticated registration skips probing.
-- Otherwise the client requests `GETPREF` for the current financial year at returns and on completion marks that registration authenticated for 15 minutes.
+- The marker is per GSTIN and shared by all users.
 
 **Edge cases**
 
-- A cached authenticated registration skips probing.
-- Otherwise the client requests `GETPREF` for the current financial year at returns and on completion marks that registration authenticated for 15 minutes.
+- An OTP challenge raises out of the probe, so no marker is set by the probe itself.
 
 **Porting notes**
 
@@ -1659,23 +1663,17 @@ A cached authenticated registration skips probing. Otherwise the client requests
 
 `calculation` · trigger `called-by:TaxpayerBaseAPI.get_fy` · applies to GST Credential · India-specific · confidence high
 
-Before April the taxpayer client uses the preceding year as start. Otherwise it starts with the current year. It joins the full start year and the last two digits of the following year with a hyphen.
-
-**Conditions**
-
-- Before April the taxpayer client uses the preceding year as start.
-- Otherwise it starts with the current year.
-- It joins the full start year and the last two digits of the following year with a hyphen.
+The taxpayer client derives the financial year label from the current date. Before April it uses the preceding year as the start, otherwise the current year. It joins the full start year and the last two digits of the following year with a hyphen.
 
 **Steps**
 
-1. Before April the taxpayer client uses the preceding year as start.
-2. Otherwise it starts with the current year.
-3. It joins the full start year and the last two digits of the following year with a hyphen.
+1. Take today’s date.
+2. Choose the preceding year when the month is before April, otherwise the current year.
+3. Join that year, a hyphen and the last two digits of the next year.
 
 **Edge cases**
 
-- Otherwise it starts with the current year.
+- The first day of April already belongs to the new year label.
 
 **Formula**
 
@@ -1697,12 +1695,12 @@ A document supplies company GSTIN and audit reference in preference to a separat
 
 **Conditions**
 
-- An absent company GSTIN prevents invoice retrieval.
+- Sandbox mode is off and a company GSTIN is available from the document or the argument.
 
 **Refused when**
 
-- Sandbox access is unsupported.
-- An absent company GSTIN prevents invoice retrieval.
+- Sandbox mode refuses the taxpayer e-invoice API.
+- An empty company GSTIN is refused with a statement that it is required.
 
 **Evidence** [taxpayer_e_invoice.py L9–34](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L9-L34) `EInvoiceAPI.setup`
 
@@ -1714,20 +1712,17 @@ A document supplies company GSTIN and audit reference in preference to a separat
 
 `integration` · trigger `called-by:EInvoiceAPI.get_irn_list, EInvoiceAPI.get_irn_details, EInvoiceAPI.download_files` · applies to Taxpayer e-Invoice · India-specific · confidence high
 
-`IRNLIST` sends period, supply type, optional supplier and recipient as `rtnprd`, `suptyp`, `stin` and `rtin`. `IRNDTL` takes the IRN without a period. `FILEDETL` retrieves files by period and token. All use einvoice and accept an OTP. The list GET supplies the period in the query alone. Optional registrations default to null. File details follow [I-EINV-EWB-062](/kb/rules/i-einv-ewb-1/#i-einv-ewb-062).
+The taxpayer e-invoice client offers three GET calls to einvoice, each accepting an OTP. The list uses action `IRNLIST` with `rtnprd` (period), `suptyp` (supply type) and optional `stin` and `rtin`, which default to empty; it sends no period header. The detail call uses `IRNDTL` with the `irn` and no period. The file download uses `FILEDETL` with period and token through [I-EINV-EWB-062](/kb/rules/i-einv-ewb-1/#i-einv-ewb-062). Each GET also carries the company `gstin`.
 
 **Conditions**
 
-- `IRNDTL` takes the IRN without a period.
+- The client was set up successfully ([I-EINV-EWB-065](/kb/rules/i-einv-ewb-1/#i-einv-ewb-065)).
 
-**Steps**
+**Edge cases**
 
-1. `IRNLIST` sends period, supply type, optional supplier and recipient as `rtnprd`, `suptyp`, `stin` and `rtin`.
-2. `IRNDTL` takes the IRN without a period.
-3. `FILEDETL` retrieves files by period and token.
-4. All use einvoice and accept an OTP.
+- Within this application only the detail call has a caller (duplicate IRN handling); no caller of the list or download was found.
 
-**Evidence** [taxpayer_e_invoice.py L36–55](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L36-L55) `EInvoiceAPI.get_irn_list`; [taxpayer_e_invoice.py L57–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L57-L65) `EInvoiceAPI.get_irn_details`; [taxpayer_e_invoice.py L67–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L67-L68) `EInvoiceAPI.download_files`; [taxpayer_e_invoice.py L9–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L9-L10) `<module>`
+**Evidence** [taxpayer_e_invoice.py L36–55](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L36-L55) `EInvoiceAPI.get_irn_list`; [taxpayer_e_invoice.py L57–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L57-L65) `EInvoiceAPI.get_irn_details`; [taxpayer_e_invoice.py L67–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L67-L68) `EInvoiceAPI.download_files`; [taxpayer_e_invoice.py L9–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_e_invoice.py#L9-L10) `<module>`; [taxpayer_base.py L393–395](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L393-L395) `TaxpayerBaseAPI.get`; [e_invoice.py L304–306](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L304-L306) `handle_duplicate_irn_error`
 
 ---
 
@@ -1739,20 +1734,9 @@ A document supplies company GSTIN and audit reference in preference to a separat
 
 `RET11416`, `RET13508`, `RET13509`, `RET13510`, `RET2B1016`, RT-3BAS1009, `RET11417` and `RETWEB_04` indicate no documents. `RET2B1023` and `GTR2B`-002 indicate missing generation, `RET2B1018` an early request and `RTN_24` queued processing. `RET11402` and `RET2B1010` mean authorization failed. `GTR2B`-001 and `RTNECO`-01 mean inapplicability and `IMS2005` means no generation needed.
 
-**Conditions**
-
-- `RET2B1023` and `GTR2B`-002 indicate missing generation, `RET2B1018` an early request and `RTN_24` queued processing.
-
-**Steps**
-
-1. `RET11416`, `RET13508`, `RET13509`, `RET13510`, `RET2B1016`, RT-3BAS1009, `RET11417` and `RETWEB_04` indicate no documents.
-2. `RET2B1023` and `GTR2B`-002 indicate missing generation, `RET2B1018` an early request and `RTN_24` queued processing.
-3. `RET11402` and `RET2B1010` mean authorization failed.
-4. `GTR2B`-001 and `RTNECO`-01 mean inapplicability and `IMS2005` means no generation needed.
-
 **Edge cases**
 
-- `RET2B1023` and `GTR2B`-002 indicate missing generation, `RET2B1018` an early request and `RTN_24` queued processing.
+- The codes of the parent taxpayer class also apply, under [I-EINV-EWB-061](/kb/rules/i-einv-ewb-1/#i-einv-ewb-061).
 
 **Evidence** [taxpayer_returns.py L12–34](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L12-L34) `<module>`
 
@@ -1764,19 +1748,7 @@ A document supplies company GSTIN and audit reference in preference to a separat
 
 `integration` · trigger `called-by:ReturnsAPI.download_files, ReturnsAPI.get_return_status, ReturnsAPI.proceed_to_file` · applies to GST returns · India-specific · confidence high
 
-At returns the client retrieves files by `FILEDET` or checks `RETSTATUS` with period and reference. To proceed it posts `RETNEWPTF` to returns/gstrptf with type and period, sending registration and period in data. Only nil returns add `isnil` set to Y. Status is a GET with the period and reference ID as query parameters. Status and preparation accept a separate OTP, while file retrieval passes none.
-
-**Conditions**
-
-- At returns the client retrieves files by `FILEDET` or checks `RETSTATUS` with period and reference.
-- To proceed it posts `RETNEWPTF` to returns/gstrptf with type and period, sending registration and period in data.
-- Only nil returns add `isnil` set to Y.
-
-**Steps**
-
-1. At returns the client retrieves files by `FILEDET` or checks `RETSTATUS` with period and reference.
-2. To proceed it posts `RETNEWPTF` to returns/gstrptf with type and period, sending registration and period in data.
-3. Only nil returns add `isnil` set to Y.
+At returns, file retrieval uses `FILEDET` with a token, and a status check is a GET with action `RETSTATUS`, parameters `ret_period` and `ref_id` and the period header. To prepare filing, the client posts action `RETNEWPTF` to returns/gstrptf with data holding `gstin` and `ret_period`, adding `isnil` set to Y only for a nil return; the return type is sent in the `rtn_typ` and `userrole` headers and the period in its header. Status and preparation accept a login OTP; file retrieval passes none.
 
 **Edge cases**
 
@@ -1784,7 +1756,7 @@ At returns the client retrieves files by `FILEDET` or checks `RETSTATUS` with pe
 - To proceed it posts `RETNEWPTF` to returns/gstrptf with type and period, sending registration and period in data.
 - Only nil returns add `isnil` set to Y.
 
-**Evidence** [taxpayer_returns.py L36–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L36-L37) `ReturnsAPI.download_files`; [taxpayer_returns.py L39–46](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L39-L46) `ReturnsAPI.get_return_status`; [taxpayer_returns.py L48–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L48-L63) `ReturnsAPI.proceed_to_file`
+**Evidence** [taxpayer_returns.py L36–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L36-L37) `ReturnsAPI.download_files`; [taxpayer_returns.py L39–46](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L39-L46) `ReturnsAPI.get_return_status`; [taxpayer_returns.py L48–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L48-L63) `ReturnsAPI.proceed_to_file`; [taxpayer_base.py L373–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L373-L379) `TaxpayerBaseAPI._request`
 
 ---
 
@@ -1792,7 +1764,7 @@ At returns the client retrieves files by `FILEDET` or checks `RETSTATUS` with pe
 
 ### I-EINV-EWB-069 · Inward return retrieval
 
-`integration` · trigger `called-by:GSTR2bAPI.get_data, GSTR2bAPI.regenerate, GSTR2bAPI.generation_status, GSTR2aAPI.get_data` · applies to GST returns · India-specific · confidence high
+`integration` · trigger `called-by:GSTR2aAPI.get_data and GSTR2bAPI.get_data (inward return download), GSTR2bAPI.regenerate and GSTR2bAPI.generation_status (GSTR-2B regeneration and its polling)` · applies to GST returns · India-specific · confidence high
 
 GSTR-2A sends the caller action and `ret_period` to returns/gstr2a. GSTR-2B uses `GET2B` with `rtnprd` and only a truthy `file_num` at returns/gstr2b. Regeneration uses PUT `GEN2B` with `rtin` and itcprd and polling uses `GENSTS2B` with registration and `int_tran_id`. Both retrieval calls accept an OTP and set the period header. Neither regeneration nor status polling supplies that header.
 
@@ -1809,10 +1781,10 @@ GSTR-2A sends the caller action and `ret_period` to returns/gstr2a. GSTR-2B uses
 
 **Edge cases**
 
-- GSTR-2A sends the caller action and `ret_period` to returns/gstr2a.
-- GSTR-2B uses `GET2B` with `rtnprd` and only a truthy `file_num` at returns/gstr2b.
+- A `file_num` of zero or none is omitted.
+- Regeneration is a PUT, so it is also marked for GSTR Action linking ([I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057)).
 
-**Evidence** [taxpayer_returns.py L66–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L66-L69) `<module>`; [taxpayer_returns.py L70–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L70-L81) `GSTR2bAPI.get_data`; [taxpayer_returns.py L83–90](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L83-L90) `GSTR2bAPI.regenerate`; [taxpayer_returns.py L92–100](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L92-L100) `GSTR2bAPI.generation_status`; [taxpayer_returns.py L101–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L101-L105) `<module>`; [taxpayer_returns.py L106–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L106-L113) `GSTR2aAPI.get_data`
+**Evidence** [taxpayer_returns.py L66–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L66-L69) `<module>`; [taxpayer_returns.py L70–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L70-L81) `GSTR2bAPI.get_data`; [taxpayer_returns.py L83–90](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L83-L90) `GSTR2bAPI.regenerate`; [taxpayer_returns.py L92–100](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L92-L100) `GSTR2bAPI.generation_status`; [taxpayer_returns.py L101–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L101-L105) `<module>`; [taxpayer_returns.py L106–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L106-L113) `GSTR2aAPI.get_data`; [taxpayer_base.py L401–403](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L401-L403) `TaxpayerBaseAPI.put`
 
 ---
 
@@ -1826,11 +1798,15 @@ For GSTR-1 a supplied document overrides the explicit registration with its `gst
 
 **Conditions**
 
-- For GSTR-1 a supplied document overrides the explicit registration with its `gstin` and sets the audit reference.
+- A registration is available from the document `gstin` or the explicit argument.
 
 **Refused when**
 
 - No registration stops access and requests the company GSTIN.
+
+**Edge cases**
+
+- A supplied document with an empty `gstin` replaces an explicit registration and is therefore refused.
 
 **Evidence** [taxpayer_returns.py L116–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L116-L130) `GSTR1API.setup`
 
@@ -1840,7 +1816,7 @@ For GSTR-1 a supplied document overrides the explicit registration with its `gst
 
 ### I-EINV-EWB-071 · Outward return operations
 
-`integration` · trigger `called-by:GSTR1API.get_gstr_1_data, GSTR1API.get_einvoice_data, GSTR1API.save_gstr_1_data, GSTR1API.reset_gstr_1_data, GSTR1API.file_gstr_1` · applies to GST returns · India-specific · confidence high
+`integration` · trigger `called-by:GSTR1API.get_gstr_1_data, GSTR1API.get_einvoice_data, GSTR1API.save_gstr_1_data, GSTR1API.reset_gstr_1_data and GSTR1API.file_gstr_1, used by GST Return Log generation, saving, reset, filing and download` · applies to GST returns · India-specific · confidence high
 
 For the period, returns/gstr1 accepts a caller-selected read action, PUT `RETSAVE` with data or POST `RESET` with registration and period. `EINV` reads a section at returns/einvoice. Filing posts `RETFILE` with summary data, EVC and a `sid` made from PAN and OTP separated by a vertical bar. Both reads carry the period in the query and header, and the electronic invoice read uses `sec` for the section. Reads, save and reset accept a login OTP separately.
 
@@ -1857,8 +1833,7 @@ For the period, returns/gstr1 accepts a caller-selected read action, PUT `RETSAV
 
 **Edge cases**
 
-- For the period, returns/gstr1 accepts a caller-selected read action, PUT `RETSAVE` with data or POST `RESET` with registration and period.
-- `EINV` reads a section at returns/einvoice.
+- Filing accepts no login OTP; the EVC code travels only inside `sid`. The body is signed as in [I-EINV-EWB-059](/kb/rules/i-einv-ewb-1/#i-einv-ewb-059).
 
 **Evidence** [taxpayer_returns.py L132–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L132-L140) `GSTR1API.get_gstr_1_data`; [taxpayer_returns.py L142–149](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L142-L149) `GSTR1API.get_einvoice_data`; [taxpayer_returns.py L151–157](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L151-L157) `GSTR1API.save_gstr_1_data`; [taxpayer_returns.py L159–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L159-L171) `GSTR1API.reset_gstr_1_data`; [taxpayer_returns.py L173–183](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L173-L183) `GSTR1API.file_gstr_1`
 
@@ -1870,22 +1845,11 @@ For the period, returns/gstr1 accepts a caller-selected read action, PUT `RETSAV
 
 `integration` · trigger `called-by:GSTR3bAPI.setup, GSTR3bAPI.get_data, GSTR3bAPI.save_gstr3b, GSTR3bAPI.submit_gstr3b, GSTR3bAPI.save_offset_liability_gstr3b, GSTR3bAPI.file_gstr_3b` · applies to GST returns · India-specific · confidence high
 
-The returns/gstr3b client retains its period across calls. It reads `RETSUM` by registration and period, saves with PUT `RETSAVE`, submits with POST `RETSUBMIT` and offsets with PUT `RETOFFSET`. Filing posts `RETFILE` with data, EVC and `sid` formed by joining PAN and OTP with a vertical bar.
-
-**Conditions**
-
-- It reads `RETSUM` by registration and period, saves with PUT `RETSAVE`, submits with POST `RETSUBMIT` and offsets with PUT `RETOFFSET`.
-- Filing posts `RETFILE` with data, EVC and `sid` formed by joining PAN and OTP with a vertical bar.
-
-**Steps**
-
-1. The returns/gstr3b client retains its period across calls.
-2. It reads `RETSUM` by registration and period, saves with PUT `RETSAVE`, submits with POST `RETSUBMIT` and offsets with PUT `RETOFFSET`.
-3. Filing posts `RETFILE` with data, EVC and `sid` formed by joining PAN and OTP with a vertical bar.
+The GSTR-3B client is created with a company GSTIN and a return period that it keeps for every call, all at returns/gstr3b with the period header. It reads `RETSUM` with `gstin` and `ret_period`, saves with PUT `RETSAVE`, submits with POST `RETSUBMIT` and posts offsets with PUT `RETOFFSET`, each body holding the action and `data`. Filing posts `RETFILE` with `data`, `st` set to EVC and `sid` formed by joining PAN and OTP with a vertical bar. None of these calls accepts a login OTP.
 
 **Edge cases**
 
-- The returns/gstr3b client retains its period across calls.
+- No caller of this client was found outside its own module.
 
 **Evidence** [taxpayer_returns.py L186–188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L186-L188) `<module>`; [taxpayer_returns.py L189–191](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L189-L191) `GSTR3bAPI.setup`; [taxpayer_returns.py L193–199](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L193-L199) `GSTR3bAPI.get_data`; [taxpayer_returns.py L201–209](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L201-L209) `GSTR3bAPI.save_gstr3b`; [taxpayer_returns.py L211–219](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L211-L219) `GSTR3bAPI.submit_gstr3b`; [taxpayer_returns.py L221–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L221-L229) `GSTR3bAPI.save_offset_liability_gstr3b`; [taxpayer_returns.py L231–241](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L231-L241) `GSTR3bAPI.file_gstr_3b`
 
@@ -1952,7 +1916,8 @@ At returns/ims the client reads `GETINV` by registration and section. `FILEDET` 
 
 **Edge cases**
 
-- At returns/ims the client reads `GETINV` by registration and section.
+- A no-documents reply is not returned early here, unlike the general file fetch, so it reaches the file loader.
+- The inbox list sends no period header.
 
 **Evidence** [taxpayer_returns.py L336–339](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L336-L339) `<module>`; [taxpayer_returns.py L340–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L340-L348) `IMSAPI.get_data`; [taxpayer_returns.py L350–351](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L350-L351) `IMSAPI.download_files`; [taxpayer_returns.py L353–364](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L353-L364) `IMSAPI.get_files`
 
@@ -1978,23 +1943,27 @@ The IMS client sends PUT actions `SAVE` or `RESETIMS` with recipient registratio
 
 ### I-EINV-EWB-077 · Session cipher format
 
-`integration` · trigger `called-by:aes_encrypt_data, aes_decrypt_data` · applies to GST API clients · confidence high
+`integration` · trigger `called-by:GST API client session encryption and response decryption` · applies to GST API clients · confidence high
 
-The utility encodes string keys as bytes. It pads encoded plaintext to a 16-byte block boundary, encrypts with AES in ECB mode and returns Base64 text. Reading reverses Base64, decryption and padding to return bytes.
-
-**Conditions**
-
-- It pads encoded plaintext to a 16-byte block boundary, encrypts with AES in ECB mode and returns Base64 text.
+The session cipher helpers turn a text key into bytes and use AES in ECB mode with 16-byte block padding. Encryption takes text, pads its encoded bytes and returns Base64 text. Decryption reverses Base64, decrypts and removes the padding, returning bytes rather than text. Neither helper catches errors, so a bad key length or invalid padding propagates to the caller.
 
 **Steps**
 
-1. The utility encodes string keys as bytes.
-2. It pads encoded plaintext to a 16-byte block boundary, encrypts with AES in ECB mode and returns Base64 text.
-3. Reading reverses Base64, decryption and padding to return bytes.
+1. Convert a text key to bytes.
+2. To write, encode the text, pad it to the block size, encrypt and Base64 encode.
+3. To read, Base64 decode, decrypt and remove the padding.
+
+**Refused when**
+
+- An unusable key or data with invalid padding raises the library error unchanged.
 
 **Edge cases**
 
-- It pads encoded plaintext to a 16-byte block boundary, encrypts with AES in ECB mode and returns Base64 text.
+- The decrypted value is returned as bytes; the caller decides how to decode it.
+
+**Porting notes**
+
+- The mode uses no initialization vector and carries no integrity check of its own.
 
 **Evidence** [cryptography.py L15–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L15-L27) `aes_encrypt_data`; [cryptography.py L30–38](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L30-L38) `aes_decrypt_data`
 
@@ -2023,23 +1992,37 @@ The keyed helper returns the Base64 representation of a binary HMAC computed usi
 
 ### I-EINV-EWB-079 · Certificate encryption
 
-`validation` · trigger `called-by:encrypt_using_public_key` · applies to GST API clients · confidence high
+`validation` · trigger `called-by:GST API client authentication (session key and password encryption)` · applies to GST API clients · confidence high
 
-Empty input produces no ciphertext. Otherwise the utility loads a PEM X.509 certificate, exports the public key in `SubjectPublicKeyInfo` format and encrypts bytes or encoded text using RSA `PKCS1_v1_5`, returning Base64 text.
+Empty input returns no value and the certificate is not read. Otherwise the helper loads a PEM X.509 certificate and refuses it when its expiry is strictly earlier than the current system time. It exports the public key in `SubjectPublicKeyInfo` form, encrypts text or bytes with RSA `PKCS1_v1_5` and returns Base64 text.
 
 **Conditions**
 
-- Otherwise the utility loads a PEM X.509 certificate, exports the public key in `SubjectPublicKeyInfo` format and encrypts bytes or encoded text using RSA `PKCS1_v1_5`, returning Base64 text.
-- When the certificate ends strictly before the current time, encryption reports an expired certificate.
+- Input must be non-empty.
+- The certificate expiry must not be before the current time.
+
+**Steps**
+
+1. Return early on empty input.
+2. Load the certificate and test its expiry.
+3. Export the public key, encode text input and encrypt it.
 
 **Refused when**
 
-- When the certificate ends strictly before the current time, encryption reports an expired certificate.
+- An expired certificate is refused with an expiry message.
 
 **Edge cases**
 
-- Empty input produces no ciphertext.
-- Otherwise the utility loads a PEM X.509 certificate, exports the public key in `SubjectPublicKeyInfo` format and encrypts bytes or encoded text using RSA `PKCS1_v1_5`, returning Base64 text.
+- An expiry equal to the current time passes.
+- The start of validity of the certificate is not checked.
+
+**Porting notes**
+
+- The certificate expiry carries no time zone and is compared with the site local time; a port should compare both in one zone.
+
+**Open questions**
+
+- The comparison mixes the certificate clock and the site clock; whether the offset is intended is not stated in the code.
 
 **Evidence** [cryptography.py L50–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/cryptography.py#L50-L74) `encrypt_using_public_key`
 
@@ -2051,15 +2034,23 @@ Empty input produces no ciphertext. Otherwise the utility loads a PEM X.509 cert
 
 `automation` · trigger `before_print` · applies to e-Waybill Log · India-specific · confidence high
 
-Before printing, the log skips retrieval only if data exists and `is_latest_data` is set. Otherwise it loads the referenced transaction, refreshes waybill details, requests log delivery and shows a green notice. Only during a pending web response and if the log is absent from the document list does delivery apply field read permissions, append the log and collect document information.
+Before an e-Waybill Log is printed, nothing happens if it already has `data` and `is_latest_data` is set. Otherwise the referenced document is loaded, the e-waybill is fetched from the portal by `e_waybill_number`, and the log is updated directly with the reply as indented JSON in `data`, `is_latest_data` set to 1 and `valid_upto` parsed day-first from `validUpto` (India time converted to system time). The updated log is sent back to the open page and a green notice is shown.
 
 **Conditions**
 
-- Before printing, the log skips retrieval only if data exists and `is_latest_data` is set.
-- Otherwise it loads the referenced transaction, refreshes waybill details, requests log delivery and shows a green notice.
-- Only during a pending web response and if the log is absent from the document list does delivery apply field read permissions, append the log and collect document information.
+- The log lacks data or its data is marked not latest.
 
-**Evidence** [e_waybill_log.py L13–20](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.py#L13-L20) `eWaybillLog.before_print`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L195–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L195-L203) `<module>`
+**Edge cases**
+
+- A failed portal call stops the print.
+- A reply without `validUpto` clears `valid_upto`.
+- The document is loaded without running its load hooks, which matters where a party GSTIN is only set on load (Asset Movement).
+
+**Open questions**
+
+- Whether printing an Asset Movement e-waybill log that needs a refresh can fail for lack of the company GSTIN.
+
+**Evidence** [e_waybill_log.py L13–20](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.py#L13-L20) `eWaybillLog.before_print`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L195–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L195-L203) `<module>`; [e_waybill.py L812–820](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L812-L820) `_fetch_e_waybill_data`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `parse_datetime`; [asset_movement.py L82–87](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L82-L87) `onload`
 
 **Tests cited** `TestEWaybill.test_print_e_waybill`
 
@@ -2075,8 +2066,8 @@ The POST endpoint loads the named waybill log with read permission and the linke
 
 **Conditions**
 
-- The POST endpoint loads the named waybill log with read permission and the linked document with print permission, running load hooks for each.
-- Only during a pending web response and if the log is absent from the document list does delivery apply field read permissions, append the log and collect document information.
+- The caller has read access to the log and print access to the linked document.
+- The log is delivered in the response only while a web response is pending and the log is not already in it.
 
 **Refused when**
 
@@ -2090,7 +2081,7 @@ The POST endpoint loads the named waybill log with read permission and the linke
 
 ### I-EINV-EWB-082 · Classification length
 
-`validation` · trigger `validate` · applies to GST HSN Code · India-specific · confidence high
+`validation` · trigger `validate of GST HSN Code; validate of Item (sales items only)` · applies to GST HSN Code · India-specific · confidence high
 
 When `validate_hsn_code` is off, validation skips both checks. Otherwise the character count must be 4, 6 or 8 and at least `min_hsn_digits` converted to integer, trying numeric truncation next and defaulting to zero. An empty allowed set rejects all codes. This check does not inspect digit content.
 
@@ -2108,7 +2099,11 @@ When `validate_hsn_code` is off, validation skips both checks. Otherwise the cha
 - An empty code prompts for a classification.
 - A length outside the filtered set produces the permitted lengths.
 
-**Evidence** [gst_hsn_code.py L16–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L16-L17) `GSTHSNCode.validate`; [gst_hsn_code.py L115–133](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L115-L133) `validate_hsn_code`; [__init__.py L632–643](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L632-L643) `<module>`; [__init__.py L1529–1529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1529-L1529) `<module>`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [gst_settings.py L55–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L55-L61) `GSTSettings.validate`
+**Edge cases**
+
+- Only the number of characters is checked, not that they are digits.
+
+**Evidence** [gst_hsn_code.py L16–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L16-L17) `GSTHSNCode.validate`; [gst_hsn_code.py L115–133](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L115-L133) `validate_hsn_code`; [__init__.py L632–643](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L632-L643) `<module>`; [__init__.py L1529–1529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1529-L1529) `<module>`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [gst_settings.py L55–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L55-L61) `GSTSettings.validate`; [item.py L25–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/item.py#L25-L30) `validate_hsn_code`
 
 **Tests cited** `TestGSTHSNCode.test_validate_hsn_when_validate_hsn_code_disabled`, `TestGSTHSNCode.test_validate_hsn_with_invalid_hsn_length`, `TestGSTHSNCode.test_validate_hsn_with_8_digit_setting`
 
@@ -2126,16 +2121,11 @@ The endpoint requires Item write permission before queuing the supplied taxes an
 
 **Conditions**
 
-- The endpoint requires Item write permission before queuing the supplied taxes and HSN on the long queue.
-- Missing Item write permission denies the request.
+- The caller has write permission on Item.
 
 **Refused when**
 
 - Missing Item write permission denies the request.
-
-**Edge cases**
-
-- It returns 1 upon scheduling.
 
 **Evidence** [gst_hsn_code.py L20–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L20-L25) `update_taxes_in_item_master`
 
@@ -2312,6 +2302,10 @@ A change to `enable_e_invoice`, `e_invoice_applicable_from`, `apply_e_invoice_on
 **Settings**
 
 - GST Settings — A change to `enable_e_invoice`, `e_invoice_applicable_from`, `apply_e_invoice_only_for_selected_companies`, `e_invoice_from_pi_applicable_from` or the applicable company rows queues reclassification after commit on the long queue with timeout 6000.
+
+**Porting notes**
+
+- The four fields are compared by plain inequality between the stored previous values and the incoming ones, with no date or type conversion; a re-implementation should compare typed values.
 
 **Evidence** [gst_settings.py L86–114](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L86-L114) `GSTSettings.update_e_invoice_status`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [document.py L1198–1225](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1198-L1225) `<module>`
 
@@ -2533,7 +2527,7 @@ The validator preloads account companies and checks all nonempty central, state,
 
 `validation` · trigger `validate` · applies to GST Settings · India-specific · confidence high
 
-The validator keeps a separate list of account types for every company. Different companies may use the same type. The check runs after the accounts on that row and includes blank types.
+The account check keeps, for each company, the list of account types already used on earlier rows of `gst_accounts`. A row whose `account_type` is already in its company's list stops the save; an empty type counts as a type too. Different companies may use the same type. The check runs after the account checks of that row.
 
 **Conditions**
 
@@ -2542,7 +2536,7 @@ The validator keeps a separate list of account types for every company. Differen
 
 **Refused when**
 
-- A repeated type within a company stops saving with the row, type and company.
+- A repeated account type within a company is refused with the row number and account type. The company is passed to the message but its placeholder is filled with the account type a second time, so the company name is not shown.
 
 **Evidence** [gst_settings.py L234–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L234-L245) `GSTSettings.validate_gst_accounts`; [gst_settings.py L52–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L52-L61) `GSTSettings.validate`; [gst_settings.py L206–213](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L206-L213) `GSTSettings.validate_gst_accounts`
 
@@ -2565,9 +2559,9 @@ For each nonempty configured account, the validator compares its retrieved compa
 
 **Refused when**
 
-- Any mismatch prevents saving and identifies each affected row, account and retrieved owner.
+- Any account belonging to a different company than its row prevents saving; each affected row, account and actual owner is listed.
 - A repeated account stops validation with its row and account name.
-- A repeated type within a company stops saving with the row, type and company.
+- A repeated account type within a company stops saving with the row and account type.
 
 **Evidence** [gst_settings.py L187–210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L187-L210) `GSTSettings.validate_gst_accounts`; [gst_settings.py L223–232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L223-L232) `GSTSettings.validate_gst_accounts`; [gst_settings.py L247–252](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L247-L252) `GSTSettings.validate_gst_accounts`; [gst_settings.py L52–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L52-L61) `GSTSettings.validate`; [gst_settings.py L213–221](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L213-L221) `GSTSettings.validate_gst_accounts`; [gst_settings.py L234–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L234-L245) `GSTSettings.validate_gst_accounts`
 
@@ -2734,13 +2728,11 @@ Changing `enable_api` to enabled requires `api_secret` or the site `ic_api_secre
 
 `defaulting` · trigger `validate` · applies to GST Settings · India-specific · confidence high
 
-With `enable_api` and `validate_gstin_status` both on, `gstin_status_refresh_interval` below 15 including a missing value treated as zero is increased to 15 with a yellow alert. Otherwise it stays unchanged.
+When `enable_api` and `validate_gstin_status` are both set and `gstin_status_refresh_interval` is below 15, saving raises it to 15 and shows a yellow alert. Otherwise the value is unchanged.
 
 **Conditions**
 
 - Settings validation runs this check outside installation.
-- With `enable_api` and `validate_gstin_status` both on, `gstin_status_refresh_interval` below 15 including a missing value treated as zero is increased to 15 with a yellow alert.
-- Otherwise it stays unchanged.
 
 **Settings**
 
@@ -2748,10 +2740,9 @@ With `enable_api` and `validate_gstin_status` both on, `gstin_status_refresh_int
 
 **Edge cases**
 
-- With `enable_api` and `validate_gstin_status` both on, `gstin_status_refresh_interval` below 15 including a missing value treated as zero is increased to 15 with a yellow alert.
-- Otherwise it stays unchanged.
+- The code passes 0 as a second argument to the field getter, which treats it as a filter and not as a default; an interval that is truly empty would make the comparison fail instead of counting as 0.
 
-**Evidence** [gst_settings.py L395–408](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L395-L408) `GSTSettings.validate_gstin_status_refresh_interval`; [gst_settings.py L52–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L52-L61) `GSTSettings.validate`
+**Evidence** [gst_settings.py L395–408](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L395-L408) `GSTSettings.validate_gstin_status_refresh_interval`; [gst_settings.py L52–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L52-L61) `GSTSettings.validate`; [document.py L2448–2459](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2448-L2459) `Document.get`
 
 ---
 
@@ -2776,6 +2767,11 @@ The first matching Returns row qualifies if expiry is strictly later than now mi
 **Refused when**
 
 - With `throw` enabled a missing row identifies the registration lacking credentials.
+
+**Edge cases**
+
+- No caller of this check was found in the application.
+- With the default threshold a session that expired less than 30 minutes ago still counts as valid.
 
 **Evidence** [gst_settings.py L410–424](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L410-L424) `GSTSettings.is_sek_valid`
 
@@ -2811,7 +2807,7 @@ An exact GSTIN and service match returns true without testing password or expiry
 
 ### I-EINV-EWB-109 · Return API eligibility
 
-`validation` · trigger `called-by:GSTSettings.is_gstr1_api_enabled` · applies to GST Settings · India-specific · confidence high
+`validation` · trigger `called-by:GSTSettings.is_gstr1_api_enabled from GSTR-1 generation, GST Return Log and GSTR-1 export` · applies to GST Settings · India-specific · confidence high
 
 Only production API access, `enable_gstr_1_api` and matching Returns credentials permit the filing interface. Failure returns false. If only credentials fail and warnings are requested, the current user receives a realtime notice identifying the registration. The warning defaults off. The credential check tests existence alone under [I-EINV-EWB-108](/kb/rules/i-einv-ewb-1/#i-einv-ewb-108).
 
@@ -2845,7 +2841,7 @@ The endpoint sets the global `ic_api_promo_dismissed` flag only for callers with
 
 **Conditions**
 
-- The endpoint sets the global `ic_api_promo_dismissed` flag only for callers with GST Settings write permission.
+- The caller has write permission on GST Settings.
 
 **Evidence** [gst_settings.py L466–469](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L466-L469) `disable_api_promo`; [__init__.py L76–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/page/india_compliance_account/__init__.py#L76-L77) `<module>`
 
@@ -2861,8 +2857,7 @@ With GST Settings write access the endpoint schedules category repair on the lon
 
 **Conditions**
 
-- With GST Settings write access the endpoint schedules category repair on the long queue with timeout 6000 and alerts the user about background work.
-- Without settings write permission the endpoint refuses scheduling.
+- The caller has write permission on GST Settings.
 
 **Refused when**
 
@@ -2913,31 +2908,13 @@ With API access enabled, the worker selects addresses linked by nonempty name to
 
 ### I-EINV-EWB-113 · Reclassification scope
 
-`automation` · trigger `called-by:update_e_invoice_status` · applies to GST Settings · India-specific · confidence high
+`automation` · trigger `called-by:GSTSettings.update_e_invoice_status (queued job); data patches` · applies to GST Settings · India-specific · confidence high
 
-The worker reads cached settings and processes both invoice types by default. Disabled invoicing demotes pending records without a date. Otherwise it processes all companies together or each Indian company in selected mode. A missing applicability date demotes pending records. With a date it promotes eligible records then demotes earlier ones, except sandbox Purchase Invoice only promotes without a cutoff. Selected-company mode first reads all Indian company names without list permission filtering, oldest creation first. This lookup precedes even the disabled-feature branch. The worker handles Sales Invoice before Purchase Invoice by default.
-
-**Conditions**
-
-- Disabled invoicing demotes pending records without a date.
-- Otherwise it processes all companies together or each Indian company in selected mode.
-- A missing applicability date demotes pending records.
-- With a date it promotes eligible records then demotes earlier ones, except sandbox Purchase Invoice only promotes without a cutoff.
-- Selected-company mode controls the company scan. Disabled invoicing demotes globally for each requested type. Only sandbox purchases skip date comparison once a date resolves.
-
-**Steps**
-
-1. The worker reads cached settings and processes both invoice types by default.
-2. Disabled invoicing demotes pending records without a date.
-3. Otherwise it processes all companies together or each Indian company in selected mode.
-4. A missing applicability date demotes pending records.
-5. With a date it promotes eligible records then demotes earlier ones, except sandbox Purchase Invoice only promotes without a cutoff.
+The reclassification job reads the cached GST Settings and, by default, handles Sales Invoice then Purchase Invoice. If e-invoicing is disabled, every submitted Pending invoice of the type becomes Not Applicable, whatever its posting date. Otherwise it works once for all companies, or once per company with country India when `apply_e_invoice_only_for_selected_companies` is set. If no applicability date resolves for a company, its Pending invoices become Not Applicable. With a date, eligible invoices on or after it become Pending and Pending ones before it become Not Applicable; in sandbox mode Purchase Invoices are promoted with no date cutoff and none are demoted by date.
 
 **Edge cases**
 
-- Otherwise it processes all companies together or each Indian company in selected mode.
-- A missing applicability date demotes pending records.
-- With a date it promotes eligible records then demotes earlier ones, except sandbox Purchase Invoice only promotes without a cutoff.
+- In selected-company mode an Indian company missing from the list has no date, so its Pending invoices are demoted; companies of other countries are not touched.
 
 **Evidence** [gst_settings.py L519–553](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L519-L553) `update_e_invoice_status`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L1402–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1402-L1429) `<module>`; [qb_query.py L26–47](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L26-L47) `<module>`; [qb_query.py L156–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L156-L181) `<module>`; [qb_query.py L194–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L194-L213) `<module>`; [query.py L342–345](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L342-L345) `<module>`; [query.py L358–371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L358-L371) `<module>`; [query.py L1336–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1369) `<module>`; [utils.py L114–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L132) `<module>`; [company.json L1170–1171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L1170-L1171) `<module>`
 
@@ -3079,26 +3056,25 @@ With `restrict_changes_after_gstr_1` off the helper marks return data stale and 
 
 `state` · trigger `before_save` · applies to GSTIN · India-specific · confidence high
 
-Before save the master expands `ACT`, `CNL`, `INA`, `PRO` and `SUS` to Active, Cancelled, Inactive, Provisional and Suspended respectively and preserves other status values. Only B sets `is_blocked` and other inputs including U become zero. It timestamps the check and uses registration date for a missing cancellation date on Cancelled records.
+Before save the master expands `ACT`, `CNL`, `INA`, `PRO` and `SUS` to Active, Cancelled, Inactive, Provisional and Suspended respectively and preserves other status values. Only B sets `is_blocked` and other inputs including U become zero. It timestamps the check and uses registration date for a missing cancellation date on Cancelled records. Because only the letter B maps to one, a save of an already stored record whose `is_blocked` is the number 1 and whose incoming data does not carry B again sets it to 0.
 
 **Conditions**
 
-- Before save the master expands `ACT`, `CNL`, `INA`, `PRO` and `SUS` to Active, Cancelled, Inactive, Provisional and Suspended respectively and preserves other status values.
-- Only B sets `is_blocked` and other inputs including U become zero.
-- It timestamps the check and uses registration date for a missing cancellation date on Cancelled records.
+- Runs on every save of a GSTIN record. A missing cancellation date is filled only when the expanded status is Cancelled.
 
 **Steps**
 
-1. Before save the master expands `ACT`, `CNL`, `INA`, `PRO` and `SUS` to Active, Cancelled, Inactive, Provisional and Suspended respectively and preserves other status values.
-2. Only B sets `is_blocked` and other inputs including U become zero.
-3. It timestamps the check and uses registration date for a missing cancellation date on Cancelled records.
+1. Expand the status abbreviation.
+2. Map `is_blocked` from U or B, defaulting to 0.
+3. Set `last_updated_on` to the current time.
+4. Fill a missing `cancelled_date` from `registration_date` for Cancelled records.
 
 **Edge cases**
 
-- Only B sets `is_blocked` and other inputs including U become zero.
-- It timestamps the check and uses registration date for a missing cancellation date on Cancelled records.
+- A status refresh that updates only some fields, such as a transporter ID refresh, saves the record and so can clear an earlier block.
+- Direct database updates of the record skip this normalization.
 
-**Evidence** [gstin.py L14–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L14-L32) `GSTIN.before_save`
+**Evidence** [gstin.py L14–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L14-L32) `GSTIN.before_save`; [gstin.py L98–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L98-L104) `create_or_update_gstin_status`; [gstin.py L43–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L43-L47) `GSTIN.update_transporter_id_status`
 
 ---
 
@@ -3122,9 +3098,9 @@ The public document method refreshes the current GSTIN, passes the document as c
 
 ### I-EINV-EWB-120 · Monotonic filing cutoff
 
-`state` · trigger `called-by:get_gstr_1_filed_upto, update_gstr_1_filed_upto` · applies to GSTIN · India-specific · confidence high
+`state` · trigger `called-by:GSTR-1 filing and return log synchronisation (update_gstr_1_filed_upto); filing restriction and GSTR-1 screens (get_gstr_1_filed_upto)` · applies to GSTIN · India-specific · confidence high
 
-Reading without a GSTIN returns nothing. Updates convert the six-character month and year to month end and lock the registration for update. A missing record is inserted Active without permission checks. Only a missing or earlier cutoff is updated directly, avoiding a fresh status timestamp on existing rows. An insertion runs the normal status stamping hook. The helper converts both month and year numerically, so a six-character value can still fail conversion.
+The filed-up-to date of a GSTIN is read as nothing when no GSTIN is given. To advance it, the six-character `return_period` (month then year) is converted to the last day of that month and the GSTIN row is read with a lock. A missing GSTIN record is inserted with status Active and this date, without permission checks. An existing record is changed only when it has no date or an earlier one, by a direct field write that leaves `last_updated_on` alone.
 
 **Conditions**
 
@@ -3147,9 +3123,7 @@ Reading without a GSTIN returns nothing. Updates convert the six-character month
 
 **Edge cases**
 
-- Reading without a GSTIN returns nothing.
-- A missing record is inserted Active without permission checks.
-- Only a missing or earlier cutoff is updated directly, avoiding a fresh status timestamp on existing rows.
+- A record created here gets a current `last_updated_on` and Active status without any portal lookup, so the refresh policy treats it as just checked.
 
 **Porting notes**
 

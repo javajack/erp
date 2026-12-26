@@ -14,15 +14,15 @@ Part 1 of 4 for [Stock and subcontracting controllers](/kb/inventory/e-ctl-stock
 
 ### E-CTL-STOCK-001 · Secondary output exemption
 
-`validation` · trigger `called-by:is_inspection_exempt_secondary_row` · applies to Stock Entry, Subcontracting Receipt · confidence high
+`validation` · trigger `called-by:StockController.validate_inspection` · applies to Stock Entry, Subcontracting Receipt · confidence high
 
-A Subcontracting Receipt exempts such a row from inspection. A Stock Entry exempts it only for Manufacture, Repack or Disassemble. Other documents and unmarked rows get no exemption.
+A row is exempt from inspection as a secondary output only when it carries a secondary item type (`secondary_item_type`) or a `valuation_type`. A marked row on a Subcontracting Receipt is always exempt. A marked row on a Stock Entry is exempt only when the purpose is Manufacture, Repack or Disassemble. Rows on every other document type, and unmarked rows, get no exemption. The inspection check skips an exempt row even when the Item itself or the Stock Entry purpose would otherwise require an inspection.
 
 **Conditions**
 
 - The row has a secondary category (`secondary_item_type`) or valuation method (`valuation_type`).
 
-**Evidence** [stock_controller.py L91–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L91-L99) `is_inspection_exempt_secondary_row`; [stock_controller.py L88–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L88-L88) `<module>`
+**Evidence** [stock_controller.py L91–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L91-L99) `is_inspection_exempt_secondary_row`; [stock_controller.py L88–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L88-L88) `<module>`; [stock_controller.py L2091–2104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2091-L2104) `StockController.validate_inspection`
 
 ---
 
@@ -30,15 +30,15 @@ A Subcontracting Receipt exempts such a row from inspection. A Stock Entry exemp
 
 ### E-CTL-STOCK-002 · Inspection direction by purpose
 
-`validation` · trigger `called-by:stock_entry_row_requires_inspection` · applies to Stock Entry · confidence high
+`validation` · trigger `called-by:StockController.validate_inspection, client` · applies to Stock Entry · confidence high
 
-Manufacture requires the finished item flag. Material Receipt, Repack, Receive from Customer and Subcontracting Return require a target warehouse. Material Issue, Material Transfer, Material Transfer for Manufacture, Send to Subcontractor, Subcontracting Delivery and Disassemble require a source warehouse different from the target. All remaining purposes return false.
+For a Stock Entry row, a secondary row (one with `secondary_item_type` or `valuation_type`) never requires inspection when the purpose is Manufacture, Repack or Disassemble. Otherwise Manufacture requires inspection only on the finished item row (`is_finished_item`). Material Receipt, Repack, Receive from Customer and Subcontracting Return require it when the row has a target warehouse. Material Issue, Material Transfer, Material Transfer for Manufacture, Send to Subcontractor, Subcontracting Delivery and Disassemble require it when the row has a source warehouse that differs from the target warehouse. All other purposes require none. The browser form applies the same purpose lists and the same row test.
 
 **Conditions**
 
-- The caller tests a Stock Entry row. Secondary rows are excluded for Manufacture, Repack and Disassemble.
+- The caller tests a row of a Stock Entry.
 
-**Evidence** [stock_controller.py L102–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L102-L112) `stock_entry_row_requires_inspection`; [stock_controller.py L65–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L65-L70) `<module>`; [stock_controller.py L78–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L78-L88) `<module>`
+**Evidence** [stock_controller.py L102–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L102-L112) `stock_entry_row_requires_inspection`; [stock_controller.py L65–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L65-L70) `<module>`; [stock_controller.py L78–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L78-L88) `<module>`; [transaction.js L7–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L7-L39) `<module>`
 
 ---
 
@@ -46,13 +46,14 @@ Manufacture requires the finished item flag. Material Receipt, Repack, Receive f
 
 ### E-CTL-STOCK-003 · Stock validation order
 
-`automation` · trigger `validate` · applies to Stock transactions · confidence high
+`automation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request · confidence high
 
-The stock controller runs inherited validation before its own checks. It resets conversion before calculating the stock unit rate.
+Saving or submitting a selling or buying document runs the inherited accounts validation and then, in this order: the duplicate bundle check (drafts only), the quality inspection check (non-returns only), the bundle warehouse check, the serial and batch check, serial text cleaning, the customer provided item check, the conversion factor reset, the stock unit rate calculation, the internal transfer check and the mandatory inventory dimension check. The conversion factor is reset before the stock unit rate divides by it. Stock Entry, Stock Reconciliation, Subcontracting Order, Subcontracting Receipt, Subcontracting Inward Order and Asset Capitalization do not run this sequence: they override validation without calling it and call only the individual checks they need.
 
 **Conditions**
 
-- The controller validates the document. Duplicate checks run only in draft and inspection runs only for nonreturns.
+- The document type inherits this validation through the selling or buying controller.
+- Duplicate bundle checks run only when `docstatus` is 0 and inspection runs only when `is_return` is falsy.
 
 **Steps**
 
@@ -60,7 +61,7 @@ The stock controller runs inherited validation before its own checks. It resets 
 2. Run inspection unless returning goods. Check bundle warehouses and serialized batches, then clean serial values.
 3. Validate customer supplied goods, reset conversion and set stock unit rates. Validate internal transfer and finally required inventory dimensions.
 
-**Evidence** [stock_controller.py L141–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L141-L159) `StockController.validate`
+**Evidence** [stock_controller.py L141–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L141-L159) `StockController.validate`; [subcontracting_controller.py L81–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L81-L93) `SubcontractingController.validate`; [stock_entry.py L367–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L367-L445) `StockEntry.validate`; [stock_reconciliation.py L80–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L80-L116) `StockReconciliation.validate`; [asset_capitalization.py L92–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L92-L108) `AssetCapitalization.validate`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -70,9 +71,9 @@ The stock controller runs inherited validation before its own checks. It resets 
 
 ### E-CTL-STOCK-004 · Bundle company ownership
 
-`validation` · trigger `validate` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry · confidence high
 
-For each item, the controller caches each distinct bundle lookup for this pass. Both bundle fields must belong to the voucher company. Missing records cause no company refusal here.
+For each row in the main item table, the controller looks up the bundle named in `serial_and_batch_bundle` and in `rejected_serial_and_batch_bundle`, reusing a lookup for a bundle it has already read in this pass. When a found bundle belongs to a company other than the voucher company, saving is refused. A link whose record does not exist causes no refusal here. Packed and supplied rows are not examined. Selling and buying documents run this from the shared validation, and Stock Entry calls it from its own validation.
 
 **Conditions**
 
@@ -82,7 +83,7 @@ For each item, the controller caches each distinct bundle lookup for this pass. 
 
 - When either company differs, refuse and identify the row, companies and bundle.
 
-**Evidence** [stock_controller.py L165–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L165-L190) `StockController.validate_warehouse_of_sabb`
+**Evidence** [stock_controller.py L165–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L165-L190) `StockController.validate_warehouse_of_sabb`; [stock_entry.py L367–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L367-L445) `StockEntry.validate`
 
 ---
 
@@ -90,9 +91,9 @@ For each item, the controller caches each distinct bundle lookup for this pass. 
 
 ### E-CTL-STOCK-005 · Outgoing warehouse agreement
 
-`validation` · trigger `validate` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry · confidence high
 
-Compare the main bundle warehouse with the item warehouse, falling back to the source warehouse. The rejected bundle does not participate in this comparison.
+For each main item row with a main bundle whose direction is Outward, the bundle warehouse must equal the row warehouse, or the source warehouse (`s_warehouse`) when the row has no `warehouse`. The check is skipped for internal transfers. An internal transfer is a Sales Invoice, Delivery Note or Sales Order with `is_internal_customer`, or a Purchase Invoice, Purchase Receipt or Purchase Order with `is_internal_supplier`, whose `represents_company` equals the voucher company; no other document type counts. The rejected bundle is not compared.
 
 **Conditions**
 
@@ -102,7 +103,7 @@ Compare the main bundle warehouse with the item warehouse, falling back to the s
 
 - If the warehouses differ, stop and identify both warehouses, row and bundle.
 
-**Evidence** [stock_controller.py L192–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L192-L205) `StockController.validate_warehouse_of_sabb`; [stock_controller.py L165–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L165-L172) `StockController.validate_warehouse_of_sabb`
+**Evidence** [stock_controller.py L192–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L192-L205) `StockController.validate_warehouse_of_sabb`; [stock_controller.py L165–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L165-L172) `StockController.validate_warehouse_of_sabb`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`
 
 ---
 
@@ -110,7 +111,7 @@ Compare the main bundle warehouse with the item warehouse, falling back to the s
 
 ### E-CTL-STOCK-006 · Recheck replacement serials
 
-`validation` · trigger `validate` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry · confidence high
 
 Find the first previous row with the current index. If it exists and its bundle differs, ask the new bundle to validate serial status. Skip that check on unchanged or unmatched rows. Read nonempty serial identifiers from the new bundle entries and query those Serial No names whose warehouse differs from the bundle warehouse. There is no separate status predicate.
 
@@ -130,15 +131,15 @@ Find the first previous row with the current index. If it exists and its bundle 
 
 ### E-CTL-STOCK-007 · Normalize identical units
 
-`defaulting` · trigger `validate` · applies to Stock transactions · confidence high
+`defaulting` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request · confidence high
 
-Replace the conversion factor with 1.0 and alert the user with the item and units. Leave differing units and already normalized factors unchanged.
+For every main item row whose transaction unit equals its stock unit, a `conversion_factor` other than 1.0 (including a missing one) is overwritten with 1.0 and a non-blocking alert names the item and the units. Rows with differing units, rows already at 1.0 and packed or supplied rows are left unchanged. This runs from the shared selling and buying validation, not from Stock Entry or Stock Reconciliation validation.
 
 **Conditions**
 
 - The transaction and stock units match and the conversion factor differs from 1.0.
 
-**Evidence** [stock_controller.py L216–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L216-L228) `StockController.reset_conversion_factor`
+**Evidence** [stock_controller.py L216–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L216-L228) `StockController.reset_conversion_factor`; [stock_controller.py L155–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L155-L157) `StockController.validate`
 
 ---
 
@@ -148,7 +149,7 @@ Replace the conversion factor with 1.0 and alert the user with the item and unit
 
 `validation` · trigger `on_update` · applies to Purchase Invoice, Sales Invoice, Delivery Note, Purchase Receipt, Stock Entry, Stock Reconciliation · confidence high
 
-After inherited update, show an orange warning per qualifying row naming the item and zero valuation option. Other rows pass silently and the warning does not stop saving. This update warning applies only to Purchase Invoice, Sales Invoice, Delivery Note, Purchase Receipt, Stock Entry and Stock Reconciliation. Missing rates do not themselves equal zero.
+After every save or submit of a Purchase Invoice, Sales Invoice, Delivery Note, Purchase Receipt, Stock Entry or Stock Reconciliation, each main item row that qualifies raises an orange, non-blocking warning naming the row, the item and the zero valuation option. A row qualifies when it has no `allow_zero_valuation_rate` permission (the value equals 0), the cached Item is a stock item, and either `valuation_rate` equals 0 or `incoming_rate` equals 0 while the document updates stock. `update_stock` is read with a default of 1, so documents without that field count as updating stock, while an invoice with it off is still warned on a zero `valuation_rate`. A missing rate is not equal to zero, and a row type without the permission field is never warned.
 
 **Conditions**
 
@@ -162,19 +163,20 @@ After inherited update, show an orange warning per qualifying row naming the ite
 
 ### E-CTL-STOCK-009 · Item master membership
 
-`validation` · trigger `called-by:StockController.validate_items_exist` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Stock Reconciliation · confidence high
 
-Fetch matching Item names together and subtract them from the set of item codes. An empty difference passes.
+Stock Reconciliation validation, except for adjustment entries, collects the item codes of all rows, fetches the Item records with those names in one query and refuses the document when any collected code has no record. A document with no rows passes.
 
 **Conditions**
 
-- The voucher has item rows.
+- The document has item rows.
+- The reconciliation is not an adjustment entry, which returns before this check.
 
 **Refused when**
 
 - If any codes are missing, reject the operation and list the unknown items.
 
-**Evidence** [stock_controller.py L257–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L257-L267) `StockController.validate_items_exist`
+**Evidence** [stock_controller.py L257–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L257-L267) `StockController.validate_items_exist`; [stock_reconciliation.py L80–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L80-L86) `StockReconciliation.validate`
 
 ---
 
@@ -182,13 +184,14 @@ Fetch matching Item names together and subtract them from the set of item codes.
 
 ### E-CTL-STOCK-010 · Previously posted bundle
 
-`validation` · trigger `validate` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry, Stock Reconciliation · confidence high
 
-Search submitted Stock Ledger Entries for any nonnull bundle in the table's references. Stop at one match without a specified order. Repetition within the table alone causes no refusal.
+The check gathers the main and rejected bundle links of every row in one child table and searches the Stock Ledger Entries with `docstatus` 1 for any of them, stopping at the first match in no defined order. A match refuses the document. The search does not filter on the ledger cancellation flag or on the voucher, so ledger rows of a cancelled voucher that still carry the bundle also block reuse. The same bundle appearing twice within the table causes no refusal. Selling and buying documents check the item, packed item and supplied item tables while in draft; Stock Entry and Stock Reconciliation validation check their item table.
 
 **Conditions**
 
-- A draft table has at least one main or rejected bundle reference.
+- The table has at least one main or rejected bundle link.
+- In the shared validation the document `docstatus` is 0.
 
 **Refused when**
 
@@ -198,7 +201,7 @@ Search submitted Stock Ledger Entries for any nonnull bundle in the table's refe
 
 - The lookup does not lock out another draft using the same bundle.
 
-**Evidence** [stock_controller.py L269–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L269-L300) `StockController.validate_duplicate_serial_and_batch_bundle`; [stock_controller.py L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L144-L146) `StockController.validate`
+**Evidence** [stock_controller.py L269–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L269-L300) `StockController.validate_duplicate_serial_and_batch_bundle`; [stock_controller.py L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L144-L146) `StockController.validate`; [stock_entry.py L367–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L367-L445) `StockEntry.validate`; [stock_reconciliation.py L80–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L80-L116) `StockReconciliation.validate`
 
 ---
 
@@ -208,7 +211,7 @@ Search submitted Stock Ledger Entries for any nonnull bundle in the table's refe
 
 `defaulting` · trigger `called-by:StockController.get_item_wise_inventory_account_map` · applies to Stock transactions · confidence high
 
-Build company item account mappings for items, packed items, supplied items and stock items in that order. Later maps replace earlier values for the same key. No rows yield an empty map.
+The controller builds one item to inventory account map from the `items`, `packed_items`, `supplied_items` and `stock_items` tables, in that order, skipping empty tables. Each table is resolved for the voucher company as described in [E-CTL-STOCK-184](/kb/rules/e-ctl-stock-2/#e-ctl-stock-184), and a later table overwrites an earlier entry for the same key. An item with no account at any level is absent from the map, and no rows at all yield an empty map.
 
 **Conditions**
 
@@ -224,13 +227,13 @@ Build company item account mappings for items, packed items, supplied items and 
 
 `data-model` · trigger `called-by:StockController.first_sle_creation` · applies to Stock transactions · confidence high
 
-Select the earliest creation timestamp among uncancelled Stock Ledger Entries with this voucher type and number. This lookup orders by creation, independent of the effective posting date.
+The controller returns the creation timestamp of the oldest Stock Ledger Entry, ordered by creation and not by posting date, among the uncancelled entries with this voucher type and number. It returns nothing when the voucher has posted no uncancelled ledger entry. Stock Entry and Subcontracting Receipt pass this value into their rate lookups so that a rate is read as of the voucher own first posting.
 
 **Conditions**
 
 - The ledger matches the voucher number and type and is not marked cancelled.
 
-**Evidence** [stock_controller.py L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L318-L325) `StockController.first_sle_creation`
+**Evidence** [stock_controller.py L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L318-L325) `StockController.first_sle_creation`; [stock_entry.py L2432–2432](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2432-L2432) `StockEntry.get_row_valuation_rate`
 
 ---
 
@@ -240,7 +243,7 @@ Select the earliest creation timestamp among uncancelled Stock Ledger Entries wi
 
 `defaulting` · trigger `called-by:StockController.get_inventory_account_dict` · applies to Stock transactions · confidence high
 
-Use the raw material code if available, otherwise the item code, to fetch the inventory account record from the supplied map. The missing account switch cannot suppress failure in this mode. The company switch defaults off.
+Use the raw material code if available, otherwise the item code, to fetch the inventory account record from the supplied map. The missing account switch cannot suppress failure in this mode. The company switch defaults off. The item accounting map was built from the voucher own item tables, so the lookup ignores any warehouse field the caller asked for.
 
 **Conditions**
 
@@ -306,9 +309,9 @@ The cached company choice selects the transaction's item map. With the choice of
 
 ### E-CTL-STOCK-016 · Cancel stock accounting
 
-`posting` · trigger `on_cancel` · applies to Stock transactions · confidence high
+`posting` · trigger `on_cancel` · applies to Delivery Note, Purchase Receipt, Stock Entry, Stock Reconciliation, Subcontracting Receipt · confidence high
 
-Request general ledger reversal by voucher type and number. This call precedes evaluation of the accounting configuration. Reversal behavior is detailed in [E-CTL-STOCK-385](/kb/rules/e-ctl-stock-4/#e-ctl-stock-385).
+Whenever the general stock posting routine runs on a voucher with `docstatus` 2, it first requests reversal of the general ledger entries of that voucher type and number. The request is made before any accounting setting is read, so it happens even when perpetual inventory is off. The reversal behaviour is described in [E-CTL-STOCK-385](/kb/rules/e-ctl-stock-4/#e-ctl-stock-385). Sales Invoice, Purchase Invoice and Asset Capitalization replace this posting routine with their own.
 
 **Conditions**
 
@@ -320,7 +323,7 @@ Request general ledger reversal by voucher type and number. This call precedes e
 |---|---|---|---|---|
 | general | Original credit roles | Original debit roles | Existing voucher postings | Delegate reversal to `make_reverse_gl_entries`.  |
 
-**Evidence** [stock_controller.py L376–379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L379) `StockController.make_gl_entries`; [general_ledger.py L728–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L735) `make_reverse_gl_entries`
+**Evidence** [stock_controller.py L376–379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L379) `StockController.make_gl_entries`; [general_ledger.py L728–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L735) `make_reverse_gl_entries`; [asset_capitalization.py L465–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L465-L475) `AssetCapitalization.make_gl_entries`
 
 ---
 
@@ -328,7 +331,7 @@ Request general ledger reversal by voucher type and number. This call precedes e
 
 ### E-CTL-STOCK-017 · Gate stock accounting
 
-`posting` · trigger `called-by:StockController.make_gl_entries` · applies to Stock transactions · confidence high
+`posting` · trigger `on_submit, on_cancel, called-by:repost and landed cost processing` · applies to Delivery Note, Purchase Receipt, Stock Entry, Stock Reconciliation, Subcontracting Receipt · confidence medium
 
 Build an inventory account map only for stock or packed items with perpetual inventory enabled. Otherwise use an empty map. When eligible, use nonempty caller entries or generate them with that map, passing the landed cost flag only for Purchase Receipt. Forward the repost flag to general ledger posting. Skip new postings in every other case. Identify stock items by querying distinct main row codes against stocked Item names, with no candidates yielding an empty list. Both repost and landed cost choices default off. Perpetual inventory defaults on and provisional accounting defaults off. Cache the perpetual flag per company, treating an empty value as disabled. Without a company use the default company or the test company during tests.
 
@@ -341,13 +344,17 @@ Build an inventory account map only for stock or packed items with perpetual inv
 - Company `enable_provisional_accounting_for_non_stock_items` permits posting independently of stock.
 - The company's perpetual inventory switch controls map eligibility.
 
+**Edge cases**
+
+- The default stock entry generator rebuilds the account map whenever it receives an empty one. So with `enable_provisional_accounting_for_non_stock_items` on (or a fixed asset row) and perpetual inventory off, a voucher that uses the default generator still has its stock ledger values turned into general ledger entries.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Supplied or generated debit accounts | Supplied or generated credit accounts | Amounts and currencies of the supplied or generated rows | See E-CTL-STOCK-016. |
 
-**Evidence** [stock_controller.py L380–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L380-L403) `StockController.make_gl_entries`; [stock_controller.py L376–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L376) `StockController.make_gl_entries`; [accounts_controller.py L2784–2792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2792) `AccountsController.get_stock_items`; [company.json L494–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L494-L497) `<module>`; [company.json L795–798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L795-L798) `<module>`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`
+**Evidence** [stock_controller.py L380–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L380-L403) `StockController.make_gl_entries`; [stock_controller.py L376–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L376) `StockController.make_gl_entries`; [accounts_controller.py L2784–2792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2792) `AccountsController.get_stock_items`; [company.json L494–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L494-L497) `<module>`; [company.json L795–798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L795-L798) `<module>`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`; [stock_controller.py L1014–1015](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1014-L1015) `StockController.get_gl_entries`
 
 ---
 
@@ -355,7 +362,7 @@ Build an inventory account map only for stock or packed items with perpetual inv
 
 ### E-CTL-STOCK-018 · Serial batch membership
 
-`validation` · trigger `validate` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry · confidence high
 
 Fetch Serial No records for the parsed serials. Compare the batch only on records with a warehouse. A missing serial record or warehouse does not trigger this comparison.
 
@@ -377,7 +384,7 @@ Fetch Serial No records for the parsed serials. Compare the batch only on record
 
 ### E-CTL-STOCK-019 · Batch check eligibility
 
-`validation` · trigger `called-by:StockController.is_batch_check_needed` · applies to Stock transactions · confidence high
+`validation` · trigger `called-by:StockController.validate_serialized_batch, SellingController.make_packed_item_bundles` · applies to Stock transactions · confidence high
 
 Consolidated documents skip batch usability checking. Other Sales Invoices and Purchase Invoices require stock updating to qualify. Other unconsolidated document types qualify regardless of that flag.
 
@@ -385,7 +392,7 @@ Consolidated documents skip batch usability checking. Other Sales Invoices and P
 
 - The document must be unconsolidated, and Sales Invoice and Purchase Invoice must update stock.
 
-**Evidence** [stock_controller.py L447–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L447-L454) `StockController.is_batch_check_needed`
+**Evidence** [stock_controller.py L447–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L447-L454) `StockController.is_batch_check_needed`; [selling_controller.py L520–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L520-L523) `SellingController.make_packed_item_bundles`
 
 ---
 
@@ -393,15 +400,21 @@ Consolidated documents skip batch usability checking. Other Sales Invoices and P
 
 ### E-CTL-STOCK-020 · Batch checks on transaction rows
 
-`validation` · trigger `validate` · applies to Stock transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry · confidence high
 
-Read expiry and disabled state from the cached Batch for each eligible item or current packed row. A Stock Entry for Material Issue or Material Transfer passes no expiry but still checks disabling. On eligible documents also request outward bundle checks, suppressing expiry for the same purposes.
+On documents that need batch checks ([E-CTL-STOCK-019](/kb/rules/e-ctl-stock-1/#e-ctl-stock-019)), each item row and current packed row with a positive `qty` and a `batch_no` has its Batch expiry date and disabled flag read from the cached record and checked ([E-CTL-STOCK-021](/kb/rules/e-ctl-stock-1/#e-ctl-stock-021)). This direct check does not look at the movement direction or at whether the document is a return, so an inward row with an expired or disabled batch is refused too. For a Stock Entry with purpose Material Issue or Material Transfer the expiry date is not passed, so only a disabled batch is refused. After the rows, the outward bundle batches are checked ([E-CTL-STOCK-022](/kb/rules/e-ctl-stock-1/#e-ctl-stock-022)) with expiry checking off for those same two purposes.
 
 **Conditions**
 
 - The document is not consolidated and Sales Invoice and Purchase Invoice must update stock. Direct checks require a positive quantity, batch, posting date and status below 2.
 
+**Edge cases**
+
+- A document with no `posting_date`, or with `docstatus` 2, skips the direct row check.
+
 **Evidence** [stock_controller.py L408–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L408-L414) `StockController.validate_serialized_batch`; [stock_controller.py L430–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L430-L445) `StockController.validate_serialized_batch`; [stock_controller.py L447–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L447-L454) `StockController.is_batch_check_needed`
+
+**Tests cited** `TestBatch.test_expired_batch_of_serial_item_can_be_transferred`, `TestBatch.test_disabled_batch_cannot_be_issued`, `TestDeliveryNote.test_packed_row_on_batch_fields_rejects_an_expired_batch`
 
 ---
 
@@ -424,21 +437,23 @@ Check disabling first. Compare the expiry date, when supplied, strictly against 
 
 **Evidence** [stock_controller.py L456–468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L456-L468) `StockController.validate_batch_is_usable`
 
+**Tests cited** `TestBatch.test_expired_batch_in_bundle_cannot_be_delivered`, `TestBatch.test_disabled_batch_cannot_be_delivered`
+
 ---
 
 <a id="e-ctl-stock-022"></a>
 
 ### E-CTL-STOCK-022 · Outward bundle screening
 
-`validation` · trigger `called-by:StockController.validate_outward_bundle_batches` · applies to Stock transactions · confidence high
+`validation` · trigger `called-by:StockController.validate_serialized_batch, SellingController.make_packed_item_bundles, SubcontractingReceipt.validate_consumed_batches` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry, Subcontracting Receipt · confidence high
 
-Use caller rows or, when unspecified, combine items and packed items. Keep the last index per bundle. With any candidates, retrieve unusable outward batches and validate each against its row. Supply the posting date and pass expiry through only if `check_expiry` is enabled, as it is by default.
+The check is skipped for returns, documents without a posting date and cancelled documents. It takes the caller rows, or the item and packed item rows together, and keeps those with a main bundle and a positive value in the chosen quantity field (`qty` by default); when several rows name one bundle, the last row number is reported. One query returns the batches of those bundles that are unusable (outward bundles only, see [E-CTL-STOCK-187](/kb/rules/e-ctl-stock-2/#e-ctl-stock-187) and [E-CTL-STOCK-188](/kb/rules/e-ctl-stock-2/#e-ctl-stock-188)), and each is refused through [E-CTL-STOCK-021](/kb/rules/e-ctl-stock-1/#e-ctl-stock-021). With expiry checking off only disabled batches are refused. Packed row bundles that submission creates for Product Bundles are checked again with these rows, and a Subcontracting Receipt checks its supplied rows at submit by `consumed_qty` with expiry checking off.
 
 **Conditions**
 
 - The document is not a return, has a posting date and is not cancelled. A row has a main bundle and a positive value in the selected quantity field, defaulting to `qty`.
 
-**Evidence** [stock_controller.py L470–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L470-L492) `StockController.validate_outward_bundle_batches`
+**Evidence** [stock_controller.py L470–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L470-L492) `StockController.validate_outward_bundle_batches`; [selling_controller.py L520–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L520-L523) `SellingController.make_packed_item_bundles`; [subcontracting_receipt.py L325–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L325-L327) `SubcontractingReceipt.validate_consumed_batches`; [stock_controller.py L3773–3777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3773-L3777) `unusable_batch_condition`
 
 ---
 
@@ -446,7 +461,7 @@ Use caller rows or, when unspecified, combine items and packed items. Keep the l
 
 ### E-CTL-STOCK-023 · Clean serial text
 
-`defaulting` · trigger `validate` · applies to Stock transactions · confidence high
+`defaulting` · trigger `validate` · applies to Sales Invoice, POS Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Stock Entry, Stock Reconciliation · confidence high
 
 Replace that text with the result of the serial string cleaner. Leave missing fields and empty values alone. Split text at commas and newlines, trim and discard empty tokens and rejoin with newlines. The parser accepts lists unchanged.
 
@@ -454,7 +469,11 @@ Replace that text with the result of the serial string cleaner. Leave missing fi
 
 - An item or packed item has nonempty serial text.
 
-**Evidence** [stock_controller.py L494–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L494-L505) `StockController.clean_serial_nos`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`; [serial_no.py L181–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L181-L186) `clean_serial_no_string`
+**Edge cases**
+
+- The cleaning runs after the serial and batch membership check in the shared validation. Text made only of separators becomes empty.
+
+**Evidence** [stock_controller.py L494–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L494-L505) `StockController.clean_serial_nos`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`; [serial_no.py L181–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L181-L186) `clean_serial_no_string`; [stock_reconciliation.py L80–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L80-L116) `StockReconciliation.validate`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -464,9 +483,9 @@ Replace that text with the result of the serial string cleaner. Leave missing fi
 
 ### E-CTL-STOCK-024 · Prepare legacy bundle conversion
 
-`automation` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields` · applies to Stock transactions · confidence high
+`automation` · trigger `on_submit, called-by:landed cost revaluation, called-by:make_serial_and_batch_bundles_for_preview` · applies to Delivery Note, Sales Invoice, POS Invoice, Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Stock Entry, Stock Reconciliation, Asset Capitalization · confidence high
 
-Default to items, force stock items for Asset Capitalization and index parents for packed items. For automatic outward selection, collect serials and batches already used before processing rows. Outside landed cost processing, check any existing main bundle against entered serial or batch data.
+This routine converts serial and batch values typed on rows into bundles. It does nothing on an update after submit, or during tests with the `use_serial_and_batch_fields` flag set. It works on the item table by default and always on stock items for Asset Capitalization, indexes parent rows when working on packed items, and, when automatic outward picking applies ([E-CTL-STOCK-031](/kb/rules/e-ctl-stock-1/#e-ctl-stock-031)), first collects the serials and batches the rows already use. Only rows whose raw material code, or item code, is a serial or batch item are handled. Outside landed cost processing, a row that has both a main bundle and a serial or batch value is first compared with that bundle ([E-CTL-STOCK-048](/kb/rules/e-ctl-stock-1/#e-ctl-stock-048)). It runs at submission of stock documents (for Sales and Purchase Invoices only when stock is updated), during landed cost revaluation of receipts and during the stock ledger preview.
 
 **Conditions**
 
@@ -478,7 +497,7 @@ Default to items, force stock items for Asset Capitalization and index parents f
 2. Choose the working table and resolve packed parents.
 3. Preload prior picks for automatic selection and check existing tracked bundles unless landed cost handling suppresses the comparison.
 
-**Evidence** [stock_controller.py L507–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L507-L541) `StockController.make_bundle_using_old_serial_batch_fields`
+**Evidence** [stock_controller.py L507–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L507-L541) `StockController.make_bundle_using_old_serial_batch_fields`; [sales_invoice.py L586–592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L586-L592) `SalesInvoice.on_submit`; [landed_cost_voucher.py L543–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L543-L545) `LandedCostVoucher.update_landed_cost`; [stock_controller.py L3011–3016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3011-L3016) `make_serial_and_batch_bundles_for_preview`
 
 ---
 
@@ -486,7 +505,7 @@ Default to items, force stock items for Asset Capitalization and index parents f
 
 ### E-CTL-STOCK-025 · Enable legacy fields and initialize bundle
 
-`defaulting` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields` · applies to Stock transactions · confidence high
+`defaulting` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields` · applies to Delivery Note, Sales Invoice, POS Invoice, Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Stock Entry, Stock Reconciliation, Asset Capitalization · confidence high
 
 Enable legacy fields when data exists. Only if both bundle links are empty, prepare the raw material code before ordinary code, combined posting timestamp, voucher identity, row name, company and field flag. Initialize rejection from rejected warehouse presence and suppress submission unless processing landed costs. Parse date and time strings, taking the time of day from a duration added to the minimum datetime. Combine them without a missing-time default.
 
@@ -502,7 +521,7 @@ Enable legacy fields when data exists. Only if both bundle links are empty, prep
 
 ### E-CTL-STOCK-026 · Create transfer or ordinary bundles
 
-`automation` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields` · applies to Stock transactions · confidence high
+`automation` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields` · applies to Delivery Note, Sales Invoice, POS Invoice, Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Stock Entry, Stock Reconciliation, Asset Capitalization · confidence high
 
 For an eligible tracked row using direct fields with neither link, prefer the raw material code to the ordinary item. Include combined posting time, company, voucher type and number, detail, direct field and landed cost flags. Initialize rejection from the rejected warehouse, then set it according to the branch. Suppress submission unless processing landed costs. For a nonreturn internal transfer with a source use only an outward bundle there, with stock quantity or row quantity. Otherwise route nonzero ordinary, consumed or stock quantity through picking and independently create a rejected bundle for nonzero converted rejection.
 
@@ -527,7 +546,7 @@ For an eligible tracked row using direct fields with neither link, prefer the ra
 
 ### E-CTL-STOCK-027 · Collect occupied serials
 
-`data-model` · trigger `called-by:StockController.get_serial_nos_used_in_rows` · applies to Stock transactions · confidence high
+`data-model` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields, SellingController.make_packed_item_bundles` · applies to Stock transactions · confidence high
 
 Group parsed serials under raw material code or item code. Only when text is absent, map the main bundle to that code and append all populated serials on its entries. The last mapping wins for repeated bundles and the lists retain duplicates.
 
@@ -535,7 +554,7 @@ Group parsed serials under raw material code or item code. Only when text is abs
 
 - Scan items and current packed rows.
 
-**Evidence** [stock_controller.py L584–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L584-L604) `StockController.get_serial_nos_used_in_rows`
+**Evidence** [stock_controller.py L584–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L584-L604) `StockController.get_serial_nos_used_in_rows`; [selling_controller.py L513–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L513-L514) `SellingController.make_packed_item_bundles`
 
 ---
 
@@ -581,7 +600,7 @@ Keep packed rows only where the combination of parent detail name and parent ite
 
 ### E-CTL-STOCK-030 · Avoid repeated automatic picks
 
-`automation` · trigger `called-by:StockController.create_auto_picked_bundle` · applies to Stock transactions · confidence high
+`automation` · trigger `called-by:StockController.create_auto_picked_bundle` · applies to Stock transactions · confidence medium
 
 Otherwise create the bundle directly without updating usage. For automatic selection, supply a copy of occupied serials for this item and the shared batch usage. Create the bundle, update the incoming rate from it for packed rows and append its populated serials. Accumulate its batches only if no batch was explicit. Persist the packed bundle average rounded at incoming rate precision unless the item is serialized with individual valuation off, in which case preserve the rate.
 
@@ -595,7 +614,11 @@ Otherwise create the bundle directly without updating usage. For automatic selec
 2. Otherwise provide prior picks, create the bundle and update packed rate when applicable.
 3. Record new serials and any batches not already counted.
 
-**Evidence** [stock_controller.py L640–657](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L640-L657) `StockController.create_auto_picked_bundle`; [packed_item.py L333–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L333-L337) `set_incoming_rate_from_bundle`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`
+**Edge cases**
+
+- When the builder finds nothing to pick it returns an empty result ([E-CTL-STOCK-047](/kb/rules/e-ctl-stock-1/#e-ctl-stock-047)): the row link is left empty, and a packed row of an item without the pooled serial valuation setting gets an incoming rate of 0 from the missing average rate.
+
+**Evidence** [stock_controller.py L640–657](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L640-L657) `StockController.create_auto_picked_bundle`; [packed_item.py L333–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L333-L337) `set_incoming_rate_from_bundle`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`; [stock_controller.py L937–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L937-L944) `StockController.create_serial_batch_bundle`; [serial_batch_bundle.py L1354–1356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1354-L1356) `SerialBatchCreation.make_serial_and_batch_bundle`
 
 ---
 
@@ -639,9 +662,9 @@ Index every main item row by its name for packing lookups. Later occurrences of 
 
 ### E-CTL-STOCK-033 · Return bundle sequence
 
-`automation` · trigger `called-by:StockController.make_bundle_for_sales_purchase_return` · applies to Stock transactions · confidence high
+`automation` · trigger `on_submit, called-by:make_serial_and_batch_bundles_for_preview` · applies to Stock transactions · confidence high
 
-Default the table to items and process ordinary returns first. Only Purchase Invoice, Purchase Receipt and Subcontracting Receipt also process rejected quantities. Do nothing for a nonreturn.
+For a return, the controller builds the return bundles of the chosen table (the item table by default): ordinary quantities first, then rejected quantities, the latter only for Purchase Invoice, Purchase Receipt and Subcontracting Receipt. A non-return does nothing. It runs at submission of Delivery Note and Sales Invoice (item and packed tables, the invoice only when it updates stock), of POS Invoice, Purchase Invoice with stock update, Purchase Receipt and Subcontracting Receipt (item table), before typed serial and batch values are converted, and during the stock ledger preview.
 
 **Conditions**
 
@@ -653,7 +676,7 @@ Default the table to items and process ordinary returns first. Only Purchase Inv
 2. Process ordinary quantities.
 3. For the three purchasing and receipt types also process rejected quantities.
 
-**Evidence** [stock_controller.py L674–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L684) `StockController.make_bundle_for_sales_purchase_return`
+**Evidence** [stock_controller.py L674–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L684) `StockController.make_bundle_for_sales_purchase_return`; [delivery_note.py L521–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L521-L526) `DeliveryNote.on_submit`; [stock_controller.py L3012–3016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3012-L3016) `make_serial_and_batch_bundles_for_preview`
 
 ---
 
@@ -673,6 +696,11 @@ Load rejected availability for the voucher item type. Use rejected quantity and 
 
 - If matching data has no quantity, refuse and identify the item and chosen warehouse without returnable stock.
 
+**Edge cases**
+
+- The availability quantity is a signed net: only an exact zero (or missing) total is refused here.
+- The loop does not exclude rows that use typed serial and batch fields; such a row is processed if its reference has availability data.
+
 **Evidence** [stock_controller.py L686–715](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L686-L715) `StockController.make_bundle_for_rejected_qty`
 
 ---
@@ -689,7 +717,11 @@ Filter serials and batches using the selected quantity and warehouse fields, cre
 
 - A row needing a rejected bundle has available reference data.
 
-**Evidence** [stock_controller.py L699–708](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L699-L708) `StockController.make_bundle_for_rejected_qty`; [stock_controller.py L717–737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L717-L737) `StockController.make_bundle_for_rejected_qty`
+**Edge cases**
+
+- When the picker selects nothing, no bundle is created, the row link is set empty and the typed serial and batch values are still cleared, without an error at this step.
+
+**Evidence** [stock_controller.py L699–708](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L699-L708) `StockController.make_bundle_for_rejected_qty`; [stock_controller.py L717–737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L717-L737) `StockController.make_bundle_for_rejected_qty`; [sales_and_purchase_return.py L1853–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1853-L1872) `make_serial_batch_bundle_for_return`; [serial_batch_bundle.py L1354–1356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1354-L1356) `SerialBatchCreation.make_serial_and_batch_bundle`
 
 ---
 
@@ -699,7 +731,7 @@ Filter serials and batches using the selected quantity and warehouse fields, cre
 
 `data-model` · trigger `called-by:StockController.make_bundle_for_non_rejected_qty` · applies to Stock transactions · confidence high
 
-Request availability against the voucher's item type and reference field. For packed items use Packed Item and parent detail instead, deriving a composite key when there is a parent link. Skip unresolved parents. The composite key is specified in [E-CTL-STOCK-040](/kb/rules/e-ctl-stock-1/#e-ctl-stock-040). Return history and allocation follow [E-CTL-STOCK-406](/kb/rules/e-ctl-stock-4/#e-ctl-stock-406) through [E-CTL-STOCK-412](/kb/rules/e-ctl-stock-4/#e-ctl-stock-412).
+For ordinary return quantities the controller requests the availability of the original tracked identities for the voucher item type, keyed by the return reference field of the voucher type. For the packed item table it queries Packed Item records by `parent_detail_docname` and later looks up each linked packed row by the pair of component item code and parent original reference ([E-CTL-STOCK-040](/kb/rules/e-ctl-stock-1/#e-ctl-stock-040)). Rows drawing from the rejected warehouse (`return_qty_from_rejected_warehouse`) and rows without quantity are skipped, as is a linked packed row whose parent is not found. When no references were collected nothing happens. Return history and allocation follow [E-CTL-STOCK-406](/kb/rules/e-ctl-stock-4/#e-ctl-stock-406) through [E-CTL-STOCK-412](/kb/rules/e-ctl-stock-4/#e-ctl-stock-412).
 
 **Conditions**
 
@@ -713,16 +745,21 @@ Request availability against the voucher's item type and reference field. For pa
 
 ### E-CTL-STOCK-037 · Store ordinary return allocations
 
-`state` · trigger `called-by:StockController.make_bundle_for_non_rejected_qty` · applies to Stock transactions · confidence high
+`state` · trigger `called-by:StockController.make_bundle_for_non_rejected_qty` · applies to Stock transactions · confidence medium
 
-Load availability for the selected original references. For packed rows use the parent detail field. When linked, find the first current item with that name, skip unresolved parents and pair the component code with the parent’s original reference. Skip rows with zero ordinary quantity, rejected-source draws or missing availability. Pick tracking, create the bundle, remove picks and persist the main link with empty batch and serial text. Only Sales Invoice and Delivery Note also persist the bundle average as incoming rate.
+Each return row whose key has availability data gets serials or batches picked from it, a return bundle created, the picks deducted from the shared availability, and the new bundle saved in `serial_and_batch_bundle` with `batch_no` and `serial_no` blanked. Only Sales Invoice and Delivery Note rows then take the bundle average rate (`avg_rate`) as their incoming rate. Rows without availability data are left unchanged, and unlike the rejected path no refusal is raised here for zero available quantity.
 
 **Conditions**
 
 - A nonzero row outside the rejected warehouse path resolves to available data.
 - Reference collection yielded keys on a return.
 
-**Evidence** [stock_controller.py L752–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L752-L777) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L739–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L739-L751) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L797–802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L797-L802) `StockController.get_value_for_packed_item`; [stock_controller.py L674–681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L681) `StockController.make_bundle_for_sales_purchase_return`
+**Edge cases**
+
+- The loop does not test whether the row already has a bundle or uses typed fields: if its key has data because another row of the same original collected it, its link is replaced.
+- If the picker selects nothing, the link is set empty and the typed values are still cleared.
+
+**Evidence** [stock_controller.py L752–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L752-L777) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L739–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L739-L751) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L797–802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L797-L802) `StockController.get_value_for_packed_item`; [stock_controller.py L674–681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L681) `StockController.make_bundle_for_sales_purchase_return`; [sales_and_purchase_return.py L1853–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1853-L1872) `make_serial_batch_bundle_for_return`; [serial_batch_bundle.py L1354–1356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1354-L1356) `SerialBatchCreation.make_serial_and_batch_bundle`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -832,23 +869,27 @@ Classify it as legacy only if no source Packed Item with that parent detail and 
 
 ### E-CTL-STOCK-044 · Tracking eligibility
 
-`validation` · trigger `called-by:StockController.is_serial_batch_item` · applies to Stock transactions · confidence high
+`validation` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields and StockController.get_reference_ids` · applies to Stock transactions · confidence high
 
-Check that the Item exists, then qualify it if either serial or batch tracking is enabled. An existing item with neither flag returns false.
+The controller decides whether an item is tracked by serial number or batch. It first refuses an item code for which no Item record exists. Otherwise it reads `has_serial_no` and `has_batch_no` from the Item and returns true when either is set and false when neither is. The callers skip rows whose item is not tracked, so no bundle work is done for them.
 
 **Conditions**
 
-- Serial or batch tracking qualifies an existing Item.
+- The item code must name an existing Item record.
 
 **Refused when**
 
-- An absent item stops processing with its unknown code.
+- The operation is refused when the Item does not exist, and the message names the unknown item code.
+
+**Edge cases**
+
+- The caller that converts legacy serial and batch fields takes `rm_item_code` before `item_code` and skips a row with neither, while the return-reference caller passes `item_code` without a blank check.
 
 **Porting notes**
 
-- The result is cached within the request.
+- The function is decorated with `request_cache`, so its answer is reused within one request. The cache key is built from all arguments, including the controller object itself, so a different voucher object asks again.
 
-**Evidence** [stock_controller.py L863–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L863-L873) `StockController.is_serial_batch_item`
+**Evidence** [stock_controller.py L863–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L863-L873) `StockController.is_serial_batch_item`; [stock_controller.py L531–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L531-L534) `StockController.make_bundle_using_old_serial_batch_fields`; [stock_controller.py L822–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L822-L824) `StockController.get_reference_ids`; [caching.py L17–23](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/caching.py#L17-L23) `__generate_request_cache_key`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -860,7 +901,7 @@ Check that the Item exists, then qualify it if either serial or batch tracking i
 
 `defaulting` · trigger `called-by:StockController.update_bundle_details` · applies to Stock transactions · confidence high
 
-Start with row quantity and warehouse. Packed and supplied items move outward except on returns, when they move inward. Supplied items use consumed quantity and the supplier warehouse. Other rows delegate direction to `get_type_of_transaction`. A stock quantity field overrides quantity even when zero, then Stock Entry overrides both with transfer quantity and source warehouse falling back to target. For those other rows use the row direction if supplied, otherwise inward for Purchase Receipt and Purchase Invoice and outward elsewhere. Stock Entry forces outward with a source and inward without one. Stock Reconciliation forces inward and Subcontracting Receipt forces inward only for Subcontracting Receipt Item, outward otherwise. Returns except Stock Entry override this with inward except for Purchase Receipt, Purchase Invoice or a Subcontracting Receipt Item, which go outward.
+The bundle quantity and warehouse start from the row `qty` and `warehouse`. Packed item rows move Outward, or Inward on a return. Supplied item rows use `consumed_qty` and the supplier warehouse and move Outward, or Inward on a return. For every other table the direction comes from the rule in [E-CTL-STOCK-380](/kb/rules/e-ctl-stock-4/#e-ctl-stock-380). A row that has a `stock_qty` field then uses it even when it is zero, and on a Stock Entry `transfer_qty` and the source warehouse, or failing that the target warehouse, override both.
 
 **Conditions**
 
@@ -892,7 +933,7 @@ Start with ordinary serials. Rejected stock uses rejected serials, converted rej
 
 `state` · trigger `called-by:StockController.create_serial_batch_bundle` · applies to Stock transactions · confidence high
 
-Create the bundle through the serial and batch creation service. Set its name both in memory and in storage on the rejected link for rejected details, otherwise on the main link. Return the created document. An empty entry set yields an empty result. Otherwise clear the voucher number on a cancelled voucher, save when submission is suppressed and submit with voucher validation bypassed otherwise. With outward direction and both actual and bundle totals nonzero, compare absolute values separately rounded at bundle total precision after saving.
+The controller creates the bundle through the serial and batch creation service and writes its name, both in memory and in storage, to `rejected_serial_and_batch_bundle` for a rejected pick and to `serial_and_batch_bundle` otherwise, then returns the bundle. When the service finds no entries to put in it, it returns an empty result, so the link is written empty. Otherwise the service blanks the voucher number if the voucher is cancelled, saves the bundle as a draft when submission is suppressed and submits it with voucher validation bypassed if not, and then checks the quantity of an outward bundle.
 
 **Conditions**
 
@@ -925,6 +966,7 @@ Sort bundle serials as strings and compare their count to the parsed input. With
 **Edge cases**
 
 - Equal counts and membership need not enforce identical duplicate multiplicities.
+- The rejected serial text and rejected bundle are not compared.
 
 **Evidence** [stock_controller.py L948–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L948-L987) `StockController.validate_serial_nos_and_batches_with_bundle`
 
@@ -936,7 +978,7 @@ Sort bundle serials as strings and compare their count to the parsed input. With
 
 ### E-CTL-STOCK-049 · Future batch balances
 
-`validation` · trigger `called-by:StockController.validate_future_batch_quantity` · applies to Stock transactions · confidence high
+`validation` · trigger `on_submit` · applies to Stock Entry, Stock Reconciliation · confidence high
 
 After ledger posting, load each such bundle by voucher type and number and invoke its future quantity check. Other bundles receive no check here. Start with preceding balances and combine bundle and ledger movements by posting timestamp then creation. Check the running balance at or after posting, or throughout if no timestamp exists, then check each final batch balance defaulting missing values to zero. Use entry quantity precision for negativity. The global permission defaults off. Consider submitted uncancelled movements for this item, warehouse and the distinct populated batches of this bundle. Include direct ledger rows with null bundle and nonnull batch and Inward or Outward tracking children excluding Pick List. Sum by batch strictly before the timestamp with update locks only on MariaDB. Lock movements from that timestamp inclusive or all movements when absent. For each child substitute the last returned uncancelled ledger creation for its parent bundle under lock, without explicit ordering, retaining its own creation when no match exists.
 
@@ -953,7 +995,11 @@ After ledger posting, load each such bundle by voucher type and number and invok
 
 - Unless negative batches are allowed, reject a rounded negative balance and identify the item, warehouse, batch and shortfall to correct.
 
-**Evidence** [stock_controller.py L989–1004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L989-L1004) `StockController.validate_future_batch_quantity`; [serial_and_batch_bundle.py L2161–2171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2161-L2171) `SerialandBatchBundle.validate_future_batch_quantity`; [serial_and_batch_bundle.py L2241–2263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2241-L2263) `SerialandBatchBundle.get_batchwise_available_qty`; [serial_and_batch_bundle.py L2210–2239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2210-L2239) `SerialandBatchBundle.throw_negative_batch`; [serial_and_batch_bundle.py L2964–2974](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2964-L2974) `allow_negative_stock_for_batch`; [serial_and_batch_bundle.py L2265–2284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2265-L2284) `SerialandBatchBundle.get_batchwise_qty_before`; [stock_settings.json L507–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L507-L511) `<module>`; [serial_and_batch_bundle.py L2265–2287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2265-L2287) `SerialandBatchBundle.get_batchwise_qty_before`; [serial_and_batch_bundle.py L2289–2300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2289-L2300) `SerialandBatchBundle.get_available_qty_from_stock_ledger`; [serial_and_batch_bundle.py L2302–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2302-L2316) `SerialandBatchBundle.get_stock_ledger_batch_query`; [serial_and_batch_bundle.py L2318–2332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2318-L2332) `SerialandBatchBundle.get_available_qty_from_sabb`; [serial_and_batch_bundle.py L2334–2350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2334-L2350) `SerialandBatchBundle.set_ledger_creation`; [serial_and_batch_bundle.py L2352–2366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2352-L2366) `SerialandBatchBundle.get_sabb_batch_query`; [serial_and_batch_bundle.py L2368–2369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2368-L2369) `SerialandBatchBundle.get_unique_batch_nos`
+**Porting notes**
+
+- The bundle helper `is_checked_by_voucher` exempts the outward bundles of a Stock Reconciliation, and of a submitted Stock Entry, from the per-bundle check so that the voucher can run this check after all its inward rows are posted.
+
+**Evidence** [stock_controller.py L989–1004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L989-L1004) `StockController.validate_future_batch_quantity`; [serial_and_batch_bundle.py L2161–2171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2161-L2171) `SerialandBatchBundle.validate_future_batch_quantity`; [serial_and_batch_bundle.py L2241–2263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2241-L2263) `SerialandBatchBundle.get_batchwise_available_qty`; [serial_and_batch_bundle.py L2210–2239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2210-L2239) `SerialandBatchBundle.throw_negative_batch`; [serial_and_batch_bundle.py L2964–2974](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2964-L2974) `allow_negative_stock_for_batch`; [serial_and_batch_bundle.py L2265–2284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2265-L2284) `SerialandBatchBundle.get_batchwise_qty_before`; [stock_settings.json L507–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L507-L511) `<module>`; [serial_and_batch_bundle.py L2265–2287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2265-L2287) `SerialandBatchBundle.get_batchwise_qty_before`; [serial_and_batch_bundle.py L2289–2300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2289-L2300) `SerialandBatchBundle.get_available_qty_from_stock_ledger`; [serial_and_batch_bundle.py L2302–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2302-L2316) `SerialandBatchBundle.get_stock_ledger_batch_query`; [serial_and_batch_bundle.py L2318–2332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2318-L2332) `SerialandBatchBundle.get_available_qty_from_sabb`; [serial_and_batch_bundle.py L2334–2350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2334-L2350) `SerialandBatchBundle.set_ledger_creation`; [serial_and_batch_bundle.py L2352–2366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2352-L2366) `SerialandBatchBundle.get_sabb_batch_query`; [serial_and_batch_bundle.py L2368–2369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2368-L2369) `SerialandBatchBundle.get_unique_batch_nos`; [stock_entry.py L824–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L824-L824) `StockEntry.on_submit`; [stock_reconciliation.py L162–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L162-L163) `StockReconciliation.on_submit`; [serial_and_batch_bundle.py L2154–2159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2154-L2159) `SerialandBatchBundle.is_checked_by_voucher`
 
 ---
 
@@ -961,9 +1007,9 @@ After ledger posting, load each such bundle by voucher type and number and invok
 
 ### E-CTL-STOCK-050 · Default direct tracking mode
 
-`defaulting` · trigger `called-by:StockController.set_use_serial_batch_fields` · applies to Stock transactions · confidence high
+`defaulting` · trigger `called-by:Sales Order and Purchase Order document mapping` · applies to Delivery Note, Sales Invoice, Purchase Receipt, Purchase Invoice · confidence high
 
-Enable that mode on all main item rows. When the switch is off leave existing flags untouched. The setting defaults on.
+When the stock setting for direct serial and batch fields is on, every main item row of a document being mapped from a Sales Order or Purchase Order gets `use_serial_batch_fields` set to 1. When the setting is off the existing flags are left untouched. The setting is on by default.
 
 **Conditions**
 
@@ -973,7 +1019,7 @@ Enable that mode on all main item rows. When the switch is off leave existing fl
 
 - Stock Settings `use_serial_batch_fields` enables the default.
 
-**Evidence** [stock_controller.py L1006–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1006-L1009) `StockController.set_use_serial_batch_fields`; [stock_settings.json L411–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L411-L415) `<module>`
+**Evidence** [stock_controller.py L1006–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1006-L1009) `StockController.set_use_serial_batch_fields`; [stock_settings.json L411–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L411-L415) `<module>`; [sales_order.py L1523–1523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1523-L1523) `<module>`; [purchase_order.py L888–892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L888-L892) `<module>`
 
 ---
 
@@ -981,9 +1027,9 @@ Enable that mode on all main item rows. When the switch is off leave existing fl
 
 ### E-CTL-STOCK-051 · Stock value pair
 
-`posting` · trigger `called-by:StockController.get_gl_entries` · applies to Stock transactions · confidence high
+`posting` · trigger `called-by:StockController.get_gl_entries` · applies to Delivery Note, Sales Invoice, Stock Entry, Stock Reconciliation · confidence high
 
-Fetch a missing or empty account map, stock details and voucher rows using caller expense and cost defaults. For each resolved entry add the unrounded value change to the row sum, validate the offset and use target inventory when a target exists, otherwise row expense. Write opposite signed debits with row cost center, project from ledger then row then header, document remarks or a stock accounting description and opening status from row then header then No. Only the inventory side explicitly receives account currency. Use GL Entry debit in account currency precision per movement. In company item mode even the target lookup uses the item account. Currency amounts follow [E-CTL-STOCK-423](/kb/rules/e-ctl-stock-4/#e-ctl-stock-423).
+When no inventory account map, or an empty one, is passed in, the generator builds it, then reads the voucher uncancelled stock ledger entries and its detail rows. For every ledger entry of a row whose warehouse (or item) resolves to an inventory account, it adds the unrounded `stock_value_difference` to the row total, validates the row expense account (the expense account checks) and writes two legs. The first debits the inventory account with the value change rounded at debit precision, in the inventory account currency. The second debits the offset with the negated amount: the offset is the inventory account of `target_warehouse` when the row has one, and the row `expense_account` otherwise, and the row expense account is validated in both cases. Both legs carry the row cost center, the project of the ledger entry, else row, else header, the document remarks or a default stock accounting text, and the opening flag of the row, else header, else No. Negative amounts are turned to the opposite side when the map is finalised ([E-CTL-STOCK-053](/kb/rules/e-ctl-stock-1/#e-ctl-stock-053)).
 
 **Conditions**
 
@@ -1010,7 +1056,7 @@ Inventory debit = round(stock value difference, debit precision). Offset debit =
 |---|---|---|---|---|
 | general | Inventory | Target inventory or expense | Signed stock value change rounded at debit precision, with inventory account currency supplied | Voucher reversal under E-CTL-STOCK-016. |
 
-**Evidence** [stock_controller.py L1011–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1011-L1083) `StockController.get_gl_entries`; [stock_controller.py L1234–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1234-L1238) `StockController.get_debit_field_precision`; [stock_controller.py L327–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L327-L349) `StockController.get_inventory_account_dict`; [stock_controller.py L314–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L314-L315) `StockController.use_item_inventory_account`
+**Evidence** [stock_controller.py L1011–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1011-L1083) `StockController.get_gl_entries`; [stock_controller.py L1234–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1234-L1238) `StockController.get_debit_field_precision`; [stock_controller.py L327–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L327-L349) `StockController.get_inventory_account_dict`; [stock_controller.py L314–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L314-L315) `StockController.use_item_inventory_account`; [sales_invoice.py L2197–2198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2197-L2198) `SalesInvoice.make_item_gl_entries`; [stock_reconciliation.py L1332–1336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1332-L1336) `StockReconciliation.get_gl_entries`
 
 ---
 
@@ -1018,9 +1064,9 @@ Inventory debit = round(stock value difference, debit precision). Offset debit =
 
 ### E-CTL-STOCK-052 · Internal transfer residual
 
-`posting` · trigger `called-by:StockController.get_gl_entries` · applies to Stock transactions · confidence high
+`posting` · trigger `called-by:StockController.get_gl_entries` · applies to Delivery Note, Sales Invoice · confidence high
 
-Select target inventory for an internal customer, otherwise ordinary inventory for an internal supplier. Debit company expense for the signed unrounded sum and credit the asset for the same amount. Use row cost center, row then header project for both legs. Pass inventory account currency on the expense leg. Equality produces no adjustment. Both legs prefer the row opening flag, then the header, then No. Company item mode bypasses either warehouse choice and selects raw material before ordinary item. Otherwise look on the row then the parent. Use GL Entry debit in account currency precision for the threshold. Apply the warehouse resolution and failure conditions in [E-CTL-STOCK-014](/kb/rules/e-ctl-stock-1/#e-ctl-stock-014) when using warehouse accounts.
+On an internal transfer, the value changes of all ledger entries of one row that had an inventory account are summed without rounding; for a transfer these are the outgoing and incoming movements. When the absolute sum is strictly above one unit of the debit precision, the difference is booked: the company default expense account is debited with the signed, unrounded sum and the asset account is credited with it. For an internal customer the asset account is the inventory account of `target_warehouse`; for an internal supplier it is that of `warehouse`; with item-wise inventory accounting both resolve by item. The expense leg is given the inventory account currency. Both legs carry the row cost center, the row or else header project, and the row, else header, else No opening flag. A sum at or below the threshold books nothing.
 
 **Conditions**
 
@@ -1056,7 +1102,7 @@ Post when absolute row sum &gt; 1 / 10^precision.
 
 ### E-CTL-STOCK-053 · Finalize stock accounting
 
-`validation` · trigger `called-by:StockController.get_gl_entries` · applies to Stock transactions · confidence high
+`validation` · trigger `called-by:StockController.get_gl_entries` · applies to Delivery Note, Sales Invoice, Stock Entry, Stock Reconciliation · confidence high
 
 Skip missing accounts on warehouses without a company. If `book_expenses_added_to_stock` is enabled (off here by default), append extra pairs. Process the map using debit precision and the valuation repost flag. Stock Entry and Stock Reconciliation opt in. Processing distributes by cost center except for Period Closing Voucher, merges similar rows by default and normalizes negative sides. An empty map yields no rows.
 
@@ -1072,7 +1118,11 @@ Skip missing accounts on warehouses without a company. If `book_expenses_added_t
 
 - A warehouse with a company but no account blocks posting and requires a warehouse or company inventory account.
 
-**Evidence** [stock_controller.py L1082–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1082-L1083) `StockController.get_gl_entries`; [stock_controller.py L1137–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1137-L1151) `StockController.get_gl_entries`; [stock_controller.py L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L139-L139) `<module>`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [stock_entry.py L264–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L264-L264) `<module>`; [stock_reconciliation.py L74–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L74-L74) `<module>`
+**Edge cases**
+
+- A warehouse that is not a group and has a company is already refused during account resolution ([E-CTL-STOCK-014](/kb/rules/e-ctl-stock-1/#e-ctl-stock-014)), so this final refusal is reached only when resolution returned an empty account without refusing, as for a group warehouse.
+
+**Evidence** [stock_controller.py L1082–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1082-L1083) `StockController.get_gl_entries`; [stock_controller.py L1137–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1137-L1151) `StockController.get_gl_entries`; [stock_controller.py L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L139-L139) `<module>`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [stock_entry.py L264–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L264-L264) `<module>`; [stock_reconciliation.py L74–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L74-L74) `<module>`; [__init__.py L98–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L98-L104) `get_warehouse_account`
 
 ---
 
@@ -1122,7 +1172,7 @@ Pair amount = round(sum of `stock_value_difference`, debit precision).
 
 `validation` · trigger `called-by:StockController.get_gl_entries` · applies to Stock transactions · confidence high
 
-Resolve the expense and contra accounts for item and company. Check the expense side first. Zero amounts and service items require neither account.
+Resolve the expense and contra accounts for item and company. Check the expense side first. Zero amounts and service items require neither account. The fallback order over item, item group, brand and company defaults is [E-CTL-STOCK-185](/kb/rules/e-ctl-stock-2/#e-ctl-stock-185).
 
 **Conditions**
 
@@ -1159,6 +1209,8 @@ Expense debit = amount. Contra debit = −amount.
 | general | Expenses added to stock | Expenses added to stock contra | Signed caller amount without further conversion | Voucher reversal under E-CTL-STOCK-016. |
 
 **Evidence** [stock_controller.py L1187–1193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1187-L1193) `StockController.append_expenses_added_to_stock_pair`; [stock_controller.py L1201–1232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1201-L1232) `StockController.append_expenses_added_to_stock_pair`
+
+**Tests cited** `TestExpensesAddedToStock.test_material_receipt_books_expenses_added_to_stock`
 
 ---
 
@@ -1216,13 +1268,13 @@ Return the main items. Assign each supplied expense or cost center default only 
 
 `data-model` · trigger `called-by:StockController.get_items_and_warehouses` · applies to Stock transactions · confidence high
 
-Collect distinct nonempty item codes and ordinary warehouses across items and packed items. Stock Entry additionally includes source and target warehouses. With neither table return two empty lists. Set conversion supplies no ordering guarantee.
+Collect distinct nonempty item codes and ordinary warehouses across items and packed items. Stock Entry additionally includes source and target warehouses. With neither table return two empty lists. Set conversion supplies no ordering guarantee. Valuation reposting based on a transaction uses these two lists to know which items and warehouses the voucher affects.
 
 **Conditions**
 
 - Only populated codes and warehouses count. Extra warehouse fields apply only to Stock Entry.
 
-**Evidence** [stock_controller.py L1269–1290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1269-L1290) `StockController.get_items_and_warehouses`
+**Evidence** [stock_controller.py L1269–1290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1269-L1290) `StockController.get_items_and_warehouses`; [repost_item_valuation.py L838–842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L838-L842) `_get_directly_dependent_vouchers`
 
 ---
 
@@ -1306,15 +1358,15 @@ Require a cost center on this item for any voucher type. Other account classific
 
 ### E-CTL-STOCK-066 · Clear batch and cancel bundle
 
-`state` · trigger `called-by:StockController.delete_auto_created_batches` · applies to Stock transactions · confidence high
+`state` · trigger `on_cancel` · applies to Delivery Note, Sales Invoice, Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Stock Entry, Stock Reconciliation · confidence high
 
-Clear populated batch and main bundle links in storage. Mark the main bundle and its entries cancelled when present. This operation does not delete the batch record itself.
+On cancellation, every row of the item, packed item and supplied item tables that has a `batch_no` or a `serial_and_batch_bundle` has those fields cleared in storage. A main bundle and all its entries are marked `is_cancelled`. This applies to typed batch numbers and hand-picked bundles as well as automatically created ones, and no Batch record is deleted. Purchase Invoice does this only when it updates stock.
 
 **Conditions**
 
 - The item, packed item or supplied item has a batch or main bundle.
 
-**Evidence** [stock_controller.py L1362–1383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1362-L1383) `StockController.delete_auto_created_batches`
+**Evidence** [stock_controller.py L1362–1383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1362-L1383) `StockController.delete_auto_created_batches`; [purchase_invoice.py L2120–2122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2120-L2122) `PurchaseInvoice.on_cancel`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -1340,9 +1392,9 @@ Mark the main item's rejected bundle and all its entries cancelled and clear its
 
 ### E-CTL-STOCK-068 · Apply stored tracking values
 
-`state` · trigger `called-by:StockController.set_serial_and_batch_bundle` · applies to Stock transactions · confidence high
+`state` · trigger `on_update and validate of stock, selling and buying documents` · applies to Stock transactions · confidence high
 
-Load each populated bundle in that order and apply its values with the voucher and row. Select ordinary quantity, current quantity and rejected quantity respectively. The `ignore_validate` argument has no effect here. Clear cancellation and correct voucher type, number and detail, using the parent detail for a linked Packed Item. Update the timestamp when both posting fields exist. On Delivery Note, Purchase Receipt, Purchase Invoice and Sales Invoice returns set the populated original item reference on the bundle alone. Persist the other changes on children without updating modification time. Recalculate total quantity, refresh the incoming rate for draft inward bundles, reset draft quantity on new returns, recompute quantity and amount and validate quantity.
+Load each populated bundle in that order and apply its values with the voucher and row. Select ordinary quantity, current quantity and rejected quantity respectively. The `ignore_validate` argument has no effect here. Clear cancellation and correct voucher type, number and detail, using the parent detail for a linked Packed Item. Update the timestamp when both posting fields exist. On Delivery Note, Purchase Receipt, Purchase Invoice and Sales Invoice returns set the populated original item reference on the bundle alone. Persist the other changes on children without updating modification time. Recalculate total quantity, refresh the incoming rate for draft inward bundles, reset draft quantity on new returns, recompute quantity and amount and validate quantity. The final quantity check refuses the document when the absolute bundle total and the absolute row quantity, both at the row field precision, differ by more than 0.01. The row quantity is read from the field that fits the row type (transfer quantity on stock entry rows, consumed quantity on supplied rows, stock units on invoice rows).
 
 **Conditions**
 
@@ -1351,8 +1403,9 @@ Load each populated bundle in that order and apply its values with the voucher a
 **Refused when**
 
 - Before taking ownership reject a different existing draft voucher link with both type and name, identifying the conflicting voucher and asking for another bundle.
+- When the bundle total differs from the row quantity by more than 0.01, saving is refused and the bundle, both quantities, the item and the voucher are named.
 
-**Evidence** [stock_controller.py L1401–1416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1401-L1416) `StockController.set_serial_and_batch_bundle`; [serial_and_batch_bundle.py L1120–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1120-L1170) `SerialandBatchBundle.set_serial_and_batch_values`; [serial_and_batch_bundle.py L1172–1192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1172-L1192) `SerialandBatchBundle.validate_not_linked_to_another_draft`
+**Evidence** [stock_controller.py L1401–1416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1401-L1416) `StockController.set_serial_and_batch_bundle`; [serial_and_batch_bundle.py L1120–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1120-L1170) `SerialandBatchBundle.set_serial_and_batch_values`; [serial_and_batch_bundle.py L1172–1192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1172-L1192) `SerialandBatchBundle.validate_not_linked_to_another_draft`; [serial_and_batch_bundle.py L1442–1461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1442-L1461) `SerialandBatchBundle.validate_quantity`; [serial_and_batch_bundle.py L1586–1597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1586-L1597) `SerialandBatchBundle.get_qty_field`; [selling_controller.py L81–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L81-L83) `SellingController.validate`; [stock_entry.py L898–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L898-L900) `StockEntry.on_update`
 
 ---
 
@@ -1362,7 +1415,7 @@ Load each populated bundle in that order and apply its values with the voucher a
 
 `integration` · trigger `called-by:StockController.make_package_for_transfer` · applies to Stock transactions · confidence high
 
-Pass voucher newness, status, type, name and company to the material transfer bundle service along with source bundle and destination. Forward direction, submission preference, inclusion and serial or batch exclusions unchanged. Requested and total quantity default to zero and taking from the last entry defaults off.
+Pass voucher newness, status, type, name and company to the material transfer bundle service along with source bundle and destination. Forward direction, submission preference, inclusion and serial or batch exclusions unchanged. Requested and total quantity default to zero and taking from the last entry defaults off. How the copy is made is [E-CTL-STOCK-169](/kb/rules/e-ctl-stock-2/#e-ctl-stock-169) to [E-CTL-STOCK-171](/kb/rules/e-ctl-stock-2/#e-ctl-stock-171).
 
 **Evidence** [stock_controller.py L1418–1447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1418-L1447) `StockController.make_package_for_transfer`
 
@@ -1374,7 +1427,7 @@ Pass voucher newness, status, type, name and company to the material transfer bu
 
 `calculation` · trigger `called-by:StockController.get_return_stock_qty` · applies to Stock transactions · confidence high
 
-On cancellation reuse the posted movement. Otherwise allocate from the remaining original row balance if available, falling back to the buying conversion helper only when that balance is absent. Conversion multiplies numeric quantity by the row factor and rounds at stock quantity precision.
+On cancellation reuse the posted movement. Otherwise allocate from the remaining original row balance if available, falling back to the buying conversion helper only when that balance is absent. Conversion multiplies numeric quantity by the row factor and rounds at stock quantity precision. The cancellation lookup is [E-CTL-STOCK-075](/kb/rules/e-ctl-stock-1/#e-ctl-stock-075) and the remaining balance is [E-CTL-STOCK-071](/kb/rules/e-ctl-stock-1/#e-ctl-stock-071) to [E-CTL-STOCK-074](/kb/rules/e-ctl-stock-1/#e-ctl-stock-074). It is used by return rows of selling and buying documents when their stock ledger quantity is determined.
 
 **Conditions**
 
@@ -1418,17 +1471,17 @@ New posted balance = round(previous posted balance + signed take, row stock quan
 
 <a id="e-ctl-stock-072"></a>
 
-### E-CTL-STOCK-072 · Select return history
+### E-CTL-STOCK-072 · Select return history rows
 
 `data-model` · trigger `called-by:StockController.get_row_left_to_return` · applies to Stock transactions · confidence high
 
-Read submitted original and referencing rows excluding other references on this voucher. Include rejection fields when available and join the parent for stock updating when supported. Collect lower index current rows with the same reference. Restrict receipts to the requested warehouse, otherwise use all ordinary warehouses from both sets. Return no balance without a reference or original posted quantity key. Posted quantities sum uncancelled actual movements per selected detail in those warehouses. A stock receipt here means Purchase Receipt or Purchase Invoice with stock updating enabled for the invoice. Purchase Receipt, Purchase Invoice, Sales Invoice, POS Invoice and Subcontracting Receipt use the normalized document name with an item suffix. Others use the delivery detail field (`dn_detail`).
+Without an original detail in the reference field of the returning row there is no balance. Otherwise read submitted rows of the same child type that are either the original detail or reference it from a parent other than this voucher. Select the rejected quantity and warehouse when the child type has them, and join the parent `update_stock` flag when this document type has that field. Also collect lower index rows of this voucher with the same reference. Purchase Receipt, Purchase Invoice, Sales Invoice, POS Invoice and Subcontracting Receipt take the reference field from the document name with an item suffix. Others use `dn_detail`. Warehouse scope and the balance follow [E-CTL-STOCK-073](/kb/rules/e-ctl-stock-1/#e-ctl-stock-073).
 
 **Conditions**
 
-- A return row names an original detail through the document's reference field.
+- A return row names an original detail through the document reference field.
 
-**Evidence** [stock_controller.py L1479–1518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1479-L1518) `StockController.get_row_left_to_return`; [buying_controller.py L2262–2273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2262-L2273) `get_posted_stock_qty_by_row`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`; [sales_and_purchase_return.py L27–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L27-L33) `<module>`; [sales_and_purchase_return.py L580–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L580-L582) `get_return_reference_field`
+**Evidence** [stock_controller.py L1479–1518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1479-L1518) `StockController.get_row_left_to_return`; [sales_and_purchase_return.py L27–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L27-L33) `<module>`; [sales_and_purchase_return.py L580–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L580-L582) `get_return_reference_field`
 
 ---
 
@@ -1438,11 +1491,11 @@ Read submitted original and referencing rows excluding other references on this 
 
 `calculation` · trigger `called-by:StockController.get_row_left_to_return` · applies to Stock transactions · confidence high
 
-Use only the requested warehouse for Purchase Receipt and stock-updating Purchase Invoice. Otherwise use all ordinary warehouses on submitted original and related rows and lower-index current rows with the same reference. Sum uncancelled actual movements per fetched detail in those warehouses. Return no balance without an original detail key. Keep the aggregate sign for receipts and negate otherwise, then round at row stock quantity precision and floor at zero. Separately accumulate unrounded ordinary and rejected quantities times each row factor where the respective warehouse is in scope and the row updates stock, defaulting that flag on.
+For Purchase Receipts and stock-updating Purchase Invoices use only the requested warehouse. Otherwise use all ordinary warehouses from the fetched rows and the lower index current rows with the same reference. Sum uncancelled actual movements by fetched detail in those warehouses, returning no balance when the original detail has no entry. Keep the sum for stock receipts and negate it for other documents, round at the row stock quantity precision and floor at zero. Separately add unrounded ordinary and rejected quantities times each row factor where the respective warehouse is in scope, only for rows that update stock, treating a missing flag as on.
 
 **Conditions**
 
-- Posted quantities include the original detail. For the unrounded sum skip nonstock updates, defaulting the update flag on.
+- A return row names an original detail.
 
 **Formula**
 
@@ -1544,13 +1597,17 @@ Emit a deprecation warning and copy populated serial and batch fields from the d
 
 `state` · trigger `called-by:StockController.set_landed_cost_voucher_amount` · applies to Stock transactions · confidence high
 
-Assign each item's matched landed cost amount or zero without a match. Persist the matched cost center only if populated and the row has none.
+Set the landed cost voucher amount on every item row in memory to the matched total, or zero without a match. Persist the matched cost center immediately only when the row has none and the matched value is populated. The amount itself is not saved here.
 
 **Conditions**
 
 - A cost center write requires both a blank row center and a nonempty matched center.
 
-**Evidence** [stock_controller.py L1604–1610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1604-L1610) `StockController.set_landed_cost_voucher_amount`
+**Edge cases**
+
+- The amount is assigned in memory, so persisting it is left to the caller. The landed cost voucher calls this on each listed receipt, then recalculates Subcontracting Receipt amounts or the valuation rate of other receipts.
+
+**Evidence** [stock_controller.py L1604–1610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1604-L1610) `StockController.set_landed_cost_voucher_amount`; [landed_cost_voucher.py L507–521](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L507-L521) `LandedCostVoucher.update_landed_cost`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -1604,6 +1661,10 @@ Group by item and Stock Entry detail for Stock Entry or purchase receipt detail 
 
 - For each linked landed cost voucher, include only allocation rows referencing the current receipt.
 
+**Edge cases**
+
+- The vouchers visited come from the Landed Cost Purchase Receipt rows of this receipt without removing repeated voucher names.
+
 **Evidence** [stock_controller.py L1647–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1647-L1684) `StockController.get_item_account_wise_lcv_entries`; [landed_cost_voucher.py L759–764](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L759-L764) `get_lcv_dimension_fields`; [landed_cost_voucher.py L767–770](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L767-L770) `get_row_dimensions`
 
 ---
@@ -1619,6 +1680,11 @@ Accumulate each tax's amount and base amount separately by account and dimension
 **Conditions**
 
 - A voucher item references this receipt and the voucher has tax rows.
+
+**Edge cases**
+
+- In the fallback without a positive total weight, every tax row adds the whole applicable charges of the item, so several tax rows multiply the charge.
+- A missing exchange rate counts as one in the fallback only.
 
 **Formula**
 
@@ -1704,11 +1770,15 @@ After common evaluation under [E-CTL-STOCK-414](/kb/rules/e-ctl-stock-4/#e-ctl-s
 
 `defaulting` · trigger `called-by:StockController.update_inventory_dimensions` · applies to Stock transactions · confidence high
 
-Purchase Invoice and Purchase Receipt take the plain field for positive nonreturns or negative returns. Sales Invoice and Delivery Note do so for negative nonreturns or positive returns. For opposite signs or zero use the source-prefixed field on purchases and destination-prefixed field elsewhere, falling back to plain. Stock Entry uses plain for either nonzero direction except a positive movement into its target uses the `to_` prefix exactly once and skips later fallback. Other types copy a populated plain field only. In the alternative directional lookup always prepend the prefix, including when already present. See [E-CTL-STOCK-415](/kb/rules/e-ctl-stock-4/#e-ctl-stock-415).
+Purchase Invoice and Purchase Receipt take the plain field for positive nonreturns or negative returns, otherwise the field with the `from_` prefix. Sales Invoice and Delivery Note take the plain field for negative nonreturns or positive returns, otherwise the field with the `to_` prefix. A Stock Entry takes the plain field for any nonzero movement, except that a positive movement into its target warehouse uses the `to_` prefix once and takes no later fallback. Other types copy a populated plain field only. In the prefixed fallback the prefix is added even when the field name already starts with it, and an empty result falls back to the plain field. For purchases that fallback covers negative nonreturns, positive returns and zero. For sales documents it covers positive nonreturns, negative returns and zero. For Stock Entry only a zero movement reaches it.
 
 **Conditions**
 
 - The rejected branch did not take precedence.
+
+**Edge cases**
+
+- A field name that already starts with the prefix is prefixed again in the fallback lookup. Only the positive Stock Entry target path guards against that.
 
 **Evidence** [stock_controller.py L1770–1816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1770-L1816) `StockController.update_inventory_dimensions`
 
@@ -1720,7 +1790,7 @@ Purchase Invoice and Purchase Receipt take the plain field for positive nonretur
 
 `defaulting` · trigger `called-by:StockController.update_inventory_dimensions` · applies to Stock transactions · confidence high
 
-Try the named parent value first. If empty, find the first parent field whose options match that configured name and use its populated value. Only on a submitted voucher persist a successful fallback into the row source field. Otherwise leave the stored row alone.
+Try the named parent value first. If empty, find the first parent field whose options match that configured name and use its populated value. On a submitted voucher a value found this way is also saved into the plain source field of the row, whichever direction the movement took. Otherwise the stored row is left alone.
 
 **Conditions**
 
@@ -1808,6 +1878,10 @@ Starting at the later of now and voucher posting time, compare the lowest batch 
 
 - When the minimum is below reservations, block this voucher and identify the batch, warehouse and reserving vouchers.
 
+**Porting notes**
+
+- The lowest later batch quantity is computed as described in [E-CTL-STOCK-186](/kb/rules/e-ctl-stock-2/#e-ctl-stock-186).
+
 **Evidence** [stock_controller.py L1883–1912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1883-L1912) `StockController.validate_reserved_batches`
 
 ---
@@ -1870,11 +1944,15 @@ Join submitted Stock Reservation Entries to children by parent name and restrict
 
 `posting` · trigger `on_cancel` · applies to Stock transactions · confidence high
 
-Cancel the voucher's exchange gain or loss journal outside reposting. Invoke stock accounting only if any GL Entry exists for that voucher type and number, regardless of its cancellation flag.
+Outside reposting, cancel the submitted exchange gain or loss journals linked to the voucher. This acts only for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry. Then run stock accounting only if any GL Entry exists for this voucher type and number, whatever its cancellation flag.
 
 **Conditions**
 
 - The cancellation helper runs. Exchange cleanup requires `from_repost` to be false.
+
+**Edge cases**
+
+- Stock documents such as receipts and delivery notes get no journal cleanup from this call.
 
 **Ledger effects**
 
@@ -1882,7 +1960,7 @@ Cancel the voucher's exchange gain or loss journal outside reposting. Invoke sto
 |---|---|---|---|---|
 | general | Original credit accounts | Original debit accounts | Existing voucher and exchange journal entries | Exchange cleanup is skipped on repost. Voucher reversal follows E-CTL-STOCK-016. |
 
-**Evidence** [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `StockController.make_gl_entries_on_cancel`
+**Evidence** [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `StockController.make_gl_entries_on_cancel`; [utils.py L872–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L872-L894) `cancel_exchange_gain_loss_journal`
 
 ---
 
@@ -1897,6 +1975,10 @@ Deduplicate main item codes and select Item names with serial tracking enabled a
 **Conditions**
 
 - Only serialized Item masters among the distinct main item codes qualify.
+
+**Open questions**
+
+- No caller of this method was found by searching the source tree. It may be unused or called dynamically.
 
 **Evidence** [stock_controller.py L1998–2008](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1998-L2008) `StockController.get_serialized_items`
 
@@ -1954,7 +2036,7 @@ Net reference = amount − (`returned_qty` / `conversion_factor`) × rate.
 
 ### E-CTL-STOCK-099 · Refresh billed percentage
 
-`state` · trigger `called-by:StockController.update_billing_percentage` · applies to Stock transactions · confidence high
+`state` · trigger `called-by:StockController.update_billing_percentage` · applies to Delivery Note, Purchase Order · confidence high
 
 For a Delivery Note return linked to its original, request a billing percentage with the optional settled quantity. Otherwise supply no explicit percentage. Ask the percentage updater to compare child `billed_amt` against the chosen reference and store `per_billed` on the parent. Modification updates default on. Reuse the current document only on request. Apply the completion adjustment and refresh the target status before notifying on persistence. Skip an unchanged write when modification updates are disabled. See [E-CTL-STOCK-382](/kb/rules/e-ctl-stock-4/#e-ctl-stock-382) and [E-CTL-STOCK-383](/kb/rules/e-ctl-stock-4/#e-ctl-stock-383).
 
@@ -1962,7 +2044,11 @@ For a Delivery Note return linked to its original, request a billing percentage 
 
 - A specific return percentage requires a return Delivery Note and original link. Reuse requires the caller option.
 
-**Evidence** [stock_controller.py L2030–2035](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2030-L2035) `StockController.update_billing_percentage`; [stock_controller.py L2050–2068](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2050-L2068) `StockController.update_billing_percentage`; [status_updater.py L787–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L787-L830) `StatusUpdater._update_percent_field`
+**Edge cases**
+
+- Sales Order replaces this method with its own version, so the shared one does not serve it.
+
+**Evidence** [stock_controller.py L2030–2035](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2030-L2035) `StockController.update_billing_percentage`; [stock_controller.py L2050–2068](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2050-L2068) `StockController.update_billing_percentage`; [status_updater.py L787–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L787-L830) `StatusUpdater._update_percent_field`; [sales_order.py L860–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L860-L873) `SalesOrder.update_billing_percentage`
 
 ---
 
@@ -2090,11 +2176,15 @@ Union populated item blanket order names with caller extras. Load each distinct 
 
 - Process each distinct referenced or explicitly supplied blanket order.
 
+**Edge cases**
+
+- Purchase Order and Sales Order call this from their own lifecycle actions, and the shared item update passes the orders referenced before the edit.
+
 **Porting notes**
 
 - Retain deterministic lock order.
 
-**Evidence** [stock_controller.py L2162–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2162-L2166) `StockController.update_blanket_order`; [blanket_order.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L24-L24) `<module>`; [blanket_order.py L286–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L286-L311) `BlanketOrder.update_ordered_qty`
+**Evidence** [stock_controller.py L2162–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2162-L2166) `StockController.update_blanket_order`; [blanket_order.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L24-L24) `<module>`; [blanket_order.py L286–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L286-L311) `BlanketOrder.update_ordered_qty`; [accounts_controller.py L5466–5472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5466-L5472) `<module>`
 
 ---
 
@@ -2344,7 +2434,7 @@ Net dispatched = sum of row quantity − returned stock quantity / effective con
 
 `calculation` · trigger `called-by:StockController.add_component_transfer_qty` · applies to Purchase Invoice, Purchase Receipt · confidence high
 
-Remove the matching parent detail and item key if present. Accumulate the component helper's pending quantity under packed row name and component code. Skip unmatched packed rows. For each component use parent stock quantity or ordinary quantity as denominator. A zero denominator gives zero. Otherwise multiply packed quantity by one less the returned fraction and subtract any component received quantity. The caller does not select received quantity. No explicit rounding applies.
+For each packed row of the Delivery Note whose parent detail is one of the dispatched rows, remove the parent detail and item key and add the pending component quantity under the packed row name and component code. Skip unmatched packed rows. The denominator is the parent stock quantity or, if falsy, its ordinary quantity, and a zero denominator gives zero. Otherwise the pending quantity is the packed quantity times the share of the parent not returned, less any component received quantity. The caller does not fetch a received quantity, so nothing is subtracted here. No explicit rounding applies.
 
 **Conditions**
 

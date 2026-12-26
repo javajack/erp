@@ -1,5 +1,5 @@
 ---
-title: "I-EINV-EWB: rules 241 to 360"
+title: "I-EINV-EWB: rules 241 to 361"
 description: "Rule catalogue for E-invoice, e-way bill, GSTIN and PAN checks and the government API clients, part 3 of 4."
 sidebar:
   hidden: true
@@ -107,26 +107,18 @@ The invoice attempts transport composition only for a non-self-invoice with a de
 
 The company always requires an address registration. The party requires one except on self-invoices or Overseas invoices. For self-invoices the party sells and the company buys and the builder stops after billing addresses. Otherwise the company sells and the party buys. Both receive their transaction legal names.
 
-**Conditions**
-
-- The company always requires an address registration.
-- The party requires one except on self-invoices or Overseas invoices.
-- For self-invoices the party sells and the company buys and the builder stops after billing addresses.
-- Otherwise the company sells and the party buys.
-
 **Steps**
 
-1. The company always requires an address registration.
-2. The party requires one except on self-invoices or Overseas invoices.
-3. For self-invoices the party sells and the company buys and the builder stops after billing addresses.
-4. Otherwise the company sells and the party buys.
-5. Both receive their transaction legal names.
+1. Map the transaction GSTIN values.
+2. Decide which side sells and which checks a registration.
+3. Load the billing destination as buyer and the billing source as seller.
+4. Stop for a self-invoice.
 
 **Edge cases**
 
-- Otherwise the company sells and the party buys.
+- The e-invoice keeps seller and buyer as on the original for returns and credit notes; the addresses are not swapped as they are for an e-Waybill.
 
-**Evidence** [e_invoice.py L999–1026](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L999-L1026) `EInvoiceData.set_party_address_details`
+**Evidence** [e_invoice.py L999–1026](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L999-L1026) `EInvoiceData.set_party_address_details`; [e_waybill.py L1210–1216](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1210-L1216) `get_address_map`; [e_waybill.py L1247–1249](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1247-L1249) `get_billing_shipping_address_map`
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow`, `TestPurchaseInvoiceEInvoice.test_rcm_import_of_services`
 
@@ -192,6 +184,7 @@ Sandbox replaces the number with a random six-character string stripped of leadi
 **Edge cases**
 
 - Sandbox replaces the number with a random six-character string stripped of leading zeros or `test_invoice_no` in tests, then applies the matching identity routine.
+- Outside tests the transmitted sandbox number is random on every build, so it does not match the invoice name stored in the system.
 
 **Evidence** [e_invoice.py L1048–1093](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1048-L1093) `EInvoiceData.get_invoice_data`; [__init__.py L377–383](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/__init__.py#L377-L383) `<module>`; [transaction_data.py L39–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L39-L49) `<module>`
 
@@ -214,11 +207,15 @@ Sandbox replaces the number with a random six-character string stripped of leadi
 3. `RefDtls` holds preceding number and date.
 4. `EwbDtls` contains transporter ID and name, mode as text, distance, receipt number and date and vehicle number and type.
 
+**Edge cases**
+
+- Before transmission, `sanitize_data` removes every value that is empty (null, blank text, empty object or list) while keeping numeric zero. A preceding-document block, transport block or payment field with no values is therefore omitted entirely, and `TotInvValFc` is omitted when it is blank.
+
 **Formula**
 
 `CesVal` is the two-place rounded sum of cess and non-ad-valorem cess.
 
-**Evidence** [e_invoice.py L1094–1135](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1094-L1135) `EInvoiceData.get_invoice_data`; [transaction_data.py L523–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L523-L526) `<module>`; [data.py L1213–1215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1213-L1215) `<module>`; [data.py L2956–2965](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2956-L2965) `<module>`; [transaction_data.py L503–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L503-L526) `<module>`; [transaction_data.py L142–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L142-L145) `<module>`
+**Evidence** [e_invoice.py L1094–1135](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1094-L1135) `EInvoiceData.get_invoice_data`; [transaction_data.py L523–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L523-L526) `<module>`; [data.py L1213–1215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1213-L1215) `<module>`; [data.py L2956–2965](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2956-L2965) `<module>`; [transaction_data.py L503–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L503-L526) `<module>`; [transaction_data.py L142–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L142-L145) `<module>`; [transaction_data.py L503–520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L503-L520) `GSTTransactionData.sanitize_data`; [e_invoice.py L828–834](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L828-L834) `EInvoiceData.get_data`
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_refund_transaction_invoice_total`
 
@@ -344,7 +341,11 @@ On a sandbox self-invoice the buyer becomes 02AMBPG7773M002 with state and suppl
 3. Both `TotAmt` and `AssAmt` receive taxable amount.
 4. It includes aggregate GST rate, three component amounts, cess rate and both cess amounts, non-taxable value as `OthChrg`, total item value and batch name and expiry.
 
-**Evidence** [e_invoice.py L1199–1226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1199-L1226) `EInvoiceData.get_item_data`
+**Edge cases**
+
+- Empty values are removed afterwards by `sanitize_data`, so a line with no batch number or expiry carries no `BchDtls` block and a blank barcode or serial number is not sent; numeric zeros are kept.
+
+**Evidence** [e_invoice.py L1199–1226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1199-L1226) `EInvoiceData.get_item_data`; [transaction_data.py L503–520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L503-L520) `GSTTransactionData.sanitize_data`
 
 **Tests cited** `TestEInvoice.test_batch_details_in_item_list`, `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_request_data_with_nil_exempted_item_as_line_item`
 
@@ -388,20 +389,18 @@ The export block starts with buyer country code. It includes uppercase currency 
 
 `state` · trigger `before_insert` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-Before inserting an amendment the hook clears `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status` wherever those fields exist. New records without `amended_from` keep their identifiers. This prevents the new reference from resolving the cancelled document's portal information.
+Before an amended document is inserted (`amended_from` is set), the hook `clear_e_invoice_e_waybill_on_amend` empties `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status`, touching only those fields that the document type actually has, because amending copies them from the cancelled original. A new document without `amended_from` keeps its values. The logs of the cancelled document are not changed by this hook.
 
 **Conditions**
 
-- Before inserting an amendment the hook clears `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status` wherever those fields exist.
-- New records without `amended_from` keep their identifiers.
+- The document is being inserted and `amended_from` is set.
 
 **Steps**
 
-1. Before inserting an amendment the hook clears `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status` wherever those fields exist.
-2. New records without `amended_from` keep their identifiers.
-3. This prevents the new reference from resolving the cancelled document's portal information.
+1. Return if `amended_from` is empty.
+2. Set each of the four fields that exists on the document type to empty.
 
-**Evidence** [e_waybill.py L1179–1190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1179-L1190) `get_e_waybill_info`; [e_invoice.py L798–804](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L798-L804) `get_e_invoice_info`; [transaction.py L1745–1756](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1745-L1756) `<module>`; [hooks.py L174–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L174-L175) `<module>`; [hooks.py L196–197](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L196-L197) `<module>`; [hooks.py L232–232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L232-L232) `<module>`; [hooks.py L262–263](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L262-L263) `<module>`; [hooks.py L280–281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L280-L281) `<module>`; [hooks.py L299–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L299-L300) `<module>`; [hooks.py L316–317](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L316-L317) `<module>`
+**Evidence** [transaction.py L1745–1756](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1745-L1756) `clear_e_invoice_e_waybill_on_amend`; [hooks.py L174–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L174-L175) `<module>`; [hooks.py L196–197](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L196-L197) `<module>`; [hooks.py L232–232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L232-L232) `<module>`; [hooks.py L262–263](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L262-L263) `<module>`; [hooks.py L280–281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L280-L281) `<module>`; [hooks.py L299–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L299-L300) `<module>`; [hooks.py L316–317](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L316-L317) `<module>`; [e_waybill.py L1179–1190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1179-L1190) `get_e_waybill_info`; [e_invoice.py L798–804](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L798-L804) `get_e_invoice_info`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -417,20 +416,15 @@ The endpoint parses a list only when the input starts with an opening square bra
 
 **Conditions**
 
-- The endpoint parses a list only when the input starts with an opening square bracket.
-- Otherwise it handles one name.
-- Each submit-authorized document receives any supplied parsed transaction changes and, for truthy inputs, requests document delivery even without a difference.
-- It appends each offline payload in order to `billLists` and returns JSON version 1.0.0621 with indentation 4.
-- Delivery only appends a previously unsent document to a pending web response after applying field permissions and collecting document information.
+- The caller has submit permission on each named document.
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. The endpoint parses a list only when the input starts with an opening square bracket.
-3. Otherwise it handles one name.
-4. Each submit-authorized document receives any supplied parsed transaction changes and, for truthy inputs, requests document delivery even without a difference.
-5. It appends each offline payload in order to `billLists` and returns JSON version 1.0.0621 with indentation 4.
-6. Delivery only appends a previously unsent document to a pending web response after applying field permissions and collecting document information.
+1. Parse the names.
+2. For each document load it with submit permission and run load hooks.
+3. Apply supplied transaction changes and request document delivery.
+4. Build the offline payload and append it.
+5. Return the versioned JSON.
 
 **Refused when**
 
@@ -452,7 +446,7 @@ The caller needs submit access to the selected type. The endpoint parses bracket
 
 **Conditions**
 
-- Missing type-level submit permission prevents updates.
+- The caller has type-level submit permission.
 
 **Refused when**
 
@@ -482,6 +476,11 @@ Only requested names with status other than 2 and no waybill qualify. The worker
 1. Only requested names with status other than 2 and no waybill qualify.
 2. The worker resolves supplier name from the transporter or clears it, then directly writes transporter, name, GST ID, vehicle, receipt number and date, mode, vehicle type and supplied distance.
 3. It requests versioning for every updated document.
+
+**Edge cases**
+
+- All nine fields are always written. A value the caller leaves out is written as empty, so a blank entry in the bulk dialog clears that field on every updated document.
+- Unlike the individual update, the values are not stripped of spaces or converted to an integer, the GST transporter ID is not format-checked, and the direct write bypasses the after-submit transport guard of [I-EINV-EWB-427](/kb/rules/i-einv-ewb-4/#i-einv-ewb-427).
 
 **Porting notes**
 
@@ -517,20 +516,18 @@ The endpoint checks type submit access before API and `enable_e_waybill`. It par
 
 **Conditions**
 
-- The endpoint checks type submit access before API and `enable_e_waybill`.
-- The worker always uses the long queue with 240 seconds per name.
-- Missing submit permission blocks scheduling.
+- The caller has type-level submit permission.
+- API access is enabled and `enable_e_waybill` is on.
 
 **Steps**
 
-1. The endpoint checks type submit access before API and `enable_e_waybill`.
-2. It parses bracket-led names as a list and wraps other strings as one name.
-3. The worker always uses the long queue with 240 seconds per name.
-4. The caller receives the job ID.
+1. Check permission and settings.
+2. Parse the names.
+3. Queue the job on the long queue and return its ID.
 
 **Settings**
 
-- GST Settings — The endpoint checks type submit access before API and `enable_e_waybill`.
+- GST Settings `enable_e_waybill` and API access must be on.
 
 **Refused when**
 
@@ -545,7 +542,7 @@ The endpoint checks type submit access before API and `enable_e_waybill`. It par
 
 ### I-EINV-EWB-259 · Independent bulk waybills
 
-`automation` · trigger `called-by:generate_e_waybills` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`automation` · trigger `called-by:generate_e_waybills (long-queue job of the bulk endpoint in I-EINV-EWB-258, and the retry scan of I-EINV-EWB-282)` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 Set bulk mode and independently load each name with submit permission, running strict waybill generation. The wrapper logs unhandled failures with reference and traceback and reloads the document to request a red alert. Bulk delivery suppresses per-document messages and direct form pushes. The finalizer commits every attempt outside tests and iteration continues if reporting and commit succeed. Outside a pending response the document update notification still runs even in bulk. Failure to reload a document for reporting can interrupt iteration.
 
@@ -568,7 +565,12 @@ Set bulk mode and independently load each name with submit permission, running s
 
 - An unauthorized document fails its individual attempt with a permission error.
 
-**Evidence** [e_waybill.py L146–158](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L146-L158) `generate_e_waybills`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [e_waybill.py L174–178](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L174-L178) `_generate_e_waybill`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Edge cases**
+
+- The bulk flag is set and is not reset by this function.
+- Because the generator is called in its strict mode, an already generated waybill, an inapplicable document and a validation failure all escape to the per-document failure report; an outage of the portal is handled inside the generator and does not escape.
+
+**Evidence** [e_waybill.py L146–158](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L146-L158) `generate_e_waybills`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [e_waybill.py L174–178](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L174-L178) `_generate_e_waybill`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_waybill.py L282–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L282-L302) `_generate_e_waybill`
 
 **Tests cited** `TestBulkGeneration.test_ewaybill_bulk_all_succeed`, `TestBulkGeneration.test_ewaybill_bulk_first_fails_second_succeeds`, `TestBulkGeneration.test_ewaybill_bulk_all_fail`, `TestBulkGeneration.test_ewaybill_bulk_gsp_error_continues`, `TestBulkGeneration.test_ewaybill_bulk_runtime_error_continues`
 
@@ -580,16 +582,14 @@ Set bulk mode and independently load each name with submit permission, running s
 
 ### I-EINV-EWB-260 · Interactive waybill generation
 
-`integration` · trigger `api:india_compliance.gst_india.utils.e_waybill.generate_e_waybill` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.utils.e_waybill.generate_e_waybill; client Generate dialog; Sales Invoice on_submit automation; queued retry when the portal is busy` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-The endpoint loads with submit access. Truthy supplied values trigger a parsed transaction update, a commit outside tests and prior-image reload before strict generation. Without values it invokes non-strict generation. Committed transport details survive a later failure. The public endpoint does not return the inner generator result. Load, update, commit and prior-image reload all precede the protected generation block.
+The endpoint loads the document with submit permission. When `values` are supplied, it parses them, writes the transport details to the document, commits (except in tests), reloads the before-save image and then generates in strict mode, so errors are raised to the caller. Without values it generates in non-strict mode, so most failures become warnings. The details are committed before any generation check, so they stay saved when generation fails. The endpoint returns nothing of the generator result. Sales Invoice submission queues this endpoint without values when `auto_generate_e_waybill` is on, the status is Pending, the invoice is neither a return nor a debit note, API access is enabled and automatic e-invoice generation did not take over.
 
 **Conditions**
 
-- The endpoint loads with submit access.
-- Truthy supplied values trigger a parsed transaction update, a commit outside tests and prior-image reload before strict generation.
-- Without values it invokes non-strict generation.
-- Missing submit access prevents generation.
+- The caller has submit permission on the document.
+- Automatic submission path: `auto_generate_e_waybill` is on, `e_waybill_status` is Pending and the invoice is not a return or debit note.
 
 **Steps**
 
@@ -599,11 +599,20 @@ The endpoint loads with submit access. Truthy supplied values trigger a parsed t
 4. Without values it invokes non-strict generation.
 5. Committed transport details survive a later failure.
 
+**Settings**
+
+- GST Settings `auto_generate_e_waybill` enables the submission automation.
+
 **Refused when**
 
 - Missing submit access prevents generation.
 
-**Evidence** [e_waybill.py L162–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L162-L171) `generate_e_waybill`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [e_waybill.py L174–178](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L174-L178) `_generate_e_waybill`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Edge cases**
+
+- Because the transport details are written and committed before the already-generated check, calling the endpoint with values for a document that already has a waybill overwrites its transport fields without informing the portal, then raises the duplicate error.
+- Committed transport details survive a later failure.
+
+**Evidence** [e_waybill.py L162–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L162-L171) `generate_e_waybill`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [e_waybill.py L174–178](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L174-L178) `_generate_e_waybill`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [sales_invoice.py L115–141](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L115-L141) `on_submit`; [e_waybill.py L174–184](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L174-L184) `_generate_e_waybill`; [e_waybill.py L1150–1171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1150-L1171) `update_transaction`
 
 **Tests cited** `TestEWaybillWorkflow.test_ui_manual_already_generated_raises`, `TestEWaybillWorkflow.test_auto_gen_already_generated_skips_silently`
 
@@ -764,7 +773,11 @@ Only 604 initiates recovery. The worker tries nonempty posting date, transaction
 
 - No match raises the provider detail and suggests searching active waybills by date.
 
-**Evidence** [e_waybill.py L247–277](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L247-L277) `_generate_e_waybill`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [e_waybill.py L854–873](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L854-L873) `link_matching_e_waybill`
+**Edge cases**
+
+- The refusal raised after all dates fail is an ordinary validation error, so it goes through the failed-generation handling of [I-EINV-EWB-268](/kb/rules/i-einv-ewb-3/#i-einv-ewb-268): the transaction is rolled back, the status is set to Failed where the field exists, and a non-strict call shows a warning instead of raising.
+
+**Evidence** [e_waybill.py L247–277](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L247-L277) `_generate_e_waybill`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [e_waybill.py L854–873](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L854-L873) `link_matching_e_waybill`; [e_waybill.py L304–320](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L304-L320) `_generate_e_waybill`
 
 **Tests cited** `TestEWaybill604Recovery.test_linked_e_waybill_is_reported_as_success`, `TestEWaybill604Recovery.test_searches_the_doc_date_and_today`, `TestEWaybill604Recovery.test_no_match_is_logged_and_raised`, `TestEWaybill604Recovery.test_no_match_is_swallowed_on_the_auto_retry_path`
 
@@ -844,8 +857,9 @@ Already-generated errors leave status unchanged. Inapplicability rolls back outs
 **Edge cases**
 
 - Already-generated errors leave status unchanged.
+- The waybill data builder is constructed inside the protected block and raises the same inapplicability signal when waybills are disabled in GST Settings or the document type is unsupported, so those cases also mark the document Not Applicable.
 
-**Evidence** [e_waybill.py L286–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L286-L302) `_generate_e_waybill`; [__init__.py L1759–1775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1759-L1775) `<module>`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`
+**Evidence** [e_waybill.py L286–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L286-L302) `_generate_e_waybill`; [__init__.py L1759–1775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1759-L1775) `<module>`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_waybill.py L201–201](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L201-L201) `_generate_e_waybill`; [e_waybill.py L1390–1395](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1390-L1395) `EWaybillData.validate_settings`; [e_waybill.py L1472–1478](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1472-L1478) `EWaybillData.validate_doctype_for_e_waybill`
 
 **Tests cited** `TestEWaybillWorkflow.test_ui_manual_already_generated_raises`, `TestEWaybillWorkflow.test_ui_manual_not_applicable_raises`, `TestEWaybillWorkflow.test_auto_gen_already_generated_skips_silently`, `TestEWaybillWorkflow.test_auto_gen_not_applicable_skips_silently`
 
@@ -881,7 +895,7 @@ Validation, mandatory and unexpected errors roll back outside tests, set Failed 
 
 ### I-EINV-EWB-269 · Persist generated waybill
 
-`state` · trigger `called-by:_generate_e_waybill` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`state` · trigger `called-by:_generate_e_waybill, log_and_process_e_invoice_generation (IRN generated with a waybill), link_matching_e_waybill, mark_e_waybill_as_generated` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 The service stores the direct `ewayBillNo` or invoice `EwbNo` as text, adds supplied `e_waybill_status` or Generated only for Sales Invoice, and replaces distance only on a truthy returned distance. It requests a version. After processing, `validUpto` or `EwbValidTill` yields a full success alert, otherwise success is for Part A. The ordinary success write and notification are outside generation exception handling. The helper defaults to direct mode. Bulk delivery follows [I-EINV-EWB-401](/kb/rules/i-einv-ewb-4/#i-einv-ewb-401).
 
@@ -908,7 +922,7 @@ The service stores the direct `ewayBillNo` or invoice `EwbNo` as text, adds supp
 
 - Version requests are subject to the framework guards in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
-**Evidence** [e_waybill.py L326–334](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L326-L334) `_generate_e_waybill`; [e_waybill.py L337–351](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L337-L351) `log_and_process_e_waybill_generation`; [e_waybill.py L322–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L322-L326) `_generate_e_waybill`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`
+**Evidence** [e_waybill.py L326–334](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L326-L334) `_generate_e_waybill`; [e_waybill.py L337–351](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L337-L351) `log_and_process_e_waybill_generation`; [e_waybill.py L322–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L322-L326) `_generate_e_waybill`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_invoice.py L414–416](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L414-L416) `log_and_process_e_invoice_generation`; [e_waybill.py L872–872](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L872-L872) `link_matching_e_waybill`; [e_waybill.py L888–888](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L888-L888) `mark_e_waybill_as_generated`
 
 **Tests cited** `TestEWaybill.test_generate_e_waybill`, `TestEWaybill.test_mark_e_waybill_as_generated`
 
@@ -959,9 +973,9 @@ The log records number, creation, validity, reference, current `sandbox_mode` an
 
 ### I-EINV-EWB-271 · Portal clock conversion
 
-`defaulting` · trigger `called-by:log_and_process_e_waybill_generation, log_and_process_e_invoice_generation` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`defaulting` · trigger `called-by:log_and_process_e_waybill_generation, log_and_process_e_waybill_cancellation, update_vehicle_info, update_e_waybill_log_for_extention, _fetch_e_waybill_data, log_and_process_e_invoice_generation` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-Missing portal date input yields no value. The parser takes the requested day-first choice and treats times as Indian local time. It converts to system time if different and discards timezone metadata. Non-strict parse errors return nothing. The default is strict without day-first preference. Only direct non-manual waybill generation selects day-first parsing here.
+The portal time parser `parse_datetime` returns nothing for a missing value. Otherwise it parses the text with the requested day-first preference, treats the result as Indian time, converts it to the system time zone when that differs and returns it without time zone information. By default parsing errors are raised and the day is not assumed to come first. Day-first parsing is used for direct waybill generation that is not manual, portal cancellation dates that are not manual, the new validity after a vehicle update, the update time and validity after an extension, and the validity returned by a data fetch. IRN-based generation, manual entry and the e-invoice acknowledgement date use the default order.
 
 **Conditions**
 
@@ -984,7 +998,7 @@ Missing portal date input yields no value. The parser takes the requested day-fi
 
 - Missing portal date input yields no value.
 
-**Evidence** [e_waybill.py L361–370](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L361-L370) `log_and_process_e_waybill_generation`; [e_invoice.py L402–409](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L402-L409) `log_and_process_e_invoice_generation`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [e_waybill.py L353–370](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L353-L370) `log_and_process_e_waybill_generation`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`
+**Evidence** [e_waybill.py L361–370](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L361-L370) `log_and_process_e_waybill_generation`; [e_invoice.py L402–409](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L402-L409) `log_and_process_e_invoice_generation`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [e_waybill.py L353–370](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L353-L370) `log_and_process_e_waybill_generation`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [e_waybill.py L422–429](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L422-L429) `log_and_process_e_waybill_cancellation`; [e_waybill.py L500–500](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L500-L500) `update_vehicle_info`; [e_waybill.py L1114–1127](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1114-L1127) `update_e_waybill_log_for_extention`; [e_waybill.py L818–818](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L818-L818) `_fetch_e_waybill_data`
 
 **Tests cited** `TestEWaybill.test_generate_e_waybill`, `TestEWaybill.test_mark_e_waybill_as_generated`
 
@@ -994,9 +1008,9 @@ Missing portal date input yields no value. The parser takes the requested day-fi
 
 ### I-EINV-EWB-272 · Waybill cancellation route
 
-`integration` · trigger `api:india_compliance.gst_india.utils.e_waybill.cancel_e_waybill` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.utils.e_waybill.cancel_e_waybill; called-by:_cancel_e_invoice, auto_cancel_e_waybill; client Cancel action` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-The endpoint requires cancel access and parses cancellation values. Only sandbox Sales Invoice with IRN that is neither return nor debit note uses the invoice client. All other cases use the waybill client. It builds cancellation data, calls the portal, applies cancellation and alerts in green.
+The endpoint loads the document with cancel permission, parses the values and hands them to `_cancel_e_waybill`, which the e-invoice cancellation and the automatic cancellation also call. The waybill builder is constructed first, so disabled waybills or an unsupported type refuse the operation. The invoice API client is used only for a sandbox Sales Invoice that has an `irn` and is neither a return nor a debit note; every other case uses the waybill API client. Building the request requires a linked waybill and refuses when its recorded creation time plus one day is earlier than now. The reason is sent as its code and a blank remark is replaced by the reason text. After the portal call the local cancellation is recorded and a green success alert is shown.
 
 **Conditions**
 
@@ -1006,21 +1020,24 @@ The endpoint requires cancel access and parses cancellation values. Only sandbox
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. The endpoint requires cancel access and parses cancellation values.
-3. Only sandbox Sales Invoice with IRN that is neither return nor debit note uses the invoice client.
-4. All other cases use the waybill client.
-5. It builds cancellation data, calls the portal, applies cancellation and alerts in green.
+1. Construct the waybill builder and choose the client.
+2. Require a linked waybill number and the one-day window.
+3. Send the waybill number, reason code and remark.
+4. Apply the cancellation locally ([I-EINV-EWB-273](/kb/rules/i-einv-ewb-3/#i-einv-ewb-273)) and notify.
 
 **Refused when**
 
-- Missing cancel permission blocks the operation.
+- Missing cancel permission blocks the endpoint.
+- A document without a waybill is refused.
+- A waybill created more than one day ago is refused.
+- Disabled waybills or an unsupported document type are refused.
 
 **Edge cases**
 
-- Only sandbox Sales Invoice with IRN that is neither return nor debit note uses the invoice client.
+- The one-day test uses the creation time loaded with the document; when that information is absent the time defaults to now and the test passes locally.
+- The portal reply for an already cancelled waybill (code 312) is treated as a successful cancellation.
 
-**Evidence** [e_waybill.py L381–381](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L381-L381) `<module>`; [e_waybill.py L382–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L382-L386) `cancel_e_waybill`; [e_waybill.py L389–411](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L389-L411) `_cancel_e_waybill`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Evidence** [e_waybill.py L381–381](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L381-L381) `<module>`; [e_waybill.py L382–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L382-L386) `cancel_e_waybill`; [e_waybill.py L389–411](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L389-L411) `_cancel_e_waybill`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_waybill.py L1302–1310](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1302-L1310) `EWaybillData.get_data_for_cancellation`; [e_waybill.py L1535–1544](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1535-L1544) `EWaybillData.validate_if_ewaybill_can_be_cancelled`; [e_waybill.py L1480–1482](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1480-L1482) `EWaybillData.validate_if_e_waybill_is_set`; [e_waybill.py L1390–1395](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1390-L1395) `EWaybillData.validate_settings`; [e_waybill.py L1472–1478](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1472-L1478) `EWaybillData.validate_doctype_for_e_waybill`; [e_waybill.py L423–425](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L423-L425) `log_and_process_e_waybill_cancellation`; [e_waybill.py L2018–2018](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2018-L2018) `auto_cancel_e_waybill`; [e_invoice.py L435–436](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L435-L436) `_cancel_e_invoice`
 
 **Tests cited** `TestEWaybill.test_cancel_e_waybill`
 
@@ -1071,17 +1088,14 @@ After submit-authorized load the service snapshots vehicle, receipt, mode and ve
 
 **Conditions**
 
-- After submit-authorized load the service snapshots vehicle, receipt, mode and vehicle type with dash placeholders for place and state.
-- It parses values and directly writes vehicle number without spaces defaulting empty, receipt number and date, mode and GST vehicle type.
-- It requests versioning before building and sending the vehicle request.
-- Missing submit permission blocks vehicle changes.
+- The caller has submit permission on the document.
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. After submit-authorized load the service snapshots vehicle, receipt, mode and vehicle type with dash placeholders for place and state.
-3. It parses values and directly writes vehicle number without spaces defaulting empty, receipt number and date, mode and GST vehicle type.
-4. It requests versioning before building and sending the vehicle request.
+1. Load the document with submit permission.
+2. Snapshot the old transport values.
+3. Write the new values and save a version.
+4. Build and send the vehicle request.
 
 **Refused when**
 
@@ -1089,7 +1103,8 @@ After submit-authorized load the service snapshots vehicle, receipt, mode and ve
 
 **Edge cases**
 
-- It parses values and directly writes vehicle number without spaces defaulting empty, receipt number and date, mode and GST vehicle type.
+- A missing vehicle number is stored as empty text, while a key present with a null value would fail when spaces are removed.
+- The local fields are written before the payload is built and sent.
 
 **Porting notes**
 
@@ -1125,6 +1140,12 @@ Compare the supplied values against stored vehicle, receipt number and date, mod
 
 - Invalid nonempty validity input raises a parsing error.
 
+**Edge cases**
+
+- The reason and remark of the vehicle change are not among the compared labels, so they do not appear in the comment.
+- Place of change and state are compared against a dash, so they appear as changed whenever a value other than a dash is supplied.
+- A portal reply without `validUpto` clears the validity stored on the log.
+
 **Porting notes**
 
 - Set iteration gives no fixed comment row order. Comparison uses the supplied vehicle string even though storage removes spaces.
@@ -1147,14 +1168,13 @@ With submit access the service retains the old transporter registration, parses 
 
 **Conditions**
 
-- With submit access the service retains the old transporter registration, parses input, builds the request and updates the portal before local changes.
-- Missing submit permission blocks reassignment.
+- The caller has submit permission on the document.
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. With submit access the service retains the old transporter registration, parses input, builds the request and updates the portal before local changes.
-3. It obtains supplier name from the selected transporter or uses null and writes transporter, name and GST transporter ID, then requests versioning.
+1. Load the document and keep the old transporter registration.
+2. Build the request and send it to the portal.
+3. Write the transporter fields and save a version.
 
 **Refused when**
 
@@ -1204,11 +1224,7 @@ The endpoint loads with submit access and parses values. Scheduled mode defaults
 
 **Conditions**
 
-- The endpoint loads with submit access and parses values.
-- Unless scheduled it first writes the space-stripped vehicle number defaulting empty, receipt number, mode and receipt date.
-- After a successful extension request, convert remaining distance to integer, trying truncation through floating point and falling back to zero, store it as distance and request versioning.
-- Log completion with fetching forced for scheduled execution or selected by `update_e_waybill_data`.
-- It returns the document delivery helper result, which appends a permission-filtered document only once during a pending web response.
+- The caller has submit permission on the document.
 
 **Steps**
 
@@ -1223,6 +1239,10 @@ The endpoint loads with submit access and parses values. Scheduled mode defaults
 **Refused when**
 
 - Missing submit permission prevents extension.
+
+**Edge cases**
+
+- A scheduled run does not rewrite the transport fields.
 
 **Porting notes**
 
@@ -1287,6 +1307,12 @@ At one in the morning select all uncancelled logs with extension scheduled and v
 - Failure clearing the flag is outside the per-record exception handler and can stop the batch.
 - The worker catches invalid stored JSON and execution failures and logs the affected number and traceback.
 
+**Edge cases**
+
+- Only waybills whose validity has already ended (within the past day) are selected, so an extension is executed after expiry at the next daily run, never before it.
+- No commit or rollback is issued between records; writes made before a failure in one record are not undone by this loop.
+- Scheduled execution does not rewrite the transport fields on the document and always requests a data refresh.
+
 **Porting notes**
 
 - Selection and clearing are separate and the clear precedes the exception handler.
@@ -1295,7 +1321,7 @@ At one in the morning select all uncancelled logs with extension scheduled and v
 
 - How should an operator recover a missed or failed scheduled extension after the scheduling flag has been cleared?
 
-**Evidence** [e_waybill.py L678–703](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L678-L703) `extend_scheduled_e_waybills`; [hooks.py L519–519](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L519-L519) `<module>`; [e_waybill.py L654–675](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L654-L675) `get_e_waybills_to_extend`; [e_waybill.py L615–615](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L615-L615) `<module>`; [e_waybill.py L616–639](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L616-L639) `extend_validity`; [e_waybill.py L1340–1342](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1340-L1342) `EWaybillData.get_extend_validity_data`; [e_waybill.py L1491–1506](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1491-L1506) `EWaybillData.validate_if_e_waybill_can_be_extend`; [data.py L67–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L67-L69) `<module>`; [data.py L668–672](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L668-L672) `<module>`
+**Evidence** [e_waybill.py L678–703](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L678-L703) `extend_scheduled_e_waybills`; [hooks.py L519–519](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L519-L519) `<module>`; [e_waybill.py L654–675](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L654-L675) `get_e_waybills_to_extend`; [e_waybill.py L615–615](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L615-L615) `<module>`; [e_waybill.py L616–639](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L616-L639) `extend_validity`; [e_waybill.py L1340–1342](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1340-L1342) `EWaybillData.get_extend_validity_data`; [e_waybill.py L1491–1506](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1491-L1506) `EWaybillData.validate_if_e_waybill_can_be_extend`; [data.py L67–69](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L67-L69) `<module>`; [data.py L668–672](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L668-L672) `<module>`; [e_waybill.py L627–648](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L627-L648) `extend_validity`
 
 **Tests cited** `TestEWaybill.test_schedule_e_waybill_for_extension`
 
@@ -1343,12 +1369,14 @@ Empty parsed values return before loading. With submit access the service writes
 **Edge cases**
 
 - Empty parsed values return before loading.
+- Scheduling again overwrites the stored extension data, reason and remark on the log.
+- The stored data is the submitted values, including the unstripped vehicle number; execution reads the vehicle number and mode from the document as they are at that time.
 
 **Porting notes**
 
 - Version requests are subject to the framework guards in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
-**Evidence** [e_waybill.py L715–755](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L715-L755) `schedule_ewaybill_for_extension`; [e_waybill.py L706–712](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L706-L712) `validate_data_before_schedule`; [e_waybill.py L654–675](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L654-L675) `get_e_waybills_to_extend`; [e_waybill.py L1100–1110](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1100-L1110) `update_e_waybill_log_for_extention`; [e_waybill.py L1491–1513](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1491-L1513) `EWaybillData.validate_if_e_waybill_can_be_extend`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_waybill.py L1480–1482](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1480-L1482) `EWaybillData.validate_if_e_waybill_is_set`; [transaction_data.py L194–217](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L194-L217) `<module>`; [e_waybill.py L1515–1524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1515-L1524) `EWaybillData.validate_remaining_distance`; [e_waybill.py L1526–1533](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1526-L1533) `EWaybillData.validate_transit_type`
+**Evidence** [e_waybill.py L715–755](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L715-L755) `schedule_ewaybill_for_extension`; [e_waybill.py L706–712](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L706-L712) `validate_data_before_schedule`; [e_waybill.py L654–675](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L654-L675) `get_e_waybills_to_extend`; [e_waybill.py L1100–1110](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1100-L1110) `update_e_waybill_log_for_extention`; [e_waybill.py L1491–1513](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1491-L1513) `EWaybillData.validate_if_e_waybill_can_be_extend`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_waybill.py L1480–1482](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1480-L1482) `EWaybillData.validate_if_e_waybill_is_set`; [transaction_data.py L194–217](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L194-L217) `<module>`; [e_waybill.py L1515–1524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1515-L1524) `EWaybillData.validate_remaining_distance`; [e_waybill.py L1526–1533](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1526-L1533) `EWaybillData.validate_transit_type`; [e_waybill.py L1100–1110](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1100-L1110) `update_e_waybill_log_for_extention`; [e_waybill.py L1348–1357](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1348-L1357) `EWaybillData.get_extend_validity_data`; [e_waybill.py L627–636](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L627-L636) `extend_validity`
 
 **Tests cited** `TestEWaybill.test_schedule_e_waybill_for_extension`
 
@@ -1380,8 +1408,9 @@ The retry helper reads only submitted Sales Invoice names with `e_waybill_status
 **Edge cases**
 
 - It passes a nonempty list to bulk generation and does nothing for an empty result.
+- Each retried document goes through bulk generation: a new outage sets it to Auto-Retry and raises the pending marker again, while a validation failure sets Failed and it is not selected again.
 
-**Evidence** [e_waybill.py L758–771](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L758-L771) `generate_pending_e_waybills`; [e_invoice.py L767–783](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L767-L783) `retry_e_invoice_e_waybill_generation`; [hooks.py L504–508](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L504-L508) `<module>`; [__init__.py L1402–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1402-L1429) `<module>`; [qb_query.py L26–47](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L26-L47) `<module>`; [qb_query.py L156–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L156-L181) `<module>`; [qb_query.py L194–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L194-L213) `<module>`; [query.py L342–345](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L342-L345) `<module>`; [query.py L358–371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L358-L371) `<module>`; [query.py L1336–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1369) `<module>`; [sales_invoice.json L2420–2421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2420-L2421) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_waybill.py L146–158](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L146-L158) `generate_e_waybills`; [utils.py L114–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L132) `<module>`
+**Evidence** [e_waybill.py L758–771](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L758-L771) `generate_pending_e_waybills`; [e_invoice.py L767–783](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L767-L783) `retry_e_invoice_e_waybill_generation`; [hooks.py L504–508](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L504-L508) `<module>`; [__init__.py L1402–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1402-L1429) `<module>`; [qb_query.py L26–47](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L26-L47) `<module>`; [qb_query.py L156–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L156-L181) `<module>`; [qb_query.py L194–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L194-L213) `<module>`; [query.py L342–345](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L342-L345) `<module>`; [query.py L358–371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L358-L371) `<module>`; [query.py L1336–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1369) `<module>`; [sales_invoice.json L2420–2421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2420-L2421) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_waybill.py L146–158](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L146-L158) `generate_e_waybills`; [utils.py L114–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L132) `<module>`; [e_waybill.py L304–305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L304-L305) `_generate_e_waybill`; [__init__.py L1397–1421](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1397-L1421) `handle_server_errors`
 
 **Tests cited** `TestEWaybill.test_gst_error_retry_enabled`
 
@@ -1436,7 +1465,7 @@ Attachment and force default off. Require write access for attachment or print a
 
 ### I-EINV-EWB-284 · Update cached portal data
 
-`state` · trigger `called-by:_fetch_e_waybill_data` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`state` · trigger `called-by:_fetch_e_waybill_data (from fetch_e_waybill_data, _process_e_waybill, e-Waybill Log before_print and fetch_latest_data)` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 The direct client fetches the log number. It writes JSON with indentation 4, sets `is_latest_data` to one and parses `validUpto` day first, including a missing validity value. Missing validity clears the stored value. Nonempty invalid timestamps propagate under strict parsing in [I-EINV-EWB-271](/kb/rules/i-einv-ewb-3/#i-einv-ewb-271).
 
@@ -1452,7 +1481,7 @@ The direct client fetches the log number. It writes JSON with indentation 4, set
 
 - It writes JSON with indentation 4, sets `is_latest_data` to one and parses `validUpto` day first, including a missing validity value.
 
-**Evidence** [e_waybill.py L812–820](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L812-L820) `_fetch_e_waybill_data`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`
+**Evidence** [e_waybill.py L812–820](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L812-L820) `_fetch_e_waybill_data`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [e_waybill_log.py L13–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.py#L13-L28) `eWaybillLog.before_print`; [e_waybill.py L1066–1066](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1066-L1066) `_process_e_waybill`
 
 **Tests cited** `TestEWaybill.test_fetch_e_waybill_data`
 
@@ -1468,17 +1497,13 @@ After submit-authorized loading the service tries linking by the selected date. 
 
 **Conditions**
 
-- After submit-authorized loading the service tries linking by the selected date.
-- Failure produces a yellow advisory showing that date without an update.
-- Delivery appends the field-filtered document and collects information only for a pending response where it is not already included.
+- The caller has submit permission on the document.
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. After submit-authorized loading the service tries linking by the selected date.
-3. Failure produces a yellow advisory showing that date without an update.
-4. Success requests delivery of the updated transaction.
-5. Delivery appends the field-filtered document and collects information only for a pending response where it is not already included.
+1. Load the document with submit permission.
+2. Try to link a portal e-waybill for the selected date.
+3. Show the advisory on failure, otherwise deliver the updated document.
 
 **Refused when**
 
@@ -1537,7 +1562,12 @@ Query the direct API for the supplied day formatted as day/month/year. Compare `
 4. Return false on a miss, including the empty list for string error code 418.
 5. Copy `ewbNo` and `ewbDate` into `ewayBillNo` and `ewayBillDate`, persist as direct generation under [I-EINV-EWB-269](/kb/rules/i-einv-ewb-3/#i-einv-ewb-269) and [I-EINV-EWB-270](/kb/rules/i-einv-ewb-3/#i-einv-ewb-270) and return true.
 
-**Evidence** [e_waybill.py L854–873](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L854-L873) `link_matching_e_waybill`; [e_waybill.py L842–844](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L842-L844) `get_e_waybill_doc_no`; [e_waybill.py L847–851](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L847-L851) `get_e_waybill_doc_no_field`; [e_waybill.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L109-L111) `EWaybillAPI.get_e_waybills_by_date`; [e_waybill.py L337–377](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L337-L377) `log_and_process_e_waybill_generation`; [data.py L711–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L711-L739) `<module>`
+**Edge cases**
+
+- The whole matched portal row is passed on, so a `validUpto` present on the row is stored as the validity; the status defaults to Generated.
+- No check is made here for an existing waybill, the document status or the document type; a match replaces whatever number the document held.
+
+**Evidence** [e_waybill.py L854–873](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L854-L873) `link_matching_e_waybill`; [e_waybill.py L842–844](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L842-L844) `get_e_waybill_doc_no`; [e_waybill.py L847–851](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L847-L851) `get_e_waybill_doc_no_field`; [e_waybill.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L109-L111) `EWaybillAPI.get_e_waybills_by_date`; [e_waybill.py L337–377](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L337-L377) `log_and_process_e_waybill_generation`; [data.py L711–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L711-L739) `<module>`; [e_waybill.py L337–342](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L337-L342) `log_and_process_e_waybill_generation`; [e_waybill.py L367–370](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L367-L370) `log_and_process_e_waybill_generation`; [e_waybill.py L824–839](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L824-L839) `find_matching_e_waybill`
 
 **Tests cited** `TestEWaybillLookup.test_links_the_row_for_this_doc`, `TestEWaybillLookup.test_ignores_a_cancelled_e_waybill`, `TestEWaybillLookup.test_ignores_another_docs_e_waybill`, `TestEWaybillLookup.test_nothing_on_the_portal_that_day`, `TestEWaybillLookup.test_purchase_invoice_matches_on_bill_no`, `TestEWaybillLookup.test_purchase_return_matches_on_our_name`
 
@@ -1571,7 +1601,12 @@ Submit access is required. The service parses supplied values, validates the num
 - Lengths other than 12 or 14 prompt for those permitted sizes.
 - A remaining non-digit produces a numeric-only error.
 
-**Evidence** [e_waybill.py L876–890](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L876-L890) `mark_e_waybill_as_generated`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L195–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L195-L203) `<module>`; [e_waybill.py L1193–1202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1193-L1202) `get_validated_e_waybill_number`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Edge cases**
+
+- Apart from permission and the number format, nothing is checked: an existing waybill number is overwritten, and there is no test of document status, document type, GST Settings or portal access.
+- No portal call is made. The dates are read in the default order (not day-first), no data fetch or print is requested, and the log takes the current `sandbox_mode` value.
+
+**Evidence** [e_waybill.py L876–890](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L876-L890) `mark_e_waybill_as_generated`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L195–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L195-L203) `<module>`; [e_waybill.py L1193–1202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1193-L1202) `get_validated_e_waybill_number`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_waybill.py L353–377](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L353-L377) `log_and_process_e_waybill_generation`
 
 **Tests cited** `TestEWaybill.test_mark_e_waybill_as_generated`
 
@@ -1602,6 +1637,11 @@ The endpoint loads with cancel permission and parses input. It uses `cancelled_o
 **Refused when**
 
 - Missing cancel permission prevents this change.
+
+**Edge cases**
+
+- There is no portal call, no age limit and no check that the document currently has a waybill. The reason must be one of the four known reasons and a blank remark is replaced by it.
+- The `cancelled_on` value is read in the default order, and Sales Invoice status becomes Manually Cancelled.
 
 **Evidence** [e_waybill.py L893–906](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L893-L906) `mark_e_waybill_as_cancelled`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L195–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L195-L203) `<module>`; [e_waybill.py L414–439](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L414-L439) `log_and_process_e_waybill_cancellation`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
 
@@ -1701,8 +1741,10 @@ The endpoint requires waybill log print access and parses serialized lists. It p
 
 - Missing numbers and missing logs become separate invalid reasons with links.
 - It returns valid numbers and invalid entries together.
+- Print permission is checked once for the log type. Numbers are read with a query that does not apply document-level permissions, so for a log marked current the source document is never permission-checked here.
+- The browser action lists the rejected documents only when there is more than one of them, so a single rejected document is left out of the download without a message.
 
-**Evidence** [e_waybill.py L962–1019](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L962-L1019) `get_valid_and_invalid_e_waybill_log`; [e_waybill.py L780–780](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L780-L780) `<module>`; [e_waybill.py L781–784](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L781-L784) `fetch_e_waybill_data`
+**Evidence** [e_waybill.py L962–1019](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L962-L1019) `get_valid_and_invalid_e_waybill_log`; [e_waybill.py L780–780](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L780-L780) `<module>`; [e_waybill.py L781–784](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L781-L784) `fetch_e_waybill_data`; [sales_invoice_list.js L89–108](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/sales_invoice_list.js#L89-L108) `<module>`
 
 ---
 
@@ -1729,8 +1771,10 @@ The logger removes explicit name or defaults to `e_waybill_number`. It loads the
 **Edge cases**
 
 - It loads the log or creates one after clearing a missing-record message, applies fields and saves ignoring permissions.
+- A log created for an operation that passes only `name` (cancellation, vehicle or transporter update, completed extension) has no `e_waybill_number`, and the log type derives its name from that field, so when no log exists for the number the save is refused even though the portal call has already succeeded.
+- Deferred maintenance is triggered whenever the saved log is cancelled, not only by the cancelling operation.
 
-**Evidence** [e_waybill.py L1027–1035](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1027-L1035) `log_and_process_e_waybill`; [e_waybill.py L1038–1053](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1038-L1053) `log_e_waybill`; [__init__.py L96–106](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L96-L106) `<module>`; [__init__.py L122–163](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L122-L163) `<module>`
+**Evidence** [e_waybill.py L1027–1035](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1027-L1035) `log_and_process_e_waybill`; [e_waybill.py L1038–1053](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1038-L1053) `log_e_waybill`; [__init__.py L96–106](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L96-L106) `<module>`; [__init__.py L122–163](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L122-L163) `<module>`; [e_waybill_log.json L1–5](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.json#L1-L5) `<module>`; [naming.py L218–225](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L218-L225) `set_name_from_naming_options`
 
 **Tests cited** `TestEWaybill.test_generate_e_waybill`, `TestEWaybill.test_update_vehicle_info`
 
@@ -1778,13 +1822,12 @@ For cancellation the worker deletes the numbered print and reports deletion. Wit
 
 `state` · trigger `called-by:update_e_waybill_log_for_extention` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-Missing document or values skip logging. Scheduling serializes values with indentation 4, stores waybill number, `extension_scheduled`, reason and remark and includes the supplied time in the comment. The comment identifies the user and includes only truthy transit, vehicle, receipt, mode, distance, current place, postal code, consignment, reason and remark values. The supplied time is part of the comment prefix. Both modes pass the comment and fetch choice through, defaulting fetch off.
+The extension logger starts with no result, not scheduled, no scheduled time and no data fetch. It does nothing without a document or with empty values; a result is needed only when not scheduling. When scheduling, it serializes the submitted values as JSON with indentation 4 and writes `extension_scheduled`, that data, the reason (the reason label itself) and the remark to the log found by the document waybill number (`e_waybill_number`). The comment states the scheduled time and the current user and lists the truthy details. It is passed to the common log processor with fetching off.
 
 **Conditions**
 
-- Missing document or values skip logging.
-- Scheduling serializes values with indentation 4, stores waybill number, `extension_scheduled`, reason and remark and includes the supplied time in the comment.
-- The comment identifies the user and includes only truthy transit, vehicle, receipt, mode, distance, current place, postal code, consignment, reason and remark values.
+- A document and non-empty values are supplied.
+- Scheduling is requested.
 
 **Steps**
 
@@ -1795,8 +1838,9 @@ Missing document or values skip logging. Scheduling serializes values with inden
 **Edge cases**
 
 - Missing document or values skip logging.
+- Scheduling does not touch the validity, the freshness flag or the portal.
 
-**Evidence** [e_waybill.py L1077–1111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1111) `update_e_waybill_log_for_extention`; [e_waybill.py L1133–1147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1133-L1147) `update_e_waybill_log_for_extention`; [e_waybill.py L1077–1084](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1084) `update_e_waybill_log_for_extention`
+**Evidence** [e_waybill.py L1077–1111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1111) `update_e_waybill_log_for_extention`; [e_waybill.py L1133–1147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1133-L1147) `update_e_waybill_log_for_extention`; [e_waybill.py L1077–1084](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1084) `update_e_waybill_log_for_extention`; [e_waybill.py L1142–1147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1142-L1147) `update_e_waybill_log_for_extention`; [e_waybill.py L740–746](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L740-L746) `schedule_ewaybill_for_extension`; [e_waybill.py L1038–1042](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1038-L1042) `log_e_waybill`
 
 **Tests cited** `TestEWaybill.test_schedule_e_waybill_for_extension`
 
@@ -1808,12 +1852,11 @@ Missing document or values skip logging. Scheduling serializes values with inden
 
 `state` · trigger `called-by:update_e_waybill_log_for_extention` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence medium
 
-Completion requires a document, nonempty values and a truthy result. Use the current waybill as log name and submit day-first parsed `updated_on` and `valid_upto`, clearing freshness and scheduling. The comment names the user and includes only truthy details, replacing supplied receipt number and date with stored values and adding supplied vehicle type and parsed validity. Forward the comment and fetch choice, default false. The base log definition does not declare the update timestamp. The common processor merges updates into loaded waybill information and schedules maintenance if cancelled or fetching is requested under [I-EINV-EWB-293](/kb/rules/i-einv-ewb-3/#i-einv-ewb-293).
+Completion of an extension requires a document, non-empty values and a truthy portal result. The log is addressed by name equal to the current document waybill. It receives the new validity and the portal update time (both parsed day-first), and its freshness flag and scheduling flag are cleared. The comment names the user and lists the truthy details, replacing the submitted receipt number and date with those stored on the document and adding the submitted vehicle type and the new validity. Fetching is forced for a scheduled execution and otherwise follows `update_e_waybill_data`; a cancelled log independently triggers deferred maintenance.
 
 **Conditions**
 
-- Completion requires a document, nonempty values and a truthy result.
-- The comment names the user and includes only truthy details, replacing supplied receipt number and date with stored values and adding supplied vehicle type and parsed validity.
+- A document, non-empty values and a truthy result exist, and scheduling is not requested.
 
 **Steps**
 
@@ -1827,6 +1870,12 @@ Completion requires a document, nonempty values and a truthy result. Use the cur
 
 - Malformed nonempty validity or update time propagates before completion logging.
 
+**Edge cases**
+
+- An immediate extension records the reason and remark only in the comment; the log fields for extension reason, remark and data are not written on completion.
+- A reply without `validUpto` clears the stored validity.
+- Malformed non-empty times propagate before anything is logged.
+
 **Porting notes**
 
 - The log schema does not declare updated_on.
@@ -1835,7 +1884,7 @@ Completion requires a document, nonempty values and a truthy result. Use the cur
 
 - Does the deployed document schema persist the additional update timestamp that is absent from the log definition?
 
-**Evidence** [e_waybill.py L1077–1098](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1098) `update_e_waybill_log_for_extention`; [e_waybill.py L1112–1147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1112-L1147) `update_e_waybill_log_for_extention`; [e_waybill_log.json L9–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.json#L9-L32) `<module>`; [e_waybill.py L1038–1053](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1038-L1053) `log_e_waybill`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [e_waybill.py L1027–1035](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1027-L1035) `log_and_process_e_waybill`; [e_waybill.py L1077–1084](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1084) `update_e_waybill_log_for_extention`
+**Evidence** [e_waybill.py L1077–1098](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1098) `update_e_waybill_log_for_extention`; [e_waybill.py L1112–1147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1112-L1147) `update_e_waybill_log_for_extention`; [e_waybill_log.json L9–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.json#L9-L32) `<module>`; [e_waybill.py L1038–1053](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1038-L1053) `log_e_waybill`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [e_waybill.py L1027–1035](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1027-L1035) `log_and_process_e_waybill`; [e_waybill.py L1077–1084](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1084) `update_e_waybill_log_for_extention`; [e_waybill.py L644–649](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L644-L649) `extend_validity`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -1845,7 +1894,7 @@ Completion requires a document, nonempty values and a truthy result. Use the cur
 
 ### I-EINV-EWB-297 · Apply generation inputs
 
-`state` · trigger `called-by:update_transaction` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`state` · trigger `called-by:generate_e_waybill and generate_e_waybill_json when values are supplied` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 The service derives carrier name from Supplier or null and writes transporter, name, registration, vehicle, integer distance, receipt number and date, mode and type. Sales Invoice and Delivery Note also write `port_address`. After requesting versioning, Delivery Note, Stock Entry, Subcontracting Receipt and Asset Movement receive the mapped transient sub-supply code. All except Subcontracting Receipt also receive the transient description. Distance conversion tries integer conversion, then truncation via floating point and finally zero. The vehicle is stored as supplied. A missing or unknown subtype can fail the direct lookup after the write and version request.
 
@@ -1860,6 +1909,11 @@ The service derives carrier name from Supplier or null and writes transporter, n
 2. Sales Invoice and Delivery Note also write `port_address`.
 3. After requesting versioning, Delivery Note, Stock Entry, Subcontracting Receipt and Asset Movement receive the mapped transient sub-supply code.
 4. All except Subcontracting Receipt also receive the transient description.
+
+**Edge cases**
+
+- Every listed field is written even when the caller omits it: missing text values are stored as empty and a missing distance becomes 0.
+- Neither the document status nor an existing waybill is checked here, and the direct write bypasses the after-submit transport guard.
 
 **Porting notes**
 
@@ -1918,7 +1972,7 @@ The validator removes ordinary spaces before testing length and then digit conte
 
 ### I-EINV-EWB-300 · Address field selection
 
-`defaulting` · trigger `called-by:get_address_map` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`defaulting` · trigger `called-by:get_billing_shipping_address_map, EInvoiceData.set_party_address_details` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 Sales Invoice and Delivery Note map billing from `company_address` to `customer_address` and shipping from `dispatch_address_name` to `shipping_address_name`. Purchase Invoice, Purchase Receipt and Subcontracting Receipt use `supplier_address`, `billing_address`, `dispatch_address` and `shipping_address` respectively. Stock Entry and Asset Movement use `bill_from_address`, `bill_to_address`, `ship_from_address` and `ship_to_address`. Unknown types yield an empty map.
 
@@ -1933,7 +1987,7 @@ Sales Invoice and Delivery Note map billing from `company_address` to `customer_
 
 - Unknown types yield an empty map.
 
-**Evidence** [e_waybill.py L1205–1216](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1205-L1216) `get_address_map`; [e_waybill.py L20–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L49) `<module>`
+**Evidence** [e_waybill.py L1205–1216](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1205-L1216) `get_address_map`; [e_waybill.py L20–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L49) `<module>`; [e_invoice.py L999–1001](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L999-L1001) `EInvoiceData.set_party_address_details`
 
 **Tests cited** `TestEWaybill.test_get_source_destination_address_for_stock_entry`
 
@@ -1969,6 +2023,8 @@ The service loads with read access and load hooks. For `source_address` it prefe
 **Edge cases**
 
 - It returns the chosen Address document.
+- Only the source document is permission-checked; the returned Address record is loaded without a separate permission check.
+- When neither address of the selected pair is set, loading the Address fails.
 
 **Evidence** [e_waybill.py L1219–1234](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1219-L1234) `get_source_destination_address`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_waybill.py L1237–1251](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1237-L1251) `get_billing_shipping_address_map`; [__init__.py L604–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L604-L609) `<module>`
 
@@ -1998,6 +2054,7 @@ Overseas transactions with 96-Other Countries replace `ship_to` with `port_addre
 **Edge cases**
 
 - After that substitution returns swap the billing pair and the shipping pair independently.
+- The swap depends only on `is_return`, so a document without that field keeps its direction.
 
 **Evidence** [e_waybill.py L1237–1251](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1237-L1251) `get_billing_shipping_address_map`; [__init__.py L604–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L604-L609) `<module>`
 
@@ -2051,7 +2108,12 @@ The IRN route prepares transport and addresses and checks same-postal-code dista
 3. Ordinary string conversion here turns an unmapped null mode into the text None, which survives cleanup.
 4. A blank text mode is removed.
 
-**Evidence** [e_waybill.py L1283–1300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1283-L1300) `EWaybillData.get_data_with_irn`; [transaction_data.py L503–520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L503-L520) `<module>`; [transaction_data.py L219–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L219-L255) `<module>`
+**Edge cases**
+
+- This route builds no item list, so the item limit and line tax rate checks of the direct route do not run.
+- A distance of zero is kept in the payload.
+
+**Evidence** [e_waybill.py L1283–1300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1283-L1300) `EWaybillData.get_data_with_irn`; [transaction_data.py L503–520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L503-L520) `<module>`; [transaction_data.py L219–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L219-L255) `<module>`; [e_waybill.py L1269–1281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1269-L1281) `EWaybillData.get_data`
 
 **Tests cited** `TestEWaybill.test_generate_e_waybill_with_irn_ignores_e_waybill_outage`
 
@@ -2074,6 +2136,11 @@ The builder checks linkage and cancellation time before returning number, reason
 
 - A missing waybill number prevents the operation.
 - A deadline strictly before now prevents cancellation and reports the 24-hour limit.
+
+**Edge cases**
+
+- The remark is sent as entered, without character filtering or length limits.
+- A reason outside the four listed values fails the direct code lookup.
 
 **Evidence** [e_waybill.py L1302–1310](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1302-L1310) `EWaybillData.get_data_for_cancellation`; [e_waybill.py L63–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L63-L68) `<module>`; [e_waybill.py L1480–1482](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1480-L1482) `EWaybillData.validate_if_e_waybill_is_set`; [e_waybill.py L1535–1544](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1535-L1544) `EWaybillData.validate_if_ewaybill_can_be_cancelled`; [data.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L151-L166) `<module>`
 
@@ -2139,6 +2206,11 @@ Carrier reassignment requires a linked waybill. A missing expiry or one equal to
 - A missing waybill number prevents the operation.
 - A known expiry strictly before now prevents modification.
 
+**Edge cases**
+
+- The new registration is not checked for format here and may be sent empty.
+- Transport mode and vehicle details are neither required nor sent.
+
 **Evidence** [e_waybill.py L1331–1338](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1331-L1338) `EWaybillData.get_update_transporter_data`; [e_waybill.py L1480–1482](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1480-L1482) `EWaybillData.validate_if_e_waybill_is_set`; [e_waybill.py L1484–1489](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1484-L1489) `EWaybillData.check_e_waybill_validity`
 
 **Tests cited** `TestEWaybill.test_get_update_transporter_data`
@@ -2199,12 +2271,14 @@ After shared transaction checks the builder requires an unlinked document, check
 **Conditions**
 
 - After shared transaction checks the builder requires an unlinked document, checks applicability and finally checks the purchase bill number.
+- Before any of these checks, constructing the builder requires waybills to be enabled and the document type to be one of the supported ones, as in [I-EINV-EWB-303](/kb/rules/i-einv-ewb-3/#i-einv-ewb-303).
 
 **Refused when**
 
 - An existing waybill produces an already-generated error identifying the document.
+- A document type outside the supported list is rejected and named.
 
-**Evidence** [e_waybill.py L1376–1388](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1376-L1388) `EWaybillData.validate_transaction`
+**Evidence** [e_waybill.py L1376–1388](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1376-L1388) `EWaybillData.validate_transaction`; [e_waybill.py L1472–1478](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1472-L1478) `EWaybillData.validate_doctype_for_e_waybill`; [e_waybill.py L1260–1267](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1260-L1267) `EWaybillData.__init__`
 
 **Tests cited** `TestEWaybill.test_validate_transaction`
 
@@ -2420,6 +2494,11 @@ The input must be truthy. A truthy existing distance is an inclusive maximum. A 
 **Edge cases**
 
 - A zero existing value skips that cap and this comparison supplies no positive lower bound for negative input.
+- The entered value is compared with the stored distance before conversion, so a text value against a stored number raises a type error instead of the intended message.
+
+**Porting notes**
+
+- Convert the entered distance to a number before comparing it with the stored distance.
 
 **Evidence** [e_waybill.py L1515–1524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1515-L1524) `EWaybillData.validate_remaining_distance`
 
@@ -2545,6 +2624,7 @@ The first goods code outside prefix 99 supplies `main_hsn_code`. Normal Sales In
 
 - The first goods code outside prefix 99 supplies `main_hsn_code`.
 - Their returns use O and subtype 8 with Purchase Return description, using `OTH` for the invoice and `CHL` for the receipt.
+- These values are defaults; the foreign and Bill of Supply overrides in [I-EINV-EWB-323](/kb/rules/i-einv-ewb-3/#i-einv-ewb-323) are applied afterwards.
 
 **Steps**
 
@@ -2587,7 +2667,11 @@ Delivery Note and Stock Entry use CHL and O normally or I on return. Subcontract
 5. Only Delivery Note, Asset Movement and non-return Stock Entry use the transient description, defaulting blank.
 6. Overseas with place of supply 96-Other Countries overrides subtype to 3 and also sets BIL if exporting without GST.
 
-**Evidence** [e_waybill.py L1614–1625](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1614-L1625) `EWaybillData.update_transaction_details`; [e_waybill.py L1648–1686](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1648-L1686) `EWaybillData.update_transaction_details`; [__init__.py L1546–1555](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1546-L1555) `<module>`; [e_waybill.py L1597–1600](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1597-L1600) `EWaybillData.update_transaction_details`; [e_waybill.py L1688–1691](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1688-L1691) `EWaybillData.update_transaction_details`; [__init__.py L604–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L604-L609) `<module>`
+**Edge cases**
+
+- The transient subtype and description exist only when generation inputs were supplied; otherwise the subtype is blank and the online payload drops it.
+
+**Evidence** [e_waybill.py L1614–1625](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1614-L1625) `EWaybillData.update_transaction_details`; [e_waybill.py L1648–1686](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1648-L1686) `EWaybillData.update_transaction_details`; [__init__.py L1546–1555](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1546-L1555) `<module>`; [e_waybill.py L1597–1600](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1597-L1600) `EWaybillData.update_transaction_details`; [e_waybill.py L1688–1691](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1688-L1691) `EWaybillData.update_transaction_details`; [__init__.py L604–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L604-L609) `<module>`; [e_waybill.py L1173–1176](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1173-L1176) `update_transaction`; [e_waybill.py L1924–1939](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1924-L1939) `EWaybillData.get_transaction_data`
 
 **Tests cited** `TestEWaybill.test_e_waybill_for_asset_movement`, `TestEWaybill.test_e_waybill_for_stock_entry`, `TestSubcontractingInwardEWaybill.test_e_waybill_data_for_subcontracting_delivery`, `TestSubcontractingInwardEWaybill.test_e_waybill_data_for_return_raw_material`
 
@@ -2652,6 +2736,7 @@ A distinct shipping destination loads its own address. In sandbox or from Indian
 
 - In sandbox or from Indian date 2099-12-31 it counts as distinct only for different GSTINs or `URP`.
 - Neither difference gives type 1, destination only 2, dispatch only 3 and both 4.
+- The address map first uses `port_address` as the destination for foreign documents and swaps both pairs on returns.
 
 **Steps**
 
@@ -2665,7 +2750,7 @@ A distinct shipping destination loads its own address. In sandbox or from Indian
 
 - In sandbox or from Indian date 2099-12-31 it counts as distinct only for different GSTINs or `URP`.
 
-**Evidence** [e_waybill.py L1725–1745](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1725-L1745) `EWaybillData.set_party_address_details`; [e_waybill.py L1705–1709](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1705-L1709) `EWaybillData.set_party_address_details`; [__init__.py L594–601](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L594-L601) `<module>`; [__init__.py L11–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L11-L11) `<module>`
+**Evidence** [e_waybill.py L1725–1745](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1725-L1745) `EWaybillData.set_party_address_details`; [e_waybill.py L1705–1709](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1705-L1709) `EWaybillData.set_party_address_details`; [__init__.py L594–601](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L594-L601) `<module>`; [__init__.py L11–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L11-L11) `<module>`; [e_waybill.py L1237–1251](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1237-L1251) `get_billing_shipping_address_map`
 
 **Tests cited** `TestEWaybill.test_e_waybill_ship_to_gstin_for_transaction_type_4`, `TestEWaybill.test_e_waybill_for_same_bill_to_and_ship_to_gstin`, `TestEWaybill.test_e_waybill_for_same_bill_to_and_ship_to_gstin_with_dispatch_from`, `TestEWaybill.test_e_waybill_ship_to_gstin_for_unregistered_bill_to_and_ship_to`, `TestEWaybill.test_ship_to_gstin_gated_by_rollout_date`, `TestEWaybill.test_same_bill_to_and_ship_to_gstin_gated_by_rollout_date`
 
@@ -2834,8 +2919,10 @@ Returns and SEZ recipients use the billing destination state, otherwise the inte
 **Edge cases**
 
 - Returns and SEZ recipients use the billing destination state, otherwise the integer place-of-supply code.
+- A special economic zone recipient gives destination state code 96.
+- An Asset Movement receipt is not a return flag, so its destination state comes from place of supply unless the recipient is SEZ.
 
-**Evidence** [e_waybill.py L1859–1888](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1859-L1888) `EWaybillData.get_transaction_data`; [e_waybill.py L1901–1922](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1901-L1922) `EWaybillData.get_transaction_data`; [e_waybill.py L122–123](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L122-L123) `<module>`; [__init__.py L594–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L594-L609) `<module>`; [__init__.py L943–953](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L943-L953) `<module>`; [__init__.py L6–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L11) `<module>`
+**Evidence** [e_waybill.py L1859–1888](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1859-L1888) `EWaybillData.get_transaction_data`; [e_waybill.py L1901–1922](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1901-L1922) `EWaybillData.get_transaction_data`; [e_waybill.py L122–123](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L122-L123) `<module>`; [__init__.py L594–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L594-L609) `<module>`; [__init__.py L943–953](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L943-L953) `<module>`; [__init__.py L6–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L11) `<module>`; [e_waybill.py L1721–1723](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1721-L1723) `EWaybillData.set_party_address_details`
 
 **Tests cited** `TestEWaybill.test_e_waybill_ship_to_gstin_for_transaction_type_4`, `TestEWaybill.test_ship_to_gstin_gated_by_rollout_date`, `TestEWaybill.test_e_waybill_for_inter_state_sales_return`, `TestEWaybill.test_e_waybill_for_sez_outward_invoice`
 
@@ -2921,7 +3008,7 @@ Reported line amount is `taxable_amount` plus `non_taxable_amount`.
 
 `automation` · trigger `before_cancel` · applies to Asset Movement, Delivery Note, Purchase Receipt, Stock Entry, Subcontracting Receipt · India-specific · confidence high
 
-The hook requires a linked number and active API. It runs load hooks then checks automatic cancellation eligibility. Only a qualifying transaction dispatches cancellation by type and name through the after-response or queue path. It needs a linked number, both waybill switches and creation time within one day inclusive. Only after commit does responsive AJAX run after the response, with other calls queued under [I-EINV-EWB-208](/kb/rules/i-einv-ewb-2/#i-einv-ewb-208).
+The hook requires a linked number and active API. It runs load hooks then checks automatic cancellation eligibility. Only a qualifying transaction dispatches cancellation by type and name through the after-response or queue path. It needs a linked number, both waybill switches and creation time within one day inclusive. Only after commit does responsive AJAX run after the response, with other calls queued under [I-EINV-EWB-208](/kb/rules/i-einv-ewb-2/#i-einv-ewb-208). The document cancellation is not undone if the portal call later fails; the failure is logged against the document and the user is alerted.
 
 **Conditions**
 
@@ -2934,7 +3021,11 @@ The hook requires a linked number and active API. It runs load hooks then checks
 2. It runs load hooks then checks automatic cancellation eligibility.
 3. Only a qualifying transaction dispatches cancellation by type and name through the after-response or queue path.
 
-**Evidence** [e_waybill.py L1965–1981](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1965-L1981) `before_cancel`; [hooks.py L169–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L169-L175) `<module>`; [hooks.py L190–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L190-L198) `<module>`; [hooks.py L256–264](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L256-L264) `<module>`; [hooks.py L293–301](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L293-L301) `<module>`; [hooks.py L309–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L309-L318) `<module>`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [e_waybill.py L1993–2002](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1993-L2002) `can_auto_cancel_e_waybill`; [__init__.py L122–163](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L122-L163) `<module>`
+**Edge cases**
+
+- A failed portal cancellation leaves the waybill active on the portal while the document is cancelled.
+
+**Evidence** [e_waybill.py L1965–1981](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1965-L1981) `before_cancel`; [hooks.py L169–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L169-L175) `<module>`; [hooks.py L190–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L190-L198) `<module>`; [hooks.py L256–264](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L256-L264) `<module>`; [hooks.py L293–301](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L293-L301) `<module>`; [hooks.py L309–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L309-L318) `<module>`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [e_waybill.py L1993–2002](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1993-L2002) `can_auto_cancel_e_waybill`; [__init__.py L122–163](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L122-L163) `<module>`; [__init__.py L166–183](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L183) `<module>`
 
 **Tests cited** `TestEWaybill.test_portal_cancel_is_deferred_to_after_commit`, `TestEWaybill.test_portal_cancel_is_enqueued_outside_the_desk`, `TestEWaybill.test_no_auto_cancel_when_setting_disabled`, `TestEWaybill.test_auto_cancel_e_waybill_on_dn_cancel`, `TestEWaybill.test_auto_cancel_e_waybill_on_pr_cancel`, `TestEWaybill.test_auto_cancel_e_waybill_on_se_cancel`
 
@@ -3005,8 +3096,10 @@ Automatic cancellation requires `ewaybill`, `enable_e_waybill` and `auto_cancel_
 **Edge cases**
 
 - On success it invokes cancellation with `reason_for_e_waybill_cancellation` and an empty remark and returns true.
+- A missing creation time blocks automatic cancellation, whereas the manual cancellation check treats it as now and allows it.
+- The empty remark makes the portal request carry the reason text as remark.
 
-**Evidence** [e_waybill.py L1993–2002](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1993-L2002) `can_auto_cancel_e_waybill`; [e_waybill.py L2005–2020](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2005-L2020) `auto_cancel_e_waybill`
+**Evidence** [e_waybill.py L1993–2002](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1993-L2002) `can_auto_cancel_e_waybill`; [e_waybill.py L2005–2020](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2005-L2020) `auto_cancel_e_waybill`; [e_waybill.py L1302–1310](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1302-L1310) `EWaybillData.get_data_for_cancellation`; [e_waybill.py L1535–1544](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1535-L1544) `EWaybillData.validate_if_ewaybill_can_be_cancelled`; [gst_settings.json L617–626](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L617-L626) `<module>`
 
 **Tests cited** `TestEWaybill.test_auto_cancel_e_waybill_on_si_cancel`, `TestEWaybill.test_no_auto_cancel_when_setting_disabled`, `TestEWaybill.test_auto_cancel_e_waybill_on_pi_cancel`
 
@@ -3029,7 +3122,7 @@ The endpoint requires read permission on the named record. It loads the document
 
 **Settings**
 
-- GST Settings — It loads the document and returns `e_waybill_threshold` for interstate supply or delegates to the intrastate resolver.
+- GST Settings `e_waybill_threshold` is the default limit, shipped as 50000, used for interstate supply and for states without an override.
 
 **Refused when**
 
@@ -3038,8 +3131,9 @@ The endpoint requires read permission on the named record. It loads the document
 **Edge cases**
 
 - It loads the document and returns `e_waybill_threshold` for interstate supply or delegates to the intrastate resolver.
+- When the state is exempt the server returns no value and the browser treats the limit as infinite.
 
-**Evidence** [e_waybill.py L2028–2028](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2028-L2028) `<module>`; [e_waybill.py L2029–2033](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2029-L2033) `get_e_waybill_threshold`; [e_waybill.py L2036–2043](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2036-L2043) `_get_e_waybill_threshold`
+**Evidence** [e_waybill.py L2028–2028](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2028-L2028) `<module>`; [e_waybill.py L2029–2033](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2029-L2033) `get_e_waybill_threshold`; [e_waybill.py L2036–2043](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2036-L2043) `_get_e_waybill_threshold`; [gst_settings.json L226–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L226-L233) `<module>`; [e_waybill_actions.js L1294–1314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_waybill_actions.js#L1294-L1314) `<module>`
 
 **Tests cited** `TestEWaybillThreshold.test_inter_state_supply_returns_default_threshold`
 
@@ -3104,13 +3198,15 @@ The mapper indexes `e_waybill_threshold_for_intrastate` by recognized state code
 
 - GST Settings — The mapper indexes `e_waybill_threshold_for_intrastate` by recognized state codes, skipping unknown states and keeping the last row per code.
 - GST Settings — A missing source state entry returns `e_waybill_threshold`.
+- A new state-wise row has `intrastate_applicable` on by default.
 
 **Edge cases**
 
 - A missing source state entry returns `e_waybill_threshold`.
 - A matched row without `intrastate_applicable` returns no threshold and otherwise supplies `intrastate_threshold` even if zero.
+- GST Settings refuses the same state twice, so the last-row rule matters only for data written outside that check.
 
-**Evidence** [e_waybill.py L2046–2061](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2046-L2061) `get_intrastate_threshold`; [e_waybill.py L2064–2078](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2064-L2078) `get_state_code_wise_config`; [__init__.py L101–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L101-L140) `<module>`
+**Evidence** [e_waybill.py L2046–2061](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2046-L2061) `get_intrastate_threshold`; [e_waybill.py L2064–2078](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L2064-L2078) `get_state_code_wise_config`; [__init__.py L101–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L101-L140) `<module>`; [state_wise_e_waybill_threshold.json L1–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/state_wise_e_waybill_threshold/state_wise_e_waybill_threshold.json#L1-L40) `<module>`; [gst_settings.py L116–127](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L116-L127) `GSTSettings.validate_unique_states`
 
 **Tests cited** `TestEWaybillThreshold.test_intra_state_no_state_config_returns_default_threshold`, `TestEWaybillThreshold.test_intra_state_with_custom_threshold`, `TestEWaybillThreshold.test_intra_state_not_applicable_returns_none`
 
@@ -3158,10 +3254,6 @@ Only submitted sales without existing waybill status are classified. A linked nu
 `data-model` · trigger `called-by:DocType` · applies to GST Credential · India-specific · confidence high
 
 GST Credential is a child table without submission. It receives a random hash name.
-
-**Conditions**
-
-- GST Credential is a child table without submission.
 
 **Evidence** [gst_credential.py L8–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.py#L8-L8) `<module>`; [gst_credential.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.json#L1-L8) `<module>`; [gst_credential.json L90–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.json#L90-L107) `<module>`
 
@@ -3225,10 +3317,6 @@ These GST Credential fields are optional unless marked required. `session_expiry
 
 GST HSN Code is a standalone document without submission. Its name comes from `hsn_code`. It tracks changes. It displays `hsn_code` as its title. Quick entry is enabled. Searches use the code and description.
 
-**Conditions**
-
-- GST HSN Code is a standalone document without submission.
-
 **Evidence** [gst_hsn_code.py L15–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L15-L15) `<module>`; [gst_hsn_code.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.json#L1-L8) `<module>`; [gst_hsn_code.json L30–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.json#L30-L85) `<module>`
 
 ---
@@ -3240,11 +3328,6 @@ GST HSN Code is a standalone document without submission. Its name comes from `h
 `permission` · trigger `called-by:DocType` · applies to GST HSN Code · India-specific · confidence high
 
 The GST HSN Code schema grants permissions by role. Users with the All role receive the following rights — read. Users with the Accounts Manager or Accounts User or System Manager or Item Manager or Stock Manager role receive the following rights — create, read, write.
-
-**Conditions**
-
-- Users with the All role receive the following rights — read.
-- Users with the Accounts Manager or Accounts User or System Manager or Item Manager or Stock Manager role receive the following rights — create, read, write.
 
 **Evidence** [gst_hsn_code.py L15–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L15-L15) `<module>`; [gst_hsn_code.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.json#L1-L8) `<module>`; [gst_hsn_code.json L30–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.json#L30-L85) `<module>`
 
@@ -3276,22 +3359,6 @@ GST Settings holds one change-tracked record, supports quick entry and has no su
 
 ---
 
-<a id="i-einv-ewb-350"></a>
-
-### I-EINV-EWB-350 · GST Settings access
-
-`permission` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-The GST Settings schema grants permissions by role. Users with the Accounts Manager or Accounts User or System Manager role receive the following rights — create, read, write.
-
-**Conditions**
-
-- Users with the Accounts Manager or Accounts User or System Manager role receive the following rights — create, read, write.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L1-L8) `<module>`; [gst_settings.json L699–738](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L699-L738) `<module>`
-
----
-
 <a id="i-einv-ewb-351"></a>
 
 ### I-EINV-EWB-351 · GST Settings fields from gst_accounts
@@ -3299,13 +3366,6 @@ The GST Settings schema grants permissions by role. Users with the Accounts Mana
 `data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
 
 These GST Settings fields are optional unless marked required. `gst_accounts` has type Table (GST Account). `round_off_gst_values` has type Check. It defaults to `0`. `hsn_wise_tax_breakup` has type Check. It defaults to `1`. `api_secret` has type Password and is hidden.
-
-**Settings**
-
-- `gst_accounts` has type Table (GST Account).
-- `round_off_gst_values` has type Check. It defaults to `0`.
-- `hsn_wise_tax_breakup` has type Check. It defaults to `1`.
-- `api_secret` has type Password and is hidden.
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L101–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L101-L129) `<module>`
 
@@ -3319,19 +3379,6 @@ These GST Settings fields are optional unless marked required. `gst_accounts` ha
 
 These GST Settings fields are optional unless marked required. `validate_hsn_code` has type Check. It defaults to `1`. `min_hsn_digits` has type Select. Its choices are `4`, `6`, `8`. It defaults to `6`. It is visible when `validate_hsn_code` is on. It is required when `validate_hsn_code` is on. `credentials_tab` has type Tab Break. It is visible when API access is active. `credentials` has type Table (GST Credential). The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
 
-**Conditions**
-
-- `min_hsn_digits` has type Select. Its choices are `4`, `6`, `8`. It defaults to `6`. It is visible when `validate_hsn_code` is on. It is required when `validate_hsn_code` is on.
-- `credentials_tab` has type Tab Break. It is visible when API access is active.
-- The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Settings**
-
-- `validate_hsn_code` has type Check. It defaults to `1`.
-- `min_hsn_digits` has type Select. Its choices are `4`, `6`, `8`. It defaults to `6`. It is visible when `validate_hsn_code` is on. It is required when `validate_hsn_code` is on.
-- `credentials_tab` has type Tab Break. It is visible when API access is active.
-- `credentials` has type Table (GST Credential).
-
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L130–162](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L130-L162) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
 ---
@@ -3343,20 +3390,6 @@ These GST Settings fields are optional unless marked required. `validate_hsn_cod
 `data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
 
 These GST Settings fields are optional unless marked required. `keep_gst_login_till_api_access_ends` has type Check. It defaults to `0`. It is visible when API access is active. It is read-only when `enable_auto_reconciliation` is on. `enable_e_waybill` has type Check. It defaults to `1`. `attach_e_waybill_print` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. `enable_api` has type Check. It defaults to `0`. It is visible when API activation is available. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Conditions**
-
-- `keep_gst_login_till_api_access_ends` has type Check. It defaults to `0`. It is visible when API access is active. It is read-only when `enable_auto_reconciliation` is on.
-- `attach_e_waybill_print` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on.
-- `enable_api` has type Check. It defaults to `0`. It is visible when API activation is available.
-- The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Settings**
-
-- `keep_gst_login_till_api_access_ends` has type Check. It defaults to `0`. It is visible when API access is active. It is read-only when `enable_auto_reconciliation` is on.
-- `enable_e_waybill` has type Check. It defaults to `1`.
-- `attach_e_waybill_print` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on.
-- `enable_api` has type Check. It defaults to `0`. It is visible when API activation is available.
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L163–207](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L163-L207) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
@@ -3370,21 +3403,6 @@ These GST Settings fields are optional unless marked required. `keep_gst_login_t
 
 These GST Settings fields are optional unless marked required. `e_invoice_section` has type Section Break. It is visible when API access is active. `e_invoice_applicable_from` has type Date. It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is off. It is required when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is off. `e_waybill_threshold` has type Currency. It defaults to `50000`. It is visible when `enable_e_waybill` is on. `auto_generate_e_waybill` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. It is read-only when `enable_e_invoice` is on. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
 
-**Conditions**
-
-- `e_invoice_section` has type Section Break. It is visible when API access is active.
-- `e_invoice_applicable_from` has type Date. It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is off. It is required when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is off.
-- `e_waybill_threshold` has type Currency. It defaults to `50000`. It is visible when `enable_e_waybill` is on.
-- `auto_generate_e_waybill` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. It is read-only when `enable_e_invoice` is on.
-- The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Settings**
-
-- `e_invoice_section` has type Section Break. It is visible when API access is active.
-- `e_invoice_applicable_from` has type Date. It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is off. It is required when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is off.
-- `e_waybill_threshold` has type Currency. It defaults to `50000`. It is visible when `enable_e_waybill` is on.
-- `auto_generate_e_waybill` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. It is read-only when `enable_e_invoice` is on.
-
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L208–242](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L208-L242) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
 ---
@@ -3397,19 +3415,6 @@ These GST Settings fields are optional unless marked required. `e_invoice_sectio
 
 These GST Settings fields are optional unless marked required. `fetch_e_waybill_data` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. It is read-only when `attach_e_waybill_print` is on. `auto_generate_e_invoice` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on. `enable_e_invoice` has type Check. It defaults to `0`. `enable_reverse_charge_in_sales` has type Check. It defaults to `0`. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
 
-**Conditions**
-
-- `fetch_e_waybill_data` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. It is read-only when `attach_e_waybill_print` is on.
-- `auto_generate_e_invoice` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on.
-- The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Settings**
-
-- `fetch_e_waybill_data` has type Check. It defaults to `1`. It is visible when API access is active and `enable_e_waybill` is on. It is read-only when `attach_e_waybill_print` is on.
-- `auto_generate_e_invoice` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on.
-- `enable_e_invoice` has type Check. It defaults to `0`.
-- `enable_reverse_charge_in_sales` has type Check. It defaults to `0`.
-
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L243–271](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L243-L271) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
 ---
@@ -3421,19 +3426,6 @@ These GST Settings fields are optional unless marked required. `fetch_e_waybill_
 `data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
 
 These GST Settings fields are optional unless marked required. `enable_e_waybill_from_dn` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `enable_overseas_transactions` has type Check. It defaults to `0`. `other_apis_section` has type Section Break. It is visible when API access is active. `autofill_party_info` has type Check. It defaults to `1`. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch. The autofill control belongs to the section for other APIs.
-
-**Conditions**
-
-- `enable_e_waybill_from_dn` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.
-- `other_apis_section` has type Section Break. It is visible when API access is active.
-- The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Settings**
-
-- `enable_e_waybill_from_dn` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.
-- `enable_overseas_transactions` has type Check. It defaults to `0`.
-- `other_apis_section` has type Section Break. It is visible when API access is active.
-- `autofill_party_info` has type Check. It defaults to `1`.
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L272–298](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L272-L298) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_settings.json L67–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L67-L68) `<module>`
 
@@ -3449,21 +3441,6 @@ These GST Settings fields are optional unless marked required. `enable_e_waybill
 
 These fields have no required flag in the schema. The settings controller separately requires company rows under [I-EINV-EWB-102](/kb/rules/i-einv-ewb-1/#i-einv-ewb-102). `enable_e_waybill_from_pi` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `sandbox_mode` has type Check. It defaults to `0`. It is visible when API access is active. `apply_e_invoice_only_for_selected_companies` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on. `e_invoice_applicable_companies` has type Table (e-Invoice Applicable Company). It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is on. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
 
-**Conditions**
-
-- `enable_e_waybill_from_pi` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.
-- `sandbox_mode` has type Check. It defaults to `0`. It is visible when API access is active.
-- `apply_e_invoice_only_for_selected_companies` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on.
-- `e_invoice_applicable_companies` has type Table (e-Invoice Applicable Company). It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is on.
-- The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Settings**
-
-- `enable_e_waybill_from_pi` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.
-- `sandbox_mode` has type Check. It defaults to `0`. It is visible when API access is active.
-- `apply_e_invoice_only_for_selected_companies` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on.
-- `e_invoice_applicable_companies` has type Table (e-Invoice Applicable Company). It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is on.
-
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L299–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L299-L343) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
 **Audit** round 1: faithful, then none-needed
@@ -3478,19 +3455,6 @@ These fields have no required flag in the schema. The settings controller separa
 
 These GST Settings fields are optional unless marked required. `e_invoice_from_pi_applicable_from` has type Date. It is visible when `enable_e_invoice` is on. `gst_uom_map` has type Table (GST UOM Map). `generate_e_waybill_with_e_invoice` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on. `archive_party_info_days` has type Int. It defaults to `7`. It is visible when `autofill_party_info` is on.
 
-**Conditions**
-
-- `e_invoice_from_pi_applicable_from` has type Date. It is visible when `enable_e_invoice` is on.
-- `generate_e_waybill_with_e_invoice` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on.
-- `archive_party_info_days` has type Int. It defaults to `7`. It is visible when `autofill_party_info` is on.
-
-**Settings**
-
-- `e_invoice_from_pi_applicable_from` has type Date. It is visible when `enable_e_invoice` is on.
-- `gst_uom_map` has type Table (GST UOM Map).
-- `generate_e_waybill_with_e_invoice` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on.
-- `archive_party_info_days` has type Int. It defaults to `7`. It is visible when `autofill_party_info` is on.
-
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L344–375](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L344-L375) `<module>`
 
 ---
@@ -3502,18 +3466,6 @@ These GST Settings fields are optional unless marked required. `e_invoice_from_p
 `data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
 
 These GST Settings fields are optional unless marked required. `gstin_status_refresh_interval` has type Int. It defaults to `30`. It is visible when `validate_gstin_status` is on. `rcm_threshold` has type Currency. It defaults to `5000`. It is visible when `enable_rcm_for_unregistered_supplier` is on. `distribute_expense_with_isd_credit` has type Check. It defaults to `1`. `auto_create_isd_recipient_invoice` has type Check. It defaults to `1`.
-
-**Conditions**
-
-- `gstin_status_refresh_interval` has type Int. It defaults to `30`. It is visible when `validate_gstin_status` is on.
-- `rcm_threshold` has type Currency. It defaults to `5000`. It is visible when `enable_rcm_for_unregistered_supplier` is on.
-
-**Settings**
-
-- `gstin_status_refresh_interval` has type Int. It defaults to `30`. It is visible when `validate_gstin_status` is on.
-- `rcm_threshold` has type Currency. It defaults to `5000`. It is visible when `enable_rcm_for_unregistered_supplier` is on.
-- `distribute_expense_with_isd_credit` has type Check. It defaults to `1`.
-- `auto_create_isd_recipient_invoice` has type Check. It defaults to `1`.
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L376–404](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L376-L404) `<module>`
 
@@ -3527,13 +3479,20 @@ These GST Settings fields are optional unless marked required. `gstin_status_ref
 
 These GST Settings fields are optional unless marked required. `enable_rcm_for_unregistered_supplier` has type Check. It defaults to `0`. `require_supplier_invoice_no` has type Check. It defaults to `1`. `validate_gstin_status` has type Check. It defaults to `1`. `gstn_public_certificate` has type Code and is hidden.
 
-**Settings**
-
-- `enable_rcm_for_unregistered_supplier` has type Check. It defaults to `0`.
-- `require_supplier_invoice_no` has type Check. It defaults to `1`.
-- `validate_gstin_status` has type Check. It defaults to `1`.
-- `gstn_public_certificate` has type Code and is hidden.
-
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L405–431](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L405-L431) `<module>`
+
+---
+
+<a id="i-einv-ewb-361"></a>
+
+### I-EINV-EWB-361 · GST Settings fields from nic_public_key
+
+`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
+
+These GST Settings fields are optional unless marked required. `nic_public_key` has type Code and is hidden. `enable_e_waybill_from_pr` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `enable_auto_reconciliation` has type Check. It defaults to `0`. `purchase_reconciliation_tab` has type Tab Break. It is visible when API access is active. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch. The automatic reconciliation switch belongs to the purchase reconciliation tab.
+
+**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L432–464](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L432-L464) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_settings.json L77–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L77-L79) `<module>`
+
+**Audit** round 1: faithful, then none-needed
 
 ---

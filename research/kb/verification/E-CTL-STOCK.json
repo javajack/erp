@@ -1,23 +1,23 @@
 {
  "package": "E-CTL-STOCK",
  "source": "erpnext",
- "rules": 435,
+ "rules": 449,
  "by_kind": {
-  "validation": 104,
-  "automation": 30,
-  "defaulting": 45,
+  "validation": 107,
+  "automation": 34,
+  "defaulting": 46,
   "data-model": 58,
-  "posting": 19,
+  "posting": 20,
   "calculation": 94,
-  "state": 72,
+  "state": 74,
   "integration": 1,
-  "permission": 4,
+  "permission": 7,
   "report": 8
  },
  "india_specific": 0,
  "confidence": {
-  "high": 430,
-  "medium": 5
+  "high": 440,
+  "medium": 9
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -29,11 +29,14 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1142,
+ "citations": 1429,
  "verifier_version": 2,
- "errors": 0,
+ "errors": 2,
  "warnings": [],
- "error_list": [],
+ "error_list": [
+  "E-CTL-STOCK-293: its cited lines contain 1 refusal sites but 'errors' lists 0; list each refusal, or split the rule",
+  "E-CTL-STOCK-444: its cited lines contain 1 refusal sites but 'errors' lists 0; list each refusal, or split the rule"
+ ],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

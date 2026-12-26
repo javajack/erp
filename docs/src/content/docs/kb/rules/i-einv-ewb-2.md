@@ -43,6 +43,11 @@ Imports skip all work. A truthy supplied response wins, otherwise the transporte
 - A nonempty GSTIN with normalized length other than 15 fails before the service error handler.
 - A bad check digit also fails before non-strict error handling.
 
+**Edge cases**
+
+- The block flag is recalculated on every save ([I-EINV-EWB-468](/kb/rules/i-einv-ewb-4/#i-einv-ewb-468)), so a reply without `is_blocked` clears an existing block.
+- A new record created from a transporter lookup has only the transporter status, with no registration status.
+
 **Evidence** [gstin.py L76–114](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L76-L114) `create_or_update_gstin_status`; [gstin.py L14–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L14-L32) `GSTIN.before_save`; [gstin_info.py L217–230](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L217-L230) `fetch_gstin_status`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`
 
 **Audit** round 1: incomplete, then corrected
@@ -53,9 +58,9 @@ Imports skip all work. A truthy supplied response wins, otherwise the transporte
 
 ### I-EINV-EWB-122 · Backend status check
 
-`automation` · trigger `called-by:get_and_validate_gstin_status` · applies to GSTIN · India-specific · confidence high
+`automation` · trigger `called-by:get_and_validate_gstin_status from transaction validation and other GST document controllers when validate_gstin_status is on` · applies to GSTIN · India-specific · confidence high
 
-Without GSTIN the backend stops. It prefers transaction date to posting date and applies [I-EINV-EWB-126](/kb/rules/i-einv-ewb-2/#i-einv-ewb-126) with document status zero, even for a submitted input. When no refresh is due, it reads GSTIN, status, registration and cancellation dates and validates strictly unless the row or date is missing. Otherwise it queues a short job after commit with the GSTIN and original document, keyed by registration, current date and hour. The callback uses non-strict validation.
+Given a GSTIN and a document, the backend check takes `transaction_date`, else `posting_date`, and asks the refresh policy ([I-EINV-EWB-126](/kb/rules/i-einv-ewb-2/#i-einv-ewb-126)) with document status 0, even for a submitted document. When no refresh is due it reads `gstin`, `status`, `registration_date` and `cancelled_date` of the stored record and validates strictly. This includes the cases where the policy says no because API access is off or sandbox mode is on. When a refresh is due it queues, after commit on the short queue, a job that refreshes the record with the GSTIN and the original document; its job id combines GSTIN, date and hour. The job then takes the document's transaction or posting date and validates non-strictly, so it only logs problems.
 
 **Conditions**
 
@@ -77,7 +82,16 @@ Without GSTIN the backend stops. It prefers transaction date to posting date and
 - Strict validation rejects a missing registration date or a date before registration under [I-EINV-EWB-124](/kb/rules/i-einv-ewb-2/#i-einv-ewb-124).
 - Strict validation rejects cancellation on or before the transaction or another unacceptable status under [I-EINV-EWB-125](/kb/rules/i-einv-ewb-2/#i-einv-ewb-125).
 
-**Evidence** [gstin.py L120–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L120-L153) `get_and_validate_gstin_status`; [gstin.py L184–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L184-L186) `validate_gstin_status`; [gstin.py L226–236](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L236) `is_status_refresh_required`
+**Edge cases**
+
+- With no stored record or no date, strict validation does nothing.
+- A missing date in the job makes the validator return at once.
+
+**Porting notes**
+
+- The job id is set without a deduplication flag, so it does not by itself prevent the same refresh being queued again.
+
+**Evidence** [gstin.py L120–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L120-L153) `get_and_validate_gstin_status`; [gstin.py L184–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L184-L186) `validate_gstin_status`; [gstin.py L226–236](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L236) `is_status_refresh_required`; [gstin.py L103–112](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L103-L112) `create_or_update_gstin_status`; [transaction.py L1690–1695](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1690-L1695) `validate_gstin_status`
 
 ---
 
@@ -87,13 +101,11 @@ Without GSTIN the backend stops. It prefers transaction date to posting date and
 
 `integration` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.get_gstin_status` · applies to GSTIN · India-specific · confidence high
 
-An empty registration returns nothing. The endpoint parses serialized context, defaults missing context to an empty mapping and prefers transaction date over posting date. Unless forced or due for refresh using document status default zero, it returns the stored registration if present. Otherwise it refreshes synchronously with strict errors only for `force_update`. When neither forced nor due, a missing stored row yields no result. Force defaults off and bypasses the refresh policy. Refresh eligibility follows [I-EINV-EWB-126](/kb/rules/i-einv-ewb-2/#i-einv-ewb-126). The synchronous path sends the document to the writer in [I-EINV-EWB-121](/kb/rules/i-einv-ewb-2/#i-einv-ewb-121) without a validation callback.
+An empty registration returns nothing. The endpoint parses serialized context, defaults missing context to an empty mapping and prefers transaction date over posting date. Unless forced or due for refresh using document status default zero, it returns the stored registration if present. Otherwise it refreshes synchronously with strict errors only for `force_update`. When neither forced nor due, a missing stored row yields no result. Force defaults off and bypasses the refresh policy. Refresh eligibility follows [I-EINV-EWB-126](/kb/rules/i-einv-ewb-2/#i-einv-ewb-126). The synchronous path sends the document to the writer in [I-EINV-EWB-121](/kb/rules/i-einv-ewb-2/#i-einv-ewb-121) without a validation callback. No permission check is made.
 
 **Conditions**
 
-- The endpoint parses serialized context, defaults missing context to an empty mapping and prefers transaction date over posting date.
-- Unless forced or due for refresh using document status default zero, it returns the stored registration if present.
-- Otherwise it refreshes synchronously with strict errors only for `force_update`.
+- A nonempty registration is supplied.
 
 **Steps**
 
@@ -104,10 +116,7 @@ An empty registration returns nothing. The endpoint parses serialized context, d
 
 **Edge cases**
 
-- An empty registration returns nothing.
-- The endpoint parses serialized context, defaults missing context to an empty mapping and prefers transaction date over posting date.
-- Unless forced or due for refresh using document status default zero, it returns the stored registration if present.
-- Otherwise it refreshes synchronously with strict errors only for `force_update`.
+- A forced refresh raises lookup errors, while an automatic refresh does not.
 
 **Evidence** [gstin.py L156–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L156-L181) `get_gstin_status`
 
@@ -167,21 +176,31 @@ After passing registration checks, Cancelled status is acceptable only strictly 
 
 ### I-EINV-EWB-126 · Registration refresh policy
 
-`validation` · trigger `called-by:is_status_refresh_required` · applies to GSTIN · India-specific · confidence high
+`validation` · trigger `called-by:get_and_validate_gstin_status, get_gstin_status` · applies to GSTIN · India-specific · confidence high
 
-A refresh requires `validate_gstin_status`, API access under [I-EINV-EWB-001](/kb/rules/i-einv-ewb-1/#i-einv-ewb-001), no sandbox, a transaction date and document status no greater than zero. A missing row or status outside Active and Cancelled then forces refresh. Otherwise the calendar-day difference from `last_updated_on` must reach `gstin_status_refresh_interval`. A missing timestamp becomes today, giving zero days.
+A GSTIN status refresh is needed only when `validate_gstin_status` is on, API access is enabled, sandbox mode is off, a transaction date is given and the document status is not above zero. A missing GSTIN record, or a status other than Active or Cancelled, then forces a refresh. Otherwise a refresh is needed once the calendar days since `last_updated_on` reach `gstin_status_refresh_interval`. A missing update timestamp counts as today, giving zero days.
 
 **Conditions**
 
-- A refresh requires `validate_gstin_status`, API access under [I-EINV-EWB-001](/kb/rules/i-einv-ewb-1/#i-einv-ewb-001), no sandbox, a transaction date and document status no greater than zero.
-- A missing row or status outside Active and Cancelled then forces refresh.
-- Otherwise the calendar-day difference from `last_updated_on` must reach `gstin_status_refresh_interval`.
+- Status validation is on, API access is enabled and sandbox mode is off.
+- A transaction date exists and the document status is not above zero.
+
+**Steps**
+
+1. Return false when any gate fails.
+2. Read the status and last update of the GSTIN record.
+3. Force a refresh for a missing record or an unsettled status, else compare the age in days with the interval.
 
 **Settings**
 
 - GST Settings controls status validation, API access, sandbox mode and the refresh interval.
 
-**Evidence** [gstin.py L226–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L245) `is_status_refresh_required`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `<module>`; [data.py L340–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L340-L347) `<module>`
+**Edge cases**
+
+- The backend validation caller passes no document status, so a submitted document with a date can still ask for a refresh.
+- The interactive status endpoint skips this check entirely when a forced update is requested.
+
+**Evidence** [gstin.py L226–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L245) `is_status_refresh_required`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `<module>`; [data.py L340–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L340-L347) `<module>`; [gstin.py L128–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L128-L139) `get_and_validate_gstin_status`; [gstin.py L171–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L171-L181) `get_gstin_status`
 
 ---
 
@@ -189,34 +208,37 @@ A refresh requires `validate_gstin_status`, API access under [I-EINV-EWB-001](/k
 
 ### I-EINV-EWB-127 · Transporter lookup route
 
-`integration` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.validate_gst_transporter_id` · applies to GSTIN · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.validate_gst_transporter_id; client (transporter id change on transaction forms, supplier form and e-Waybill dialogs)` · applies to GSTIN · India-specific · confidence high
 
-An empty transporter identifier returns immediately. The endpoint parses serialized context and requires `validate_gstin_status`, active API and no sandbox. It prefers any existing registration. On a miss, prefix 88 or a check-digit validation error selects transporter lookup, otherwise it uses registration lookup.
+An empty transporter identifier returns at once. The endpoint parses a serialized document context and requires `validate_gstin_status`, enabled API access and no sandbox mode. It prefers an existing GSTIN record. Otherwise an identifier starting with 88 or failing the check digit is looked up as a transporter identifier and any other one as a registration. A lookup that returns data creates or updates the GSTIN record, bypassing permissions.
 
 **Conditions**
 
-- The endpoint parses serialized context and requires `validate_gstin_status`, active API and no sandbox.
-- On a miss, prefix 88 or a check-digit validation error selects transporter lookup, otherwise it uses registration lookup.
-- API access requires `enable_api` and either `api_secret` or site `ic_api_secret`.
+- The identifier is non-empty.
+- Status validation is on, API access is enabled and sandbox mode is off.
+- The browser helper calls the endpoint only for an identifier of exactly 15 characters.
 
 **Steps**
 
-1. An empty transporter identifier returns immediately.
-2. The endpoint parses serialized context and requires `validate_gstin_status`, active API and no sandbox.
-3. It prefers any existing registration.
-4. On a miss, prefix 88 or a check-digit validation error selects transporter lookup, otherwise it uses registration lookup.
+1. Parse the context.
+2. Use the stored record when present.
+3. Otherwise choose the transporter or registration lookup.
+4. Save the returned data on the GSTIN record.
 
 **Settings**
 
-- GST Settings — The endpoint parses serialized context and requires `validate_gstin_status`, active API and no sandbox.
+- GST Settings `validate_gstin_status`, `sandbox_mode` and the API credentials gate the lookup.
 
 **Edge cases**
 
-- An empty transporter identifier returns immediately.
-- The endpoint parses serialized context and requires `validate_gstin_status`, active API and no sandbox.
-- On a miss, prefix 88 or a check-digit validation error selects transporter lookup, otherwise it uses registration lookup.
+- No lookup is made and no record is written while a data import is running.
+- An existing record is used without a freshness check.
 
-**Evidence** [gstin.py L251–288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L251-L288) `validate_gst_transporter_id`; [gstin.py L311–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L311-L318) `has_gstin_check_digit_failed`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`
+**Porting notes**
+
+- The endpoint has no permission check of its own and can write a GSTIN record.
+
+**Evidence** [gstin.py L251–288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L251-L288) `validate_gst_transporter_id`; [gstin.py L311–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L311-L318) `has_gstin_check_digit_failed`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [utils.js L281–289](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L281-L289) `validate_gst_transporter_id`; [gstin.py L84–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L84-L104) `create_or_update_gstin_status`
 
 **Tests cited** `TestGSTIN.test_validate_gst_transporter_id`
 
@@ -228,23 +250,27 @@ An empty transporter identifier returns immediately. The endpoint parses seriali
 
 `validation` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.validate_gst_transporter_id` · applies to GSTIN · India-specific · confidence medium
 
-No initial record produces no warning. A non-Active registration without transporter status is refreshed as a transporter. The caller immediately reads the result, so a failed second lookup can raise an attribute error. With a result, either Active status suppresses the orange advisory. Otherwise the identifier is flagged as potentially invalid without blocking submission.
+When the first lookup gives no record, nothing is shown. A record that is not Active and has no transporter status is refreshed through the transporter lookup. If either the registration status or the transporter status is then Active, nothing is shown, else an orange message says the identifier seems invalid. The message never blocks saving. The second result is used without a missing-value check, so a second lookup that returns nothing raises an error.
 
 **Conditions**
 
-- A non-Active registration without transporter status is refreshed as a transporter.
-- With a result, either Active status suppresses the orange advisory.
-- Otherwise the identifier is flagged as potentially invalid without blocking submission.
+- A first lookup result exists.
+
+**Steps**
+
+1. Stop when there is no result.
+2. Refresh as transporter when the status is not Active and no transporter status is stored.
+3. Warn unless one of the two statuses is Active.
 
 **Refused when**
 
-- An absent second result fails on status access before the advisory.
+- An empty second lookup fails when its status is read.
 
 **Porting notes**
 
 - The second refresh result is dereferenced without a missing-result check.
 
-**Evidence** [gstin.py L290–308](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L290-L308) `validate_gst_transporter_id`; [gstin.py L262–288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L262-L288) `validate_gst_transporter_id`
+**Evidence** [gstin.py L290–308](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L290-L308) `validate_gst_transporter_id`; [gstin.py L262–288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L262-L288) `validate_gst_transporter_id`; [gstin.py L95–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L95-L96) `create_or_update_gstin_status`
 
 **Tests cited** `TestGSTIN.test_validate_gst_transporter_id`
 
@@ -291,21 +317,26 @@ The expected index is the negative sum modulo the alphabet length.
 
 ### I-EINV-EWB-130 · Record return operation
 
-`state` · trigger `called-by:set_gstr_actions` · applies to GSTR Action · India-specific · confidence high
+`state` · trigger `called-by:GSTR-1 reset, upload, filing status and proceed-to-file handlers; IMS save and reset handlers` · applies to GSTR Action · India-specific · confidence high
 
-Without a token the parent stays unchanged. Otherwise the helper appends request type, request ID, token, current time and any truthy status to actions and saves the parent with link validation suppressed.
+Without a token the parent record is left unchanged. Otherwise a child row is added to its actions with the request type, request id, token and current time, plus the status when one is given. The parent is saved with link validation switched off. The save keeps the normal permission check and validations of the parent.
 
 **Conditions**
 
-- Without a token the parent stays unchanged.
-- Otherwise the helper appends request type, request ID, token, current time and any truthy status to actions and saves the parent with link validation suppressed.
+- A token is present.
+
+**Steps**
+
+1. Stop without a token.
+2. Append the action row.
+3. Switch off link validation and save the parent.
 
 **Edge cases**
 
-- Without a token the parent stays unchanged.
-- Otherwise the helper appends request type, request ID, token, current time and any truthy status to actions and saves the parent with link validation suppressed.
+- An empty status is left off the row.
+- Link checks are skipped because the referenced integration requests may later be purged.
 
-**Evidence** [gstr_action.py L12–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_action/gstr_action.py#L12-L29) `set_gstr_actions`
+**Evidence** [gstr_action.py L12–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_action/gstr_action.py#L12-L29) `set_gstr_actions`; [generate_gstr_1.py L845–845](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L845-L845) `<module>`; [gst_invoice_management_system.py L452–452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py#L452-L452) `<module>`; [gst_invoice_management_system.py L475–475](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py#L475-L475) `<module>`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -347,20 +378,26 @@ Before saving, the document assigns its name from the uppercase form of pan. The
 
 ### I-EINV-EWB-133 · Public PAN cache
 
-`integration` · trigger `api:india_compliance.gst_india.doctype.pan.pan.get_pan_status` · applies to PAN · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.doctype.pan.pan.get_pan_status; client (PAN status on party forms and its refresh button)` · applies to PAN · India-specific · confidence high
 
 Unless forced, a stored status and update time are returned as a pair. A miss or forced lookup calls the disabled fetch path and returns two empty strings when no document results, even if an older record exists.
 
 **Conditions**
 
-- Unless forced, a stored status and update time are returned as a pair.
-- A miss or forced lookup calls the disabled fetch path and returns two empty strings when no document results, even if an older record exists.
+- Without a forced update, a stored PAN record answers the call.
+- The browser asks only when the PAN has exactly 10 characters.
+
+**Steps**
+
+1. Return the stored status and time unless forced.
+2. Otherwise run the fetch, which is strict only when forced.
+3. Return the new values, or two empty strings when nothing was fetched.
 
 **Edge cases**
 
-- A miss or forced lookup calls the disabled fetch path and returns two empty strings when no document results, even if an older record exists.
+- A forced refresh returns two empty strings even if an older record exists, because the fetch path is disabled.
 
-**Evidence** [pan.py L52–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L52-L66) `get_pan_status`; [pan.py L69–73](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L69-L73) `fetch_and_update_pan_status`; [pan.py L113–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L113-L120) `fetch_pan_status`
+**Evidence** [pan.py L52–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L52-L66) `get_pan_status`; [pan.py L69–73](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L69-L73) `fetch_and_update_pan_status`; [pan.py L113–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L113-L120) `fetch_pan_status`; [utils.js L236–241](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L236-L241) `set_pan_status`
 
 ---
 
@@ -481,19 +518,24 @@ Validation checks a supplied GSTIN after local uppercasing and trimming for leng
 
 `validation` · trigger `validate` · applies to Turnover Record · India-specific · confidence high
 
-Within company and state an existing different record conflicts when its start is no later than the proposed end and its end is no earlier than the proposed start. Sharing a boundary counts even across different registrations. The existence query returns one matching name without ordering, so any one conflict can supply the link.
+A turnover record conflicts with another record of the same company and GST state when the other starts no later than this one ends and ends no earlier than this one starts. The record itself is excluded from the search. Sharing a boundary date counts, and the registration number plays no part. Any one conflicting record stops the save and is linked in the message.
 
 **Conditions**
 
-- Within company and state an existing different record conflicts when its start is no later than the proposed end and its end is no earlier than the proposed start.
+- The check runs on every save.
 
 **Refused when**
 
 - An overlap stops saving and links the existing turnover record.
 
+**Edge cases**
+
+- Nothing checks that the start date is on or before the end date.
+- The search has no ordering, so which conflict is linked is not fixed.
+
 **Evidence** [turnover_record.py L37–53](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L37-L53) `TurnoverRecord.validate_duplicate_record`; [database.py L1320–1353](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L1320-L1353) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L367–371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L367-L371) `<module>`
 
-**Tests cited** `TestTurnoverRecord.test_record_validations`, `TestTurnoverRecord.test_each_company_keeps_its_own_turnover_for_a_state`
+**Tests cited** `TestTurnoverRecord.test_record_validations`
 
 ---
 
@@ -517,15 +559,13 @@ The record joins the third and fourth characters of each date representation wit
 
 ### I-EINV-EWB-140 · Turnover reference period
 
-`calculation` · trigger `called-by:get_relevant_period, get_turnover_amount` · applies to Turnover Record · India-specific · confidence high
+`calculation` · trigger `called-by:get_turnover_amount, upsert_turnover_record, the ISD distribution recipient lookup and the turnover backfill patch` · applies to Turnover Record · India-specific · confidence high
 
 The period helper uses the posting date or today. From cached active fiscal years without a company filter, ordered by descending start date, it takes the first year containing that day inclusively and shifts both boundaries back one year. The separate amount reader calls this helper and returns one amount for the company and state where start is no later than period end and end is no earlier than period start. Creation descending selects one match without proration, and no match yields null.
 
 **Conditions**
 
-- From cached active fiscal years without a company filter, ordered by descending start date, it takes the first year containing that day inclusively and shifts both boundaries back one year.
-- The separate amount reader calls this helper and returns one amount for the company and state where start is no later than period end and end is no earlier than period start.
-- Creation descending selects one match without proration, and no match yields null.
+- The posting date, or today when none is given, must fall in an active fiscal year.
 
 **Steps**
 
@@ -538,13 +578,18 @@ The period helper uses the posting date or today. From cached active fiscal year
 
 - A date outside all active fiscal years raises a fiscal-year error identifying the date.
 
+**Edge cases**
+
+- The ISD distribution form replaces the recipient branch turnover with this result, so a missing record clears the value; it does so only when a party address and company are set.
+- The fiscal year lookup is not restricted to the company.
+
 **Formula**
 
 The start and end are each the corresponding fiscal boundary minus one calendar year.
 
-**Evidence** [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `get_relevant_period`; [turnover_record.py L65–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L65-L75) `get_turnover_amount`; [utils.py L66–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L66-L96) `<module>`; [utils.py L99–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L99-L170) `<module>`; [database.py L543–555](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L543-L555) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L279–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L279-L303) `<module>`; [query.py L1473–1491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1473-L1491) `<module>`
+**Evidence** [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `get_relevant_period`; [turnover_record.py L65–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L65-L75) `get_turnover_amount`; [utils.py L66–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L66-L96) `<module>`; [utils.py L99–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L99-L170) `<module>`; [database.py L543–555](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L543-L555) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L279–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L279-L303) `<module>`; [query.py L1473–1491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1473-L1491) `<module>`; [isd.py L343–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L343-L348) `_resolve_recipient_branch_turnover`
 
-**Tests cited** `TestTurnoverRecord.test_relevant_period_is_the_preceding_financial_year`, `TestTurnoverRecord.test_lookup_resolves_a_record_filed_for_part_of_the_relevant_period`
+**Tests cited** `TestTurnoverRecord.test_relevant_period_is_the_preceding_financial_year`, `TestTurnoverRecord.test_lookup_resolves_a_record_filed_for_part_of_the_relevant_period`, `TestTurnoverRecord.test_each_company_keeps_its_own_turnover_for_a_state`
 
 **Audit** round 1: inaccurate, then corrected
 
@@ -554,22 +599,32 @@ The start and end are each the corresponding fiscal boundary minus one calendar 
 
 ### I-EINV-EWB-141 · Turnover upsert
 
-`state` · trigger `called-by:upsert_turnover_record` · applies to Turnover Record · India-specific · confidence high
+`state` · trigger `called-by:_upsert_turnover_records (queued after ISD bulk invoice creation) and the turnover backfill patch` · applies to Turnover Record · India-specific · confidence high
 
-For the prior fiscal period in [I-EINV-EWB-140](/kb/rules/i-einv-ewb-2/#i-einv-ewb-140), a truthy GSTIN overrides the supplied state using its first two characters. The worker strips commas from string amounts and converts to float, using zero for null or ordinary conversion failure. It rounds once using the currency precision in [I-EINV-EWB-431](/kb/rules/i-einv-ewb-4/#i-einv-ewb-431). For the first company and state overlap in creation-descending order it changes only the amount before saving. Otherwise it inserts company, registration, state, period and amount. Both writes ignore permissions and log and suppress write exceptions with identifying filters, while period, rounding and lookup failures precede the handler. The state lookup left-pads the prefix with zeros to two characters and returns the first matching state name or no value.
+For the prior fiscal period, a supplied GSTIN replaces the given state with the state of its first two digits, and the amount is converted and rounded to the field precision. If a record of the same company and state overlaps the period, only its amount is changed and saved. Otherwise a new record is inserted. Both writes bypass permissions but run the record validations. A failed write, including a negative amount or a missing state, is logged and swallowed, leaving the old figure.
 
 **Conditions**
 
-- For the prior fiscal period in [I-EINV-EWB-140](/kb/rules/i-einv-ewb-2/#i-einv-ewb-140), a truthy GSTIN overrides the supplied state using its first two characters.
-- The worker strips commas from string amounts and converts to float, using zero for null or ordinary conversion failure.
-- For the first company and state overlap in creation-descending order it changes only the amount before saving.
-- Otherwise it inserts company, registration, state, period and amount.
-- Both writes ignore permissions and log and suppress write exceptions with identifying filters, while period, rounding and lookup failures precede the handler.
+- A turnover record upsert is requested.
+
+**Steps**
+
+1. Derive the relevant period.
+2. Override the state from the GSTIN when given.
+3. Convert and round the amount.
+4. Update the overlapping record, else insert.
+5. Log any write failure.
 
 **Refused when**
 
-- An invalid rounding method propagates before the write.
-- Document write failures are logged and suppressed.
+- A negative amount is refused by the field rule and only logged.
+- Other write failures are logged with company, period, state and GSTIN and are not raised.
+- Period, rounding and lookup errors happen before the handler and propagate.
+
+**Edge cases**
+
+- An update leaves the stored GSTIN and dates as they are, so another registration in the same state overwrites the amount.
+- The bulk distribution queues one upsert for every row with non-zero turnover, even when that row invoice failed to save.
 
 **Porting notes**
 
@@ -579,9 +634,9 @@ For the prior fiscal period in [I-EINV-EWB-140](/kb/rules/i-einv-ewb-2/#i-einv-e
 
 Stored turnover is the converted signed amount rounded at the amount field precision.
 
-**Evidence** [turnover_record.py L78–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L78-L116) `upsert_turnover_record`; [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `get_relevant_period`; [__init__.py L69–76](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L69-L76) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [database.py L543–555](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L543-L555) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L279–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L279-L303) `<module>`; [query.py L1473–1491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1473-L1491) `<module>`
+**Evidence** [turnover_record.py L78–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L78-L116) `upsert_turnover_record`; [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `get_relevant_period`; [__init__.py L69–76](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L69-L76) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [database.py L543–555](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L543-L555) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L279–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L279-L303) `<module>`; [query.py L1473–1491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1473-L1491) `<module>`; [document.py L1134–1139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1134-L1139) `Document._validate_non_negative`; [isd.py L575–582](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L575-L582) `_upsert_turnover_records`; [isd.py L502–524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L502-L524) `<module>`; [turnover_record.json L36–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.json#L36-L43) `<module>`
 
-**Tests cited** `TestTurnoverRecord.test_upsert_updates_the_overlapping_record`
+**Tests cited** `TestTurnoverRecord.test_upsert_updates_the_overlapping_record`, `TestTurnoverRecord.test_record_validations`
 
 ---
 
@@ -589,7 +644,7 @@ Stored turnover is the converted signed amount rounded at the amount field preci
 
 ### I-EINV-EWB-142 · Sales turnover backfill
 
-`calculation` · trigger `called-by:get_turnover_from_sales_invoices` · applies to Turnover Record · India-specific · confidence high
+`calculation` · trigger `called-by:get_turnover_by_gstin in the turnover backfill patch` · applies to Turnover Record · India-specific · confidence high
 
 Missing GSTIN returns zero. Otherwise the query joins submitted in-scope Sales Invoices to their items, with optional original invoice and refund totals grouped by parent. It requires the company GSTIN and applies company and each inclusive posting date bound only when supplied. It orders by posting date, invoice name and item code descending without a limit. The outer sum uses all signed item taxable values, including returns, without refund subtraction or currency conversion. It converts the sum to float without additional rounding, returning zero for a null sum.
 
@@ -601,11 +656,17 @@ Missing GSTIN returns zero. Otherwise the query joins submitted in-scope Sales I
 - The outer sum uses all signed item taxable values, including returns, without refund subtraction or currency conversion.
 - It converts the sum to float without additional rounding, returning zero for a null sum.
 
+**Edge cases**
+
+- No GST treatment filter is applied, so nil-rated, exempt, non-GST and export lines all count.
+- Credit notes reduce the sum through their negative values.
+- The patch records a figure only when the sum is non-zero.
+
 **Formula**
 
 Turnover is the sum of signed item taxable values in the filtered base query.
 
-**Evidence** [turnover_record.py L119–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L119-L132) `get_turnover_from_sales_invoices`; [gstr_1_data.py L81–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L81-L116) `<module>`; [gstr_1_data.py L139–177](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L139-L177) `<module>`; [gstr_1_data.py L117–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L117-L138) `<module>`; [gstr_1_data.py L179–188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L179-L188) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`
+**Evidence** [turnover_record.py L119–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L119-L132) `get_turnover_from_sales_invoices`; [gstr_1_data.py L81–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L81-L116) `<module>`; [gstr_1_data.py L139–177](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L139-L177) `<module>`; [gstr_1_data.py L117–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L117-L138) `<module>`; [gstr_1_data.py L179–188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L179-L188) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [create_turnover_records_for_isd_recipients.py L38–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/v15/create_turnover_records_for_isd_recipients.py#L38-L40) `get_turnover_by_gstin`
 
 ---
 
@@ -619,7 +680,7 @@ Both lists hide the name column and offer navigation only for rows with `referen
 
 **Conditions**
 
-- Both lists hide the name column and offer navigation only for rows with `reference_name`.
+- The row has a `reference_name`.
 
 **Evidence** [e_invoice_log_list.js L4–24](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_invoice_log/e_invoice_log_list.js#L4-L24) `<module>`; [e_waybill_log_list.js L4–24](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log_list.js#L4-L24) `<module>`
 
@@ -632,11 +693,6 @@ Both lists hide the name column and offer navigation only for rows with `referen
 `automation` · trigger `client` · applies to e-Waybill Log · India-specific · confidence high
 
 On refresh the form offers a server fetch by log name. It freezes the interface during retrieval, then refreshes the form and displays success on callback.
-
-**Conditions**
-
-- On refresh the form offers a server fetch by log name.
-- It freezes the interface during retrieval, then refreshes the form and displays success on callback.
 
 **Evidence** [e_waybill_log.js L4–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.js#L4-L19) `<module>`
 
@@ -652,14 +708,13 @@ Only saved classifications offer bulk tax updates. The browser asks for confirma
 
 **Conditions**
 
-- Only saved classifications offer bulk tax updates.
-- The browser asks for confirmation of replacement across matching items before sending the current taxes and record name.
+- The classification record is already saved and the user confirms the prompt.
 
 **Steps**
 
-1. Only saved classifications offer bulk tax updates.
-2. The browser asks for confirmation of replacement across matching items before sending the current taxes and record name.
-3. A truthy response triggers a scheduling notice.
+1. Ask for confirmation.
+2. Send the current taxes and record name to the server method.
+3. Show the scheduling notice when the response is truthy.
 
 **Evidence** [gst_hsn_code.js L4–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.js#L4-L30) `<module>`
 
@@ -712,7 +767,7 @@ Only `can_show_promo` displays the blue account-page link on load. Dismissing it
 
 **Conditions**
 
-- Only `can_show_promo` displays the blue account-page link on load.
+- The form load data carries `can_show_promo`.
 
 **Evidence** [gst_settings.js L81–95](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L81-L95) `<module>`; [gst_settings.js L35–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L35-L35) `<module>`
 
@@ -728,22 +783,21 @@ Refresh offers category repair only with write access, the missing-category flag
 
 **Conditions**
 
-- Refresh offers category repair only with write access, the missing-category flag, active API and `autofill_party_info`.
-- The saved browser settings must enable API access and supply a secret or a configuration flag.
+- The user has write permission on GST Settings, the load data reports addresses without a category, the API is enabled with a secret or boot flag, and `autofill_party_info` is on.
 
 **Steps**
 
-1. Refresh offers category repair only with write access, the missing-category flag, active API and `autofill_party_info`.
-2. A confirmation launches the server job.
-3. The address link opens the list filtered to unset category.
+1. Show the repair button.
+2. On click, show a confirmation whose action queues the server job and closes on success.
+3. On the address link, open the Address list filtered to an unset category.
 
 **Settings**
 
-- GST Settings — Refresh offers category repair only with write access, the missing-category flag, active API and `autofill_party_info`.
+- GST Settings `enable_api` and `autofill_party_info` must be on for the button to appear.
 
-**Edge cases**
+**Porting notes**
 
-- Refresh offers category repair only with write access, the missing-category flag, active API and `autofill_party_info`.
+- Each use of the button attaches another document-wide click handler for the address link.
 
 **Evidence** [gst_settings.js L97–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L97-L130) `<module>`; [gst_settings.js L36–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L36-L40) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
@@ -759,16 +813,15 @@ Changes to `enable_e_invoice`, `auto_generate_e_invoice` or `generate_e_waybill_
 
 **Conditions**
 
-- Otherwise `auto_generate_e_waybill` takes the conjunction of automatic invoicing and combined generation and `auto_cancel_e_waybill` copies `auto_cancel_e_invoice`.
+- Changes to the three invoicing switches take effect only while `enable_e_invoice` is on. Changes to invoice cancellation or its reason are copied unconditionally.
 
 **Settings**
 
-- GST Settings — Changes to `enable_e_invoice`, `auto_generate_e_invoice` or `generate_e_waybill_with_e_invoice` do nothing while invoicing is off.
-- GST Settings — Otherwise `auto_generate_e_waybill` takes the conjunction of automatic invoicing and combined generation and `auto_cancel_e_waybill` copies `auto_cancel_e_invoice`.
+- GST Settings `auto_generate_e_waybill`, `auto_cancel_e_waybill` and `reason_for_e_waybill_cancellation` are overwritten from their invoice counterparts.
 
 **Edge cases**
 
-- Otherwise `auto_generate_e_waybill` takes the conjunction of automatic invoicing and combined generation and `auto_cancel_e_waybill` copies `auto_cancel_e_invoice`.
+- Turning e-invoicing off leaves the waybill switches at their last values.
 
 **Evidence** [gst_settings.js L49–53](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L49-L53) `<module>`; [gst_settings.js L132–149](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L132-L149) `<module>`
 
@@ -782,10 +835,6 @@ Changes to `enable_e_invoice`, `auto_generate_e_invoice` or `generate_e_waybill_
 
 Refresh disables form editing but exposes separate document calls for registration and transporter status refresh.
 
-**Conditions**
-
-- Refresh disables form editing but exposes separate document calls for registration and transporter status refresh.
-
 **Evidence** [gstin.js L4–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.js#L4-L16) `<module>`
 
 ---
@@ -797,10 +846,6 @@ Refresh disables form editing but exposes separate document calls for registrati
 `permission` · trigger `client` · applies to PAN · India-specific · confidence high
 
 Refresh disables editing on the PAN form. The browser does not install the inactive refresh button.
-
-**Conditions**
-
-- Refresh disables editing on the PAN form.
 
 **Evidence** [pan.js L4–12](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.js#L4-L12) `<module>`
 
@@ -816,9 +861,8 @@ Only a new record defaults the company from the user and both dates from today's
 
 **Conditions**
 
-- Only a new record defaults the company from the user and both dates from today's fiscal year.
-- An absent fiscal result leaves the date inputs undefined.
-- Both dates require completed setup and a boot fiscal year containing today.
+- The record is new.
+- A date default needs completed setup and a boot fiscal year containing today.
 
 **Edge cases**
 
@@ -838,7 +882,6 @@ Refresh populates states from boot and queries GSTIN options by company, using e
 
 **Conditions**
 
-- Refresh populates states from boot and queries GSTIN options by company, using empty lists for missing state options or an empty server result.
 - The registration query needs a selected company and permission to read it.
 
 **Refused when**
@@ -848,7 +891,7 @@ Refresh populates states from boot and queries GSTIN options by company, using e
 
 **Edge cases**
 
-- Refresh populates states from boot and queries GSTIN options by company, using empty lists for missing state options or an empty server result.
+- An empty server result gives an empty option list.
 
 **Evidence** [turnover_record.js L15–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.js#L15-L31) `<module>`; [utils.js L135–156](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L135-L156) `<module>`; [__init__.py L236–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L236-L269) `<module>`; [utils.js L371–376](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L371-L376) `<module>`; [__init__.py L1402–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1402-L1429) `<module>`; [qb_query.py L26–47](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L26-L47) `<module>`; [qb_query.py L156–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L156-L181) `<module>`; [qb_query.py L194–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L194-L213) `<module>`; [query.py L342–345](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L342-L345) `<module>`; [query.py L358–371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L358-L371) `<module>`; [query.py L1336–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1369) `<module>`; [address.json L241–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.json#L241-L242) `<module>`; [utils.py L114–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L132) `<module>`
 
@@ -864,8 +907,7 @@ The endpoint parses a serialized document context before checking the session us
 
 **Conditions**
 
-- The endpoint parses a serialized document context before checking the session user.
-- Only users with Desk access can request GSTIN information, with error propagation enabled by default.
+- The session user has Desk access.
 
 **Refused when**
 
@@ -883,12 +925,13 @@ The endpoint parses a serialized document context before checking the session us
 
 `integration` · trigger `called-by:_get_gstin_info` · applies to GSTIN · India-specific · confidence high
 
-The service validates a trimmed uppercase registration and returns an empty mapping for no input. It prefers an archived response. Only on a miss does the shared `gst_server_error` cache suppress retrieval. A live public lookup schedules a long registration update using the formatted response. It queues this worker immediately with a formatted status reply, without requesting after-commit deferral.
+The service validates a trimmed uppercase registration and returns an empty mapping for no input. It prefers an archived response. Only on a miss does the shared `gst_server_error` cache suppress retrieval. A live public lookup immediately queues a status update on the long queue with a formatted reply, without after-commit deferral. An archived hit queues no update. A reply for a registration the portal does not know is accepted and marked Invalid rather than raised.
 
 **Conditions**
 
 - The service validates a trimmed uppercase registration and returns an empty mapping for no input.
 - Only on a miss does the shared `gst_server_error` cache suppress retrieval.
+- The browser-facing endpoint parses a serialized document context and requires the session user to have Desk access before this service runs.
 
 **Steps**
 
@@ -896,17 +939,21 @@ The service validates a trimmed uppercase registration and returns an empty mapp
 2. It prefers an archived response.
 3. Only on a miss does the shared `gst_server_error` cache suppress retrieval.
 4. A live public lookup schedules a long registration update using the formatted response.
+5. An archived hit returns without contacting the portal or queueing a status update.
 
 **Refused when**
 
 - A nonempty registration of length other than 15 fails before lookup.
 - An invalid check digit prevents retrieval.
+- A user without Desk access is refused with a permission error at the endpoint.
 
 **Edge cases**
 
-- The service validates a trimmed uppercase registration and returns an empty mapping for no input.
+- The cached server failure returns an empty mapping even when the caller asked for errors.
+- The public lookup is unsupported in sandbox mode and follows the chosen error policy.
+- For the portal code FO8000 the reply carries the queried registration with status Invalid.
 
-**Evidence** [gstin_info.py L62–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L62-L79) `_get_gstin_info`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [gstin_info.py L266–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L266-L279) `get_formatted_response_for_status`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`
+**Evidence** [gstin_info.py L62–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L62-L79) `_get_gstin_info`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [gstin_info.py L266–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L266-L279) `get_formatted_response_for_status`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`; [public.py L17–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L17-L19) `PublicAPI.setup`; [public.py L45–60](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L45-L60) `PublicAPI.is_ignored_error`; [gstin_info.py L51–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L51-L59) `get_gstin_info`
 
 **Tests cited** `TestGstinInfo.test_get_gstin_info`
 
@@ -943,13 +990,18 @@ A provider server failure caches `gst_server_error` for 60 seconds even in stric
 
 `defaulting` · trigger `called-by:_get_gstin_info` · applies to GSTIN · India-specific · confidence high
 
-The display name uses a truthy trade name only for Proprietorship or Hindu Undivided Family, otherwise the legal name. Either choice is title-cased with an empty fallback, keeping SEZ, GST, CGST, SGST, IGST, CESS and HSN uppercase and preserving words ending in IDC in the all-capitals branch. Legal and trade fields retain raw text or empty strings. The result includes GSTIN, category and status. Only a truthy primary address creates the address list, with that address first and separately exposed as permanent.
+The display name uses a truthy trade name only for Proprietorship or Hindu Undivided Family, otherwise the legal name. Either choice is title-cased with an empty fallback, keeping SEZ, GST, CGST, SGST, IGST, CESS and HSN uppercase and preserving words ending in IDC in the all-capitals branch. Legal and trade fields retain raw text or empty strings. The result includes GSTIN, category and status. Only a truthy primary address creates the address list, with that address first and separately exposed as permanent, followed by any additional addresses. Without a primary address the additional ones are ignored.
 
 **Conditions**
 
 - The display name uses a truthy trade name only for Proprietorship or Hindu Undivided Family, otherwise the legal name.
 - Either choice is title-cased with an empty fallback, keeping SEZ, GST, CGST, SGST, IGST, CESS and HSN uppercase and preserving words ending in IDC in the all-capitals branch.
 - Only a truthy primary address creates the address list, with that address first and separately exposed as permanent.
+- Without a primary address no address list is returned.
+
+**Edge cases**
+
+- Additional addresses are ignored when the primary address is absent.
 
 **Evidence** [gstin_info.py L92–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L92-L111) `_get_gstin_info`; [gstin_info.py L41–42](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L41-L42) `<module>`; [__init__.py L973–989](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L973-L989) `<module>`; [__init__.py L13–13](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L13-L13) `<module>`
 
@@ -997,13 +1049,13 @@ A zero or missing `archive_party_info_days` disables reuse. Otherwise the query 
 
 **Settings**
 
-- GST Settings archive days define the rolling cutoff.
+- GST Settings `archive_party_info_days` sets the rolling cutoff; its shipped default is 7 and zero disables reuse.
 
 **Porting notes**
 
 - The GSTIN is a substring match in the request data. Modification time filters results but does not rank them.
 
-**Evidence** [gstin_info.py L114–144](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L114-L144) `get_archived_gstin_info`; [base.py L29–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L29-L29) `<module>`; [public.py L9–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L9-L11) `<module>`; [database.py L543–555](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L543-L555) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L279–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L279-L303) `<module>`; [query.py L1473–1491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1473-L1491) `<module>`
+**Evidence** [gstin_info.py L114–144](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L114-L144) `get_archived_gstin_info`; [base.py L29–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L29-L29) `<module>`; [public.py L9–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L9-L11) `<module>`; [database.py L543–555](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L543-L555) `<module>`; [database.py L590–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L590-L619) `<module>`; [database.py L687–701](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L701) `<module>`; [query.py L279–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L279-L303) `<module>`; [query.py L1473–1491](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1473-L1491) `<module>`; [gst_settings.json L368–375](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L368-L375) `<module>`
 
 ---
 
@@ -1102,7 +1154,12 @@ GSTIN validation occurs outside service error handling. A cached server failure 
 - Sandbox public lookup raises an unsupported-operation error subject to the selected error policy.
 - Strict service failures propagate to the caller.
 
-**Evidence** [gstin_info.py L217–250](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L217-L250) `fetch_gstin_status`; [gstin_info.py L266–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L266-L279) `get_formatted_response_for_status`; [gst_settings.py L163–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L163-L181) `GSTSettings.get_gstin_with_credentials`; [public.py L17–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L17-L19) `PublicAPI.setup`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`; [gstin_info.py L252–263](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L252-L263) `fetch_gstin_status`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`
+**Edge cases**
+
+- The invoice portal client needs the API and the job scheduler enabled; a reply carrying a tolerated portal error code has no status or dates.
+- The public lookup also needs the API enabled.
+
+**Evidence** [gstin_info.py L217–250](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L217-L250) `fetch_gstin_status`; [gstin_info.py L266–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L266-L279) `get_formatted_response_for_status`; [gst_settings.py L163–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L163-L181) `GSTSettings.get_gstin_with_credentials`; [public.py L17–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L17-L19) `PublicAPI.setup`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`; [gstin_info.py L252–263](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L252-L263) `fetch_gstin_status`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [e_invoice.py L59–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L59-L61) `EInvoiceAPI.setup`; [e_invoice.py L20–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L20-L35) `<module>`; [base.py L66–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L66-L69) `BaseAPI.__init__`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -1160,8 +1217,10 @@ Disabled `enable_e_waybill` or no matching credential registration returns no re
 
 - Disabled `enable_e_waybill` or no matching credential registration returns no result.
 - Otherwise the service uses that company registration to fetch transporter details and maps truthy `transin` to Active and other replies to Invalid.
+- When the portal answers that it could not retrieve details for the registration, the reply has no `transin` and is reported Invalid.
+- Unlike the status lookup, this function neither reads nor sets the server error cache.
 
-**Evidence** [gstin_info.py L282–319](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L282-L319) `fetch_transporter_id_status`; [gst_settings.py L163–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L163-L181) `GSTSettings.get_gstin_with_credentials`
+**Evidence** [gstin_info.py L282–319](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L282-L319) `fetch_transporter_id_status`; [gst_settings.py L163–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L163-L181) `GSTSettings.get_gstin_with_credentials`; [e_waybill.py L25–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L25-L35) `<module>`; [e_waybill.py L94–103](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L94-L103) `EWaybillAPI.is_ignored_error`
 
 **Tests cited** `TestGSTIN.test_validate_gst_transporter_id`
 
@@ -1203,16 +1262,15 @@ The request-cached lookup skips tests and defaults to the preceding period's fin
 
 **Conditions**
 
-- The request-cached lookup skips tests and defaults to the preceding period's financial year.
-- On a truthy public response it queues return-log processing after commit with company, GSTIN and EFiledlist defaulting to an empty list, then returns that list.
-- Strict mode rethrows a failed history request.
+- The code is not running tests.
+- Return-log processing is queued only for a truthy public response.
 
 **Steps**
 
-1. The request-cached lookup skips tests and defaults to the preceding period's financial year.
-2. On a truthy public response it queues return-log processing after commit with company, GSTIN and EFiledlist defaulting to an empty list, then returns that list.
-3. Empty responses do nothing.
-4. Non-strict exceptions are logged and the last message cleared.
+1. Default the financial year to that of the preceding period.
+2. Request the return history from the public API.
+3. On failure rethrow in strict mode, otherwise log it and clear the last message.
+4. Queue return-log processing after commit and return the filed list.
 
 **Refused when**
 
@@ -1220,9 +1278,7 @@ The request-cached lookup skips tests and defaults to the preceding period's fin
 
 **Edge cases**
 
-- The request-cached lookup skips tests and defaults to the preceding period's financial year.
-- On a truthy public response it queues return-log processing after commit with company, GSTIN and EFiledlist defaulting to an empty list, then returns that list.
-- Empty responses do nothing.
+- An empty response does nothing.
 
 **Evidence** [gstin_info.py L354–391](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L354-L391) `update_gstr_returns_info`; [gst_return_log.py L218–220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L218-L220) `<module>`
 
@@ -1289,25 +1345,26 @@ The OTP-aware endpoint requires GST Return Log access and checks read permission
 
 `state` · trigger `called-by:create_or_update_logs_for_year` · applies to GSTIN · India-specific · confidence high
 
-The updater preloads yearly log names and preferences. It skips absent preferences and unchanged rows, updates changed preferences while clearing `is_latest_data` and inserts missing rows with return type and period from the name and the registration. It then looks up missing preferences across `GSTR1` and `GSTR3B` logs for the registration excluding period ALL and bulk-updates them by year and period without changing modification times. The final patch skips an empty selection. Otherwise it requests the fiscal preference for each missing period and includes even null results in that bulk update.
+The updater preloads yearly log names and preferences. It skips absent preferences and unchanged rows, updates changed preferences while clearing `is_latest_data` and inserts missing rows with return type and period from the name and the registration. It then finds logs of this registration with no preference across `GSTR1` and `GSTR3B`, excluding period ALL, and bulk-updates each by name without changing modification times. The final patch skips an empty selection. It looks up each log using the fiscal year of its own period and writes even a null result.
 
 **Conditions**
 
-- It skips absent preferences and unchanged rows, updates changed preferences while clearing `is_latest_data` and inserts missing rows with return type and period from the name and the registration.
-- It then looks up missing preferences across `GSTR1` and `GSTR3B` logs for the registration excluding period ALL and bulk-updates them by year and period without changing modification times.
+- A period whose quarter is absent from the response is skipped.
+- A changed preference marks the log data as stale.
 
 **Steps**
 
-1. The updater preloads yearly log names and preferences.
-2. It skips absent preferences and unchanged rows, updates changed preferences while clearing `is_latest_data` and inserts missing rows with return type and period from the name and the registration.
-3. It then looks up missing preferences across `GSTR1` and `GSTR3B` logs for the registration excluding period ALL and bulk-updates them by year and period without changing modification times.
+1. Preload the yearly log names with their preferences.
+2. Skip periods without a preference and rows already holding it.
+3. Update a changed preference and clear `is_latest_data`; insert a missing log with return type, period and registration only.
+4. Fill logs with no preference for the registration, excluding period ALL, without changing modification times.
 
 **Edge cases**
 
-- It skips absent preferences and unchanged rows, updates changed preferences while clearing `is_latest_data` and inserts missing rows with return type and period from the name and the registration.
-- It then looks up missing preferences across `GSTR1` and `GSTR3B` logs for the registration excluding period ALL and bulk-updates them by year and period without changing modification times.
+- Logs inserted here carry no company, and a later outward return sync that finds them updates filing details only, so the company stays blank.
+- The backfill writes a null preference back when no quarter matches.
 
-**Evidence** [gstin_info.py L444–490](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L444-L490) `create_or_update_logs_for_year`; [update_return_logs_with_filing_preference.py L10–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/v15/update_return_logs_with_filing_preference.py#L10-L31) `<module>`
+**Evidence** [gstin_info.py L444–490](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L444-L490) `create_or_update_logs_for_year`; [update_return_logs_with_filing_preference.py L10–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/v15/update_return_logs_with_filing_preference.py#L10-L31) `<module>`; [gst_return_log.py L243–265](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L243-L265) `process_gstr_1_returns_info`
 
 ---
 
@@ -1414,22 +1471,18 @@ Sales Invoice submit permission, active API access and `enable_e_invoice` are re
 
 **Conditions**
 
-- Only a string starting with an opening square bracket is parsed as a list.
-- Otherwise the name becomes a singleton.
-- Fewer than five names use the short queue and others use long with 240 seconds per name in either case.
-- Missing Sales Invoice submit permission denies scheduling.
+- The caller has submit permission on Sales Invoice.
+- API access is enabled and `enable_e_invoice` is on.
 
 **Steps**
 
-1. Sales Invoice submit permission, active API access and `enable_e_invoice` are required.
-2. Only a string starting with an opening square bracket is parsed as a list.
-3. Otherwise the name becomes a singleton.
-4. The caller receives the job ID.
-5. Fewer than five names use the short queue and others use long with 240 seconds per name in either case.
+1. Check permission and settings.
+2. Parse the names.
+3. Queue the job and return its ID.
 
 **Settings**
 
-- GST Settings — Sales Invoice submit permission, active API access and `enable_e_invoice` are required.
+- GST Settings `enable_e_invoice` and API access must be on.
 
 **Refused when**
 
@@ -1438,7 +1491,7 @@ Sales Invoice submit permission, active API access and `enable_e_invoice` are re
 
 **Edge cases**
 
-- Otherwise the name becomes a singleton.
+- A name that does not start with an opening square bracket is treated as one document.
 
 **Evidence** [e_invoice.py L99–119](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L99-L119) `enqueue_bulk_e_invoice_generation`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`
 
@@ -1448,18 +1501,26 @@ Sales Invoice submit permission, active API access and `enable_e_invoice` are re
 
 ### I-EINV-EWB-175 · Independent bulk attempts
 
-`automation` · trigger `called-by:generate_e_invoices` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`automation` · trigger `called-by:enqueue_bulk_e_invoice_generation, generate_pending_e_invoices` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The worker sets bulk mode and runs each name independently with Sales Invoice as the default type. Unhandled errors are logged with trace and document reference. The wrapper reloads the document and requests a red alert, but bulk delivery suppresses individual messages and direct realtime form pushes. Its finalizer commits each attempt outside tests. Iteration continues if reporting and commit succeed.
+The bulk worker sets the bulk flag and runs strict generation for each name in turn, Sales Invoice by default. A portal server error is handled inside generation and does not count as a failure here. Any other error, including already-generated and not-applicable, is logged with its trace against the document and followed by a red alert request. Bulk mode suppresses the message and the direct form push. Each attempt is committed outside tests, so one failure does not stop the rest.
 
 **Conditions**
 
-- The worker sets bulk mode and runs each name independently with Sales Invoice as the default type.
-- Unhandled errors are logged with trace and document reference.
-- Its finalizer commits each attempt outside tests.
-- Iteration continues if reporting and commit succeed.
+- The worker has a list of document names.
 
-**Evidence** [e_invoice.py L122–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L122-L138) `generate_e_invoices`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [e_invoice.py L142–146](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L142-L146) `generate_e_invoice`
+**Steps**
+
+1. Set the bulk flag.
+2. Run generation for each name.
+3. Log and report an escaping error.
+4. Commit after each attempt.
+
+**Edge cases**
+
+- Each document is permission checked for submit inside generation, under the user of the job.
+
+**Evidence** [e_invoice.py L122–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L122-L138) `generate_e_invoices`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [e_invoice.py L142–146](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L142-L146) `generate_e_invoice`; [__init__.py L166–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L186) `run_or_report_failure`; [e_invoice.py L225–235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L225-L235) `generate_e_invoice`
 
 **Tests cited** `TestBulkGeneration.test_einvoice_bulk_all_succeed`, `TestBulkGeneration.test_einvoice_bulk_first_fails_second_succeeds`, `TestBulkGeneration.test_einvoice_bulk_all_fail`, `TestBulkGeneration.test_einvoice_bulk_gsp_error_continues`, `TestBulkGeneration.test_einvoice_bulk_runtime_error_continues`
 
@@ -1469,7 +1530,7 @@ The worker sets bulk mode and runs each name independently with Sales Invoice as
 
 ### I-EINV-EWB-176 · Invoice type gate
 
-`validation` · trigger `called-by:validate_e_invoice_doctype` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`validation` · trigger `called-by:generate_e_invoice, handle_duplicate_irn_error, cancel_e_invoice, mark_e_invoice_as_generated, mark_e_invoice_as_cancelled, EInvoiceData` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 Only Sales Invoice and Purchase Invoice can enter electronic invoice actions. Type validation precedes document loading.
 
@@ -1497,9 +1558,9 @@ The endpoint defaults to Sales Invoice and strict handling. After checking the t
 
 **Conditions**
 
-- After checking the type it loads with submit permission and runs load hooks.
-- It checks for an existing IRN before the reporting deadline.
-- Missing submit permission prevents access.
+- The document type is allowed for e-invoicing.
+- The caller has submit permission.
+- The document has no IRN.
 
 **Refused when**
 
@@ -1516,13 +1577,14 @@ The endpoint defaults to Sales Invoice and strict handling. After checking the t
 
 ### I-EINV-EWB-178 · Reporting deadline
 
-`validation` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`validation` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-With a nonzero `e_invoice_reporting_time_limit_days` the last permitted date is posting date plus the configured days, inclusive. Sandbox Purchase Invoice alone bypasses this limit.
+When `e_invoice_reporting_time_limit_days` is non-zero, today must not be later than the posting date plus that many days, so the last day is still allowed. A sandbox Purchase Invoice alone is exempt. The refusal is a validation error inside the generation attempt, so the invoice status is also set to Failed.
 
 **Conditions**
 
-- With a nonzero `e_invoice_reporting_time_limit_days` the last permitted date is posting date plus the configured days, inclusive.
+- The limit setting is non-zero.
+- The document is not a Purchase Invoice in sandbox mode.
 
 **Settings**
 
@@ -1534,9 +1596,10 @@ With a nonzero `e_invoice_reporting_time_limit_days` the last permitted date is 
 
 **Edge cases**
 
-- Sandbox Purchase Invoice alone bypasses this limit.
+- Bulk, automatic and retry runs are subject to the same limit.
+- An existing IRN is checked before the limit.
 
-**Evidence** [e_invoice.py L158–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L158-L167) `generate_e_invoice`
+**Evidence** [e_invoice.py L158–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L158-L167) `generate_e_invoice`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`; [e_invoice.py L247–251](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L247-L251) `generate_e_invoice`
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_sandbox_self_invoice_skips_reporting_time_limit`
 
@@ -1546,7 +1609,7 @@ With a nonzero `e_invoice_reporting_time_limit_days` the last permitted date is 
 
 ### I-EINV-EWB-179 · Generation dispatch
 
-`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 After payload validation, the endpoint checks the invoice outage marker, ignored in non-test sandbox. A marked outage enters the server-error handler, requesting yellow feedback and requesting a version for Failed where supported, or Auto-Retry with the pending switch set when retries are enabled outside sandbox or in tests. With no outage, a pending web response plus a shared slow marker or a site call aged at least 5 and under 60 seconds queues generation after commit by document type and name with throwing disabled. It removes stale entries before counting, treats Redis errors in that probe as no slow call and alerts AJAX callers to the delay. It selects gst when configured, otherwise short. Without a busy portal it calls the invoice API immediately.
 
@@ -1581,7 +1644,7 @@ After payload validation, the endpoint checks the invoice outage marker, ignored
 
 - Version requests are subject to the framework guards in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
-**Evidence** [e_invoice.py L169–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L169-L186) `generate_e_invoice`; [__init__.py L109–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L140) `<module>`; [__init__.py L1380–1394](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1380-L1394) `<module>`; [__init__.py L1293–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1293-L1299) `<module>`; [__init__.py L1286–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1286-L1299) `<module>`; [__init__.py L1314–1328](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1314-L1328) `<module>`; [__init__.py L1341–1344](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1341-L1344) `<module>`; [__init__.py L1379–1394](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1379-L1394) `<module>`; [__init__.py L1397–1428](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1397-L1428) `<module>`; [__init__.py L1302–1311](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1302-L1311) `<module>`; [e_invoice.py L225–227](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L225-L227) `generate_e_invoice`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [__init__.py L1355–1357](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1355-L1357) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`
+**Evidence** [e_invoice.py L169–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L169-L186) `generate_e_invoice`; [__init__.py L109–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L140) `<module>`; [__init__.py L1380–1394](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1380-L1394) `<module>`; [__init__.py L1293–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1293-L1299) `<module>`; [__init__.py L1286–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1286-L1299) `<module>`; [__init__.py L1314–1328](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1314-L1328) `<module>`; [__init__.py L1341–1344](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1341-L1344) `<module>`; [__init__.py L1379–1394](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1379-L1394) `<module>`; [__init__.py L1397–1428](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1397-L1428) `<module>`; [__init__.py L1302–1311](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1302-L1311) `<module>`; [e_invoice.py L225–227](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L225-L227) `generate_e_invoice`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [__init__.py L1355–1357](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1355-L1357) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`
 
 **Tests cited** `TestPortalBusy.test_slow_inflight_call_is_busy`, `TestPortalBusy.test_worker_is_never_busy`, `TestPortalBusy.test_not_busy_once_the_response_is_out`, `TestPortalRouting.test_dedicated_queue_when_the_bench_has_one`, `TestRequestTimeout.test_slow_inflight_call_is_seen_before_it_returns`, `TestRequestTimeout.test_stale_inflight_entries_are_not_counted`
 
@@ -1593,7 +1656,7 @@ After payload validation, the endpoint checks the invoice outage marker, ignored
 
 ### I-EINV-EWB-180 · Duplicate dispatch
 
-`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 Only an initial `DUPIRN` result transfers control to duplicate recovery using its description, outgoing buyer registration, total invoice value and loaded document. This returns immediately instead of continuing through registration correction. The internal call supplies the actual document and omits the type argument, so the preliminary type check there defaults to Sales Invoice. Signed-data comparison uses the actual document type.
 
@@ -1603,9 +1666,11 @@ Only an initial `DUPIRN` result transfers control to duplicate recovery using it
 
 **Edge cases**
 
-- This returns immediately instead of continuing through registration correction.
+- Recovery returns at once instead of continuing to the registration correction.
+- Errors raised during recovery, such as mismatched details, are handled like other validation errors of the attempt and set the status to Failed.
+- A portal server error during recovery is handled like one during generation.
 
-**Evidence** [e_invoice.py L188–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L188-L198) `generate_e_invoice`; [e_invoice.py L272–282](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L272-L282) `<module>`; [e_invoice.py L298–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L298-L302) `handle_duplicate_irn_error`; [e_invoice.py L329–330](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L329-L330) `handle_duplicate_irn_error`
+**Evidence** [e_invoice.py L188–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L188-L198) `generate_e_invoice`; [e_invoice.py L272–282](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L272-L282) `<module>`; [e_invoice.py L298–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L298-L302) `handle_duplicate_irn_error`; [e_invoice.py L329–330](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L329-L330) `handle_duplicate_irn_error`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`; [e_invoice.py L247–251](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L247-L251) `generate_e_invoice`
 
 **Tests cited** `TestEInvoice.test_e_invoice_for_duplicate_irn`, `TestPurchaseInvoiceEInvoice.test_duplicate_irn_for_purchase_invoice`
 
@@ -1615,7 +1680,7 @@ Only an initial `DUPIRN` result transfers control to duplicate recovery using it
 
 ### I-EINV-EWB-181 · Correct stale registration
 
-`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 On 3001 the client synchronizes the submitted buyer GSTIN. On 3028 or 3029 it searches the error for two digits, five uppercase letters, four digits, one uppercase letter, one nonzero digit or uppercase letter, Z and an uppercase alphanumeric. Only `ACT` after synchronization leads to one repeat with unchanged data. The caller checks the first matching substring for the two search codes. It does not repeat the duplicate or synchronization branches after retry. The final result must have an IRN.
 
@@ -1643,7 +1708,7 @@ On 3001 the client synchronizes the submitted buyer GSTIN. On 3028 or 3029 it se
 
 - Only `ACT` after synchronization leads to one repeat with unchanged data.
 
-**Evidence** [e_invoice.py L200–220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L200-L220) `generate_e_invoice`; [__init__.py L1464–1464](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1464-L1464) `<module>`; [e_invoice.py L188–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L188-L198) `generate_e_invoice`; [e_invoice.py L220–223](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L220-L223) `generate_e_invoice`
+**Evidence** [e_invoice.py L200–220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L200-L220) `generate_e_invoice`; [__init__.py L1464–1464](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1464-L1464) `<module>`; [e_invoice.py L188–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L188-L198) `generate_e_invoice`; [e_invoice.py L220–223](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L220-L223) `generate_e_invoice`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`; [e_invoice.py L145–146](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L145-L146) `EInvoiceAPI.sync_gstin_info`
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_cancelled_shipping_gstin_enriched`, `TestEInvoice.test_generate_e_invoice_with_cancelled_shipping_gstin_standard`
 
@@ -1653,7 +1718,7 @@ On 3001 the client synchronizes the submitted buyer GSTIN. On 3028 or 3029 it se
 
 ### I-EINV-EWB-182 · Generation result and outage
 
-`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 A successful IRN goes to persistence with the client's sandbox flag. Provider server exceptions return without rethrowing. With `enable_retry_einv_ewb_generation` on outside sandbox or in tests they set `is_retry_einv_ewb_generation_pending` without touching modification time and choose Auto-Retry. Otherwise they choose Failed. Where the status field exists the handler writes it and requests versioning. A yellow notice indicates automatic retry or manual retry later. The handler removes a final exception-marked message first. The title distinguishes exact gateway timeout and provider server classes, with no mapped title for other subclasses. Retry feedback specifies five-minute intervals. Ordinary success logging follows the exception handlers, so a failure there does not enter their status rollback.
 
@@ -1693,7 +1758,7 @@ A successful IRN goes to persistence with the client's sandbox flag. Provider se
 
 - Version requests are subject to the framework guards in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
-**Evidence** [e_invoice.py L222–227](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L222-L227) `generate_e_invoice`; [e_invoice.py L269–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L269-L269) `generate_e_invoice`; [__init__.py L1397–1428](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1397-L1428) `<module>`; [e_invoice.py L265–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L265-L269) `generate_e_invoice`; [exceptions.py L1–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/exceptions.py#L1-L15) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`
+**Evidence** [e_invoice.py L222–227](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L222-L227) `generate_e_invoice`; [e_invoice.py L269–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L269-L269) `generate_e_invoice`; [__init__.py L1397–1428](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1397-L1428) `<module>`; [e_invoice.py L265–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L265-L269) `generate_e_invoice`; [exceptions.py L1–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/exceptions.py#L1-L15) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_server_down_retries_purchase_invoice`, `TestEInvoiceWorkflow.test_ui_manual_gsp_server_error_never_raises`, `TestEInvoiceWorkflow.test_auto_gen_ui_gsp_error_shows_warning`, `TestEInvoiceWorkflow.test_auto_gen_server_gsp_error`, `TestServerErrorFeedback.test_sales_invoice_gets_status_and_retry_message`, `TestServerErrorFeedback.test_retry_disabled_fails_the_document`
 
@@ -1703,7 +1768,7 @@ A successful IRN goes to persistence with the client's sandbox flag. Provider se
 
 ### I-EINV-EWB-183 · Duplicate and inapplicable attempts
 
-`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 Already generated leaves status alone. Inapplicability rolls back outside tests, sets Not Applicable where supported and requests a version. Strict callers receive the original exception. Otherwise the last message is cleared and the user receives a duplicate warning or inapplicability notice. Rollback precedes the field check. An absent status field skips the write, version and helper commit. A write asks for update notification only while a web response is pending. Bulk mode suppresses individual messages. For supported fields the helper requests versioning even in tests, then commits only outside tests. The version guards are in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
@@ -1731,7 +1796,7 @@ Already generated leaves status alone. Inapplicability rolls back outside tests,
 
 - Otherwise the last message is cleared and the user receives a duplicate warning or inapplicability notice.
 
-**Evidence** [e_invoice.py L229–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L229-L245) `generate_e_invoice`; [__init__.py L1755–1775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1755-L1775) `<module>`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`
+**Evidence** [e_invoice.py L229–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L229-L245) `generate_e_invoice`; [__init__.py L1755–1775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1755-L1775) `<module>`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`
 
 **Tests cited** `TestEInvoiceWorkflow.test_ui_manual_already_generated_raises`, `TestEInvoiceWorkflow.test_ui_manual_not_applicable_raises`, `TestEInvoiceWorkflow.test_auto_gen_ui_already_generated_skips_with_warning`, `TestEInvoiceWorkflow.test_auto_gen_ui_not_applicable_skips_with_message`, `TestEInvoiceWorkflow.test_auto_gen_server_already_generated`, `TestEInvoiceWorkflow.test_auto_gen_server_not_applicable`
 
@@ -1741,7 +1806,7 @@ Already generated leaves status alone. Inapplicability rolls back outside tests,
 
 ### I-EINV-EWB-184 · Failed attempts
 
-`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice; client (form Generate button); called-by:generate_e_invoices, auto_generate_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 Validation, missing mandatory data and unexpected errors roll back outside tests, set Failed where supported and request a version. Only non-strict validation and mandatory failures clear the last message and send a red repair and manual-generation notice. Rollback precedes the field check. An absent status field skips the write, version and helper commit. A write asks for update notification only while a web response is pending. Bulk mode suppresses individual messages. For supported fields the helper requests versioning even in tests, then commits only outside tests. The version guards are in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
@@ -1761,7 +1826,7 @@ Validation, missing mandatory data and unexpected errors roll back outside tests
 
 - Validation, missing mandatory data and unexpected errors roll back outside tests, set Failed where supported and request a version.
 
-**Evidence** [e_invoice.py L247–267](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L247-L267) `generate_e_invoice`; [__init__.py L1755–1775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1755-L1775) `<module>`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`
+**Evidence** [e_invoice.py L247–267](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L247-L267) `generate_e_invoice`; [__init__.py L1755–1775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1755-L1775) `<module>`; [__init__.py L109–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L109-L111) `<module>`; [__init__.py L166–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L166-L192) `<module>`; [__init__.py L206–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L206-L233) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [e_invoice_actions.js L66–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L66-L78) `add_e_invoice_generation_buttons`; [e_invoice.py L130–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L130-L138) `generate_e_invoices`; [e_invoice.py L723–730](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L723-L730) `auto_generate_e_invoice`
 
 **Tests cited** `TestEInvoiceWorkflow.test_ui_manual_validation_error_raises`, `TestEInvoiceWorkflow.test_ui_manual_mandatory_error_raises`, `TestEInvoiceWorkflow.test_ui_manual_unhandled_exception_raises`, `TestEInvoiceWorkflow.test_auto_gen_ui_validation_error_shows_warning`, `TestEInvoiceWorkflow.test_auto_gen_ui_mandatory_error_shows_warning`, `TestEInvoiceWorkflow.test_auto_gen_ui_unhandled_exception_raises`
 
@@ -1795,7 +1860,11 @@ The OTP-aware endpoint parses serialized IRN data and converts the current amoun
 - A reload without submit permission fails.
 - Any other type is refused as unsupported for electronic invoicing.
 
-**Evidence** [e_invoice.py L272–312](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L272-L312) `handle_duplicate_irn_error`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [taxpayer_base.py L33–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L33-L48) `otp_handler`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Edge cases**
+
+- The document type that is validated is the `doctype` argument, which defaults to Sales Invoice, even when a Document object is passed in; a passed Document is not reloaded or permission-checked.
+
+**Evidence** [e_invoice.py L272–312](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L272-L312) `handle_duplicate_irn_error`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [taxpayer_base.py L33–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L33-L48) `otp_handler`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_invoice.py L274–282](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L274-L282) `handle_duplicate_irn_error`
 
 **Tests cited** `TestEInvoice.test_e_invoice_for_duplicate_irn`
 
@@ -1805,15 +1874,21 @@ The OTP-aware endpoint parses serialized IRN data and converts the current amoun
 
 ### I-EINV-EWB-186 · Duplicate recovery outcome
 
-`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.handle_duplicate_irn_error` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`integration` · trigger `api:india_compliance.gst_india.utils.e_invoice.handle_duplicate_irn_error; called-by:generate_e_invoice; client (continuation after error 2283)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-On error 2283 with `fetch_e_invoice_details_from_gst_portal` enabled the endpoint returns the reply enriched with original IRN input, current registration and amount, document identity and `taxpayer_api` enabled for a subsequent call. Otherwise it verifies any signed invoice, substitutes original IRN data on remaining error codes and processes generation with the selected sandbox flag. The portal fallback test uses the returned error code after either lookup. It returns continuation inputs without making a second call itself.
+When the IRN lookup returns error 2283 and `fetch_e_invoice_details_from_gst_portal` is on, nothing is written and the reply is returned with the original IRN data, buyer registration, amount, document identity and `taxpayer_api` turned on for a second call. Otherwise a returned signed invoice is compared with the current invoice. Any remaining error then makes the original IRN data replace the reply. A result without an IRN is refused, else it is recorded as generated with the client sandbox flag.
 
 **Conditions**
 
-- On error 2283 with `fetch_e_invoice_details_from_gst_portal` enabled the endpoint returns the reply enriched with original IRN input, current registration and amount, document identity and `taxpayer_api` enabled for a subsequent call.
-- Otherwise it verifies any signed invoice, substitutes original IRN data on remaining error codes and processes generation with the selected sandbox flag.
-- A missing IRN after fallback reports unsuccessful generation.
+- The fallback needs error 2283 and the portal fetch setting.
+
+**Steps**
+
+1. Return the continuation data for the fallback.
+2. Compare the signed invoice when present.
+3. Fall back to the original IRN data on an error reply.
+4. Refuse a result without IRN.
+5. Record the generation.
 
 **Settings**
 
@@ -1821,20 +1896,20 @@ On error 2283 with `fetch_e_invoice_details_from_gst_portal` enabled the endpoin
 
 **Refused when**
 
-- A missing IRN after fallback reports unsuccessful generation.
+- A missing IRN after the fallback reports failed generation.
 
 **Edge cases**
 
-- On error 2283 with `fetch_e_invoice_details_from_gst_portal` enabled the endpoint returns the reply enriched with original IRN input, current registration and amount, document identity and `taxpayer_api` enabled for a subsequent call.
-- Otherwise it verifies any signed invoice, substitutes original IRN data on remaining error codes and processes generation with the selected sandbox flag.
+- Only the form Generate button follows up the continuation; bulk, automatic and retry runs ignore it, leaving the IRN unlinked and the status unchanged.
+- With the fallback data there is no signed invoice to compare, so registration and amount are not checked.
 
 **Porting notes**
 
 - An error reply can fall back to the submitted duplicate evidence without comparing a signed payload.
 
-**Evidence** [e_invoice.py L313–338](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L313-L338) `handle_duplicate_irn_error`; [e_invoice.py L304–312](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L304-L312) `handle_duplicate_irn_error`
+**Evidence** [e_invoice.py L313–338](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L313-L338) `handle_duplicate_irn_error`; [e_invoice.py L304–312](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L304-L312) `handle_duplicate_irn_error`; [e_invoice_actions.js L73–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L73-L81) `add_e_invoice_generation_buttons`
 
-**Tests cited** `TestEInvoice.test_e_invoice_for_duplicate_irn`, `TestPurchaseInvoiceEInvoice.test_duplicate_irn_for_purchase_invoice`
+**Tests cited** `TestEInvoice.test_handle_duplicate_irn_response_standard_api`, `TestEInvoice.test_handle_duplicate_irn_response_enriched_api`
 
 ---
 
@@ -1842,20 +1917,25 @@ On error 2283 with `fetch_e_invoice_details_from_gst_portal` enabled the endpoin
 
 ### I-EINV-EWB-187 · Duplicate identity comparison
 
-`validation` · trigger `called-by:verify_e_invoice_details` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`validation` · trigger `called-by:handle_duplicate_irn_error` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The verifier decodes signed invoice data without signature verification. It compares buyer GSTIN and total invoice amount exactly, accumulating discrepancies with the document-specific billing field label and previous amount formatted in default currency. Matching data passes.
+The duplicate check decodes the earlier signed invoice without verifying its signature and compares buyer GSTIN and total invoice value exactly with the current ones. A registration mismatch names the billing registration field of the doctype, `billing_address_gstin` on a sale and `company_gstin` on a self-invoice, and shows the earlier value. An amount mismatch shows the earlier amount formatted in the default currency. Any mismatch stops the link and names the earlier document number.
 
 **Conditions**
 
-- The verifier decodes signed invoice data without signature verification.
-- It compares buyer GSTIN and total invoice amount exactly, accumulating discrepancies with the document-specific billing field label and previous amount formatted in default currency.
+- A signed invoice was returned for the IRN.
+
+**Steps**
+
+1. Decode the signed data.
+2. Compare the registration and then the total.
+3. Raise one message listing every difference.
 
 **Refused when**
 
-- Any mismatch blocks linking, lists differences and suggests replacement plus portal cancellation or return correction.
+- Any mismatch is refused with the differences and advice to issue a new invoice and to cancel on the portal or correct the return.
 
-**Evidence** [e_invoice.py L341–376](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L341-L376) `verify_e_invoice_details`
+**Evidence** [e_invoice.py L341–376](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L341-L376) `verify_e_invoice_details`; [e_invoice.py L341–351](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L341-L351) `verify_e_invoice_details`; [e_waybill.py L20–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L32) `<module>`; [e_waybill.py L51–58](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L51-L58) `<module>`; [e_waybill.py L41–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L41-L49) `<module>`; [e_invoice.py L350–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L350-L353) `verify_e_invoice_details`
 
 **Tests cited** `TestEInvoice.test_e_invoice_for_duplicate_irn`
 
@@ -1869,29 +1949,33 @@ The verifier decodes signed invoice data without signature verification. It comp
 
 `state` · trigger `called-by:log_and_process_e_invoice_generation` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The processor writes the returned IRN and a truthy `einvoice_status` or Generated, then requests a version before decoding. A truthy signed invoice is decoded without signature verification and its embedded JSON formatted with four-space indentation, otherwise decoded data stays null. The log receives IRN, document type and name, acknowledgement number and time, signed invoice and QR, decoded content and the supplied sandbox marker, default false. Missing acknowledgement time yields null. Otherwise parsing is strict with no day-first preference and returns system-local time without a zone.
+The processor writes the IRN and the status, taking a supplied `einvoice_status` or Generated, and requests a version before decoding. A signed invoice is decoded without signature verification and stored as JSON with four-space indentation, else the decoded field is written as empty. The log gets the IRN, document reference, acknowledgement number and time, signed invoice, QR code and the sandbox flag, which defaults to false. The time is parsed strictly without day-first preference and converted from Indian time to the system zone.
 
 **Conditions**
 
-- The caller has supplied an invoice result. Only a truthy signed invoice is decoded.
+- The caller has an invoice result.
 
 **Steps**
 
-1. The processor writes the returned IRN and a truthy `einvoice_status` or Generated, then requests a version before decoding.
-2. A truthy signed invoice is decoded without signature verification and its embedded JSON formatted with four-space indentation, otherwise decoded data stays null.
-3. The log receives IRN, document type and name, acknowledgement number and time, signed invoice and QR, decoded content and the supplied sandbox marker, default false.
-4. Missing acknowledgement time yields null.
-5. Otherwise parsing is strict with no day-first preference and returns system-local time without a zone.
+1. Write IRN and status and request a version.
+2. Decode the signed invoice when present.
+3. Parse the acknowledgement time and write the log.
 
 **Refused when**
 
-- Malformed acknowledgement time propagates a parse error before logging.
+- An unreadable acknowledgement time raises a parse error before the log is written.
+
+**Edge cases**
+
+- A missing time stays empty.
+- An absent signed invoice writes an empty decoded field, which can replace earlier content on a reused log.
+- When the system zone is Indian, only the zone information is dropped.
 
 **Porting notes**
 
 - Version requests are subject to the framework guards in [I-EINV-EWB-444](/kb/rules/i-einv-ewb-4/#i-einv-ewb-444).
 
-**Evidence** [e_invoice.py L379–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L379-L412) `log_and_process_e_invoice_generation`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`
+**Evidence** [e_invoice.py L379–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L379-L412) `log_and_process_e_invoice_generation`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [document.py L1932–1955](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1932-L1955) `<module>`; [e_invoice.py L399–410](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L399-L410) `log_and_process_e_invoice_generation`
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_generate_e_invoice_with_service_item`, `TestEInvoice.test_credit_note_e_invoice_with_goods_item`, `TestEInvoice.test_debit_note_e_invoice_with_goods_item`, `TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow`, `TestEInvoice.test_mark_e_invoice_as_generated`
 
@@ -1905,15 +1989,18 @@ The processor writes the returned IRN and a truthy `einvoice_status` or Generate
 
 `automation` · trigger `called-by:log_and_process_e_invoice_generation` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-Only a truthy `EwbNo` reloads the prior document image and invokes waybill success with `with_irn` enabled. In both cases the processor requests a green alert with the supplied text or default success text and the document. It returns the notifier result, with bulk suppression and delivery as in [I-EINV-EWB-401](/kb/rules/i-einv-ewb-4/#i-einv-ewb-401).
+Only a returned `EwbNo` reloads the earlier image of the document and records the e-Waybill as generated through the IRN. In every case the processor then raises a green alert with the caller message or the default success text and returns the notifier result. Bulk mode suppresses the message, and delivery of the updated document follows [I-EINV-EWB-401](/kb/rules/i-einv-ewb-4/#i-einv-ewb-401).
 
-**Conditions**
+**Steps**
 
-- Only a truthy `EwbNo` reloads the prior document image and invokes waybill success with `with_irn` enabled.
-- In both cases the processor requests a green alert with the supplied text or default success text and the document.
-- It returns the notifier result, with bulk suppression and delivery as in [I-EINV-EWB-401](/kb/rules/i-einv-ewb-4/#i-einv-ewb-401).
+1. Record the e-Waybill when its number is present.
+2. Notify the user.
 
-**Evidence** [e_invoice.py L414–420](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L414-L420) `log_and_process_e_invoice_generation`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`
+**Edge cases**
+
+- Manual linking passes its own update message and never carries an e-Waybill number.
+
+**Evidence** [e_invoice.py L414–420](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L414-L420) `log_and_process_e_invoice_generation`; [__init__.py L224–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L224-L233) `<module>`; [e_invoice.py L494–494](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L494-L494) `mark_e_invoice_as_generated`
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`
 
@@ -1923,14 +2010,15 @@ Only a truthy `EwbNo` reloads the prior document image and invokes waybill succe
 
 ### I-EINV-EWB-190 · Cancel invoice endpoint
 
-`permission` · trigger `api:india_compliance.gst_india.utils.e_invoice.cancel_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`permission` · trigger `api:india_compliance.gst_india.utils.e_invoice.cancel_e_invoice; client (Cancel button, cancelled invoice headline and cancel dialog)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 After type validation the endpoint loads the invoice with cancel access, parses the supplied values and invokes cancellation. Sales Invoice is the default type.
 
 **Conditions**
 
-- After type validation the endpoint loads the invoice with cancel access, parses the supplied values and invokes cancellation.
-- The supplied document type must be Sales Invoice or Purchase Invoice.
+- The doctype must be Sales Invoice or Purchase Invoice.
+- The user needs cancel permission on the document.
+- The form offers it only with an IRN whose acknowledgement is under one day old.
 
 **Steps**
 
@@ -1943,7 +2031,12 @@ After type validation the endpoint loads the invoice with cancel access, parses 
 - Cancel permission is required before any portal cancellation.
 - Any other type is refused as unsupported for electronic invoicing.
 
-**Evidence** [e_invoice.py L423–429](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L423-L429) `cancel_e_invoice`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Edge cases**
+
+- The server does not require a submitted or cancelled document status.
+- The form dialog preselects the configured cancel reason or Data Entry Mistake and requires a remark.
+
+**Evidence** [e_invoice.py L423–429](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L423-L429) `cancel_e_invoice`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_invoice_actions.js L103–106](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L103-L106) `can_cancel_irn`; [e_invoice_actions.js L278–295](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L278-L295) `get_cancel_e_invoice_dialog_fields`
 
 **Tests cited** `TestEInvoice.test_cancel_e_invoice`
 
@@ -1953,25 +2046,36 @@ After type validation the endpoint loads the invoice with cancel access, parses 
 
 ### I-EINV-EWB-191 · Portal cancellation order
 
-`integration` · trigger `called-by:_cancel_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`integration` · trigger `called-by:cancel_e_invoice, auto_cancel_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-After checking cancellability the service cancels an attached waybill first, commits outside tests and reloads the prior document image. It sends the IRN, reason code and remark defaulting to the reason, then processes the reply. Duplicate, data entry mistake, order cancellation and other reasons use string codes one through four respectively.
+The IRN is first checked for cancellability. An attached e-Waybill is then cancelled on the portal, committed outside tests and the earlier document image reloaded. The IRN cancel request carries the IRN, the reason code and the remark, or the reason when no remark is given. The reasons Duplicate, Data Entry Mistake, Order Cancelled and Others map to codes 1, 2, 3 and 4.
 
 **Conditions**
 
-- After checking cancellability the service cancels an attached waybill first, commits outside tests and reloads the prior document image.
+- The IRN passes the cancellation window check.
 
 **Steps**
 
-1. After checking cancellability the service cancels an attached waybill first, commits outside tests and reloads the prior document image.
-2. It sends the IRN, reason code and remark defaulting to the reason, then processes the reply.
-3. Duplicate, data entry mistake, order cancellation and other reasons use string codes one through four respectively.
+1. Check the window.
+2. Cancel the e-Waybill and commit.
+3. Send the IRN cancel request.
+4. Record the cancellation.
+
+**Refused when**
+
+- A failed e-Waybill cancellation stops before the IRN request.
+- A failed IRN request propagates and the invoice keeps its IRN.
+
+**Edge cases**
+
+- Automatic cancellation sends the configured reason and an empty remark, so the reason text is sent as remark.
+- An unknown reason text fails the code lookup.
 
 **Porting notes**
 
 - The intermediate commit preserves a successful waybill cancellation if IRN cancellation fails.
 
-**Evidence** [e_invoice.py L432–449](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L432-L449) `_cancel_e_invoice`; [e_invoice.py L1–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L1-L6) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`
+**Evidence** [e_invoice.py L432–449](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L432-L449) `_cancel_e_invoice`; [e_invoice.py L1–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L1-L6) `<module>`; [__init__.py L189–192](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L189-L192) `<module>`; [e_invoice.py L1288–1295](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1288-L1295) `auto_cancel_e_invoice`; [e_waybill.py L406–407](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L406-L407) `_cancel_e_waybill`
 
 **Tests cited** `TestEInvoice.test_cancel_e_invoice`, `TestEInvoice.test_irn_cancel_failure_after_e_waybill_cancel_is_retryable`
 
@@ -1983,13 +2087,15 @@ After checking cancellability the service cancels an attached waybill first, com
 
 ### I-EINV-EWB-192 · Clear cancelled registration
 
-`state` · trigger `called-by:log_and_process_e_invoice_cancellation` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `called-by:_cancel_e_invoice, mark_e_invoice_as_cancelled` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 The log keyed by the old IRN receives cancellation flag, reason, remark falling back to reason and parsed `CancelDate` except error 9999 uses now. The processor writes the supplied status or Cancelled, clears `irn` to an empty string, requests versioning and sends a green alert. Date parsing is strict without a day-first preference, including manual input. Empty input yields null. The function returns the notifier result and bulk delivery follows [I-EINV-EWB-401](/kb/rules/i-einv-ewb-4/#i-einv-ewb-401).
 
-**Conditions**
+**Steps**
 
-- The log keyed by the old IRN receives cancellation flag, reason, remark falling back to reason and parsed `CancelDate` except error 9999 uses now.
+1. Update the log keyed by the old IRN.
+2. Write the status and clear the IRN.
+3. Request a version and notify.
 
 **Refused when**
 
@@ -1997,7 +2103,9 @@ The log keyed by the old IRN receives cancellation flag, reason, remark falling 
 
 **Edge cases**
 
-- The processor writes the supplied status or Cancelled, clears `irn` to an empty string, requests versioning and sends a green alert.
+- The log stores the reason label, not the numeric portal code.
+- The status is the supplied one or Cancelled.
+- An empty cancel date stays empty.
 
 **Porting notes**
 
@@ -2013,28 +2121,32 @@ The log keyed by the old IRN receives cancellation flag, reason, remark falling 
 
 ### I-EINV-EWB-193 · Manual invoice link
 
-`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.mark_e_invoice_as_generated` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.mark_e_invoice_as_generated; client (Mark as Generated dialog)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-After type validation and a submit-authorized load, the endpoint parses the supplied IRN, acknowledgement date and number and sends them to generation processing with Manually Generated status. This path does not request a new portal number.
+With submit permission, the endpoint records an IRN obtained elsewhere from the entered IRN, acknowledgement number and date, with status Manually Generated. No portal call is made. No sandbox flag is passed, so the log stores false whatever the account mode, and there is no signed invoice or e-Waybill. The server checks neither the document status nor an existing IRN, so a later entry overwrites the earlier one.
 
 **Conditions**
 
-- After type validation and a submit-authorized load, the endpoint parses the supplied IRN, acknowledgement date and number and sends them to generation processing with Manually Generated status.
-- Missing submit access prevents linking.
-- The supplied document type must be Sales Invoice or Purchase Invoice.
+- The doctype must be Sales Invoice or Purchase Invoice.
+- The user needs submit permission.
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. After type validation and a submit-authorized load, the endpoint parses the supplied IRN, acknowledgement date and number and sends them to generation processing with Manually Generated status.
-3. This path does not request a new portal number.
+1. Load the document with submit permission.
+2. Build the result from the entered values.
+3. Run the normal generation recording.
 
 **Refused when**
 
 - Missing submit access prevents linking.
 - Any other type is refused as unsupported for electronic invoicing.
 
-**Evidence** [e_invoice.py L479–494](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L479-L494) `mark_e_invoice_as_generated`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Edge cases**
+
+- The form offers the action only on a submitted, eligible invoice without IRN, with all three fields mandatory.
+- A later validation of a document holding an IRN sets its status to Not Applicable, see [I-EINV-EWB-201](/kb/rules/i-einv-ewb-2/#i-einv-ewb-201).
+
+**Evidence** [e_invoice.py L479–494](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L479-L494) `mark_e_invoice_as_generated`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_invoice.py L379–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L379-L379) `log_and_process_e_invoice_generation`; [e_invoice.py L399–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L399-L412) `log_and_process_e_invoice_generation`; [e_invoice.py L479–479](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L479-L479) `<module>`; [e_invoice.py L480–494](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L480-L494) `mark_e_invoice_as_generated`; [e_invoice_actions.js L56–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L56-L66) `add_e_invoice_generation_buttons`; [e_invoice_actions.js L222–241](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L222-L241) `get_generated_e_invoice_dialog_fields`
 
 **Tests cited** `TestEInvoice.test_mark_e_invoice_as_generated`
 
@@ -2044,23 +2156,22 @@ After type validation and a submit-authorized load, the endpoint parses the supp
 
 ### I-EINV-EWB-194 · Manual invoice cancellation
 
-`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.mark_e_invoice_as_cancelled` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `api:india_compliance.gst_india.utils.e_invoice.mark_e_invoice_as_cancelled; client (Mark as Cancelled dialog)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 After type validation and a cancel-authorized load, only document status 2 proceeds. It parses `cancelled_on` and passes the values to cancellation processing with Manually Cancelled status. Other document states are unchanged.
 
 **Conditions**
 
-- After type validation and a cancel-authorized load, only document status 2 proceeds.
-- It parses `cancelled_on` and passes the values to cancellation processing with Manually Cancelled status.
-- Missing cancel access prevents the update.
-- The supplied document type must be Sales Invoice or Purchase Invoice.
+- The doctype must be Sales Invoice or Purchase Invoice.
+- The user needs cancel permission.
+- The document status must be cancelled (2).
 
 **Steps**
 
-1. A fresh load retrieves the document, checks the requested permission and then runs load hooks.
-2. After type validation and a cancel-authorized load, only document status 2 proceeds.
-3. It parses `cancelled_on` and passes the values to cancellation processing with Manually Cancelled status.
-4. Other document states are unchanged.
+1. Load with cancel permission.
+2. Stop unless the document is cancelled.
+3. Parse the entered reason, remark and time.
+4. Record a cancellation with status Manually Cancelled.
 
 **Refused when**
 
@@ -2069,9 +2180,11 @@ After type validation and a cancel-authorized load, only document status 2 proce
 
 **Edge cases**
 
-- Other document states are unchanged.
+- Other states return without any message or change.
+- The server does not check that an IRN is still linked; the form offers the action only with an IRN on a cancelled document.
+- The dialog preselects Others with a remark that the invoice was removed from the return, and the current time.
 
-**Evidence** [e_invoice.py L497–515](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L497-L515) `mark_e_invoice_as_cancelled`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Evidence** [e_invoice.py L497–515](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L497-L515) `mark_e_invoice_as_cancelled`; [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_invoice_actions.js L14–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L14-L23) `<module>`; [e_invoice_actions.js L283–304](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L283-L304) `get_cancel_e_invoice_dialog_fields`
 
 **Tests cited** `TestEInvoice.test_mark_e_invoice_as_cancelled`
 
@@ -2081,30 +2194,30 @@ After type validation and a cancel-authorized load, only document status 2 proce
 
 ### I-EINV-EWB-195 · Invoice log upsert
 
-`state` · trigger `called-by:log_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `called-by:log_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence medium
 
 The logger consumes explicit name or defaults to the IRN. If the log is missing, the logger creates a new record and clears the lookup message. It applies the remaining fields, saves without permission checks and updates the document's `e_invoice_info` load metadata. It creates missing onload storage and merges fields into existing nonempty invoice information, preserving unrelated keys.
 
-**Conditions**
-
-- A missing log clears the lookup message and creates a new record.
-- It applies the remaining fields, saves without permission checks and updates the document's `e_invoice_info` load metadata.
-
 **Steps**
 
-1. The logger consumes explicit name or defaults to the IRN.
-2. A missing log clears the lookup message and creates a new record.
-3. It applies the remaining fields, saves without permission checks and updates the document's `e_invoice_info` load metadata.
+1. Take the given log name or the IRN.
+2. Load the log or start a new one.
+3. Apply the fields and save without permission checks.
+4. Merge the fields into the document load data.
 
 **Edge cases**
 
-- A missing log clears the lookup message and creates a new record.
+- The log is named after its IRN field. A cancellation passes the IRN only as the name, so when no log exists the new record has no IRN value and the save should fail on the required name after the portal call.
 
 **Porting notes**
 
 - The lookup and creation are separate operations.
 
-**Evidence** [e_invoice.py L518–530](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L518-L530) `log_e_invoice`; [__init__.py L96–106](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L96-L106) `<module>`
+**Open questions**
+
+- The cancellation path with a missing log was traced through naming code but not run.
+
+**Evidence** [e_invoice.py L518–530](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L518-L530) `log_e_invoice`; [__init__.py L96–106](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L96-L106) `<module>`; [naming.py L218–225](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L218-L225) `<module>`; [e_invoice_log.json L3–3](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_invoice_log/e_invoice_log.json#L3-L3) `<module>`
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_cancel_e_invoice`, `TestEInvoice.test_mark_e_invoice_as_cancelled`, `TestEInvoice.test_mark_e_invoice_as_generated`
 
@@ -2116,7 +2229,7 @@ The logger consumes explicit name or defaults to the IRN. If the log is missing,
 
 ### I-EINV-EWB-196 · Self-invoice party
 
-`defaulting` · trigger `called-by:is_rcm_self_invoice, get_party_address_field` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`defaulting` · trigger `called-by:validate_e_invoice_applicability, validate_fields_and_set_status_for_e_invoice, EInvoiceData; mirrored in the client` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 Only an in-scope Purchase Invoice subject to reverse charge with no supplier GSTIN is a self-invoice. Its party address is `supplier_address`. Sales use `customer_address`. Other purchases use `billing_address` in this helper.
 
@@ -2131,7 +2244,20 @@ Only an in-scope Purchase Invoice subject to reverse charge with no supplier GST
 3. Sales use `customer_address`.
 4. Other purchases use `billing_address` in this helper.
 
-**Evidence** [e_invoice.py L544–550](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L544-L550) `is_rcm_self_invoice`; [e_invoice.py L553–556](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L553-L556) `get_party_address_field`; [e_waybill.py L20–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L32) `<module>`; [e_waybill.py L41–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L41-L49) `<module>`
+**Edge cases**
+
+- The browser version also requires e-invoicing to be enabled.
+- The server rule has no start date condition.
+
+**Porting notes**
+
+- A comment dates the legal duty from 2027, but the code applies it on any posting date.
+
+**Open questions**
+
+- Whether self-invoice e-invoicing should be limited to documents from the legal effective date is not decided by this code.
+
+**Evidence** [e_invoice.py L544–550](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L544-L550) `is_rcm_self_invoice`; [e_invoice.py L553–556](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L553-L556) `get_party_address_field`; [e_waybill.py L20–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L32) `<module>`; [e_waybill.py L41–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L41-L49) `<module>`; [utils.js L392–398](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L392-L398) `is_rcm_self_invoice`
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow`, `TestPurchaseInvoiceEInvoice.test_e_invoice_applicability_for_purchase_invoice`
 
@@ -2141,16 +2267,14 @@ Only an in-scope Purchase Invoice subject to reverse charge with no supplier GST
 
 ### I-EINV-EWB-197 · Initial applicability
 
-`validation` · trigger `called-by:validate_e_invoice_applicability` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`validation` · trigger `called-by:validate_fields_and_set_status_for_e_invoice (not throwing), EInvoiceData.validate_transaction (throwing)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 An existing IRN ends evaluation first. Otherwise an out-of-scope transaction ends it next. With `throw` disabled either returns no affirmative result.
 
 **Conditions**
 
-- Otherwise an out-of-scope transaction ends it next.
-- With `throw` disabled either returns no affirmative result.
-- Strict mode identifies the already registered document.
-- Strict mode reports the GST scope reason for exclusion.
+- No IRN is stored yet.
+- The transaction is within GST scope.
 
 **Refused when**
 
@@ -2159,8 +2283,7 @@ An existing IRN ends evaluation first. Otherwise an out-of-scope transaction end
 
 **Edge cases**
 
-- Otherwise an out-of-scope transaction ends it next.
-- With `throw` disabled either returns no affirmative result.
+- In non-strict mode both cases return no value.
 
 **Evidence** [e_invoice.py L559–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L559-L577) `validate_e_invoice_applicability`; [e_invoice.py L560–562](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L560-L562) `validate_e_invoice_applicability._throw`
 
@@ -2267,21 +2390,19 @@ A company-specific start date must resolve even for sandbox Purchase Invoice. Th
 
 ### I-EINV-EWB-201 · Validation status
 
-`state` · trigger `validate` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`state` · trigger `validate; on_update_after_submit; before_cancel` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-Both invoice validators reach the status helper only after transaction validation does not return false. A cancelled invoice with an IRN becomes Pending Cancellation and without one keeps its status. Other records become Not Applicable when `enable_e_invoice` is off or non-strict eligibility fails. The transaction check exits false for opening entries and for companies lacking document GSTIN that are foreign or Unregistered. It can also return false on ignored mandatory failures for company address, company registration, supply place or category. Sales validate the number and reject simultaneous return and debit-note flags before the helper.
+The status helper runs from invoice validation, after the transaction check does not return false, and again for address edits after submit and during cancellation. A cancelled invoice with an IRN becomes Pending Cancellation and one without keeps its status. Otherwise a disabled `enable_e_invoice` or a failed non-strict eligibility check gives Not Applicable. An existing IRN fails that check, so a document that already holds an IRN and is validated again is set to Not Applicable.
 
 **Conditions**
 
-- Both invoice validators reach the status helper only after transaction validation does not return false.
-- A cancelled invoice with an IRN becomes Pending Cancellation and without one keeps its status.
-- Other records become Not Applicable when `enable_e_invoice` is off or non-strict eligibility fails.
+- The invoice validators skip the helper when the transaction check returns false.
 
 **Steps**
 
-1. Both invoice validators reach the status helper only after transaction validation does not return false.
-2. A cancelled invoice with an IRN becomes Pending Cancellation and without one keeps its status.
-3. Other records become Not Applicable when `enable_e_invoice` is off or non-strict eligibility fails.
+1. Handle a cancelled document and stop.
+2. Set Not Applicable when disabled or ineligible.
+3. Otherwise run the checks in [I-EINV-EWB-202](/kb/rules/i-einv-ewb-2/#i-einv-ewb-202).
 
 **Settings**
 
@@ -2289,10 +2410,15 @@ Both invoice validators reach the status helper only after transaction validatio
 
 **Refused when**
 
-- Missing mandatory data raises a field-specific error unless mandatory checks are ignored.
-- A sales invoice marked both as return and debit note is rejected.
+- A sales invoice marked both as return and debit note is rejected before the helper.
+- An invalid sales invoice number is rejected before the helper.
 
-**Evidence** [e_invoice.py L627–641](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L627-L641) `validate_fields_and_set_status_for_e_invoice`; [sales_invoice.py L62–70](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L62-L70) `<module>`; [purchase_invoice.py L68–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L68-L85) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`; [transaction.py L2032–2034](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2032-L2034) `<module>`; [transaction.py L1804–1849](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1804-L1849) `<module>`; [transaction.py L1707–1725](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1707-L1725) `<module>`; [transaction.py L205–226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L205-L226) `<module>`; [sales_invoice.py L62–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L62-L84) `<module>`
+**Edge cases**
+
+- Purchase validation has no number check before the helper.
+- The transaction check returns false for opening entries, for companies without document GSTIN that are foreign or Unregistered, and for ignored mandatory gaps.
+
+**Evidence** [e_invoice.py L627–641](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L627-L641) `validate_fields_and_set_status_for_e_invoice`; [sales_invoice.py L62–70](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L62-L70) `<module>`; [purchase_invoice.py L68–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L68-L85) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`; [transaction.py L2032–2034](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2032-L2034) `<module>`; [transaction.py L1804–1849](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1804-L1849) `<module>`; [transaction.py L1707–1725](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1707-L1725) `<module>`; [transaction.py L205–226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L205-L226) `<module>`; [sales_invoice.py L62–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L62-L84) `<module>`; [e_invoice.py L628–632](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L628-L632) `validate_fields_and_set_status_for_e_invoice`; [e_invoice.py L564–570](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L564-L570) `validate_e_invoice_applicability`; [e_invoice.py L684–684](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L684-L684) `set_e_invoice_status_after_submit`; [e_invoice.py L698–699](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L698-L699) `before_invoice_cancel`
 
 **Tests cited** `TestEInvoice.test_validate_e_invoice_applicability`, `TestPurchaseInvoiceEInvoice.test_e_invoice_applicability_for_purchase_invoice`, `TestPurchaseInvoiceEInvoice.test_rcm_domestic_credit_note`
 
@@ -2302,7 +2428,7 @@ Both invoice validators reach the status helper only after transaction validatio
 
 ### I-EINV-EWB-202 · Eligible save requirements
 
-`validation` · trigger `validate` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`validation` · trigger `validate; on_update_after_submit` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 On the eligible path a reverse-charge self-invoice first requires a valid document name under [I-EINV-EWB-217](/kb/rules/i-einv-ewb-2/#i-einv-ewb-217). Require the supplier address for that self-invoice or customer address for sales unless mandatory checks are ignored. The invoice still checks item codes under [I-EINV-EWB-438](/kb/rules/i-einv-ewb-4/#i-einv-ewb-438). For Overseas with supply place 96-Other Countries or any Overseas self-invoice, look up the party address country. India needs no code, otherwise require a nonempty uppercase country code of length two. Only a submitted document without IRN becomes Pending. Drafts receive no pending assignment.
 
@@ -2319,7 +2445,7 @@ On the eligible path a reverse-charge self-invoice first requires a valid docume
 - A foreign code of the wrong length requires a two-character correction.
 - A submitted invoice with missing or invalid item codes is refused.
 
-**Evidence** [e_invoice.py L643–668](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L643-L668) `validate_fields_and_set_status_for_e_invoice`; [transaction.py L205–226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L205-L226) `<module>`; [__init__.py L1529–1529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1529-L1529) `<module>`; [e_invoice.py L544–550](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L544-L550) `is_rcm_self_invoice`; [e_invoice.py L553–556](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L553-L556) `get_party_address_field`; [e_waybill.py L20–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L32) `<module>`; [e_waybill.py L41–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L41-L49) `<module>`; [e_invoice.py L627–641](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L627-L641) `validate_fields_and_set_status_for_e_invoice`; [__init__.py L604–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L604-L609) `<module>`; [__init__.py L1085–1116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1085-L1116) `<module>`; [__init__.py L1245–1277](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1245-L1277) `<module>`; [__init__.py L1481–1483](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1481-L1483) `<module>`
+**Evidence** [e_invoice.py L643–668](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L643-L668) `validate_fields_and_set_status_for_e_invoice`; [transaction.py L205–226](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L205-L226) `<module>`; [__init__.py L1529–1529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1529-L1529) `<module>`; [e_invoice.py L544–550](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L544-L550) `is_rcm_self_invoice`; [e_invoice.py L553–556](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L553-L556) `get_party_address_field`; [e_waybill.py L20–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L20-L32) `<module>`; [e_waybill.py L41–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_waybill.py#L41-L49) `<module>`; [e_invoice.py L627–641](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L627-L641) `validate_fields_and_set_status_for_e_invoice`; [__init__.py L604–609](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L604-L609) `<module>`; [__init__.py L1085–1116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1085-L1116) `<module>`; [__init__.py L1245–1277](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1245-L1277) `<module>`; [__init__.py L1481–1483](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1481-L1483) `<module>`; [e_invoice.py L684–684](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L684-L684) `set_e_invoice_status_after_submit`
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow`, `TestPurchaseInvoiceEInvoice.test_rcm_import_of_services`
 
@@ -2335,21 +2461,27 @@ The update hook skips ignored GST validation including opening entries, existing
 
 **Conditions**
 
-- The update hook skips ignored GST validation including opening entries, existing IRNs and Cancelled or Manually Cancelled status.
-- It runs only on a customer or supplier address change or changed `place_of_supply`.
-- It repeats save checks and writes the result directly, retaining Failed or Auto-Retry if the new result would be Pending.
+- GST validation applies and no IRN is stored.
+- The status is not Cancelled or Manually Cancelled.
+- The customer or supplier address, or the place of supply, changed.
 
 **Steps**
 
-1. The update hook skips ignored GST validation including opening entries, existing IRNs and Cancelled or Manually Cancelled status.
-2. It runs only on a customer or supplier address change or changed `place_of_supply`.
-3. It repeats save checks and writes the result directly, retaining Failed or Auto-Retry if the new result would be Pending.
+1. Stop for ignored validation, an IRN or a cancelled e-Invoice status.
+2. Stop unless an address field or the place of supply changed.
+3. Run the save checks again.
+4. Restore Failed or Auto-Retry when the result would be Pending.
+5. Write the status directly.
+
+**Refused when**
+
+- The repeated checks can refuse the update for a missing party address, bad HSN codes, a bad self-invoice number or a missing country code.
 
 **Edge cases**
 
-- The update hook skips ignored GST validation including opening entries, existing IRNs and Cancelled or Manually Cancelled status.
+- A result of Not Applicable replaces Failed or Auto-Retry.
 
-**Evidence** [e_invoice.py L671–690](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L671-L690) `set_e_invoice_status_after_submit`; [transaction.py L2129–2132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2129-L2132) `<module>`; [transaction.py L2032–2034](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2032-L2034) `<module>`; [hooks.py L237–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L237-L237) `<module>`; [hooks.py L276–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L276-L279) `<module>`; [__init__.py L88–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L88-L93) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`
+**Evidence** [e_invoice.py L671–690](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L671-L690) `set_e_invoice_status_after_submit`; [transaction.py L2129–2132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2129-L2132) `<module>`; [transaction.py L2032–2034](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2032-L2034) `<module>`; [hooks.py L237–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L237-L237) `<module>`; [hooks.py L276–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L276-L279) `<module>`; [__init__.py L88–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L88-L93) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`; [e_invoice.py L649–665](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L649-L665) `validate_fields_and_set_status_for_e_invoice`
 
 **Tests cited** `TestEInvoice.test_invoice_update_after_submit`
 
@@ -2404,9 +2536,10 @@ No IRN bypasses the restriction. Otherwise only an explicit false result from th
 
 **Edge cases**
 
-- Otherwise only an explicit false result from the non-strict cancellation check together with `restrict_cancel_if_e_invoice_final` blocks source cancellation.
+- The acknowledgement time is read from load data that exists only with API access, e-invoicing on and a matching log, so with these off a linked IRN counts as not cancellable and the restriction blocks cancellation.
+- With the restriction off the invoice can be cancelled whatever the age of the IRN.
 
-**Evidence** [e_invoice.py L702–714](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L702-L714) `validate_cancellation_based_on_e_invoice`; [e_invoice.py L755–762](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L755-L762) `validate_if_e_invoice_can_be_cancelled`
+**Evidence** [e_invoice.py L702–714](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L702-L714) `validate_cancellation_based_on_e_invoice`; [e_invoice.py L755–762](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L755-L762) `validate_if_e_invoice_can_be_cancelled`; [sales_invoice.py L50–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L50-L59) `onload`
 
 **Tests cited** `TestEInvoice.test_cancellation_when_e_invoice_not_cancellable`
 
@@ -2523,7 +2656,7 @@ An AJAX submit with a responsive portal registers the action after commit to run
 
 ### I-EINV-EWB-209 · IRN cancellation window
 
-`validation` · trigger `called-by:validate_if_e_invoice_can_be_cancelled` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`validation` · trigger `called-by:_cancel_e_invoice (strict), validate_cancellation_based_on_e_invoice (non-strict)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
 A linked IRN requires an acknowledgement timestamp from loaded invoice information. Exactly 24 hours remains eligible. Missing time or a later instant returns false in non-strict mode. Success falls through without a true value.
 
@@ -2556,12 +2689,19 @@ A linked IRN requires an acknowledgement timestamp from loaded invoice informati
 
 `automation` · trigger `scheduler:every five minutes` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The scheduled worker skips sandbox outside tests and requires both `enable_retry_einv_ewb_generation` and `is_retry_einv_ewb_generation_pending`. It clears the pending flag without modifying the timestamp, clears both portal outage markers, then tries pending invoices before waybills.
+The scheduled worker runs every five minutes. It does nothing in sandbox mode outside tests, or unless `enable_retry_einv_ewb_generation` and `is_retry_einv_ewb_generation_pending` are both set. It clears the pending flag without touching the modified time, removes both portal down markers, then retries e-invoices and after them e-Waybills. Saving GST Settings after changing the enable switch also stops or resumes the scheduled job.
 
 **Conditions**
 
-- The scheduled worker skips sandbox outside tests and requires both `enable_retry_einv_ewb_generation` and `is_retry_einv_ewb_generation_pending`.
-- It clears the pending flag without modifying the timestamp, clears both portal outage markers, then tries pending invoices before waybills.
+- Production mode, or tests.
+- Retry is enabled and a retry is pending.
+
+**Steps**
+
+1. Check the gates.
+2. Clear the flag.
+3. Clear the down markers.
+4. Retry e-invoices, then e-Waybills.
 
 **Settings**
 
@@ -2569,9 +2709,9 @@ The scheduled worker skips sandbox outside tests and requires both `enable_retry
 
 **Edge cases**
 
-- The scheduled worker skips sandbox outside tests and requires both `enable_retry_einv_ewb_generation` and `is_retry_einv_ewb_generation_pending`.
+- A further portal failure during the run sets the pending flag again for the next run.
 
-**Evidence** [e_invoice.py L767–783](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L767-L783) `retry_e_invoice_e_waybill_generation`; [hooks.py L504–508](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L504-L508) `<module>`
+**Evidence** [e_invoice.py L767–783](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L767-L783) `retry_e_invoice_e_waybill_generation`; [hooks.py L504–508](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L504-L508) `<module>`; [hooks.py L505–507](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L505-L507) `<module>`; [gst_settings.py L153–161](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L153-L161) `GSTSettings.update_retry_e_invoice_e_waybill_scheduled_job`; [__init__.py L1410–1411](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1410-L1411) `handle_server_errors`
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_server_down_retries_purchase_invoice`, `TestEWaybill.test_gst_error_retry_enabled`, `TestEWaybill.test_gst_error_retry_disabled`
 
@@ -2622,25 +2762,34 @@ The log lookup by IRN returns sandbox marker and acknowledgement timestamp as a 
 
 ### I-EINV-EWB-213 · Combined cancellation worker
 
-`automation` · trigger `called-by:auto_cancel_e_invoice_e_waybill` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
+`automation` · trigger `called-by:cancel_e_waybill_e_invoice (deferred from the Sales Invoice and Purchase Invoice before_cancel hooks, after commit)` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The worker reloads the invoice with cancel access and stops if both identifiers are gone or API access is disabled. It attempts automatic invoice cancellation first and tries automatic waybill cancellation only if that attempt returns falsy. The type defaults to Sales Invoice. An invoice cancellation exception escapes without trying the fallback.
+The deferred worker `auto_cancel_e_invoice_e_waybill` reloads the invoice (`Sales Invoice` unless another `doctype` is passed) requiring cancel permission. It returns without action when the invoice has neither an `irn` nor an `ewaybill`, or when API access is not enabled. It then tries automatic e-invoice cancellation first, and tries automatic waybill cancellation only when the e-invoice attempt did not return true, because cancelling an IRN also cancels its waybill. Consequently an invoice whose IRN is no longer eligible can still have its waybill cancelled on its own when the waybill conditions hold.
 
 **Conditions**
 
-- The worker reloads the invoice with cancel access and stops if both identifiers are gone or API access is disabled.
-- It attempts automatic invoice cancellation first and tries automatic waybill cancellation only if that attempt returns falsy.
-- Missing cancel permission prevents the worker from processing the document.
+- The caller of the worker queues it only when API access is enabled and at least one of the two automatic cancellations is currently eligible ([I-EINV-EWB-206](/kb/rules/i-einv-ewb-2/#i-einv-ewb-206)).
+- The worker loads the document with cancel permission.
+- At least one of `irn` and `ewaybill` is populated and API access is enabled.
+
+**Steps**
+
+1. Load the invoice with cancel permission, which also runs its load hooks.
+2. Stop if both identifiers are empty.
+3. Read GST Settings and stop if API access is not enabled.
+4. Attempt automatic e-invoice cancellation ([I-EINV-EWB-214](/kb/rules/i-einv-ewb-2/#i-einv-ewb-214)).
+5. If that attempt did nothing, attempt automatic waybill cancellation with the same settings.
 
 **Refused when**
 
-- Missing cancel permission prevents the worker from processing the document.
+- A user without cancel permission on the invoice cannot have it processed.
 
 **Edge cases**
 
-- It attempts automatic invoice cancellation first and tries automatic waybill cancellation only if that attempt returns falsy.
+- An error raised while cancelling the e-invoice or its linked waybill propagates, so the separate waybill attempt is not made.
+- If the IRN is cancelled automatically, its linked waybill is cancelled with it even when automatic waybill cancellation is switched off ([I-EINV-EWB-214](/kb/rules/i-einv-ewb-2/#i-einv-ewb-214)).
 
-**Evidence** [e_invoice.py L1255–1268](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1255-L1268) `auto_cancel_e_invoice_e_waybill`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`
+**Evidence** [e_invoice.py L1255–1268](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1255-L1268) `auto_cancel_e_invoice_e_waybill`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [__init__.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L79-L85) `<module>`; [e_invoice.py L734–747](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L734-L747) `cancel_e_waybill_e_invoice`; [e_invoice.py L435–439](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L435-L439) `_cancel_e_invoice`
 
 **Tests cited** `TestEInvoice.test_auto_cancel_e_invoice`
 
@@ -2652,29 +2801,36 @@ The worker reloads the invoice with cancel access and stops if both identifiers 
 
 `automation` · trigger `called-by:auto_cancel_e_invoice` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The service requires `irn`, `enable_e_invoice`, `auto_cancel_e_invoice` and an acknowledgement no more than one day old including equality. It uses `reason_for_e_invoice_cancellation` with a blank remark, invokes portal cancellation and returns true. Ineligible documents do nothing. The supplied settings take priority over cached settings. A qualifying IRN cancellation also attempts any linked waybill first under [I-EINV-EWB-191](/kb/rules/i-einv-ewb-2/#i-einv-ewb-191).
+Automatic e-invoice cancellation applies only when the invoice has an `irn`, `enable_e_invoice` and `auto_cancel_e_invoice` are both on, and the acknowledgement time (`acknowledged_on`) read from the loaded e-invoice information plus one day is not earlier than now (exact equality still qualifies). A missing acknowledgement time disqualifies. When eligible, the service cancels with the reason configured in `reason_for_e_invoice_cancellation` and a blank remark, so the reason text is also sent as the remark, and returns true; otherwise it returns nothing and changes nothing. Settings passed by the caller take precedence over the cached GST Settings. If the invoice has a linked waybill, that waybill is cancelled first with the same reason and that cancellation is committed before the IRN request is made.
 
 **Conditions**
 
-- The service requires `irn`, `enable_e_invoice`, `auto_cancel_e_invoice` and an acknowledgement no more than one day old including equality.
-- It uses `reason_for_e_invoice_cancellation` with a blank remark, invokes portal cancellation and returns true.
+- `irn` is populated.
+- `enable_e_invoice` and `auto_cancel_e_invoice` are enabled.
+- The load hook has supplied e-invoice information, which it does only when API access and `enable_e_invoice` are on and an e-invoice log exists for the IRN.
 
 **Steps**
 
-1. The service requires `irn`, `enable_e_invoice`, `auto_cancel_e_invoice` and an acknowledgement no more than one day old including equality.
-2. It uses `reason_for_e_invoice_cancellation` with a blank remark, invokes portal cancellation and returns true.
-3. Ineligible documents do nothing.
+1. Check the identifier, both switches and the one-day window.
+2. Build the values from the configured reason and an empty remark.
+3. Run the ordinary e-invoice cancellation, which revalidates cancellability and cancels any linked waybill first.
+4. Return true.
 
 **Settings**
 
-- GST Settings — The service requires `irn`, `enable_e_invoice`, `auto_cancel_e_invoice` and an acknowledgement no more than one day old including equality.
-- GST Settings — It uses `reason_for_e_invoice_cancellation` with a blank remark, invokes portal cancellation and returns true.
+- GST Settings `enable_e_invoice` and `auto_cancel_e_invoice` gate the automation.
+- GST Settings `reason_for_e_invoice_cancellation` supplies the reason; the form offers Duplicate, Order Cancelled and Data Entry Mistake, defaults to Data Entry Mistake and requires a value when automatic cancellation is on.
+
+**Refused when**
+
+- Failures of the ordinary e-invoice or waybill cancellation propagate to the caller.
 
 **Edge cases**
 
-- It uses `reason_for_e_invoice_cancellation` with a blank remark, invokes portal cancellation and returns true.
+- The linked waybill is cancelled here even when `auto_cancel_e_waybill` is off.
+- If the linked waybill cancellation fails, the IRN cancellation request is not reached.
 
-**Evidence** [e_invoice.py L1271–1279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1271-L1279) `can_auto_cancel_e_invoice`; [e_invoice.py L1282–1297](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1282-L1297) `auto_cancel_e_invoice`; [e_invoice.py L432–439](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L432-L439) `_cancel_e_invoice`
+**Evidence** [e_invoice.py L1271–1279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1271-L1279) `can_auto_cancel_e_invoice`; [e_invoice.py L1282–1297](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L1282-L1297) `auto_cancel_e_invoice`; [e_invoice.py L432–439](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L432-L439) `_cancel_e_invoice`; [sales_invoice.py L42–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L42-L59) `onload`; [purchase_invoice.py L48–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L48-L65) `onload`; [gst_settings.json L627–635](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L627-L635) `<module>`; [e_invoice.py L441–445](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L441-L445) `_cancel_e_invoice`
 
 **Tests cited** `TestEInvoice.test_auto_cancel_e_invoice`
 
@@ -2837,24 +2993,22 @@ The signed rounded amount is the input sign times the rounded magnitude, with ze
 
 `calculation` · trigger `called-by:EInvoiceData.get_data, EWaybillData.get_data` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · confidence high
 
-Commercial rounding adds one floating-point unit in the last place before rounding the magnitude, except when that unit reaches a quarter of the rounding step for finite input, when exact decimal half-up quantization applies. Banker rounding scales the magnitude and rounds to 12 places first. It treats fractions within epsilon of one half as even ties when epsilon is below one half, otherwise rounds to the nearest even integer, then unscales. Both preserve zero. For the banker tie test the distance from half must be strictly less than epsilon. A zero scaled magnitude returns zero before computing the logarithm.
+Commercial rounding adds one unit in the last place to the magnitude before rounding, unless that unit reaches a quarter of the rounding step, when exact decimal half-up rounding is used. Banker rounding scales the magnitude and first rounds to 12 places. A fraction within epsilon of one half goes to the even integer when epsilon is below one half. Any other value goes to the nearest integer, and both methods keep zero.
 
 **Conditions**
 
-- Commercial rounding adds one floating-point unit in the last place before rounding the magnitude, except when that unit reaches a quarter of the rounding step for finite input, when exact decimal half-up quantization applies.
-- It treats fractions within epsilon of one half as even ties when epsilon is below one half, otherwise rounds to the nearest even integer, then unscales.
+- The system rounding method selects the branch.
 
 **Steps**
 
-1. Commercial rounding adds one floating-point unit in the last place before rounding the magnitude, except when that unit reaches a quarter of the rounding step for finite input, when exact decimal half-up quantization applies.
-2. Banker rounding scales the magnitude and rounds to 12 places first.
-3. It treats fractions within epsilon of one half as even ties when epsilon is below one half, otherwise rounds to the nearest even integer, then unscales.
-4. Both preserve zero.
+1. Return zero for zero.
+2. Commercial: apply the small addition or the exact decimal path.
+3. Banker: scale, clean, test the half tie, round and unscale.
 
 **Edge cases**
 
-- It treats fractions within epsilon of one half as even ties when epsilon is below one half, otherwise rounds to the nearest even integer, then unscales.
-- Both preserve zero.
+- The half tie test uses a strict comparison with epsilon.
+- A magnitude that scales to zero returns zero before the logarithm.
 
 **Formula**
 
@@ -2978,15 +3132,13 @@ Residual is grand total minus line total minus rounding minus included taxes plu
 
 ### I-EINV-EWB-224 · Group identical items
 
-`calculation` · trigger `called-by:EInvoiceData.get_data, EWaybillData.get_data` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`calculation` · trigger `called-by:GSTTransactionData.get_all_item_details; validate_unique_hsn_and_uom also runs on Sales Invoice validate` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 Only `group_same_items` triggers grouping. It checks unit with stock unit fallback then HSN per item code. In first occurrence order it copies the first row's other fields, numbers groups from one and accumulates signed quantities, individually rounded taxable values and unrounded component taxes by code. The consistency check explicitly scans the items table. Accumulation uses the builder’s row source and substitutes zero for missing tax keys. Grouping preserves the first treatment and rates even if later rows differ.
 
 **Conditions**
 
-- Only `group_same_items` triggers grouping.
-- It checks unit with stock unit fallback then HSN per item code.
-- The builder is preparing invoice or non-IRN waybill data. The IRN waybill path skips these calculations.
+- `group_same_items` is set.
 
 **Steps**
 
@@ -3000,13 +3152,14 @@ Only `group_same_items` triggers grouping. It checks unit with stock unit fallba
 
 **Edge cases**
 
-- It checks unit with stock unit fallback then HSN per item code.
+- Rows without an item code all fall into one group and are also compared with each other.
+- Rates and treatment of the first row stand for the group.
 
 **Formula**
 
 Each grouped quantity is the sum of original quantities for that code.
 
-**Evidence** [e_invoice.py L831–831](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L831-L831) `EInvoiceData.get_data`; [e_waybill.py L1276–1276](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1276-L1276) `EWaybillData.get_data`; [transaction_data.py L296–299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L296-L299) `<module>`; [transaction_data.py L324–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L324-L353) `<module>`; [transaction_data.py L607–636](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L607-L636) `<module>`; [transaction_data.py L523–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L523-L526) `<module>`; [e_invoice.py L828–834](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L828-L834) `EInvoiceData.get_data`; [e_waybill.py L1269–1281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1269-L1281) `EWaybillData.get_data`; [__init__.py L1528–1534](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1528-L1534) `<module>`; [transaction_data.py L69–72](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L69-L72) `<module>`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
+**Evidence** [e_invoice.py L831–831](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L831-L831) `EInvoiceData.get_data`; [e_waybill.py L1276–1276](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1276-L1276) `EWaybillData.get_data`; [transaction_data.py L296–299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L296-L299) `<module>`; [transaction_data.py L324–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L324-L353) `<module>`; [transaction_data.py L607–636](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L607-L636) `<module>`; [transaction_data.py L523–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L523-L526) `<module>`; [e_invoice.py L828–834](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L828-L834) `EInvoiceData.get_data`; [e_waybill.py L1269–1281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1269-L1281) `EWaybillData.get_data`; [__init__.py L1528–1534](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1528-L1534) `<module>`; [transaction_data.py L69–72](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L69-L72) `<module>`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [sales_invoice.py L71–71](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L71-L71) `validate`; [transaction_data.py L614–636](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L614-L636) `validate_unique_hsn_and_uom`
 
 **Tests cited** `TestEWaybill.test_get_all_item_details`
 
@@ -3200,7 +3353,7 @@ The builder sets PIN 999999 for state 97, then overrides state to 96 and PIN to 
 
 ### I-EINV-EWB-230 · Foreign country codes
 
-`validation` · trigger `called-by:validate_fields_and_set_status_for_e_invoice` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
+`validation` · trigger `called-by:validate_fields_and_set_status_for_e_invoice, GSTTransactionData.get_address_details` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
 India produces no country code. Other addresses require a Country master code, converted to uppercase before checking for exactly two characters.
 
@@ -3214,7 +3367,7 @@ India produces no country code. Other addresses require a Country master code, c
 - A missing code prompts completion of the country master.
 - An incorrect length reports the country and expected length.
 
-**Evidence** [e_invoice.py L663–665](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L663-L665) `validate_fields_and_set_status_for_e_invoice`; [e_waybill.py L1765–1769](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1765-L1769) `EWaybillData.get_address_details`; [transaction_data.py L463–465](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L463-L465) `<module>`; [__init__.py L1085–1116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1085-L1116) `<module>`
+**Evidence** [e_invoice.py L663–665](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L663-L665) `validate_fields_and_set_status_for_e_invoice`; [e_waybill.py L1765–1769](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1765-L1769) `EWaybillData.get_address_details`; [transaction_data.py L463–465](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L463-L465) `<module>`; [__init__.py L1085–1116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1085-L1116) `<module>`; [transaction_data.py L464–464](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L464-L464) `GSTTransactionData.get_address_details`
 
 **Tests cited** `TestEInvoice.test_request_data_for_foreign_transactions`, `TestPurchaseInvoiceEInvoice.test_rcm_import_of_services`
 

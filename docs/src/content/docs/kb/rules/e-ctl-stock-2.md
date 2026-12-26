@@ -164,11 +164,11 @@ Initialize account, cost center, debit, credit, counteraccount and remarks. Incl
 
 `data-model` · trigger `called-by:StockController.update_stock_reservation_entries.get_sre_list` · applies to Stock Reservation Entry, Stock Entry, Subcontracting Receipt · confidence high
 
-Order by reservation basis descending then creation ascending. Cancelling component returns match item and source warehouse across details. Otherwise match the specified detail with any configured warehouse exclusion or inclusion. Without a detail mapping require raw material and supplier warehouse.
+Read submitted reservations of the mapped voucher type, ordered by reservation basis descending then creation ascending. The voucher number comes from the mapping. Only the Subcontracting Receipt mapping has none, so it uses the subcontracting order on the row. Cancelling a component return matches item and source warehouse across details. Otherwise, when the mapping names a detail field, match that detail, excluding the configured warehouse field or requiring it. Without a detail field require the raw material and the supplier warehouse.
 
 **Conditions**
 
-- The reservation is submitted and matches the mapped voucher type and number, falling back to the row's subcontracting order.
+- The reservation is submitted and matches the mapped voucher type and voucher number.
 
 **Evidence** [stock_controller.py L2523–2560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2523-L2560) `StockController.update_stock_reservation_entries.get_sre_list`
 
@@ -223,7 +223,11 @@ Treat a Stock Entry marked as reserved component return as Return of Components.
 - Subcontracting Order `reserve_stock` gates sends.
 - The purpose on Stock Entry selects which order reference and reservation balance are used.
 
-**Evidence** [stock_controller.py L2603–2615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2603-L2615) `StockController.update_stock_reservation_entries`; [subcontracting_receipt.py L1818–1827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1818-L1827) `SubcontractingReceipt.has_reserved_stock`; [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`; [subcontracting_order.json L488–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L488-L491) `<module>`; [stock_reservation_entry.py L1281–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1281-L1306) `get_sre_details_for_voucher`
+**Edge cases**
+
+- Selling documents replace this method with their own version, which skips returns.
+
+**Evidence** [stock_controller.py L2603–2615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2603-L2615) `StockController.update_stock_reservation_entries`; [subcontracting_receipt.py L1818–1827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1818-L1827) `SubcontractingReceipt.has_reserved_stock`; [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`; [subcontracting_order.json L488–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L488-L491) `<module>`; [stock_reservation_entry.py L1281–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1281-L1306) `get_sre_details_for_voucher`; [selling_controller.py L1222–1232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1222-L1232) `SellingController.update_stock_reservation_entries`
 
 ---
 
@@ -255,6 +259,10 @@ Read delivered serials and batches once per row. For each matching reserved seri
 
 - An eligible noncancel row has reservations, a positive remaining transfer quantity (consumption if absent) and a serial-tracked Serial and Batch reservation.
 
+**Edge cases**
+
+- The remainder is tested only before each reservation, so every matching serial of one reservation is taken even when that exceeds the row remainder.
+
 **Evidence** [stock_controller.py L2625–2653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2625-L2653) `StockController.update_stock_reservation_entries`; [selling_controller.py L1659–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1659-L1684) `get_delivered_serial_batch_for_reservation`
 
 ---
@@ -271,6 +279,10 @@ Take the smaller of shared batch quantity and the entry's undelivered amount on 
 
 - A positive remainder reaches a Serial and Batch reservation without serial tracking. The entry batch occurs in shared row usage.
 
+**Edge cases**
+
+- A batch take is limited by the entry and the delivered batch quantity but not by the row remainder within one reservation.
+
 **Formula**
 
 Take = min(batch remaining, quantity − delivered on submit or delivered otherwise).
@@ -285,7 +297,7 @@ Take = min(batch remaining, quantity − delivered on submit or delivered otherw
 
 `state` · trigger `called-by:StockController.update_stock_reservation_entries` · applies to Stock Reservation Entry, Stock Entry, Subcontracting Receipt · confidence high
 
-On cancellation replay usage by key and exit. Otherwise skip unmatched rows and start each matched row with transfer quantity. Use consumption only if the transfer field is absent. Share delivered identities across matches and stop before the next reservation at a nonpositive remainder. For quantity reservations cap the remainder by reserved less delivered, transferred and consumed on submission or by existing usage otherwise. For tracking use the matched total under [E-CTL-STOCK-133](/kb/rules/e-ctl-stock-2/#e-ctl-stock-133) and [E-CTL-STOCK-134](/kb/rules/e-ctl-stock-2/#e-ctl-stock-134) without a second cap. Add on submit and subtract otherwise at the mapped field precision, persist even zero changes, refresh voucher, status then bin under [E-CTL-STOCK-431](/kb/rules/e-ctl-stock-4/#e-ctl-stock-431) and [E-CTL-STOCK-432](/kb/rules/e-ctl-stock-4/#e-ctl-stock-432) and deduct the working quantity from the remainder.
+On cancellation replay usage and exit. Otherwise skip rows without reservations and start each matched row with the transfer quantity if the field exists, otherwise the consumed quantity. Read delivered serials and batches once per row, share them across the matching reservations and stop before the next reservation at a nonpositive remainder. Open quantity is reserved less delivered, transferred and consumed. A tracked reservation uses the matched total under [E-CTL-STOCK-133](/kb/rules/e-ctl-stock-2/#e-ctl-stock-133) and [E-CTL-STOCK-134](/kb/rules/e-ctl-stock-2/#e-ctl-stock-134). A quantity reservation caps the remainder by the open quantity on submit and by the existing usage otherwise. Add on submit and subtract otherwise at the mapped field precision, save even a zero change, refresh the voucher totals, status and bin in that order under [E-CTL-STOCK-431](/kb/rules/e-ctl-stock-4/#e-ctl-stock-431) and [E-CTL-STOCK-432](/kb/rules/e-ctl-stock-4/#e-ctl-stock-432) and take the working quantity off the remainder.
 
 **Conditions**
 
@@ -411,31 +423,42 @@ Include only requested combinations of subcontracting order, raw material and su
 
 <a id="e-ctl-stock-142"></a>
 
-### E-CTL-STOCK-142 · Component return history
+### E-CTL-STOCK-142 · Component return usage of reservations
 
-`data-model` · trigger `called-by:StockController.get_components_return_usage` · applies to Stock Reservation Entry, Stock Entry, Subcontracting Receipt · confidence high
+`data-model` · trigger `called-by:StockController.get_reservation_usage` · applies to Stock Reservation Entry, Stock Entry, Subcontracting Receipt · confidence high
 
-Use that tuple as key and carry the supplied detail as a reservation restriction. Count transfer quantity against transferred usage. With a configured cutoff include only submissions strictly later, otherwise include every match. Include submitted and cancelled parents, left joining tracking entries and sorting by ledger submission time.
+For reservation replay, the usage made by returns of subcontracting components is read from Stock Entry rows. A row qualifies when the entry has purpose Material Transfer, `is_return` equal to 1, a row `sco_rm_detail` that is not empty, and the triple of `subcontracting_order`, item code and source warehouse (`s_warehouse`) among the requested keys. The row quantity is `transfer_qty`, it counts against the reservation field `transferred_qty`, and its `sco_rm_detail` is carried as `voucher_detail_no` so that it may only use reservations of that supplied item. When the database default `reserved_components_return_cutoff` is set, only rows submitted strictly after it are kept, because returns submitted before the upgrade did not touch the reservations.
 
 **Conditions**
 
-- A Material Transfer return has a populated supplied detail and its order, item and source warehouse tuple is requested.
+- The parent Stock Entry has a docstatus above 0 (submitted or cancelled), applied by the shared usage query.
+- The reservation replay runs for a Subcontracting Receipt or for a components return against an order that reserves stock.
+
+**Steps**
+
+1. Run the shared usage query on Stock Entry and Stock Entry Detail with `transfer_qty` and `transferred_qty`.
+2. Filter by purpose, return flag, supplied item detail and requested key triples.
+3. Attach the key triple to each row and drop rows at or before the cutoff when one is configured.
 
 **Settings**
 
-- Database default `reserved_components_return_cutoff` excludes older and equal timestamps.
+- Database default `reserved_components_return_cutoff`, set once by the upgrade patch to the time it ran, excludes rows submitted at or before it. Without the default every match is kept.
 
-**Evidence** [stock_controller.py L2806–2831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2806-L2831) `StockController.get_components_return_usage`; [stock_controller.py L2833–2857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2833-L2857) `StockController.get_usage_query`
+**Edge cases**
+
+- A row with no stock ledger entry has no submission time, and the code adds no guard for comparing it with the cutoff.
+
+**Evidence** [stock_controller.py L2806–2831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2806-L2831) `StockController.get_components_return_usage`; [stock_controller.py L2833–2857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2833-L2857) `StockController.get_usage_query`; [stock_controller.py L2760–2765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2760-L2765) `StockController.get_reservation_usage`; [set_reserved_components_return_cutoff.py L5–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/set_reserved_components_return_cutoff.py#L5-L7) `execute`
 
 ---
 
 <a id="e-ctl-stock-143"></a>
 
-### E-CTL-STOCK-143 · Historical usage row shape
+### E-CTL-STOCK-143 · Shared usage query for reservation replay
 
-`data-model` · trigger `called-by:StockController.get_usage_query` · applies to Stock Reservation Entry, Stock Entry, Subcontracting Receipt · confidence high
+`data-model` · trigger `called-by:StockController.get_stock_entry_usage, StockController.get_receipt_consumption and StockController.get_components_return_usage` · applies to Stock Reservation Entry, Stock Entry, Subcontracting Receipt · confidence high
 
-Join details to parents and optionally to entries of the detail bundle. Return detail, voucher, requested quantity, usage field, ledger submission and cancellation times, serial, batch and bundle quantity ordered by submission time. A row with no linked entry remains present.
+Every source of reservation usage is read with one query shape. The voucher child rows are joined to their parent and left joined to the entries of the row serial and batch bundle, so a row without a bundle still appears once. Each result carries the row name, the voucher name, the row quantity, the reservation field it counts against, the submission and cancellation times derived from the stock ledger, and the entry serial number, batch and bundle quantity. Only parents with docstatus above 0 are read, ordered by submission time.
 
 **Conditions**
 
@@ -445,17 +468,17 @@ Join details to parents and optionally to entries of the detail bundle. Return d
 
 - Ordering by submission time alone leaves ties to database retrieval order. Preserve this order during grouping.
 
-**Evidence** [stock_controller.py L2833–2857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2833-L2857) `StockController.get_usage_query`
+**Evidence** [stock_controller.py L2833–2857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2833-L2857) `StockController.get_usage_query`; [stock_controller.py L2791–2793](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2791-L2793) `StockController.get_receipt_consumption`; [stock_controller.py L2777–2784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2777-L2784) `StockController.get_stock_entry_usage`
 
 ---
 
 <a id="e-ctl-stock-144"></a>
 
-### E-CTL-STOCK-144 · Closed or suspended references
+### E-CTL-STOCK-144 · Refuse rows linked to Closed or On Hold source documents
 
-`validation` · trigger `called-by:StockController.check_for_on_hold_or_closed_status` · applies to Stock transactions · confidence high
+`validation` · trigger `validate, on_submit and on_cancel of the calling documents, through StockController.check_for_on_hold_or_closed_status` · applies to Purchase Order, Material Request, Sales Invoice, Delivery Note, Purchase Receipt, Purchase Invoice, Subcontracting Receipt · confidence high
 
-Fetch statuses once for unique references. In item order collect each Closed or On Hold reference once. Missing records and other statuses pass. No eligible rows means no lookup.
+A transaction refuses to proceed when any item row points to a source document whose status is Closed or On Hold. Only item rows with a value in the reference field are examined, and a row that also has a value in the exclusion field is left out. Statuses are read once for the distinct referenced names, each blocked name is reported once in item order, and all blocked names are reported in a single refusal. A name that is not found, or has another status, passes. The callers are: Purchase Order (Material Request) in validate and cancel; Material Request (Sales Order) in validate; Sales Invoice and Delivery Note (Sales Order) in validate and cancel, skipped for returns; Purchase Receipt and Purchase Invoice (Purchase Order) in validate and cancel, skipped for returns, with Purchase Invoice rows that carry `purchase_receipt` excluded; and Subcontracting Receipt (Subcontracting Order) on submit and cancel, skipped for returns.
 
 **Conditions**
 
@@ -463,9 +486,9 @@ Fetch statuses once for unique references. In item order collect each Closed or 
 
 **Refused when**
 
-- If any blocked references exist, reject together with their types, names and statuses.
+- If one or more referenced documents are Closed or On Hold the operation is rejected with an invalid-status error listing each document type, name and status.
 
-**Evidence** [stock_controller.py L2859–2894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2859-L2894) `StockController.check_for_on_hold_or_closed_status`; [stock_controller.py L2862–2863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2862-L2863) `StockController.check_for_on_hold_or_closed_status._include`
+**Evidence** [stock_controller.py L2859–2894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2859-L2894) `StockController.check_for_on_hold_or_closed_status`; [stock_controller.py L2862–2863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2862-L2863) `StockController.check_for_on_hold_or_closed_status._include`; [purchase_order.py L218–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L218-L227) `PurchaseOrder.validate`; [purchase_order.py L599–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L599-L622) `PurchaseOrder.on_cancel`; [material_request.py L188–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L188-L195) `MaterialRequest.validate`; [selling_controller.py L656–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L656-L659) `SellingController.check_sales_order_on_hold_or_close`; [sales_invoice.py L346–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L346-L369) `SalesInvoice.validate`; [sales_invoice.py L732–737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L732-L737) `SalesInvoice.on_cancel`; [delivery_note.py L314–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L314-L322) `DeliveryNote.validate`; [delivery_note.py L541–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L541-L544) `DeliveryNote.on_cancel`; [buying_controller.py L1848–1854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1848-L1854) `BuyingController.check_purchase_order_on_hold_or_close`; [purchase_receipt.py L287–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L287-L302) `PurchaseReceipt.validate`; [purchase_receipt.py L422–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L422-L425) `PurchaseReceipt.on_cancel`; [purchase_invoice.py L296–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L296-L322) `PurchaseInvoice.validate`; [purchase_invoice.py L2094–2103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2094-L2103) `PurchaseInvoice.on_cancel`; [subcontracting_receipt.py L289–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L289-L290) `SubcontractingReceipt.on_submit`; [subcontracting_receipt.py L342–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L342-L342) `SubcontractingReceipt.on_cancel`; [subcontracting_receipt.py L362–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L362-L366) `SubcontractingReceipt.validate_closed_subcontracting_order`
 
 ---
 
@@ -473,30 +496,37 @@ Fetch statuses once for unique references. In item order collect each Closed or 
 
 ### E-CTL-STOCK-145 · Accounting preview access
 
-`permission` · trigger `api:erpnext.controllers.stock_controller.show_accounting_ledger_preview` · applies to Stock transactions, Ledger previews · confidence high
+`permission` · trigger `api:erpnext.controllers.stock_controller.show_accounting_ledger_preview, called by the Accounting Ledger preview button on a saved draft` · applies to Stock transactions, Ledger previews · confidence high
 
-Load the voucher lazily, check both permissions, run `before_gl_preview` and request the accounting preview with dimensions included. Roll back the database transaction and return `gl_columns` and `gl_data`.
+The endpoint takes a company, a document type and a document name and simulates the general ledger entries of that voucher. It loads the voucher lazily, requires read permission on it and on GL Entry, and runs the voucher method `before_gl_preview`. It builds the preview with `include_dimensions` set (see [E-CTL-STOCK-147](/kb/rules/e-ctl-stock-2/#e-ctl-stock-147)), rolls back the database transaction and returns `gl_columns` and `gl_data`.
 
 **Conditions**
 
-- The caller supplies company, voucher type and name and must be able to read the voucher and GL Entry.
+- The caller must be able to read the voucher and GL Entry.
+- The browser offers the button only when the form is already saved, its `docstatus` is 0 and the user can read GL Entry; the endpoint itself makes no document status check.
 
 **Steps**
 
-1. Load the requested document and check both read permissions.
-2. Run the pre-preview method and generate the accounting simulation.
-3. Roll back and return the accounting columns and rows.
+1. Load the requested voucher and check both read permissions.
+2. Run `before_gl_preview` on the voucher.
+3. Generate the accounting simulation.
+4. Roll back the database transaction and return the columns and rows.
 
 **Refused when**
 
-- Deny preview if the caller cannot read the voucher.
-- Deny preview without GL Entry read permission.
+- The preview is refused when the caller has no read permission on the voucher.
+- The preview is refused when the caller has no read permission on GL Entry.
+
+**Edge cases**
+
+- The button is added on Sales Invoice, Purchase Invoice, Payment Entry, Delivery Note, Stock Entry and Purchase Receipt forms.
+- On a Stock Entry the pre-preview method can write to the database (see [E-STK-ENTRY-162](/kb/rules/e-stk-entry-2/#e-stk-entry-162)); the rollback discards it.
 
 **Porting notes**
 
-- Rollback is explicit on the success path.
+- The simulation writes through the real posting routines and relies on an explicit rollback after success; the cited lines have no rollback of their own for a failed run.
 
-**Evidence** [stock_controller.py L2897–2909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2897-L2909) `show_accounting_ledger_preview`
+**Evidence** [stock_controller.py L2897–2909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2897-L2909) `show_accounting_ledger_preview`; [ledger_preview.js L4–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/ledger_preview.js#L4-L12) `<module>`; [sales_invoice.js L90–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L90-L90) `<module>`; [purchase_invoice.js L85–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L85-L85) `<module>`; [payment_entry.js L248–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L248-L248) `<module>`; [delivery_note.js L308–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L308-L308) `<module>`; [stock_entry.js L1602–1602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L1602-L1602) `<module>`; [purchase_receipt.js L184–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L184-L184) `<module>`; [stock_entry.py L4043–4044](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4043-L4044) `StockEntry.before_gl_preview`
 
 ---
 
@@ -504,26 +534,37 @@ Load the voucher lazily, check both permissions, run `before_gl_preview` and req
 
 ### E-CTL-STOCK-146 · Stock preview access
 
-`permission` · trigger `api:erpnext.controllers.stock_controller.show_stock_ledger_preview` · applies to Stock transactions, Ledger previews · confidence high
+`permission` · trigger `api:erpnext.controllers.stock_controller.show_stock_ledger_preview, called by the Stock Ledger preview button on a saved draft` · applies to Stock transactions, Ledger previews · confidence high
 
-Load the voucher lazily, check both permissions and run `before_sl_preview`. Request currency valuation formatting, roll back after building the preview and return `sl_columns` and `sl_data`.
+The endpoint takes a company, a document type and a document name and simulates the stock ledger entries of that voucher. It loads the voucher lazily, requires read permission on it and on Stock Ledger Entry, and runs the voucher method `before_sl_preview`. It builds the preview with `valuation_field_type` set to Currency (see [E-CTL-STOCK-148](/kb/rules/e-ctl-stock-2/#e-ctl-stock-148)), rolls back the database transaction and returns `sl_columns` and `sl_data`.
 
 **Conditions**
 
-- The caller supplies company, voucher type and name and needs voucher and Stock Ledger Entry read access.
+- The caller must be able to read the voucher and Stock Ledger Entry.
+- The browser offers the button only when the form is already saved, its `docstatus` is 0 and the user can read Stock Ledger Entry; the endpoint itself makes no document status check.
 
 **Steps**
 
-1. Load the requested document and check both read permissions.
-2. Run the pre-preview method and generate the stock simulation.
-3. Roll back and return the stock columns and rows.
+1. Load the requested voucher and check both read permissions.
+2. Run `before_sl_preview` on the voucher.
+3. Generate the stock simulation.
+4. Roll back the database transaction and return the columns and rows.
 
 **Refused when**
 
-- Deny preview without voucher read access.
-- Deny preview without Stock Ledger Entry read access.
+- The preview is refused when the caller has no read permission on the voucher.
+- The preview is refused when the caller has no read permission on Stock Ledger Entry.
 
-**Evidence** [stock_controller.py L2912–2927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2912-L2927) `show_stock_ledger_preview`
+**Edge cases**
+
+- The button is added on Delivery Note, Stock Entry and Purchase Receipt forms, and on Sales Invoice and Purchase Invoice forms only when `update_stock` is set.
+- On a Stock Entry the pre-preview method can write to the database (see [E-STK-ENTRY-162](/kb/rules/e-stk-entry-2/#e-stk-entry-162)); the rollback discards it.
+
+**Porting notes**
+
+- The simulation writes through the real posting routines and relies on an explicit rollback after success; the cited lines have no rollback of their own for a failed run.
+
+**Evidence** [stock_controller.py L2912–2927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2912-L2927) `show_stock_ledger_preview`; [ledger_preview.js L33–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/ledger_preview.js#L33-L43) `<module>`; [sales_invoice.js L92–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L92-L95) `<module>`; [purchase_invoice.js L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L87-L90) `<module>`; [delivery_note.js L309–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L309-L309) `<module>`; [stock_entry.js L1603–1603](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L1603-L1603) `<module>`; [purchase_receipt.js L185–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L185-L185) `<module>`; [stock_entry.py L4040–4041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4040-L4041) `StockEntry.before_sl_preview`
 
 ---
 
@@ -533,7 +574,7 @@ Load the voucher lazily, check both permissions and run `before_sl_preview`. Req
 
 `report` · trigger `called-by:get_accounting_ledger_preview` · applies to Stock transactions, Ledger previews · confidence high
 
-Temporarily set submitted status. For stock updating documents, Purchase Receipt, Delivery Note or Stock Entry, prepare bundles and update stock before generating accounting entries. Always generate accounting, fetch all GL rows by voucher type and number and apply metadata masking. In company currency columns present posting date, account, debit, credit, counteraccount, party type and party, cost center, opposing voucher type and number. Use General Ledger report definitions with the supplied filters and GL Entry masking metadata for rows and headers. Use the filter company’s cached default currency. Neither cancellation nor company filters the voucher query.
+The accounting preview sets the loaded document to submitted in memory. When the document has `update_stock` set, or is a Purchase Receipt, Delivery Note or Stock Entry, it first prepares bundles and updates the stock ledger. It then always builds the accounting entries and reads every GL Entry with the voucher type and number of the document, without filtering on cancellation or company. Fields masked for GL Entry are masked. The table shows posting date, account, debit, credit, against, party type, party, cost center, against voucher type and against voucher, using the General Ledger report column definitions; debit and credit are labelled and formatted in the default currency of the company passed in the filters. The cost center column exists because the preview filters ask the report to include dimensions.
 
 **Conditions**
 
@@ -545,7 +586,11 @@ Temporarily set submitted status. For stock updating documents, Purchase Receipt
 2. Prepare bundles and update stock if eligible, then generate accounting rows.
 3. Read the voucher entries, apply masking and project the preview.
 
-**Evidence** [stock_controller.py L2930–2961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2930-L2961) `get_accounting_ledger_preview`; [stock_controller.py L3038–3039](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3038-L3039) `get_gl_entries_for_preview`; [__init__.py L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L48-L56) `get_company_currency`
+**Edge cases**
+
+- The report definitions are built from the same filters; a column whose field is not in the requested list is dropped even when the report offers it, including any accounting dimension column.
+
+**Evidence** [stock_controller.py L2930–2961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2930-L2961) `get_accounting_ledger_preview`; [stock_controller.py L3038–3039](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3038-L3039) `get_gl_entries_for_preview`; [__init__.py L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L48-L56) `get_company_currency`; [stock_controller.py L2899–2905](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2899-L2905) `show_accounting_ledger_preview`; [general_ledger.py L683–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L683-L690) `get_columns`; [general_ledger.py L812–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L812-L841) `get_columns`
 
 ---
 
@@ -555,7 +600,7 @@ Temporarily set submitted status. For stock updating documents, Purchase Receipt
 
 `report` · trigger `called-by:get_stock_ledger_preview` · applies to Stock transactions, Ledger previews · confidence high
 
-Otherwise return empty columns and rows. Simulate submission, prepare bundles and update stock. Mask the queried ledger values and project company currency columns in order for item, stock unit, inward, outward, balance, warehouse, incoming rate, movement rate, stock value and value change. Valuation rate is fetched but not separately displayed. The report definitions, masking metadata, voucher query and filter company currency follow [E-CTL-STOCK-416](/kb/rules/e-ctl-stock-4/#e-ctl-stock-416) through [E-CTL-STOCK-419](/kb/rules/e-ctl-stock-4/#e-ctl-stock-419).
+The stock preview does nothing and returns empty columns and rows unless the document has `update_stock` set or is a Purchase Receipt, Delivery Note or Stock Entry. For an eligible document it sets it to submitted in memory, prepares bundles, updates the stock ledger, reads the resulting movements by voucher type and number, and masks them. The columns are item, stock unit, in quantity, out quantity, balance quantity, warehouse, incoming rate, outgoing rate, balance value and value change. The valuation rate is read but not shown. Header definitions, masking, movement selection and currency follow [E-CTL-STOCK-416](/kb/rules/e-ctl-stock-4/#e-ctl-stock-416) to [E-CTL-STOCK-419](/kb/rules/e-ctl-stock-4/#e-ctl-stock-419).
 
 **Conditions**
 
@@ -644,15 +689,20 @@ For each result row emit values in requested field order. Replace every falsy va
 
 ### E-CTL-STOCK-153 · Queue repost criterion
 
-`validation` · trigger `called-by:repost_required_for_queue` · applies to Stock transactions · confidence high
+`validation` · trigger `called-by:StockController.repost_future_sle_and_gle` · applies to Stock transactions · confidence high
 
-Require a repeated item and warehouse combination. Then return true if any consuming entry's queue differs from the serialized empty list, even if that entry's own pair is unique. Otherwise return false.
+The check asks whether a voucher needs a background repost because it consumes the same item from the same warehouse more than once. It reads the uncancelled ledger rows of the voucher with a negative `actual_qty`. If no item and warehouse pair repeats, the answer is no. If any pair repeats, the answer is yes when any one of those consuming rows has a `stock_queue` other than the empty-list text, even a row whose own pair does not repeat.
 
 **Conditions**
 
 - Inspect only uncancelled negative stock movements for the voucher.
 
-**Evidence** [stock_controller.py L3076–3102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3076-L3102) `repost_required_for_queue`
+**Edge cases**
+
+- A missing queue value is not equal to the empty-list text and therefore counts as a queue.
+- The caller evaluates this only when the voucher is not being force reposted and no later ledger entry exists.
+
+**Evidence** [stock_controller.py L3076–3102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3076-L3102) `repost_required_for_queue`; [stock_controller.py L2453–2453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2453-L2453) `StockController.repost_future_sle_and_gle`
 
 ---
 
@@ -660,19 +710,25 @@ Require a repeated item and warehouse combination. Then return true if any consu
 
 ### E-CTL-STOCK-154 · Inspection candidates
 
-`data-model` · trigger `api:erpnext.controllers.stock_controller.check_item_quality_inspection` · applies to Quality Inspection, Stock transactions · confidence high
+`data-model` · trigger `api:erpnext.controllers.stock_controller.check_item_quality_inspection, called by the browser when it builds the inspection selection dialog` · applies to Quality Inspection, Stock transactions · confidence high
 
-Decode text input as JSON. Return every Stock Entry row, no rows for unsupported types and every mapped row for submitted documents allowing later inspection. Otherwise filter by Item purchase inspection for Purchase Receipt, Purchase Invoice and Subcontracting Receipt or delivery inspection for Sales Invoice and Delivery Note. Preserve row order and duplicates.
+The endpoint receives a document type, a document status and item rows, decoding the rows from JSON when they arrive as text, and returns the rows that may be offered for inspection. For a Stock Entry it returns every row, and for any other type outside the five below it returns none. For Purchase Receipt, Purchase Invoice and Subcontracting Receipt the Item flag is `inspection_required_before_purchase`, and for Sales Invoice and Delivery Note it is `inspection_required_before_delivery`. When the document status is 1 and the setting that allows inspection after the transaction is on, every row is returned. Otherwise only rows whose Item has the flag equal to 1 are returned, in their original order and with duplicates kept.
 
 **Conditions**
 
-- Stock Entry always passes. Mapped documents bypass item flags only if submitted with later inspection enabled.
+- The Item filter applies to the five mapped document types unless `docstatus` equals 1 as an integer and `allow_to_make_quality_inspection_after_purchase_or_delivery` is on.
 
 **Settings**
 
-- Stock Settings `allow_to_make_quality_inspection_after_purchase_or_delivery` bypasses item filtering on submitted mapped documents.
+- Stock Settings `allow_to_make_quality_inspection_after_purchase_or_delivery` (a check box with no default, so off) removes the Item filter on submitted documents of the five mapped types.
 
-**Evidence** [stock_controller.py L3105–3141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3105-L3141) `check_item_quality_inspection`
+**Edge cases**
+
+- A row without an `item_code`, or whose Item lacks the flag, is dropped when the filter applies.
+- The function makes no permission check of its own.
+- The browser further removes rows that already have an inspection and, for Stock Entry, rows that fail the purpose test (see [E-CTL-TRADE-298](/kb/rules/e-ctl-trade-3/#e-ctl-trade-298)).
+
+**Evidence** [stock_controller.py L3105–3141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3105-L3141) `check_item_quality_inspection`; [stock_settings.json L487–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L487-L489) `<module>`; [transaction.js L3156–3163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3156-L3163) `<module>`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -682,7 +738,7 @@ Decode text input as JSON. Return every Stock Entry row, no rows for unsupported
 
 ### E-CTL-STOCK-155 · Inspection sample ceiling
 
-`validation` · trigger `api:erpnext.controllers.stock_controller.make_quality_inspections` · applies to Quality Inspection, Stock transactions · confidence high
+`validation` · trigger `api:erpnext.controllers.stock_controller.make_quality_inspections (POST)` · applies to Quality Inspection, Stock transactions · confidence high
 
 Decode text input and compare each numeric sample size to numeric accepted quantity before creating its inspection. Equal values pass and this comparison has no separate lower bound.
 
@@ -693,6 +749,11 @@ Decode text input and compare each numeric sample size to numeric accepted quant
 **Refused when**
 
 - A larger sample stops processing with item name, sample and accepted quantity.
+
+**Edge cases**
+
+- Rows are checked and saved one at a time, so a failing row is reached only after the earlier rows were saved within the same request.
+- A missing sample size or quantity is read as zero.
 
 **Evidence** [stock_controller.py L3145–3162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3145-L3162) `make_quality_inspections`; [stock_controller.py L3144–3145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3144-L3145) `<module>`
 
@@ -716,6 +777,15 @@ Save a Quality Inspection for each input item in order without explicitly submit
 2. Save without submitting and collect the generated name.
 3. Return the names in input order.
 
+**Edge cases**
+
+- The function performs no permission check of its own and saves without a permission bypass, so the standard create permission of the framework applies.
+- The inspection is left in draft.
+
+**Porting notes**
+
+- The inspections of one request are expected to succeed or fail together through the framework request transaction.
+
 **Evidence** [stock_controller.py L3164–3183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3164-L3183) `make_quality_inspections`; [stock_controller.py L3145–3153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3145-L3153) `make_quality_inspections`
 
 ---
@@ -732,6 +802,10 @@ Test for any submitted Repost Item Valuation in Queued or In Progress status. Th
 
 - Only submitted work with Queued or In Progress status qualifies.
 
+**Edge cases**
+
+- No caller of this function was found in the application source tree, so what a caller does with the answer is not established.
+
 **Evidence** [stock_controller.py L3186–3189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3186-L3189) `is_reposting_pending`
 
 ---
@@ -740,25 +814,25 @@ Test for any submitted Repost Item Valuation in Queued or In Progress status. Th
 
 ### E-CTL-STOCK-158 · Drop cached future information
 
-`state` · trigger `called-by:invalidate_future_sle_cache` · applies to Stock transactions · confidence high
+`state` · trigger `called-by:make_sl_entries` · applies to Stock transactions · confidence high
 
-Remove only the entry keyed by voucher type and number. A missing cache or key is harmless.
+The cached future-movement information of one voucher is discarded by voucher type and number. Ledger posting does this twice: before it primes the cache for the voucher, and again after all entries of the batch have been posted. A missing cache or key is harmless.
 
 **Conditions**
 
 - The local future ledger cache exists.
 
-**Evidence** [stock_controller.py L3192–3194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3192-L3194) `invalidate_future_sle_cache`
+**Evidence** [stock_controller.py L3192–3194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3192-L3194) `invalidate_future_sle_cache`; [stock_ledger.py L285–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L285-L287) `make_sl_entries`; [stock_ledger.py L335–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L335-L335) `make_sl_entries`
 
 ---
 
 <a id="e-ctl-stock-159"></a>
 
-### E-CTL-STOCK-159 · Future movement lookup route
+### E-CTL-STOCK-159 · Future movement lookup: cache and early answers
 
-`data-model` · trigger `called-by:future_sle_exists` · applies to Stock transactions · confidence high
+`data-model` · trigger `called-by:make_sl_entries, repost engine build, get_value_shift_for_future_sle, Bin update_qty and StockController.repost_future_sle_and_gle` · applies to Stock transactions · confidence high
 
-Initialize a local cache by voucher type and number. Ordinary reads first test cached absence then presence. Locking requests bypass both lookup and result storage. If no entries were supplied load voucher movements and return no result if still empty. Cache ordinary query counts by pair and return the number of matching groups on a fresh query.
+The lookup answers whether later stock movements exist for the items and warehouses of a voucher. It keeps a request-local cache keyed by voucher type and number. A normal read answers no when the cache proves absence and yes when it proves presence; a locking read (`for_update`) neither reads nor fills the cache. When the caller supplies no ledger rows, the rows of the voucher are loaded, and if there are none the function returns nothing, which callers treat as no. A normal query stores the number of later rows for each item and warehouse found. The value returned after a query is the number of item and warehouse groups that have later rows.
 
 **Conditions**
 
@@ -770,7 +844,12 @@ Initialize a local cache by voucher type and number. Ordinary reads first test c
 2. Load movements when absent and stop when there are none.
 3. Execute the future movement query and cache ordinary counts only.
 
-**Evidence** [stock_controller.py L3197–3217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3197-L3217) `future_sle_exists`; [stock_controller.py L3245–3249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3245-L3249) `future_sle_exists`
+**Edge cases**
+
+- After a normal query that finds nothing, the voucher keeps an empty map in the cache and later calls without rows answer no.
+- Only the pairs found are stored, so a pair without later rows is recognised as absent only by its absence from the map.
+
+**Evidence** [stock_controller.py L3197–3217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3197-L3217) `future_sle_exists`; [stock_controller.py L3245–3249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3245-L3249) `future_sle_exists`; [stock_ledger.py L285–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L285-L287) `make_sl_entries`; [stock_ledger.py L989–992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L989-L992) `update_entries_after.build`; [stock_ledger.py L3290–3294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3290-L3294) `get_value_shift_for_future_sle`; [bin.py L275–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L275-L276) `update_qty`; [stock_controller.py L2453–2453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2453-L2453) `StockController.repost_future_sle_and_gle`
 
 ---
 
@@ -860,7 +939,7 @@ Group distinct item codes separately under each warehouse. Build one predicate p
 
 ### E-CTL-STOCK-165 · Create valuation request
 
-`automation` · trigger `called-by:create_repost_item_valuation_entry` · applies to Repost Item Valuation · confidence high
+`automation` · trigger `called-by:StockController.repost_future_sle_and_gle, repost_actual_qty, stock balance correction and the cancelled-voucher ledger report` · applies to Repost Item Valuation · confidence high
 
 Use an explicit basis if present, otherwise Transaction with a voucher number or Item and Warehouse without one. Copy voucher identity, item, warehouse, posting date and time, company, zero rate, landed cost and unchanged-entry choices. Ignore links and permissions, save and then submit Repost Item Valuation.
 
@@ -873,7 +952,12 @@ Use an explicit basis if present, otherwise Transaction with a voucher number or
 1. Select a basis and populate voucher and movement context.
 2. Bypass link and permission checks, then save and submit.
 
-**Evidence** [stock_controller.py L3315–3334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3315-L3334) `create_repost_item_valuation_entry`
+**Edge cases**
+
+- Only the listed fields are copied. A caller such as `repost_actual_qty` also passes `allow_negative_stock`, which this function does not copy to the request.
+- `repost_actual_qty` asks for a repost from 1900-01-01 at 00:01, which covers the whole history of the item and warehouse.
+
+**Evidence** [stock_controller.py L3315–3334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3315-L3334) `create_repost_item_valuation_entry`; [stock_controller.py L2464–2465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2464-L2465) `StockController.repost_future_sle_and_gle`; [stock_balance.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L69-L79) `repost_actual_qty`
 
 ---
 
@@ -897,9 +981,9 @@ Use only the first occurrence of each item and warehouse. Skip Standard Cost whe
 
 ### E-CTL-STOCK-167 · Submit item reposts
 
-`automation` · trigger `called-by:create_item_wise_repost_entries` · applies to Repost Item Valuation · confidence high
+`automation` · trigger `called-by:StockController.repost_future_sle_and_gle when item_based_reposting is enabled in Stock Reposting Settings` · applies to Repost Item Valuation · confidence high
 
-Set Item and Warehouse basis with item, warehouse and posting date and time from the movement. Forward zero rate, landed cost and skip unchanged options, all defaulting false. Bypass link and permission checks, submit and return the resulting document list.
+Set Item and Warehouse basis with item, warehouse and posting date and time from the movement. Forward zero rate, landed cost and skip unchanged options, all defaulting false. Bypass link and permission checks, submit and return the resulting document list. The function sets no company itself; the request validation takes it from the warehouse.
 
 **Conditions**
 
@@ -910,7 +994,15 @@ Set Item and Warehouse basis with item, warehouse and posting date and time from
 1. Populate one item and warehouse request with the movement time and caller options.
 2. Submit with the indicated bypass flags and collect each resulting document.
 
-**Evidence** [stock_controller.py L3337–3343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3337-L3343) `create_item_wise_repost_entries`; [stock_controller.py L3369–3384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3369-L3384) `create_item_wise_repost_entries`
+**Settings**
+
+- Stock Reposting Settings `item_based_reposting` selects this per item and warehouse route instead of a single voucher request.
+
+**Edge cases**
+
+- The requests are submitted without a voucher type or number.
+
+**Evidence** [stock_controller.py L3337–3343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3337-L3343) `create_item_wise_repost_entries`; [stock_controller.py L3369–3384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3369-L3384) `create_item_wise_repost_entries`; [stock_controller.py L2453–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2453-L2461) `StockController.repost_future_sle_and_gle`; [repost_item_valuation.py L108–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L108-L112) `RepostItemValuation.validate`; [repost_item_valuation.py L378–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L378-L381) `RepostItemValuation.set_company`
 
 ---
 
@@ -918,16 +1010,20 @@ Set Item and Warehouse basis with item, warehouse and posting date and time from
 
 ### E-CTL-STOCK-168 · Submit accounting-only repost
 
-`automation` · trigger `called-by:create_accounting_repost_entry` · applies to Repost Item Valuation · confidence high
+`automation` · trigger `called-by:StockController.repost_future_sle_and_gle` · applies to Repost Item Valuation · confidence high
 
 Create a Transaction valuation request by voucher type and number. Read company, posting date and time from that voucher, set accounting-only reposting and bypass link and permission checks. Submit and return the request.
+
+**Conditions**
+
+- Item based reposting is enabled, the repost is forced, no item and warehouse request was created, and the voucher is submitted (docstatus 1).
 
 **Steps**
 
 1. Load voucher timing and company into a transaction request.
 2. Enable accounting alone, bypass links and permissions, submit and return the result.
 
-**Evidence** [stock_controller.py L3387–3401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3387-L3401) `create_accounting_repost_entry`
+**Evidence** [stock_controller.py L3387–3401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3387-L3401) `create_accounting_repost_entry`; [stock_controller.py L2455–2463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2455-L2463) `StockController.repost_future_sle_and_gle`
 
 ---
 
@@ -935,7 +1031,7 @@ Create a Transaction valuation request by voucher type and number. Read company,
 
 ### E-CTL-STOCK-169 · Transfer bundle identity
 
-`defaulting` · trigger `called-by:make_bundle_for_material_transfer` · applies to Serial and Batch Bundle · confidence high
+`defaulting` · trigger `called-by:StockController.make_package_for_transfer and SerialBatchBundle.make_serial_batch_no_bundle_for_material_transfer` · applies to Serial and Batch Bundle · confidence high
 
 Copy the named bundle into draft, clear cancellation and use the specified company or inherited company, destination warehouse and requested direction defaulting to Inward. Clear the detail if voucher type changes. Replace type and set voucher number to blank for new or cancelled vouchers, otherwise to the supplied number.
 
@@ -943,7 +1039,11 @@ Copy the named bundle into draft, clear cancellation and use the specified compa
 
 - The detail is cleared on a type change and voucher number is suppressed for new or cancelled callers.
 
-**Evidence** [stock_controller.py L3404–3423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3404-L3423) `make_bundle_for_material_transfer`
+**Edge cases**
+
+- The transit case passes `is_new` false, `docstatus` 1, submission enabled, the ledger warehouse and Inward or Outward from the sign of the ledger quantity, then stores the new bundle on the ledger entry.
+
+**Evidence** [stock_controller.py L3404–3423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3404-L3423) `make_bundle_for_material_transfer`; [stock_controller.py L1431–1445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1431-L1445) `StockController.make_package_for_transfer`; [serial_batch_bundle.py L164–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L164-L174) `SerialBatchBundle.make_serial_batch_no_bundle_for_material_transfer`
 
 ---
 
@@ -977,11 +1077,12 @@ Append optional second bundle entries without default fields. Remove excluded se
 
 `state` · trigger `called-by:make_bundle_for_material_transfer` · applies to Serial and Batch Bundle · confidence high
 
-Normalize child quantities and value changes to absolute values, negating both and setting outward only for Outward. Copy warehouse, posting timestamp, voucher identity and detail, direction and item onto children. Refresh incoming rate then totals, bypass permissions and validation, and save if `do_not_submit` is set. Otherwise submit and check future entries unless the caller voucher is cancelled. Return the bundle name.
+Normalize child quantities and value changes to absolute values, negating both and setting outward only for Outward. Copy warehouse, posting timestamp, voucher identity and detail, direction and item onto children. Refresh incoming rate then totals, bypass permissions and validation, and save if `do_not_submit` is set. Otherwise submit and check future entries unless the caller voucher is cancelled. Return the bundle name. The recalculation overwrites each entry value change with its signed quantity times its incoming rate, and sets the bundle total quantity, total amount and average rate (total amount divided by total quantity when the quantity is not zero). The rate refresh does nothing for a transaction type other than Inward or Outward or for Installation Note, Job Card, Maintenance Schedule and Pick List vouchers.
 
 **Conditions**
 
 - Only Outward flips signs. Suppression of submission saves a draft. Future checking requires submission and a noncancelled caller.
+- The future-entry check itself is skipped for landed cost voucher processing and for adjustment vouchers.
 
 **Steps**
 
@@ -989,7 +1090,11 @@ Normalize child quantities and value changes to absolute values, negating both a
 2. Refresh the rate and recalculate quantity and amount.
 3. Set bypass flags and either save or submit, checking future entries after qualifying submissions.
 
-**Evidence** [stock_controller.py L3445–3473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3445-L3473) `make_bundle_for_material_transfer`
+**Refused when**
+
+- After submitting, when the caller voucher is not cancelled, the bundle future-entry check refuses the operation if later entries use the same serial numbers, or later stock reconciliations or batch movements conflict, and the message asks the user to deal with those later transactions first.
+
+**Evidence** [stock_controller.py L3445–3473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3445-L3473) `make_bundle_for_material_transfer`; [serial_and_batch_bundle.py L1243–1252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1243-L1252) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1311–1321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1311-L1321) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1614–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1614-L1626) `SerialandBatchBundle.calculate_qty_and_amount`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -1067,7 +1172,7 @@ Keep one record per reservation key and voucher row in first occurrence order. T
 
 ### E-CTL-STOCK-176 · Accumulate replay tracking
 
-`calculation` · trigger `called-by:add_serial_batch_to_usage` · applies to Stock Reservation Entry · confidence high
+`calculation` · trigger `called-by:group_reservation_usage and StockController.set_cancelled_serial_batch_usage` · applies to Stock Reservation Entry · confidence high
 
 Add each populated serial to a set. Independently accumulate absolute numeric quantities by populated batch. Missing identifiers add nothing.
 
@@ -1079,7 +1184,7 @@ Add each populated serial to a set. Independently accumulate absolute numeric qu
 
 Batch usage = sum of absolute quantities for the batch.
 
-**Evidence** [stock_controller.py L3553–3557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3553-L3557) `add_serial_batch_to_usage`
+**Evidence** [stock_controller.py L3553–3557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3553-L3557) `add_serial_batch_to_usage`; [stock_controller.py L2755–2758](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2755-L2758) `StockController.set_cancelled_serial_batch_usage`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -1119,6 +1224,10 @@ In reservation order calculate and apply each eligible share. Record the reserva
 
 - The usage has no detail restriction or matches the reservation detail and the reservation was created strictly before usage submission.
 
+**Edge cases**
+
+- A usage with no detail restriction, which is every usage except component returns, may draw on any reservation of the key.
+
 **Evidence** [stock_controller.py L3579–3588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3579-L3588) `take_reservation_usage`
 
 ---
@@ -1146,6 +1255,11 @@ For ordinary reservations take the lesser of open quantity and remaining usage. 
 **Conditions**
 
 - Quantity basis uses open quantity. Serial and Batch basis uses serial membership for serialized items and batch availability otherwise.
+
+**Edge cases**
+
+- There is no floor at zero: a reservation or child entry already used beyond its quantity yields a negative share, which increases the remaining usage.
+- A serial that is already delivered is left in the usage and may match no later entry.
 
 **Formula**
 
@@ -1209,17 +1323,21 @@ Last quantity = abs(total) − sum of preceding absolute quantities.
 
 <a id="e-ctl-stock-184"></a>
 
-### E-CTL-STOCK-184 · Inventory account priority
+### E-CTL-STOCK-184 · Inventory account per item
 
-`defaulting` · trigger `called-by:get_item_wise_inventory_account_map` · applies to Stock transactions · confidence high
+`defaulting` · trigger `called-by:StockController.get_item_wise_inventory_account_map over the items, packed items, supplied items and stock items tables` · applies to Stock transactions · confidence high
 
-Prefer raw material code over ordinary item code. Skip empty codes and those already resolved. For each code take the first company-specific default inventory account and its associated currency from item, item group then brand. Leave unresolved codes absent.
+When an inventory account is needed per item, each row contributes its raw material code (`rm_item_code`) if it has one, otherwise its `item_code`. Empty codes and codes already resolved are skipped. For the code, the default inventory account of the company is looked up in the item defaults first, then in the item group defaults, then in the brand defaults, and the first non-empty `default_inventory_account` is kept together with its `inventory_account_currency`. An item with no account at any level is left out of the result, and the company itself is not a fallback here.
 
 **Conditions**
 
 - Only populated and still unresolved item codes are considered.
 
-**Evidence** [stock_controller.py L3644–3687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3644-L3687) `get_item_wise_inventory_account_map`
+**Settings**
+
+- Company `enable_item_wise_inventory_account` makes the voucher use this map instead of warehouse accounts.
+
+**Evidence** [stock_controller.py L3644–3687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3644-L3687) `get_item_wise_inventory_account_map`; [stock_controller.py L304–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L304-L309) `StockController.get_item_wise_inventory_account_map`; [stock_controller.py L315–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L315-L315) `StockController.use_item_inventory_account`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -1229,23 +1347,37 @@ Prefer raw material code over ordinary item code. Skip empty codes and those alr
 
 ### E-CTL-STOCK-185 · Stock expense defaults
 
-`defaulting` · trigger `called-by:get_expenses_added_to_stock_accounts` · applies to Stock transactions · confidence high
+`defaulting` · trigger `called-by:StockController.append_expenses_added_to_stock_pair` · applies to Stock transactions · confidence high
 
-Start with both item defaults. If the expense account is absent replace the whole selection with group defaults, then brand defaults if still absent. Fill each remaining gap independently from Company. A present expense with absent contra therefore bypasses lower priority group or brand defaults.
+The function resolves the Expenses Added To Stock account and its contra account for an item and company. It starts with both values from the item defaults row of that company. If the expense account is empty it replaces both values with those of the item group defaults row, and if the expense account is still empty it replaces both with the brand defaults row. Each value that is still empty is then filled independently from the Company record. It returns the pair even when a value remains empty; the caller decides whether to refuse (see [E-CTL-STOCK-056](/kb/rules/e-ctl-stock-1/#e-ctl-stock-056)).
 
 **Conditions**
 
-- Missing expense triggers replacement by the next source. Company fallback tests each side separately.
+- The move to item group and then brand defaults depends only on whether `expenses_added_to_stock_account` is empty; the contra account alone never triggers it.
+- The Company fallback tests each of the two accounts separately.
+
+**Steps**
+
+1. Take both accounts from the item defaults of the company.
+2. If the expense account is empty, take both from the item group defaults of the company.
+3. If it is still empty, take both from the brand defaults of the company.
+4. Fill each empty account from the Company record.
 
 **Settings**
 
-- Company `expenses_added_to_stock_account` and `expenses_added_to_stock_contra_account` supply final defaults.
+- Company `expenses_added_to_stock_account` and `expenses_added_to_stock_contra_account` supply the final defaults.
+
+**Edge cases**
+
+- An item level contra account without an item level expense account is discarded when the group or brand row is read.
+- An expense account set at item level with no contra account takes the contra from the Company, bypassing group and brand contra accounts.
+- Only the item's own item group is consulted, not its parent groups; an item without a brand has no brand defaults.
 
 **Porting notes**
 
-- The lookup uses request caching.
+- The function is decorated with `request_cache`, so the pair for an item and company is computed once per request.
 
-**Evidence** [stock_controller.py L3690–3714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3690-L3714) `get_expenses_added_to_stock_accounts`
+**Evidence** [stock_controller.py L3690–3714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3690-L3714) `get_expenses_added_to_stock_accounts`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`; [stock_controller.py L1190–1191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1190-L1191) `StockController.append_expenses_added_to_stock_pair`
 
 ---
 
@@ -1255,12 +1387,20 @@ Start with both item defaults. If the expense account is absent replace the whol
 
 `calculation` · trigger `called-by:get_lowest_batch_qty_after` · applies to Stock transactions · confidence high
 
-Fetch the batch balance at the start in this warehouse allowing negatives and disabling recursive future checks. Join uncancelled later movements to batch entries, grouping by posting time, voucher type and number. Apply each summed change in time order, breaking ties by earliest creation. Include the starting balance when taking the minimum. At the start combine uncancelled bundled child quantities and direct ledger quantities through the chosen timestamp for the batch and warehouse. Both paths retain null expiry or expiry on or after that date. Only bundled stock requires an enabled batch. No quantity cap or positive-only filter applies. The availability routine also attempts point of sale and reservation adjustments on existing keys, both testing item equality although this call supplies no item. The later query counts only movements joined through bundles and repeats neither expiry nor disabled checks.
+The result is the lowest quantity a batch will have in a warehouse from a given instant onwards. It starts from the batch balance at that instant, with negative balances kept and no check against later batches. That balance adds bundled ledger quantities and direct batch ledger quantities of uncancelled entries up to and including the instant, and counts only batches that have no expiry date or expire on or after that date; bundled quantities of disabled batches are also left out. It then takes uncancelled ledger entries strictly after the instant in the same warehouse, sums the matching bundle entry quantities per posting time, voucher type and voucher number, adds them in time order (earliest creation first on equal times), and keeps the lowest running value including the starting balance. The later movements include only bundled entries and apply no expiry or disabled test.
 
 **Conditions**
 
-- Include uncancelled movements strictly after the starting instant matching warehouse and batch.
-- For the reservation check start at the later of posting and now with a positive rounded outstanding amount.
+- The caller checks reserved batches and passes the later of the voucher posting time and the current time.
+
+**Settings**
+
+- Stock Settings `pick_serial_and_batch_based_on` is passed to the balance routine and only affects ordering there, not the total.
+
+**Edge cases**
+
+- The balance routine also applies point of sale and stock reservation deductions, but both filter on an item code that this call does not supply.
+- Direct batch ledger entries after the instant are not counted in the running balance.
 
 **Formula**
 
@@ -1276,15 +1416,16 @@ Lowest balance = minimum of starting balance and all cumulative balances after v
 
 ### E-CTL-STOCK-187 · Unusable outward batches
 
-`data-model` · trigger `called-by:get_unusable_outward_bundle_batches` · applies to Stock transactions · confidence high
+`data-model` · trigger `called-by:StockController.validate_outward_bundle_batches` · applies to Stock transactions · confidence high
 
 Join entries to their bundle and Batch. Return bundle, batch, expiry and disabled state only for requested outward bundles satisfying the unusable condition. No document status restriction or deduplication is added.
 
 **Conditions**
 
 - The requested bundle is outward, its entry resolves to a Batch and the unusable predicate holds.
+- The caller runs only for a voucher that is not a return, has a posting date and is not being cancelled, on rows with a bundle and a quantity above zero, and passes no posting date when expiry is not to be checked.
 
-**Evidence** [stock_controller.py L3752–3770](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3752-L3770) `get_unusable_outward_bundle_batches`
+**Evidence** [stock_controller.py L3752–3770](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3752-L3770) `get_unusable_outward_bundle_batches`; [stock_controller.py L471–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L471-L486) `StockController.validate_outward_bundle_batches`
 
 ---
 
@@ -1346,7 +1487,7 @@ The old flow flag takes precedence and selects Purchase Order, `purchase_order`,
 
 `automation` · trigger `before_validate` · applies to Subcontracting Receipt, Subcontracting Inward Order, Subcontracting Order · confidence high
 
-Remove empty rows first and set missing item conversion factors second. Other types receive neither action here.
+For Subcontracting Order, Subcontracting Inward Order and Subcontracting Receipt, before validation the service items, items, supplied items and received items tables drop rows that have neither `item_code` nor `main_item_code` and are renumbered from 1. Then every item row with no conversion factor gets 1. Other document types get neither action here.
 
 **Conditions**
 
@@ -1357,7 +1498,7 @@ Remove empty rows first and set missing item conversion factors second. Other ty
 1. Remove rows without item identity.
 2. Set missing conversion factors.
 
-**Evidence** [subcontracting_controller.py L72–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L72-L79) `SubcontractingController.before_validate`
+**Evidence** [subcontracting_controller.py L72–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L72-L79) `SubcontractingController.before_validate`; [subcontracting_controller.py L555–564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L555-L564) `SubcontractingController.remove_empty_rows`; [subcontracting_controller.py L566–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L566-L569) `SubcontractingController.set_items_conversion_factor`
 
 ---
 
@@ -1419,6 +1560,10 @@ Gather distinct Warehouse link values from the parent schema and all child table
 
 - When the warehouse has a company different from the document company, refuse and identify the warehouse and expected company.
 
+**Edge cases**
+
+- A warehouse record without a company passes the check.
+
 **Evidence** [subcontracting_controller.py L106–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L106-L118) `SubcontractingController.validate_company_of_warehouses`; [utils.py L644–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L644-L650) `validate_warehouse_company`
 
 ---
@@ -1429,7 +1574,7 @@ Gather distinct Warehouse link values from the parent schema and all child table
 
 `calculation` · trigger `called-by:SubcontractingController.set_valuation_rate_for_rm` · applies to Subcontracting Receipt · confidence high
 
-Pair supplied rows and rates in order with equal lengths required. Replace only differing rates with the unrounded result and recompute their amounts. If any changed, recalculate item quantities and amounts once. Other documents and equal rounded rates cause no refresh. That refresh recalculates all supplied amounts without explicit rounding and groups them by finished reference. For nonzero accepted quantity with a match, set total material cost and divide by received quantity or accepted quantity for unit cost. Continue with the receipt costing steps in [E-CTL-STOCK-424](/kb/rules/e-ctl-stock-4/#e-ctl-stock-424) and [E-CTL-STOCK-425](/kb/rules/e-ctl-stock-4/#e-ctl-stock-425).
+During validation of a Subcontracting Receipt the rate of every supplied item row is recalculated. A row is changed only when the new and stored rates differ at the precision of the supplied item `rate` field; it then takes the unrounded new rate and an `amount` of consumed quantity times that rate. If any row changed, the receipt quantities and amounts are recalculated once: every supplied amount is recomputed, the amounts are summed by finished item row, and each finished row with a nonzero accepted `qty` and a sum gets `rm_supp_cost` equal to the sum and `rm_cost_per_qty` equal to the sum divided by `received_qty`, or by `qty` when received is zero. The remaining output costing follows [E-CTL-STOCK-424](/kb/rules/e-ctl-stock-4/#e-ctl-stock-424) and [E-CTL-STOCK-425](/kb/rules/e-ctl-stock-4/#e-ctl-stock-425). Other document types do nothing here.
 
 **Conditions**
 
@@ -1447,19 +1592,24 @@ Amount = numeric consumed quantity × numeric new rate.
 
 ### E-CTL-STOCK-196 · Supplied rate precedence
 
-`calculation` · trigger `called-by:SubcontractingController.get_supplied_item_rates` · applies to Subcontracting Receipt · confidence high
+`calculation` · trigger `called-by:SubcontractingController.set_valuation_rate_for_rm, and the repost engine for raw materials brought back by a Subcontracting Receipt return` · applies to Subcontracting Receipt · confidence high
 
-Prepare rejected references, original receipt links, weighted original rates and consumed identities. Load bundle details only if consumed identities exist. For nonstandard returns try identity rate by original receipt detail and raw material then aggregate rate only if absent. A rejected nonstandard reference overrides both with zero. Standard Cost and rows without a selected return rate use the incoming rate service. Preserve row order and accept an explicit zero rate. The incoming selection and fallback are detailed in [E-CTL-STOCK-387](/kb/rules/e-ctl-stock-4/#e-ctl-stock-387) and [E-CTL-STOCK-388](/kb/rules/e-ctl-stock-4/#e-ctl-stock-388). Resolve the valuation method from Item then Company. Use Stock Settings or FIFO instead of Company if company is absent.
+The rate of each supplied item row is chosen in row order. For a return, and unless the raw material uses Standard Cost, the rate the original receipt consumed at is sought: first by the returned serial numbers or batches, then, only if that gives nothing, by the quantity-weighted rate of the original finished row and material. A row belonging to a finished row that returns rejected quantity takes a rate of 0, unless the material uses Standard Cost, because its cost already sits in the accepted quantity. Otherwise the recovered rate is used when there is one, even if it is zero, and in all other cases the incoming valuation rate is used ([E-CTL-STOCK-387](/kb/rules/e-ctl-stock-4/#e-ctl-stock-387) and [E-CTL-STOCK-388](/kb/rules/e-ctl-stock-4/#e-ctl-stock-388)). The valuation method comes from the Item, then the Company.
 
 **Conditions**
 
 - Original cost recovery requires a nonstandard return. A nonstandard rejected reference takes priority over all recovered rates.
 
+**Edge cases**
+
+- A rejected-quantity return row is one flagged `return_qty_from_rejected_warehouse` whose warehouse is set and equals the rejected warehouse of the original receipt row.
+- When the repost engine revalues a returned material it calls this for the single supplied row of the ledger entry, for Subcontracting Receipt entries with a positive quantity and a dependant detail number.
+
 **Formula**
 
 Selected rate = zero for nonstandard rejected references, otherwise first available eligible identity, aggregate or incoming rate.
 
-**Evidence** [subcontracting_controller.py L134–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L134-L161) `SubcontractingController.get_supplied_item_rates`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`
+**Evidence** [subcontracting_controller.py L134–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L134-L161) `SubcontractingController.get_supplied_item_rates`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [subcontracting_controller.py L517–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L517-L536) `SubcontractingController.get_rejected_return_rows`; [sales_and_purchase_return.py L1444–1450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1444-L1450) `is_rejected_subcontracting_return`; [stock_ledger.py L2242–2247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2242-L2247) `update_entries_after.is_returned_supplied_item`; [stock_ledger.py L2250–2253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2250-L2253) `update_entries_after.get_returned_supplied_item_rate`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -1492,6 +1642,11 @@ Rate = round(sum of identity rate × weight / sum of weights, row rate precision
 `calculation` · trigger `called-by:SubcontractingController.get_supplied_item_rate_args` · applies to Subcontracting Receipt · confidence high
 
 Supply raw material, supplier warehouse, posting date and time, voucher and detail identity, company, bundle, batch, serial and direct field flag. Negate consumed quantity on ordinary receipts and preserve its numeric sign on returns.
+
+**Edge cases**
+
+- Return rows hold negative consumption, so the lookup quantity is negative both for ordinary receipts and for returns.
+- The request asks for no zero-rate allowance and carries no creation time.
 
 **Formula**
 
@@ -1567,15 +1722,15 @@ Finished total = sum of received quantities. Material total = sum of consumed qu
 
 ### E-CTL-STOCK-202 · Allocate a rebuilt return row
 
-`state` · trigger `called-by:SubcontractingController.add_returned_raw_materials` · applies to Subcontracting Receipt · confidence high
+`state` · trigger `called-by:SubcontractingController.set_materials_for_subcontracted_items rebuild of a Subcontracting Receipt return` · applies to Subcontracting Receipt · confidence high
 
-For every such material increase cumulative finished returns by the absolute received quantity. Compute the signed material take and subtract it from the returned material tally before the next row. Append a copy of material details only for a nonzero take.
+When a return row is rebuilt, each raw material that the original receipt consumed for that finished row is handled in turn. The absolute received quantity of the return row is first added to the finished quantity already returned, so two return rows of one receipt row cannot take the same material twice. The quantity to take back, which is zero or negative, is computed from that running total ([E-CTL-STOCK-205](/kb/rules/e-ctl-stock-2/#e-ctl-stock-205)) and subtracted from the returned material tally, which increases the tally by its size. A supplied row is added only when the quantity is not zero.
 
 **Conditions**
 
 - There are returnable materials under the linked original receipt detail.
 
-**Evidence** [subcontracting_controller.py L313–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L313-L321) `SubcontractingController.add_returned_raw_materials`
+**Evidence** [subcontracting_controller.py L313–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L313-L321) `SubcontractingController.add_returned_raw_materials`; [subcontracting_controller.py L1508–1513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1508-L1513) `SubcontractingController.__set_supplied_or_received_items`
 
 ---
 
@@ -1583,19 +1738,19 @@ For every such material increase cumulative finished returns by the absolute rec
 
 ### E-CTL-STOCK-203 · Account for retained rows
 
-`calculation` · trigger `called-by:SubcontractingController.count_kept_return_rows` · applies to Subcontracting Receipt · confidence high
+`calculation` · trigger `called-by:SubcontractingController.set_materials_for_subcontracted_items rebuild` · applies to Subcontracting Receipt · confidence high
 
 For each raw material add absolute received quantity to cumulative finished returns. Increase returned material by absolute consumption from all supplied rows matching this row name and raw material.
 
 **Conditions**
 
-- A kept row references a returnable material group.
+- A kept row is a row that is not rebuilt: when some rows changed, every row not named as changed; when supplied rows already exist and nothing changed, every row. No row is kept when the document is the order type itself.
 
 **Formula**
 
 Material increment = sum of absolute matching consumption.
 
-**Evidence** [subcontracting_controller.py L323–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L323-L334) `SubcontractingController.count_kept_return_rows`
+**Evidence** [subcontracting_controller.py L323–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L323-L334) `SubcontractingController.count_kept_return_rows`; [subcontracting_controller.py L1497–1507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1497-L1507) `SubcontractingController.__set_supplied_or_received_items`
 
 ---
 
@@ -1654,7 +1809,7 @@ Signed consumption = −max(round(target − previous returns, consumption preci
 
 ### E-CTL-STOCK-206 · Available return identities
 
-`data-model` · trigger `called-by:SubcontractingController.get_returnable_serial_batches` · applies to Subcontracting Receipt · confidence high
+`data-model` · trigger `called-by:SubcontractingController.validate_returned_serial_batches and the supplied material rebuild` · applies to Subcontracting Receipt · confidence high
 
 For each consumed identity group retain only entries with quantity strictly positive after rounding to Serial and Batch Entry quantity precision. Keep even keys whose filtered lists are empty.
 
@@ -1662,7 +1817,7 @@ For each consumed identity group retain only entries with quantity strictly posi
 
 - The identity balance must round strictly above zero.
 
-**Evidence** [subcontracting_controller.py L370–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L370-L377) `SubcontractingController.get_returnable_serial_batches`
+**Evidence** [subcontracting_controller.py L370–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L370-L377) `SubcontractingController.get_returnable_serial_batches`; [subcontracting_controller.py L475–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L475-L475) `SubcontractingController.validate_returned_serial_batches`; [subcontracting_controller.py L1615–1616](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1615-L1616) `SubcontractingController.__prepare_supplied_or_received_items`
 
 ---
 
@@ -1677,6 +1832,11 @@ Select submitted original and linked receipt documents excluding this voucher. J
 **Conditions**
 
 - This is a linked Subcontracting Receipt return.
+
+**Edge cases**
+
+- The join to Serial and Batch Entry is an inner join, so supplied rows without a bundle contribute no identity.
+- The original receipt row is identified by the return row link, or by the row itself for the original receipt.
 
 **Evidence** [subcontracting_controller.py L379–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L379-L416) `SubcontractingController.get_consumed_serial_batches`; [subcontracting_controller.py L230–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L230-L231) `SubcontractingController.is_subcontracting_receipt_return`
 
@@ -1713,6 +1873,10 @@ Walk available identities in order starting with absolute material consumption. 
 **Conditions**
 
 - Only allocations rounding strictly positive at consumption precision qualify.
+
+**Edge cases**
+
+- If the available identities do not cover the whole consumption, the uncovered quantity gets no row and is silently not returned. Identity balances are reduced in place, so a later row for the same key sees only what is left.
 
 **Formula**
 
@@ -1782,20 +1946,19 @@ Index original receipt rows by name with their rejected warehouses. Return curre
 
 ### E-CTL-STOCK-213 · Rejection destination
 
-`defaulting` · trigger `validate` · applies to Subcontracting transactions · confidence high
+`defaulting` · trigger `validate of Purchase Receipt and of Purchase Invoice that updates stock, and Subcontracting Receipt validation on submission` · applies to Purchase Receipt, Purchase Invoice, Subcontracting Receipt · confidence high
 
 Copy a populated header rejected warehouse onto the row. Preserve an existing destination and skip zero rejected quantities.
 
 **Conditions**
 
-- Subcontracting Receipt runs this check when the action is submission.
-- A main item has nonzero numeric rejected quantity and lacks a rejected warehouse.
+- A row has a nonzero rejected quantity and no rejected warehouse.
 
 **Refused when**
 
 - With neither destination, refuse and request a rejected warehouse for the row and item.
 
-**Evidence** [subcontracting_controller.py L538–548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L538-L548) `SubcontractingController.validate_rejected_warehouse`; [subcontracting_receipt.py L220–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L220-L239) `SubcontractingReceipt.validate`
+**Evidence** [subcontracting_controller.py L538–548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L538-L548) `SubcontractingController.validate_rejected_warehouse`; [subcontracting_receipt.py L220–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L220-L239) `SubcontractingReceipt.validate`; [buying_controller.py L83–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L85) `BuyingController.validate`; [subcontracting_receipt.py L220–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L220-L224) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1803,20 +1966,19 @@ Copy a populated header rejected warehouse onto the row. Preserve an existing de
 
 ### E-CTL-STOCK-214 · Separate accepted and rejected stock
 
-`validation` · trigger `validate` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `validate of Purchase Receipt and of Purchase Invoice that updates stock, and Subcontracting Receipt validation on submission` · applies to Purchase Receipt, Purchase Invoice, Subcontracting Receipt · confidence high
 
 Compare the rejected warehouse directly with the ordinary warehouse. Different destinations pass.
 
 **Conditions**
 
-- Subcontracting Receipt runs this check when the action is submission.
 - The row has a rejected warehouse, even if the rejected quantity is zero.
 
 **Refused when**
 
 - If they coincide, refuse and identify the row requiring separate warehouses.
 
-**Evidence** [subcontracting_controller.py L550–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L550-L553) `SubcontractingController.validate_rejected_warehouse`; [subcontracting_receipt.py L220–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L220-L239) `SubcontractingReceipt.validate`
+**Evidence** [subcontracting_controller.py L550–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L550-L553) `SubcontractingController.validate_rejected_warehouse`; [subcontracting_receipt.py L220–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L220-L239) `SubcontractingReceipt.validate`; [buying_controller.py L83–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L85) `BuyingController.validate`
 
 ---
 
@@ -1856,7 +2018,7 @@ Assign one on main items with a missing or zero factor. Leave populated nonzero 
 
 ### E-CTL-STOCK-217 · Stock classification required
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Read inventory and subcontracting flags from Item. The stock flag must be true regardless of valuation method.
 
@@ -1868,7 +2030,7 @@ Read inventory and subcontracting flags from Item. The stock flag must be true r
 
 - Reject nonstock rows and identify the row and item requiring stock tracking.
 
-**Evidence** [subcontracting_controller.py L580–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L580-L586) `SubcontractingController.validate_items`
+**Evidence** [subcontracting_controller.py L580–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L580-L586) `SubcontractingController.validate_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1876,7 +2038,7 @@ Read inventory and subcontracting flags from Item. The stock flag must be true r
 
 ### E-CTL-STOCK-218 · Inward delivery warehouse
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Compare the item delivery warehouse directly to the header customer warehouse. No separate nonempty guard is present.
 
@@ -1888,7 +2050,7 @@ Compare the item delivery warehouse directly to the header customer warehouse. N
 
 - Reject equality and identify the item and row needing a different delivery location.
 
-**Evidence** [subcontracting_controller.py L588–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L588-L596) `SubcontractingController.validate_items`
+**Evidence** [subcontracting_controller.py L588–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L588-L596) `SubcontractingController.validate_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1896,7 +2058,7 @@ Compare the item delivery warehouse directly to the header customer warehouse. N
 
 ### E-CTL-STOCK-219 · Subcontracting classification
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Require the Item subcontracting flag for this primary output. Secondary or valuation-marked rows skip this requirement.
 
@@ -1908,7 +2070,7 @@ Require the Item subcontracting flag for this primary output. Secondary or valua
 
 - Refuse an unmarked Item master and identify the row and item needing subcontracting enabled.
 
-**Evidence** [subcontracting_controller.py L598–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L602) `SubcontractingController.validate_items`; [subcontracting_controller.py L580–583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L580-L583) `SubcontractingController.validate_items`
+**Evidence** [subcontracting_controller.py L598–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L602) `SubcontractingController.validate_items`; [subcontracting_controller.py L580–583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L580-L583) `SubcontractingController.validate_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1916,7 +2078,7 @@ Require the Item subcontracting flag for this primary output. Secondary or valua
 
 ### E-CTL-STOCK-220 · Link the underlying order item
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Choose Purchase Order Item for Subcontracting Order and Sales Order Item otherwise. Derive the reference field from that type and fetch pending quantities for the corresponding order. Each primary item must supply that reference.
 
@@ -1928,7 +2090,7 @@ Choose Purchase Order Item for Subcontracting Order and Sales Order Item otherwi
 
 - If absent, reject and identify the row, item and required order detail type.
 
-**Evidence** [subcontracting_controller.py L571–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L571-L578) `SubcontractingController.validate_items`; [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L604–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L604-L610) `SubcontractingController.validate_items`
+**Evidence** [subcontracting_controller.py L571–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L571-L578) `SubcontractingController.validate_items`; [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L604–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L604-L610) `SubcontractingController.validate_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1936,9 +2098,9 @@ Choose Purchase Order Item for Subcontracting Order and Sales Order Item otherwi
 
 ### E-CTL-STOCK-221 · Pending order ceiling
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
-Divide the numeric pending quantity for that reference by its subcontracting conversion factor. Round to the underlying order item quantity precision and compare the raw row quantity. Equality passes and no divisor fallback is applied here. A missing detail in the pending map contributes zero before division. The comparison does not aggregate repeated references.
+For each primary row outside Subcontracting Receipt, the quantity still available on the underlying order row is its ordered quantity less its `subcontracted_qty`. The ordered quantity is `qty` for a Purchase Order Item and `stock_qty` for a Sales Order Item. That remainder is divided by the row `subcontracting_conversion_factor` and rounded to the precision of the `qty` field of the order item type. A row quantity strictly greater than the result is refused; equality passes. Rows referring to the same order row are not added together.
 
 **Conditions**
 
@@ -1948,11 +2110,16 @@ Divide the numeric pending quantity for that reference by its subcontracting con
 
 - Reject a larger quantity and tell the user which row and item exceeds availability.
 
+**Edge cases**
+
+- An order row missing from the lookup counts as zero available.
+- A zero or missing conversion factor is not guarded and fails the division.
+
 **Formula**
 
 Ceiling = round(pending quantity / `subcontracting_conversion_factor`, order item quantity precision).
 
-**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L604–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L604-L605) `SubcontractingController.validate_items`; [subcontracting_controller.py L612–626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L612-L626) `SubcontractingController.validate_items`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`; [subcontracting_controller.py L2037–2045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L2037-L2045) `get_pending_subcontracted_quantity`
+**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L604–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L604-L605) `SubcontractingController.validate_items`; [subcontracting_controller.py L612–626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L612-L626) `SubcontractingController.validate_items`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`; [subcontracting_controller.py L2037–2045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L2037-L2045) `get_pending_subcontracted_quantity`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1960,7 +2127,7 @@ Ceiling = round(pending quantity / `subcontracting_conversion_factor`, order ite
 
 ### E-CTL-STOCK-222 · Primary order amount
 
-`calculation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`calculation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Set the item's amount directly from quantity and rate. Excluded rows retain their existing amount in this step.
 
@@ -1972,7 +2139,7 @@ Set the item's amount directly from quantity and rate. Excluded rows retain thei
 
 Amount = quantity × rate.
 
-**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L628–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L628-L629) `SubcontractingController.validate_items`
+**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L628–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L628-L629) `SubcontractingController.validate_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -1980,7 +2147,7 @@ Amount = quantity × rate.
 
 ### E-CTL-STOCK-223 · Bill eligibility
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Read activity, document status and bill item. Require an active submitted bill and then require its item to belong to the applicable set for the row item. Applicable items are the row item and its template when `variant_of` is populated.
 
@@ -1993,7 +2160,7 @@ Read activity, document status and bill item. Require an active submitted bill a
 - Reject an inactive or unsubmitted bill and request an active submitted one for the row.
 - Reject a bill for an inapplicable item and request a valid bill.
 
-**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L631–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L631-L646) `SubcontractingController.validate_items`; [subcontracting_bom.py L122–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L122-L125) `get_applicable_bom_items`
+**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L631–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L631-L646) `SubcontractingController.validate_items`; [subcontracting_bom.py L122–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L122-L125) `get_applicable_bom_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -2003,7 +2170,7 @@ Read activity, document status and bill item. Require an active submitted bill a
 
 ### E-CTL-STOCK-224 · Bill requirement and secondary cleanup
 
-`validation` · trigger `called-by:SubcontractingController.validate_items` · applies to Subcontracting transactions · confidence high
+`validation` · trigger `called-by:SubcontractingController.validate, and by Subcontracting Receipt validation again after it regenerates secondary rows` · applies to Subcontracting Order, Subcontracting Inward Order, Subcontracting Receipt · confidence high
 
 Require a BOM on primary rows. Clear any BOM on marked rows even when the user supplied it.
 
@@ -2015,7 +2182,7 @@ Require a BOM on primary rows. Clear any BOM on marked rows even when the user s
 
 - A missing primary bill stops validation and identifies the row and item needing a BOM.
 
-**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L631–631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L631-L631) `SubcontractingController.validate_items`; [subcontracting_controller.py L648–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L648-L653) `SubcontractingController.validate_items`
+**Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L631–631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L631-L631) `SubcontractingController.validate_items`; [subcontracting_controller.py L648–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L648-L653) `SubcontractingController.validate_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
 ---
 
@@ -2197,7 +2364,7 @@ Join to receipt and read serial, raw material, detail reference, batch, consumed
 
 `automation` · trigger `called-by:SubcontractingController.__update_consumed_materials` · applies to Subcontracting transactions · confidence high
 
-Map receipt detail names to orders and load consumption with bundle entries and stored serial keys. By raw material, finished item and order use bundle entries or reconstruct direct tracking if empty. Move serials first, aggregate the residual by key and batch and then deduct those amounts. No receipts means no deductions.
+Earlier consumption is applied to the supplier balances per receipt document type. Submitted receipt rows linked to the collected orders are found, then their submitted supplied rows in posting date, posting time, creation and row order, including return receipts. For each supplied row the key is raw material, main item and order. Its bundle entries are used, and when there are none they are rebuilt from its serial and batch fields: each serial counts as -1 for positive consumption and +1 otherwise with the row batch, and a batch without serials counts as the negated consumed quantity. Serials are moved first, then the remaining quantity is totalled by key and batch and deducted.
 
 **Conditions**
 
@@ -2209,7 +2376,11 @@ Map receipt detail names to orders and load consumption with bundle entries and 
 2. Move individual serials and group unresolved quantities by material key and batch.
 3. Deduct the grouped consumption.
 
-**Evidence** [subcontracting_controller.py L843–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L843-L863) `SubcontractingController.__update_consumed_materials`
+**Edge cases**
+
+- Serial numbers typed in the field are matched to the stored Serial No name exactly, or else ignoring letter case; an unknown spelling is kept as typed.
+
+**Evidence** [subcontracting_controller.py L843–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L843-L863) `SubcontractingController.__update_consumed_materials`; [subcontracting_controller.py L2006–2018](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L2006-L2018) `get_entries_from_fields`; [subcontracting_controller.py L1991–2003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1991-L2003) `get_stored_serial_nos`
 
 ---
 

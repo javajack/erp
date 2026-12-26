@@ -1,5 +1,5 @@
 ---
-title: "E-CTL-TRADE: rules 241 to 360"
+title: "E-CTL-TRADE: rules 242 to 361"
 description: "Rule catalogue for Buying, selling, returns and status tracking controllers, part 3 of 5."
 sidebar:
   hidden: true
@@ -9,22 +9,6 @@ pagefind: true
 
 
 Part 3 of 5 for [Buying, selling, returns and status tracking controllers](/kb/trade/e-ctl-trade/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-ctl-trade-241"></a>
-
-### E-CTL-TRADE-241 · Delivery billing state
-
-`state` · trigger `called-by:StatusUpdater.get_status` · applies to Delivery Note · confidence high
-
-Preserve Closed unless cancelled. Cancellation gives Cancelled. Progress requires submission. In priority order choose Return for `is_return` equal to one with zero `per_billed`, Return Issued at exactly 100 `per_returned`, Completed at exactly 100 billed, Partially Billed strictly between zero and 100 or To Bill at zero. Fall back to Draft.
-
-**Conditions**
-
-- Preserve Closed unless cancelled. Cancellation gives Cancelled. Progress requires submission.
-
-**Evidence** [status_updater.py L110–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L110-L119) `<module>`; [status_updater.py L260–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L281) `StatusUpdater.get_status`
-
----
 
 <a id="e-ctl-trade-242"></a>
 
@@ -287,7 +271,7 @@ A pending target matches. The `no_allowance` branch precedes ordinary allowance 
 
 `calculation` · trigger `called-by:StatusUpdater.validate_qty` · applies to status-tracked documents · confidence high
 
-Treat a reference field containing qty as quantity and others as amounts. Reuse only truthy cached item allowances. Read the configured item quantity allowance and `over_billing_allowance`. For a missing or zero relevant item value use the respective global value, fetching only if the global cache is null. Store missing cache entries and return the allowance with all caches.
+Treat a reference field containing qty as quantity and others as amounts. Reuse only truthy cached item allowances. Read the configured item quantity allowance and `over_billing_allowance`. For a missing or zero relevant item value use the respective global value, fetching only if the global cache is null. Store missing cache entries and return the allowance with all caches. The same lookup also supplies the billing allowance to the Sales Order to Sales Invoice mapping and to the multiple billing check of invoices, both asking for the amount allowance.
 
 **Conditions**
 
@@ -302,7 +286,7 @@ Treat a reference field containing qty as quantity and others as amounts. Reuse 
 
 Effective percentage equals the relevant nonzero item allowance or its global fallback.
 
-**Evidence** [status_updater.py L476–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L476-L501) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L901–967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L901-L967) `get_allowance_for`
+**Evidence** [status_updater.py L476–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L476-L501) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L901–967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L901-L967) `get_allowance_for`; [sales_order.py L1686–1692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1686-L1692) `make_sales_invoice.is_amount_billable`; [accounts_controller.py L2626–2628](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2626-L2628) `AccountsController.validate_multiple_billing`
 
 ---
 
@@ -387,7 +371,7 @@ Excess equals round(stored ordered quantity plus draft contributions minus targe
 
 `calculation` · trigger `called-by:StatusUpdater.update_qty` · applies to status-tracked documents · confidence high
 
-For each child of `source_dt`, a populated join link is required for the main calculation. A second source requires its type, field and join field. Sum the optional second expression for matching submitted rows subject to its extra condition, defaulting to zero. Sum the primary expression by detail with `extra_cond`, admitting submitted rows or current parent on submission, otherwise only submitted rows outside the parent. Add the secondary sum if nonzero. Clear the second result per child and run its configured query even before checking the join value. A missing join prevents the main read and target write. Repeated links are processed repeatedly.
+For each child of `source_dt`, a populated join link is required for the main calculation. A second source requires its type, field and join field. Sum the optional second expression for matching submitted rows subject to its extra condition, defaulting to zero. Sum the primary expression by detail with `extra_cond`, admitting submitted rows or current parent on submission, otherwise only submitted rows outside the parent. Add the secondary sum if nonzero. Clear the second result per child and run its configured query even before checking the join value. A missing join prevents the main read and target write. Repeated links are processed repeatedly. Purchase Order also calls this child update directly, with an empty condition, to recount Sales Order rows after lines are removed through the item update.
 
 **Conditions**
 
@@ -401,7 +385,7 @@ For each child of `source_dt`, a populated join link is required for the main ca
 
 `source_dt_value` equals primary sum or zero plus the optional second sum.
 
-**Evidence** [status_updater.py L657–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L657-L706) `StatusUpdater._update_children`; [status_updater.py L639–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L639-L646) `StatusUpdater.update_qty`
+**Evidence** [status_updater.py L657–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L657-L706) `StatusUpdater._update_children`; [status_updater.py L639–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L639-L646) `StatusUpdater.update_qty`; [purchase_order.py L820–825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L820-L825) `PurchaseOrder.update_ordered_qty_in_so_for_removed_items`
 
 ---
 
@@ -487,7 +471,7 @@ A configured `percent_join_field_parent` has priority. Update only its populated
 
 `state` · trigger `called-by:StatusUpdater.update_qty` · applies to status-tracked documents · confidence high
 
-A `target_parent_field` must exist in the configuration. A supplied `billing_percentage` overrides calculation even at zero but not when null. Snap progress and derive a keyword status if `status_field` is configured. Use the supplied target or load lazily. Snapshot prior values and apply proposed fields in memory before asking the target for its status. Merge all returned fields only if status is truthy. Skip persistence only when `update_modified` is false and values are identical. Otherwise persist together with notification and the caller's modification preference, defaulting true.
+A `target_parent_field` must exist in the configuration. A supplied `billing_percentage` overrides calculation even at zero but not when null. Snap progress and derive a keyword status if `status_field` is configured. Use the supplied target or load lazily. Snapshot prior values and apply proposed fields in memory before asking the target for its status. Merge all returned fields only if status is truthy. Skip persistence only when `update_modified` is false and values are identical. Otherwise persist together with notification and the caller's modification preference, defaulting true. Besides the quantity updater, this persistence step is called directly to refresh `per_billed` and `per_ordered` on several documents.
 
 **Conditions**
 
@@ -502,7 +486,7 @@ A `target_parent_field` must exist in the configuration. A supplied `billing_per
 
 - The optional target must represent current stored data. Skipping an identical write avoids another full load and lock.
 
-**Evidence** [status_updater.py L787–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L787-L830) `StatusUpdater._update_percent_field`
+**Evidence** [status_updater.py L787–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L787-L830) `StatusUpdater._update_percent_field`; [stock_controller.py L2056–2064](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2056-L2064) `StockController.update_billing_percentage`; [material_request.py L549–557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L549-L557) `MaterialRequest.update_per_ordered`; [sales_order.py L861–867](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L861-L867) `SalesOrder.update_billing_percentage`
 
 ---
 
@@ -791,11 +775,12 @@ Only tracked items open the rejected selector. The user returns a selection. Cop
 
 `calculation` · trigger `client` · applies to buying transactions · confidence high
 
-Request pending records by all item codes. Match only positive demand and row quantity with equal item code and no `material_request_item`. Consume matches in returned order. Set request links, deduct assigned units from both balances and update quantity and `stock_qty`. Announce assignments. For a remainder append a copy of every row property, assign a new index, recompute remaining units and clear both request links. The live iteration can process appended rows. Refresh the item table.
+The form requests pending purchase request lines for the item codes of all its rows. It walks the form rows in order and, for each row, the returned lines in returned order. A line is used only when its remaining quantity and the row's remaining quantity are both positive, the item codes match and the row has no `material_request_item` yet. The row is then linked to the request and request line, its quantity becomes the assigned units, `stock_qty` becomes those units times `conversion_factor`, and both remaining balances are reduced. Because the row now carries a link, it takes at most one request line. If units remain, a copy of the row is appended with the remainder and empty `material_request` and `material_request_item`, and the live iteration can then link that copy to a later line.
 
 **Conditions**
 
-- Request pending records by all item codes. Match only positive demand and row quantity with equal item code and no `material_request_item`.
+- The row has no `material_request_item`.
+- Both the row quantity and the request line quantity are greater than zero and the item codes are equal.
 
 **Steps**
 
@@ -808,7 +793,8 @@ Request pending records by all item codes. Match only positive demand and row qu
 
 **Edge cases**
 
-- The copy includes identity fields before index and request overrides.
+- The appended copy carries every property of the original row, including identity fields, before the new index, quantity and cleared request links are applied.
+- A row that finds no matching line keeps its quantity and gets no link.
 
 **Formula**
 
@@ -973,19 +959,27 @@ Customer selection requests party details and reapplies the price list on comple
 
 ### E-CTL-TRADE-288 · Partner, campaign and list repricing
 
-`defaulting` · trigger `client` · applies to selling transactions · confidence high
+`defaulting` · trigger `client` · applies to selling transactions · confidence medium
 
-Partner and campaign changes reapply pricing rules. Partner commission also requires a commission field. Fetch the partner rate or zero for a cleared selection. Apply only if the same partner is still selected, then recalculate commission. Selling list changes apply the list and refresh dynamic labels. The lookup requires select permission on the named Sales Partner and returns its numeric commission rate.
+Changing the sales partner reapplies pricing rules, and so does the handler named `campaign`. If the form has a `commission_rate` field, a partner change then fetches the partner's commission rate, using zero when the partner is cleared. The rate is applied only if the selected partner is still the same when the answer arrives, after which the commission is recalculated. Changing the selling price list reapplies the list and refreshes the currency labels. The rate lookup requires select permission on the named Sales Partner and returns its numeric commission rate.
 
 **Conditions**
 
-- Partner and campaign changes reapply pricing rules. Partner commission also requires a commission field.
+- The commission part runs only on forms with a `commission_rate` field.
 
 **Refused when**
 
 - Without select access to the Sales Partner the lookup is denied.
 
-**Evidence** [sales_common.js L205–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L205-L232) `<module>`; [sales_partner.py L133–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.py#L133-L136) `get_commission_rate`
+**Edge cases**
+
+- The pricing request sends the campaign from the field `utm_campaign`, while this handler is bound to the name `campaign`. No field of that name was found on the sales transaction definitions, so editing `utm_campaign` does not by itself run this repricing.
+
+**Open questions**
+
+- Whether a customisation adds a field named `campaign` cannot be told from the code.
+
+**Evidence** [sales_common.js L205–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L205-L232) `<module>`; [sales_partner.py L133–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.py#L133-L136) `get_commission_rate`; [transaction.js L2364–2397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2364-L2397) `<module>`
 
 ---
 
@@ -995,13 +989,14 @@ Partner and campaign changes reapply pricing rules. Partner commission also requ
 
 `state` · trigger `client` · applies to selling transactions · confidence high
 
-An item discount percentage edit clears the amount. An amount edit clears the percentage unless it targets the header. Apply the item discount using the edited field. A coupon change independently zeros the document discount amount and additional percentage.
+On sales forms, editing an item row's discount percentage sets the row's discount amount to zero and reapplies the discount from the percentage. Editing an item row's discount amount sets the percentage to zero and reapplies from the amount. The same handler name fires for the header discount field, in which case the row name equals the document name and nothing is done here. A coupon change sets the document `discount_amount` and `additional_discount_percentage` to zero. This sales coupon handler replaces the common one of [E-CTL-TRADE-374](/kb/rules/e-ctl-trade-4/#e-ctl-trade-374), so on sales forms a coupon change does not itself remove and reapply pricing rules.
 
 **Conditions**
 
-- An item discount percentage edit clears the amount. An amount edit clears the percentage unless it targets the header.
+- The form uses the selling controller.
+- The amount handler does nothing when the row name equals the document name.
 
-**Evidence** [sales_common.js L234–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L234-L248) `<module>`; [sales_common.js L604–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L604-L607) `<module>`
+**Evidence** [sales_common.js L234–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L234-L248) `<module>`; [sales_common.js L604–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L604-L607) `<module>`; [transaction.js L3462–3474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3462-L3474) `<module>`
 
 ---
 
@@ -1011,7 +1006,7 @@ An item discount percentage edit clears the amount. An amount edit clears the pe
 
 `calculation` · trigger `client` · applies to selling transactions · confidence high
 
-A percentage change requests commission calculation only when the field exists and docstatus differs from one. A total edit requires a nonzero rounded eligible amount to infer a rate. Clamp invalid percentages to the nearest endpoint and stop. For valid rates sum `base_net_amount` only on items granting commission and round commission at `total_commission` precision. For an edited total first round total and basis and solve for `commission_rate`.
+A percentage change requests commission calculation only when the field exists and docstatus differs from one. A total edit requires a nonzero rounded eligible amount to infer a rate. Clamp invalid percentages to the nearest endpoint and stop. For valid rates sum `base_net_amount` only on items granting commission and round commission at `total_commission` precision. For an edited total first round total and basis and solve for `commission_rate`. The same commission calculation also runs after every browser totals calculation on quotations, sales orders, delivery notes and sales invoices.
 
 **Conditions**
 
@@ -1025,7 +1020,7 @@ A percentage change requests commission calculation only when the field exists a
 
 Commission equals round(eligible amount × percentage / 100). Reverse percentage equals rounded total × 100 / rounded basis.
 
-**Evidence** [sales_common.js L250–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L250-L267) `<module>`; [sales_common.js L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L376-L403) `<module>`
+**Evidence** [sales_common.js L250–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L250-L267) `<module>`; [sales_common.js L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L376-L403) `<module>`; [taxes_and_totals.js L72–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L72-L76) `<module>`
 
 **Audit** round 1: faithful
 
@@ -1037,11 +1032,12 @@ Commission equals round(eligible amount × percentage / 100). Reverse percentage
 
 `calculation` · trigger `client` · applies to selling transactions · confidence high
 
-A nonzero allocation edit triggers allocation and incentive calculation. A salesperson change retrieves the master rate or zero and discards a response for a changed selection. Round `allocated_percentage` to its precision then compute `allocated_amount` from eligible amount at allocation precision. Compute incentives at incentive precision using the new allocation or new rate. Zero allocation edits skip recalculation. The lookup requires select permission on the named Sales Person and returns its numeric commission rate.
+On a sales team row, a nonzero `allocated_percentage` edit rounds the percentage to its precision, sets `allocated_amount` to the eligible commission amount times that percentage divided by 100 at the amount's precision, and recalculates `incentives` as the allocated amount times `commission_rate` divided by 100 at incentive precision. Choosing a sales person fetches that person's commission rate, or zero when cleared, ignores the answer if the row's sales person has changed meanwhile, writes the rate and recalculates the incentive. A zero percentage edit changes nothing. The rate lookup requires select permission on the named Sales Person. A separate loop meant to refresh all team allocations after totals reads `sales_team` from the document type string instead of the document, so it never processes any row.
 
 **Conditions**
 
-- A nonzero allocation edit triggers allocation and incentive calculation. A salesperson change retrieves the master rate or zero and discards a response for a changed selection.
+- The allocation edit path needs a nonzero `allocated_percentage`.
+- After totals on quotations, sales orders, delivery notes and sales invoices the all-rows loop is called.
 
 **Refused when**
 
@@ -1049,13 +1045,13 @@ A nonzero allocation edit triggers allocation and incentive calculation. A sales
 
 **Edge cases**
 
-- The separate contribution loop reads `sales_team` from the document type value, which can leave its iteration empty.
+- Because the all-rows loop finds nothing, a change in the document amounts does not refresh the previewed `allocated_amount` or `incentives` of existing team rows in the browser.
 
 **Formula**
 
 Allocation equals round(eligible amount × share / 100). Incentive equals round(`allocated_amount` × `commission_rate` / 100).
 
-**Evidence** [sales_common.js L269–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L269-L307) `<module>`; [sales_common.js L405–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L405-L424) `<module>`; [sales_person.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.py#L154-L157) `get_commission_rate`
+**Evidence** [sales_common.js L269–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L269-L307) `<module>`; [sales_common.js L405–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L405-L424) `<module>`; [sales_person.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.py#L154-L157) `get_commission_rate`; [taxes_and_totals.js L72–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L72-L76) `<module>`
 
 ---
 
@@ -1362,6 +1358,10 @@ During setup trigger the payment template only if the form’s own `docstatus` i
 - Schedule initialization needs form status below 2, both fields, a selected template and empty schedule.
 - Removal bindings require the respective tables. The formatter needs pricing metadata and blanket search needs its grid field.
 
+**Open questions**
+
+- No assignment of a `docstatus` property on the form object was found in the framework form code, so the startup trigger of the payment terms template may never fire; this was not confirmed by running it.
+
 **Evidence** [transaction.js L265–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L265-L281) `<module>`; [transaction.js L319–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L319-L341) `<module>`; [transaction.js L1987–2002](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1987-L2002) `<module>`; [transaction.js L1672–1685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1672-L1685) `<module>`
 
 **Audit** round 1: incomplete
@@ -1632,6 +1632,10 @@ List-rate edits round list and percentage. A truthy child type selects pricing b
 1. Use list rate unless an order on either side or a quotation has `blanket_order_rate`, then multiply it by `conversion_factor` or one. Apply percentage margin multiplicatively or add a flat margin and round at `rate_with_margin` precision. Recompute a nonzero percentage discount at discount precision. Subtract any discount and round at rate precision.
 2. A false child type instead discounts the list directly by percentage. List edits refresh profit and totals even if rate stays unchanged.
 
+**Edge cases**
+
+- The margin number is added as a flat amount whenever the margin type is anything other than Percentage, including when the margin type is empty.
+
 **Porting notes**
 
 - The comma operator discards the membership result if evaluation succeeds.
@@ -1785,7 +1789,7 @@ Stock-update changes trigger default warehouse handling. The internal party must
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-The company handler remembers a populated company. A purchase order, receipt or invoice supporting but missing `shipping_address` must first resolve shipping if no row is `delivered_by_supplier`. In that missing-address branch a drop shipment skips the remaining account and pricing calls. Otherwise continue after shipping lookup or directly. Sales and purchase invoices with company and party request `debit_to` or `credit_to` unless loading a mapped document with that account populated. After a successful populated response continue pricing. Without a required request continue immediately. With company and currency field initiate party currency, item tax mapping, default taxes, pricing, terms and letterhead in sequence. The missing shipping branch needs a company. Skip the address request and immediately continue for `inter_company_order_reference`, `internal_invoice_reference` or `internal_order_reference`. Otherwise copy the returned address and display when present and continue even on an empty response.
+The company handler remembers a populated company. A purchase order, receipt or invoice supporting but missing `shipping_address` must first resolve shipping if no row is `delivered_by_supplier`. In that missing-address branch a drop shipment skips the remaining account and pricing calls. Otherwise continue after shipping lookup or directly. Sales and purchase invoices with company and party request `debit_to` or `credit_to` unless loading a mapped document with that account populated. After a successful populated response continue pricing. Without a required request continue immediately. With company and currency field initiate party currency, item tax mapping, default taxes, pricing, terms and letterhead in sequence. The missing shipping branch needs a company. Skip the address request and immediately continue for `inter_company_order_reference`, `internal_invoice_reference` or `internal_order_reference`. Otherwise copy the returned address and display when present and continue even on an empty response. If the party account request returns an error or an empty value, the account is not set and the currency, tax, pricing, terms and letterhead chain does not run at all.
 
 **Conditions**
 
@@ -2027,13 +2031,13 @@ Require a date and both currencies. Request `for_selling` on quotation, sales or
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-Refresh labels on `price_list_currency` changes. For a foreign list outside mapping load request a quote on `posting_date`. Otherwise run list conversion processing. Set list conversion to one for company currency. When list and document currencies agree, a populated differing nonunit list rate updates `conversion_rate`. Outside an active price request reapply the list retaining its conversion.
+A change of `price_list_currency` refreshes the currency labels. For a list currency other than the company currency, outside a mapped-document load, the form asks for an exchange rate dated on `posting_date` and writes it to `plc_conversion_rate`. The request is silently skipped when that date is empty, which includes forms that only carry `transaction_date`. In all other cases list conversion processing runs: it sets `plc_conversion_rate` to one for the company currency, or, when the list currency equals the document currency and the list rate is populated, differs from one and differs from `conversion_rate`, copies the list rate into `conversion_rate`. Outside an active price request it then reapplies the price list keeping that conversion.
 
 **Conditions**
 
-- Refresh labels on `price_list_currency` changes. For a foreign list outside mapping load request a quote on `posting_date`. Otherwise run list conversion processing.
+- The rate lookup needs a foreign list currency, no `load_after_mapping` flag and a `posting_date`.
 
-**Evidence** [transaction.js L1768–1806](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1768-L1806) `<module>`
+**Evidence** [transaction.js L1768–1806](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1768-L1806) `<module>`; [transaction.js L1734–1766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1734-L1766) `<module>`
 
 ---
 
@@ -2043,11 +2047,11 @@ Refresh labels on `price_list_currency` changes. For a foreign list outside mapp
 
 `defaulting` · trigger `client` · applies to all transactions · confidence high
 
-Both code and unit must exist for a strict conversion request. Otherwise refresh stock unit price only. Ignore obsolete responses after either value changes. On current success set `conversion_factor`, reapply pricing preserving list conversion and then request internal valuation. On current error set the factor to zero. Use [E-CTL-TRADE-413](/kb/rules/e-ctl-trade-4/#e-ctl-trade-413) with strict checking for stock items. An absent item master, stock unit match or unresolved non-stock conversion returns one.
+When a row's unit changes and both item code and unit are filled, the form requests the conversion factor with strict checking. A response is ignored if the row's item or unit has changed meanwhile. On success it sets `conversion_factor`, reapplies the price list keeping the list conversion and then requests internal valuation. On an error for the current item and unit it sets the factor to zero. In every case, including when code or unit is missing, the stock-unit price is refreshed immediately from the current rate and factor, without waiting for the response. The server returns one when the item is absent or the unit is the stock unit, otherwise uses the item or template conversion and then the general unit conversion, and returns one for an unresolved non-stock item.
 
 **Conditions**
 
-- Both code and unit must exist for a strict conversion request. Otherwise refresh stock unit price only.
+- The request needs both an item code and a unit.
 
 **Refused when**
 
@@ -2120,15 +2124,16 @@ The row quantity changed. Mapped rows recalculate conversion without fetching an
 
 `calculation` · trigger `client` · applies to all transactions · confidence high
 
-Stock quantity changes initialize `conversion_factor` to one. Stock price refresh needs a truthy rate. With nonzero stock quantity replace the factor by stock units divided by transaction units rounded to factor precision. For a populated rate refresh `stock_uom_rate` without explicit precision. Zero rates leave the prior stock price.
+A `stock_qty` edit sets `conversion_factor` to one and, when the stock quantity is nonzero, replaces it with `stock_qty` divided by `qty` rounded to factor precision. It refreshes only the factor field and writes it directly on the row, so this handler does not itself recalculate the stock-unit price or totals. The separate stock-unit price function, used by other edits, sets `stock_uom_rate` to rate divided by `conversion_factor` without explicit rounding, only when the rate is nonzero.
 
 **Conditions**
 
-- Stock quantity changes initialize `conversion_factor` to one. Stock price refresh needs a truthy rate.
+- The factor edit applies to any `stock_qty` change. The stock-unit price is written only for a nonzero rate.
 
 **Edge cases**
 
-- Neither division explicitly checks its divisor.
+- Neither division checks its divisor, so a zero `qty` or a zero factor is not guarded.
+- A zero rate leaves the earlier stock-unit price in place.
 
 **Formula**
 
@@ -2192,7 +2197,11 @@ Require `plc_conversion_rate` only when `price_list_name` and `price_list_curren
 
 - Require `plc_conversion_rate` only when `price_list_name` and `price_list_currency` are both populated. Skip subsequent label changes when document, list, party account and company currencies are unchanged.
 
-**Evidence** [transaction.js L2004–2051](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2004-L2051) `<module>`; [transaction.js L2053–2131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2053-L2131) `<module>`
+**Edge cases**
+
+- The early exit for unchanged currencies also skips every visibility toggle, including the net total toggle that depends on `discount_amount` and print-inclusive tax, so a later discount edit does not by itself change what is shown.
+
+**Evidence** [transaction.js L2004–2030](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2004-L2030) `<module>`; [transaction.js L2053–2131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2053-L2131) `<module>`
 
 ---
 
@@ -2373,6 +2382,10 @@ Skip material requests and requests for quotation. Clear `plc_conversion_rate` u
 
 - Skip material requests and requests for quotation. Clear `plc_conversion_rate` unless `reset_plc_conversion` is true. Require coded items or a price list and no active call.
 
+**Edge cases**
+
+- The blanking of `plc_conversion_rate` happens before the checks for items or price list and for a running call, so it stays blank even when no request is made.
+
 **Evidence** [transaction.js L2572–2640](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2572-L2640) `<module>`
 
 ---
@@ -2405,6 +2418,10 @@ Terms retrieval passes template and document and replaces terms on success. Char
 
 - Terms retrieval passes template and document and replaces terms on success. Charge retrieval requires a selected template.
 
+**Edge cases**
+
+- The append path for a shipping rule keeps all existing rows, so fetching the same template again adds its rows a second time, and this handler neither rebuilds item tax rates nor recalculates totals on that path.
+
 **Evidence** [transaction.js L2733–2779](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2733-L2779) `<module>`; [utils.js L309–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L309-L323) `<module>`
 
 ---
@@ -2426,7 +2443,11 @@ Skip category processing during party updates. Skip the item map for linked retu
 - Reject a nonstring item identifier as invalid.
 - Deny a result containing an inaccessible item tax template.
 
-**Evidence** [transaction.js L2781–2836](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2781-L2836) `<module>`; [get_item_details.py L916–958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L916-L958) `get_item_tax_info`
+**Edge cases**
+
+- No transaction, bill or posting date is passed to the template selection, so the `validation_date` used for template validity is the current day rather than the document date.
+
+**Evidence** [transaction.js L2781–2836](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2781-L2836) `<module>`; [get_item_details.py L916–958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L916-L958) `get_item_tax_info`; [get_item_details.py L1050–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1050-L1065) `get_applicable_item_taxes`; [data.py L119–133](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L133) `getdate`
 
 ---
 
@@ -2449,5 +2470,21 @@ Each matched `item_tax_rate` equals the returned JSON map at its template index.
 **Evidence** [transaction.js L2838–2875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2838-L2875) `<module>`
 
 **Audit** round 1: faithful
+
+---
+
+<a id="e-ctl-trade-361"></a>
+
+### E-CTL-TRADE-361 · Individual item tax changes
+
+`defaulting` · trigger `client` · applies to all transactions · confidence high
+
+Outside party updates, a populated template triggers a JSON map request against the document. On success assign `item_tax_rate`, add template taxes and recalculate totals. Clearing the template assigns an empty serialized object and recalculates totals.
+
+**Conditions**
+
+- Outside party updates, a populated template triggers a JSON map request against the document.
+
+**Evidence** [transaction.js L2877–2904](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2877-L2904) `<module>`
 
 ---
