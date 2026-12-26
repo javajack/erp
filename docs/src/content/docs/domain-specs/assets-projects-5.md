@@ -290,7 +290,7 @@ The two research files say almost nothing about competitors in this domain. Tall
 | AST-R-062 | [E-ASSETS-107](/kb/rules/e-assets-1/#e-assets-107), [E-ASSETS-108](/kb/rules/e-assets-1/#e-assets-108) | preview equals the value at scrap. |
 | AST-R-063 | [E-ASSETS-097](/kb/rules/e-assets-1/#e-assets-097) | sale books the stub month. (source test TestAssetDepreciationSchedule.test_depreciation_schedule_after_sale_of_asset) |
 | AST-R-064 | [E-ASSETS-096](/kb/rules/e-assets-1/#e-assets-096), [E-ASSETS-099](/kb/rules/e-assets-1/#e-assets-099), [E-ASSETS-100](/kb/rules/e-assets-1/#e-assets-100), [E-ASSETS-101](/kb/rules/e-assets-1/#e-assets-101) | restore then depreciation resumes. (source test TestAsset.test_invoice_paid_after_asset_restore) |
-| AST-R-065 | [E-ASSETS-098](/kb/rules/e-assets-1/#e-assets-098) | restore after scrap with a tax book. |
+| AST-R-065 | [E-ASSETS-097](/kb/rules/e-assets-1/#e-assets-097), [E-ASSETS-098](/kb/rules/e-assets-1/#e-assets-098) | disposal of an asset that has a tax book. |
 | AST-R-066 | [E-ASSETS-073](/kb/rules/e-assets-1/#e-assets-073) | split 0, split full quantity. (source test TestAsset.test_split_asset_validations) |
 | AST-R-067 | [E-ASSETS-074](/kb/rules/e-assets-1/#e-assets-074), [E-ASSETS-075](/kb/rules/e-assets-1/#e-assets-075) | split 10 into 4 and 6. (source test TestAsset.test_asset_splitting) |
 | AST-R-068 | [E-ASSETS-076](/kb/rules/e-assets-1/#e-assets-076), [E-ASSETS-077](/kb/rules/e-assets-1/#e-assets-077), [E-ASSETS-078](/kb/rules/e-assets-1/#e-assets-078) | per-asset accumulated depreciation sums to the original. (source test TestAssetDepreciationSchedule.test_manual_asset_split_with_rounded_rows) |

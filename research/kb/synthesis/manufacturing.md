@@ -355,7 +355,7 @@ Saving a design must recompute exchange rates, unit factors and an estimated raw
 ### Demand forecast and master schedule
 
 #### MFG-R-028 Sales forecast [single pass]
-A sales forecast must hold company, a group warehouse of that company, selected stock items, a from date (default today), a number of periods above zero (default 6), a frequency (Weekly or Monthly, default Monthly) and demand rows each with a quantity. It is Planned, MPS Generated or Cancelled. Generating demand replaces all rows with one per item and period, delivery date = from date + i months or weeks, quantity 1 as a placeholder. No delivery date may precede the from date. (E-MFG-BOM-PLAN-066, E-MFG-BOM-PLAN-067, E-MFG-BOM-PLAN-641, E-MFG-BOM-PLAN-642, E-MFG-BOM-PLAN-643, E-MFG-BOM-PLAN-644, E-MFG-BOM-PLAN-645, E-MFG-BOM-PLAN-646, E-MFG-BOM-PLAN-647, E-MFG-BOM-PLAN-648, E-MFG-BOM-PLAN-649)
+A sales forecast must hold company, a group warehouse of that company, selected stock items, a from date (default today), a number of periods above zero (default 6), a frequency (Weekly or Monthly, default Monthly) and demand rows, each of which needs a quantity (a forecast with no demand rows is accepted). It is Planned, MPS Generated or Cancelled. Generating demand replaces all rows with one per item and period, delivery date = from date + i months or weeks, quantity 1 as a placeholder. No delivery date may precede the from date. (E-MFG-BOM-PLAN-066, E-MFG-BOM-PLAN-067, E-MFG-BOM-PLAN-641, E-MFG-BOM-PLAN-642, E-MFG-BOM-PLAN-643, E-MFG-BOM-PLAN-644, E-MFG-BOM-PLAN-645, E-MFG-BOM-PLAN-646, E-MFG-BOM-PLAN-647, E-MFG-BOM-PLAN-648, E-MFG-BOM-PLAN-649)
 
 #### MFG-R-029 Master production schedule [single pass]
 A schedule must collect dated demand from sales order lines, listed material requests and optionally one sales forecast (each forecast used by at most one schedule, same company). (E-MFG-BOM-PLAN-414, E-MFG-BOM-PLAN-415, E-MFG-BOM-PLAN-416, E-MFG-BOM-PLAN-417, E-MFG-BOM-PLAN-425, E-MFG-BOM-PLAN-651, E-MFG-BOM-PLAN-652)
@@ -479,7 +479,7 @@ Cancelling must delete the plan's draft work orders, recompute reserved and orde
 ### Work orders
 
 #### MFG-R-049 Work order record [single pass]
-A work order must name the item, its BOM, the quantity (above zero; default 1), company and planned start (default now), may name warehouses for work in progress (WIP; required when material transfer is not skipped or consumption is from WIP), finished goods, scrap and raw material source, and hold required material rows and operation rows. It may link to one sales order line, one production plan row, a material request or an inward subcontracting order line. (E-MFG-WO-001, E-MFG-WO-002, E-MFG-WO-003, E-MFG-WO-004, E-MFG-WO-005, E-MFG-WO-006, E-MFG-WO-007, E-MFG-WO-008, E-MFG-WO-009, E-MFG-WO-010, E-MFG-WO-011, E-MFG-WO-012, E-MFG-WO-013, E-MFG-WO-349)
+A work order must name the item, its BOM, the quantity (above zero; default 1), company and planned start (default now), may name warehouses for work in progress (WIP; required when material transfer is not skipped or consumption is from WIP), finished goods, scrap and raw material source. It holds required material rows and operation rows. It may link to one sales order line, one production plan row, a material request or an inward subcontracting order line. (E-MFG-WO-001, E-MFG-WO-002, E-MFG-WO-003, E-MFG-WO-004, E-MFG-WO-005, E-MFG-WO-006, E-MFG-WO-007, E-MFG-WO-008, E-MFG-WO-009, E-MFG-WO-010, E-MFG-WO-011, E-MFG-WO-012, E-MFG-WO-013, E-MFG-WO-349)
 
 - Refused: a negative batch size; a fractional quantity for a whole-number stock unit. (E-MFG-WO-349)
 
@@ -835,7 +835,7 @@ Work orders against an inward order must draw customer material only from the cu
 Deliverable finished goods = min(ordered, produced) - delivered (produced - delivered when over-delivery is allowed); secondary items = produced - delivered when the setting includes them; returns up to delivered - returned. (E-SUBCON-145, E-SUBCON-146, E-SUBCON-147, E-SUBCON-148)
 
 #### MFG-R-113 Inward status and percentages [single pass]
-Percentages of material received and returned, produced, loss, delivered and returned are rounded to 2 decimals. Status: Draft, Open, Ongoing, Produced, Delivered, Returned, Closed, Cancelled, in the precedence returned, delivered, produced, material received. Cancel releases reservations. (E-SUBCON-130, E-SUBCON-131, E-SUBCON-132, E-SUBCON-133, E-SUBCON-151, E-SUBCON-153)
+Percentages of material received and returned, produced, loss, delivered and returned are rounded to 2 decimals. Status: Draft, Open, Ongoing, Produced, Delivered, Returned, Closed, Cancelled, in the precedence returned, delivered, produced (each at 100 per cent or more), material received (any customer material). Only Closed may be set by hand, with write permission on a posted order; a Closed order's status cannot change while the sales order is Closed or On Hold. Cancel releases reservations. (E-SUBCON-130, E-SUBCON-131, E-SUBCON-132, E-SUBCON-133, E-SUBCON-151, E-SUBCON-153)
 
 ### Reports
 
@@ -861,7 +861,7 @@ The system must answer the questions in this table. Every report must filter by 
 | Inward: to deliver, material to receive, summary | What is still owed and expected | (E-SUBCON-295, E-SUBCON-296, E-SUBCON-297, E-SUBCON-298, E-SUBCON-299) |
 | Quality inspection summary | Accepted against rejected | (E-MFG-REST-363, E-MFG-REST-364, E-MFG-REST-365) |
 
-- The cost of poor quality, downtime, forecast, job card summary, process loss, production analytics, consumed materials and work order summary reports refuse a From date after the To date. (E-MFG-REST-248, E-MFG-REST-253, E-MFG-REST-256, E-MFG-REST-265, E-MFG-REST-332, E-MFG-REST-336, E-MFG-REST-366, E-MFG-REST-380)
+- The cost of poor quality, downtime, forecast, job card summary, process loss, production analytics, consumed materials, work order summary, quality inspection summary and inward order reports refuse a From date after the To date. (E-MFG-REST-248, E-MFG-REST-253, E-MFG-REST-256, E-MFG-REST-265, E-MFG-REST-332, E-MFG-REST-336, E-MFG-REST-366, E-MFG-REST-380, E-MFG-REST-363, E-SUBCON-295)
 - The forecast is refused without read permission on the source document type. (E-MFG-REST-258)
 
 ## 5. Calculations in full
@@ -1105,7 +1105,7 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-010 | E-MFG-BOM-PLAN-280, E-MFG-BOM-PLAN-281, E-MFG-BOM-PLAN-283 | variant BOM keeps quantity per unit of the template |
 | MFG-R-011 | E-MFG-BOM-PLAN-221, E-MFG-BOM-PLAN-222, E-MFG-BOM-PLAN-223, E-MFG-BOM-PLAN-224, E-MFG-BOM-PLAN-225, E-MFG-BOM-PLAN-286 | exploded items ignore phantom process loss |
 | MFG-R-012 | E-MFG-BOM-PLAN-145, E-MFG-BOM-PLAN-146, E-MFG-BOM-PLAN-276, E-MFG-BOM-PLAN-277 | BOM tree representation |
-| MFG-R-013 | E-MFG-BOM-PLAN-180, E-MFG-BOM-PLAN-219, E-MFG-BOM-PLAN-236, E-MFG-BOM-PLAN-237, E-MFG-BOM-PLAN-239, E-MFG-BOM-PLAN-240, E-MFG-BOM-PLAN-181 | valuation rate ignores stock of other company |
+| MFG-R-013 | E-MFG-BOM-PLAN-180, E-MFG-BOM-PLAN-219, E-MFG-BOM-PLAN-236, E-MFG-BOM-PLAN-237, E-MFG-BOM-PLAN-239, E-MFG-BOM-PLAN-240, E-MFG-BOM-PLAN-181, E-MFG-BOM-PLAN-005 | valuation rate ignores stock of other company |
 | MFG-R-014 | E-MFG-BOM-PLAN-192, E-MFG-BOM-PLAN-196, E-MFG-BOM-PLAN-197 | price list in BOM currency uses BOM conversion rate |
 | MFG-R-015 | E-MFG-BOM-PLAN-210, E-MFG-BOM-PLAN-212, E-MFG-BOM-PLAN-214, E-MFG-BOM-PLAN-213, E-MFG-BOM-PLAN-215, E-MFG-BOM-PLAN-211 | BOM cost with fg based operating cost |
 | MFG-R-016 | E-MFG-BOM-PLAN-096, E-MFG-BOM-PLAN-168, E-MFG-BOM-PLAN-217, E-MFG-BOM-PLAN-218, E-MFG-BOM-PLAN-219, E-MFG-BOM-PLAN-285, E-MFG-BOM-PLAN-169, E-MFG-BOM-PLAN-170 | valuation rate secondary item cost net of process loss |
@@ -1116,7 +1116,7 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-021 | E-MFG-BOM-PLAN-391, E-MFG-BOM-PLAN-403, E-MFG-BOM-PLAN-404, E-MFG-BOM-PLAN-407, E-MFG-BOM-PLAN-410, E-MFG-BOM-PLAN-042, E-MFG-BOM-PLAN-388, E-MFG-BOM-PLAN-411, E-MFG-BOM-PLAN-392 | update cost without leaf BOMs completes |
 | MFG-R-022 | E-MFG-BOM-PLAN-029, E-MFG-BOM-PLAN-031, E-MFG-BOM-PLAN-032, E-MFG-BOM-PLAN-034, E-MFG-BOM-PLAN-036, E-MFG-BOM-PLAN-037, E-MFG-BOM-PLAN-038, E-MFG-BOM-PLAN-039, E-MFG-BOM-PLAN-040, E-MFG-BOM-PLAN-293, E-MFG-BOM-PLAN-337 | finished run does not stay in progress |
 | MFG-R-023 | E-MFG-BOM-PLAN-300, E-MFG-BOM-PLAN-301, E-MFG-BOM-PLAN-302, E-MFG-BOM-PLAN-303, E-MFG-BOM-PLAN-304, E-MFG-BOM-PLAN-305, E-MFG-BOM-PLAN-325, E-MFG-BOM-PLAN-326, E-MFG-BOM-PLAN-327, E-MFG-BOM-PLAN-353, E-MFG-BOM-PLAN-328, E-MFG-BOM-PLAN-332 | design file must be a step or csv file |
-| MFG-R-024 | E-MFG-BOM-PLAN-140, E-MFG-BOM-PLAN-362, E-MFG-BOM-PLAN-363, E-MFG-BOM-PLAN-364, E-MFG-BOM-PLAN-365, E-MFG-BOM-PLAN-366, E-MFG-BOM-PLAN-367, E-MFG-BOM-PLAN-368, E-MFG-BOM-PLAN-317, E-MFG-BOM-PLAN-318 | create items makes items only for parts used in BOMs |
+| MFG-R-024 | E-MFG-BOM-PLAN-140, E-MFG-BOM-PLAN-362, E-MFG-BOM-PLAN-363, E-MFG-BOM-PLAN-364, E-MFG-BOM-PLAN-365, E-MFG-BOM-PLAN-366, E-MFG-BOM-PLAN-367, E-MFG-BOM-PLAN-368, E-MFG-BOM-PLAN-317, E-MFG-BOM-PLAN-318, E-MFG-BOM-PLAN-316 | create items makes items only for parts used in BOMs |
 | MFG-R-025 | E-MFG-BOM-PLAN-319, E-MFG-BOM-PLAN-322, E-MFG-BOM-PLAN-323, E-MFG-BOM-PLAN-335, E-MFG-BOM-PLAN-336, E-MFG-BOM-PLAN-340, E-MFG-BOM-PLAN-346, E-MFG-BOM-PLAN-347, E-MFG-BOM-PLAN-348, E-MFG-BOM-PLAN-355, E-MFG-BOM-PLAN-356, E-MFG-BOM-PLAN-357, E-MFG-BOM-PLAN-358 | create BOMs needs submitted design |
 | MFG-R-026 | E-MFG-BOM-PLAN-309, E-MFG-BOM-PLAN-310, E-MFG-BOM-PLAN-311, E-MFG-BOM-PLAN-312, E-MFG-BOM-PLAN-313 | revision changes need read permission on the previous revision |
 | MFG-R-027 | E-MFG-BOM-PLAN-369, E-MFG-BOM-PLAN-370, E-MFG-BOM-PLAN-371, E-MFG-BOM-PLAN-372, E-MFG-BOM-PLAN-373, E-MFG-BOM-PLAN-374, E-MFG-BOM-PLAN-375, E-MFG-BOM-PLAN-376, E-MFG-BOM-PLAN-377, E-MFG-BOM-PLAN-378, E-MFG-BOM-PLAN-379 | assembly cost is the cost of its raw materials |
@@ -1126,9 +1126,9 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-031 | E-MFG-BOM-PLAN-058, E-MFG-BOM-PLAN-059, E-MFG-BOM-PLAN-060, E-MFG-BOM-PLAN-061, E-MFG-BOM-PLAN-062, E-MFG-BOM-PLAN-063, E-MFG-BOM-PLAN-064, E-MFG-BOM-PLAN-474, E-MFG-BOM-PLAN-475, E-MFG-BOM-PLAN-539, E-MFG-BOM-PLAN-476, E-MFG-BOM-PLAN-477, E-MFG-BOM-PLAN-542, E-MFG-BOM-PLAN-478, E-MFG-BOM-PLAN-479, E-MFG-BOM-PLAN-480, E-MFG-BOM-PLAN-481 | consolidated orders make one row and record planned quantity |
 | MFG-R-032 | E-MFG-BOM-PLAN-451, E-MFG-BOM-PLAN-453, E-MFG-BOM-PLAN-454, E-MFG-BOM-PLAN-462, E-MFG-BOM-PLAN-463 | row warehouse of another company is rejected |
 | MFG-R-033 | E-MFG-BOM-PLAN-485, E-MFG-BOM-PLAN-486, E-MFG-BOM-PLAN-487, E-MFG-BOM-PLAN-547, E-MFG-BOM-PLAN-491, E-MFG-BOM-PLAN-551 | planned quantity of bundle component on two rows |
-| MFG-R-034 | E-MFG-BOM-PLAN-529, E-MFG-BOM-PLAN-530, E-MFG-BOM-PLAN-531, E-MFG-BOM-PLAN-532, E-MFG-BOM-PLAN-533, E-MFG-BOM-PLAN-534, E-MFG-BOM-PLAN-535, E-MFG-BOM-PLAN-536, E-MFG-BOM-PLAN-537 | remaining sub assembly stock consumed across finished goods |
+| MFG-R-034 | E-MFG-BOM-PLAN-529, E-MFG-BOM-PLAN-530, E-MFG-BOM-PLAN-531, E-MFG-BOM-PLAN-532, E-MFG-BOM-PLAN-533, E-MFG-BOM-PLAN-534, E-MFG-BOM-PLAN-535, E-MFG-BOM-PLAN-536, E-MFG-BOM-PLAN-537, E-MFG-BOM-PLAN-061, E-MFG-REST-034 | remaining sub assembly stock consumed across finished goods |
 | MFG-R-035 | E-MFG-BOM-PLAN-591, E-MFG-BOM-PLAN-598, E-MFG-BOM-PLAN-562, E-MFG-BOM-PLAN-563, E-MFG-BOM-PLAN-565 | sub assembly rows are not requested as raw materials |
-| MFG-R-036 | E-MFG-BOM-PLAN-569, E-MFG-BOM-PLAN-567, E-MFG-BOM-PLAN-570, E-MFG-BOM-PLAN-571, E-MFG-BOM-PLAN-572, E-MFG-BOM-PLAN-579, E-MFG-BOM-PLAN-580 | min order quantity keeps small shortages in purchase uom |
+| MFG-R-036 | E-MFG-BOM-PLAN-569, E-MFG-BOM-PLAN-567, E-MFG-BOM-PLAN-570, E-MFG-BOM-PLAN-571, E-MFG-BOM-PLAN-572, E-MFG-BOM-PLAN-579, E-MFG-BOM-PLAN-580, E-MFG-BOM-PLAN-566 | min order quantity keeps small shortages in purchase uom |
 | MFG-R-037 | E-MFG-BOM-PLAN-573, E-MFG-BOM-PLAN-574, E-MFG-BOM-PLAN-575, E-MFG-BOM-PLAN-576, E-MFG-BOM-PLAN-577 | minimum order quantity surplus carries across sales orders |
 | MFG-R-038 | E-MFG-BOM-PLAN-593, E-MFG-BOM-PLAN-602, E-MFG-BOM-PLAN-603, E-MFG-BOM-PLAN-605, E-MFG-BOM-PLAN-606, E-MFG-BOM-PLAN-607, E-MFG-BOM-PLAN-608 | material request quantity purchase and material transfer |
 | MFG-R-039 | E-MFG-BOM-PLAN-502, E-MFG-BOM-PLAN-503, E-MFG-BOM-PLAN-504, E-MFG-BOM-PLAN-505, E-MFG-BOM-PLAN-506, E-MFG-BOM-PLAN-511, E-MFG-BOM-PLAN-538 | set status requires write permission |
@@ -1138,7 +1138,7 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-043 | E-MFG-BOM-PLAN-622, E-MFG-BOM-PLAN-623, E-MFG-BOM-PLAN-624, E-MFG-BOM-PLAN-625, E-MFG-BOM-PLAN-626, E-MFG-BOM-PLAN-627, E-MFG-BOM-PLAN-628, E-MFG-BOM-PLAN-629 | whole number sub assembly rounds up for process loss |
 | MFG-R-044 | E-MFG-BOM-PLAN-630 | whole number replacement rounds up |
 | MFG-R-045 | E-MFG-BOM-PLAN-482, E-MFG-BOM-PLAN-483, E-MFG-BOM-PLAN-484, E-MFG-BOM-PLAN-639, E-MFG-BOM-PLAN-640 | subcontracting receipt sets the accepted sub assembly received quantity |
-| MFG-R-046 | E-MFG-BOM-PLAN-492, E-MFG-BOM-PLAN-493, E-MFG-BOM-PLAN-499, E-MFG-BOM-PLAN-611, E-MFG-BOM-PLAN-612, E-MFG-BOM-PLAN-613, E-MFG-BOM-PLAN-614, E-MFG-BOM-PLAN-615 | reserved quantity for production plan for work order |
+| MFG-R-046 | E-MFG-BOM-PLAN-492, E-MFG-BOM-PLAN-493, E-MFG-BOM-PLAN-499, E-MFG-BOM-PLAN-611, E-MFG-BOM-PLAN-612, E-MFG-BOM-PLAN-613, E-MFG-BOM-PLAN-614, E-MFG-BOM-PLAN-615, E-MFG-BOM-PLAN-502 | reserved quantity for production plan for work order |
 | MFG-R-047 | E-MFG-BOM-PLAN-494, E-MFG-BOM-PLAN-501, E-MFG-BOM-PLAN-621, E-MFG-BOM-PLAN-631, E-MFG-BOM-PLAN-632, E-MFG-BOM-PLAN-633, E-MFG-BOM-PLAN-634, E-MFG-BOM-PLAN-636 | stock reservation against production plan |
 | MFG-R-048 | E-MFG-BOM-PLAN-493, E-MFG-BOM-PLAN-496, E-MFG-BOM-PLAN-497, E-MFG-BOM-PLAN-500 | (no matching test) cancel a plan with draft work orders and see them deleted |
 | MFG-R-049 | E-MFG-WO-001, E-MFG-WO-002, E-MFG-WO-003, E-MFG-WO-004, E-MFG-WO-005, E-MFG-WO-006, E-MFG-WO-007, E-MFG-WO-008, E-MFG-WO-009, E-MFG-WO-010, E-MFG-WO-011, E-MFG-WO-012, E-MFG-WO-013, E-MFG-WO-349 | (no matching test) work order with zero quantity is refused |
@@ -1152,12 +1152,12 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-057 | E-MFG-WO-307, E-MFG-WO-309, E-MFG-WO-329, E-MFG-WO-460, E-MFG-WO-461, E-MFG-WO-463 | planned quantity leaves out process loss |
 | MFG-R-058 | E-MFG-WO-310, E-MFG-WO-311, E-MFG-WO-312, E-MFG-WO-328, E-MFG-WO-442 | close work order |
 | MFG-R-059 | E-MFG-WO-316, E-MFG-WO-317, E-MFG-WO-318, E-MFG-WO-319, E-MFG-WO-320, E-MFG-WO-321, E-MFG-WO-322 | auto serial no batch creation |
-| MFG-R-060 | E-MFG-WO-452, E-MFG-WO-453, E-MFG-WO-454, E-MFG-WO-455, E-MFG-WO-458, E-MFG-WO-464, E-MFG-WO-465 | material request quantity scales with requested quantity |
+| MFG-R-060 | E-MFG-WO-452, E-MFG-WO-453, E-MFG-WO-454, E-MFG-WO-455, E-MFG-WO-458, E-MFG-WO-464, E-MFG-WO-465, E-MFG-WO-418 | material request quantity scales with requested quantity |
 | MFG-R-061 | E-MFG-WO-372, E-MFG-WO-427 | material request allows transfer extra materials percentage |
 | MFG-R-062 | E-MFG-WO-353, E-MFG-WO-363, E-MFG-WO-364, E-MFG-WO-365, E-MFG-WO-366, E-MFG-WO-367, E-MFG-WO-373, E-MFG-WO-374, E-MFG-WO-375, E-MFG-WO-422, E-MFG-WO-424, E-MFG-WO-368, E-MFG-WO-369, E-MFG-WO-295, E-MFG-WO-296, E-MFG-WO-298, E-MFG-WO-401, E-MFG-WO-402 | job card transfer takes only its operation rows |
 | MFG-R-063 | E-MFG-WO-228, E-MFG-WO-229, E-MFG-WO-466 | return components within job card transfer |
 | MFG-R-064 | E-MFG-WO-313, E-MFG-WO-370, E-MFG-WO-371, E-MFG-WO-375, E-MFG-WO-376, E-MFG-WO-377, E-MFG-WO-378, E-MFG-WO-386, E-MFG-WO-387, E-MFG-WO-388, E-MFG-WO-389, E-MFG-WO-390, E-MFG-WO-399, E-MFG-WO-404 | consumption is shared over row reservations of one material |
-| MFG-R-065 | E-MFG-WO-208, E-MFG-WO-418, E-MFG-WO-419, E-MFG-BOM-PLAN-289 | make stock entry for customer provided item |
+| MFG-R-065 | E-MFG-WO-208, E-MFG-WO-418, E-MFG-WO-419, E-MFG-BOM-PLAN-289, E-MFG-WO-209, E-MFG-WO-304 | make stock entry for customer provided item |
 | MFG-R-066 | E-MFG-WO-299, E-MFG-WO-300, E-MFG-WO-420 | manufacture cannot be cancelled below the disassembled quantity |
 | MFG-R-067 | E-MFG-WO-380, E-MFG-WO-382, E-MFG-WO-383, E-MFG-WO-384, E-MFG-WO-385 | create BOM keeps fixed and batch operation times |
 | MFG-R-068 | E-MFG-WO-324, E-MFG-WO-439, E-MFG-WO-440, E-MFG-WO-441, E-MFG-WO-446, E-MFG-WO-449, E-MFG-WO-450, E-MFG-WO-107 | (no matching test) card quantities above the over-production limit are refused |
@@ -1166,14 +1166,14 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-071 | E-MFG-WO-177, E-MFG-WO-178, E-MFG-WO-195, E-MFG-WO-197, E-MFG-WO-198, E-MFG-WO-118, E-MFG-WO-119, E-MFG-WO-120, E-MFG-WO-196, E-MFG-WO-117, E-MFG-WO-153, E-MFG-WO-215 | two operators on one job charge the workstation once |
 | MFG-R-072 | E-MFG-WO-199, E-MFG-WO-200, E-MFG-WO-201, E-MFG-WO-202, E-MFG-WO-203, E-MFG-WO-110, E-MFG-WO-111, E-MFG-WO-121, E-MFG-WO-154, E-MFG-WO-206 | completion keeps process loss across cycles |
 | MFG-R-073 | E-MFG-WO-114, E-MFG-WO-158, E-MFG-WO-180, E-MFG-WO-181, E-MFG-WO-182, E-MFG-WO-183, E-MFG-WO-184, E-MFG-WO-185, E-MFG-WO-186, E-MFG-WO-187 | (no matching test) card exceeding the earlier operation completed quantity is refused |
-| MFG-R-074 | E-MFG-WO-144, E-MFG-WO-145, E-MFG-WO-146, E-MFG-WO-147, E-MFG-WO-148, E-MFG-WO-149, E-MFG-WO-150, E-MFG-WO-188 | (no matching test) posting a paused card is refused |
+| MFG-R-074 | E-MFG-WO-144, E-MFG-WO-145, E-MFG-WO-146, E-MFG-WO-147, E-MFG-WO-148, E-MFG-WO-149, E-MFG-WO-150, E-MFG-WO-188, E-MFG-WO-104 | (no matching test) posting a paused card is refused |
 | MFG-R-075 | E-MFG-WO-155, E-MFG-WO-156, E-MFG-WO-159, E-MFG-WO-344, E-MFG-WO-345, E-MFG-WO-170, E-MFG-WO-444, E-MFG-WO-445 | operation targets include upstream process loss |
 | MFG-R-076 | E-MFG-WO-302, E-MFG-WO-303, E-MFG-WO-304 | semi fg process loss of an intermediate operation rolls up to work order |
 | MFG-R-077 | E-MFG-WO-106, E-MFG-WO-160, E-MFG-WO-161, E-MFG-WO-162, E-MFG-WO-163, E-MFG-WO-164, E-MFG-WO-165, E-MFG-WO-166, E-MFG-WO-167, E-MFG-WO-168, E-MFG-WO-220, E-MFG-WO-221, E-MFG-WO-222, E-MFG-WO-223, E-MFG-WO-224, E-MFG-WO-225, E-MFG-WO-226 | job card material request is not capped with excess transfer |
 | MFG-R-078 | E-MFG-WO-205, E-MFG-WO-207, E-MFG-WO-208, E-MFG-WO-209, E-MFG-WO-210, E-MFG-WO-262 | semi fg produced quantity across split job cards |
 | MFG-R-079 | E-MFG-WO-157, E-MFG-WO-230 | corrective costing |
 | MFG-R-080 | E-MFG-WO-212, E-MFG-WO-213 | (no matching test) no open quantity left refuses the purchase order |
-| MFG-R-081 | E-MFG-WO-191, E-MFG-WO-231, E-MFG-WO-232, E-MFG-WO-233, E-MFG-WO-234, E-MFG-WO-235, E-MFG-WO-236, E-MFG-WO-237, E-MFG-WO-238, E-MFG-WO-239, E-MFG-WO-240, E-MFG-WO-241, E-MFG-WO-242, E-MFG-WO-243, E-MFG-WO-244, E-MFG-WO-245, E-MFG-WO-246, E-MFG-WO-247, E-MFG-REST-192, E-MFG-REST-193, E-MFG-REST-194, E-MFG-REST-206 | no timer action for read only user |
+| MFG-R-081 | E-MFG-WO-191, E-MFG-WO-231, E-MFG-WO-232, E-MFG-WO-233, E-MFG-WO-234, E-MFG-WO-235, E-MFG-WO-236, E-MFG-WO-237, E-MFG-WO-238, E-MFG-WO-239, E-MFG-WO-240, E-MFG-WO-241, E-MFG-WO-242, E-MFG-WO-243, E-MFG-WO-244, E-MFG-WO-245, E-MFG-WO-246, E-MFG-WO-247, E-MFG-REST-192, E-MFG-REST-193, E-MFG-REST-194, E-MFG-REST-206, E-MFG-WO-227 | no timer action for read only user |
 | MFG-R-082 | E-MFG-WO-281, E-MFG-WO-282, E-MFG-WO-284 | planned operating cost |
 | MFG-R-083 | E-MFG-BOM-PLAN-252, E-MFG-BOM-PLAN-253, E-MFG-BOM-PLAN-254, E-MFG-BOM-PLAN-255, E-MFG-BOM-PLAN-256, E-MFG-BOM-PLAN-257, E-MFG-BOM-PLAN-258, E-MFG-BOM-PLAN-259, E-MFG-BOM-PLAN-260, E-MFG-BOM-PLAN-261, E-MFG-BOM-PLAN-262, E-MFG-BOM-PLAN-263, E-MFG-BOM-PLAN-264, E-MFG-BOM-PLAN-265, E-MFG-BOM-PLAN-266, E-MFG-BOM-PLAN-267 | operating cost without workstation costs is charged per unit |
 | MFG-R-084 | E-MFG-BOM-PLAN-268, E-MFG-BOM-PLAN-269, E-MFG-BOM-PLAN-270 | semi fg corrective operation cost is spread over finished good quantity |
@@ -1202,7 +1202,7 @@ The test hint is the subject of a test recorded in one of the cited rules. Where
 | MFG-R-107 | E-SUBCON-204, E-SUBCON-207 | (no matching test) a failed posting leaves no stock or ledger entries |
 | MFG-R-108 | E-SUBCON-274, E-SUBCON-275, E-SUBCON-276, E-SUBCON-277, E-SUBCON-278, E-SUBCON-279, E-SUBCON-280 | subcontracting receipt for service expense account |
 | MFG-R-109 | E-SUBCON-281, E-SUBCON-285, E-SUBCON-286, E-SUBCON-287, E-SUBCON-288, E-SUBCON-289, E-SUBCON-292, E-SUBCON-293 | purchase receipt keeps purchase order currency |
-| MFG-R-110 | E-SUBCON-004, E-SUBCON-010, E-SUBCON-121, E-SUBCON-122, E-SUBCON-123, E-SUBCON-124, E-SUBCON-125, E-SUBCON-126, E-SUBCON-127, E-SUBCON-128 | (no matching test) finished good without customer material is refused |
+| MFG-R-110 | E-SUBCON-004, E-SUBCON-010, E-SUBCON-121, E-SUBCON-122, E-SUBCON-123, E-SUBCON-124, E-SUBCON-125, E-SUBCON-126, E-SUBCON-127, E-SUBCON-128, E-SUBCON-011, E-SUBCON-093 | (no matching test) finished good without customer material is refused |
 | MFG-R-111 | E-SUBCON-135, E-SUBCON-136, E-SUBCON-137, E-SUBCON-139, E-SUBCON-140, E-SUBCON-141, E-SUBCON-142, E-SUBCON-143, E-MFG-WO-264, E-MFG-WO-265 | (no matching test) producible quantity is the smallest material ratio |
 | MFG-R-112 | E-SUBCON-145, E-SUBCON-146, E-SUBCON-147, E-SUBCON-148 | (no matching test) delivery limited to lower of ordered and produced |
 | MFG-R-113 | E-SUBCON-130, E-SUBCON-131, E-SUBCON-132, E-SUBCON-133, E-SUBCON-151, E-SUBCON-153 | (no matching test) full delivery shows Delivered |

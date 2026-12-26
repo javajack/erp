@@ -5,7 +5,7 @@ sidebar:
   order: 84
 ---
 
-This part completes the earlier parts for e-invoice, e-way bill, gstin and pan checks and the government api clients. It continues [part 1](/research/gst-transactions/), [part 2](/research/gst-transactions-2/), [part 3](/research/gst-transactions-3/) and [part 4](/research/gst-transactions-4/). All requirements here are [India]. The preparation and filing of returns belongs to the gst-returns page; this page states only what the portal clients send, receive and record. Action codes are the portal's interface values and must be sent as written.
+This part completes the earlier parts for e-invoice, e-way bill, gstin and pan checks and the government api clients. It continues [part 1](/domain-specs/gst-transactions/), [part 2](/domain-specs/gst-transactions-2/), [part 3](/domain-specs/gst-transactions-3/) and [part 4](/domain-specs/gst-transactions-4/). All requirements here are [India]. The preparation and filing of returns belongs to the gst-returns page; this page states only what the portal clients send, receive and record. Action codes are the portal's interface values and must be sent as written.
 
 ## 4. Requirements (further)
 

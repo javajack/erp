@@ -355,7 +355,7 @@ A job worker processes material the company supplies (outward subcontracting), o
 Save checks in order: finished good (enabled stock item flagged subcontracted with default BOM), BOM (for the item or template, active and submitted while active), service item (enabled non-stock), both quantities above zero, one active record per finished good; conversion factor = service quantity / finished quantity, unrounded. (E-SUBCON-107, E-SUBCON-108, E-SUBCON-109, E-SUBCON-110, E-SUBCON-111, E-SUBCON-112) BOM search is limited to the finished good and template (E-SUBCON-114); the pickers filter accordingly. (E-SUBCON-099)
 
 #### STK-R-401 Service and finished-good quantity conversion [single pass]
-On subcontracted documents with active subcontracting BOMs, when exactly one of service quantity and finished quantity changed, recompute the other from the BOM ratio (rounded at field precision first); both or neither changed: keep. Rows in another unit than the service unit are untouched. (E-SUBCON-118, E-SUBCON-119) Line-quantity changes and removals are mirrored to the service line: order (E-SUBCON-059, E-SUBCON-060, E-SUBCON-062), inward order by position (E-SUBCON-091, E-SUBCON-092).
+On subcontracted documents with active subcontracting BOMs, when exactly one of service quantity and finished quantity changed, recompute the other from the BOM ratio (rounded at field precision first); both or neither changed: keep. Rows in another unit than the service unit are untouched. (E-SUBCON-118, E-SUBCON-119) Line-quantity changes and removals are mirrored to the service line: order (E-SUBCON-059, E-SUBCON-060), inward order by position (E-SUBCON-091, E-SUBCON-092).
 
 ### 4.41 Outward subcontracting order
 

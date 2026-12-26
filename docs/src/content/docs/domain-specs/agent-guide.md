@@ -35,7 +35,8 @@ The domain pages and the rules describe behaviour. They do not choose a programm
 |---|---|---|
 | Rules of the 27 packages marked "done" on the status page | Script checks, a full line-by-line re-read, and for 13 of them an independent audit afterwards in which 89% of sampled rules were fully faithful and under 2% of behaviours were missing | Reliable in the main; confirm money, tax and stock-value rules against the code |
 | Rules of packages marked "single pass" | Script checks; an earlier audit found such rules often incomplete | A good map. Confirm every rule you build from |
-| Domain specification pages | Written by an AI agent from the rules; every cited id exists; a sample of requirements was compared with their rules | A guide to the rules. Not a substitute for them |
+| Domain specification pages | Written by an AI agent from the rules; every cited id exists; every requirement then checked against its rules by a second agent and corrected; two independent audits (figures on the section index) | Good enough to plan and build from. For money, tax, stock value and statutory figures, the rule record decides |
+| Gap analysis pages | Every row checked on both sides: against the rules, and against all finance core pages | A list of decisions to take, not decisions taken. Each proposed requirement is marked as a design decision |
 | Tax rates, thresholds, due dates, statutory formulas | Research with cited sources, checked by a second agent | Never hard-code from these pages. Take the value from the notified text when building a rule pack |
 
 Nothing here has been reviewed by a chartered accountant, a tax professional or a lawyer, and no code was executed to produce it.

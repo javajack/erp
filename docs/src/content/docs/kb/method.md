@@ -116,6 +116,15 @@ The orchestrating model checked the result: every corrected package passes the s
 
 What this does not establish: 11% of sampled rules in these packages still had something wrong or missing before correction, and unsampled rules will have a similar rate of low-severity gaps. The 31 packages written in a single pass, and the 14 re-read packages outside this audit, have no audit after the re-read.
 
+## From rules to domain specifications
+
+The rules say what the source code does. The [domain specifications](/domain-specs/) say what our system must do, one numbered requirement at a time, each citing the rules it rests on. They were written by AI agents from the rule records, extended until the important rules were covered, audited on a random sample by an agent that had not written them, then verified requirement by requirement against every cited rule, and audited again on a fresh sample. The figures for each step are on the [section index](/domain-specs/).
+
+Two findings from that work are worth knowing:
+
+- **A summary drifts from its source.** In the first audit, about 1 requirement in 3 differed from its rules in some detail, usually a dropped condition or a rule about one document type stated for several. In the full verification, requirements that restate one or a few rules needed a correction or an addition about 1 time in 6; requirements that summarise many rules needed one about 1 time in 2.
+- **"Not addressed" is the hardest claim to get right.** In the gap analysis, most first-draft rows overstated what the finance core leaves out, because the author had not read every page. Each row was re-checked against all the finance core pages.
+
 ## Limits
 
 - **AI wrote it and AI audited it.** No accountant, tax professional or ERPNext maintainer has reviewed any of it.

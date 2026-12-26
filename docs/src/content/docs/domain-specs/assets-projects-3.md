@@ -50,8 +50,8 @@ sequenceDiagram
   S->>S: clear disposal date, cancel disposal journal
 ~~~
 
-### AST-R-065 Restore cancels tax-book depreciation of the disposal year [India] [single pass]
-On restore, under the India override, for each other active schedule of a tax-flagged book, cancel every linked journal dated on or after the start of the disposal fiscal year (no upper bound). The region is that of the flagged company country, else system country. ([E-ASSETS-098](/kb/rules/e-assets-1/#e-assets-098))
+### AST-R-065 Disposal cancels tax-book depreciation of the disposal year [India] [single pass]
+When an asset is depreciated up to its disposal date ([E-ASSETS-097](/kb/rules/e-assets-1/#e-assets-097)), not when it is restored, under the India override, for each other active schedule of a tax-flagged book, cancel every linked journal dated on or after the start of the disposal fiscal year (no upper bound). The region is that of the flagged company country, else system country. ([E-ASSETS-098](/kb/rules/e-assets-1/#e-assets-098))
 
 ## Requirements: splitting an asset
 
@@ -151,7 +151,7 @@ Entries are dated at completion with the repair's company and cost center. ([E-A
 Cancel the linked stock entry, and only when capitalising reverse value, ledger and life and reschedule; log, then unlink and cancel bundles. ([E-ASSETS-225](/kb/rules/e-assets-2/#e-assets-225)) The value reversal subtracts the total; the header carrying value is reduced only if this repair had updated it. ([E-ASSETS-226](/kb/rules/e-assets-2/#e-assets-226))
 
 ### AST-R-085 Repair status on the asset [single pass]
-Saving a repair logs status changes (Pending, Completed, Cancelled) and queues an asset status recomputation after commit, which locks the asset; deleting or discarding a Pending repair logs closure and queues the same. ([E-ASSETS-222](/kb/rules/e-assets-2/#e-assets-222))
+Saving a repair logs status changes (Pending, Completed, Cancelled) and queues an asset status recomputation after commit, which locks the asset; deleting or discarding a repair always queues the same recomputation, and logs closure only when the repair was Pending. ([E-ASSETS-222](/kb/rules/e-assets-2/#e-assets-222))
 
 ## Requirements: movement and location
 

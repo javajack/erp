@@ -5,7 +5,7 @@ sidebar:
   order: 83
 ---
 
-This part completes the earlier parts for gst on transactions: validation, tax determination, ineligible credit and overrides. It continues [part 1](/research/gst-transactions/), [part 2](/research/gst-transactions-2/) and [part 3](/research/gst-transactions-3/); terms, records and lifecycles are in part 1. All requirements here are [India]. Where a behaviour lives only in a screen of the source, the requirement says so, so that the new system can decide whether the server must do it too.
+This part completes the earlier parts for gst on transactions: validation, tax determination, ineligible credit and overrides. It continues [part 1](/domain-specs/gst-transactions/), [part 2](/domain-specs/gst-transactions-2/) and [part 3](/domain-specs/gst-transactions-3/); terms, records and lifecycles are in part 1. All requirements here are [India]. Where a behaviour lives only in a screen of the source, the requirement says so, so that the new system can decide whether the server must do it too.
 
 ## 4. Requirements (further)
 

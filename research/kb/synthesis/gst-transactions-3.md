@@ -7,7 +7,7 @@ sidebar:
 
 ## Scope of this part
 
-This is part 3 of [GST on transactions](/research/gst-transactions/): worked calculations, settings, architecture-neutral requirements, India notes, competitor observations, defects not to copy, open questions and traceability. Requirements are in part 1 and [part 2](/research/gst-transactions-2/).
+This is part 3 of [GST on transactions](/domain-specs/gst-transactions/): worked calculations, settings, architecture-neutral requirements, India notes, competitor observations, defects not to copy, open questions and traceability. Requirements are in part 1 and [part 2](/domain-specs/gst-transactions-2/).
 
 ## 5. Calculations in full
 

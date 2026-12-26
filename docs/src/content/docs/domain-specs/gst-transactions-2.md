@@ -7,7 +7,7 @@ sidebar:
 
 ## Scope of this part
 
-This is part 2 of [GST on transactions](/research/gst-transactions/). It holds the requirements for the government API clients, e-invoicing and e-way bills. Terms, records and lifecycles are in part 1. All requirements here are [India].
+This is part 2 of [GST on transactions](/domain-specs/gst-transactions/). It holds the requirements for the government API clients, e-invoicing and e-way bills. Terms, records and lifecycles are in part 1. All requirements here are [India].
 
 Outcome words used below: a **refusal** stops the action; a **warning** lets it continue; **strict** generation raises errors to the caller, **non-strict** generation turns most of them into notices and a status.
 
