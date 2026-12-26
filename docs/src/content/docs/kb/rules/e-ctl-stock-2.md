@@ -53,7 +53,7 @@ Always exclude POS Invoice. Otherwise qualify if the schema lacks `update_stock`
 
 **Evidence** [stock_controller.py L2413–2417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2413-L2417) `StockController.has_stock_update`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -310,7 +310,7 @@ New usage = round(old usage ± working quantity, field precision).
 
 **Evidence** [stock_controller.py L2631–2642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2631-L2642) `StockController.update_stock_reservation_entries`; [stock_controller.py L2675–2696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2675-L2696) `StockController.update_stock_reservation_entries`; [stock_controller.py L2603–2635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2603-L2635) `StockController.update_stock_reservation_entries`; [stock_controller.py L2643–2674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2643-L2674) `StockController.update_stock_reservation_entries`; [stock_controller.py L3629–3636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3629-L3636) `get_reservation_open_qty`; [selling_controller.py L1659–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1659-L1684) `get_delivered_serial_batch_for_reservation`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -367,7 +367,7 @@ Index by row and read only cancelled outward Serial and Batch Entries for those 
 
 **Evidence** [stock_controller.py L2735–2758](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2735-L2758) `StockController.set_cancelled_serial_batch_usage`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -385,7 +385,7 @@ Merge receipt consumption followed by component returns and sort by submission t
 
 **Evidence** [stock_controller.py L2760–2767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2760-L2767) `StockController.get_reservation_usage`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -730,7 +730,7 @@ The endpoint receives a document type, a document status and item rows, decoding
 
 **Evidence** [stock_controller.py L3105–3141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3105-L3141) `check_item_quality_inspection`; [stock_settings.json L487–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L487-L489) `<module>`; [transaction.js L3156–3163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3156-L3163) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -919,7 +919,7 @@ Select item and warehouse for all stock ledger rows matching voucher type and nu
 
 **Evidence** [stock_controller.py L3290–3296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3290-L3296) `get_sle_entries_against_voucher`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1067,7 +1067,7 @@ Append optional second bundle entries without default fields. Remove excluded se
 
 **Evidence** [stock_controller.py L3425–3443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3425-L3443) `make_bundle_for_material_transfer`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1096,7 +1096,7 @@ Normalize child quantities and value changes to absolute values, negating both a
 
 **Evidence** [stock_controller.py L3445–3473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3445-L3473) `make_bundle_for_material_transfer`; [serial_and_batch_bundle.py L1243–1252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1243-L1252) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1311–1321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1311-L1321) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1614–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1614-L1626) `SerialandBatchBundle.calculate_qty_and_amount`; [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1186,7 +1186,7 @@ Batch usage = sum of absolute quantities for the batch.
 
 **Evidence** [stock_controller.py L3553–3557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3553-L3557) `add_serial_batch_to_usage`; [stock_controller.py L2755–2758](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2755-L2758) `StockController.set_cancelled_serial_batch_usage`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1339,7 +1339,7 @@ When an inventory account is needed per item, each row contributes its raw mater
 
 **Evidence** [stock_controller.py L3644–3687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3644-L3687) `get_item_wise_inventory_account_map`; [stock_controller.py L304–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L304-L309) `StockController.get_item_wise_inventory_account_map`; [stock_controller.py L315–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L315-L315) `StockController.use_item_inventory_account`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1408,7 +1408,7 @@ Lowest balance = minimum of starting balance and all cumulative balances after v
 
 **Evidence** [stock_controller.py L3717–3749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3717-L3749) `get_lowest_batch_qty_after`; [serial_and_batch_bundle.py L3829–3844](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3829-L3844) `get_batch_qty_for_stock`; [serial_and_batch_bundle.py L3847–3913](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3847-L3913) `get_auto_batch_nos`; [serial_and_batch_bundle.py L4040–4106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4040-L4106) `get_available_batches`; [serial_and_batch_bundle.py L4390–4454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4390-L4454) `get_stock_ledgers_batches`; [serial_and_batch_bundle.py L4582–4584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4582-L4584) `get_expiry_from`; [serial_and_batch_bundle.py L3692–3776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3692-L3776) `get_reserved_batches_for_pos`; [serial_and_batch_bundle.py L3779–3826](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3779-L3826) `get_reserved_batches_for_sre`; [stock_controller.py L1883–1892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1883-L1892) `StockController.validate_reserved_batches`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1611,7 +1611,7 @@ Selected rate = zero for nonstandard rejected references, otherwise first availa
 
 **Evidence** [subcontracting_controller.py L134–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L134-L161) `SubcontractingController.get_supplied_item_rates`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [subcontracting_controller.py L517–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L517-L536) `SubcontractingController.get_rejected_return_rows`; [sales_and_purchase_return.py L1444–1450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1444-L1450) `is_rejected_subcontracting_return`; [stock_ledger.py L2242–2247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2242-L2247) `update_entries_after.is_returned_supplied_item`; [stock_ledger.py L2250–2253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2250-L2253) `update_entries_after.get_returned_supplied_item_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1678,7 +1678,7 @@ Rate = sum(rate × consumed quantity) / sum(consumed quantity).
 
 **Evidence** [subcontracting_controller.py L209–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L209-L228) `SubcontractingController.get_consumed_rates_for_return`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1884,7 +1884,7 @@ Take = min(unfilled absolute quantity, identity quantity).
 
 **Evidence** [subcontracting_controller.py L441–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L441-L457) `SubcontractingController.set_serial_batch_for_return`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1902,7 +1902,7 @@ Append a material copy without default fields per batch and rate group. Set nega
 
 **Evidence** [subcontracting_controller.py L458–471](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L458-L471) `SubcontractingController.set_serial_batch_for_return`; [subcontracting_controller.py L443–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L443-L445) `SubcontractingController.set_serial_batch_for_return`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2162,7 +2162,7 @@ Read activity, document status and bill item. Require an active submitted bill a
 
 **Evidence** [subcontracting_controller.py L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L598-L598) `SubcontractingController.validate_items`; [subcontracting_controller.py L631–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L631-L646) `SubcontractingController.validate_items`; [subcontracting_bom.py L122–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L122-L125) `get_applicable_bom_items`; [subcontracting_controller.py L82–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L82-L83) `SubcontractingController.validate`; [subcontracting_receipt.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L210-L214) `SubcontractingReceipt.validate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2200,7 +2200,7 @@ Index previous item code and received quantity by detail name. Other cases retur
 
 **Evidence** [subcontracting_controller.py L655–664](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L655-L664) `SubcontractingController.__get_data_before_save`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2286,7 +2286,7 @@ Pending = sum of ordered quantity less received quantity.
 
 **Evidence** [subcontracting_controller.py L726–741](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L726-L741) `SubcontractingController.__get_pending_qty_to_receive`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

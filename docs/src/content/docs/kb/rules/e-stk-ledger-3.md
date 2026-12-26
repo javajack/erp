@@ -28,7 +28,7 @@ Submitted rows are appended to a request-local list keyed by the voucher type an
 
 **Evidence** [stock_ledger.py L338–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L338-L345) `validate_future_dimension_balances`; [stock_ledger.py L348–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L348-L350) `run_pending_dimension_checks`; [stock_ledger.py L353–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L353-L357) `get_pending_dimension_checks`; [stock_entry.py L3389–3402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3389-L3402) `StockEntry.update_stock_ledger`; [stock_ledger_entry.py L132–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L132-L142) `StockLedgerEntry.validate_future_dimension_balance_after_voucher`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -250,6 +250,8 @@ Before each pass the current work row is checked for `item_code`, `warehouse`, `
 
 **Evidence** [stock_ledger.py L717–721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L717-L721) `validate_item_warehouse`; [stock_ledger.py L486–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L486-L487) `repost_future_sle`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-259"></a>
@@ -358,7 +360,7 @@ Default the work index to zero, verbose reporting on, zero permission and landed
 
 **Tests cited** `TestRepostItemValuation.test_repost_uses_allow_zero_rate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -469,6 +471,8 @@ Restore serialized pair keys and cursor mappings if present or seed the initial 
 **Evidence** [stock_ledger.py L1005–1023](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1005-L1023) `update_entries_after.initialize_reposting`; [stock_ledger.py L1025–1044](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1025-L1044) `update_entries_after.get_item_wh_wise_last_posted_sle`; [stock_ledger.py L832–843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L832-L843) `get_resume_point`
 
 **Tests cited** `TestRepostItemValuation.test_started_pending_item_wh_is_kept_for_resume`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -880,6 +884,7 @@ Rates are re-derived from the source transaction only in forward replay (no `sle
 **Conditions**
 
 - Bundle valuation means the entry has a bundle and serial and batch valuation is not skipped for the item.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Steps**
 
@@ -907,6 +912,7 @@ Standard Cost wins over all tracking paths, followed by active bundle valuation.
 - Both legacy branches require forward processing without a specific ledger identifier and with tracking valuation enabled.
 - The legacy serial branch requires inline serial data. The legacy batch branch requires a direct batch and its cached `use_batchwise_valuation` flag.
 - An absolute serial count requires Stock Reconciliation, no direct batch and either no preceding stock or a matching outgoing leg.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -930,6 +936,7 @@ In the remaining path use recorded rate and quantity for Stock Reconciliation on
 
 - The remaining movement is a Stock Reconciliation without adjustment, batch identifier, batch tracking, populated dimensions or a specific tracked count.
 - Replace the queue only outside Moving Average.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Edge cases**
 
@@ -943,7 +950,7 @@ Value = recorded balance quantity × recorded valuation rate.
 
 **Tests cited** `TestStockLedgerEntry.test_batchwise_item_valuation_stock_reco`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -958,6 +965,7 @@ For other Moving Average movements derive the rate, add signed quantity and mult
 **Conditions**
 
 - The division is skipped for rounded zero quantity.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -967,7 +975,7 @@ New rate = currency-rounded balance value / float-rounded quantity.
 
 **Tests cited** `TestRepostItemValuation.test_repost_multi_line_moving_average_return`, `TestStockLedgerEntry.test_repost_values_dependant_item_with_its_own_valuation_method`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -982,6 +990,7 @@ Round the running value at currency precision and force it to zero when the floa
 **Conditions**
 
 - Only negative movement clears incoming rate.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Steps**
 
@@ -1010,6 +1019,7 @@ When an adjustment’s value change rounds to zero, the movement can still have 
 **Conditions**
 
 - The adjustment flag and rounded zero change are both necessary.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -1033,6 +1043,7 @@ Stamp modification time and update incoming, outgoing and valuation rates, balan
 
 - An active database row is required to persist valuation fields.
 - Source propagation requires forward replay, an automatically created bundle or a negative Delivery Note or Sales Invoice movement with a dependent detail.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Porting notes**
 
@@ -1056,6 +1067,7 @@ When old and new changes differ at currency precision and perpetual inventory is
 
 - The recorded and recomputed value changes differ at currency precision and perpetual inventory applies.
 - The pair differs from the starting item or warehouse, or it already has a recorded replay limit.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Evidence** [stock_ledger.py L1713–1726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1713-L1726) `update_entries_after.process_sle`; [__init__.py L79–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L90) `is_perpetual_inventory_enabled`
 
@@ -1074,6 +1086,7 @@ Replace a negative incoming rate with running valuation. Positive units use that
 **Conditions**
 
 - A nonpositive balance or negative new value retains the previous rate.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -1083,7 +1096,7 @@ New rate = (previous units × previous rate + signed units × selected rate) / n
 
 **Tests cited** `TestStockLedgerEntry.test_legacy_item_valuation_stock_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1196,7 +1209,7 @@ Availability = previous quantity + `actual_qty` − protected reservation.
 
 **Tests cited** `TestStockLedgerEntry.test_negative_qty_with_precision`, `TestStockLedgerEntry.test_one_unit_shortfall_at_precision_is_negative_stock`, `TestStockLedgerEntry.test_one_unit_shortfall_at_precision_is_negative_stock`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1235,6 +1248,7 @@ For any negative Stock Entry clear the outgoing rate and stop dynamic pricing. A
 **Conditions**
 
 - The serial pricing exception applies only to the latter voucher group.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Evidence** [stock_ledger.py L1961–1965](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1961-L1965) `update_entries_after.get_dynamic_incoming_outgoing_rate`; [stock_ledger.py L2105–2118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2105-L2118) `update_entries_after.has_stale_outgoing_rate`; [stock_ledger.py L2120–2126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2120-L2126) `update_entries_after.has_stale_serial_no_wise_outgoing_rate`; [stock_ledger.py L1579–1580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1579-L1580) `update_entries_after.process_sle`; [stock_ledger.py L1737–1749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1737-L1749) `update_entries_after.update_sle_valuation_fields`
 
@@ -1253,6 +1267,7 @@ Recalculate for the row flag, configured Purchase Receipt landed costs, positive
 **Conditions**
 
 - The stale serial fallback requires negative quantity and a nonzero outgoing rate.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Settings**
 
@@ -1277,6 +1292,7 @@ An inward leg requires recalculation and positive movement. Accept Stock Entry o
 - The movement requires rate recalculation and is strictly positive.
 - A Stock Entry qualifies directly. A Delivery Note or Sales Invoice needs a detail with matching item and target warehouse.
 - A replacement rate requires a non-null value change for an active negative leg matching the type, number, detail and item. Only Stock Entry adds detail costs.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Edge cases**
 
@@ -1303,6 +1319,7 @@ Only children whose incoming rate differs receive the new rate and recomputed si
 **Conditions**
 
 - Exact rate equality leaves a child unchanged.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -1327,6 +1344,7 @@ Order details by descending amount then ascending index. Restrict outputs to tar
 - Only target-only details participate as outputs. The recipient must be a finished output disallowing zero valuation.
 - The current detail and an eligible recipient must exist and no output may use a manual basic rate.
 - The row is a produced row: a positive Stock Entry movement whose entry purpose is Manufacture or Repack. It is applied without bundle valuation before the valuation method runs, and with bundle valuation after the bundle is priced.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -1336,7 +1354,7 @@ Nonrecipient rate = row amount / movement quantity.
 
 **Tests cited** `TestStockLedgerEntry.test_fifo_multi_item_repack_consumption`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1352,6 +1370,7 @@ For the chosen output sum all active negative Stock Entry ledger value changes o
 
 - Consumed rows must exist.
 - The row is a produced row: a positive Stock Entry movement whose entry purpose is Manufacture or Repack. It is applied without bundle valuation before the valuation method runs, and with bundle valuation after the bundle is priced.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Edge cases**
 
@@ -1396,6 +1415,7 @@ During forward dynamic recalculation first price positive Subcontracting Receipt
 - The forward dynamic pricing triggers of [E-STK-LEDGER-305](/kb/rules/e-stk-ledger-3/#e-stk-ledger-305) must apply after stale-rate handling.
 - A positive dependent Subcontracting Receipt precedes the return test. The ordinary branch requires a listed type and a return header.
 - Only Moving Average with tracking pricing skipped or all tracking inputs absent uses the running rate. Only bundled Delivery Note and Sales Invoice returns with a strictly positive rate receive the detail write.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -1405,7 +1425,7 @@ Moving average preference = running rate, then preceding rate, then fallback if 
 
 **Tests cited** `TestRepostItemValuation.test_repost_multi_line_moving_average_return`, `TestStockLedgerEntry.test_purchase_return_valuation_reposting`, `TestStockLedgerEntry.test_sales_return_valuation_reposting`, `TestStockLedgerEntry.test_reposting_of_sales_return_for_packed_item`, `TestStockLedgerEntry.test_rate_with_no_earlier_stock_ignores_later_entries`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1453,6 +1473,7 @@ Stock Reconciliation updates only during forward replay and then returns. Other 
 **Conditions**
 
 - Missing detail or zero movement skips ordinary propagation.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Formula**
 
@@ -1462,7 +1483,7 @@ Outgoing rate = absolute `stock_value_difference` / absolute movement quantity.
 
 **Tests cited** `TestRepostItemValuation.test_repost_clears_stale_outgoing_rate_on_stock_entry`, `TestRepostItemValuation.test_repost_clears_stale_outgoing_rate_on_sales_rows`, `TestRepostItemValuation.test_repost_clears_stale_outgoing_rate_on_subcontracting_receipt`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1494,6 +1515,8 @@ Write detail basic rate and remove the voucher from the recalculated set. Immedi
 
 **Tests cited** `TestRepostItemValuation.test_recalculate_stock_entry_additional_cost_updates_all_incoming_rows`, `TestRepostItemValuation.test_repost_recalculates_transfer_with_additional_cost_once`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-315"></a>
@@ -1507,6 +1530,7 @@ When the detail item matches the ledger item, write outgoing cost into its incom
 **Conditions**
 
 - The component path requires different item codes.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Evidence** [stock_ledger.py L2350–2364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2350-L2364) `update_entries_after.update_rate_on_delivery_and_sales_return`; [packed_item.py L340–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L340-L344) `get_location_filters`; [stock_ledger.py L2292–2318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2292-L2318) `update_entries_after.update_outgoing_rate_on_transaction`; [stock_ledger.py L1706–1711](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1706-L1711) `update_entries_after.process_sle`; [stock_ledger.py L2005–2010](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2005-L2010) `update_entries_after.is_outward_internal_transfer_leg`; [stock_ledger.py L2241–2247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2241-L2247) `update_entries_after.is_returned_supplied_item`
 
@@ -1525,6 +1549,7 @@ For a negative Purchase Receipt or Purchase Invoice movement with a detail, the 
 **Conditions**
 
 - Only subcontracted vouchers receive the full refresh.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Edge cases**
 
@@ -1574,7 +1599,7 @@ On forward Stock Reconciliation replay lock the voucher for update and pass the 
 
 **Tests cited** `TestStockLedgerEntry.test_batchwise_item_valuation_stock_reco`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1600,6 +1625,8 @@ Total = local purchase rates + matched cross-company receipt rates.
 
 **Evidence** [stock_ledger.py L2435–2467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2435-L2467) `update_entries_after.get_incoming_value_for_serial_nos`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-320"></a>
@@ -1614,6 +1641,7 @@ If resulting quantity is nonnegative, a receipt from zero or shortage sets incom
 
 - Use the ordinary movement branch only after ruling out Standard Cost, eligible bundle or inline tracking valuation and a balance-setting count. The method must be Moving Average.
 - The closing quantity must be at least zero.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Edge cases**
 
@@ -1642,6 +1670,7 @@ With negative resulting quantity use a truthy outgoing rate when prior quantity 
 - The resulting quantity must be negative on the Moving Average path of [E-STK-LEDGER-320](/kb/rules/e-stk-ledger-3/#e-stk-ledger-320).
 - Use the ordinary movement branch only after ruling out Standard Cost, eligible bundle or inline tracking valuation and a balance-setting count. The method must be Moving Average.
 - The fallback requires a detail and no zero permission.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Evidence** [stock_ledger.py L2470–2472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2470-L2472) `update_entries_after.get_moving_average_values`; [stock_ledger.py L2493–2507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2493-L2507) `update_entries_after.get_moving_average_values`; [stock_ledger.py L1604–1663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1604-L1663) `update_entries_after.process_sle`; [stock_ledger.py L2608–2619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2608-L2619) `update_entries_after.check_if_allow_zero_valuation_rate`; [stock_ledger.py L2621–2634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2621-L2634) `update_entries_after.get_fallback_rate`
 
@@ -1661,6 +1690,7 @@ Add signed quantity with near-zero cleanup. Use LIFO only for that method, other
 
 - Use the ordinary movement branch only after ruling out Standard Cost, eligible bundle or inline tracking valuation and a balance-setting count. The method must differ from Moving Average.
 - Positive movement never invokes withdrawal logic.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Porting notes**
 
@@ -1674,7 +1704,7 @@ Updated quantity = near-zero-normalized(previous quantity + `actual_qty`).
 
 **Tests cited** `TestStockLedgerEntry.test_purchase_return_valuation_reposting`, `TestStockLedgerEntry.test_negative_fifo_valuation`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1712,6 +1742,7 @@ Add signed movement to quantity with near-zero cleanup. For positive movement us
 
 - Only forward replay after Standard Cost, bundle and serial checks, with tracking valuation enabled and a direct batch priced individually, reaches this calculation.
 - A returned zero batch rate is valid.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Settings**
 
@@ -1743,7 +1774,7 @@ The check reads `allow_zero_valuation_rate` from the Stock Entry Detail row for 
 
 **Tests cited** `TestRepostItemValuation.test_repost_uses_allow_zero_rate`, `TestStockLedgerEntry.test_negative_stock_fallback_rate_ignores_later_entries`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1829,7 +1860,7 @@ After a replay, the system finds or creates the bin of every item and warehouse 
 
 **Tests cited** `TestBin.test_repost_recomputes_projected_qty`, `TestBin.test_cancelling_transfer_restores_bin_stock_value`, `TestBin.test_repost_resets_bin_without_sle`, `TestBin.test_cancelling_last_entry_resets_bin`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1922,7 +1953,7 @@ Choose one active pair row descending by posting timestamp and creation with an 
 
 `integration` · trigger `called-by:stock entry, stock reconciliation, asset capitalization, sales and purchase return, stock balance utilities and has_correct_data` · applies to Stock Ledger Entry · confidence high
 
-Set the exclusion name from the supplied ledger reference or blank. Request one descending row through the timestamp inclusive, forwarding lock, extra conditions and report mode. Return an empty mapping when none match. Match active rows in descending posting and creation order, with optional inline serial matching. An equal-time sibling created later can qualify because only the supplied name is excluded. The call writes the exclusion name, and a derived posting instant when none was supplied, back into the arguments.
+Set the exclusion name from the supplied ledger reference or blank. Request one descending row through the timestamp inclusive, forwarding lock, extra conditions and report mode. Return an empty mapping when none match. Match active rows in descending posting and creation order, with optional inline serial matching. An equal-time sibling created later can qualify because only the supplied name is excluded. The call writes the exclusion name, and a derived posting instant when none was supplied, back into the arguments. The read is limited to the item and to the warehouse only when each is truthy. When no posting instant is supplied, a missing date defaults it to 1900-01-01 at 00:00:00 and a missing time to 00:00:00 ([E-STK-LEDGER-335](/kb/rules/e-stk-ledger-3/#e-stk-ledger-335), [E-STK-LEDGER-336](/kb/rules/e-stk-ledger-3/#e-stk-ledger-336)).
 
 **Conditions**
 
@@ -1931,6 +1962,8 @@ Set the exclusion name from the supplied ledger reference or blank. Request one 
 **Evidence** [stock_ledger.py L2829–2847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2829-L2847) `get_previous_sle`; [stock_ledger.py L2850–2895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2850-L2895) `get_stock_ledger_entries`; [stock_ledger.py L2897–2940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2897-L2940) `get_stock_ledger_entries`; [stock_ledger.py L2897–2909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2897-L2909) `get_stock_ledger_entries`
 
 **Tests cited** `TestStockLedgerEntry.test_previous_sle_with_clashed_timestamp`, `TestStockLedgerEntry.test_repost_with_diverged_posting_datetime`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1988,7 +2021,7 @@ For nonempty names fetch full active entries with timestamp under update lock, o
 
 **Tests cited** `TestRepostItemValuation.test_repost_covers_every_entry_once_across_batches`, `TestStockLedgerEntry.test_repost_does_not_revive_entry_cancelled_midway`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2091,7 +2124,7 @@ Issue quantity = −abs(bundle `total_qty`).
 
 **Evidence** [stock_ledger.py L3093–3113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3093-L3113) `get_valuation_rate`; [stock_ledger.py L3070–3091](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3070-L3091) `get_valuation_rate`; [serial_batch_bundle.py L1143–1157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1143-L1157) `BatchNoValuation.get_incoming_rate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2291,7 +2324,7 @@ Submission shift = asserted quantity − preceding balance, treating missing bal
 
 **Evidence** [stock_ledger.py L3324–3354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3324-L3354) `get_stock_reco_qty_shift`; [stock_ledger.py L2777–2794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2777-L2794) `get_previous_sle_of_current_voucher`; [stock_ledger.py L2800–2826](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2800-L2826) `get_previous_sle_of_current_voucher`; [stock_ledger.py L316–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L316-L318) `make_sl_entries`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2315,7 +2348,7 @@ The search returns the first active Stock Reconciliation entry of the item and w
 
 **Tests cited** `TestStockLedgerEntry.test_get_next_stock_reco_respects_creation_order`, `TestStockLedgerEntry.test_get_next_stock_reco_uses_locking_read`, `TestStockLedgerEntry.test_locking_read_of_next_stock_reco_scans_only_its_item_warehouse`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2359,7 +2392,7 @@ Skip negative bundled reconciliation legs whose detail counts positive units. Ex
 
 **Tests cited** `TestStockLedgerEntry.test_future_negative_qty_with_precision`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2392,7 +2425,7 @@ Take the first raw negative balance among active pair entries from the posting t
 
 **Tests cited** `TestStockLedgerEntry.test_future_negative_qty_with_precision`, `TestStockLedgerEntry.test_one_unit_shortfall_at_precision_is_negative_stock`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2534,6 +2567,8 @@ Permit negative stock when the global switch is enabled or when an item is provi
 
 **Tests cited** `TestStockLedgerEntry.test_negative_fifo_valuation`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-360"></a>
@@ -2626,7 +2661,7 @@ Queue issue rate = absolute queue value change / absolute movement quantity.
 
 **Tests cited** `TestStockLedgerEntry.test_batchwise_item_valuation_fifo`, `TestStockLedgerEntry.test_batchwise_item_valuation_moving_average`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2659,10 +2694,11 @@ Request the previous pair balance at the posting time excluding the named entry.
 **Conditions**
 
 - A nonzero preceding balance activates the detail check.
+- The entry passed the availability check of [E-STK-LEDGER-288](/kb/rules/e-stk-ledger-3/#e-stk-ledger-288); a failing entry is left unvalued and none of this applies.
 
 **Evidence** [stock_ledger.py L3805–3827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3805-L3827) `has_correct_data`; [stock_ledger.py L2829–2847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2829-L2847) `get_previous_sle`; [stock_ledger.py L2850–2895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2850-L2895) `get_stock_ledger_entries`; [stock_ledger.py L2897–2940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2897-L2940) `get_stock_ledger_entries`; [stock_ledger.py L1610–1619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L1610-L1619) `update_entries_after.process_sle`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

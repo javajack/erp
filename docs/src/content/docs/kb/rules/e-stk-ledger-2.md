@@ -45,7 +45,7 @@ Set the framework repost flag and return if the request no longer exists. Multip
 
 **Tests cited** `TestRepostItemValuation.test_resumed_repost_keeps_its_first_start_time`, `TestStockClosingEntryDates.test_restarted_repost_outdates_closing_made_while_it_failed`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -348,6 +348,8 @@ Use supplied settings or cached settings. Permit all times when limits are off o
 
 **Tests cited** `TestRepostItemValuation.test_repost_time_slot`, `TestStockRepostingSettings.test_widened_overnight_timeslot_runs_past_midnight`, `TestStockRepostingSettings.test_timeslot_compares_unpadded_end_time`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-136"></a>
@@ -378,7 +380,7 @@ On POST require Repost Item Valuation write access. With time limits disabled or
 
 **Tests cited** `TestStockRepostingSettings.test_manual_start_outside_timeslot_is_not_reported_as_started`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -434,7 +436,7 @@ Value = sum of matching `stock_value`.
 
 **Evidence** [utils.py L34–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L34-L60) `get_stock_value_from_bin`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -461,7 +463,7 @@ Value = sum of `stock_value_difference` or zero when null.
 
 **Evidence** [utils.py L63–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L63-L96) `get_stock_value_on`; [warehouse.py L360–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L360-L364) `get_child_warehouses`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -599,7 +601,7 @@ Total per key = sum of `actual_qty`.
 
 **Evidence** [utils.py L248–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L248-L267) `get_latest_stock_qty_for_items`; [utils.py L270–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L270-L277) `get_bin_warehouse_condition`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -661,7 +663,7 @@ For nonempty pairs read existing names by sorted tuple membership, then lock mat
 
 **Evidence** [utils.py L331–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L331-L348) `lock_bins`; [utils.py L351–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L351-L356) `get_bin_lock_wait_clause`; [utils.py L23–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L23-L23) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -702,6 +704,8 @@ When a warehouse is supplied, the lookup collects from the session user permissi
 - Deny a warehouse outside the nonempty set of unscoped Warehouse permissions.
 
 **Evidence** [utils.py L382–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L382-L403) `get_incoming_rate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -897,7 +901,7 @@ Trim the whole text, treat commas as line separators, skip initially empty parts
 
 **Evidence** [utils.py L624–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L624-L641) `get_valid_serial_nos`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1034,7 +1038,7 @@ Rate = absolute value of (`stock_value_difference` / `actual_qty`) for nonzero m
 
 **Tests cited** `TestBin.test_cancelling_transfer_restores_bin_stock_value`, `TestStockLedgerEntry.test_cancel_first_of_two_same_timestamp_entries`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1137,7 +1141,7 @@ On a cache miss ([E-STK-LEDGER-167](/kb/rules/e-stk-ledger-2/#e-stk-ledger-167))
 
 **Evidence** [utils.py L847–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L847-L893) `scan_barcode`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1215,6 +1219,8 @@ New quantity = old quantity + received. Weighted rate = (old quantity × old rat
 
 **Evidence** [expected_valuation.py L145–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L145-L147) `MovingAveragePool.__init__`; [expected_valuation.py L150–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L150-L151) `MovingAveragePool.value`; [expected_valuation.py L153–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L153-L165) `MovingAveragePool.receive`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-174"></a>
@@ -1235,7 +1241,7 @@ Issued value = issued quantity × pool rate.
 
 **Evidence** [expected_valuation.py L167–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L167-L170) `MovingAveragePool.issue`; [expected_valuation.py L172–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L172-L174) `MovingAveragePool.set_balance`; [expected_valuation.py L176–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L176-L177) `MovingAveragePool.clear`; [expected_valuation.py L180–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L180-L181) `MovingAveragePool.last_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1253,7 +1259,7 @@ Start with no layers, zero last rate and oldest-first consumption unless newest-
 
 **Evidence** [expected_valuation.py L187–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L187-L190) `QueuePool.__init__`; [expected_valuation.py L193–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L193-L194) `QueuePool.qty`; [expected_valuation.py L197–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L197-L199) `QueuePool.value`; [expected_valuation.py L254–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L254-L256) `QueuePool.set_balance`; [expected_valuation.py L258–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L258-L259) `QueuePool.clear`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1335,15 +1341,17 @@ Quantity = pool + batch quantities + held serial count − short serial count. V
 
 **Evidence** [expected_valuation.py L272–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L272-L285) `<module>`; [expected_valuation.py L287–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L287-L292) `ItemWarehouseStock.__post_init__`; [expected_valuation.py L295–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L295-L301) `ItemWarehouseStock.qty`; [expected_valuation.py L304–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L304-L310) `ItemWarehouseStock.value`; [expected_valuation.py L313–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L313-L314) `ItemWarehouseStock.pool_basis`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-180"></a>
 
 ### E-STK-LEDGER-180 · Estimate an unpriced issue
 
-`calculation` · trigger `called-by:ItemWarehouseStock.issue_from_batch and issue_serial; report:Stock Valuation Comparison` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:ItemWarehouseStock.issue_from_batch, issue_serial and issue_from_pool; report:Stock Valuation Comparison` · applies to Stock Ledger Entry · confidence high
 
-Use the warehouse-wide average only with strictly positive quantity and value. Otherwise use the first truthy last valuation or pool rate, then the current ledger movement rate. A zero movement has zero ledger rate.
+Use the warehouse-wide average only with strictly positive quantity and value. Otherwise use the first truthy last valuation or pool rate, then the current ledger movement rate. A zero movement has zero ledger rate. The same fallback also prices the zero-unit priming receipt that precedes an issue from a pool with no positive quantity and no remembered rate, unless a preferred rate is supplied ([E-STK-LEDGER-181](/kb/rules/e-stk-ledger-2/#e-stk-ledger-181)).
 
 **Conditions**
 
@@ -1353,7 +1361,9 @@ Use the warehouse-wide average only with strictly positive quantity and value. O
 
 Average = value / quantity. Ledger rate = absolute value of (`stock_value_difference` / `actual_qty`) for nonzero movement.
 
-**Evidence** [expected_valuation.py L316–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L316-L322) `ItemWarehouseStock.get_rate_to_fall_back_on`; [expected_valuation.py L575–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L575-L579) `get_ledger_rate`
+**Evidence** [expected_valuation.py L316–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L316-L322) `ItemWarehouseStock.get_rate_to_fall_back_on`; [expected_valuation.py L575–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L575-L579) `get_ledger_rate`; [expected_valuation.py L327–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L327-L331) `ItemWarehouseStock.issue_from_pool`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1363,7 +1373,7 @@ Average = value / quantity. Ledger rate = absolute value of (`stock_value_differ
 
 `state` · trigger `called-by:issue_stock; report:Stock Valuation Comparison` · applies to Stock Ledger Entry · confidence high
 
-Pass receipts straight into the pool. Before an issue, if quantity is not positive and the pool has no remembered rate, receive zero units at the preferred rate or fallback rate. Then issue the requested units with the preferred rate.
+Pass receipts straight into the pool. Before an issue, if quantity is not positive and the pool has no remembered rate, receive zero units at the preferred rate or fallback rate. Then issue the requested units with the preferred rate. The fallback rate is defined by [E-STK-LEDGER-180](/kb/rules/e-stk-ledger-2/#e-stk-ledger-180).
 
 **Conditions**
 
@@ -1407,7 +1417,7 @@ A receipt first cancels a prior short serial without recording a new holding. Ot
 
 **Evidence** [expected_valuation.py L353–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L353-L359) `ItemWarehouseStock.receive_serial`; [expected_valuation.py L361–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L361-L372) `ItemWarehouseStock.issue_serial`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1660,6 +1670,8 @@ The replay loads each item's `valuation_method`, `has_serial_no`, `has_batch_no`
 
 **Evidence** [expected_valuation.py L705–711](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L705-L711) `LedgerData.get_valuation_method`; [expected_valuation.py L981–998](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L981-L998) `get_item_settings`; [expected_valuation.py L1001–1002](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L1001-L1002) `get_company_valuation_methods`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-197"></a>
@@ -1680,7 +1692,7 @@ For serial-tracked items with individual serial pricing off, pool everything. Di
 
 **Evidence** [expected_valuation.py L717–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L717-L735) `ValuationDetails.__init__`; [expected_valuation.py L737–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L737-L738) `ValuationDetails.is_valued_batch_wise`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1715,6 +1727,8 @@ For all-pooled items emit one movement at absolute quantity and incoming rate, o
 **Evidence** [expected_valuation.py L801–832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L801-L832) `ValuationDetails.get_lot_movements`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`
 
 **Tests cited** `TestStockValuationComparison.test_serial_nos_without_serial_no_wise_valuation_go_out_at_the_pool_rate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1773,7 +1787,7 @@ Collect submitted standard costs for the given items by item and company sorted 
 
 **Evidence** [expected_valuation.py L846–854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L846-L854) `ValuationDetails.get_standard_rate`; [expected_valuation.py L1072–1089](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L1072-L1089) `get_standard_rates`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1920,7 +1934,7 @@ Untracked items and individually priced serials have no pooled labels. For seria
 
 **Evidence** [valuation_adjustment.py L186–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L186-L206) `get_pooled_lots`; [valuation_adjustment.py L209–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L209-L215) `values_serial_nos_in_pool`; [valuation_adjustment.py L247–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L247-L287) `get_ledger_lots`; [serial_batch_bundle.py L40–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L40-L40) `<module>`; [valuation_adjustment.py L289–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L289-L304) `get_ledger_lots`; [expected_valuation.py L723–727](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L723-L727) `ValuationDetails.__init__`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1947,7 +1961,7 @@ Allocation = min(layer remainder, label remainder).
 
 **Evidence** [valuation_adjustment.py L218–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L218-L244) `spread_over_layers`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1985,7 +1999,7 @@ Batch quantity and value are sums of signed child and legacy changes.
 
 **Evidence** [valuation_adjustment.py L289–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L289-L304) `get_ledger_lots`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2141,7 +2155,7 @@ Quantity difference = row quantity − current quantity at quantity precision. A
 
 **Evidence** [valuation_adjustment.py L448–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L448-L462) `AdjustmentEntry.set_row_amounts`; [valuation_adjustment.py L432–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L432-L434) `AdjustmentEntry.validate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2185,6 +2199,8 @@ Read lots and the latest noncancelled ledger balance through the posting instant
 
 **Evidence** [valuation_adjustment.py L474–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L474-L501) `AdjustmentEntry.reset`; [valuation_adjustment.py L524–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L524-L531) `AdjustmentEntry.get_lots_on_hand`; [valuation_adjustment.py L48–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L48-L48) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-224"></a>
@@ -2223,7 +2239,7 @@ Priming quantity = target − recorded quantity.
 
 `posting` · trigger `called-by:AdjustmentEntry.reset` · applies to Stock Reconciliation · confidence high
 
-First offset unlabelled shortages at or below −1e-9 with a zero-rate receipt. Issue all positive on-hand lots together if present. Then issue unlabelled balances at least 1e-9. Finally post each nonzero row at its valuation rate, mapping each parsed serial to one or otherwise the batch to row quantity. Unlabelled rows use no lot map.
+First offset unlabelled shortages at or below −1e-9 with a zero-rate receipt. Issue all positive on-hand lots together if present. Then issue unlabelled balances at least 1e-9. Finally post each nonzero row at its valuation rate, mapping each parsed serial to one or otherwise the batch to row quantity. Unlabelled rows use no lot map. Bundle write-back on count-in rows and posting with negative stock allowed are stated by [E-STK-LEDGER-226](/kb/rules/e-stk-ledger-2/#e-stk-ledger-226).
 
 **Conditions**
 
@@ -2248,6 +2264,8 @@ Unlabelled balance = ledger quantity + total priming − on-hand lot total.
 | stock | Counted stock and shortage correction | Old stock removed | Signed units at reset and row rates | Reverse movements in reverse order. |
 
 **Evidence** [valuation_adjustment.py L503–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L503-L522) `AdjustmentEntry.reset`; [valuation_adjustment.py L48–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L48-L48) `<module>`; [valuation_adjustment.py L671–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L671-L706) `AdjustmentEntry.cancel`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -2458,7 +2476,7 @@ Net movement and change are signed sums.
 
 **Evidence** [valuation_adjustment.py L765–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L765-L799) `AdjustmentNetting.net`; [stock_balance.py L242–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.py#L242-L248) `StockBalanceReport.prepare_item_warehouse_map_for_current_period`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2654,6 +2672,8 @@ Only Standard Cost with a submitted company and item cost has a boundary. Choose
 - The method is looked up on the item and then the company only when a company is given, so a Standard Cost default set only in Stock Settings produces no boundary.
 
 **Evidence** [stock_ledger.py L218–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L218-L240) `get_standard_cost_boundary`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

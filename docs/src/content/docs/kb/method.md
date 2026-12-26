@@ -73,7 +73,7 @@ The audits above showed that first-pass rules were often incomplete. The core pa
 
 | | |
 |---|---:|
-| Packages re-read and finalised | 21 of 27 planned |
+| Packages re-read and finalised | 27 of 27 planned |
 | Chunks | 137 |
 | Existing rules checked | about 10,200 |
 | Left unchanged | about 5,300 |
@@ -89,10 +89,32 @@ What the re-read established, and what it did not:
 - **Every chunk passes the script checks** after revision, including full coverage of functions and refusals.
 - **Revisions add content.** Where a lane revised most of a chunk, the revised rules were measured against the old ones: unique text grew in every case checked and no rule lost a substantial part of its content.
 - **Agents report their own gaps.** Almost every lane said it had not re-opened the tests that rules cite, and many said helpers outside their chunk or framework internals were read only as far as a rule depended on them. Three times an agent reported a slip of its own; each was checked against the code and corrected by hand.
-- **Chunks overlap.** A pass sees only its own chunk, so it sometimes added a rule for behaviour another chunk's rule already stated. Later lanes were told to check the whole package first, and each final step now judges every candidate pair: of 203 pairs judged, 26 were the same behaviour and were folded together, 75 were a proper refinement and 102 were different behaviours. Ten packages finalised before this was noticed still await that consolidation.
+- **Chunks overlap.** A pass sees only its own chunk, so it sometimes added a rule for behaviour another chunk's rule already stated. Later lanes were told to check the whole package first, and each final step now judges every candidate pair: of 203 pairs judged, 26 were the same behaviour and were folded together, 75 were a proper refinement and 102 were different behaviours. The ten packages finalised before this was noticed were consolidated afterwards in the same way (74 rules folded together), and every removal was compared with the rule it was folded into; two kept rules had lost a detail and were repaired by hand.
 - **The orchestrating model hand-checked a small sample**: about twenty functions, each read whole and compared with every rule citing it. Those in re-read packages were accurate; one in a package that was not re-read was accurate but left out a rounding default and a returned value. The record is in `research/kb/audits/_orchestrator-spot-checks.md`.
-- **No independent audit has been run since the re-read.** The audit figures on the status page describe the rules before it.
+- **An independent audit was run after the re-read** on thirteen core packages; see the next section.
 - **Suspected defects in the source are kept as open questions**, not smoothed over. Example: at quarter end the GSTR-1 code appears to set aside the invoices that were *not* filed in the two earlier months, the reverse of what its own naming implies.
+
+## The audit after the re-read
+
+Once the re-read was finished, thirteen core packages were audited again by an independent agent that had not written the rules: general ledger, accounts controller, sales invoice, purchase invoice and journal, payments, stock ledger, stock entry, salary slip, payroll run and tax, GST on transactions, e-invoice and e-way bill, GSTR-1, and GSTR-3B with input service distribution. For each package the auditor received a fresh random sample of 30 rules that no earlier audit had seen, and 4 whole functions to read line by line and compare with every rule that cites them.
+
+| | |
+|---|---:|
+| Sampled rules | 390 |
+| Judged fully faithful | 347 (89%) |
+| Not faithful, high severity | 2 |
+| Not faithful, medium severity | 10 |
+| Not faithful, low severity | 31 |
+| Behaviours found in whole-function checks | 430 |
+| Of those, stated by no rule | 7 (under 2%) |
+
+Before the re-read, the strict auditor judged about 6 in 10 first-pass rules fully faithful and found about 1 behaviour in 6 missing. The two rounds used different auditing models, so the comparison is indicative, not exact.
+
+Every finding was then given to a separate agent with the instruction to read the code before changing anything, since the auditor can be wrong. It corrected 292 rules, extended 9 with behaviour that had been missing, and disputed 0. Of those changes, 52 came from sampled findings and 254 from sweeps for the same kind of mistake in rules the audit had not sampled, for example rules about collapsible form sections that had read the framework setting backwards, and rules that described a step without the condition that gates it. Most sweep changes add a missing condition or a reference to the rule that states it. The sweeps were screened by pattern and were not exhaustive; the agents said so.
+
+The orchestrating model checked the result: every corrected package passes the script checks, no rule was removed or shortened without a stated reason, no rule refers to an id that does not exist, and the two high-severity corrections (the amount filled on a payment form, and when an asset purchase is booked) were read against the code and are right.
+
+What this does not establish: 11% of sampled rules in these packages still had something wrong or missing before correction, and unsampled rules will have a similar rate of low-severity gaps. The 31 packages written in a single pass, and the 14 re-read packages outside this audit, have no audit after the re-read.
 
 ## Limits
 

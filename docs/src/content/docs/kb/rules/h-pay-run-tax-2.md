@@ -309,7 +309,7 @@ Residual = rounded earning debits − rounded ordinary credits − rounded advan
 
 **Tests cited** `TestPayrollEntry.test_multi_currency_payroll_entry`, `TestPayrollEntry.test_payroll_accrual_journal_entry_without_employee_tagging`, `TestPayrollEntry.test_advance_deduction_in_accrual_journal_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -371,7 +371,7 @@ Balance change = positive rounded original for debit, negative rounded original 
 
 **Tests cited** `TestPayrollEntry.test_multi_currency_payroll_entry`, `TestPayrollEntry.test_payroll_accrual_journal_entry_with_employee_tagging`, `TestPayrollEntry.test_advance_deduction_in_accrual_journal_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -509,7 +509,7 @@ Every payroll journal is a new Journal Entry with the given voucher type and rem
 
 **Tests cited** `TestPayrollEntry.test_multi_currency_payroll_entry`, `TestPayrollEntry.test_payroll_accrual_journal_entry_with_employee_tagging`, `TestPayrollEntry.test_payroll_accrual_journal_entry_without_employee_tagging`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -627,7 +627,7 @@ Loan offset = sum of last repayment per employee.
 
 **Tests cited** `TestPayrollEntry.test_loan_repayment_from_salary`, `TestPayrollEntry.test_loan_repayment_from_salary_with_employee_tagging`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -706,7 +706,7 @@ Debit share = rounded(converted earnings less deductions and loans × percentage
 
 **Tests cited** `TestPayrollEntry.test_employee_wise_bank_entry_with_cost_centers`, `TestPayrollEntry.test_skip_bank_entry_for_employees_with_zero_amount`, `TestPayrollEntry.test_loan_repayment_from_salary_with_employee_tagging`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -820,7 +820,7 @@ End = supplied start + selected interval − 1 day.
 
 **Tests cited** `TestPayrollEntry.test_get_end_date`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -1189,7 +1189,7 @@ Only a nonflexible group with positive unpaid accrual offers a shortcut. Open a 
 
 **Evidence** [accrued_earnings_report.py L167–181](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/accrued_earnings_report/accrued_earnings_report.py#L167-L181) `get_data`; [accrued_earnings_report.js L98–113](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/accrued_earnings_report/accrued_earnings_report.js#L98-L113) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1384,7 +1384,7 @@ Preview the selected structure for the employee using an explicit posting date o
 
 **Tests cited** `TestEmployeeCTCBreakup.test_ctc_summary_cards`, `TestEmployeeCTCBreakup.test_income_tax_net_pay_calculation_at_the_start_of_payroll_period`, `TestEmployeeCTCBreakup.test_income_tax_net_pay_calculation_at_the_end_of_payroll_period`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1454,6 +1454,8 @@ Display components indented under earnings, nontax deductions, variable tax comp
 
 **Tests cited** `TestEmployeeCTCBreakup.test_report`, `TestEmployeeCTCBreakup.test_employer_contributions_section`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-191"></a>
@@ -1472,7 +1474,7 @@ Section share = sum of annual amounts × 100 / cost, rounded to 2 places.
 
 **Tests cited** `TestEmployeeCTCBreakup.test_report`, `TestEmployeeCTCBreakup.test_employer_contributions_section`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1644,7 +1646,7 @@ For each employee not skipped by [H-PAY-RUN-TAX-198](/kb/rules/h-pay-run-tax-2/#
 
 **Tests cited** `TestIncomeTaxComputation.test_report`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1739,7 +1741,7 @@ Component relief = sum of combined actual and future exemption buckets.
 
 **Tests cited** `TestIncomeTaxComputation.test_report`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1770,6 +1772,8 @@ Category contribution = lesser of numeric sum and a truthy maximum, otherwise nu
 **Evidence** [income_tax_computation.py L304–313](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L304-L313) `IncomeTaxComputationReport.get_employee_tax_exemptions`; [income_tax_computation.py L315–357](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L315-L357) `IncomeTaxComputationReport.get_tax_exemptions`; [income_tax_computation.py L359–367](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L359-L367) `IncomeTaxComputationReport.get_max_exemptions_based_on_category`
 
 **Tests cited** `TestIncomeTaxComputation.test_report`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2000,7 +2004,7 @@ The report first collects the distinct `mode_of_payment` values of all submitted
 
 **Evidence** [salary_payments_based_on_payment_mode.py L14–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L14-L24) `execute`; [salary_payments_based_on_payment_mode.py L27–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L27-L43) `get_columns`; [salary_payments_based_on_payment_mode.py L46–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L46-L55) `get_payment_modes`; [salary_slip.py L2378–2386](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2378-L2386) `SalarySlip.pull_emp_details`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2061,7 +2065,7 @@ Total net = sum of mode totals. Total deductions = overall gross - total net.
 
 **Evidence** [salary_payments_based_on_payment_mode.py L108–136](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L108-L136) `get_data`; [salary_payments_based_on_payment_mode.py L139–148](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L139-L148) `get_total_based_on_mode_of_payment`; [salary_payments_based_on_payment_mode.py L151–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L151-L174) `get_report_summary`; [salary_payments_based_on_payment_mode.py L177–188](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L177-L188) `get_chart`; [salary_payments_based_on_payment_mode.py L14–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L14-L24) `execute`; [salary_payments_based_on_payment_mode.py L58–69](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L58-L69) `prepare_data`; [salary_payments_based_on_payment_mode.py L72–106](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L72-L106) `get_data`; [__init__.py L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L48-L56) `get_company_currency`; [salary_slip.py L978–987](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L978-L987) `SalarySlip.set_net_pay`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2133,7 +2137,7 @@ The salary register selects every field of Salary Slip and applies only the filt
 
 **Tests cited** `TestSalaryRegister.test_employer_contributions_hidden_by_default`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2296,7 +2300,7 @@ Require component read and selected company access. Search enabled earnings by s
 
 **Evidence** [employee_incentive.js L46–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_incentive/employee_incentive.js#L46-L54) `<module>`; [salary_structure.py L442–474](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L442-L474) `get_salary_component`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2327,7 +2331,7 @@ Rounded output depends on integer precision and selected method.
 
 **Evidence** [employee_benefit_application.py L65–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L65-L67) `EmployeeBenefitApplication.validate_max_benefit`; [income_tax_computation.py L522–524](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L522-L524) `IncomeTaxComputationReport.get_applicable_tax`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `<module>`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `<module>`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [data.py L1263–1279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1279) `_bankers_rounding_legacy`; [data.py L1282–1313](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1282-L1313) `_round_away_from_zero`; [data.py L1316–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1316-L1337) `_bankers_rounding`; [employee_benefit_application.py L67–72](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L67-L72) `EmployeeBenefitApplication.validate_max_benefit`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2461,7 +2465,7 @@ On Bulk Salary Structure Assignment, the link field `income_tax_slab` is optiona
 
 **Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L50–56](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L50-L56) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2515,7 +2519,7 @@ On Bulk Salary Structure Assignment, the link field `designation` is optional. I
 
 **Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L84–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L84-L89) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2545,7 +2549,7 @@ On Bulk Salary Structure Assignment, the link field `employment_type` is optiona
 
 **Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L120–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L120-L125) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

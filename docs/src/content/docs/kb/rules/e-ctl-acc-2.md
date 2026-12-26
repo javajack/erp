@@ -132,7 +132,7 @@ Prior billed value = sum grouped by reference link.
 
 **Evidence** [accounts_controller.py L2729–2753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2729-L2753) `AccountsController.get_already_billed_amount`; [purchase_invoice.py L2269–2278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2269-L2278) `PurchaseInvoice.get_already_billed_amount`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -195,7 +195,7 @@ Return the names of the Item records used on the document rows that have `is_sto
 
 **Evidence** [accounts_controller.py L2784–2792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2792) `AccountsController.get_stock_items`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -246,6 +246,8 @@ Advance = absolute value of sum of signed amount.
 
 **Evidence** [accounts_controller.py L2804–2814](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2804-L2814) `AccountsController.calculate_total_advance_from_ledger`; [accounts_controller.py L2817–2823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2817-L2823) `AccountsController.set_total_advance_paid`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-133"></a>
@@ -268,7 +270,7 @@ Recompute the stored order advance from the Advance Payment Ledger ([E-CTL-ACC-1
 
 **Evidence** [accounts_controller.py L2816–2831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2816-L2831) `AccountsController.set_total_advance_paid`; [accounts_controller.py L2432–2435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2432-L2435) `AccountsController.on_cancel`; [accounts_controller.py L2804–2814](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2804-L2814) `AccountsController.calculate_total_advance_from_ledger`; [utils.py L2324–2330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2324-L2330) `update_voucher_outstanding`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -331,6 +333,8 @@ At zero effective payment set receivable types such as Sales Order to Not Reques
 - When the computed status equals the stored one nothing is written, the overall status is not recomputed and no update notice is sent.
 
 **Evidence** [accounts_controller.py L2833–2836](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2833-L2836) `AccountsController.set_advance_payment_status`; [accounts_controller.py L2862–2882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2862-L2882) `AccountsController.set_advance_payment_status`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [payment_request.py L639–642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L639-L642) `PaymentRequest.update_reference_advance_payment_status`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -403,7 +407,7 @@ Unless `ignore_party_validation` is active, check a named Customer or Supplier f
 
 **Evidence** [accounts_controller.py L2916–2918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2916-L2918) `AccountsController.validate_party`; [party.py L953–967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L953-L967) `validate_party_frozen_disabled`; [quotation.json L160–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.json#L160-L180) `<module>`; [accounts_controller.py L2972–2993](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2972-L2993) `AccountsController.get_party`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -550,7 +554,7 @@ On a sales or purchase invoice, when the party has no existing ledger history, t
 
 **Evidence** [accounts_controller.py L3017–3041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3017-L3041) `AccountsController.validate_party_account_currency`; [party.py L623–638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L623-L638) `get_party_gle_currency`; [account.py L600–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L600-L607) `get_account_currency`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -640,7 +644,7 @@ Initialize schedules on new-document load for Sales Invoice, Purchase Invoice, S
 
 **Evidence** [accounts_controller.py L3094–3122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3094-L3122) `AccountsController.set_payment_schedule`; [accounts_controller.py L157–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L157-L172) `AccountsController.onload`; [accounts_controller.py L808–819](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L808-L819) `AccountsController.validate_invoice_documents_schedule`; [accounts_controller.py L818–827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L818-L827) `AccountsController.validate_invoice_documents_schedule`; [accounts_controller.py L829–832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L829-L832) `AccountsController.validate_non_invoice_documents_schedule`; [accounts_controller.py L834–838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L834-L838) `AccountsController.validate_all_documents_schedule`; [accounts_controller.py L3123–3133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3123-L3133) `AccountsController.set_payment_schedule`; [accounts_controller.py L5399–5400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5399-L5400) `update_child_qty_rate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -755,7 +759,7 @@ outstanding = `payment_amount` − settled. `base_outstanding` = `base_payment_a
 
 **Evidence** [accounts_controller.py L3190–3201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3190-L3201) `AccountsController.set_term_outstanding`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -802,11 +806,12 @@ Require a nonempty candidate and exact equality on the chosen link field across 
 
 `defaulting` · trigger `called-by:AccountsController.set_payment_schedule` · applies to Accounts transactions · confidence high
 
-Copying terms from a source document replaces the whole target schedule and the template with those of the cached source. Each row carries over term, due date, portion, payment mode, description and discount type, value and date. With automatic fetching, a row with a due date basis gets its due date recalculated, and a row with a discount validity basis and a nonzero discount gets its discount date recalculated, from the bill, posting or transaction date in that order of preference; the basis and its integer intervals are copied too.
+Copying terms from a source document replaces the whole target schedule and the template with those of the cached source. Each row carries over term, due date, portion, payment mode, description and discount type, value and date. With automatic fetching, a row with a due date basis gets its due date recalculated, and a row with a discount validity basis and a nonzero discount gets its discount date recalculated, from the bill, posting or transaction date in that order of preference; the basis and its integer intervals are copied too. Schedule generation reaches this copy in two cases: an empty schedule being filled from the source document ([E-CTL-ACC-148](/kb/rules/e-ctl-acc-2/#e-ctl-acc-148)), and the replacement of an existing schedule when the template allocates payment by terms ([E-CTL-ACC-149](/kb/rules/e-ctl-acc-2/#e-ctl-acc-149)). It is never reached for point-of-sale Sales Invoices or opening documents ([E-CTL-ACC-146](/kb/rules/e-ctl-acc-2/#e-ctl-acc-146)).
 
 **Conditions**
 
 - Both callers in schedule generation copy only when automatic fetching is on.
+- Schedule generation reaches this copy in two cases: an empty schedule being filled from the source document ([E-CTL-ACC-148](/kb/rules/e-ctl-acc-2/#e-ctl-acc-148)), and the replacement of an existing schedule when the template allocates payment by terms ([E-CTL-ACC-149](/kb/rules/e-ctl-acc-2/#e-ctl-acc-149)). It is never reached for point-of-sale Sales Invoices or opening documents ([E-CTL-ACC-146](/kb/rules/e-ctl-acc-2/#e-ctl-acc-146)).
 
 **Evidence** [accounts_controller.py L3242–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3242-L3276) `AccountsController.fetch_payment_terms_from_order`; [accounts_controller.py L3136–3145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3136-L3145) `AccountsController.set_payment_schedule`
 
@@ -818,15 +823,16 @@ Copying terms from a source document replaces the whole target schedule and the 
 
 `calculation` · trigger `called-by:AccountsController.set_payment_schedule` · applies to Accounts transactions · confidence high
 
-Amounts of copied terms are recomputed against the target totals. A row with an invoice portion gets payment and company payment as that percentage of the target totals, rounded at the source row precisions, with outstanding equal to the payment; an Amount-type discount is scaled by new payment over source payment (zero if the source payment is zero). A row without a portion keeps the source payment amount as payment and outstanding and converts it with the conversion rate. Company outstanding always equals company payment.
+Amounts of copied terms are recomputed against the target totals. A row with an invoice portion gets payment and company payment as that percentage of the target totals, rounded at the source row precisions, with outstanding equal to the payment; an Amount-type discount is scaled by new payment over source payment and rounded at the source row `payment_amount` precision (zero if the source payment is zero). A row without a portion keeps the source payment amount as payment and outstanding and converts it with the conversion rate. Company outstanding always equals company payment. Schedule generation reaches this copy in two cases: an empty schedule being filled from the source document ([E-CTL-ACC-148](/kb/rules/e-ctl-acc-2/#e-ctl-acc-148)), and the replacement of an existing schedule when the template allocates payment by terms ([E-CTL-ACC-149](/kb/rules/e-ctl-acc-2/#e-ctl-acc-149)). It is never reached for point-of-sale Sales Invoices or opening documents ([E-CTL-ACC-146](/kb/rules/e-ctl-acc-2/#e-ctl-acc-146)).
 
 **Conditions**
 
 - A branch for non-automatic copying converts the source company amount by the conversion rate and leaves payment and outstanding unset on portion rows; schedule generation never reaches it because it copies only with automatic fetching on.
+- Schedule generation reaches this copy in two cases: an empty schedule being filled from the source document ([E-CTL-ACC-148](/kb/rules/e-ctl-acc-2/#e-ctl-acc-148)), and the replacement of an existing schedule when the template allocates payment by terms ([E-CTL-ACC-149](/kb/rules/e-ctl-acc-2/#e-ctl-acc-149)). It is never reached for point-of-sale Sales Invoices or opening documents ([E-CTL-ACC-146](/kb/rules/e-ctl-acc-2/#e-ctl-acc-146)).
 
 **Formula**
 
-payment = total × `invoice_portion` / 100; discount (Amount type) = source discount × new payment / source payment.
+payment = total × `invoice_portion` / 100; discount (Amount type) = round(source discount × new payment / source payment, source `payment_amount` precision).
 
 **Evidence** [accounts_controller.py L3266–3314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3266-L3314) `AccountsController.fetch_payment_terms_from_order`; [accounts_controller.py L3136–3145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3136-L3145) `AccountsController.set_payment_schedule`
 
@@ -1010,6 +1016,8 @@ When a sales or purchase invoice is submitted and common party accounting is ena
 
 **Tests cited** `TestSalesInvoice.test_sales_invoice_cancel_with_common_party_advance_jv`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-162"></a>
@@ -1036,6 +1044,8 @@ The adjusting document is a system-generated Journal Entry of voucher type Journ
 **Evidence** [accounts_controller.py L3471–3518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3471-L3518) `AccountsController.create_advance_and_reconcile`; [party.py L511–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L513) `get_party_account`; [party.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L571-L576) `check_account_permission`
 
 **Tests cited** `TestSalesInvoice.test_sales_invoice_cancel_with_common_party_advance_jv`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1351,7 +1361,7 @@ Consume both temporary flags. Restore saved cash fields and recalculate first if
 
 **Evidence** [accounts_controller.py L3687–3696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3687-L3696) `AccountsController.after_mapping`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1417,7 +1427,7 @@ Require the same sales or purchase side, discount amount fields on both document
 
 **Evidence** [accounts_controller.py L3753–3789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3753-L3789) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3633–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3633-L3634) `AccountsController.has_mapped_discount`; [accounts_controller.py L3644–3646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3644-L3646) `AccountsController.clear_stale_mapped_discount_total`; [accounts_controller.py L3670–3674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3670-L3674) `AccountsController.is_same_transaction_side`; [party.py L38–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L38-L50) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1476,7 +1486,7 @@ Before field rounding, the result is the return sign times max(source `discount_
 
 **Evidence** [accounts_controller.py L3835–3855](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3835-L3855) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3791–3833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3791-L3833) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3753–3789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3753-L3789) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3633–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3633-L3634) `AccountsController.has_mapped_discount`; [accounts_controller.py L3644–3646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3644-L3646) `AccountsController.clear_stale_mapped_discount_total`; [accounts_controller.py L3670–3674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3670-L3674) `AccountsController.is_same_transaction_side`; [accounts_controller.py L3857–3878](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3857-L3878) `AccountsController.get_mapped_discount_applied`; [party.py L38–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L38-L50) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1557,6 +1567,8 @@ Only Sales Taxes and Charges Template and Purchase Taxes and Charges Template ar
 
 **Evidence** [accounts_controller.py L3895–3902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3895-L3902) `validate_tax_master`; [accounts_controller.py L3892–3892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3892-L3892) `<module>`; [accounts_controller.py L3917–3917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3917-L3917) `_get_default_taxes_and_charges`; [accounts_controller.py L3943–3943](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3943-L3943) `_get_taxes_and_charges`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-184"></a>
@@ -1627,7 +1639,7 @@ For a populated master name require select permission before fetching template r
 
 **Evidence** [accounts_controller.py L3933–3936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3933-L3936) `get_taxes_and_charges`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2069,6 +2081,8 @@ Once a day in daily maintenance, the system writes a new status on submitted sal
 
 **Evidence** [accounts_controller.py L4338–4344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4338-L4344) `update_invoice_status`; [accounts_controller.py L4374–4391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4374-L4391) `update_invoice_status`; [hooks.py L569–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L572) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-205"></a>
@@ -2101,6 +2115,8 @@ The callable schedule expansion returns nothing when no template name is given. 
 Template expansion returns nothing without a template name. Otherwise it loads the Payment Terms Template and computes one installment for each of its `terms` rows, in row order, passing the same posting date, bill date, document total and company currency total to each ([E-CTL-ACC-208](/kb/rules/e-ctl-acc-2/#e-ctl-acc-208)). The server schedule builder calls it only for a document that has a `payment_terms_template` and no schedule yet; it passes the bill date, or else the posting or transaction date, and no permission check is made on this path.
 
 **Evidence** [accounts_controller.py L4412–4425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4412-L4425) `_get_payment_terms`; [accounts_controller.py L3106–3108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3106-L3108) `AccountsController.set_payment_schedule`; [accounts_controller.py L3146–3151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3146-L3151) `AccountsController.set_payment_schedule`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2166,7 +2182,7 @@ due = date + credit_days, or last day of its month + credit_days, or last day of
 
 **Evidence** [accounts_controller.py L4479–4488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4479-L4488) `get_due_date`; [accounts_controller.py L3252–3271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3252-L3271) `AccountsController.fetch_payment_terms_from_order`; [data.py L295–298](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L295-L298) `add_to_date`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2184,7 +2200,7 @@ deadline = date + validity, or last day of its month + validity, or last day of 
 
 **Evidence** [accounts_controller.py L4491–4500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4491-L4500) `get_discount_date`; [accounts_controller.py L3263–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3263-L3276) `AccountsController.fetch_payment_terms_from_order`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2243,7 +2259,7 @@ For a row added through Update Items, the system picks an item tax template from
 
 **Evidence** [accounts_controller.py L4532–4548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4532-L4548) `set_child_tax_template_and_map`; [get_item_details.py L1031–1047](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1031-L1047) `_get_item_tax_template`; [get_item_details.py L1000–1008](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1000-L1008) `_get_item_tax_template_from_item_group`; [get_item_details.py L1050–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1050-L1065) `get_applicable_item_taxes`; [get_item_details.py L1068–1086](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1068-L1086) `get_latest_item_taxes`; [get_item_details.py L1097–1103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1097-L1103) `is_within_valid_range`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2265,13 +2281,14 @@ When common party accounting builds its adjustment journal rows, the helper sets
 
 `validation` · trigger `called-by:get_gl_entries` · applies to Sales Invoice · confidence high
 
-Use deferred revenue as discount offset only for returns whose resolved income account equals that deferred account and whose original invoice credited excess to it. Group original deferred item base net amounts by account. Compare uncancelled original ledger credits less debits against those sums and cache accounts with positive excess after rounding at first item base net precision. Otherwise use ordinary income.
+Use deferred revenue as discount offset only for returns whose resolved income account equals that deferred account and whose original invoice credited excess to it. Group original deferred item base net amounts by account. Compare uncancelled original ledger credits less debits against those sums and cache accounts with positive excess after rounding at first item base net precision. Otherwise use ordinary income. This runs only when Selling Settings `enable_discount_accounting` is on and the item has both `discount_amount` and `discount_account` ([E-CTL-ACC-121](/kb/rules/e-ctl-acc-1/#e-ctl-acc-121)).
 
 **Conditions**
 
 - Use deferred revenue as discount offset only for returns whose resolved income account equals that deferred account and whose original invoice credited excess to it.
 - Compare uncancelled original ledger credits less debits against those sums and cache accounts with positive excess after rounding at first item base net precision.
 - Otherwise use ordinary income.
+- This runs only when Selling Settings `enable_discount_accounting` is on and the item has both `discount_amount` and `discount_account` ([E-CTL-ACC-121](/kb/rules/e-ctl-acc-1/#e-ctl-acc-121)).
 
 **Steps**
 
@@ -2285,11 +2302,11 @@ Use deferred revenue as discount offset only for returns whose resolved income a
 - Use deferred revenue as discount offset only for returns whose resolved income account equals that deferred account and whose original invoice credited excess to it.
 - Otherwise use ordinary income.
 
-**Evidence** [accounts_controller.py L2538–2542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2538-L2542) `AccountsController.make_discount_gl_entries`; [sales_invoice.py L2214–2221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2214-L2221) `SalesInvoice.reverses_discount_in_deferred_revenue`; [sales_invoice.py L2223–2257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2223-L2257) `SalesInvoice.get_deferred_accounts_with_discount`
+**Evidence** [accounts_controller.py L2538–2542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2538-L2542) `AccountsController.make_discount_gl_entries`; [sales_invoice.py L2214–2221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2214-L2221) `SalesInvoice.reverses_discount_in_deferred_revenue`; [sales_invoice.py L2223–2257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2223-L2257) `SalesInvoice.get_deferred_accounts_with_discount`; [accounts_controller.py L2529–2536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2529-L2536) `AccountsController.make_discount_gl_entries`
 
 **Tests cited** `TestSalesInvoice.test_return_reverses_discount_where_original_invoice_booked_it`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2347,6 +2364,8 @@ A row added without a `rate` key is priced by fetching item details from the par
 **Evidence** [accounts_controller.py L4633–4637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4633-L4637) `set_rate_from_price_list`; [accounts_controller.py L4617–4618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4617-L4618) `set_order_defaults`; [transaction_base.py L458–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L458-L458) `TransactionBase.fetch_item_details`
 
 **Tests cited** `TestSalesOrder.test_update_child_prices_a_new_item_sent_without_a_rate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2467,6 +2486,8 @@ For deleted Sales Order rows the reserved quantity of the bin is recalculated fo
 
 **Tests cited** `TestPurchaseOrder.test_deleting_rows_with_update_items_refreshes_their_other_bins`, `TestPurchaseOrder.test_update_remove_child_linked_to_mr`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-225"></a>
@@ -2560,7 +2581,7 @@ Removed Sales Order rows are checked against Purchase Order Item rows, and remov
 
 **Tests cited** `TestSalesOrder.test_update_child_cannot_remove_item_linked_by_draft_purchase_order`, `TestPurchaseOrder.test_row_linked_by_internal_sales_order_cannot_be_deleted`
 
-**Audit** round 2: inaccurate
+**Audit** round 2 (before the re-read): inaccurate
 
 ---
 
@@ -2769,7 +2790,7 @@ Before any row is changed, the item codes of all new rows (rows without `docname
 
 **Evidence** [accounts_controller.py L5009–5019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5009-L5019) `update_child_qty_rate.validate_new_item_types`; [buying_controller.py L2157–2195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2157-L2195) `validate_item_type`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -2851,7 +2872,7 @@ When editing a Sales Order or Purchase Order, the proposed quantity of each proc
 
 **Tests cited** `TestSalesOrder.test_update_child_qty_with_conversion_factor_after_delivery`
 
-**Audit** round 2: inaccurate
+**Audit** round 2 (before the re-read): inaccurate
 
 ---
 

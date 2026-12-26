@@ -114,7 +114,7 @@ Outstanding = sum of amounts against the journal; Total = sum of amounts posted 
 
 **Tests cited** `TestPaymentReconciliation.test_payment_against_journal`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -216,7 +216,7 @@ For the remaining journal case look up rate at posting date. Return due date, nu
 
 **Evidence** [payment_entry.py L3153–3170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3153-L3170) `get_reference_details`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -272,6 +272,8 @@ Reject sales or purchase orders whose billed percentage rounded to two places re
 **Evidence** [payment_entry.py L3192–3194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3192-L3194) `get_payment_entry`; [accounts_settings.json L224–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L224-L230) `<module>`; [document.py L4203–4215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4203-L4215) `get_cached_value`; [document.py L4223–4229](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4223-L4229) `get_single_value`; [document.py L505–521](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L505-L521) `Document.load_from_db`; [document.py L3078–3091](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3078-L3091) `Document._fix_numeric_types`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_against_order`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -410,7 +412,7 @@ Set party fields, defaults, reference details and enabled dimensions. With party
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_rounding`, `TestPaymentRequest.test_payment_entry_reference_details_fetched_from_invoice`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -435,6 +437,8 @@ For distinct complete allocated reference pairs fetch submitted non-Paid request
 **Evidence** [payment_entry.py L3359–3403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3359-L3403) `get_open_payment_requests_for_references`
 
 **Tests cited** `TestPaymentRequest.test_partial_paid_invoice_with_payment_request`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -467,7 +471,7 @@ Excess = round(allocation − request outstanding).
 
 **Tests cited** `TestPaymentRequest.test_partial_paid_invoice_with_payment_request`, `TestPaymentRequest.test_partial_paid_invoice_with_more_payment_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -623,7 +627,7 @@ Ordinary fallback outstanding = preferred total − advance paid.
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_against_order`, `TestPaymentEntry.test_payment_entry_against_pi`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -656,7 +660,7 @@ Foreign bank amount = absolute outstanding divided by bank-to-party rate. Domest
 
 **Tests cited** `TestPaymentEntry.test_payment_against_sales_order_usd_to_inr`, `TestPaymentEntry.test_payment_entry_against_si_usd_to_usd`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -756,7 +760,7 @@ Residual = round(base discount − total split loss).
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_rounding`, `TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_negative_rounding`, `TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_missing_round_off_account`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -799,7 +803,7 @@ Income loss = direction sign × round(base total × effective percentage ÷ 100 
 
 `calculation` · trigger `called-by:split_early_payment_discount_loss` · applies to Payment Entry · confidence high
 
-Apply discount percentage to each base tax after discount, group by account head before rounding and skip exact zero groups. Round at after-discount tax precision and negate for Pay. Sum signed income and tax rows, undo Pay sign and round total at grand total precision. Every tax row of the source takes part, whatever its category and whether it adds to or deducts from the total.
+Apply discount percentage to each base tax after discount, group by account head before rounding and skip exact zero groups. Round at after-discount tax precision and negate for Pay. Sum signed income and tax rows, undo Pay sign and round total at grand total precision. Every tax row of the source takes part, whatever its category and whether it adds to or deducts from the total. Each tax loss row carries the same cost center as the income row: the supplied one, or else the company's `cost_center`.
 
 **Conditions**
 
@@ -1167,7 +1171,7 @@ Taxable base = round((unallocated + advance allocations) × party rate).
 
 **Evidence** [payment_entry.py L204–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L204-L204) `PaymentEntry.validate`; [tax_withholding_entry.py L354–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L354-L354) `TaxWithholdingController.__init__`; [tax_withholding_entry.py L1231–1283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1231-L1283) `PaymentTaxWithholding`; [tax_withholding_entry.py L1168–1183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1168-L1183) `TaxWithholdingController._is_tax_withholding_applicable`; [tax_withholding_entry.py L1194–1196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1194-L1196) `TaxWithholdingController.on_validate`; [tax_withholding_entry.py L1217–1229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1217-L1229) `PaymentTaxWithholding`; [tax_withholding_entry.py L378–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L378-L433) `TaxWithholdingController.calculate`; [tax_withholding_entry.py L639–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L639-L650) `TaxWithholdingController._evaluate_thresholds`; [tax_withholding_entry.py L1148–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1148-L1155) `TaxWithholdingController._process_withholding_entries`; [tax_withholding_entry.py L388–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L388-L396) `TaxWithholdingController._generate_withholding_entries`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1514,7 +1518,7 @@ Displayed rate = rounded lookup result.
 
 **Evidence** [payment_entry.js L728–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L728-L771) `<module>`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1550,7 +1554,7 @@ Opposite amount = edited side amount × rate ÷ opposite rate.
 
 **Evidence** [payment_entry.js L773–833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L773-L833) `<module>`; [utils.js L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L144-L146) `<module>`; [boot.py L29–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/startup/boot.py#L29-L40) `boot_session`; [accounts_settings.json L201–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L201-L209) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1666,11 +1670,12 @@ Clear references before returning for absent party. Warn on first missing compan
 
 `calculation` · trigger `client` · applies to Payment Entry · confidence high
 
-Each returned voucher becomes a reference row carrying identity, due date, invoice and outstanding amounts, bill number, payment term and term balance, suggested allocation and ledger. The exchange rate is one when the party account is in company currency and the returned rate otherwise. Sales and purchase orders are left out of the positive and negative outstanding totals. Only for Customer receipts and Supplier or Employee payments, a positive net fills an empty `paid_amount`, and a negative net fills an empty `received_amount` with its size. Allocation then runs with `paid_amount` for Receive and `received_amount` otherwise, with the amount-changed flag false.
+Each returned voucher becomes a reference row carrying identity, due date, invoice and outstanding amounts, bill number, payment term and term balance, suggested allocation and ledger. The exchange rate is one when the party account is in company currency and the returned rate otherwise. Sales and purchase orders are left out of the positive and negative outstanding totals. For a Customer receipt, or a Supplier or Employee payment, a positive net fills an empty `paid_amount` and a negative net fills nothing. For every other direction and party combination, a negative net fills an empty `received_amount` with its size and a positive net fills nothing. Allocation then runs with `paid_amount` for Receive and `received_amount` otherwise, with the amount-changed flag false.
 
 **Conditions**
 
-- Amounts are filled only for Customer with Receive, or Supplier or Employee with Pay.
+- For Customer with Receive, or Supplier or Employee with Pay, only a positive net fills an amount (`paid_amount`).
+- For all other combinations only a negative net fills an amount (`received_amount`).
 - An amount already entered is never overwritten.
 
 **Formula**
@@ -1678,6 +1683,8 @@ Each returned voucher becomes a reference row carrying identity, due date, invoi
 Net = sum of positive outstanding − sum of absolute negative outstanding, over non-order rows.
 
 **Evidence** [payment_entry.js L1056–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1056-L1131) `<module>`; [payment_entry.js L874–876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L874-L876) `<module>`; [payment_entry.js L895–897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L895-L897) `<module>`; [payment_entry.js L1114–1123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1114-L1123) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1706,7 +1713,7 @@ Base total = absolute sum of individually rounded products.
 
 **Evidence** [payment_entry.js L1133–1165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1133-L1165) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1818,7 +1825,7 @@ Exchange amount = round((base paid or zero) − (base received or zero), deducti
 
 **Evidence** [payment_entry.js L1292–1343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1292-L1343) `<module>`; [payment_entry.js L270–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L270-L272) `<module>`; [payment_entry.js L1978–2000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1978-L2000) `<module>`; [payment_entry.js L1923–1937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1923-L1937) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1828,19 +1835,19 @@ Exchange amount = round((base paid or zero) − (base received or zero), deducti
 
 `calculation` · trigger `client` · applies to Payment Entry · confidence high
 
-Round difference at deduction precision. Skip zero or absent ledger after fetching company `write_off_account` with company-filtered prompt fallback. Reuse first matching deduction or create one with default cost center. Add rounded difference and recalculate unallocated.
+Round the difference amount at deduction precision and stop when it is zero, before any company lookup. Otherwise fetch the company `write_off_account`, prompting for a company account when it is blank, and stop if there is still none. Reuse the first deduction on that account or create one with the default cost center. Add the rounded difference and recalculate the unallocated amount.
 
 **Conditions**
 
-- Skip zero or absent ledger after fetching company `write_off_account` with company-filtered prompt fallback.
-- Reuse first matching deduction or create one with default cost center.
+- A zero rounded difference does nothing and fetches nothing.
+- Without a write-off account from the company or the prompt nothing is added.
+- Reuse the first matching deduction or create one with the default cost center.
 
 **Steps**
 
-1. Round difference at deduction precision.
-2. Skip zero or absent ledger after fetching company `write_off_account` with company-filtered prompt fallback.
-3. Reuse first matching deduction or create one with default cost center.
-4. Add rounded difference and recalculate unallocated.
+1. Round the difference and stop when zero.
+2. Resolve the write-off account.
+3. Add the difference to the matching deduction and recalculate.
 
 **Settings**
 
@@ -1927,7 +1934,7 @@ For Supplier choose purchase template and Customer sales template. Without selec
 
 **Evidence** [payment_entry.js L1476–1522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1476-L1522) `<module>`; [accounts_controller.py L3890–3902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3890-L3902) `<module>`; [accounts_controller.py L3932–3959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3932-L3959) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2079,7 +2086,7 @@ Row total = round(previous total or initial paid after tax, plus signed charge, 
 
 **Evidence** [payment_entry.js L1682–1744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1682-L1744) `<module>`; [payment_entry.js L1524–1528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1524-L1528) `<module>`; [payment_entry.js L1746–1772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1746-L1772) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2210,7 +2217,7 @@ Withheld = round(taxable amount × rate ÷ 100).
 
 **Evidence** [payment_entry.js L1913–1921](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1913-L1921) `<module>`; [utils.js L596–627](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L596-L627) `<module>`; [tax_withholding_category.json L74–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.json#L74-L79) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2293,7 +2300,7 @@ Scheduled amount = numeric invoice portion × corresponding total ÷ 100.
 
 **Tests cited** `TestPaymentTermsTemplate.test_payment_term_details_accept_date_objects`, `TestPaymentTermsTemplate.test_payment_terms_accept_date_objects`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2317,7 +2324,7 @@ For a month interval take the last day of the month containing the start shifted
 
 **Tests cited** `TestPaymentTermsTemplate.test_no_discount_date_without_discount`, `TestPaymentTermsTemplate.test_discount_date_generated_with_discount`, `TestPaymentTermsTemplate.test_payment_term_details_accept_date_objects`, `TestPaymentTermsTemplate.test_payment_terms_accept_date_objects`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -2392,30 +2399,34 @@ Paid measure = maximum of converted advance and request net.
 
 ### E-ACC-PAY-451 · Order advance status
 
-`state` · trigger `called-by:PaymentRequest.update_reference_advance_payment_status` · applies to Payment Request · confidence high
+`state` · trigger `called-by:PaymentRequest.update_reference_advance_payment_status; also AccountsController.set_total_advance_paid` · applies to Payment Request · confidence high
 
-For zero payment measure use Not Requested for receivable orders or Not Initiated for payables when request aggregate is null, otherwise Requested or Initiated respectively. For nonzero use Fully Paid if rounded measure at grand total precision reaches rounded total or fallback grand total, otherwise Partially Paid. On change persist without modifying timestamp, refresh status and notify.
+The payment measure is the greater of the advance paid (`advance_paid`, converted as in [E-ACC-PAY-450](/kb/rules/e-acc-pay-4/#e-acc-pay-450)) and the numeric sum of submitted request grand totals less outstanding amounts for this order. When the measure is zero, a receivable order becomes Not Requested, or Requested when the request sum exists, and a payable order becomes Not Initiated, or Initiated. Otherwise the order is Fully Paid when the measure rounded at `grand_total` precision reaches `rounded_total`, or `grand_total` if that is empty, and Partially Paid if not. Only a changed status is saved, without touching the modified time, then status is refreshed and listeners are notified. The same calculation also runs after the advance total is recalculated from the advance ledger.
 
 **Conditions**
 
-- For zero payment measure use Not Requested for receivable orders or Not Initiated for payables when request aggregate is null, otherwise Requested or Initiated respectively.
-- For nonzero use Fully Paid if rounded measure at grand total precision reaches rounded total or fallback grand total, otherwise Partially Paid.
-- On change persist without modifying timestamp, refresh status and notify.
 - The source type is one of the advance document types, Sales Order (receivable) or Purchase Order (payable).
+- A new status equal to the current one changes nothing.
 
 **Steps**
 
-1. For zero payment measure use Not Requested for receivable orders or Not Initiated for payables when request aggregate is null, otherwise Requested or Initiated respectively.
-2. For nonzero use Fully Paid if rounded measure at grand total precision reaches rounded total or fallback grand total, otherwise Partially Paid.
-3. On change persist without modifying timestamp, refresh status and notify.
+1. Take the greater of the converted advance paid and the submitted request net sum.
+2. Choose the zero-measure or nonzero-measure status.
+3. Save and announce it only when it changed.
 
 **Edge cases**
 
 - For other source types the request does not trigger this update.
 
-**Evidence** [payment_request.py L639–642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L639-L642) `PaymentRequest.update_reference_advance_payment_status`; [accounts_controller.py L2862–2882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2862-L2882) `AccountsController.set_advance_payment_status`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`
+**Formula**
+
+Payment measure = max(converted advance paid, sum(request grand total − request outstanding)).
+
+**Evidence** [payment_request.py L639–642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L639-L642) `PaymentRequest.update_reference_advance_payment_status`; [accounts_controller.py L2862–2882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2862-L2882) `AccountsController.set_advance_payment_status`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [accounts_controller.py L2816–2831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2816-L2831) `AccountsController.set_total_advance_paid`
 
 **Tests cited** `TestPaymentRequest.test_multiple_payment_if_partially_paid_for_same_currency`, `TestPaymentRequest.test_multiple_payment_if_partially_paid_for_multi_currency`, `TestPaymentRequest.test_payment_cancel_process`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2538,7 +2549,7 @@ Use unadjusted as fallback for false unreconciled amount. For journals require t
 
 **Tests cited** `TestPaymentReconciliation.test_split_order_advance_with_fractional_amounts`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2709,7 +2720,7 @@ Unlinking a reference runs journal cleanup, payment entry cleanup, ledger cleanu
 
 **Tests cited** `TestUnreconcilePayment.test_unreconcile_advance_from_journal_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2858,7 +2869,7 @@ Gap = round(sum of term balances − converted document balance).
 
 **Tests cited** `TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule`, `TestPaymentReconciliation.test_cancelling_journal_then_term_payment_keeps_schedule_rows_valid`, `TestPaymentReconciliation.test_unreconciling_discounted_payment_restores_payment_schedule`, `TestPaymentReconciliation.test_cancelling_journal_then_discounted_term_payment_keeps_schedule_rows_valid`, `TestPaymentReconciliation.test_foreign_currency_reconciliation_keeps_base_amounts_of_payment_schedule`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2992,7 +3003,7 @@ For a nonempty payment map outside cancellation run budget validation unless usi
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_merges_gl_entries_with_same_account_head`, `TestPaymentEntry.test_payment_entry_does_not_merge_gl_entries_when_setting_disabled`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3019,7 +3030,7 @@ For batch-company Receivable accounts use debit less credit and for Payable use 
 
 **Tests cited** `TestPaymentEntry.test_ledger_entries_for_advance_as_liability`, `TestPaymentEntry.test_advance_reverse_payment_reconciliation`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3046,7 +3057,7 @@ For an eligible receivable or payable line with an advance number, emit the adva
 
 **Tests cited** `TestAdvancePaymentLedgerEntry.test_so_advance_paid_and_currency_with_payment`, `TestAdvancePaymentLedgerEntry.test_po_advance_paid_and_currency_with_payment`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3079,6 +3090,7 @@ Cancelling a payment reverses the ledger map rebuilt from the current document, 
 - If the document changed after posting, the reversing amounts come from the current document.
 - Partial cancellation stamps matching rows with time and user even under immutability, but sets the cancelled mark only in mutable books.
 - Rows carrying only transaction amounts are not submitted.
+- A regional override can leave already posted rows out of the rebuilt map ([E-ACC-PAY-555](/kb/rules/e-acc-pay-5/#e-acc-pay-555)); those receive no reversing entry, so only the mutable whole-voucher cancel mark neutralises them.
 
 **Ledger effects**
 
@@ -3145,6 +3157,8 @@ An explicit truthy field precision wins. For currency fields use configured curr
 **Evidence** [payment_entry.py L1295–1301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1295-L1301) `PaymentEntry.set_unallocated_amount`; [data.py L1410–1413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1410-L1413) `get_currency_precision`; [meta.py L940–967](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L967) `<module>`; [utils.py L1328–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1328-L1334) `get_currency_precision`; [system_settings.json L730–735](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/system_settings/system_settings.json#L730-L735) `<module>`
 
 **Tests cited** `TestPaymentEntry.test_unallocated_amount_uses_party_currency_precision`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

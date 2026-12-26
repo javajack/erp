@@ -99,6 +99,8 @@ Progress = processed count × 100 / selection size.
 
 **Evidence** [bulk_salary_structure_assignment.py L104–121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L104-L121) `BulkSalaryStructureAssignment._bulk_assign_structure`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-005"></a>
@@ -374,7 +376,7 @@ After an amount edit or row removal, clear benefits for a strictly zero maximum.
 
 **Evidence** [employee_benefit_application.js L25–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.js#L25-L50) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -754,7 +756,7 @@ Eligible = annual amount − paid.
 
 **Evidence** [employee_benefit_ledger.py L84–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L84-L91) `get_max_claim_eligible`; [employee_benefit_ledger.py L103–106](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L103-L106) `get_max_claim_eligible`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1018,6 +1020,8 @@ After employee validation scan declaration or proof lines in order. Multiple sub
 
 **Tests cited** `TestEmployeeTaxExemptionDeclaration.test_duplicate_category_in_declaration`, `TestEmployeeTaxExemptionProofSubmission.test_duplicate_category_in_proof_submission`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-047"></a>
@@ -1121,7 +1125,7 @@ Updated total = prior total + annual relief, converted at total precision.
 
 **Tests cited** `TestEmployeeTaxExemptionDeclaration.test_india_hra_exemption`, `TestEmployeeTaxExemptionDeclaration.test_india_hra_exemption_submitted_by_employee`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1304,7 +1308,7 @@ Indian proof validation checks for overlapping rent only when the rent payment (
 
 **Evidence** [employee_tax_exemption_proof_submission.py L40–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py#L40-L41) `EmployeeTaxExemptionProofSubmission.calculate_hra_exemption`; [utils.py L167–183](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L167-L183) `validate_house_rent_dates`; [utils.py L186–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L186-L189) `calculate_hra_exemption_for_period`; [employee_tax_exemption_proof_submission.py L18–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py#L18-L26) `EmployeeTaxExemptionProofSubmission.validate`; [utils.py L267–281](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L267-L281) `validate_duplicate_exemption_for_payroll_period`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1369,6 +1373,8 @@ Offer active employees and active subcategories and fetch currency on employee s
 - Both employee and company are required for the period filter. Only submitted declarations expose the creation action.
 
 **Evidence** [employee_tax_exemption_declaration.js L4–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.js#L4-L77) `<module>`; [employee_tax_exemption_proof_submission.js L4–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.js#L4-L33) `<module>`; [employee_tax_exemption_proof_submission.js L62–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.js#L62-L86) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1514,7 +1520,7 @@ Trim and safely evaluate a nonempty expression with supplied locals. Falsy globa
 
 ### H-PAY-RUN-TAX-068 · Compose tax and charges
 
-`calculation` · trigger `called-by:get_applicable_tax` · applies to Income Tax Slab · confidence high
+`calculation` · trigger `called-by:calculate_tax_by_tax_slab (salary slip variable tax and the Income Tax Computation report)` · applies to Income Tax Slab, Salary Slip, Income Tax Computation · confidence high
 
 Replace base tax only with a truthy regional relief result. Then apply the regional surcharge routine and compute other charges on its returned tax. Default relief supplies nothing and default surcharge leaves tax unchanged with zero surcharge. Return final inclusive tax and combined supplementary charges.
 
@@ -1533,9 +1539,11 @@ Replace base tax only with a truthy regional relief result. Then apply the regio
 
 Reported extras = surcharge + other taxes.
 
-**Evidence** [income_tax_slab.py L29–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L29-L43) `calculate_tax_by_tax_slab`; [income_tax_slab.py L112–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L112-L116) `apply_surcharge_with_marginal_relief`; [utils.py L781–785](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L781-L785) `calculate_tax_with_marginal_relief`
+**Evidence** [income_tax_slab.py L29–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L29-L43) `calculate_tax_by_tax_slab`; [income_tax_slab.py L112–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L112-L116) `apply_surcharge_with_marginal_relief`; [utils.py L781–785](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L781-L785) `calculate_tax_with_marginal_relief`; [salary_slip.py L1983–1985](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1983-L1985) `SalarySlip.calculate_variable_tax`; [income_tax_computation.py L510–524](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L510-L524) `IncomeTaxComputationReport.get_applicable_tax`
 
 **Tests cited** `TestIncomeTaxSlab.test_cess_computed_on_base_tax`, `TestIncomeTaxSlab.test_surcharge_then_cess_reflected_in_salary_slip_tds`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -1583,7 +1591,7 @@ Charge = current tax × percent / 100. Next tax = current tax + charge.
 
 **Tests cited** `TestIncomeTaxSlab.test_other_charges_applied_as_flat_rate`, `TestIncomeTaxSlab.test_other_charges_no_marginal_relief_at_threshold`, `TestIncomeTaxSlab.test_other_charges_skipped_outside_income_range`, `TestIncomeTaxSlab.test_cess_computed_on_base_tax`, `TestIncomeTaxSlab.test_surcharge_then_cess_reflected_in_salary_slip_tds`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1673,7 +1681,7 @@ Working days = end − start + 1 − excluded employee holiday count.
 
 **Evidence** [payroll_period.py L54–79](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L54-L79) `get_payroll_period_days`; [utils.py L740–745](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L740-L745) `get_holiday_dates_for_employee`; [utils.py L748–764](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L748-L764) `get_holidays_for_employee`; [holiday_list.py L60–64](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L60-L64) `get_holidays_in_ranges`; [holiday_list.py L67–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L67-L117) `get_holidays_in_ranges_map`; [holiday_list.py L120–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L120-L134) `get_holiday_list_ranges_for_employee`; [holiday_list.py L137–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L137-L176) `get_holiday_list_ranges_for_employees`; [holiday_list.py L179–215](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L179-L215) `fill_uncovered_dates_with_assigned_holiday_list`; [holiday_list.py L218–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L218-L234) `resolve_holiday_list_assignment`; [holiday_list.py L237–257](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L237-L257) `get_holiday_list_assignments`; [holiday_list.py L281–291](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L281-L291) `throw_no_holiday_list_assigned`; [holiday_list.py L309–339](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L309-L339) `build_effective_date_ranges_for_holiday_assignments`; [holiday_list.py L342–393](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L342-L393) `fill_employee_holiday_list_date_gaps_with_company_holiday_list`; [payroll_settings.json L51–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_settings/payroll_settings.json#L51-L57) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1681,9 +1689,9 @@ Working days = end − start + 1 − excluded employee holiday count.
 
 ### H-PAY-RUN-TAX-075 · Monthly projection factors
 
-`calculation` · trigger `called-by:calculate_net_pay` · applies to Payroll Period · confidence high
+`calculation` · trigger `called-by:calculate_net_pay and get_current_period_employee_benefit_amounts (flexible benefit share)` · applies to Payroll Period, Salary Slip · confidence high
 
-Fetch cached joining and relieving dates only if neither is supplied. Shorten the effective end to an earlier relief date. The adjusted joining start is unused. For monthly pay independent of payment days count months for the full original period and separately from salary start to effective end.
+Fetch cached joining and relieving dates only if neither is supplied. Shorten the effective end to an earlier relief date. The adjusted joining start is unused. For monthly pay independent of payment days count months for the full original period and separately from salary start to effective end. The same factors are used for slip tax projection and for the flexible benefit share; the benefit caller passes no `depends_on_payment_days` value, so it gets the default.
 
 **Conditions**
 
@@ -1697,7 +1705,7 @@ Fetch cached joining and relieving dates only if neither is supplied. Shorten th
 
 Months = year difference × 12 + month difference + 1 if end day ≥ start day, otherwise omit the final increment.
 
-**Evidence** [payroll_period.py L99–127](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L127) `get_period_factor`; [utils.py L1083–1094](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1083-L1094) `get_exact_month_diff`; [salary_slip.py L927–937](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L927-L937) `SalarySlip.calculate_net_pay`; [salary_slip.py L1526–1532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1526-L1532) `SalarySlip.get_current_period_employee_benefit_amounts`
+**Evidence** [payroll_period.py L99–127](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L127) `get_period_factor`; [utils.py L1083–1094](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1083-L1094) `get_exact_month_diff`; [salary_slip.py L927–937](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L927-L937) `SalarySlip.calculate_net_pay`; [salary_slip.py L1526–1532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1526-L1532) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1526–1532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1526-L1532) `SalarySlip.get_current_period_employee_benefit_amounts`; [payroll_period.py L99–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L109) `get_period_factor`
 
 ---
 
@@ -1705,9 +1713,9 @@ Months = year difference × 12 + month difference + 1 if end day ≥ start day, 
 
 ### H-PAY-RUN-TAX-076 · Day based projection factors
 
-`calculation` · trigger `called-by:calculate_net_pay` · applies to Payroll Period · confidence high
+`calculation` · trigger `called-by:calculate_net_pay and get_current_period_employee_benefit_amounts (flexible benefit share)` · applies to Payroll Period, Salary Slip · confidence high
 
-For other frequencies or payment day dependent pay use inclusive day counts. Divide original period days and days from salary start to the earlier of period end and relieving date separately by salary interval days. Do not floor, clamp negatives or guard against zero divisor.
+For other frequencies or payment day dependent pay use inclusive day counts. Divide original period days and days from salary start to the earlier of period end and relieving date separately by salary interval days. Do not floor, clamp negatives or guard against zero divisor. The same factors are used for slip tax projection and for the flexible benefit share; the benefit caller passes no `depends_on_payment_days` value, so it gets the default.
 
 **Conditions**
 
@@ -1717,7 +1725,7 @@ For other frequencies or payment day dependent pay use inclusive day counts. Div
 
 Total = full period days / salary days. Remaining = inclusive remaining days / salary days.
 
-**Evidence** [payroll_period.py L110–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L110-L137) `get_period_factor`
+**Evidence** [payroll_period.py L110–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L110-L137) `get_period_factor`; [salary_slip.py L1526–1532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1526-L1532) `SalarySlip.get_current_period_employee_benefit_amounts`; [payroll_period.py L99–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L109) `get_period_factor`
 
 ---
 
@@ -1835,7 +1843,7 @@ A row with both limits zero can stand alone. Its presence prevents any other row
 
 **Evidence** [gratuity_rule.py L18–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity_rule/gratuity_rule.py#L18-L25) `GratuityRule.validate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1951,7 +1959,7 @@ Service days = elapsed days − qualifying row count.
 
 **Tests cited** `TestGratuity.test_gratuity_based_on_current_slab_via_additional_salary`, `TestGratuity.test_gratuity_based_on_all_previous_slabs_via_payment_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2025,7 +2033,7 @@ After the applicable component list of [H-PAY-RUN-TAX-088](/kb/rules/h-pay-run-t
 
 **Tests cited** `TestGratuity.test_gratuity_amount_consistent_irrespective_of_payment_days`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2057,7 +2065,7 @@ Basis = sum of matching `default_amount` values.
 
 **Tests cited** `TestGratuity.test_gratuity_amount_consistent_irrespective_of_payment_days`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2244,7 +2252,7 @@ On submission of a Gratuity not paid through payroll (`pay_via_salary_slip` off)
 
 **Tests cited** `TestGratuity.test_gratuity_based_on_current_slab_via_additional_salary`, `TestGratuity.test_gratuity_based_on_all_previous_slabs_via_payment_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2277,7 +2285,7 @@ Paid = absolute value of signed sum.
 
 **Tests cited** `TestGratuity.test_gratuity_based_on_all_previous_slabs_via_payment_entry`, `TestGratuity.test_settle_gratuity_via_fnf_statement`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2455,6 +2463,8 @@ The method requires Company select access on the run company, builds the run fil
 
 **Tests cited** `TestPayrollEntry.test_validate_attendance`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-112"></a>
@@ -2528,6 +2538,8 @@ Skip an empty employee list. Otherwise check all selected employees for noncance
 
 **Evidence** [payroll_entry.py L85–114](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L85-L114) `PayrollEntry.validate_existing_salary_slips`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-115"></a>
@@ -2547,6 +2559,8 @@ Read the selected account type. Only Payable satisfies the payroll submission ch
 - Refuse submission and link the account whose type needs correction.
 
 **Evidence** [payroll_entry.py L116–128](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L116-L128) `PayrollEntry.validate_payroll_payable_account`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2571,7 +2585,7 @@ Check existing slips, then payable account, then missing attendance. Proceed onl
 
 **Tests cited** `TestPayrollEntry.test_validate_attendance`, `TestPayrollEntry.test_validate_attendance_with_holiday_list_assignment`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2717,7 +2731,7 @@ Progress = processed × 100 / supplied draft count.
 
 **Tests cited** `TestPayrollEntry.test_salary_slip_that_fails_to_submit_stays_draft`, `TestPayrollEntry.test_accrual_for_manually_submitted_salary_slips`, `TestPayrollEntry.test_accrual_for_partially_manually_submitted_salary_slips`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

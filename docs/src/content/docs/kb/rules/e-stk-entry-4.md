@@ -214,6 +214,8 @@ Skip Closed sales orders. Fetch submitted order items then submitted packed rows
 
 **Evidence** [stock_entry.py L3895–3901](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3895-L3901) `StockEntry.make_stock_reserve_for_wip_and_fg`; [stock_entry.py L3903–3909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3903-L3909) `StockEntry.skips_finished_good_reservation`; [work_order.py L3109–3114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3109-L3114) `WorkOrder.get_so_details`; [work_order.py L3116–3132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3116-L3132) `WorkOrder.get_sales_order_rows`; [work_order.py L3134–3141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3134-L3141) `WorkOrder.get_sales_order_row`; [work_order.py L3143–3153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3143-L3153) `WorkOrder.set_packed_item_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-369"></a>
@@ -396,6 +398,8 @@ Require the row source or fallback target to equal the inward order’s cached c
 
 **Evidence** [stock_entry.py L461–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L461-L461) `StockEntry.validate`; [subcontracting_inward_controller.py L400–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L400-L427) `SubcontractingInwardController.validate_warehouse_`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-377"></a>
@@ -508,6 +512,8 @@ After refreshing inward product balances compare linked Manufacture output again
 
 **Evidence** [stock_entry.py L896–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L896-L896) `StockEntry.on_cancel`; [subcontracting_inward_controller.py L36–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L36-L44) `SubcontractingInwardController.on_cancel_subcontracting_inward`; [subcontracting_inward_controller.py L543–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L543-L560) `SubcontractingInwardController.validate_delivery`; [subcontracting_inward_controller.py L641–657](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L641-L657) `SubcontractingInwardController.validate_receive_from_customer_cancel`; [subcontracting_inward_controller.py L659–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L659-L672) `SubcontractingInwardController.validate_manufacture_entry_cancel`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-382"></a>
@@ -528,6 +534,8 @@ Total secondary or valuation stock by item and destination. Index submitted nonc
 - Reject billed less returned above the larger of required and consumed less accumulated cancellation quantities, both rounded at received item consumption precision, and identify the billed input.
 
 **Evidence** [stock_entry.py L896–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L896-L896) `StockEntry.on_cancel`; [subcontracting_inward_controller.py L659–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L659-L666) `SubcontractingInwardController.validate_manufacture_entry_cancel`; [subcontracting_inward_controller.py L674–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L674-L742) `SubcontractingInwardController.validate_manufacture_entry_cancel`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -688,6 +696,8 @@ Collect batch selections on nonserialized items with inward detail. Read the ear
 - If a later reservation has no batch or a matching batch for this detail refuse and direct cancellation of the work order first.
 
 **Evidence** [stock_entry.py L883–885](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L883-L885) `StockEntry.on_cancel`; [subcontracting_inward_controller.py L1209–1214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1209-L1214) `SubcontractingInwardController.adjust_stock_reservation_entries_for_return`; [subcontracting_inward_controller.py L1149–1173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1149-L1173) `SubcontractingInwardController.validate_no_later_work_order_reservation`; [subcontracting_inward_controller.py L1175–1207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1175-L1207) `SubcontractingInwardController.get_later_work_order_reservations`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -958,7 +968,7 @@ For item-based inventory mapping use raw item if supplied, otherwise actual code
 
 `data-model` · trigger `before_insert` · applies to Stock Entry · confidence high
 
-Exclude the disassembly source, delivery note, sales invoice, purchase receipt, source and destination warehouses, supplier, supplier name, supplier address and remarks on copy. The legacy delivery and billing links and supplier name are read-only. Keep the hidden `credit_note` link to Journal Entry distinct from the visible invoice references.
+Exclude the disassembly source, delivery note, sales invoice, purchase receipt, source and destination warehouses, supplier, supplier name, supplier address and remarks on copy. The delivery note, sales invoice, purchase receipt and supplier name fields are read-only. Keep the hidden `credit_note` link to Journal Entry distinct from the visible invoice references.
 
 **Conditions**
 
@@ -974,9 +984,11 @@ Exclude the disassembly source, delivery note, sales invoice, purchase receipt, 
 
 `data-model` · trigger `client` · applies to Stock Entry Detail · confidence high
 
-Keep the item name and calculated basic amount, additional cost, amount and valuation rate read-only. Hide the attached image and detail bill. The reference purchase receipt and putaway rule are read-only. Exclude zero-rate permission, actual quantity, putaway rule and `against_fg` from copies along with the fields in [E-STK-ENTRY-298](/kb/rules/e-stk-entry-3/#e-stk-entry-298). The inward `scio_detail` field is hidden and read-only and lacks this copy exclusion. The barcode scan flag defaults off.
+Keep the item name and calculated basic amount, additional cost, amount and valuation rate read-only. Hide the attached image and detail bill. The reference purchase receipt and putaway rule are read-only. Exclude zero-rate permission, actual quantity, putaway rule and `against_fg` from copies along with the fields in [E-STK-ENTRY-298](/kb/rules/e-stk-entry-3/#e-stk-entry-298). The inward `scio_detail` field is hidden and read-only and lacks this copy exclusion. The barcode scan flag defaults off. The landed cost voucher amount (`landed_cost_voucher_amount`) is read-only. The links `material_request`, `material_request_item`, `pick_list_item`, `original_item`, `po_detail`, `sco_rm_detail` and `job_card_item` are hidden and read-only. The source entry link `against_stock_entry`, its row key `ste_detail` and `transferred_qty` are read-only.
 
-**Evidence** [stock_entry_detail.json L145–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L145-L181) `<module>`; [stock_entry_detail.json L195–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L195-L239) `<module>`; [stock_entry_detail.json L365–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L365-L401) `<module>`; [stock_entry_detail.json L506–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L506-L558) `<module>`; [stock_entry_detail.json L594–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L594-L665) `<module>`; [stock_entry_detail.py L8–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py#L8-L77) `<module>`
+**Evidence** [stock_entry_detail.json L145–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L145-L181) `<module>`; [stock_entry_detail.json L195–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L195-L239) `<module>`; [stock_entry_detail.json L365–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L365-L401) `<module>`; [stock_entry_detail.json L506–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L506-L558) `<module>`; [stock_entry_detail.json L583–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L583-L665) `<module>`; [stock_entry_detail.py L8–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py#L8-L77) `<module>`; [stock_entry_detail.json L408–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L408-L448) `<module>`; [stock_entry_detail.json L464–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json#L464-L492) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1864,6 +1876,8 @@ For a source row priced from batches ([E-STK-ENTRY-096](/kb/rules/e-stk-entry-1/
 
 **Evidence** [stock_entry.py L2466–2471](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2466-L2471) `StockEntry.set_rate_for_outgoing_items`; [serial_batch_bundle.py L1086–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1086-L1104) `BatchNoValuation.prepare_batches`; [serial_batch_bundle.py L946–959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L946-L959) `BatchNoValuation.calculate_avg_rate`; [serial_batch_bundle.py L962–975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L962-L975) `BatchNoValuation.seed_from_stock_closing_balance`; [serial_batch_bundle.py L982–990](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L982-L990) `BatchNoValuation.get_closing_entry_for_seeding`; [serial_batch_bundle.py L1012–1051](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1012-L1051) `BatchNoValuation.get_batch_stock_before_date`; [serial_batch_bundle.py L1112–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1112-L1131) `BatchNoValuation.set_stock_value_difference`; [serial_batch_bundle.py L1070–1072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1070-L1072) `BatchNoValuation.get_last_batch_rates`; [serial_batch_bundle.py L1143–1150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1143-L1150) `BatchNoValuation.get_incoming_rate`; [deprecated_serial_batch.py L141–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/deprecated_serial_batch.py#L141-L144) `DeprecatedBatchNoValuation.calculate_avg_rate_from_deprecarated_ledgers`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-449"></a>
@@ -1998,6 +2012,8 @@ For the bin item and warehouse, take per submitted Subcontracting Order that is 
 Reserved = sum over orders of maximum of zero and (required − net supplied).
 
 **Evidence** [bin.py L164–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L205) `Bin.update_reserved_qty_for_sub_contracting`; [stock_entry.py L5980–5981](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5980-L5981) `StockEntry.update_subcontract_order_supplied_items`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

@@ -530,6 +530,8 @@ When the submitted invoice names a counterpart in `inter_company_invoice_referen
 
 **Evidence** [purchase_invoice.py L1024–1024](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1024-L1024) `PurchaseInvoice.on_submit`; [sales_invoice.py L3009–3012](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3009-L3012) `update_linked_doc`; [sales_invoice.py L2999–3003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2999-L3003) `get_inter_company_counterpart`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-797"></a>

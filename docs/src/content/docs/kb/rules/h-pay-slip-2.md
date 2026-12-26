@@ -100,7 +100,7 @@ The break-up is built from a full-cycle evaluation of every earning, deduction a
 
 **Tests cited** `TestJobOffer.test_breakup_reads_top_to_bottom`, `TestJobOffer.test_zero_components_are_left_out`, `TestJobOffer.test_breakup_excludes_deductions`, `TestEmployeePromotion.test_ctc_breakup_is_filled_from_revised_base`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -258,7 +258,7 @@ Variable taxable-salary calculation and arrear eligibility cannot coexist on the
 
 **Evidence** [salary_component.py L92–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L92-L97) `SalaryComponent.valide_arrear_component`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -337,7 +337,7 @@ Restrict accounts to leaves in the row company and liability accounts additional
 
 **Evidence** [salary_component.js L10–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.js#L10-L39) `<module>`; [salary_component.json L12–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L12-L49) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -455,6 +455,8 @@ Before validation and before a submitted structure is updated, the structure rew
 
 **Tests cited** `TestSalaryStructure.test_whitespaces_in_formula_conditions_fields`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-slip-144"></a>
@@ -503,7 +505,7 @@ Before amount, duplicate, tax, dependency, timesheet, formula and benefit checks
 
 **Tests cited** `TestSalaryStructure.test_missing_values_set_on_employer_contributions`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -604,6 +606,8 @@ Collect abbreviations from every payment-day-dependent row across all three tabl
 
 **Tests cited** `TestSalarySlip.test_component_amount_dependent_on_another_payment_days_based_component`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-slip-150"></a>
@@ -620,7 +624,7 @@ Only for timesheet structures warn at the first earning matching the wage compon
 
 **Evidence** [salary_structure.py L146–159](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L146-L159) `SalaryStructure.validate_timesheet_component`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -842,7 +846,7 @@ Map a cached structure into a slip ignoring child tables, mapping total earnings
 
 `defaulting` · trigger `called-by:_make_salary_slip` · applies to Salary Structure · confidence high
 
-The mapper’s postprocessor replaces the target employee only for a supplied employee. Within that branch it sets the posting date only if one was supplied. Without an employee the postprocessor ignores even a supplied posting date. In all cases it runs salary structure processing with the preview flag and corrected days.
+The mapper’s postprocessor replaces the target employee only for a supplied employee. Within that branch it sets the posting date only if one was supplied. Without an employee the postprocessor ignores even a supplied posting date. In all cases it runs salary structure processing with the preview flag and corrected days, which fills the slip dates, payment details, day counts and net pay (rule [H-PAY-SLIP-342](/kb/rules/h-pay-slip-3/#h-pay-slip-342)).
 
 **Conditions**
 
@@ -870,6 +874,8 @@ Skip empty benefit lists. Otherwise a component may occur only once across emplo
 - A repeated benefit requires removing the duplicate.
 
 **Evidence** [salary_structure.py L477–491](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L477-L491) `validate_max_benefit_for_flexible_benefit`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -955,6 +961,8 @@ On load offer expression help and restrict payment accounts to company Bank or C
 
 **Evidence** [salary_structure.js L4–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L4-L55) `<module>`; [salary_structure.js L182–184](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L182-L184) `<module>`; [salary_structure.js L243–250](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L243-L250) `<module>`; [accounts.js L271–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L271-L282) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-slip-167"></a>
@@ -980,6 +988,8 @@ With a company on load, refresh or company change use component search with lowe
 - The browser sends lowercase component types. Database collation can change equality results.
 
 **Evidence** [salary_structure.js L58–82](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L58-L82) `<module>`; [salary_structure.js L169–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L169-L180) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1066,7 +1076,7 @@ The structure script defines a helper that, when a row has both `from_date` and 
 
 **Evidence** [salary_structure.js L253–264](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L253-L264) `<module>`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1118,6 +1128,8 @@ On nonempty component selection with a successful fetch, copy condition, formula
 2. Copy formula in formula mode and amount otherwise, refreshing earnings and deductions.
 
 **Evidence** [salary_structure.js L331–364](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.js#L331-L364) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1185,7 +1197,7 @@ When the effective date exists search all submitted assignments for that employe
 
 **Evidence** [salary_structure_assignment.py L107–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L107-L119) `SalaryStructureAssignment.validate_dates`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -1276,7 +1288,7 @@ Compare assignment company with the cached company of the chosen structure. Only
 
 **Evidence** [salary_structure_assignment.py L172–181](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L172-L181) `SalaryStructureAssignment.validate_company`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1349,7 +1361,7 @@ Preserve an explicit payable. Otherwise try the company default, then a non-grou
 
 **Evidence** [salary_structure_assignment.py L207–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L207-L222) `SalaryStructureAssignment.set_payroll_payable_account`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1445,7 +1457,7 @@ During validation, the assignment looks for the first structure deduction whose 
 
 **Evidence** [salary_structure_assignment.py L260–276](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L260-L276) `SalaryStructureAssignment.warn_about_missing_opening_entries`; [salary_structure_assignment.py L542–551](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L542-L551) `SalaryStructureAssignment.are_opening_entries_required`; [payroll_period.py L83–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L83-L96) `get_payroll_period`; [salary_structure_assignment.py L608–613](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L608-L613) `get_tax_component`; [salary_structure_assignment.py L100–102](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L100-L102) `SalaryStructureAssignment.validate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1531,7 +1543,7 @@ annual gross = round(gross × periods). Cost = round((gross + excluded earnings 
 
 **Tests cited** `TestSalaryStructureAssignment.test_ctc_and_annual_gross_exclude_statistical_and_include_employer`, `TestSalaryStructureAssignment.test_regional_ctc_hook_reaches_ctc_but_not_gross`, `TestSalaryStructureAssignment.test_ctc_reset_when_base_missing`, `TestSalaryStructureAssignment.test_do_not_include_in_total_earning_is_in_ctc_but_not_gross`, `TestSalaryStructureAssignment.test_ctc_for_timesheet_structure_evaluates_base_driven_components`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1701,7 +1713,7 @@ default = zero for false condition, rounded expression for active formula, fixed
 
 **Tests cited** `TestSalaryStructureAssignment.test_get_evaluated_components_does_not_mutate_cached_structure`, `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_salary_slip_fields`, `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_uncovered_slip_fields`, `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_salary_slip_custom_field`, `TestSalaryStructureAssignment.test_get_evaluated_components_uses_declared_field_defaults`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1725,7 +1737,7 @@ On expression failure stop evaluation with row context and a hint specific to th
 
 **Evidence** [salary_structure_assignment.py L502–523](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L502-L523) `SalaryStructureAssignment._evaluate_component_table`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1754,7 +1766,7 @@ Return no value if employee or date is missing. Otherwise select one structure f
 
 **Evidence** [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`; [leave_encashment.py L33–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L33-L33) `LeaveEncashment.set_salary_structure`; [leave_encashment.py L341–341](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L341-L341) `create_leave_encashment`; [overtime_slip.py L298–299](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L298-L299) `OvertimeSlip._calculate_component_based_hourly_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1910,7 +1922,7 @@ After save, submission or cancellation evict a linked promotion from browser mem
 
 **Evidence** [salary_structure_assignment.js L4–7](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.js#L4-L7) `<module>`; [salary_structure_assignment.js L204–209](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.js#L204-L209) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2003,7 +2015,7 @@ If withholding frequency is missing, validation checks employee read access and 
 
 **Tests cited** `TestSalaryWithholding.test_set_withholding_cycles_and_to_date`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2025,7 +2037,7 @@ Check any other noncancelled withholding for the same employee ending on or afte
 
 **Evidence** [salary_withholding.py L23–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L23-L44) `SalaryWithholding.validate_duplicate_record`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2060,7 +2072,7 @@ Draft and cancelled document states give status Draft and Cancelled. A submitted
 
 **Tests cited** `TestSalaryWithholding.test_salary_withholding`, `TestSalaryWithholding.test_release_withheld_salaries`, `TestSalaryWithholding.test_status_on_discard`
 
-**Audit** round 2: inaccurate
+**Audit** round 2 (before the re-read): inaccurate
 
 ---
 
@@ -2134,7 +2146,7 @@ cycle_to = cycle_from + one frequency step - 1 day
 
 **Tests cited** `TestSalaryWithholding.test_set_withholding_cycles_and_to_date`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2187,7 +2199,7 @@ When the payroll entry asks to pay withheld salaries and the total after subtrac
 
 **Tests cited** `TestSalaryWithholding.test_release_withheld_salaries`, `TestSalaryWithholding.test_release_withheld_salaries.test_run_payroll_for_cycle`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -2244,6 +2256,8 @@ Set slips matching cycle identifiers to Submitted on release or Withheld on canc
 **Evidence** [salary_withholding.py L172–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L172-L193) `_update_payment_status_in_payroll`
 
 **Tests cited** `TestSalaryWithholding.test_release_withheld_salaries`, `TestSalaryWithholding.test_release_withheld_salaries.test_run_payroll_for_cycle`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2313,6 +2327,8 @@ Unless a Salary Slip Property Setter for autoname exists, allocate a name under 
 - With an override leave naming to the framework.
 
 **Evidence** [salary_slip.py L84–85](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L84-L85) `SalarySlip.default_series`; [salary_slip.py L87–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L87-L89) `SalarySlip.autoname`; [salary_slip.py L92–99](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L92-L99) `SalarySlip.has_custom_naming_series`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2414,7 +2430,7 @@ Validation resolves withholding and status, rejects inactive employees, checks d
 
 **Tests cited** `TestSalarySlip.test_employee_status_inactive`, `TestSalarySlip.test_year_to_date_computation`, `TestSalarySlip.test_component_wise_year_to_date_computation`, `TestSalarySlip.test_leave_details`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2435,6 +2451,8 @@ For a timesheet slip with a truthy configured limit, warn if hours strictly exce
 - Payroll Settings `max_working_hours_against_timesheet` controls this alert.
 
 **Evidence** [salary_slip.py L159–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L159-L169) `SalarySlip.validate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2506,7 +2524,7 @@ Validation checks date order only when both endpoints are supplied and permits e
 
 **Evidence** [salary_slip.py L301–313](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L301-L313) `SalarySlip.validate_dates`; [document.py L2272–2293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2293) `Document.validate_from_to_dates`; [salary_slip.py L139–143](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L139-L143) `SalarySlip.validate`; [data.py L340–342](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L340-L342) `date_diff`; [data.py L345–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L345-L347) `days_diff`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`; [salary_slip.py L367–370](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L367-L370) `SalarySlip.get_emp_and_working_day_details`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2565,7 +2583,7 @@ In timesheet mode the slip does not test for another slip of the same period. It
 
 **Evidence** [salary_slip.py L342–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L342-L349) `SalarySlip.check_existing`; [salary_slip.py L318–320](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L318-L320) `SalarySlip.check_existing`; [timesheet.json L89–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.json#L89-L96) `<module>`; [employee_timesheet.py L9–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_timesheet.py#L9-L24) `EmployeeTimesheet.set_status`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -2596,7 +2614,7 @@ Validation, employee detail loading and structure processing request dates only 
 
 **Tests cited** `TestSalarySlip.test_payroll_frequency`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -2700,6 +2718,8 @@ Fetch all fields of the latest submitted assignment matching employee and select
 
 **Evidence** [salary_slip.py L896–918](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L896-L918) `SalarySlip.set_salary_structure_assignment`; [salary_slip.py L1285–1292](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1285-L1292) `SalarySlip._get_ssa_doc`; [salary_slip.py L1383–1384](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1383-L1384) `SalarySlip.get_data_for_eval`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-slip-232"></a>
@@ -2708,7 +2728,7 @@ Fetch all fields of the latest submitted assignment matching employee and select
 
 `calculation` · trigger `called-by:SalarySlip.get_emp_and_working_day_details` · applies to Salary Slip · confidence high
 
-When employee detail loading finds a structure and the assignment enables timesheet pay, it rebuilds the sheet list before calculating wages. Float-convert the configured hourly rate and multiply by the exchange rate for the base rate. Sum sheet hours with missing values as zero and send wage value to the earning updater without explicit rounding.
+When employee detail loading finds a structure and the assignment enables timesheet pay, it rebuilds the sheet list before calculating wages. Float-convert the configured hourly rate and multiply by the exchange rate for the base rate. Sum sheet hours with missing values as zero and the slip stores the rate in `hour_rate`, the converted rate in `base_hour_rate` and the hour sum in `total_working_hours`, and hands rate times hours, without explicit rounding, to the hourly wage row updater for the timesheet wage component (rule [H-PAY-SLIP-233](/kb/rules/h-pay-slip-2/#h-pay-slip-233)).
 
 **Conditions**
 
@@ -2722,7 +2742,7 @@ wages = hourly rate × total hours
 
 **Tests cited** `TestSalarySlip.test_salary_slip_from_timesheet`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2784,7 +2804,7 @@ calendar days = end − start + 1
 
 **Tests cited** `TestSalarySlip.test_consider_marked_attendance_on_holidays`, `TestSalarySlip.test_consider_marked_attendance_on_holidays_with_half_day_on_holiday`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2950,7 +2970,7 @@ half absence count = number of qualifying records
 
 **Tests cited** `TestSalarySlip.test_payment_days_considering_half_days_unmarked_as_absent`, `TestSalarySlip.test_payment_days_considering_half_days_unmarked_as_present`, `TestSalarySlip.test_half_day_absent_on_half_day_holiday`, `TestSalarySlip.test_consider_marked_attendance_on_holidays_with_half_day_on_holiday`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2981,7 +3001,7 @@ outside days = weighted leading days + weighted trailing days
 
 **Tests cited** `TestSalarySlip.test_payment_days_for_mid_joinee_including_holidays`, `TestSalarySlip.test_payment_days_for_mid_joinee_including_holidays_and_unmarked_days`, `TestSalarySlip.test_payment_days_for_mid_joinee_excluding_holidays`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3166,7 +3186,7 @@ When working days are calculated from leave applications, the slip builds a map 
 
 **Tests cited** `TestSalarySlip.test_payment_days_based_on_leave_application`, `TestSalarySlip.test_payment_days_calculation_for_lwp_on_month_boundaries`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -3212,7 +3232,7 @@ unpaid days = sum of leave weight × unpaid share × holiday weight
 
 **Tests cited** `TestSalarySlip.test_payment_days_based_on_leave_application`, `TestSalarySlip.test_partially_paid_leave_lwp_is_consistent_across_payroll_based_on`, `TestSalarySlip.test_payment_days_calculation_for_lwp_on_month_boundaries`, `TestSalarySlip.test_lwp_on_half_day_holiday`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 

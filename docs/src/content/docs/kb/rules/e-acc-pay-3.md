@@ -78,7 +78,7 @@ On submit a payment whose `difference_amount` is non-zero is refused. It then, i
 
 **Tests cited** `TestPaymentEntry.test_payment_against_sales_invoice_to_check_status`, `TestPaymentEntry.test_payment_entry_against_payment_terms`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -235,7 +235,7 @@ When setting company bank data, return for a blank link. Require read access to 
 
 **Evidence** [payment_entry.py L415–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L415-L427) `PaymentEntry.set_bank_account_data`; [bank_account.py L148–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L148-L152) `get_bank_account_details`; [payment_entry.py L3269–3272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3269-L3272) `get_payment_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -330,6 +330,8 @@ For named sales and purchase invoices and orders with a template return its `all
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_against_payment_terms`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-255"></a>
@@ -357,7 +359,7 @@ For a Customer or Supplier payment with reference rows, after the request ceilin
 
 **Tests cited** `TestPaymentEntry.test_allocation_validation_for_sales_order`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -564,7 +566,7 @@ Internal transfers null party, allocated totals and unallocated balance and clea
 
 **Evidence** [payment_entry.py L622–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L622-L637) `PaymentEntry.set_missing_values`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -917,6 +919,8 @@ For reference types registered as invoice types, the party ledger of the referen
 
 **Evidence** [payment_entry.py L823–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L823-L845) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L800) `PaymentEntry.validate_reference_documents`; [payment_entry.py L807–807](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L807) `PaymentEntry.validate_reference_documents`; [hooks.py L636–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L636-L636) `<module>`; [payment_entry.py L858–864](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L858-L864) `PaymentEntry.get_valid_reference_doctypes`; [invoice_discounting.py L357–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L357-L376) `get_party_account_based_on_invoice_discounting`; [hooks.py L290–290](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L290-L290) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-279"></a>
@@ -962,7 +966,7 @@ Reject a loaded target with document status other than submitted and name the do
 
 **Evidence** [payment_entry.py L853–856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L853-L856) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L800) `PaymentEntry.validate_reference_documents`; [payment_entry.py L807–807](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L807) `PaymentEntry.validate_reference_documents`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1235,7 +1239,7 @@ Benefit cap = lesser of remaining benefit and transaction allocation. Consumed b
 
 **Tests cited** `TestPaymentEntry.test_payment_schedule_records_only_applied_discounts`, `TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_rounding`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1428,7 +1432,7 @@ Row difference = round(allocation × payment rate) − round(allocation × row r
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_exchange_gain_loss`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1537,6 +1541,8 @@ Exchange deduction = round(base paid − base received).
 **Evidence** [payment_entry.py L1330–1346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1330-L1346) `PaymentEntry.set_exchange_gain_loss`
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_exchange_gain_loss`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1785,7 +1791,7 @@ Submission, cancellation and accounting repost all build the map from the curren
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_merges_gl_entries_with_same_account_head`, `TestPaymentEntry.test_payment_entry_does_not_merge_gl_entries_when_setting_disabled`, `TestPaymentEntry.test_delete_linked_exchange_gain_loss_journal`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1858,7 +1864,7 @@ Without a party account no party rows are built. Every reference row produces on
 
 **Tests cited** `TestPaymentEntry.test_ledger_entries_for_advance_as_liability`, `TestPaymentEntry.test_advance_as_liability_against_order`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2058,6 +2064,8 @@ Pay and Internal Transfer credit source for paid amount with net posting enabled
 
 **Tests cited** `TestPaymentEntry.test_internal_transfer_usd_to_inr`, `TestPaymentEntry.test_gl_of_multi_currency_payment_transaction`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-323"></a>
@@ -2199,6 +2207,8 @@ Value = field ÷ selected rate.
 
 **Evidence** [payment_entry.py L1925–1931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1925-L1931) `PaymentEntry.get_value_in_transaction_currency`; [accounts_controller.py L1768–1782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1768-L1782) `AccountsController.get_gl_dict`; [accounts_controller.py L1769–1782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1769-L1782) `AccountsController.get_gl_dict`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-327"></a>
@@ -2307,6 +2317,8 @@ Validate charges and inclusion for each row. Zero total and both item fractions 
 
 **Evidence** [payment_entry.py L1963–1976](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1963-L1976) `PaymentEntry.initialize_taxes`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-332"></a>
@@ -2336,7 +2348,7 @@ Exclusive = base paid ÷ (1 + sum of fractions).
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_with_inclusive_tax`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2669,7 +2681,7 @@ Linked allocation = negated minimum of negative pool, original balance magnitude
 
 **Tests cited** `TestPaymentRequest.test_multiple_payment_if_partially_paid_for_multi_currency`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2688,6 +2700,8 @@ Ignore empty references or suggestions. Decode string suggestions and map type, 
 3. Assign to the first matching unlinked row and remove that key to prevent reuse.
 
 **Evidence** [payment_entry.py L2295–2325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2295-L2325) `PaymentEntry.set_matched_payment_requests`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2868,7 +2882,7 @@ Member returns nothing. When type and party exist require party read access or d
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_for_blocked_supplier_payments`, `TestPaymentEntry.test_outstanding_invoices_listed_after_supplier_release_date`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3039,7 +3053,7 @@ Term outstanding = schedule outstanding × applicable multiplier.
 
 **Tests cited** `TestPaymentEntry.test_outstanding_orders_split_by_payment_terms`, `TestPaymentEntry.test_outstanding_orders_no_split_when_allocate_disabled`, `TestPaymentEntry.test_outstanding_multicurrency_sales_order_split`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

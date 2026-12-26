@@ -110,7 +110,7 @@ Cancellation wins. Delivery purpose consults `delivery_status`. Other purposes n
 
 **Evidence** [status_updater.py L184–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L184-L195) `<module>`; [status_updater.py L260–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L281) `StatusUpdater.get_status`; [pick_list.py L562–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L562-L582) `PickList.get_transfer_status`; [pick_list.py L584–585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L584-L585) `PickList.is_fully_transferred`; [pick_list.py L587–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L587-L588) `PickList.is_partially_transferred`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -200,7 +200,7 @@ Only process configurations containing `target_ref_field`. For each `source_dt` 
 
 **Evidence** [status_updater.py L332–363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L332-L363) `StatusUpdater.validate_qty`; [status_updater.py L288–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L288-L290) `StatusUpdater.validate_qty`; [status_updater.py L364–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L364-L407) `StatusUpdater.validate_qty`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -321,7 +321,7 @@ Classify a nonzero reference as quantity if `target_ref_field` contains `qty`, o
 
 **Evidence** [status_updater.py L476–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L476-L483) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L502–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L502-L520) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L617–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L617-L632) `StatusUpdater.warn_about_bypassing_with_role`; [status_updater.py L411–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L411-L417) `StatusUpdater.validate_qty`; [status_updater.py L485–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L485-L501) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L901–967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L901-L967) `get_allowance_for`; [status_updater.py L522–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L522-L565) `StatusUpdater.limits_crossed_error`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -513,7 +513,7 @@ Percentage before snapping equals 100 × round(min(`ref_doc_qty`, `billed_qty`) 
 
 **Evidence** [status_updater.py L841–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L841-L863) `StatusUpdater.update_billing_status_for_zero_amount_refdoc`; [status_updater.py L865–898](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L865-L898) `StatusUpdater.update_billing_status`; [status_updater.py L756–758](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L756-L758) `StatusUpdater.snap_full_percentage`; [status_updater.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L12-L12) `<module>`; [data.py L1353–1364](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1353-L1364) `safe_div`; [sales_invoice.py L619–621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L619-L621) `SalesInvoice.on_submit`; [sales_invoice.py L747–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L747-L749) `SalesInvoice.on_cancel`; [purchase_invoice.py L998–1001](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L998-L1001) `PurchaseInvoice.on_submit`; [purchase_invoice.py L2112–2114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2112-L2114) `PurchaseInvoice.on_cancel`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -802,7 +802,7 @@ Assigned units equal min(row remainder, request remainder). Stock units equal as
 
 **Evidence** [buying.js L547–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L547-L605) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1022,7 +1022,7 @@ Commission equals round(eligible amount × percentage / 100). Reverse percentage
 
 **Evidence** [sales_common.js L250–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L250-L267) `<module>`; [sales_common.js L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L376-L403) `<module>`; [taxes_and_totals.js L72–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L72-L76) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1151,7 +1151,7 @@ Project propagation requires a nonempty header or edited row project. Cost cente
 
 **Evidence** [sales_common.js L549–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L549-L602) `<module>`; [project.py L599–601](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L599-L601) `get_cost_center_name`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1252,7 +1252,7 @@ A rate edit leaves both item code and rate populated. Request the item tax templ
 
 **Evidence** [transaction.js L105–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L105-L127) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1364,7 +1364,7 @@ During setup trigger the payment template only if the form’s own `docstatus` i
 
 **Evidence** [transaction.js L265–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L265-L281) `<module>`; [transaction.js L319–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L319-L341) `<module>`; [transaction.js L1987–2002](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1987-L2002) `<module>`; [transaction.js L1672–1685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1672-L1685) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1469,7 +1469,7 @@ After rendering a local document without taxes or mapping load, request defaults
 
 **Evidence** [transaction.js L640–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L640-L659) `<module>`; [transaction.js L703–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L703-L749) `<module>`; [transaction.js L2965–2972](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2965-L2972) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1964,7 +1964,7 @@ The edited discount is zero without a list rate.
 
 **Evidence** [transaction.js L1658–1670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1658-L1670) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2235,7 +2235,7 @@ A batch is selected. Enable direct tracking and query batch pricing with row con
 
 **Evidence** [transaction.js L2183–2212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2183-L2212) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2323,7 +2323,7 @@ For each returned child remember the existing rules. Skip type and name, and ski
 
 **Evidence** [transaction.js L2439–2498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2439-L2498) `<module>`; [model.js L555–572](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/model/model.js#L555-L572) `<module>`; [model.js L818–831](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/model/model.js#L818-L831) `<module>`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -2366,7 +2366,7 @@ The browser matches each product discount in `free_item_data` against the free r
 
 **Evidence** [transaction.js L2526–2570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2526-L2570) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2469,7 +2469,7 @@ Each matched `item_tax_rate` equals the returned JSON map at its template index.
 
 **Evidence** [transaction.js L2838–2875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2838-L2875) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 

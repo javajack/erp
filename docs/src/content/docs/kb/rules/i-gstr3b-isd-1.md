@@ -162,6 +162,8 @@ For Actual charges the controller sets the row rate to zero and preserves manual
 
 **Tests cited** `TestBillofEntry.test_charge_type_actual_preserves_item_wise_tax_rates`, `TestBillofEntry.test_get_items_keeps_existing_rows`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-007"></a>
@@ -295,6 +297,8 @@ Each invoice must have `is_boe_applicable` enabled. A disabled flag blocks inclu
 
 **Tests cited** `TestBillofEntry.test_sez_goods_with_gst_taxes_cannot_be_linked_to_boe`, `TestBillofEntry.test_boe_not_applicable_excludes_invoice_from_boe`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-013"></a>
@@ -360,6 +364,8 @@ The tax validator requires an input IGST account even when no charge has a posit
 **Evidence** [bill_of_entry.py L207–212](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L207-L212) `BillofEntry.validate_taxes`
 
 **Tests cited** `TestBillofEntry.test_non_input_gst_account_in_boe`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -722,6 +728,8 @@ The bill reads pending quantities by purchase detail and compares each row indep
 
 **Tests cited** `TestBillofEntry.test_pending_boe_qty`, `TestBillofEntry.test_sez_pending_boe_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-031"></a>
@@ -870,6 +878,8 @@ The bill debits the customs expense account for the row’s duty with zero credi
 
 **Tests cited** `TestBillofEntry.test_create_bill_of_entry`, `TestBillofEntry.test_project_in_gl_entries`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-037"></a>
@@ -974,6 +984,8 @@ The bill exempts GL Entry links, reverses by voucher type and number and recompu
 **Evidence** [bill_of_entry.py L91–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L91-L105) `BillofEntry.on_cancel`
 
 **Tests cited** `TestBillofEntry.test_pending_boe_qty`, `TestBillofEntry.test_cancel_and_amend_paid_bill_of_entry`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1167,6 +1179,8 @@ The helper reruns bill valuation and adds the full matching valuation rate to ea
 Added charge = sum of linked nonzero valuation rates across target rows.
 
 **Evidence** [bill_of_entry.py L654–654](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L654-L654) `make_landed_cost_voucher.set_missing_values`; [ineligible_itc.py L458–484](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L458-L484) `<module>`; [ineligible_itc.py L515–516](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L515-L516) `<module>`; [ineligible_itc.py L497–499](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L497-L499) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1960,6 +1974,8 @@ At source precision a nonzero entered amount is forbidden for a calculated zero 
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_tax_row_validations`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-085"></a>
@@ -2470,6 +2486,8 @@ The endpoint returns an empty list for an empty name. Otherwise it checks read p
 - Lack of document read access prevents retrieval.
 
 **Evidence** [isd.py L158–164](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L158-L164) `get_source_items_from_purchase_invoice`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

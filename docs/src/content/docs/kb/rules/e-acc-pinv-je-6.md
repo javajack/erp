@@ -48,7 +48,7 @@ The Share Transfer form defines `to_folio_no` (Data, fetched from `to_shareholde
 
 `data-model` · trigger `metadata` · applies to Share Transfer · confidence high
 
-The Share Transfer schema specifies these fields and their constraints. It includes `date` (Date, required), `share_type` (Link, target Share Type, required), `from_no` (Int, required), `rate` (Currency, currency from company `default_currency`, required), `no_of_shares` (Int, required), `to_no` (Int, required). Both endpoints are inclusive. Show sender except on issues and recipient except on purchases, fetching each corresponding folio. With a company show the required equity or liability account and, unless this is a transfer, the asset account.
+The Share Transfer schema specifies these fields and their constraints. It includes `date` (Date, required), `share_type` (Link, target Share Type, required), `from_no` (Int, required), `rate` (Currency, currency from company `default_currency`, required), `no_of_shares` (Int, required), `to_no` (Int, required). Both endpoints are inclusive. Show sender except on issues and recipient except on purchases, fetching each corresponding folio. With a company show the required equity or liability account and, unless this is a transfer, the asset account. Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-627](/kb/rules/e-acc-pinv-je-5/#e-acc-pinv-je-627), [E-ACC-PINV-JE-628](/kb/rules/e-acc-pinv-je-5/#e-acc-pinv-je-628), [E-ACC-PINV-JE-629](/kb/rules/e-acc-pinv-je-5/#e-acc-pinv-je-629), [E-ACC-PINV-JE-630](/kb/rules/e-acc-pinv-je-5/#e-acc-pinv-je-630), [E-ACC-PINV-JE-631](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-631), [E-ACC-PINV-JE-632](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-632).
 
 **Conditions**
 
@@ -57,7 +57,7 @@ The Share Transfer schema specifies these fields and their constraints. It inclu
 
 **Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L51–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L51-L149) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -87,7 +87,7 @@ Share Type is a standalone record without submission. Use the value of title as 
 
 **Evidence** [share_type.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_type/share_type.py#L8-L8) `<module>`; [share_type.json L1–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_type/share_type.json#L1-L9) `<module>`; [share_type.json L27–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_type/share_type.json#L27-L114) `<module>`; [share_type.json L35–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_type/share_type.json#L35-L114) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -181,7 +181,7 @@ The Shareholder form defines `is_company` (Check, read-only, hidden, default 0).
 
 `data-model` · trigger `metadata` · applies to Shareholder · confidence high
 
-The Shareholder schema specifies these fields and their constraints. It includes `title` (Data, required), `folio_no` (Data, unique, read-only), `company` (Link, target Company, required), `address_html` (HTML, read-only), `contact_html` (HTML, read-only), `share_balance` (Table, target Share Balance, read-only).
+The Shareholder schema specifies these fields and their constraints. It includes `title` (Data, required), `folio_no` (Data, unique, read-only), `company` (Link, target Company, required), `address_html` (HTML, read-only), `contact_html` (HTML, read-only), `share_balance` (Table, target Share Balance, read-only). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-640](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-640), [E-ACC-PINV-JE-641](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-641).
 
 **Evidence** [shareholder.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shareholder/shareholder.py#L14-L14) `<module>`; [shareholder.json L28–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shareholder/shareholder.json#L28-L107) `<module>`
 
@@ -343,7 +343,7 @@ Detail balance = sum of credit less debit. Previously reversed value by order = 
 
 **Tests cited** `TestPurchaseReceipt.test_order_invoice_after_a_cancelled_one_reverses_only_the_open_provision`, `TestPurchaseReceipt.test_order_invoice_clears_the_provision_of_returned_receipts`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -741,6 +741,8 @@ Require party type and company. With no customer or supplier identity take the c
 
 **Evidence** [journal_entry.py L1466–1467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1466-L1467) `get_payment_entry_against_order`; [journal_entry.py L1715–1724](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1715-L1724) `get_party_account_and_currency`; [party.py L503–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L503-L514) `get_party_account`; [party.py L526–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L526-L576) `<module>`; [party.py L595–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L595-L610) `<module>`; [party.py L621–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L621-L666) `get_party_gle_currency`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-669"></a>
@@ -838,6 +840,8 @@ Mark a row to keep zero only for a supplied numerically zero rate without the om
 - Bundle cleanup requires submission without stock update and a populated main bundle.
 
 **Evidence** [purchase_invoice.py L303–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L303) `PurchaseInvoice.validate`; [buying_controller.py L56–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L56-L60) `BuyingController.validate`; [subcontracting_controller.py L81–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L81-L92) `SubcontractingController.validate`; [stock_controller.py L141–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L141-L142) `StockController.validate`; [accounts_controller.py L316–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L316-L323) `AccountsController.validate`; [accounts_controller.py L997–1008](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L997-L1008) `AccountsController.flag_zero_rates_entered`; [accounts_controller.py L199–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L199-L208) `AccountsController.remove_bundle_for_non_stock_invoices`; [accounts_controller.py L643–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L643-L656) `AccountsController.remove_serial_and_batch_bundle`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1033,12 +1037,17 @@ For internal transfers check source warehouse on stock updates unless a draft by
 
 `calculation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-When receipt billing applies, sum amounts from other submitted children by receipt detail unless invoice-rate costing selects quantity. For quantity compare with received quantity when billing rejects, otherwise accepted quantity. Apply [E-ACC-PINV-JE-278](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-278), including its purchase-return exception. Only a nonzero linked debit-note net invokes the unused-return cap and nine-place zero cleanup.
+When receipt billing applies on validate (the invoice is not a return, or the return updates receipt billing, or it references a receipt row with negative received quantity), over-billing against the receipt is checked per receipt detail (`pr_detail`). If Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` is off, the check is by amount (`amount`). If it is on, the check is by quantity (`qty`), and the reference is the receipt row `received_qty` when Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` is on, otherwise the receipt row `qty`. Prior usage is taken from other submitted invoice rows as described in [E-ACC-PINV-JE-278](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-278), including its purchase-return exception. On the quantity path only, a nonzero quantity of linked debit notes is capped by the physical returns still unused, and a result that rounds to zero at nine places becomes zero.
 
 **Conditions**
 
 - The invoice is ordinary, updates receipt billing or references negative received quantity on a return.
 - Without that last exception omit returns that do not update billing.
+
+**Settings**
+
+- Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` off: billing is checked by amount; on: by quantity.
+- Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` on (quantity check only): the reference is `received_qty`; off: `qty`.
 
 **Formula**
 
@@ -1047,6 +1056,8 @@ For nonzero linked net, billed quantity = other quantity − minimum of linked n
 **Evidence** [purchase_invoice.py L333–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L333-L345) `PurchaseInvoice.validate`; [purchase_invoice.py L2250–2278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2250-L2278) `PurchaseInvoice.counts_as_receipt_billing`; [accounts_controller.py L2729–2753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2729-L2753) `AccountsController.get_already_billed_amount`; [purchase_receipt.py L1641–1693](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L1641-L1693) `get_billed_qty_amount_against_purchase_receipt`
 
 **Tests cited** `TestPurchaseInvoice.test_non_updating_debit_note_gives_no_qty_billing_room`, `TestPurchaseInvoice.test_non_updating_debit_note_capped_by_purchase_return`, `TestPurchaseInvoice.test_rate_only_debit_note_gives_no_qty_billing_room`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1095,7 +1106,7 @@ In order process destination, rejected then source. A changed truthy default wit
 
 `defaulting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-Resolve the write-off account currency separately from the supplier payable. Cache by account and when the account currency is blank use that account company’s default currency.
+Resolve the write-off account currency separately from the supplier payable. Cache by account and when the account currency is blank use that account company’s default currency. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1113,7 +1124,7 @@ Resolve the write-off account currency separately from the supplier payable. Cac
 
 `posting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-The first movement debits the supplier payable. Set its descriptive counterpart to the selected write-off ledger and carry header project and cost center.
+The first movement debits the supplier payable. Set its descriptive counterpart to the selected write-off ledger and carry header project and cost center. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1137,7 +1148,7 @@ The first movement debits the supplier payable. Set its descriptive counterpart 
 
 `posting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-Use the base write-off as the supplier debit and its numeric conversion as the write-off credit regardless of ledger currencies. No explicit rounding occurs in these assignments.
+Use the base write-off as the supplier debit and its numeric conversion as the write-off credit regardless of ledger currencies. No explicit rounding occurs in these assignments. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1161,7 +1172,7 @@ Use the base write-off as the supplier debit and its numeric conversion as the w
 
 `posting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-Assign the invoice write-off to transaction debit even when the supplier account uses company currency. Only the account debit switches to base in that case.
+Assign the invoice write-off to transaction debit even when the supplier account uses company currency. Only the account debit switches to base in that case. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1177,6 +1188,8 @@ Assign the invoice write-off to transaction debit even when the supplier account
 
 **Tests cited** `TestPurchaseInvoice.test_auto_allocated_advance_leaves_room_for_write_off`
 
+**Audit** round 3 (after the re-read): faithful, then corrected
+
 ---
 
 <a id="e-acc-pinv-je-709"></a>
@@ -1185,7 +1198,7 @@ Assign the invoice write-off to transaction debit even when the supplier account
 
 `posting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-Set the payable movement’s against-voucher type to this invoice type. Select the original number for a linked return regardless of self-outstanding preference and this number otherwise.
+Set the payable movement’s against-voucher type to this invoice type. Select the original number for a linked return regardless of self-outstanding preference and this number otherwise. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1209,7 +1222,7 @@ Set the payable movement’s against-voucher type to this invoice type. Select t
 
 `posting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-Set the second movement’s descriptive counterpart to the supplier. Use header cost center if present and the write-off cost center otherwise.
+Set the second movement’s descriptive counterpart to the supplier. Use header cost center if present and the write-off cost center otherwise. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1233,7 +1246,7 @@ Set the second movement’s descriptive counterpart to the supplier. Use header 
 
 `posting` · trigger `called-by:make_write_off_gl_entry` · applies to Purchase Invoice · confidence high
 
-The write-off movement carries the invoice write-off as transaction credit independently of the ledger currency. Only the account credit switches to base when the resolved currency equals company currency.
+The write-off movement carries the invoice write-off as transaction credit independently of the ledger currency. Only the account credit switches to base when the resolved currency equals company currency. The write-off posting as a whole, both movements, is summarised in [E-ACC-PINV-JE-268](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-268).
 
 **Conditions**
 
@@ -1488,7 +1501,7 @@ Except for the linked return override, sales incoming rate = selected unit rate 
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-For same-company transfers on a stock-updating nonreturn with a Sales Invoice reference, read a single active stock entry timestamp by that voucher type and name without explicit ordering. Compare the invoice posting date and time to it. Equal times or a missing source time pass.
+For same-company transfers on a stock-updating nonreturn with a Sales Invoice reference, read `posting_datetime` from one uncancelled Stock Ledger Entry whose voucher is that Sales Invoice, without explicit ordering. Compare the invoice posting date and time to it. An earlier invoice posting time is refused; equal times, or no such ledger entry, pass.
 
 **Conditions**
 
@@ -1501,6 +1514,8 @@ For same-company transfers on a stock-updating nonreturn with a Sales Invoice re
 **Evidence** [purchase_invoice.py L303–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L303) `PurchaseInvoice.validate`; [buying_controller.py L56–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L56-L60) `BuyingController.validate`; [subcontracting_controller.py L81–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L81-L92) `SubcontractingController.validate`; [stock_controller.py L158–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L158-L158) `StockController.validate`; [stock_controller.py L2187–2196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2187-L2196) `StockController.validate_internal_transfer`; [stock_controller.py L2237–2268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2237-L2268) `StockController.validate_internal_transfer_posting_datetime`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`
 
 **Tests cited** `TestPurchaseInvoice.test_internal_transfer_invoice_cannot_be_posted_before_sales_invoice`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1775,6 +1790,8 @@ For receivables reverse debit less credit and for payables reverse credit less d
 **Evidence** [purchase_invoice.py L1063–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1063-L1065) `PurchaseInvoice.make_gl_entries`; [journal_entry.py L1265–1272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1265-L1272) `JournalEntry.make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L755–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L755-L767) `make_reverse_gl_entries`; [utils.py L2163–2256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2163-L2256) `get_payment_ledger_entries`; [utils.py L2260–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2260-L2316) `<module>`; [utils.py L2424–2468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2424-L2468) `delink_original_entry`
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date`, `TestJournalEntry.test_multi_currency`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2086,6 +2103,8 @@ During stock update require a supplier warehouse only for a subcontracted invoic
 - If the row itself passes the name-list membership test, a missing bill blocks that item.
 
 **Evidence** [purchase_invoice.py L303–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L303) `PurchaseInvoice.validate`; [buying_controller.py L83–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L95) `BuyingController.validate`; [buying_controller.py L1307–1336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1307-L1336) `BuyingController.validate_for_subcontracting`; [subcontracting_controller.py L1949–1959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1949-L1959) `SubcontractingController.sub_contracted_items`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2404,6 +2423,8 @@ Current rate = numeric base net rate / numeric conversion factor without explici
 
 **Tests cited** `TestPurchaseInvoice.test_last_purchase_rate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-759"></a>
@@ -2529,6 +2550,8 @@ Journal Entry Template records are searched by `voucher_type` and `company` and 
 Shareholder records are searchable by `folio_no` and titled by `title`.
 
 **Evidence** [shareholder.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shareholder/shareholder.py#L14-L14) `<module>`; [shareholder.json L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shareholder/shareholder.json#L163-L167) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

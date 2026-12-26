@@ -174,6 +174,8 @@ On Gratuity, the link field `department` is optional. It refers to `Department`.
 
 **Evidence** [gratuity.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.py#L13-L13) `<module>`; [gratuity.json L123–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.json#L123-L130) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-383"></a>
@@ -288,7 +290,7 @@ On Gratuity, the date field `payroll_date` is required when `pay_via_salary_slip
 
 **Evidence** [gratuity.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.py#L13-L13) `<module>`; [gratuity.json L176–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.json#L176-L182) `<module>`; [save.js L144–157](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/save.js#L144-L157) `<module>`; [save.js L272–295](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/save.js#L272-L295) `<module>`; [document.py L3125–3130](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3125-L3130) `Document._get_missing_mandatory_fields`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -533,7 +535,7 @@ On Gratuity Rule Slab, the int field `to_year` is required. Its default is `0`. 
 
 **Evidence** [gratuity_rule_slab.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity_rule_slab/gratuity_rule_slab.py#L9-L9) `<module>`; [gratuity_rule_slab.json L30–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity_rule_slab/gratuity_rule_slab.json#L30-L38) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -598,6 +600,8 @@ On Income Tax Slab, the check field `allow_tax_exemption` is optional. Its defau
 On Income Tax Slab, the link field `amended_from` is optional. It refers to `Income Tax Slab`. It is read only. Exclude it when copying. Hide this field in print.
 
 **Evidence** [income_tax_slab.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L16-L16) `<module>`; [income_tax_slab.json L52–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.json#L52-L60) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1060,6 +1064,8 @@ On Payroll Entry, the check field `deduct_tax_for_unsubmitted_tax_exemption_proo
 
 **Evidence** [payroll_entry.py L41–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L41-L41) `<module>`; [payroll_entry.json L144–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.json#L144-L149) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-run-tax-444"></a>
@@ -1124,7 +1130,7 @@ On Payroll Entry, the check field `salary_slips_created` is optional. Its defaul
 
 **Evidence** [payroll_entry.py L41–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L41-L41) `<module>`; [payroll_entry.json L187–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.json#L187-L195) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1170,7 +1176,7 @@ On Payroll Entry, the link field `currency` is required. It refers to `Currency`
 
 **Evidence** [payroll_entry.py L41–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L41-L41) `<module>`; [payroll_entry.json L220–228](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.json#L220-L228) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1228,7 +1234,7 @@ Show the Failure Details tab only when the payroll status is Failed. The tab def
 
 **Evidence** [payroll_entry.py L41–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L41-L41) `<module>`; [payroll_entry.json L245–252](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.json#L245-L252) `<module>`; [layout.js L358–370](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L358-L370) `<module>`; [layout.js L505–524](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L524) `<module>`; [layout.js L733–743](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L733-L743) `<module>`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -1293,6 +1299,8 @@ On Payroll Entry, the select field `overtime_step` is optional. Its choices are 
 Payroll Period is a standalone record without submission. The user supplies its name. The definition enables import. The definition enables change tracking.
 
 **Evidence** [payroll_period.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L14-L14) `<module>`; [payroll_period.json L1–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.json#L1-L18) `<module>`; [payroll_period.json L50–114](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.json#L50-L114) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1394,7 +1402,7 @@ On Payroll Period Date, the date field `start_date` is required.
 
 **Evidence** [payroll_period_date.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period_date/payroll_period_date.py#L9-L9) `<module>`; [payroll_period_date.json L12–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period_date/payroll_period_date.json#L12-L18) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1412,7 +1420,7 @@ On Payroll Period Date, the date field `end_date` is required.
 
 **Evidence** [payroll_period_date.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period_date/payroll_period_date.py#L9-L9) `<module>`; [payroll_period_date.json L19–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period_date/payroll_period_date.json#L19-L25) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1738,7 +1746,7 @@ On Retention Bonus, the link field `company` is required. It refers to `Company`
 
 **Evidence** [retention_bonus.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/retention_bonus/retention_bonus.py#L13-L13) `<module>`; [retention_bonus.json L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/retention_bonus/retention_bonus.json#L28-L34) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

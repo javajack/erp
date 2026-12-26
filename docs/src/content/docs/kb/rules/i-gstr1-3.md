@@ -48,7 +48,7 @@ Copy the form’s nil flag into controller data, refresh the empty message and s
 
 **Evidence** [gstr_1.js L2408–2422](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2408-L2422) `<module>`; [gstr_1.js L2511–2552](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2511-L2552) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -98,7 +98,7 @@ An action's status is polled with the filters captured when the controller was b
 
 **Evidence** [gstr_1.js L2333–2344](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2333-L2344) `<module>`; [gstr_1.js L2461–2503](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2461-L2503) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -108,17 +108,21 @@ An action's status is polled with the filters captured when the controller was b
 
 `state` · trigger `client` · applies to GSTR-1 · India-specific · confidence high
 
-Upload P immediately proceeds to filing preparation. Upload PE shows and activates the errors tab. Otherwise continue by reenabling controls, raising ER with the portal report message, reloading data after reset or handling proceed and relabelling its notification as upload. Show a success, partial, failure or pending alert only on the matching return route, GSTIN, month and year.
+A polled result that is not rescheduled ([I-GSTR1-245](/kb/rules/i-gstr1-3/#i-gstr1-245)) is handled by the browser as follows. An upload with status P goes to filing preparation and nothing else happens. An upload with status PE first shows and activates the errors tab and then continues like every other result. The browser re-enables the action buttons; for status ER it raises the error explanation from the portal report, which ends the handling; after a reset it clears the view, regenerates the data and reloads it; after `proceed_to_file` it handles the response and then treats the action as upload for the notification. Finally it shows the success, partial, failure or pending alert only when the page is still the return route and the GSTIN, month or quarter and year on the form match the response.
 
 **Conditions**
 
-- A successful upload exits before reenabling. The route check applies only to the final alert.
+- Only an upload with status P returns before the action buttons are re-enabled.
+- An upload with status PE does not return early, so it also reaches the re-enabling and the alert.
+- The route and filter match applies only to the final alert.
 
 **Refused when**
 
-- ER interrupts completion and shows the returned error explanation.
+- For status ER the buttons are re-enabled and the returned error explanation is raised; no alert follows.
 
 **Evidence** [gstr_1.js L2475–2509](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2475-L2509) `<module>`; [gstr_1.js L2554–2576](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2554-L2576) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -256,7 +260,7 @@ Cancelling the Journal Entry rebuilds its GL mapping and, when nonempty, reverse
 
 **Evidence** [gstr_1.py L425–440](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.py#L425-L440) `make_journal_entry`; [journal_entry.py L309–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L309-L334) `JournalEntry.on_cancel`; [journal_entry.py L1254–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1254-L1275) `JournalEntry.make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [utils.py L2944–2945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2944-L2945) `is_immutable_ledger_enabled`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`; [general_ledger.py L849–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L870) `check_freezing_date`; [general_ledger.py L873–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L873-L899) `validate_against_pcv`; [journal_entry.py L333–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L333-L336) `JournalEntry.on_cancel`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -334,7 +338,7 @@ Immediately before a renewal, nothing is sent when the loaded credential has no 
 
 **Tests cited** `TestReturnsLogin.test_failed_renew_asks_for_otp`, `TestReturnsLogin.test_failed_renew_keeps_a_new_login`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -360,7 +364,7 @@ Session expiry = current time + min(integer portal expiry, 360) minutes.
 
 **Evidence** [gstr_utils.py L45–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_utils.py#L45-L52) `authenticate_otp`; [taxpayer_base.py L219–252](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L219-L252) `TaxpayerAuthenticate.decrypt_response`; [taxpayer_base.py L30–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L30-L30) `<module>`; [taxpayer_base.py L408–417](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L408-L417) `TaxpayerBaseAPI.process_response`; [taxpayer_base.py L413–417](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L413-L417) `TaxpayerBaseAPI.decrypt_response`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -461,6 +465,8 @@ The other consumer conversion table applies the following field correspondences 
 
 **Tests cited** `TestB2CS.test_convert_to_internal_data_format`, `TestB2CS.test_convert_to_gov_data_format`, `TestKeyTables.test_every_category_table_is_reversible`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-261"></a>
@@ -551,7 +557,7 @@ The hsn conversion table applies the following field correspondences in order. I
 
 **Tests cited** `TestHSNSUM.test_convert_to_internal_data_format`, `TestHSNSUM.test_convert_to_gov_data_format`, `TestKeyTables.test_every_category_table_is_reversible`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -571,7 +577,7 @@ The nil supply conversion table applies the following field correspondences in o
 
 **Tests cited** `TestNilRated.test_convert_to_internal_data_format`, `TestNilRated.test_convert_to_gov_data_format`, `TestKeyTables.test_every_category_table_is_reversible`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -646,7 +652,7 @@ The description of a summary line is translated from the portal's code. `AT`, `B
 
 **Tests cited** `TestSummary.test_an_amended_ecommerce_section_names_its_subsections`, `TestSummary.test_a_summary_without_subsections_falls_back_to_our_own`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -698,6 +704,8 @@ For large consumer invoices show date, linked invoice number, customer name, pla
 
 **Evidence** [gstr_1.js L1235–1325](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1235-L1325) `<module>`; [gstr_1.js L1554–1583](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1554-L1583) `<module>`; [gstr_1.js L1782–1904](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1782-L1904) `<module>`; [gstr_1.js L1915–1926](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1915-L1926) `<module>`; [gstr_1.js L1928–1935](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1928-L1935) `<module>`; [gstr_1.js L1953–1982](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1953-L1982) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-274"></a>
@@ -714,7 +722,7 @@ Legacy and split HSN detail show code, description, unit, quantity, tax rate, ta
 
 **Evidence** [gstr_1.js L1067–1169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1067-L1169) `<module>`; [gstr_1.js L1171–1231](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1171-L1231) `<module>`; [gstr_1.js L1235–1284](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1235-L1284) `<module>`; [gstr_1.js L1336–1368](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1336-L1368) `<module>`; [gstr_1.js L1554–1583](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1554-L1583) `<module>`; [gstr_1.js L1505–1551](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1505-L1551) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -848,6 +856,8 @@ When a stale-books event arrives, the open form converts its period to a month n
 
 **Evidence** [gstr_1.js L125–147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L125-L147) `<module>`; [gst_return_log.py L308–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L308-L318) `update_is_not_latest_gstr1_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-285"></a>
@@ -916,6 +926,8 @@ When the page has month, year and registration it asks for the preference saved 
 After the invoices sheet, the books workbook adds one sheet each for nil-rated, exempt and non-GST supplies (sheet `exemp`), the HSN summary (`hsn`), advances received (`at`), advances adjusted (`atadj`) and documents issued (`docs`), in that order. A sheet is created only when its category has at least one row, and none has a totals row. Supplies through e-commerce operators get no sheet and are not on the invoices sheet either. The HSN sheet holds the business and consumer HSN rows together.
 
 **Evidence** [gstr_1_export.py L941–954](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L941-L954) `BooksExcel.create_other_sheets`; [gstr1.py L243–259](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L243-L259) `SheetName`; [gstr1.py L298–320](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L298-L320) `<module>`; [gstr_1_export.py L957–971](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L957-L971) `BooksExcel.get_document_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1010,6 +1022,8 @@ Section names passed to the government downloads are not checked against a list.
 
 **Evidence** [gstr_1_export.py L2161–2168](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L2161-L2168) `_filter_data_by_sections`; [gstr_1_export.py L2298–2299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L2298-L2299) `get_gstr_1_json`; [gstr_1_export.py L183–188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L183-L188) `GovExcel.generate`; [gstr_1_export.py L234–235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L234-L235) `GovExcel.build_excel`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-295"></a>
@@ -1098,6 +1112,8 @@ The reconciliation workbook passes a light grey data fill and a dark grey title 
 
 **Evidence** [gstr_1_export.py L1291–1292](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L1291-L1292) `ReconcileExcel`; [gstr_1_export.py L1397–1398](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L1397-L1398) `ReconcileExcel.create_sheet`; [gstr_1_export.py L887–887](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L887-L887) `BooksExcel`; [exporter.py L112–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/exporter.py#L112-L124) `Worksheet`; [exporter.py L165–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/exporter.py#L165-L171) `Worksheet.create`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-301"></a>
@@ -1121,6 +1137,8 @@ The portal payload is built only from books entries stored under a known sub-cat
 The upload error report can list only rows whose reader kept an error code or message. Registered invoices and notes, large consumer invoices and exports keep the errors sent on the group, not ones sent on an individual invoice. The issued-documents reader and the e-commerce operator reader have no error fields in their key tables, so rejected ranges and operator rows do not appear in the report.
 
 **Evidence** [doc_issue.py L11–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/doc_issue.py#L11-L17) `<module>`; [supecom.py L9–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/supecom.py#L9-L17) `<module>`; [b2b.py L11–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/b2b.py#L11-L28) `<module>`; [b2b.py L67–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/b2b.py#L67-L74) `to_canonical.buyer`; [b2cl.py L12–24](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/b2cl.py#L12-L24) `<module>`; [b2cl.py L35–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/b2cl.py#L35-L41) `to_canonical.state`; [cdnr.py L18–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/cdnr.py#L18-L35) `<module>`; [cdnr.py L62–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/cdnr.py#L62-L69) `to_canonical.buyer`; [exports.py L13–26](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/exports.py#L13-L26) `<module>`; [exports.py L55–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/exports.py#L55-L59) `to_canonical`; [gstr_1_json_map.py L33–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_json_map.py#L33-L43) `convert_to_internal_data_format`; [generate_gstr_1.py L925–927](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L925-L927) `FileGSTR1.process_upload_gstr1`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1174,6 +1192,8 @@ If the login code passed to authentication is empty outside a background job, a 
 
 **Evidence** [gstr_utils.py L48–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_utils.py#L48-L52) `authenticate_otp`; [taxpayer_base.py L140–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L140-L145) `TaxpayerAuthenticate.request_otp`; [taxpayer_base.py L148–172](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L148-L172) `TaxpayerAuthenticate.autheticate_with_otp`; [taxpayer_base.py L408–411](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L408-L411) `TaxpayerBaseAPI.process_response`; [taxpayer_base.py L451–452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L451-L452) `TaxpayerBaseAPI.handle_error_response`; [taxpayer_base.py L451–460](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L451-L460) `TaxpayerBaseAPI.handle_error_response`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-306"></a>
@@ -1189,6 +1209,8 @@ Each read of the registered-invoice section or the registered-note section keeps
 - The stored name is not refreshed when a Customer is created later; only converting the portal data again picks it up.
 
 **Evidence** [_shared.py L111–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L111-L116) `customer_name`; [b2b.py L63–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/b2b.py#L63-L74) `to_canonical`; [cdnr.py L58–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/cdnr.py#L58-L69) `to_canonical`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

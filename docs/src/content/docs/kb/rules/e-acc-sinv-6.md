@@ -16,19 +16,18 @@ Part 6 of 8 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). S
 
 `defaulting` · trigger `client` · applies to Point of Sale · confidence high
 
-Clear selected mode, create a new document using a matching form when possible, empty items and enable POS. Mark Sales Invoice as checkout-created. Supply missing company, set missing profile and replace a different profile on returns. Set profile warehouse and trigger checkout defaults only with company.
+Clear the selected tender mode and create a new document, reusing a matching form when possible, with empty items and POS enabled; a Sales Invoice is also marked as created at the checkout. Supply a missing company, set a missing POS profile and replace a different profile on returns. The profile warehouse is assigned in every case; the checkout defaults trigger runs only when the document has a company.
 
 **Conditions**
 
-- Clear selected mode, create a new document using a matching form when possible, empty items and enable POS.
-- Set profile warehouse and trigger checkout defaults only with company.
+- The checkout defaults trigger runs only when the document has a company.
 
 **Steps**
 
-1. Clear selected mode, create a new document using a matching form when possible, empty items and enable POS.
-2. Mark Sales Invoice as checkout-created.
-3. Supply missing company, set missing profile and replace a different profile on returns.
-4. Set profile warehouse and trigger checkout defaults only with company.
+1. Create the empty POS document.
+2. Supply company and profile where missing, or replace the profile on a return.
+3. Assign the profile warehouse.
+4. When a company is present, trigger the checkout defaults.
 
 **Evidence** [pos_controller.js L591–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L591-L632) `<module>`; [pos_controller.js L658–671](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L658-L671) `<module>`
 
@@ -232,7 +231,7 @@ The assigned percentage is the numeric input unless above 100, then zero.
 
 **Evidence** [pos_item_cart.js L399–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L399-L457) `<module>`; [pos_item_cart.js L285–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L285-L291) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -271,21 +270,17 @@ Total item quantity equals the sum of signed item quantities.
 
 `state` · trigger `client` · applies to Point of Sale · confidence high
 
-Activate checkout only with visible cart rows. Entering checkout disables customer selection and editing the cart restores it. Offer order discount only with profile permission. A paid amount change on either invoice type refreshes totals. After awaiting checkout the click handler switches to edit mode and disables customer changes even when the save callback indicates failure. The delayed recovery restores the checkout button only. Clicking a cart line during payment triggers edit before showing the line.
+The checkout button works only when the cart has visible rows. On a click, a form with unsaved changes is saved first, and the payment screen opens only if that save succeeds; a form without changes opens the payment screen at once. The click handler then hides the checkout button, shows the edit-cart button and disables customer selection, even after a failed save; 300 milliseconds later a failed save restores only the checkout button ([E-ACC-SINV-623](/kb/rules/e-acc-sinv-5/#e-acc-sinv-623)). Editing the cart restores customer selection. The order discount control works only when the profile allows discount changes. A change of `paid_amount` on either invoice type refreshes the totals, and clicking a cart line while the payment screen is open first returns to editing.
 
 **Conditions**
 
-- Activate checkout only with visible cart rows.
-- Offer order discount only with profile permission.
+- The checkout button is highlighted only when the cart has at least one row.
+- Payment opens only for an unchanged form or after a successful save.
+- The order discount control needs profile permission (`allow_discount_change`).
 
-**Steps**
+**Evidence** [pos_item_cart.js L192–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L192-L223) `<module>`; [pos_item_cart.js L593–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L593-L606) `<module>`; [pos_item_cart.js L747–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L747-L761) `<module>`; [pos_item_cart.js L169–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L169-L206) `<module>`; [pos_controller.js L980–995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L980-L995) `<module>`; [pos_item_cart.js L718–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L718-L726) `<module>`
 
-1. Activate checkout only with visible cart rows.
-2. Entering checkout disables customer selection and editing the cart restores it.
-3. Offer order discount only with profile permission.
-4. A paid amount change on either invoice type refreshes totals.
-
-**Evidence** [pos_item_cart.js L192–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L192-L223) `<module>`; [pos_item_cart.js L593–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L593-L606) `<module>`; [pos_item_cart.js L747–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L747-L761) `<module>`; [pos_item_cart.js L169–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L169-L206) `<module>`; [pos_controller.js L980–995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L980-L995) `<module>`
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -580,7 +575,7 @@ Normalize textual undefined for batch, serial, units and rate, and textual null 
 
 **Evidence** [pos_item_selector.js L360–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_selector.js#L360-L390) `<module>`; [pos_item_selector.js L420–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_selector.js#L420-L438) `<module>`; [pos_controller.js L342–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L342-L351) `<module>`; [pos_controller.js L725–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L725-L791) `<module>`; [pos_controller.js L805–820](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_controller.js#L805-L820) `<module>`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -657,7 +652,7 @@ Show rate and discount when rate and list price are both truthy and strictly dif
 
 **Evidence** [pos_past_order_summary.js L101–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L101-L146) `<module>`; [pos_past_order_summary.js L197–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L197-L212) `<module>`; [pos_past_order_summary.js L479–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L479-L489) `<module>`; [pos_past_order_summary.js L422–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L422-L428) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -726,7 +721,7 @@ Display net, all post-discount tax rows, any nonzero discount with percentage an
 
 **Evidence** [pos_past_order_summary.js L148–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L148-L195) `<module>`; [pos_past_order_summary.js L444–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L444-L472) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -844,12 +839,17 @@ Check basket and payment before required checkout fields. Submit only after both
 
 `automation` · trigger `client` · applies to Point of Sale · confidence high
 
-On a nonempty code for either invoice type outside an ongoing application set a recursion guard. Temporarily bypass pricing, trigger the bypass event, reenable and apply pricing, save, refresh totals and release the guard. Clearing the code does nothing here. An interrupted sequence can leave the guard set because only its final step clears it.
+A nonempty coupon code on either invoice type, outside an application already in progress, is applied only when pricing rules are not ignored: set a recursion guard, temporarily turn pricing bypass on and trigger it, turn it off and apply pricing, save, refresh totals and release the guard. With pricing rules already ignored the cashier is only warned. Clearing the code does nothing here. An interrupted sequence can leave the guard set because only its final step releases it.
+
+**Conditions**
+
+- A coupon code is present and no application is in progress.
+- Pricing is applied only when `ignore_pricing_rule` is off.
 
 **Steps**
 
-1. On a nonempty code for either invoice type outside an ongoing application set a recursion guard.
-2. Temporarily bypass pricing, trigger the bypass event, reenable and apply pricing, save, refresh totals and release the guard.
+1. Set the recursion guard.
+2. Toggle the pricing bypass on and then off, apply pricing, save, refresh totals and release the guard.
 
 **Refused when**
 
@@ -942,6 +942,8 @@ Maximum value equals points times conversion factor rounded at loyalty amount pr
 
 **Evidence** [pos_payment.js L583–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_payment.js#L583-L661) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-sinv-662"></a>
@@ -970,7 +972,7 @@ Remaining equals selected total less paid. Display its negative when stored chan
 
 **Evidence** [pos_payment.js L681–715](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_payment.js#L681-L715) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1266,7 +1268,7 @@ Average discount equals 100 minus 100 times the adjusted charged value divided b
 
 **Evidence** [sales_invoice.py L566–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L566-L568) `SalesInvoice.on_submit`; [authorization_control.py L163–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_control/authorization_control.py#L163-L185) `AuthorizationControl.validate_approving_authority`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1370,7 +1372,7 @@ Start with zero limit and false bypass. With a customer read its company row, co
 
 **Evidence** [sales_invoice.py L884–903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L884-L903) `SalesInvoice.check_credit_limit`; [customer.py L1064–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1064-L1065) `get_credit_limit`; [customer.py L1068–1069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1068-L1069) `is_sales_order_credit_check_bypassed`; [customer.py L1072–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1072-L1101) `get_credit_limit_settings`; [sales_invoice.py L619–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L619-L624) `SalesInvoice.on_submit`; [customer.py L715–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L715-L728) `check_credit_limit`; [customer.py L941–943](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L941-L943) `get_customer_outstanding`; [customer.py L1022–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1022-L1061) `get_sales_order_outstanding`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1520,7 +1522,7 @@ Paid equals base grand total less payment ledger outstanding. Scheduled overdue 
 
 **Evidence** [sales_invoice.py L921–924](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L921-L924) `SalesInvoice.check_overdue_billing_threshold`; [customer.py L848–859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L848-L859) `get_customer_overdue_amount`; [customer.py L862–889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L862-L889) `get_outstanding_invoices_for_customer`; [customer.py L892–906](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L892-L906) `get_past_due_payable_amounts`; [customer.py L909–918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L909-L918) `get_overdue_portion`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1754,7 +1756,7 @@ For a submitted source, reject a Sales Invoice that is both POS and consolidated
 
 **Tests cited** `TestSalesInvoice.test_ledger_entries_of_return_pos_invoice`, `TestSalesInvoice.test_credit_note_returns_packed_serial_and_batch_items`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1932,7 +1934,7 @@ The client calls two endpoints independently. Each allows only Sales Invoice or 
 
 **Evidence** [sales_and_purchase_return.py L1892–1892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1892-L1892) `<module>`; [sales_and_purchase_return.py L1912–1916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1912-L1916) `validate_returnable_invoice`; [sales_and_purchase_return.py L1920–1925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1920-L1925) `get_invoice_item_returned_qty`; [sales_and_purchase_return.py L1929–1946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1929-L1946) `is_invoice_returnable`; [pos_past_order_summary.js L101–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L101-L146) `<module>`; [pos_past_order_summary.js L479–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_summary.js#L479-L489) `<module>`; [sales_and_purchase_return.py L731–754](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L731-L754) `get_returned_qty_map_for_row`; [sales_and_purchase_return.py L769–781](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L769-L781) `get_returned_qty_map_for_row`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2149,6 +2151,8 @@ For a fresh file prefix the company tax identifier with IT unless already presen
 - The preparation and tax summary steps are detailed in [E-ACC-SINV-722](/kb/rules/e-acc-sinv-6/#e-acc-sinv-722) through [E-ACC-SINV-724](/kb/rules/e-acc-sinv-6/#e-acc-sinv-724).
 
 **Evidence** [hooks.py L473–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L473-L476) `<module>`; [utils.py L345–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L345-L345) `sales_invoice_on_submit`; [utils.py L348–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L348-L375) `prepare_and_attach_invoice`; [utils.py L379–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L379-L384) `generate_single_invoice`; [utils.py L463–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L463-L474) `get_progressive_name_and_number`; [italy.js L1–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/regional/italy.js#L1-L23) `<module>`; [utils.py L406–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L406-L408) `<module>`; [utils.py L470–470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L470-L470) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2516,7 +2520,7 @@ Base write-off equals rounded write-off times conversion rate rounded at base wr
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidated_invoice_keeps_pos_invoice_write_off`, `TestPOSInvoiceMergeLog.test_write_off_flag_of_last_pos_invoice_does_not_write_off_other_sales`, `TestSalesInvoice.test_auto_write_off_amount`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -2571,7 +2575,7 @@ On submitted form refresh offer generation. The action calls the permission-chec
 
 **Evidence** [italy.js L1–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/regional/italy.js#L1-L23) `<module>`; [utils.py L49–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L49-L80) `prepare_invoice`; [utils.py L451–460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L451-L460) `get_unamended_name`; [utils.py L348–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L348-L375) `prepare_and_attach_invoice`; [utils.py L378–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L378-L384) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2679,6 +2683,8 @@ For legacy banker’s rounding, scale by ten to the integer precision, round to 
 The scale is ten raised to the precision. The rounding step is its reciprocal.
 
 **Evidence** [sales_invoice.py L293–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L293-L295) `SalesInvoice`; [taxes_and_totals.py L1375–1385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1375-L1385) `calculate_taxes_and_totals.calculate_write_off_amount`; [data.py L1242–1256](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1256) `rounded`; [data.py L1263–1279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1279) `_bankers_rounding_legacy`; [data.py L1282–1315](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1282-L1315) `_round_away_from_zero`; [data.py L1317–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1317-L1337) `_bankers_rounding`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -3012,15 +3018,18 @@ Unit ratio equals return factor divided by original factor with each false facto
 
 `defaulting` · trigger `called-by:make_inter_company_transaction` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order · confidence high
 
-Require a populated source key and an Address dynamic link with matching parent, linked type and linked name. For each accepted assignment set the target link, overwrite every returned fetched field and render the resulting address into its display field. On sales targets the same customer-linked shipping address undergoes separate checks for shipping and customer address. A failed check leaves that assignment untouched.
+An address is carried to the intercompany target only when the source field is populated and that Address has a dynamic link to the required party. On a purchase target: the source `company_address` (linked to the supplier) becomes `supplier_address`; `dispatch_address_name`, `shipping_address_name` and `customer_address` (each linked to the target company) become `dispatch_address`, `shipping_address` and `billing_address`. On a sales target: the source `supplier_address` (linked to the target company) becomes `company_address`; the source `shipping_address` (linked to the customer) becomes both `shipping_address_name` and `customer_address`, each checked separately. Each accepted assignment sets the target link, overwrites every returned fetched field and renders the address into its display field. A failed check leaves that target field untouched. See [E-ACC-SINV-340](/kb/rules/e-acc-sinv-3/#e-acc-sinv-340) and [E-ACC-SINV-341](/kb/rules/e-acc-sinv-3/#e-acc-sinv-341).
 
 **Conditions**
 
-- The applicable company, supplier or customer dynamic link matches the intended target.
+- The source address field is populated.
+- The Address dynamic link matches the required party type and name.
 
 **Evidence** [sales_invoice.py L3283–3294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3283-L3294) `make_inter_company_transaction.update_details`; [sales_invoice.py L3306–3334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3306-L3334) `make_inter_company_transaction.update_details`; [sales_invoice.py L3351–3366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3351-L3366) `make_inter_company_transaction.update_details`; [sales_invoice.py L3692–3699](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3692-L3699) `update_address`
 
 **Tests cited** `TestSalesInvoice.test_validate_inter_company_transaction_address_links`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

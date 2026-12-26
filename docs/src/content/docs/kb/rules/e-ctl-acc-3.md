@@ -193,7 +193,7 @@ An existing row is left completely untouched when its numeric `rate`, `qty`, `fg
 
 **Evidence** [accounts_controller.py L5251–5287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5251-L5287) `update_child_qty_rate`; [accounts_controller.py L5237–5239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5237-L5239) `update_child_qty_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -279,7 +279,7 @@ Margin = rate − `price_list_rate` above list. Otherwise `discount_amount` = `p
 
 **Evidence** [accounts_controller.py L5334–5362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5334-L5362) `update_child_qty_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -560,7 +560,7 @@ After merging tax rows, target items are indexed by their non-empty `_old_name` 
 
 **Evidence** [accounts_controller.py L5529–5548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5529-L5548) `merge_taxes`; [purchase_invoice.py L2467–2471](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2467-L2471) `make_purchase_receipt`; [purchase_receipt.py L1891–1894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L1891-L1894) `make_purchase_invoice`; [delivery_note.py L1564–1567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1564-L1567) `make_sales_invoice`; [purchase_receipt.py L1904–1904](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L1904-L1904) `make_purchase_invoice`; [delivery_note.py L1581–1581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1581-L1581) `make_sales_invoice`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -646,7 +646,7 @@ The read call for missing company details takes a document type and name, reads 
 
 `defaulting` · trigger `api:erpnext.controllers.accounts_controller.get_missing_company_details` · applies to Accounts transactions · confidence high
 
-The address line returned is `address_line1` of the company's first linked address, ordered primary address first and then oldest first; the list is empty when the caller lacks Address read permission. With no address line and no Address create permission an alert is shown and nothing is returned. If phone, email, the document's company address and the address line are all present and optional details are not needed, the result is false. Otherwise the result holds the logo, website, phone, email, address line, company, document address link and document name.
+The address line returned is `address_line1` of the company's first linked address, ordered primary address first and then oldest first; the list is empty when the caller lacks Address read permission. With no address line and no Address create permission an alert is shown and nothing is returned. If phone, email, the document's company address and the address line are all present and optional details are not needed, the result is false. Otherwise the result holds the logo, website, phone, email, address line, company, document address link and document name. These steps are reached only after the two earlier permission refusals of [E-CTL-ACC-268](/kb/rules/e-ctl-acc-3/#e-ctl-acc-268) (missing phone or email without Company write permission; no company address without write permission on the document type).
 
 **Conditions**
 
@@ -654,6 +654,7 @@ The address line returned is `address_line1` of the company's first linked addre
 - If a new address is needed but creation is forbidden, alert and stop.
 - Return false when required details are complete and optional details are unnecessary.
 - Otherwise return company and document identities, logo, site, phone, email, address line and existing address link.
+- These steps are reached only after the two earlier permission refusals of [E-CTL-ACC-268](/kb/rules/e-ctl-acc-3/#e-ctl-acc-268) (missing phone or email without Company write permission; no company address without write permission on the document type).
 
 **Refused when**
 
@@ -663,7 +664,7 @@ The address line returned is `address_line1` of the company's first linked addre
 
 - A caller without Address read permission is treated as if the company had no address.
 
-**Evidence** [accounts_controller.py L5606–5632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5606-L5632) `get_missing_company_details`; [address.py L372–385](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L372-L385) `get_address_display_list`
+**Evidence** [accounts_controller.py L5606–5632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5606-L5632) `get_missing_company_details`; [address.py L372–385](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L372-L385) `get_address_display_list`; [accounts_controller.py L5590–5604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5590-L5604) `get_missing_company_details`
 
 ---
 
@@ -722,7 +723,7 @@ The server method `update_company_master_and_address` (POST only) first requires
 
 **Evidence** [accounts_controller.py L5648–5684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5648-L5684) `update_company_master_and_address`; [__init__.py L257–296](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/__init__.py#L257-L296) `validate_email_address`
 
-**Audit** round 2: inaccurate
+**Audit** round 2 (before the re-read): inaccurate
 
 ---
 
@@ -1024,15 +1025,16 @@ Item tax templates are rechecked on each core pass unless the check is suppresse
 
 `state` · trigger `called-by:calculate_taxes_and_totals._calculate` · applies to Transactions with items and taxes · confidence high
 
-When the valid templates for a row's tax category form a non-empty list that does not contain the current template, the template is replaced by a fresh selection (the item's own taxes first, then each group up the tree) and the user is told which row changed. When the list is empty the current template is kept, even if it is expired or out of range. If the replacement happens while a Grand Total discount has already been applied, one full recalculation with the check suppressed is requested.
+When the valid templates for a row's tax category form a non-empty list that does not contain the current template, the template is replaced by a fresh selection (the item's own taxes first, then each group up the tree) and the user is told which row changed. When the list is empty the current template is kept, even if it is expired or out of range. If the replacement happens while a Grand Total discount has already been applied, one full recalculation with the check suppressed is requested. The replacement is part of the template check of [E-CTL-ACC-282](/kb/rules/e-ctl-acc-3/#e-ctl-acc-282), so it does not happen when that check is suppressed or on a return with `return_against`.
 
 **Conditions**
 
 - Only for a nonempty valid set excluding the current template replace it using the item lookup and notify with row.
 - Request a full retry only during an applied Grand Total discount.
 - After the item loop check template usability.
+- The replacement is part of the template check of [E-CTL-ACC-282](/kb/rules/e-ctl-acc-3/#e-ctl-acc-282), so it does not happen when that check is suppressed or on a return with `return_against`.
 
-**Evidence** [taxes_and_totals.py L138–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L138-L153) `calculate_taxes_and_totals.validate_item_tax_template`; [get_item_details.py L987–997](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L987-L997) `get_item_tax_template`
+**Evidence** [taxes_and_totals.py L138–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L138-L153) `calculate_taxes_and_totals.validate_item_tax_template`; [get_item_details.py L987–997](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L987-L997) `get_item_tax_template`; [taxes_and_totals.py L102–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L102-L107) `calculate_taxes_and_totals.validate_item_tax_template`
 
 **Tests cited** `TestSalesInvoice.test_item_tax_template_change_with_grand_total_discount`
 
@@ -1058,6 +1060,8 @@ After the item loop, and only when the document action is save or submit and it 
 
 **Evidence** [taxes_and_totals.py L155–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L155-L175) `calculate_taxes_and_totals.validate_item_tax_templates_are_usable`; [taxes_and_totals.py L177–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L177-L186) `calculate_taxes_and_totals.get_changed_item_tax_templates`; [taxes_and_totals.py L102–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L102-L107) `calculate_taxes_and_totals.validate_item_tax_template`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-285"></a>
@@ -1078,7 +1082,7 @@ On every core pass, the `item_tax_rate` of each document item is replaced with t
 
 **Evidence** [taxes_and_totals.py L188–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L188-L194) `calculate_taxes_and_totals.update_item_tax_map`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1100,7 +1104,7 @@ If the document currency is empty or equals the company currency, the currency i
 
 **Evidence** [taxes_and_totals.py L196–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L196-L210) `calculate_taxes_and_totals.validate_conversion_rate`; [accounts_controller.py L3962–3972](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3962-L3972) `validate_conversion_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1159,19 +1163,20 @@ Blanket basis = round(`blanket_order_rate` × (`conversion_factor` or 1), `price
 
 `calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_item_values` · applies to Transactions with items and taxes · confidence high
 
-When pricing rules apply, the row's margin is cleared and each rule is then processed in order. A percentage margin applies in any currency; an amount margin applies only when the rule's currency equals the document's; other rules leave the margin alone. A later rule replaces the margin unless it has `apply_multiple_pricing_rules`, in which case the margins are added. If the two margin types differ, the percentage one is first converted to an amount using the row's `price_list_rate`, and the result is an Amount margin.
+When pricing rules apply, the row's margin is cleared and each rule is then processed in order. A percentage margin applies in any currency; an amount margin applies only when the rule's currency equals the document's; other rules leave the margin alone. A later rule replaces the margin unless it has `apply_multiple_pricing_rules`, in which case the margins are added. If the two margin types differ, the percentage one is first converted to an amount using the row's `price_list_rate`, and the result is an Amount margin. None of this happens when the base rate of the row is zero: margin and discounts are cleared and pricing stops earlier ([E-CTL-ACC-288](/kb/rules/e-ctl-acc-3/#e-ctl-acc-288)).
 
 **Conditions**
 
 - With applied rules clear margin then process in order.
 - Accept percentages regardless of currency and amounts only in matching currency.
 - Replace the prior margin unless multiple rules are enabled with nonnull previous value.
+- None of this happens when the base rate of the row is zero: margin and discounts are cleared and pricing stops earlier ([E-CTL-ACC-288](/kb/rules/e-ctl-acc-3/#e-ctl-acc-288)).
 
 **Formula**
 
 Converted amount = percentage × `price_list_rate` / 100.
 
-**Evidence** [taxes_and_totals.py L229–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L229-L235) `calculate_taxes_and_totals.calculate_item_rate`; [pricing_rule.py L831–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L831-L850) `apply_pricing_rule_margin`
+**Evidence** [taxes_and_totals.py L229–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L229-L235) `calculate_taxes_and_totals.calculate_item_rate`; [pricing_rule.py L831–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L831-L850) `apply_pricing_rule_margin`; [taxes_and_totals.py L223–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L223-L227) `calculate_taxes_and_totals.calculate_item_rate`
 
 ---
 
@@ -1215,7 +1220,7 @@ Percentage result = base × (1 + `margin_rate_or_amount` / 100). Other typed res
 
 `calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_item_values` · applies to Transactions with items and taxes · confidence high
 
-Convert a positive percentage to discount amount at discount precision. Prefer the computed rate with rules or if entered rate is falsy without `keep_zero_rate`. Preserve a matching entered rate. For other entered rates above base use an Amount margin equal to rounded excess at margin precision and clear discounts. At or below base clear margin, set rate with margin to base and use the rounded gap as fixed discount with zero percentage.
+Convert a positive percentage to discount amount at discount precision. Prefer the computed rate with rules or if entered rate is falsy without `keep_zero_rate`. Preserve a matching entered rate. For other entered rates above base use an Amount margin equal to rounded excess at margin precision and clear discounts. At or below base clear margin, set rate with margin to base and use the rounded gap as fixed discount with zero percentage. None of this happens when the base rate of the row is zero: margin and discounts are cleared and pricing stops earlier ([E-CTL-ACC-288](/kb/rules/e-ctl-acc-3/#e-ctl-acc-288)).
 
 **Conditions**
 
@@ -1223,6 +1228,7 @@ Convert a positive percentage to discount amount at discount precision. Prefer t
 - Preserve a matching entered rate.
 - For other entered rates above base use an Amount margin equal to rounded excess at margin precision and clear discounts.
 - At or below base clear margin, set rate with margin to base and use the rounded gap as fixed discount with zero percentage.
+- None of this happens when the base rate of the row is zero: margin and discounts are cleared and pricing stops earlier ([E-CTL-ACC-288](/kb/rules/e-ctl-acc-3/#e-ctl-acc-288)).
 
 **Steps**
 
@@ -1242,7 +1248,7 @@ Convert a positive percentage to discount amount at discount precision. Prefer t
 
 Computed rate = round(`rate_with_margin` − `discount_amount`, rate precision). Percentage discount = `rate_with_margin` × `discount_percentage` / 100.
 
-**Evidence** [taxes_and_totals.py L235–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L235-L263) `calculate_taxes_and_totals.calculate_item_rate`
+**Evidence** [taxes_and_totals.py L235–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L235-L263) `calculate_taxes_and_totals.calculate_item_rate`; [taxes_and_totals.py L223–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L223-L227) `calculate_taxes_and_totals.calculate_item_rate`
 
 ---
 
@@ -1270,7 +1276,7 @@ Item preparation is skipped for a consolidated document and on the recalculation
 
 **Evidence** [taxes_and_totals.py L275–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L275-L290) `calculate_taxes_and_totals.calculate_item_values`; [document.py L2056–2080](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2056-L2080) `Document.round_floats_in`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1566,7 +1572,7 @@ Raw net = (amount − total per-unit intercept × quantity) / (1 + total slope).
 
 **Tests cited** `TestSalesInvoice.test_inclusive_tax_net_amount_rounding`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1604,7 +1610,7 @@ Fraction = tax rate / 100. Reference index = integer `row_id` − 1.
 
 **Evidence** [taxes_and_totals.py L482–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L482-L508) `calculate_taxes_and_totals.get_current_tax_fraction`; [taxes_and_totals.py L519–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L519-L523) `calculate_taxes_and_totals.get_current_tax_fraction`; [taxes_and_totals.py L525–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L525-L532) `calculate_taxes_and_totals._get_tax_rate`; [get_item_details.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L50-L50) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1630,7 +1636,7 @@ On Item Quantity: intercept = rate. Custom: intercept = rate / 100 × base / (`q
 
 **Evidence** [taxes_and_totals.py L490–495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L490-L495) `calculate_taxes_and_totals.get_current_tax_fraction`; [taxes_and_totals.py L509–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L509-L523) `calculate_taxes_and_totals.get_current_tax_fraction`; [taxes_and_totals.py L525–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L525-L532) `calculate_taxes_and_totals._get_tax_rate`; [get_item_details.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L50-L50) `<module>`; [taxes_and_totals.py L821–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L821-L829) `calculate_taxes_and_totals.get_item_taxable_base`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1684,7 +1690,7 @@ Each total = sum of corresponding working item values.
 
 **Tests cited** `TestSalesInvoice.test_inclusive_tax_net_amount_rounding`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1713,7 +1719,7 @@ Skip point-of-sale transactions and absent shipping rules. Otherwise apply the s
 
 **Evidence** [taxes_and_totals.py L548–557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L548-L557) `calculate_taxes_and_totals.calculate_shipping_charges`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -1893,7 +1899,7 @@ Difference = round(signed `base_tax_amount_after_discount_amount` − summed det
 
 **Evidence** [taxes_and_totals.py L678–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L678-L730) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L1575–1580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1575-L1580) `ignore_item_wise_tax_details`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2035,7 +2041,7 @@ Custom tax = resolved base × tax rate / 100.
 
 **Evidence** [taxes_and_totals.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L791-L800) `calculate_taxes_and_totals.get_current_tax_and_net_amount`; [taxes_and_totals.py L802–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L802-L829) `calculate_taxes_and_totals.get_item_taxable_base`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2150,6 +2156,8 @@ Both base taxes = round(fixed amount, `base_tax_amount` precision).
 
 **Evidence** [taxes_and_totals.py L888–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L888-L894) `calculate_taxes_and_totals.set_fixed_base_tax_amount`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-321"></a>
@@ -2215,7 +2223,7 @@ With tax rows add the stored difference to the numeric last cumulative total. Ro
 
 **Tests cited** `TestSalesInvoice.test_inclusive_tax_net_amount_rounding`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2463,13 +2471,14 @@ Clear each working item's distributed discount. With no amount reset base discou
 
 `calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_discounted_totals` · applies to Transactions with items and taxes · confidence high
 
-Only with a nonzero distribution total adjust working items. For Grand Total with inclusive taxes and row rounding off use available raw net, track cumulative values per sorted tax map and retain adjusted raw net. Otherwise use rounded net, one shared group and clear raw net. Round adjusted net at item net precision and assign old stored net less this rounded value at distributed precision. The grouping choice uses Accounts Settings.`round_row_wise_tax`. A zero denominator skips distribution and the applied recalculation.
+Only with a nonzero distribution total adjust working items. For Grand Total with inclusive taxes and row rounding off use available raw net, track cumulative values per sorted tax map and retain adjusted raw net. Otherwise use rounded net, one shared group and clear raw net. Round adjusted net at item net precision and assign old stored net less this rounded value at distributed precision. The grouping choice uses Accounts Settings.`round_row_wise_tax`. A zero denominator skips distribution and the applied recalculation. Distribution is reached only when `discount_amount` is non-zero and the discount is not a Grand Total cash or non-trade discount (`is_cash_or_non_trade_discount`), which only marks the discount as applied.
 
 **Conditions**
 
 - Only with a nonzero distribution total adjust working items.
 - For Grand Total with inclusive taxes and row rounding off use available raw net, track cumulative values per sorted tax map and retain adjusted raw net.
 - Otherwise use rounded net, one shared group and clear raw net.
+- Distribution is reached only when `discount_amount` is non-zero and the discount is not a Grand Total cash or non-trade discount (`is_cash_or_non_trade_discount`), which only marks the discount as applied.
 
 **Steps**
 
@@ -2492,7 +2501,7 @@ Only with a nonzero distribution total adjust working items. For Grand Total wit
 
 Adjusted net = selected net − document discount × selected net / distribution total.
 
-**Evidence** [taxes_and_totals.py L1093–1127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1093-L1127) `calculate_taxes_and_totals.apply_discount_amount`; [taxes_and_totals.py L38–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L38-L46) `calculate_taxes_and_totals.__init__`; [taxes_and_totals.py L48–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L48-L51) `calculate_taxes_and_totals.filter_rows`; [taxes_and_totals.py L1149–1153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1149-L1153) `calculate_taxes_and_totals.apply_discount_amount`
+**Evidence** [taxes_and_totals.py L1093–1127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1093-L1127) `calculate_taxes_and_totals.apply_discount_amount`; [taxes_and_totals.py L38–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L38-L46) `calculate_taxes_and_totals.__init__`; [taxes_and_totals.py L48–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L48-L51) `calculate_taxes_and_totals.filter_rows`; [taxes_and_totals.py L1149–1153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1149-L1153) `calculate_taxes_and_totals.apply_discount_amount`; [taxes_and_totals.py L1080–1080](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1080-L1080) `calculate_taxes_and_totals.apply_discount_amount`; [taxes_and_totals.py L1089–1091](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1089-L1091) `calculate_taxes_and_totals.apply_discount_amount`
 
 **Tests cited** `TestSalesInvoice.test_inclusive_tax_net_amount_rounding`
 
@@ -2607,7 +2616,7 @@ Skip cancelled invoices. Sum individually rounded allocations and round again at
 
 **Evidence** [taxes_and_totals.py L1202–1239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1202-L1239) `calculate_taxes_and_totals.calculate_total_advance`; [taxes_and_totals.py L67–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L67-L68) `calculate_taxes_and_totals.calculate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2626,7 +2635,7 @@ Outstanding calculation first recalculates paid amounts for a Sales Invoice. It 
 
 **Evidence** [taxes_and_totals.py L1252–1268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1252-L1268) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1241–1250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1241-L1250) `calculate_taxes_and_totals.is_internal_invoice`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -2636,28 +2645,31 @@ Outstanding calculation first recalculates paid amounts for a Sales Invoice. It 
 
 `calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_total_advance` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-Skip internal invoices and linked non-POS returns without self-outstanding. Round grand total, advances and write-off and convert write-off. Prefer rounded then grand total independently in each currency. Use transaction values when party currency matches invoice, otherwise base amounts with base total rounded first. Round result at corresponding grand precision. Round write-off at source precision before conversion and at base precision after conversion.
+For a Sales Invoice the paid amounts are first re-totalled (`calculate_paid_amount`). For an internal invoice, and for a return with `return_against` that is not point of sale and has `update_outstanding_for_self` off, `outstanding_amount` is set to 0 and nothing more is computed ([E-CTL-ACC-336](/kb/rules/e-ctl-acc-3/#e-ctl-acc-336)). Otherwise, for Sales Invoice and Purchase Invoice the amount due is computed as follows. Round grand total, advances and write-off and convert write-off. Prefer rounded then grand total independently in each currency. Use transaction values when party currency matches invoice, otherwise base amounts with base total rounded first. Round result at corresponding grand precision. Round write-off at source precision before conversion and at base precision after conversion.
 
 **Conditions**
 
-- Skip internal invoices and linked non-POS returns without self-outstanding.
+- For an internal invoice or a linked non-POS return without self-outstanding, set `outstanding_amount` to 0 and stop.
 - Use transaction values when party currency matches invoice, otherwise base amounts with base total rounded first.
 - Round write-off at source precision before conversion and at base precision after conversion.
 
 **Steps**
 
-1. Skip internal invoices and linked non-POS returns without self-outstanding.
-2. Round grand total, advances and write-off and convert write-off.
-3. Prefer rounded then grand total independently in each currency.
-4. Use transaction values when party currency matches invoice, otherwise base amounts with base total rounded first.
-5. Round result at corresponding grand precision.
-6. Round write-off at source precision before conversion and at base precision after conversion.
+1. For a Sales Invoice, run `calculate_paid_amount` first.
+2. For an internal invoice or a linked non-POS return without self-outstanding, set `outstanding_amount` to 0 and stop.
+3. Round grand total, advances and write-off and convert write-off.
+4. Prefer rounded then grand total independently in each currency.
+5. Use transaction values when party currency matches invoice, otherwise base amounts with base total rounded first.
+6. Round result at corresponding grand precision.
+7. Round write-off at source precision before conversion and at base precision after conversion.
 
 **Formula**
 
 Due = selected total − `total_advance` − selected write-off.
 
 **Evidence** [taxes_and_totals.py L1270–1288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1270-L1288) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1252–1268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1252-L1268) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1241–1250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1241-L1250) `calculate_taxes_and_totals.is_internal_invoice`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`; [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2700,12 +2712,13 @@ Skip internal invoices and linked non-POS returns without self-outstanding. For 
 
 `state` · trigger `called-by:calculate_taxes_and_totals.calculate_total_advance` · applies to Sales Invoice · confidence high
 
-Only for consolidated point-of-sale Sales Invoice with profile enable automatic write-off when the profile limit is nonzero and absolute outstanding does not exceed it. Otherwise retain the existing flag.
+Only for consolidated point-of-sale Sales Invoice with profile enable automatic write-off when the profile limit is nonzero and absolute outstanding does not exceed it. Otherwise retain the existing flag. This step is not reached when the outstanding calculation stops early for an internal invoice or a linked non-POS return without self-outstanding ([E-CTL-ACC-336](/kb/rules/e-ctl-acc-3/#e-ctl-acc-336)).
 
 **Conditions**
 
 - Only for consolidated point-of-sale Sales Invoice with profile enable automatic write-off when the profile limit is nonzero and absolute outstanding does not exceed it.
 - Otherwise retain the existing flag.
+- This step is not reached when the outstanding calculation stops early for an internal invoice or a linked non-POS return without self-outstanding ([E-CTL-ACC-336](/kb/rules/e-ctl-acc-3/#e-ctl-acc-336)).
 
 **Settings**
 
@@ -2716,7 +2729,7 @@ Only for consolidated point-of-sale Sales Invoice with profile enable automatic 
 - The flag is set after the outstanding amount is stored; the write-off step that follows then writes the balance off ([E-CTL-ACC-342](/kb/rules/e-ctl-acc-3/#e-ctl-acc-342)).
 - The absolute balance is compared, so a small negative balance also qualifies.
 
-**Evidence** [taxes_and_totals.py L1321–1331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1321-L1331) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1238–1239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1238-L1239) `calculate_taxes_and_totals.calculate_total_advance`
+**Evidence** [taxes_and_totals.py L1321–1331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1321-L1331) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1238–1239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1238-L1239) `calculate_taxes_and_totals.calculate_total_advance`; [taxes_and_totals.py L1259–1268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1259-L1268) `calculate_taxes_and_totals.calculate_outstanding_amount`
 
 ---
 
@@ -2754,6 +2767,8 @@ Sum numeric payments and their unrounded conversions only for point-of-sale. Oth
 
 **Evidence** [taxes_and_totals.py L1333–1350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1333-L1350) `calculate_taxes_and_totals.calculate_paid_amount`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-341"></a>
@@ -2774,7 +2789,7 @@ Change = round(payment − corresponding rounded or grand total, change field pr
 
 **Evidence** [taxes_and_totals.py L1352–1373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1352-L1373) `calculate_taxes_and_totals.calculate_change_amount`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2841,7 +2856,7 @@ Payable = (rounded total or grand total) − converted advance − write-off.
 
 **Evidence** [taxes_and_totals.py L1390–1428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1390-L1428) `calculate_taxes_and_totals.set_total_amount_to_default_mop`; [taxes_and_totals.py L1252–1268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1252-L1268) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1241–1250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1241-L1250) `calculate_taxes_and_totals.is_internal_invoice`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`; [taxes_and_totals.py L1290–1319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1290-L1319) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1333–1350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1333-L1350) `calculate_taxes_and_totals.calculate_paid_amount`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2966,7 +2981,7 @@ Tax = sum of round(`net_amount` × rounded rate / 100, tax precision).
 
 **Evidence** [taxes_and_totals.py L1501–1503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1501-L1503) `update_itemised_tax_data`; [hooks.py L720–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L720-L726) `<module>`; [utils.py L9–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/united_arab_emirates/utils.py#L9-L57) `update_itemised_tax_data`; [taxes_and_totals.py L1512–1519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1512-L1519) `get_itemised_tax_breakup_data`; [taxes_and_totals.py L1522–1554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1522-L1554) `get_itemised_tax`; [taxes_and_totals.py L1387–1388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1387-L1388) `calculate_taxes_and_totals.set_item_wise_tax_breakup`; [taxes_and_totals.py L1457–1483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1457-L1483) `get_itemised_tax_breakup_html`; [taxes_and_totals.py L1507–1508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1507-L1508) `get_itemised_tax_breakup_header`; [taxes_and_totals.py L53–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L53-L71) `calculate_taxes_and_totals.calculate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3014,7 +3029,7 @@ Displayed tax = `tax_amount` rounded to supplied precision.
 
 **Evidence** [taxes_and_totals.py L1562–1567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1562-L1567) `get_rounded_tax_amount`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3373,7 +3388,7 @@ rate_with_margin = round(basis × (1 + margin_rate_or_amount / 100)) for Percent
 
 **Evidence** [taxes_and_totals.js L16–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L16-L48) `TaxesAndTotals.apply_pricing_rule_on_item`; [transaction.js L991–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L991-L1019) `TransactionController.price_list_rate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 

@@ -199,7 +199,7 @@ For each field, cumulative amount = round(original amount × running percentage 
 
 **Evidence** [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `PaymentEntry.make_gl_entries`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [general_ledger.py L210–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L210-L245) `distribute_gl_based_on_cost_center_allocation`; [general_ledger.py L248–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L248-L255) `<module>`; [general_ledger.py L257–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L257-L280) `split_gl_entry_by_cost_center_allocation`; [general_ledger.py L283–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L283-L308) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -280,7 +280,7 @@ For net posting after sign correction, debit = max(corrected debit − corrected
 
 **Tests cited** `TestPaymentEntry.test_payment_against_negative_sales_invoice`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -902,6 +902,8 @@ Scale = ten raised to integer precision. Epsilon = two raised to (base-two logar
 
 **Evidence** [payment_entry.js L1300–1308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1300-L1308) `<module>`; [payment_entry.js L1690–1718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1690-L1718) `<module>`; [number_format.js L8–46](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L46) `<module>`; [number_format.js L77–88](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L77-L88) `<module>`; [number_format.js L182–206](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L182-L206) `<module>`; [number_format.js L208–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L208-L265) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-535"></a>
@@ -1060,6 +1062,8 @@ The party block of a Payment Entry is declared with these types, visibility cond
 11. `contact_email` is a Data validated as Email; read-only, shown only when there is a `contact_person` or an Employee party, and `contact_email` is filled.
 
 **Evidence** [payment_entry.json L170–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L170-L223) `<module>`; [payment_entry.json L536–542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L536-L542) `<module>`; [payment_entry.json L577–584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L577-L584) `<module>`; [payment_entry.json L693–701](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L693-L701) `<module>`; [payment_entry.json L716–725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L716-L725) `<module>`; [payment_entry.json L736–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L736-L742) `<module>`; [payment_entry.py L68–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L68-L156) `PaymentEntry`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1435,6 +1439,7 @@ For a company in India, building the payment ledger map also reverses GST paid o
 - A reversal larger than the outstanding by 1 or less is tolerated.
 - Reposting the recreated payment ledger row uses the advance adjustment flag and does not update outstanding.
 - The limit check uses the reference row outstanding amount, looked up live when the row has none; in a reconciliation posting the allocation is first added back.
+- When the payment is cancelled, `make_gl_entries` rebuilds the map and this override returns no rows for a reference already posted, so the reversal routine never sees them.
 
 **Formula**
 
@@ -1444,9 +1449,11 @@ Share = round(account tax total × base allocation / (base paid amount − inclu
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| general | Each GST account for its share | Party account of the reference for the total share | Proportionate GST on the allocation | Reversed with the rest of the payment map on cancellation |
+| general | Each GST account for its share | Party account of the reference for the total share | Proportionate GST on the allocation | No reversing entry is generated for these rows. On cancellation the rebuilt payment map omits them because the general entries already exist. They are flagged cancelled with all general rows of the voucher when the immutable ledger is off; with it on they stay unreversed. |
 
-**Evidence** [payment_entry.py L1515–1517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1515-L1517) `PaymentEntry.build_gl_map`; [payment_entry.py L3940–3942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3940-L3942) `add_regional_gl_entries`; [hooks.py L378–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L378-L379) `<module>`; [hooks.py L401–403](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L401-L403) `<module>`; [payment_entry.py L162–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L162-L171) `update_gl_for_advance_gst_reversal`; [payment_entry.py L173–286](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L173-L286) `_get_gl_for_advance_gst_reversal`; [payment_entry.py L289–346](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L289-L346) `get_proportionate_taxes_for_reversal`
+**Evidence** [payment_entry.py L1515–1517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1515-L1517) `PaymentEntry.build_gl_map`; [payment_entry.py L3940–3942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3940-L3942) `add_regional_gl_entries`; [hooks.py L378–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L378-L379) `<module>`; [hooks.py L401–403](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L401-L403) `<module>`; [payment_entry.py L162–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L162-L171) `update_gl_for_advance_gst_reversal`; [payment_entry.py L173–286](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L173-L286) `_get_gl_for_advance_gst_reversal`; [payment_entry.py L289–346](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L289-L346) `get_proportionate_taxes_for_reversal`; [payment_entry.py L1532–1538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1538) `PaymentEntry.make_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [general_ledger.py L902–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L902-L911) `set_as_cancel`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1595,11 +1602,11 @@ The Payment Request button on a source form first fetches the unclaimed payment 
 
 **Conditions**
 
-- The button is offered to a user who may create a Payment Request.
-- On a Sales Order the order is not Closed and `per_billed` is below 100 plus the over-billing allowance.
-- On a Sales Invoice `outstanding_amount` is above zero.
-- On a Purchase Order `per_billed` is below 100.
-- On a Purchase Invoice the invoice is submitted, has a positive outstanding amount, is not a return and is not on hold.
+- The button is offered to a user who may create a Payment Request, and only on a submitted source document.
+- On a Sales Order the order is not Closed and `per_billed` is below 100 plus the over-billing allowance; an order On Hold still offers it.
+- On a Sales Invoice the invoice is not a return and `outstanding_amount` is above zero.
+- On a Purchase Order the order is neither Closed nor On Hold and `per_billed` is below 100.
+- On a Purchase Invoice the invoice has a positive outstanding amount, is not a return and is not on hold.
 
 **Settings**
 
@@ -1610,7 +1617,9 @@ The Payment Request button on a source form first fetches the unclaimed payment 
 
 - The dialog does not proceed when no schedule is selected, and asks the user to select one.
 
-**Evidence** [transaction.js L491–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L491-L545) `<module>`; [transaction.js L600–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L600-L634) `<module>`; [sales_order.js L1205–1212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1205-L1212) `<module>`; [sales_order.js L1032–1033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1032-L1033) `<module>`; [sales_invoice.js L144–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L144-L150) `<module>`; [purchase_order.js L435–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L435-L441) `<module>`; [purchase_invoice.js L144–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L144-L155) `<module>`; [accounts_settings.json L732–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L732-L735) `<module>`; [payment_request.py L1492–1505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1492-L1505) `get_available_payment_schedules`
+**Evidence** [transaction.js L491–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L491-L545) `<module>`; [transaction.js L600–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L600-L634) `<module>`; [sales_order.js L1205–1212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1205-L1212) `<module>`; [sales_order.js L1032–1033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1032-L1033) `<module>`; [sales_invoice.js L144–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L144-L150) `<module>`; [purchase_order.js L435–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L435-L441) `<module>`; [purchase_invoice.js L144–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L144-L155) `<module>`; [accounts_settings.json L732–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L732-L735) `<module>`; [payment_request.py L1492–1505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1492-L1505) `get_available_payment_schedules`; [sales_order.js L989–989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L989-L989) `<module>`; [sales_invoice.js L102–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L102-L102) `<module>`; [purchase_order.js L310–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L310-L310) `<module>`; [purchase_order.js L374–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L374-L375) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

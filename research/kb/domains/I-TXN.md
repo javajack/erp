@@ -74,7 +74,7 @@ The separate virtual-field hooks run on load and before print. The nine detailed
 3. Distinguish an empty response, which preserves existing values, from explicit empty taxes, which replace them. Payment Entry returns before template selection. Check exclusion reason, equal registrations and unpaid export tax under I-TXN-086. Non-sales types, including movements and subcontracting using sales templates, always clear for Registered Composition. They also clear for a missing party registration unless reverse charge applies. Try the explicit category before the enabled geographic default. Fetching rows requires selection permission (I-TXN-082 to I-TXN-088, I-TXN-266).
 4. Before validation fill a missing destination and consider automatic reverse charge. If the framework supplies a new document’s missing party address later, replace taxes and recompute totals only if the fresh place changed (I-TXN-044 to I-TXN-050).
 5. Reclassify tax heads and item treatments. Validate required fields, registrations, geography, charge basis and signs. Allocate charges to lines, compute and balance the item details, then check treatment against actual rates (I-TXN-051 to I-TXN-078, I-TXN-091 to I-TXN-110).
-6. Before a submitted address edit refresh dependent registration and category. Compare the derived scope flag without writing it, even on an unchanged address. Reject a scope transition, then check electronic locks and the sales filing cutoff before rerunning tax tests. The system checks existing accounts without replacing the template. An adjacent hook reevaluates electronic status and preserves a failed or retry state if the invoice still needs generation (I-TXN-119 to I-TXN-122, I-TXN-263).
+6. Before a submitted address edit refresh dependent registration and category. Compare the derived scope flag without writing it, even on an unchanged address. Reject a scope transition, then check electronic locks and the sales filing cutoff before rerunning tax tests. The system checks existing accounts without replacing the template. An adjacent hook reevaluates electronic status and preserves a failed or retry state if the invoice still needs generation (I-TXN-119 to I-TXN-122, I-TXN-263). A marked item update on a submitted order or quotation takes a different path: it reruns the item, classification and account checks, rebuilds taxable values and reallocates item GST, including the one-unit tolerance, without the address synchronization (I-TXN-106, I-TXN-109, I-TXN-118).
 
 ### Decide who carries input GST
 
@@ -145,6 +145,8 @@ The table gives ordinary directions. A return interchanges debit and credit for 
 | Full cancellation | Original credits | Original debits | Preserve currency values. Immutable accounting dates active compensating rows at cancellation. Ordinary reversals retain dates and carry cancellation flags. | I-TXN-269 to I-TXN-270 |
 
 A receipt never performs the invoice’s input reversal. Invoice processing also distinguishes ordinary expenses from asset, liability and equity account roots. Posting requires the GST expense default as soon as the document contains restricted value, even if a later branch does not transfer a particular line. Preserve both clearing entries for audit (I-TXN-148 to I-TXN-155).
+
+Cancelling a voucher is refused when a closed Accounting Period, the account freeze date or a submitted Period Closing Voucher covers the relevant date; an opening entry is also refused once any Period Closing Voucher is submitted (I-TXN-269).
 
 ## Validations by document
 

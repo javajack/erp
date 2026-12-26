@@ -49,7 +49,7 @@ Invoke configured resolvers in order and merge returned mappings with later keys
 
 **Tests cited** `TestTransaction.test_gst_tax_invoice_print`, `TestTransaction.test_ecommerce_supply_type_virtual_field`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -69,7 +69,7 @@ For the nine breakup subscriptions in [I-TXN-123](/kb/rules/i-txn-2/#i-txn-123),
 
 **Tests cited** `TestTransaction.test_gst_tax_invoice_print`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -88,6 +88,8 @@ Return the section 9(5) payment category under reverse charge and the section 52
 **Evidence** [virtual_fields.py L32–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/virtual_fields.py#L32-L33) `resolve_ecommerce_supply_type`; [transaction.py L2228–2235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2228-L2235) `get_ecommerce_supply_type`; [gstr1.py L43–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L43-L44) `<module>`; [hooks.py L142–144](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L142-L144) `<module>`
 
 **Tests cited** `TestTransaction.test_ecommerce_supply_type_virtual_field`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -131,7 +133,7 @@ Use the purchase invoice ineligibility calculation on the receipt and expose the
 
 **Tests cited** `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice_for_ineligible_pos`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -159,7 +161,7 @@ Stop on explicit false from shared validation. Check import codes, set ineligibi
 
 **Tests cited** `TestPurchaseInvoice.test_itc_classification`, `TestPurchaseInvoice.test_validate_invoice_length`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -203,7 +205,7 @@ Clear `itc_classification` for an exclusion. Otherwise use the first applicable 
 
 **Tests cited** `TestPurchaseInvoice.test_itc_classification`, `TestPurchaseInvoice.test_oidar_supplier_itc_classification`, `TestPurchaseInvoice.test_service_and_goods_import_invoice_itc_classification`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -273,7 +275,7 @@ For a new distributor supplier invoice direct the user to an ISD Recipient Invoi
 
 **Evidence** [purchase_invoice.py L195–208](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L195-L208) `notify_isd_invoice_creation`; [purchase_invoice.py L211–231](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L211-L231) `notify_goods_in_isd_invoice`; [__init__.py L93–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L93-L93) `<module>`; [__init__.py L1530–1530](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1530-L1530) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -323,7 +325,7 @@ Require a populated `bill_no`. A generated draft with mandatory checks suppresse
 
 **Tests cited** `TestPurchaseInvoice.test_bill_no_required_on_submit_of_generated_draft`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -424,6 +426,8 @@ For GST Inward Supply records linked by that document type and name blank `match
 
 **Evidence** [purchase_invoice.py L113–123](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L113-L123) `on_cancel`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-142"></a>
@@ -443,7 +447,7 @@ Return empty text if any prerequisite fails. An item marked `is_ineligible_for_i
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_update_stock`, `TestIneligibleITC.test_purchase_invoice_with_ineligible_pos`, `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice_for_ineligible_pos`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -467,7 +471,7 @@ Before save and again before submission invoke the document’s valuation method
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_update_stock`, `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -522,7 +526,7 @@ Reset the document marker and index typed tax rows by type, last account winning
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_update_stock`, `TestIneligibleITC.test_purchase_invoice_with_ineligible_pos`, `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice_for_ineligible_pos`, `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice_for_non_perpetual_stock`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -551,7 +555,7 @@ Restricted amount = sum of absolute central, state, integrated and both cess amo
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_update_stock`, `TestIneligibleITC.test_purchase_invoice_with_ineligible_pos`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -705,6 +709,8 @@ Fixed assets take the company and category fixed asset account or capital work i
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_update_stock`, `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-152"></a>
@@ -786,7 +792,7 @@ Make the expense transfer with a debit against `asset_received_but_not_billed` f
 
 **Tests cited** `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice`, `TestIneligibleITC.test_purchase_receipt_returns`, `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice_for_non_perpetual_stock`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -808,6 +814,7 @@ Find the first stock account row at the exact item cost center and subtract rest
 - The match requires the ledger row cost center to equal the row cost center exactly; a row without a cost center matches only ledger rows without one, and otherwise new fallback legs are appended at the common cost center.
 - An existing row is reduced even below zero. The receipt then merges similar entries and moves a negative debit or credit to the other side.
 - The changes made to existing rows are applied to the transaction-currency value as the amount divided by the conversion rate, without rounding.
+- The appended fallback legs are built without passing the item row to `get_gl_dict`, so their accounting dimensions come from the document and not from the item, unlike the expense debit of `make_gst_expense_entry`, which passes the item. The appended stock leg also has no `against` account.
 
 **Ledger effects**
 
@@ -815,11 +822,11 @@ Find the first stock account row at the exact item cost center and subtract rest
 |---|---|---|---|---|
 | general | Default expense or stock received but not billed | Stock destination by debit reduction or credit | Absolute restricted tax in base and account currency, divided by conversion rate or one for transaction currency. | Returns reduce stock credit or add stock debit and increase expense credit. No cancellation branch exists. For voucher cancellation see I-TXN-269. |
 
-**Evidence** [ineligible_itc.py L205–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L205-L279) `IneligibleITC.reverse_stock_adjustment_entry`; [ineligible_itc.py L21–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L21-L30) `IneligibleITC.__init__`; [purchase_receipt.py L471–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L471-L473) `<module>`; [general_ledger.py L418–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L418-L424) `<module>`
+**Evidence** [ineligible_itc.py L205–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L205-L279) `IneligibleITC.reverse_stock_adjustment_entry`; [ineligible_itc.py L21–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L21-L30) `IneligibleITC.__init__`; [purchase_receipt.py L471–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L471-L473) `<module>`; [general_ledger.py L418–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L418-L424) `<module>`; [ineligible_itc.py L154–201](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L154-L201) `IneligibleITC.make_gst_expense_entry`; [accounts_controller.py L1729–1741](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1729-L1741) `<module>`
 
 **Tests cited** `TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice`, `TestIneligibleITC.test_purchase_receipt_returns`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -848,7 +855,7 @@ Customs `valuation_rate` = restricted tax, negated for a return.
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_bill_of_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -873,7 +880,7 @@ Make the expense transfer only for rows that are neither stock nor fixed assets.
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_bill_of_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -902,7 +909,7 @@ Added charge total = sum of matching nonzero valuation rates over target rows.
 
 **Tests cited** `TestIneligibleITC.test_purchase_invoice_with_bill_of_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -943,6 +950,8 @@ Collect Purchase Invoice reference names and return visible invoice names mapped
 - Payment references exist.
 
 **Evidence** [payment_entry.py L65–73](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L65-L73) `onload`; [payment_entry.py L48–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L48-L62) `get_reconciliation_status_for_invoice_list`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1058,7 +1067,7 @@ Account tax = sum of matching base tax amounts, including repeated heads.
 
 **Tests cited** `TestAdvancePaymentEntry.test_advance_payment_entry`, `TestAdvancePaymentEntry.test_payment_entry_allocation_with_rounding_off`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1082,7 +1091,7 @@ Share per head = round(head tax times converted allocation divided by net paid b
 
 **Tests cited** `TestAdvancePaymentEntry.test_payment_entry_allocation_with_rounding_off`, `TestPaymentReconciliationMatrix.test_incl_payment_excl_invoice_via_reconcile_tool`, `TestMultiCurrencyReconciliation.test_fx_excl_payment_via_reconcile_tool`, `TestMultiCurrencyReconciliation.test_fx_invoice_booked_at_a_different_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1111,6 +1120,8 @@ Last share = original head tax minus sum of other shares at `base_tax_amount` pr
 
 **Tests cited** `TestAdvancePaymentEntry.test_payment_entry_allocation_with_rounding_off`, `TestAdvancePaymentEntry.test_single_invoice_reconciled_in_parts`, `TestMultiCurrencyReconciliation.test_fx_three_invoices_against_one_advance`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-168"></a>
@@ -1132,6 +1143,8 @@ Party currency tax = round(sum of base shares divided by exchange rate, `allocat
 **Evidence** [payment_entry.py L173–205](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L173-L205) `_get_gl_for_advance_gst_reversal`; [payment_entry.py L1960–1961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1960-L1961) `<module>`; [meta.py L940–954](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L954) `<module>`
 
 **Tests cited** `TestMultiCurrencyReconciliation.test_fx_excl_payment_via_reconcile_tool`, `TestMultiCurrencyReconciliation.test_fx_invoice_booked_at_a_different_rate`, `TestMultiCurrencyReconciliation.test_fx_invoice_at_a_higher_rate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1213,7 +1226,7 @@ Credit the reference account for the party against the referenced voucher. Follo
 
 **Tests cited** `TestAdvancePaymentEntry.test_advance_payment_entry`, `TestAdvancePaymentEntry.test_advance_payment_entry_with_returns`, `TestAdvancePaymentEntry.test_first_sales_then_payment_entry`, `TestAdvancePaymentEntry.test_advance_payment_entry_with_seperate_account`, `TestMultiCurrencyReconciliation.test_fx_excl_payment_via_reconcile_tool`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1342,7 +1355,7 @@ Tax share = round(summary tax times `allocated_amount` divided by `taxable_amoun
 
 **Tests cited** `TestAdvancePaymentEntry.test_payment_entry_allocation`, `TestAdvancePaymentEntry.test_payment_entry_allocation_with_inclusive_tax_invoice`, `TestPaymentReconciliationMatrix.test_excl_payment_excl_invoice_via_advance_in_invoice`, `TestPaymentReconciliationMatrix.test_incl_payment_excl_invoice_via_advance_in_invoice`, `TestPaymentReconciliationMatrix.test_multiple_advances_in_one_invoice`, `TestMultiCurrencyReconciliation.test_fx_excl_payment_via_advance_in_invoice`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1384,7 +1397,7 @@ Store the accumulated gross amount as `total_advance`, rebuild the payment sched
 
 **Tests cited** `TestAdvancePaymentEntry.test_payment_entry_allocation`, `TestAdvancePaymentEntry.test_payment_entry_allocation_with_inclusive_tax_invoice`, `TestPaymentReconciliationMatrix.test_multiple_advances_in_one_invoice`, `TestMultiCurrencyReconciliation.test_fx_excl_payment_via_advance_in_invoice`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1520,7 +1533,7 @@ Suppress the notice for a shipping link whose address country is India. Otherwis
 
 **Tests cited** `TestEWaybill.test_e_waybill_overseas_customer_with_domestic_shipping`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1584,7 +1597,7 @@ Stop on GST bypass, enforce the filing gate and repeat shared validation, stoppi
 
 **Evidence** [sales_invoice.py L115–141](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L115-L141) `on_submit`; [e_invoice.py L717–731](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L717-L731) `<module>`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [__init__.py L143–163](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L143-L163) `<module>`; [gst_settings.json L235–241](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L235-L241) `<module>`; [gst_settings.json L253–258](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L253-L258) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1666,6 +1679,8 @@ Expose available invoice log information only for enabled e-invoicing with an IR
 - An active API check requires GST Settings `enable_api` and either `api_secret` or site `ic_api_secret`.
 
 **Evidence** [purchase_invoice.py L48–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L48-L65) `onload`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [e_invoice.py L798–804](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L798-L804) `<module>`; [e_waybill.py L1179–1190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1179-L1190) `<module>`; [gst_settings.json L181–187](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L181-L187) `<module>`; [gst_settings.json L259–264](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L259-L264) `<module>`; [gst_settings.json L299–305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L299-L305) `<module>`; [gst_settings.json L600–607](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L600-L607) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1774,6 +1789,8 @@ Reload onload data. For an IRN treat missing acknowledgement or an acknowledgeme
 
 **Tests cited** `TestEInvoice.test_cancel_e_invoice`, `TestEInvoice.test_auto_cancel_e_invoice`, `TestEInvoice.test_cancellation_when_e_invoice_not_cancellable`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-196"></a>
@@ -1852,7 +1869,7 @@ Additionally skip validation for a nonreturn Material Transfer or Material Issue
 
 **Tests cited** `TestAssetMovementGST.test_gst_validations_skipped_without_taxes_or_addresses`, `TestSubcontractingTransaction.test_for_unregistered_company`, `TestSubcontractingTransaction.test_stock_entry_for_material_receipt`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1862,7 +1879,7 @@ Additionally skip validation for a nonreturn Material Transfer or Material Issue
 
 `state` · trigger `validate` · applies to Stock Entry, Asset Movement, Subcontracting Order, Subcontracting Receipt · India-specific · confidence high
 
-Construct the tax controller with the type field map. A bypass or failed waybill applicability still runs taxes and totals and then stops. Otherwise set type-specific fields first and calculate totals. Only Asset Movement supplies extra row defaults here under [I-TXN-208](/kb/rules/i-txn-2/#i-txn-208) and [I-TXN-209](/kb/rules/i-txn-2/#i-txn-209). Use [I-TXN-225](/kb/rules/i-txn-2/#i-txn-225) for totals, [I-TXN-182](/kb/rules/i-txn-2/#i-txn-182) for numbering, [I-TXN-051](/kb/rules/i-txn-1/#i-txn-051) for classification and [I-TXN-232](/kb/rules/i-txn-2/#i-txn-232) for allowed accounts.
+Movement validation constructs the tax controller with the type field map. A bypass, or waybill handling being inapplicable, still runs taxes and totals and then stops. Otherwise it sets type-specific fields first and calculates totals. Only Asset Movement supplies extra row defaults here under [I-TXN-208](/kb/rules/i-txn-2/#i-txn-208) and [I-TXN-209](/kb/rules/i-txn-2/#i-txn-209). It then warns about the document number only where `VALIDATES_TRANSACTION_NAME` is set ([I-TXN-182](/kb/rules/i-txn-2/#i-txn-182)), classifies tax rows ([I-TXN-051](/kb/rules/i-txn-1/#i-txn-051)), restricts charges to GST accounts with `validate_taxes` ([I-TXN-232](/kb/rules/i-txn-2/#i-txn-232)) and runs the movement detail checks of `validate_gst_details` ([I-TXN-205](/kb/rules/i-txn-2/#i-txn-205)), including the custom account checks. If those checks return false it stops. Otherwise `update_gst_details` finally sets item GST treatments and then item GST details. Totals follow [I-TXN-225](/kb/rules/i-txn-2/#i-txn-225).
 
 **Conditions**
 
@@ -1873,11 +1890,11 @@ Construct the tax controller with the type field map. A bypass or failed waybill
 1. Warn on invalid names for receipts, stock and asset movements, skipping this warning on orders.
 2. Classify GST heads, check allowed accounts and validate GST details. Only when the last check did not return false update treatment and component details.
 
-**Evidence** [custom_transaction_controller.py L120–143](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/custom_transaction_controller.py#L120-L143) `CustomEwaybillController.validate`; [custom_transaction_controller.py L74–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/custom_transaction_controller.py#L74-L77) `<module>`; [subcontracting_transaction.py L237–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L237-L245) `<module>`; [stock_entry.py L11–14](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/stock_entry.py#L11-L14) `<module>`; [asset_movement.py L25–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L25-L28) `<module>`; [stock_entry.py L36–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/stock_entry.py#L36-L37) `validate`; [asset_movement.py L74–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L74-L75) `validate`; [subcontracting_transaction.py L259–260](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L259-L260) `validate`; [custom_transaction_controller.py L117–118](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/custom_transaction_controller.py#L117-L118) `CustomEwaybillController.set_fields`; [asset_movement.py L49–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L49-L67) `AssetMovementController.set_fields`
+**Evidence** [custom_transaction_controller.py L120–143](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/custom_transaction_controller.py#L120-L143) `CustomEwaybillController.validate`; [custom_transaction_controller.py L74–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/custom_transaction_controller.py#L74-L77) `<module>`; [subcontracting_transaction.py L237–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L237-L245) `<module>`; [stock_entry.py L11–14](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/stock_entry.py#L11-L14) `<module>`; [asset_movement.py L25–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L25-L28) `<module>`; [stock_entry.py L36–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/stock_entry.py#L36-L37) `validate`; [asset_movement.py L74–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L74-L75) `validate`; [subcontracting_transaction.py L259–260](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L259-L260) `validate`; [custom_transaction_controller.py L117–118](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/custom_transaction_controller.py#L117-L118) `CustomEwaybillController.set_fields`; [asset_movement.py L49–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/asset_movement.py#L49-L67) `AssetMovementController.set_fields`; [taxes_controller.py L85–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/taxes_controller.py#L85-L88) `update_gst_details`
 
 **Tests cited** `TestAssetMovementGST.test_gst_validations_skipped_without_taxes_or_addresses`, `TestAssetMovementGST.test_taxes_populate_from_template_and_flow_to_asset_rows`, `TestSubcontractingTransaction.test_create_and_update_stock_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1984,6 +2001,8 @@ Check repeated items. Validate a supplied place or derive one. Require the mappe
 
 **Tests cited** `TestSubcontractingTransaction.test_subcontracting_validations`, `TestSubcontractingTransaction.test_validation_when_gstin_field_empty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-206"></a>
@@ -2079,7 +2098,7 @@ Use company and tax category to search item taxes then successive item groups up
 
 **Tests cited** `TestAssetMovementGST.test_item_tax_template_is_resolved_from_the_item`, `TestSubcontractingTransaction.test_item_tax_template_set_on_sco_items_from_po`, `TestSubcontractingTransaction.test_item_tax_template_not_overwritten_on_sco_items`, `TestSubcontractingTransaction.test_item_tax_template_set_on_se_items_from_sco`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2163,7 +2182,7 @@ Prefer source `tax_category`. Otherwise start with supplier category and use a p
 
 **Tests cited** `TestSubcontractingTransaction.test_item_tax_template_set_on_sco_items_from_po`, `TestSubcontractingTransaction.test_item_tax_template_not_overwritten_on_sco_items`, `TestSubcontractingTransaction.test_item_tax_template_set_on_se_items_from_sco`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2217,7 +2236,7 @@ Install a same-type mapping for India Compliance Taxes and Charges with `add_if_
 
 **Evidence** [subcontracting_transaction.py L167–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L167-L171) `before_mapping_subcontracting_receipt`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2340,7 +2359,7 @@ Zero `additional_taxable_value` on every item first. Recompute it only for Subco
 
 **Tests cited** `TestSubcontractingInwardOrder.test_additional_taxable_value_only_for_inward_purposes`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2409,7 +2428,7 @@ Addition = round(rate x transfer_qty - amount).
 
 **Tests cited** `TestSubcontractingInwardOrder.test_return_raw_material_taxable_value_is_declared_value`, `TestSubcontractingInwardOrder.test_valuation_uses_weighted_average_of_receipts`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2473,7 +2492,7 @@ Parse distinct template and account collections. With no templates return an emp
 
 **Tests cited** `TestAssetMovementGST.test_item_tax_template_is_resolved_from_the_item`, `TestAssetMovementGST.test_taxes_populate_from_template_and_flow_to_asset_rows`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2545,7 +2564,7 @@ Item contribution = rate times `qty` for On Item Quantity, otherwise rate times 
 
 **Tests cited** `TestAssetMovementGST.test_taxes_populate_from_template_and_flow_to_asset_rows`, `TestCustomTaxController.test_taxes_calculation_when_item_is_null`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2574,7 +2593,7 @@ Sum every item taxable value and add mapped total taxes. Store the result in the
 
 **Tests cited** `TestAssetMovementGST.test_taxes_populate_from_template_and_flow_to_asset_rows`, `TestCustomTaxController.test_taxes_calculation_when_item_is_null`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2692,7 +2711,7 @@ Result = sign of input times rounded magnitude, with unsigned zero.
 
 **Tests cited** `TestTransactionData.test_rounded_is_symmetric_about_zero`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2720,7 +2739,7 @@ Banker epsilon = two raised to (binary logarithm of scaled magnitude minus 52).
 
 **Tests cited** `TestTransactionData.test_rounded_is_symmetric_about_zero`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2798,7 +2817,7 @@ Starting with the payload grand total, subtract each refund `base_tax_amount_aft
 
 **Tests cited** `TestTransactionData.test_set_transaction_details`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -2827,6 +2846,6 @@ Residual = adjusted grand total minus (line total plus rounding adjustment plus 
 
 **Tests cited** `TestTransactionData.test_set_transaction_details`, `TestTransactionData.test_set_transaction_details_with_other_charges`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---

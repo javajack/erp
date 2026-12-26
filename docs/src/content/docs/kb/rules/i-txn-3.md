@@ -74,7 +74,7 @@ Keep the identifier and unsanitized transporter name or empty text. Blank vehicl
 
 **Tests cited** `TestTransactionData.test_set_transporter_details`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -103,7 +103,7 @@ Reject docstatus above one before strictly checking the chosen document number, 
 
 **Tests cited** `TestTransactionData.test_validate_transaction`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -153,6 +153,8 @@ Group `taxable_value` = sum of rounded member taxable values. Group quantity and
 
 **Tests cited** `TestTransactionData.test_grouped_items_total_matches_transaction_total`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-248"></a>
@@ -201,6 +203,8 @@ Use the first matching configured unit and trim the text before the first openin
 **Evidence** [transaction_data.py L314–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L314-L314) `GSTTransactionData.get_all_item_details`; [__init__.py L1025–1037](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1025-L1037) `<module>`; [__init__.py L153–199](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L153-L199) `<module>`
 
 **Tests cited** `TestTransactionData.test_get_all_item_details`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -258,7 +262,7 @@ Total value = absolute rounded sum of taxable amount, nontaxable amount and indi
 
 **Tests cited** `TestTransactionData.test_get_all_item_details`, `TestEInvoice.test_progressive_item_tax_amount`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -281,6 +285,8 @@ Accept only 0.000, 0.100, 0.250, 1.000, 1.500, 3.000, 5.000, 6.000, 7.500, 12.00
 **Evidence** [transaction_data.py L639–653](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L639-L653) `validate_gst_tax_rate`; [__init__.py L1431–1445](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1431-L1445) `<module>`
 
 **Tests cited** `TestTransactionData.test_get_all_item_details`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -331,7 +337,7 @@ For state number 97 substitute pincode 999999. Outside India force state number 
 
 **Tests cited** `TestTransactionData.test_check_missing_address_fields`, `TestTransactionData.test_get_address_details`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -537,6 +543,8 @@ An IRN needs enabled automatic invoice cancellation and an acknowledgement no mo
 
 **Tests cited** `TestEInvoice.test_auto_cancel_e_invoice`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-265"></a>
@@ -638,7 +646,7 @@ Group in encounter order by item code or fallback name. When HSN reporting is en
 
 **Tests cited** `TestAssetMovementGST.test_hsn_wise_gst_breakup`, `TestTransaction.test_gst_tax_invoice_print`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -648,15 +656,35 @@ Group in encounter order by item code or fallback name. When HSN reporting is en
 
 `posting` · trigger `on_cancel` · applies to Purchase Invoice, Purchase Receipt, Bill of Entry · India-specific · confidence high
 
-The regional adjustments are not rebuilt when a voucher is cancelled. Cancelling a Purchase Invoice, Purchase Receipt or Bill of Entry reverses the ledger rows already stored for that voucher, including the adjustment rows, by swapping debit and credit in company, account and transaction currency. Active rows of the voucher are read under a lock, the payment ledger effect is cancelled, and accounting period and freeze date restrictions are checked first. A receipt performs the reversal only if ledger rows exist for it.
+The regional adjustments are not rebuilt when a voucher is cancelled. Cancelling a Purchase Invoice, Purchase Receipt or Bill of Entry reverses the ledger rows already stored for that voucher, including the adjustment rows, by swapping debit and credit in company, account and transaction currency. Active rows of the voucher are read under a lock and the payment ledger effect is cancelled. Then three date guards run before any GL row is changed: the accounting period check, the account freeze check and the Period Closing Voucher check. The accounting period check uses the posting date of the first stored row. The other two use the reversal posting date, which is the cancellation day when the ledger is immutable and otherwise the first row's posting date. A receipt performs the reversal only if ledger rows exist for it.
 
 **Conditions**
 
 - A purchase voucher with regional adjustments is cancelled.
 
+**Steps**
+
+1. Read the active ledger rows of the voucher under a lock and cancel the payment ledger effect.
+2. Refuse if an enabled Accounting Period of the company has the voucher type marked closed and its `start_date` to `end_date` range, inclusive, contains the first row's `posting_date`, unless the user holds the period's `exempted_role`.
+3. Refuse if the reversal date is on or before the company's `accounts_frozen_till_date`, unless the user holds `role_allowed_for_frozen_entries` and is not Administrator.
+4. If any row has `is_opening` equal to Yes, refuse when the company has any submitted Period Closing Voucher.
+5. Refuse if the reversal date is on or before the latest `period_end_date` of the company's submitted Period Closing Vouchers.
+6. Mark or keep the original rows according to the ledger mode and write the swapped rows.
+
+**Refused when**
+
+- A closed Accounting Period covering the original posting date blocks cancellation; the user is told that entries cannot be created or cancelled in that named period.
+- A frozen date blocks cancellation; the user is told they are not authorized to add or update entries before that date.
+- An opening entry cannot be reversed once a Period Closing Voucher is submitted; the user is told an opening entry can no longer be created.
+- A reversal date inside closed books blocks cancellation; the user is told the books are closed up to the period end date.
+
 **Edge cases**
 
 - The asset values written under [I-TXN-152](/kb/rules/i-txn-2/#i-txn-152) are not reverted by this reversal.
+
+**Porting notes**
+
+- The payment ledger cancellation is written before the date guards, so the whole cancellation must be one transaction that rolls back when a guard refuses.
 
 **Ledger effects**
 
@@ -664,9 +692,11 @@ The regional adjustments are not rebuilt when a voucher is cancelled. Cancelling
 |---|---|---|---|---|
 | general | Former credit accounts | Former debit accounts | Existing GL row values in base, account and transaction currency. | Mutable ledgers flag originals and reversals cancelled. Immutable ledgers preserve active rows and post active opposites dated at cancellation. |
 
-**Evidence** [ineligible_itc.py L505–512](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L505-L512) `update_regional_gl_entries`; [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `<module>`; [purchase_invoice.py L1114–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1114-L1131) `<module>`; [purchase_receipt.py L422–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L422-L434) `<module>`; [purchase_receipt.py L463–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L463-L473) `<module>`; [stock_controller.py L376–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L378) `<module>`; [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `<module>`; [bill_of_entry.py L82–94](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L82-L94) `<module>`; [general_ledger.py L742–775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L775) `<module>`; [general_ledger.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L804-L846) `<module>`
+**Evidence** [ineligible_itc.py L505–512](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L505-L512) `update_regional_gl_entries`; [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `<module>`; [purchase_invoice.py L1114–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1114-L1131) `<module>`; [purchase_receipt.py L422–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L422-L434) `<module>`; [purchase_receipt.py L463–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L463-L473) `<module>`; [stock_controller.py L376–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L378) `<module>`; [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `<module>`; [bill_of_entry.py L82–94](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L82-L94) `<module>`; [general_ledger.py L742–775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L775) `<module>`; [general_ledger.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L804-L846) `<module>`; [general_ledger.py L849–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L899) `<module>`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `<module>`
 
 **Tests cited** `TestIneligibleITC.test_purchase_returns_with_update_stock`, `TestIneligibleITC.test_purchase_receipt_returns`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -676,7 +706,7 @@ The regional adjustments are not rebuilt when a voucher is cancelled. Cancelling
 
 `posting` · trigger `on_cancel` · applies to Payment Entry · India-specific · confidence medium
 
-The payment controller builds the map with regional additions after tax rows and before rounding. The existing-entry check still applies. It processes the map using the configured merge choice and submits the batch for reversal with cancellation enabled, then cancels exchange differences and handles separate advances. This differs from unlinking a single invoice detail. Merging defaults off. In mutable mode a batch lacking any original entry name triggers voucher-wide cancellation marking. Otherwise mark only active rows in the named set.
+The payment controller builds the map with regional additions after tax rows and before rounding. The existing-entry check still applies. It processes the map using the configured merge choice and submits the batch for reversal with cancellation enabled, then cancels exchange differences and handles separate advances. This differs from unlinking a single invoice detail. Merging defaults off. In mutable mode a batch lacking any original entry name triggers voucher-wide cancellation marking. Otherwise mark only active rows in the named set. The shared reversal applies the accounting period, account freeze and Period Closing Voucher refusals described in [I-TXN-269](/kb/rules/i-txn-3/#i-txn-269).
 
 **Conditions**
 
@@ -768,7 +798,7 @@ Send the current IRN, mapped reason code and remark falling back to the reason. 
 
 **Tests cited** `TestEInvoice.test_cancel_e_invoice`, `TestEInvoice.test_irn_cancel_failure_after_e_waybill_cancel_is_retryable`, `TestEInvoice.test_auto_cancel_e_invoice`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -938,6 +968,8 @@ The receipt search is wrapped by the framework's search input check. It rejects 
 
 **Evidence** [__init__.py L1585–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1585-L1598) `<module>`; [search.py L24–29](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/search.py#L24-L29) `<module>`; [schema.py L9–9](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/schema.py#L9-L9) `<module>`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `<module>`; [subcontracting_transaction.py L313–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L313-L314) `<module>`; [subcontracting_transaction.py L315–324](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L315-L324) `get_subcontracting_receipt_references`; [subcontracting_transaction.py L297–304](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L297-L304) `get_relevant_references`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-282"></a>
@@ -957,6 +989,8 @@ Wrap the supplied receipt filters directly as a mapping. Only the combined refer
 - An unsuitable mapping input can fail during construction before receipt filtering.
 
 **Evidence** [subcontracting_transaction.py L315–324](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L315-L324) `get_subcontracting_receipt_references`; [subcontracting_transaction.py L291–291](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L291-L291) `<module>`; [subcontracting_transaction.py L292–305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L292-L305) `get_relevant_references`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1041,6 +1075,8 @@ Apply [I-TXN-257](/kb/rules/i-txn-3/#i-txn-257) with profile two for title and p
 **Evidence** [transaction_data.py L431–462](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L431-L462) `GSTTransactionData.get_address_details`; [transaction_data.py L529–539](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L529-L539) `GSTTransactionData.sanitize_value`; [transaction_data.py L563–604](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L563-L604) `GSTTransactionData.sanitize_value`; [transaction_data.py L29–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L29-L33) `<module>`
 
 **Tests cited** `TestTransactionData.test_check_missing_address_fields`, `TestTransactionData.test_get_address_details`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1334,6 +1370,8 @@ For company-currency receivables divide the remaining base amount by conversion 
 
 **Tests cited** `TestAdvancePaymentEntry.test_payment_entry_allocation`, `TestAdvancePaymentEntry.test_payment_entry_allocation_with_inclusive_tax_invoice`, `TestPaymentReconciliationMatrix.test_multiple_advances_in_one_invoice`, `TestMultiCurrencyReconciliation.test_fx_excl_payment_via_advance_in_invoice`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-298"></a>
@@ -1388,6 +1426,8 @@ Before sending the request require the waybill and check the load timestamp plus
 **Evidence** [sales_invoice.py L144–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L144-L145) `before_cancel`; [purchase_invoice.py L97–101](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L97-L101) `before_cancel`; [e_waybill.py L1302–1310](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1302-L1310) `<module>`; [e_waybill.py L1480–1482](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1480-L1482) `<module>`; [e_waybill.py L1535–1544](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1535-L1544) `<module>`; [data.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L151-L166) `<module>`; [e_waybill.py L1027–1063](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1027-L1063) `<module>`; [e_waybill.py L924–959](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L924-L959) `<module>`
 
 **Tests cited** `TestEWaybill.test_cancel_e_waybill`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1741,6 +1781,8 @@ Offer Bill of Entry creation on a submitted invoice with `is_boe_applicable` and
 - The purchase form is refreshed after submission.
 
 **Evidence** [purchase_invoice.js L71–98](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/purchase_invoice.js#L71-L98) `<module>`; [purchase_invoice.py L41–46](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L41-L46) `onload`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

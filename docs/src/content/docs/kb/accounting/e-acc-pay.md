@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `frappe/erpnext` at commit `3eb2a9435466` (8,739 lines of logic in 57 files). **544 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful (first audit, before corrections: 40 of 70). Line-by-line re-read after those audits: **done**. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **26 of 30** sampled rules judged fully faithful, 1 high-severity finding; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -126,10 +126,10 @@ After submission, changes to accounting dimensions, project or cost center can c
 | Return allocation | Return for receivable | Invoice for receivable | Opposite for payable. Cap return side at unused magnitude. | [E-ACC-PAY-146](/kb/rules/e-acc-pay-2/#e-acc-pay-146) |
 | Rounding | Negative residual | Positive residual | Net existing round-off first | [E-ACC-PAY-314](/kb/rules/e-acc-pay-3/#e-acc-pay-314) |
 | Payment ledger | Receivable increases | Payable increases | Directional net in base and account currencies. Advance event distinguishes Submit from Adjustment. | [E-ACC-PAY-471](/kb/rules/e-acc-pay-4/#e-acc-pay-471), [E-ACC-PAY-472](/kb/rules/e-acc-pay-4/#e-acc-pay-472) |
-| India: GST on advance | Each GST account, against the payment | Party, against the sales invoice or journal reference | GST apportioned by reference base amount over base paid less included tax; built with the payment map, so it reverses with it | [E-ACC-PAY-397](/kb/rules/e-acc-pay-4/#e-acc-pay-397), [E-ACC-PAY-555](/kb/rules/e-acc-pay-5/#e-acc-pay-555) |
+| India: GST on advance | Each GST account, against the payment | Party, against the sales invoice or journal reference | GST apportioned by reference base amount over base paid less included tax; on cancellation the already posted rows are left out of the rebuilt map, so no reversing entry is written: they are only flagged cancelled when the immutable ledger is off and stay unreversed when it is on | [E-ACC-PAY-397](/kb/rules/e-acc-pay-4/#e-acc-pay-397), [E-ACC-PAY-555](/kb/rules/e-acc-pay-5/#e-acc-pay-555) |
 | Cancel | Original credits | Original debits | Negate payment nets and swap all general ledger pairs on rows with base or account activity. Immutable offsets remain linked and active on the supplied date or today. Mutable books delink payment rows, change matched advance events to Cancel and mark general entries cancelled. | [E-ACC-PAY-471](/kb/rules/e-acc-pay-4/#e-acc-pay-471) through [E-ACC-PAY-475](/kb/rules/e-acc-pay-4/#e-acc-pay-475) |
 
-Cancelling a payment reverses the map rebuilt from the current document, not the stored general entries ([E-ACC-PAY-474](/kb/rules/e-acc-pay-4/#e-acc-pay-474)).
+Cancelling a payment reverses the map rebuilt from the current document, not the stored general entries ([E-ACC-PAY-474](/kb/rules/e-acc-pay-4/#e-acc-pay-474)). Rows a regional override leaves out of that map, such as already posted advance GST reversal rows, get no reversing entry ([E-ACC-PAY-555](/kb/rules/e-acc-pay-5/#e-acc-pay-555)).
 
 ### From payment rows to posted amounts
 

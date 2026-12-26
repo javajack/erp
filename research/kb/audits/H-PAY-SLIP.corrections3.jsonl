@@ -1,0 +1,48 @@
+{"ref":"H-PAY-SLIP-105","source":"pattern","action":"corrected","severity":null,"note":"payroll_correction.py 23-26, 195-198: named what is created and the refusal."}
+{"ref":"H-PAY-SLIP-107","source":"audit","action":"added","severity":null,"note":"Function gap confirmed: payroll_correction.py 228-244 plain insert(), document.py 730 check_permission create, permissions.py 108-110, ledger JSON 148-190 has no create. Also posting_date default (JSON 57-61). Severity not given by audit."}
+{"ref":"H-PAY-SLIP-159","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 2370-2385: referenced what processing writes."}
+{"ref":"H-PAY-SLIP-232","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 453-459: now names the fields written."}
+{"ref":"H-PAY-SLIP-252","source":"pattern","action":"corrected","severity":null,"note":"Added reference for what the request writes."}
+{"ref":"H-PAY-SLIP-255","source":"pattern","action":"added","severity":null,"note":"Same plain insert at employee_benefit_ledger.py 73 on slip submission; permission failure now stated."}
+{"ref":"H-PAY-SLIP-256","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 212-234, 246-249: named what is written."}
+{"ref":"H-PAY-SLIP-261","source":"pattern","action":"corrected","severity":null,"note":"Added reference for what the routine writes."}
+{"ref":"H-PAY-SLIP-283","source":"audit","action":"corrected","severity":"medium","note":"salary_slip.py 1328-1333: the old condition omitted the accrual-component requirement, and the context write by the evaluator (1414-1415) was unsaid; both now stated. The audit's claim that no rule states the staged rows (1334-1351) is wrong: H-PAY-SLIP-284 states them, so 283 refers to it."}
+{"ref":"H-PAY-SLIP-284","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 1334-1351: now says what staging writes (flag, type, flexible flag, remark)."}
+{"ref":"H-PAY-SLIP-301","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 1580-1594: referenced handler rules."}
+{"ref":"H-PAY-SLIP-343","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 2387-2390: referenced written fields."}
+{"ref":"H-PAY-SLIP-346","source":"pattern","action":"corrected","severity":null,"note":"salary_slip.py 2416: named what is refreshed."}
+{"ref":"H-PAY-SLIP-384","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-096","source":"pattern","action":"added","severity":null,"note":"Same plain insert at arrear.py 440-455; permission failure and posting_date default now stated."}
+{"ref":"H-PAY-SLIP-081","source":"pattern","action":"corrected","severity":null,"note":"additional_salary.js 95-116: named the field written."}
+{"ref":"H-PAY-SLIP-003","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-004","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-008","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-009","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-012","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-013","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-014","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-019","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-020","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-021","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields and the HTML field no rule named."}
+{"ref":"H-PAY-SLIP-026","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-027","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-031","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-032","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-033","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-034","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-035","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-036","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-037","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-038","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-039","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields and the HTML field no rule named."}
+{"ref":"H-PAY-SLIP-040","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields and the HTML field no rule named."}
+{"ref":"H-PAY-SLIP-049","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-050","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-051","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields and the HTML field no rule named."}
+{"ref":"H-PAY-SLIP-054","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-055","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-056","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-057","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-060","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP-061","source":"pattern","action":"corrected","severity":null,"note":"Cited range overlaps a neighbour's: added the reference to the rule that states the other fields."}
+{"ref":"H-PAY-SLIP pattern sweep","source":"pattern","action":"no-change-needed","severity":null,"note":"Field-overlap pattern: all 52 data-model rules compared by field name against their DocType JSON, 32 given cross-references. Compression pattern: 59 candidate rules screened by wording, code opened where a written result was unstated; 13 rules changed or extended (including the permission gap)."}

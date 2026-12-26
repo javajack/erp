@@ -39,7 +39,7 @@ After the company check in [I-GSTR1-121](/kb/rules/i-gstr1-1/#i-gstr1-121), `req
 
 **Tests cited** `TestGstinPermission.test_otp_endpoints_check_only_the_gstin_company`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -299,6 +299,8 @@ Count increment = total minus cancellations minus drafts.
 
 **Evidence** [generate_gstr_1.py L235–248](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L235-L248) `SummarizeGSTR1.count_doc_issue_summary`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-133"></a>
@@ -324,7 +326,7 @@ Each allowed field accumulates the row amount or zero, without changing count.
 
 **Evidence** [generate_gstr_1.py L177–206](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L177-L206) `SummarizeGSTR1.get_subcategory_summary`; [generate_gstr_1.py L208–232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L208-L232) `SummarizeGSTR1.default_subcategory_summary`; [generate_gstr_1.py L43–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L43-L49) `<module>`; [gstr1.py L362–379](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L362-L379) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -421,7 +423,7 @@ Comparable cancellations = (cancelled_count or 0) + (draft_count or 0).
 
 **Tests cited** `TestGSTReturnLog.test_a_document_range_holding_a_draft_reconciles`, `TestGSTReturnLog.test_a_genuinely_extra_cancellation_is_still_reported`, `TestGSTReturnLog.test_a_document_range_holding_a_draft_reconciles`, `TestGSTReturnLog.test_a_genuinely_extra_cancellation_is_still_reported`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -622,7 +624,7 @@ For the April to March year of the selected period visit all months for GSTR1 an
 
 **Tests cited** `TestGSTReturnLog.test_portal_system_failure_stops_gstr1_download`, `TestGSTR1.test_login_only_when_portal_data_is_downloaded`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -717,7 +719,7 @@ Reconciliation component = negative filed amendment component.
 
 **Evidence** [generate_gstr_1.py L814–831](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L814-L831) `GenerateGSTR1.get_net_liability_from_amendments`; [generate_gstr_1.py L43–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L43-L49) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -812,6 +814,8 @@ An empty payload returns immediately. Otherwise enforce [I-GSTR1-151](/kb/rules/
 - A nonempty payload lacking any recognised section produces a red notice that nothing can be uploaded and ends processing.
 
 **Evidence** [generate_gstr_1.py L876–885](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L876-L885) `FileGSTR1.upload_gstr1`; [gstr1.py L219–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L219-L233) `<module>`; [gstr_1.py L219–230](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.py#L219-L230) `perform_gstr1_action`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -975,6 +979,8 @@ An empty difference set sets both log and response to Ready to File. Otherwise s
 
 **Tests cited** `TestRETSUM.test_matching_nil_summary`, `TestRETSUM.test_differing_nil_summary`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-164"></a>
@@ -1137,6 +1143,8 @@ Pass the requested target into generation and force books recomputation. On reac
 
 **Tests cited** `TestGSTR1.test_login_only_when_portal_data_is_downloaded`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-172"></a>
@@ -1195,7 +1203,7 @@ Resolve the registration-period log, passing company and preference for creation
 
 **Evidence** [gstr_1.py L75–100](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.py#L75-L100) `GSTR1.generate_gstr1`; [gst_return_log.json L96–103](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.json#L96-L103) `<module>`; [gstr_1_download.py L95–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_download.py#L95-L96) `download_gstr1_json_data`; [gst_return_log.py L43–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L43-L44) `GSTReturnLog.update_status`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1268,6 +1276,8 @@ A books-only request immediately loads books and summary with stored status or N
 
 **Tests cited** `TestGSTR1.test_login_only_when_portal_data_is_downloaded`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-177"></a>
@@ -1295,6 +1305,8 @@ After any required authentication retain the log on the form, set generation In 
 **Evidence** [gstr_1.py L143–155](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.py#L143-L155) `GSTR1.generate_gstr1`; [gstr_1.py L73–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.py#L73-L81) `GSTR1.generate_gstr1`; [taxpayer_base.py L33–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L33-L48) `otp_handler`
 
 **Tests cited** `TestGSTR1.test_login_only_when_portal_data_is_downloaded`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1693,6 +1705,8 @@ Check export permission on GSTR-1. Parse a string selection as JSON and serialis
 
 **Evidence** [gstr_1_export.py L2180–2186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L2180-L2186) `set_section_preference`; [gstr_1_export.py L44–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L44-L45) `<module>`; [gstr_1.js L2654–2668](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2654-L2668) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-192"></a>
@@ -1727,7 +1741,7 @@ Check registration access for GST Return Log and GSTR-1 export permission. Parse
 
 **Tests cited** `TestGSTR1Export.test_v20_b2b_keeps_only_b2b_and_master`, `TestGSTR1Export.test_v20_hsn_keeps_single_hsn_sheet`, `TestGSTR1Export.test_v21_hsn_keeps_both_bifurcated_sheets`, `TestGSTR1Export.test_v21_supeco_keeps_eco_sheet`, `TestGSTR1Export.test_multi_section_keeps_all_selected_sheets`, `TestGSTR1Export.test_multi_section_with_hsn_bifurcation`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1933,7 +1947,7 @@ The books workbook is new (the library's default sheet is removed) and always st
 
 **Evidence** [gstr_1_export.py L926–939](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L926-L939) `BooksExcel.export_data`; [gstr_1_export.py L956–973](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L956-L973) `BooksExcel.get_document_data`; [gstr_1_export.py L975–1067](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L975-L1067) `BooksExcel.get_document_headers`; [gstr_1_export.py L884–887](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L884-L887) `BooksExcel`; [gstr_1_json_map.py L46–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_json_map.py#L46-L61) `get_category_wise_data`; [gstr1.py L322–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L322-L343) `<module>`; [gstr1.py L219–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L219-L233) `JsonKey`; [exporter.py L344–383](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/exporter.py#L344-L383) `Worksheet.parse_data`; [gstr_1.js L1403–1411](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1403-L1411) `BooksTab.download_books_as_excel`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1998,7 +2012,7 @@ taxable value difference = books taxable - portal taxable; tax difference = sum 
 
 **Tests cited** `TestGSTReturnLog.test_a_blank_portal_amount_reconciles_and_exports`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2118,7 +2132,7 @@ Inclusion of uploaded records and deletion of portal-only records both default t
 
 **Tests cited** `TestFlag.test_survives_to_the_portal_when_the_export_sets_it`, `TestFlag.test_absent_when_not_set`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2188,7 +2202,7 @@ Changing the company clears the loaded results. With no company nothing more hap
 
 **Evidence** [gstr_1.js L195–206](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L195-L206) `<module>`; [set_gstin_options.js L3–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/components/set_gstin_options.js#L3-L16) `<module>`; [utils.js L144–148](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L144-L148) `<module>`; [__init__.py L237–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L237-L269) `get_gstin_list`; [gstr_1.js L2678–2689](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2678-L2689) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2222,6 +2236,8 @@ Changes to company, registration, month, year or preference remove the balance d
 - Read the stored preference only with a populated month, year and GSTIN.
 
 **Evidence** [gstr_1.js L195–222](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L195-L222) `<module>`; [gstr_1.js L2678–2689](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2678-L2689) `<module>`; [gstr_1.js L2727–2739](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2727-L2739) `<module>`; [gstr_1.js L2691–2725](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2691-L2725) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2264,7 +2280,7 @@ For a stale-data event (`is_not_latest_gstr1_data`) the browser converts the per
 
 **Evidence** [gstr_1.js L125–161](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L125-L161) `<module>`; [utils.js L78–90](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L78-L90) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2406,6 +2422,8 @@ Request net output liability for company, GSTIN, month selection, year and filin
 
 **Evidence** [gstr_1.js L555–597](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L555-L597) `<module>`; [gstr_1.js L2741–2756](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2741-L2756) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-225"></a>
@@ -2464,7 +2482,7 @@ Round-off debit = magnitude of a negative included sum. Round-off credit = posit
 
 **Tests cited** `TestRoundingDifferenceReport.test_reported_under_the_invoice_total_names`, `TestRoundingDifferenceReport.test_no_query_column_names_leak_through`, `TestRoundingDifferenceReport.test_every_amount_is_reported_even_when_it_did_not_move`, `TestRoundingDifferenceReport.test_the_residual_is_carried_through`, `TestRoundingDifferenceReport.test_float_dust_is_not_a_residual`, `TestRoundingDifferenceReport.test_an_amount_with_no_invoice_total_still_reports`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2482,7 +2500,7 @@ Show the supplied accounts with currency-formatted debit and credit. Require a p
 
 **Evidence** [gstr_1.js L713–794](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L713-L794) `<module>`; [gstr_1.py L425–440](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.py#L425-L440) `make_journal_entry`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2520,7 +2538,7 @@ The filing tab is titled as a filed summary when the status is Filed and otherwi
 
 **Evidence** [gstr_1.js L1554–1610](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1554-L1610) `<module>`; [gstr_1.js L1906–1926](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1906-L1926) `<module>`; [gstr_1.js L1673–1676](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1673-L1676) `<module>`; [gstr_1.js L1915–1926](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1915-L1926) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2562,7 +2580,7 @@ Read the selected sections and stop if none are checked. Persist the choice and 
 
 **Evidence** [gstr_1.js L1641–1671](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L1641-L1671) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2652,7 +2670,7 @@ Before opening the filing dialog check for an ongoing request. Show read-only re
 
 **Evidence** [gstr_1.js L2132–2188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2132-L2188) `<module>`; [gstr_1.js L2208–2245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2208-L2245) `<module>`; [gstr_1.js L2247–2283](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2247-L2283) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2780,6 +2798,6 @@ After the pending-action check inspect issued ranges for any draft count greater
 
 **Evidence** [gstr_1.js L2360–2389](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1.js#L2360-L2389) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---

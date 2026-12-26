@@ -1,5 +1,5 @@
 ---
-title: "I-GSTR3B-ISD: rules 362 to 394"
+title: "I-GSTR3B-ISD: rules 362 to 395"
 description: "Rule catalogue for GSTR-3B, input service distribution, ITC-04, bill of entry and return export, part 4 of 4."
 sidebar:
   hidden: true
@@ -27,6 +27,8 @@ Scale the magnitude by 10 raised to precision and round to 12 decimals. Zero bef
 Epsilon = 2 raised to the difference between the binary logarithm of the scaled magnitude and 52.
 
 **Evidence** [bill_of_entry.py L64–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L64-L65) `BillofEntry.outstanding_amount`; [isd_controller.py L503–505](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L503-L505) `ISDController.add_gl_entry`; [gstr_3b_report.py L267–281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py#L267-L281) `format_values`; [data.py L1250–1251](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1250-L1251) `<module>`; [data.py L1316–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1316-L1337) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -89,7 +91,7 @@ Transaction amount = account amount when account currency equals the document cu
 
 `posting` · trigger `on_submit` · applies to Bill of Entry, ISD Distribution Invoice, ISD Recipient Invoice · India-specific · confidence high
 
-The ledger runs the current budget validator unless legacy mode is selected, adds accounting dimension offsets and checks period and disabled accounts. It distributes cost centers, merges similar customs entries only, then normalizes negative sides. If multiple rows survive it invokes payment ledger processing with outstanding updates before saving the journal. An empty result stops without saving.
+The ledger runs the current budget validator unless legacy mode is selected, adds accounting dimension offsets and checks period and disabled accounts. It distributes cost centers, merges similar rows for customs entries only, then normalizes negative sides. The merge also discards every row whose company-currency debit and credit both round to zero at ledger precision, so a zero customs-duty or zero tax row of a Bill of Entry is not posted and the two-row minimum applies to what remains. The later save step can still refuse the batch or add a rounding row ([I-GSTR3B-ISD-395](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-395)). If multiple rows survive it invokes payment ledger processing with outstanding updates before saving the journal. An empty result stops without saving.
 
 **Conditions**
 
@@ -109,15 +111,21 @@ The ledger runs the current budget validator unless legacy mode is selected, add
 
 - A single surviving row is rejected and the user is directed to review account selection.
 
+**Edge cases**
+
+- An ISD batch is posted without merging, so this zero-row removal does not apply to it; its zero amounts are skipped when the rows are built ([I-GSTR3B-ISD-090](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-090)).
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Voucher debit accounts | Voucher credit accounts | Processed company currency amounts after allocation | Cancellation reverses the voucher entries. |
 
-**Evidence** [bill_of_entry.py L82–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L82-L86) `BillofEntry.on_submit`; [isd_controller.py L467–472](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L467-L472) `ISDController.make_gl_entries`; [general_ledger.py L32–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L32-L68) `<module>`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `<module>`
+**Evidence** [bill_of_entry.py L82–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L82-L86) `BillofEntry.on_submit`; [isd_controller.py L467–472](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L467-L472) `ISDController.make_gl_entries`; [general_ledger.py L32–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L32-L68) `<module>`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `<module>`; [general_ledger.py L343–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L343-L364) `merge_similar_entries`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_eligible_distribution_gl_entries`, `IntegrationTestISDDistributionInvoice.test_credit_note_gl_entries`, `IntegrationTestISDRecipientInvoice.test_manual_recipient_gl_entries`, `TestBillofEntry.test_create_bill_of_entry`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -143,6 +151,8 @@ Normalize each of company, account and transaction currency independently. If bo
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_eligible_distribution_gl_entries`, `IntegrationTestISDDistributionInvoice.test_credit_note_gl_entries`, `IntegrationTestISDRecipientInvoice.test_manual_recipient_gl_entries`, `TestBillofEntry.test_create_bill_of_entry`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-367"></a>
@@ -151,7 +161,7 @@ Normalize each of company, account and transaction currency independently. If bo
 
 `posting` · trigger `on_cancel` · applies to Bill of Entry, ISD Distribution Invoice, ISD Recipient Invoice · India-specific · confidence high
 
-The ledger locks uncancelled voucher rows for update and stops if none exist. It requests payment reversal, checks accounting period, freezing date and period closing, then swaps debit and credit in company, account and transaction currencies on each copy. It posts a copy only when an original company or account side is nonzero.
+The ledger locks uncancelled voucher rows for update and stops if none exist. It requests payment reversal, checks accounting period, freezing date and period closing, then swaps debit and credit in company, account and transaction currencies on each copy. It posts a copy only when an original company or account side is nonzero. Every reversal row replaces the original remarks with the words On cancellation of followed by the voucher number.
 
 **Conditions**
 
@@ -178,6 +188,8 @@ The ledger locks uncancelled voucher rows for update and stops if none exist. It
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_cancel_reverses_gl_entries`, `IntegrationTestISDRecipientInvoice.test_recipient_cancel_reverses_gl_entries`
 
+**Audit** round 3 (after the re-read): incomplete, then corrected
+
 ---
 
 <a id="i-gstr3b-isd-368"></a>
@@ -186,7 +198,7 @@ The ledger locks uncancelled voucher rows for update and stops if none exist. It
 
 `data-model` · trigger `report:GSTR-3B` · applies to GSTR 3B Report · India-specific · confidence high
 
-The supply object `sup_details` starts with zero taxable value (`txval`) in every row. The taxable row `osup_det` and reverse-charge row `isup_rev` also initialize integrated, central, state and cess amounts under `iamt`, `camt`, `samt` and `csamt`. The zero-rated row `osup_zero` adds only integrated and cess amounts, while `osup_nil_exmp` and `osup_nongst` hold only value. The interstate object `inter_sup` starts with empty lists for `unreg_details`, `comp_details` and `uin_details`.
+The supply object `sup_details` starts with zero taxable value (`txval`) in every row. The taxable row `osup_det` and reverse-charge row `isup_rev` also initialize integrated, central, state and cess amounts under `iamt`, `camt`, `samt` and `csamt`. The zero-rated row `osup_zero` adds only integrated and cess amounts, while `osup_nil_exmp` and `osup_nongst` hold only value. The interstate object `inter_sup` starts with empty lists for `unreg_details`, `comp_details` and `uin_details`. The template also starts the operator section `eco_dtls` with `eco_sup` holding zero `txval`, `iamt`, `camt`, `samt` and `csamt`, and `eco_reg_sup` holding only a zero `txval`.
 
 **Conditions**
 
@@ -526,6 +538,8 @@ This adds to [I-GSTR3B-ISD-287](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-287). The
 
 **Evidence** [gst_return_export.py L384–404](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py#L384-L404) `download_export_file`; [gst_return_export.py L139–143](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py#L139-L143) `_periods`; [gst_return_export.py L344–346](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py#L344-L346) `export_key`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-386"></a>
@@ -710,5 +724,50 @@ The bulk dialog's prefill always asks for addresses of the purchase invoice's co
 - A lookup without both party type and party is refused.
 
 **Evidence** [isd.js L316–323](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L316-L323) `<module>`; [isd.py L396–397](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L396-L397) `get_distribution_addresses`
+
+---
+
+<a id="i-gstr3b-isd-395"></a>
+
+### I-GSTR3B-ISD-395 · Gate and balance the voucher batch before writing it
+
+`posting` · trigger `on_submit` · applies to Bill of Entry, ISD Distribution Invoice, ISD Recipient Invoice · confidence high
+
+Before writing the general ledger rows of a customs or ISD voucher, `save_entries` checks the batch. Company debit and credit are rounded to ledger precision and summed as debit less credit. An absolute difference above the allowance, which is 0.5 of company currency for these voucher types, refuses submission. A difference within the allowance but of at least one precision unit is absorbed into a round-off row, and the totals are tested again. The company freeze date and period closing restrictions are then applied to the first row's posting date, each row's accounting dimensions are checked against the allowed values, and each row is submitted and followed by expense budget validation. The details are in [E-ACC-GL-067](/kb/rules/e-acc-gl-1/#e-acc-gl-067), [E-ACC-GL-071](/kb/rules/e-acc-gl-1/#e-acc-gl-071) to [E-ACC-GL-079](/kb/rules/e-acc-gl-1/#e-acc-gl-079), [E-ACC-GL-085](/kb/rules/e-acc-gl-1/#e-acc-gl-085) to [E-ACC-GL-087](/kb/rules/e-acc-gl-1/#e-acc-gl-087) and [E-ACC-GL-034](/kb/rules/e-acc-gl-1/#e-acc-gl-034).
+
+**Conditions**
+
+- More than one row remains after processing the batch ([I-GSTR3B-ISD-365](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-365)).
+
+**Steps**
+
+1. Measure the imbalance, refuse it or add the round-off row, and test the totals again.
+2. Apply the freeze date and period closing checks.
+3. Check the allowed dimensions, submit each row and validate the expense budget.
+
+**Refused when**
+
+- The company debit and credit totals differ by more than the allowance before correction.
+- The totals still differ by more than the allowance after the correction.
+
+**Edge cases**
+
+- The round-off account and cost center come from the company and the voucher; their refusals are in [E-ACC-GL-074](/kb/rules/e-acc-gl-1/#e-acc-gl-074).
+
+**Porting notes**
+
+- A replacement ledger must keep the gates ahead of the first row write.
+
+**Formula**
+
+allowance = 0.5; round-off row when 1 / 10^precision &lt;= abs(total debit − total credit) &lt;= allowance
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | Round-off account when credits exceed debits | Round-off account when debits exceed credits | The company-currency imbalance within the allowance | Cancellation swaps the round-off row with the other rows. |
+
+**Evidence** [isd_controller.py L467–472](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L467-L472) `ISDController.make_gl_entries`; [bill_of_entry.py L82–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L82-L86) `BillofEntry.on_submit`; [general_ledger.py L444–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L444-L459) `save_entries`; [general_ledger.py L462–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L462-L480) `make_entry`; [general_ledger.py L510–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L510-L540) `process_debit_credit_difference`; [general_ledger.py L567–573](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L567-L573) `get_debit_credit_allowance`
 
 ---

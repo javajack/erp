@@ -124,6 +124,8 @@ Reuse a nonempty saved voucher list immediately. Otherwise sort the input and sa
 
 **Tests cited** `TestRepostItemValuation.test_missing_or_corrupt_reposting_data_file_fails_loudly`, `TestRepostItemValuation.test_resumed_gl_repost_keeps_its_voucher_list`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-248"></a>
@@ -191,7 +193,7 @@ Unequal counts fail immediately. Every expected account must occur somewhere amo
 
 **Evidence** [utils.py L1982–2005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1982-L2005) `compare_existing_and_expected_gle`; [utils.py L1833–1842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1833-L1842) `repost_gle_for_stock_vouchers`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -206,6 +208,7 @@ Skip vouchers outside submitted status. Obtain the voucher inventory map, regene
 **Conditions**
 
 - The voucher has docstatus equal to 1. Replacement requires a nonempty changed expectation. Empty expectation requires deletion only.
+- Repost Item Valuation reaches this routine only for a company with perpetual inventory ([E-ACC-GL-471](/kb/rules/e-acc-gl-4/#e-acc-gl-471)). Vouchers already counted by saved progress are skipped ([E-ACC-GL-248](/kb/rules/e-acc-gl-3/#e-acc-gl-248)).
 
 **Open questions**
 
@@ -218,7 +221,7 @@ Skip vouchers outside submitted status. Obtain the voucher inventory map, regene
 | general | expected voucher debit roles | expected voucher credit roles | rebuilt normalized voucher amounts | Physical replacement removes prior rows including cancelled rows. |
 | payment | eligible rebuilt debits | eligible rebuilt credits | derived from regenerated GL | Existing ordinary rows are deleted before replacement. |
 
-**Evidence** [utils.py L1823–1842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1823-L1842) `repost_gle_for_stock_vouchers`; [utils.py L1868–1870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1868-L1870) `_delete_pl_entries`; [utils.py L1878–1880](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1878-L1880) `_delete_gl_entries`; [utils.py L1883–1888](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1883-L1888) `_delete_accounting_ledger_entries`; [utils.py L1963–1979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1963-L1979) `get_voucherwise_gl_entries`
+**Evidence** [utils.py L1823–1842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1823-L1842) `repost_gle_for_stock_vouchers`; [utils.py L1868–1870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1868-L1870) `_delete_pl_entries`; [utils.py L1878–1880](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1878-L1880) `_delete_gl_entries`; [utils.py L1883–1888](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1883-L1888) `_delete_accounting_ledger_entries`; [utils.py L1963–1979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1963-L1979) `get_voucherwise_gl_entries`; [repost_item_valuation.py L788–790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L788-L790) `repost_gl_entries`
 
 **Tests cited** `TestRepostItemValuation.test_gl_repost_leaves_a_cancelled_voucher_alone`, `TestRepostItemValuation.test_resumed_gl_repost_keeps_its_voucher_list`
 
@@ -267,7 +270,7 @@ Stock value = rounded sum of `stock_value_difference`, default zero. Ledger valu
 
 **Tests cited** `TestJournalEntry.test_jv_against_stock_account`, `TestStockReconciliation.test_reco_for_fifo`, `TestStockReconciliation.test_reco_for_moving_average`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -291,7 +294,7 @@ Return two account currency journal lines without saving. For a negative amount 
 
 **Evidence** [utils.py L2082–2093](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2082-L2093) `get_journal_entry`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -338,7 +341,7 @@ During daily maintenance enqueue one long-queue revaluation task for each compan
 
 **Evidence** [utils.py L2122–2139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2122-L2139) `_auto_create_exchange_rate_revaluation_for`; [utils.py L2142–2146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2142-L2146) `auto_create_exchange_rate_revaluation_daily`; [hooks.py L569–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L569) `<module>`; [hooks.py L590–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L590-L590) `<module>`; [company.json L854–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L854-L872) `<module>`; [database.py L846–847](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L846-L847) `Database.get_all`; [__init__.py L1407–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1407-L1429) `get_all`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -462,7 +465,7 @@ Receivable amount = debit − credit. Payable amount = credit − debit. Cancell
 
 **Tests cited** `TestPaymentLedgerEntry.test_payment_against_invoice`, `TestPaymentLedgerEntry.test_partial_payment_against_invoice`, `TestPaymentLedgerEntry.test_cr_note_against_invoice`, `TestPaymentLedgerEntry.test_je_against_inv_and_note`, `TestPaymentLedgerEntry.test_reverse_entries_on_cancel_for_immutable_ledger`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -625,7 +628,7 @@ A truthy payment side selects the installed-app hook formed with that side as su
 
 **Evidence** [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [hooks.py L288–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L288-L288) `<module>`; [__init__.py L1016–1038](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1016-L1038) `get_hooks`; [__init__.py L1041–1059](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1041-L1059) `append_hook`; [utils.py L728–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L728-L730) `update_reference_in_journal_entry`; [utils.py L759–760](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L759-L760) `update_reference_in_payment_entry`; [utils.py L780–783](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L780-L783) `update_reference_in_payment_entry`; [utils.py L2324–2330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2324-L2330) `update_voucher_outstanding`; [advance_payment_ledger_entry.py L32–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L32-L38) `AdvancePaymentLedgerEntry.on_update`; [accounts_controller.py L3624–3625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3624-L3625) `AccountsController.get_advance_payment_doctypes`; [accounts_controller.py L595–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L595-L602) `AccountsController._remove_advance_payment_ledger_entries`; [accounts_controller.py L2862–2868](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2862-L2868) `AccountsController.set_advance_payment_status`; [accounts_receivable.py L92–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L92-L99) `ReceivablePayableReport.set_defaults`; [payment_request.py L639–642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L639-L642) `PaymentRequest.update_reference_advance_payment_status`; [payment_entry.py L1237–1249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1237-L1249) `PaymentEntry.calculate_base_allocated_amount_for_reference`; [payment_entry.py L1546–1551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1546-L1551) `PaymentEntry.add_party_gl_entries`; [payment_entry.py L1614–1623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1614-L1623) `PaymentEntry.add_party_gl_entries`; [payment_entry.py L3029–3037](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3029-L3037) `get_journal_entry_exchange_rate`; [journal_entry.py L1185–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1185-L1188) `JournalEntry.build_gl_map`; [journal_entry.py L1231–1240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1231-L1240) `JournalEntry.build_gl_map`; [tax_withholding_entry.py L1231–1239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1231-L1239) `PaymentTaxWithholding._update_taxable_amounts`; [create_advance_payment_ledger_records.py L28–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v15_0/create_advance_payment_ledger_records.py#L28-L40) `execute`; [update_payment_ledger_entries_against_advance_doctypes.py L8–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v15_0/update_payment_ledger_entries_against_advance_doctypes.py#L8-L24) `execute`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -651,7 +654,7 @@ The outstanding updater stops without both voucher type and number. A type regis
 
 **Tests cited** `TestAdvancePaymentLedgerEntry.test_so_advance_paid_and_currency_with_payment`, `TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -712,7 +715,7 @@ Once [E-ACC-GL-269](/kb/rules/e-acc-gl-3/#e-acc-gl-269) has written the first ac
 
 **Tests cited** `TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule`, `TestPaymentReconciliation.test_cancelling_reconciled_journal_restores_payment_schedule`, `TestPaymentReconciliation.test_unreconciling_discounted_payment_restores_payment_schedule`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -746,7 +749,7 @@ Amount to apply = round(sum of term balances − converted invoice outstanding, 
 
 **Tests cited** `TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule`, `TestPaymentReconciliation.test_cancelling_reconciled_journal_restores_payment_schedule`, `TestPaymentReconciliation.test_unreconciling_discounted_payment_restores_payment_schedule`, `TestPaymentReconciliation.test_foreign_currency_reconciliation_keeps_base_amounts_of_payment_schedule`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -816,7 +819,7 @@ Base change = round(change × rate, term `base_outstanding` precision). Remainin
 
 **Tests cited** `TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule`, `TestPaymentReconciliation.test_cancelling_reconciled_journal_restores_payment_schedule`, `TestPaymentReconciliation.test_unreconciling_discounted_payment_restores_payment_schedule`, `TestPaymentReconciliation.test_foreign_currency_reconciliation_keeps_base_amounts_of_payment_schedule`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -847,7 +850,7 @@ Each query object binds Payment Ledger Entry and starts with empty results, vouc
 
 **Evidence** [utils.py L2476–2488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2476-L2488) `QueryPaymentLedger.__init__`; [utils.py L2490–2497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2490-L2497) `QueryPaymentLedger.reset`; [utils.py L2684–2721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2684-L2721) `QueryPaymentLedger.get_voucher_outstandings`; [utils.py L2324–2349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2324-L2349) `update_voucher_outstanding`; [utils.py L1378–1423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1378-L1423) `get_outstanding_invoices`; [payment_reconciliation.py L333–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L333-L357) `PaymentReconciliation.get_dr_or_cr_notes`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -897,12 +900,13 @@ Compare the joined account-currency residual with every active bound. A positive
 
 `report` · trigger `called-by:QueryPaymentLedger.get_voucher_outstandings via update_voucher_outstanding, get_outstanding_invoices, PaymentReconciliation.get_dr_or_cr_notes` · applies to Payment Ledger Entry · confidence high
 
-Only a truthy limit in invoice mode runs a preliminary query. Restrict linked rows by opposing voucher filters, common criteria, dimensions and posting criteria. Group by opposing type and number and both party fields and keep strictly positive sums in account currency. Sort ascending by the latest self-referenced posting date and then voucher number and take the requested limit. If any groups survive, restrict both main queries by their respective numbers using only the returned numbers. An empty shortlist adds no restriction.
+Only a truthy limit in invoice mode runs a preliminary query. It reads only payment ledger rows that are not delinked (`delinked` equal to 0). Restrict these rows by opposing voucher filters, common criteria, dimensions and posting criteria. Group by opposing type and number and both party fields and keep strictly positive sums in account currency. Sort ascending by the latest self-referenced posting date and then voucher number and take the requested limit. If any groups survive, restrict both main queries by their respective numbers using only the returned numbers. An empty shortlist adds no restriction.
 
 **Conditions**
 
 - Both `limit` and `get_invoices` are truthy. Only rows with matching source and opposing type and number contribute to the maximum date.
 - Payment Reconciliation passes its invoice limit only without explicit vouchers.
+- Delinked payment ledger rows take part in neither the shortlist balance nor the invoice date.
 
 **Edge cases**
 
@@ -919,6 +923,8 @@ Shortlist balance = sum of `amount_in_account_currency` for the opposing voucher
 **Evidence** [utils.py L2544–2575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2544-L2575) `QueryPaymentLedger.query_for_outstanding`; [payment_reconciliation.py L384–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L384-L405) `PaymentReconciliation.get_invoice_entries`; [utils.py L1412–1423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1412-L1423) `get_outstanding_invoices`
 
 **Tests cited** `TestPaymentReconciliation.test_filter_invoice_limit`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -946,7 +952,7 @@ Invoice amounts = sums of amount and `amount_in_account_currency` per originatin
 
 **Tests cited** `TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule`, `TestPaymentReconciliation.test_cancelling_reconciled_journal_restores_payment_schedule`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1132,7 +1138,7 @@ The receivable and payable reports and their summaries load every Party Type nam
 
 **Evidence** [utils.py L2804–2805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2804-L2805) `get_party_types_from_account_type`; [accounts_receivable.py L43–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L43-L48) `execute`; [accounts_receivable.py L85–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L85-L99) `ReceivablePayableReport.set_defaults`; [accounts_receivable_summary.py L15–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L15-L21) `execute`; [accounts_receivable_summary.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L25-L31) `AccountsReceivableSummary.run`; [accounts_receivable_summary.py L33–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L33-L35) `AccountsReceivableSummary.get_data`; [accounts_payable.py L8–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable/accounts_payable.py#L8-L13) `execute`; [accounts_payable_summary.py L10–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.py#L10-L15) `execute`; [__init__.py L1426–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1426-L1429) `get_all`; [database.py L846–847](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L846-L847) `Database.get_all`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1164,7 +1170,7 @@ Inclusive start = today − absolute value of `monitor_for_last_x_days` in days.
 
 **Tests cited** `TestLedgerHealth.test_debit_credit_mismatch`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1246,7 +1252,7 @@ For each enabled check, maintain Ledger Health by voucher type and number using 
 
 **Tests cited** `TestLedgerHealth.test_mismatch_recorded_once_and_cleared_after_fix`, `TestLedgerHealth.test_mismatch_outside_monitored_days_is_kept`, `TestLedgerHealth.test_mismatch_kept_when_no_company_is_monitored`, `TestLedgerHealth.test_duplicate_records_collapse_to_oldest`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1309,7 +1315,7 @@ For each currency, receivable GL balance = sum of debits − sum of credits. Pay
 
 **Tests cited** `TestGeneralAndPaymentLedger.test_01_basic_report_functionality`, `TestGeneralAndPaymentLedger.test_payment_reconciled_to_invoice_is_not_reported`, `TestLedgerHealth.test_gl_and_pl_mismatch_in_account_currency`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1377,6 +1383,8 @@ During Accounts Settings validation, check a changed reconciliation interval eve
 **Evidence** [utils.py L2857–2874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2857-L2874) `sync_auto_reconcile_config`; [accounts_settings.py L188–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L188-L194) `AccountsSettings.validate_and_sync_auto_reconcile_config`; [accounts_settings.json L415–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L415-L420) `<module>`; [accounts_settings.json L517–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L517-L523) `<module>`; [accounts_settings.py L161–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L161-L165) `AccountsSettings.validate`; [accounts_settings.py L196–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L196-L198) `AccountsSettings.validate_and_sync_auto_reconcile_config`; [document.py L954–973](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L954-L973) `Document.has_value_changed`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [sync_auto_reconcile_config.py L6–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v15_0/sync_auto_reconcile_config.py#L6-L27) `execute`; [restore_auto_reconciliation_job.py L6–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/restore_auto_reconciliation_job.py#L6-L10) `execute`
 
 **Tests cited** `TestAccountsSettings.test_enabling_auto_reconciliation_restores_missing_scheduled_job`, `TestAccountsSettings.test_changing_interval_restores_missing_scheduler_event`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1456,7 +1464,7 @@ For the supplied user or session user, obtain structured permission lists under 
 
 **Tests cited** `TestEmployee.test_employee_user_permission`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1528,7 +1536,7 @@ Converted value = float of cleaned input, rounded at the requested precision whe
 
 **Evidence** [general_ledger.py L549–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L549-L551) `get_debit_credit_difference`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `rounded`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [general_ledger.py L232–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L232-L236) `distribute_gl_based_on_cost_center_allocation`; [general_ledger.py L270–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L270-L278) `split_gl_entry_by_cost_center_allocation`; [general_ledger.py L325–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L325-L339) `merge_similar_entries`; [general_ledger.py L351–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L351-L359) `merge_similar_entries`; [general_ledger.py L408–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L408-L412) `toggle_debit_credit_if_negative`; [budget.py L615–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L615-L617) `compare_expense_with_budget`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1550,7 +1558,7 @@ Scale = 10^precision. Result = selected integer / scale.
 
 **Evidence** [general_ledger.py L549–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L549-L551) `get_debit_credit_difference`; [data.py L1263–1279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1279) `_bankers_rounding_legacy`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1572,7 +1580,7 @@ Magnitude = round(abs(input) × 10^precision, 12). Epsilon = 2^(log base 2 of ma
 
 **Evidence** [general_ledger.py L549–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L549-L551) `get_debit_credit_difference`; [data.py L1316–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1316-L1337) `_bankers_rounding`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1733,7 +1741,7 @@ For a company with reporting currency, convert default currency to reporting cur
 
 **Tests cited** `TestCurrencyExchange.test_no_record_in_either_direction`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1782,7 +1790,7 @@ Resolve a missing account currency from the account. Sales invoices check it aga
 
 **Evidence** [deferred_revenue.py L633–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L633-L666) `make_gl_entries.post`; [accounts_controller.py L1743–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1743-L1790) `AccountsController.get_gl_dict`; [accounts_controller.py L1862–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1862-L1872) `AccountsController.validate_account_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1930,7 +1938,7 @@ On Payment Entry submission or cancellation, finish payment processing and set p
 
 **Tests cited** `TestSubscription.test_payment_entry_triggers_subscription_status_update`, `TestSubscription.test_status_updates_immediately_when_invoice_paid`, `TestSubscription.test_cancelled_subscription_stays_cancelled_after_payment_and_reprocess`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1966,7 +1974,7 @@ Discard the command attribute. Convert the literal lowercase true and false stri
 
 **Evidence** [utils.py L449–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L449-L455) `add_ac`; [utils.py L478–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L478-L484) `add_cc`; [treeview.py L83–98](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/treeview.py#L83-L98) `make_tree_args`; [utils.py L484–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L484-L487) `add_cc`; [utils.py L445–471](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L445-L471) `add_ac`; [utils.py L475–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L475-L497) `add_cc`; [account_tree.js L143–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L143-L143) `<module>`; [cost_center_tree.js L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center_tree.js#L28-L28) `<module>`; [__init__.py L863–865](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L863-L865) `scrub`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [document.py L725–741](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L725-L741) `Document.insert`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2059,7 +2067,7 @@ Base = round(allocation × payment rate, `base_paid_amount` precision). Differen
 
 **Evidence** [utils.py L559–561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L559-L561) `reconcile_against_document`; [utils.py L1242–1247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1242-L1247) `remove_ref_doc_link_from_pe`; [payment_entry.py L1702–1720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1702-L1720) `PaymentEntry.get_dr_and_account_for_advances`; [payment_entry.py L1722–1791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1722-L1791) `PaymentEntry.add_advance_gl_for_reference`; [utils.py L849–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L849-L869) `get_reconciliation_effect_date`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [payment_entry.py L1237–1276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1237-L1276) `PaymentEntry.calculate_base_allocated_amount_for_reference`; [payment_entry.py L1672–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1672-L1682) `PaymentEntry.make_advance_gl_entries`; [payment_entry.py L1684–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1684-L1700) `PaymentEntry.add_advance_gl_entries`; [company.json L971–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L971-L977) `<module>`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2119,7 +2127,7 @@ New invoices return immediately, assigning Draft only for an amendment. For a su
 
 **Tests cited** `TestSalesInvoice.test_payment_statuses`, `TestSalesInvoice.test_standalone_return_updates_paid_invoice_status`, `TestPurchaseInvoice.test_standalone_return_updates_paid_invoice_status`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2164,7 +2172,7 @@ Only a changed nonreturn Sales Invoice balance triggers review. Find parents of 
 
 **Tests cited** `TestDunning.test_dunning_resolution_from_credit_note`, `TestDunning.test_dunning_not_affected_by_standalone_credit_note`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2285,6 +2293,8 @@ Use the customer of the Sales Invoice as opposing text on both direct recognitio
 - Both period boundaries exist for the Sales Invoice. The text is passed only for direct posting.
 
 **Evidence** [deferred_revenue.py L449–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L449-L461) `book_deferred_income_or_expense._book_deferred_revenue_or_expense`; [deferred_revenue.py L493–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L493-L522) `book_deferred_income_or_expense._book_deferred_revenue_or_expense`; [deferred_revenue.py L633–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L633-L666) `make_gl_entries`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2433,7 +2443,7 @@ Each adjusted share equals its capped share times round((end − start) / (last 
 
 **Tests cited** `TestSalesInvoice.test_fixed_deferred_revenue`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -2610,6 +2620,8 @@ Skip when no budgets exist or credit exceeds debit. Resolve missing fiscal year 
 - Company `exception_budget_approver_role` can reduce a refusal to a warning.
 
 **Evidence** [general_ledger.py L228–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L228-L236) `distribute_gl_based_on_cost_center_allocation`; [general_ledger.py L475–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L475-L480) `make_entry`; [budget.py L411–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L411-L459) `validate_expense_against_budget`; [budget.py L460–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L460-L526) `validate_expense_against_budget`; [budget.py L896–924](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L896-L924) `get_item_details`; [budget.py L927–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L927-L937) `get_expense_cost_center`; [budget.py L940–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L940-L947) `get_fiscal_year_date_range`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `get_accounting_dimensions`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2801,6 +2813,8 @@ Unallocated = round(max(available base, 0) / (source rate for Receive or target 
 
 **Tests cited** `TestPaymentEntry.test_reconcile_rounded_foreign_advance`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-355"></a>
@@ -2965,7 +2979,7 @@ With no reusable list and more than 100 sorted vouchers, merge the list into the
 
 **Tests cited** `TestRepostItemValuation.test_missing_or_corrupt_reposting_data_file_fails_loudly`, `TestRepostItemValuation.test_resumed_gl_repost_keeps_its_voucher_list`, `TestRepostItemValuation.test_rolled_back_checkpoint_keeps_the_saved_reposting_data`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 

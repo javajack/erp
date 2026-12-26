@@ -301,6 +301,8 @@ For Manufacture and Repack classify outputs and set bill-free valuation types, t
 
 **Evidence** [stock_entry.py L401–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L401-L461) `StockEntry.validate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-016"></a>
@@ -460,6 +462,8 @@ Only Disassemble uses this selection. With a source entry index its manufacture 
 **Evidence** [stock_entry.py L642–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L642-L649) `StockEntry.set_serial_batch_for_disassembly`; [stock_entry.py L651–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L651-L670) `StockEntry._set_serial_batch_for_disassembly_from_stock_entry`; [stock_entry.py L691–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L691-L705) `StockEntry._set_serial_batch_for_disassembly_from_stock_entry`
 
 **Tests cited** `TestStockEntry.test_disassembly_returns_each_consumed_batch_once`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -752,6 +756,8 @@ Look up the linked Asset Repair status before allowing cancellation. Missing lin
 
 **Evidence** [stock_entry.py L983–989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L983-L989) `StockEntry.validate_asset_repair_is_cancelled`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-037"></a>
@@ -904,6 +910,8 @@ Shortfall = rounded completed quantity − rounded first finished total.
 
 **Evidence** [stock_entry.py L1076–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L1076-L1109) `StockEntry.validate_fg_completed_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-044"></a>
@@ -1014,6 +1022,8 @@ Classify a row as output if it has a finished flag, secondary type or valuation 
 - Reject a disassembly component without a destination and identify the row.
 
 **Evidence** [stock_entry.py L1215–1215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L1215-L1215) `StockEntry.validate_warehouse`; [stock_entry.py L1243–1262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L1243-L1262) `StockEntry.validate_warehouse`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2234,6 +2244,8 @@ Outgoing cost = sum of source-only stock quantity × basic rate rounded per row 
 
 **Tests cited** `TestStockEntry.test_mapped_customer_provided_item_without_rate`, `TestStockEntry.test_repack_output_takes_the_consumed_value`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-096"></a>
@@ -2578,6 +2590,8 @@ Fill missing account currency from the cached expense account or company currenc
 
 **Evidence** [stock_entry.py L2294–2294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2294-L2294) `StockEntry.calculate_rate_and_amount`; [taxes_and_totals.py L1609–1614](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1609-L1614) `init_landed_taxes_and_totals.__init__`; [taxes_and_totals.py L1616–1621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1616-L1621) `init_landed_taxes_and_totals.set_account_currency`; [taxes_and_totals.py L1623–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1623-L1637) `init_landed_taxes_and_totals.set_exchange_rate`; [taxes_and_totals.py L1639–1642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1639-L1642) `init_landed_taxes_and_totals.set_amounts_in_company_currency`; [stock_entry.py L2294–2295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2294-L2295) `StockEntry.calculate_rate_and_amount`; [stock_entry.py L2768–2770](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2768-L2770) `StockEntry.distribute_additional_costs`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-110"></a>
@@ -2704,17 +2718,21 @@ Difference = incoming − outgoing.
 
 `defaulting` · trigger `validate for the purpose; called-by:set_stock_entry_type callers that build entries` · applies to Stock Entry · confidence high
 
-Setting the type from the purpose, when a purpose exists, overwrites `stock_entry_type` with the cached standard Stock Entry Type of that purpose, leaving it empty if there is none. In the other direction, entry validation fills an empty `purpose` from the selected type and leaves a populated purpose unchanged. Neither step checks that two populated values agree. The first direction is used by code that creates entries, not by validation.
+Code that builds entries can set the type from the purpose: when a purpose exists, `set_stock_entry_type` overwrites `stock_entry_type` with the cached standard Stock Entry Type of that purpose, leaving it empty if there is none. Separately, the form definition declares `purpose` as fetched from the type without a fetch-if-empty flag, and the framework applies fetched values during link validation, before the validate hooks. On each save of a new or draft entry that has a type, a populated `purpose` is therefore overwritten with the type's purpose, so the two agree when validation runs. `set_purpose_for_stock_entry` itself only fills a still-empty purpose. Saving that submits an existing draft does not fetch again, and link validation is skipped on cancellation or when the caller sets `ignore_links`.
 
 **Conditions**
 
-- Forward lookup needs purpose. Reverse lookup needs type and blank purpose.
+- The framework fetch needs a populated `stock_entry_type`, a document that is new or not submitted, and link validation not skipped.
+- The builder direction needs a purpose. The fill in validation needs a type and an empty purpose.
 
 **Edge cases**
 
-- The form definition also declares `purpose` as fetched from the type, which the framework applies independently of this method.
+- A purpose supplied by an integration that differs from the type's purpose is replaced without any message when the draft is saved.
+- A document inserted directly as submitted is still new, so the fetch applies to it.
 
-**Evidence** [stock_entry.py L2850–2854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2850-L2854) `StockEntry.set_stock_entry_type`; [stock_entry.py L2856–2858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2856-L2858) `StockEntry.set_purpose_for_stock_entry`; [stock_entry.py L433–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L433-L433) `StockEntry.validate`; [stock_entry.json L140–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.json#L140-L148) `<module>`
+**Evidence** [stock_entry.py L2850–2854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2850-L2854) `StockEntry.set_stock_entry_type`; [stock_entry.py L2856–2858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2856-L2858) `StockEntry.set_purpose_for_stock_entry`; [stock_entry.py L433–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L433-L433) `StockEntry.validate`; [stock_entry.json L140–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.json#L140-L148) `<module>`; [document.py L845–846](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L845-L846) `Document._save`; [document.py L1509–1520](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1509-L1520) `Document._validate_links`; [document.py L3173–3175](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3173-L3175) `Document.get_invalid_links`; [document.py L3207–3211](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3207-L3211) `Document._get_link_values_to_fetch`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 

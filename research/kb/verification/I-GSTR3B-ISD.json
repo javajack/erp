@@ -1,7 +1,7 @@
 {
  "package": "I-GSTR3B-ISD",
  "source": "india-compliance",
- "rules": 393,
+ "rules": 394,
  "by_kind": {
   "state": 29,
   "calculation": 69,
@@ -10,14 +10,14 @@
   "permission": 23,
   "integration": 29,
   "report": 69,
-  "posting": 18,
+  "posting": 19,
   "automation": 12,
   "naming": 4,
   "data-model": 15
  },
  "india_specific": 376,
  "confidence": {
-  "high": 390,
+  "high": 391,
   "medium": 3
  },
  "dispositions": 2,
@@ -32,7 +32,7 @@
  "doctypes": 8,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1241,
+ "citations": 1251,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

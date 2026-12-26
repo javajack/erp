@@ -36,6 +36,8 @@ Exchange Rate Revaluation Account is a child table without independent permissio
 
 **Evidence** [exchange_rate_revaluation_account.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.py#L8-L8) `<module>`; [exchange_rate_revaluation_account.json L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json#L1-L7) `<module>`; [exchange_rate_revaluation_account.json L149–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json#L149-L163) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-393"></a>
@@ -68,7 +70,7 @@ The Exchange Rate Revaluation Account schema specifies these fields and their co
 
 `data-model` · trigger `metadata` · applies to Exchange Rate Revaluation Account · confidence high
 
-The Exchange Rate Revaluation Account schema specifies these fields and their constraints. It includes `balance_in_base_currency` (Currency, currency from company `default_currency`, read-only), `new_exchange_rate` (Float, required, precision 9), `new_balance_in_base_currency` (Currency, currency from company `default_currency`, read-only), `gain_loss` (Currency, currency from company `default_currency`, read-only), `new_balance_in_account_currency` (Currency, currency from `account_currency`, read-only).
+The Exchange Rate Revaluation Account schema specifies these fields and their constraints. It includes `balance_in_base_currency` (Currency, currency from company `default_currency`, read-only), `new_exchange_rate` (Float, required, precision 9), `new_balance_in_base_currency` (Currency, currency from company `default_currency`, read-only), `gain_loss` (Currency, currency from company `default_currency`, read-only), `new_balance_in_account_currency` (Currency, currency from `account_currency`, read-only). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-393](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-393).
 
 **Evidence** [exchange_rate_revaluation_account.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.py#L8-L8) `<module>`; [exchange_rate_revaluation_account.json L79–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json#L79-L128) `<module>`
 
@@ -88,7 +90,7 @@ Invoice Discounting is a submittable transaction. Assign names with the series A
 
 **Evidence** [invoice_discounting.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L17-L17) `<module>`; [invoice_discounting.json L1–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json#L1-L12) `<module>`; [invoice_discounting.json L173–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json#L173-L205) `<module>`; [invoice_discounting.json L182–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json#L182-L205) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -138,7 +140,7 @@ The Invoice Discounting form defines `status` (Select, choices Draft, Sanctioned
 
 `data-model` · trigger `metadata` · applies to Invoice Discounting · confidence high
 
-The Invoice Discounting schema specifies these fields and their constraints. It includes `loan_start_date` (Date), `loan_period` (Int), `loan_end_date` (Date, read-only, excluded from copying), `company` (Link, target Company, required), `invoices` (Table, target Discounted Invoice, required), `total_amount` (Currency, currency from company `default_currency`, read-only).
+The Invoice Discounting schema specifies these fields and their constraints. It includes `loan_start_date` (Date), `loan_period` (Int), `loan_end_date` (Date, read-only, excluded from copying), `company` (Link, target Company, required), `invoices` (Table, target Discounted Invoice, required), `total_amount` (Currency, currency from company `default_currency`, read-only). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-399](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-399).
 
 **Evidence** [invoice_discounting.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L17-L17) `<module>`; [invoice_discounting.json L45–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json#L45-L103) `<module>`
 
@@ -479,6 +481,8 @@ The Journal Entry form defines `tax_withholding_category` (Link, target Tax With
 
 **Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L518–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L518-L525) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-423"></a>
@@ -612,14 +616,14 @@ The Journal Entry form defines `party_not_required` (Check, hidden, excluded fro
 
 `data-model` · trigger `client` · applies to Journal Entry · confidence high
 
-The Journal Entry form defines `section_tax_withholding_entry` (Section Break). Display this section when `apply_tds` is set. Apply the collapse condition to this section when `apply_tds` is set and docstatus is 0.
+The Journal Entry form defines `section_tax_withholding_entry` (Section Break). Display this section when `apply_tds` is set. The section carries a `collapsible_depends_on` expression (true when `apply_tds` is set and docstatus is 0), but it is not declared collapsible. The framework only evaluates that expression for collapsible sections, so it has no effect and the section is never collapsed by it.
 
 **Conditions**
 
 - Display this section when `apply_tds` is set.
-- Apply the collapse condition to this section when `apply_tds` is set and docstatus is 0.
+- The `collapsible_depends_on` expression has no effect, because the section is not declared collapsible.
 
-**Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L601–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L601-L606) `<module>`
+**Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L601–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L601-L606) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -697,7 +701,7 @@ The Journal Entry form defines `custom_remark` (Check, default 0).
 
 `data-model` · trigger `metadata` · applies to Journal Entry · confidence high
 
-The Journal Entry schema specifies these fields and their constraints. It includes `title` (Data, hidden, excluded from copying, allowed on submitted records), `posting_date` (Date, required, excluded from copying), `company` (Link, target Company, required, remembers last selection), `finance_book` (Link, target Finance Book, read-only), `accounts` (Table, target Journal Entry Account, required), `user_remark` (Small Text, hidden, excluded from copying).
+The Journal Entry schema specifies these fields and their constraints. It includes `title` (Data, hidden, excluded from copying, allowed on submitted records), `posting_date` (Date, required, excluded from copying), `company` (Link, target Company, required, remembers last selection), `finance_book` (Link, target Finance Book, read-only), `accounts` (Table, target Journal Entry Account, required), `user_remark` (Small Text, hidden, excluded from copying). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-407](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-407), [E-ACC-PINV-JE-408](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-408), [E-ACC-PINV-JE-409](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-409), [E-ACC-PINV-JE-410](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-410).
 
 **Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L95–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L95-L217) `<module>`
 
@@ -709,7 +713,7 @@ The Journal Entry schema specifies these fields and their constraints. It includ
 
 `data-model` · trigger `metadata` · applies to Journal Entry · confidence high
 
-The Journal Entry schema specifies these fields and their constraints. It includes `total_debit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `total_credit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `total_amount_currency` (Link, target Currency, read-only, hidden, excluded from copying), `total_amount` (Currency, currency from `total_amount_currency`, read-only, hidden, excluded from copying), `total_amount_in_words` (Data, read-only, hidden, excluded from copying), `clearance_date` (Date, read-only, excluded from copying).
+The Journal Entry schema specifies these fields and their constraints. It includes `total_debit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `total_credit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `total_amount_currency` (Link, target Currency, read-only, hidden, excluded from copying), `total_amount` (Currency, currency from `total_amount_currency`, read-only, hidden, excluded from copying), `total_amount_in_words` (Data, read-only, hidden, excluded from copying), `clearance_date` (Date, read-only, excluded from copying). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-411](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-411), [E-ACC-PINV-JE-412](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-412), [E-ACC-PINV-JE-413](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-413).
 
 **Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L218–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L218-L316) `<module>`
 
@@ -721,7 +725,7 @@ The Journal Entry schema specifies these fields and their constraints. It includ
 
 `data-model` · trigger `metadata` · applies to Journal Entry · confidence high
 
-The Journal Entry schema specifies these fields and their constraints. It includes `bill_no` (Data), `bill_date` (Date), `due_date` (Date), `pay_to_recd_from` (Data, excluded from copying, allowed on submitted records), `letter_head` (Link, target Letter Head, allowed on submitted records), `select_print_heading` (Link, target Print Heading, excluded from copying, allowed on submitted records).
+The Journal Entry schema specifies these fields and their constraints. It includes `bill_no` (Data), `bill_date` (Date), `due_date` (Date), `pay_to_recd_from` (Data, excluded from copying, allowed on submitted records), `letter_head` (Link, target Letter Head, allowed on submitted records), `select_print_heading` (Link, target Print Heading, excluded from copying, allowed on submitted records). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-416](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-416), [E-ACC-PINV-JE-417](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-417), [E-ACC-PINV-JE-418](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-418), [E-ACC-PINV-JE-419](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-419).
 
 **Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L340–437](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L340-L437) `<module>`
 
@@ -733,7 +737,7 @@ The Journal Entry schema specifies these fields and their constraints. It includ
 
 `data-model` · trigger `metadata` · applies to Journal Entry · confidence high
 
-The Journal Entry schema specifies these fields and their constraints. It includes `mode_of_payment` (Link, target Mode of Payment), `payment_order` (Link, target Payment Order, read-only, excluded from copying), `auto_repeat` (Link, target Auto Repeat, read-only, excluded from copying, allowed on submitted records), `amended_from` (Link, target Journal Entry, read-only, excluded from copying, ignores user permissions), `from_template` (Link, target Journal Entry Template, excluded from copying), `process_deferred_accounting` (Link, target Process Deferred Accounting, read-only).
+The Journal Entry schema specifies these fields and their constraints. It includes `mode_of_payment` (Link, target Mode of Payment), `payment_order` (Link, target Payment Order, read-only, excluded from copying), `auto_repeat` (Link, target Auto Repeat, read-only, excluded from copying, allowed on submitted records), `amended_from` (Link, target Journal Entry, read-only, excluded from copying, ignores user permissions), `from_template` (Link, target Journal Entry Template, excluded from copying), `process_deferred_accounting` (Link, target Process Deferred Accounting, read-only). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-420](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-420), [E-ACC-PINV-JE-421](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-421), [E-ACC-PINV-JE-422](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-422), [E-ACC-PINV-JE-423](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-423), [E-ACC-PINV-JE-424](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-424).
 
 **Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L446–547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L446-L547) `<module>`
 
@@ -745,7 +749,7 @@ The Journal Entry schema specifies these fields and their constraints. It includ
 
 `data-model` · trigger `metadata` · applies to Journal Entry · confidence high
 
-The Journal Entry schema specifies these fields and their constraints. It includes `get_balance_for_periodic_accounting` (Button), `tax_withholding_group` (Link, target Tax Withholding Group).
+The Journal Entry schema specifies these fields and their constraints. It includes `get_balance_for_periodic_accounting` (Button), `tax_withholding_group` (Link, target Tax Withholding Group). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-430](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-430), [E-ACC-PINV-JE-431](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-431).
 
 **Evidence** [journal_entry.py L44–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L44-L44) `<module>`; [journal_entry.json L588–612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L588-L612) `<module>`
 
@@ -837,7 +841,7 @@ The Journal Entry Account form defines `is_tax_withholding_account` (Check, read
 
 `data-model` · trigger `metadata` · applies to Journal Entry Account · confidence high
 
-The Journal Entry Account schema specifies these fields and their constraints. It includes `account` (Link, target Account, required), `account_type` (Data, hidden), `party_type` (Link, target DocType), `party` (Dynamic Link, target determined by `party_type`), `account_currency` (Link, target Currency, read-only), `exchange_rate` (Float, precision 9).
+The Journal Entry Account schema specifies these fields and their constraints. It includes `account` (Link, target Account, required), `account_type` (Data, hidden), `party_type` (Link, target DocType), `party` (Dynamic Link, target determined by `party_type`), `account_currency` (Link, target Currency, read-only), `exchange_rate` (Float, precision 9). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-443](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-443).
 
 **Evidence** [journal_entry_account.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_account/journal_entry_account.py#L8-L8) `<module>`; [journal_entry_account.json L45–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json#L45-L126) `<module>`
 
@@ -849,7 +853,7 @@ The Journal Entry Account schema specifies these fields and their constraints. I
 
 `data-model` · trigger `metadata` · applies to Journal Entry Account · confidence high
 
-The Journal Entry Account schema specifies these fields and their constraints. It includes `debit_in_account_currency` (Currency, currency from `account_currency`), `debit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `credit_in_account_currency` (Currency, currency from `account_currency`), `credit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `reference_name` (Dynamic Link, target determined by `reference_type`, excluded from copying), `project` (Link, target Project, allowed on submitted records).
+The Journal Entry Account schema specifies these fields and their constraints. It includes `debit_in_account_currency` (Currency, currency from `account_currency`), `debit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `credit_in_account_currency` (Currency, currency from `account_currency`), `credit` (Currency, currency from company `default_currency`, read-only, excluded from copying), `reference_name` (Dynamic Link, target determined by `reference_type`, excluded from copying), `project` (Link, target Project, allowed on submitted records). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-445](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-445).
 
 **Evidence** [journal_entry_account.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_account/journal_entry_account.py#L8-L8) `<module>`; [journal_entry_account.json L132–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json#L132-L216) `<module>`
 
@@ -881,7 +885,7 @@ Journal Entry Template is a standalone record without submission. Use the value 
 
 **Evidence** [journal_entry_template.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template/journal_entry_template.py#L10-L10) `<module>`; [journal_entry_template.json L1–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json#L1-L11) `<module>`; [journal_entry_template.json L89–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json#L89-L138) `<module>`; [journal_entry_template.json L97–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json#L97-L138) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -971,7 +975,7 @@ The Journal Entry Template form defines `multi_currency` (Check, default 0).
 
 `data-model` · trigger `metadata` · applies to Journal Entry Template · confidence high
 
-The Journal Entry Template schema specifies these fields and their constraints. It includes `company` (Link, target Company, required, remembers last selection), `accounts` (Table, target Journal Entry Template Account), `template_title` (Data, required, unique).
+The Journal Entry Template schema specifies these fields and their constraints. It includes `company` (Link, target Company, required, remembers last selection), `accounts` (Table, target Journal Entry Template Account), `template_title` (Data, required, unique). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-455](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-455), [E-ACC-PINV-JE-456](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-456).
 
 **Evidence** [journal_entry_template.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template/journal_entry_template.py#L10-L10) `<module>`; [journal_entry_template.json L36–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json#L36-L78) `<module>`
 
@@ -991,7 +995,7 @@ Journal Entry Template Account is a child table without independent permission r
 
 **Evidence** [journal_entry_template_account.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.py#L9-L9) `<module>`; [journal_entry_template_account.json L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json#L1-L7) `<module>`; [journal_entry_template_account.json L61–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json#L61-L75) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1069,7 +1073,7 @@ The Opening Invoice Creation Tool form defines `invoice_type` (Select, choices S
 
 `data-model` · trigger `metadata` · applies to Opening Invoice Creation Tool · confidence high
 
-The Opening Invoice Creation Tool schema specifies these fields and their constraints. It includes `company` (Link, target Company, required, remembers last selection), `invoices` (Table, target Opening Invoice Creation Tool Item, required, bulk editable), `cost_center` (Link, target Cost Center), `project` (Link, target Project).
+The Opening Invoice Creation Tool schema specifies these fields and their constraints. It includes `company` (Link, target Company, required, remembers last selection), `invoices` (Table, target Opening Invoice Creation Tool Item, required, bulk editable), `cost_center` (Link, target Cost Center), `project` (Link, target Project). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-463](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-463), [E-ACC-PINV-JE-464](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-464).
 
 **Evidence** [opening_invoice_creation_tool.py L22–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L22-L22) `<module>`; [opening_invoice_creation_tool.json L23–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.json#L23-L73) `<module>`
 
@@ -1180,7 +1184,7 @@ The Opening Invoice Creation Tool Item form defines `qty` (Data, default 1). The
 
 **Tests cited** `TestOpeningInvoiceCreationTool.test_quantity_rounding_preserves_opening_amount`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1206,7 +1210,7 @@ The Opening Invoice Creation Tool Item form defines `supplier_invoice_date` (Dat
 
 `data-model` · trigger `metadata` · applies to Opening Invoice Creation Tool Item · confidence high
 
-The Opening Invoice Creation Tool Item schema specifies these fields and their constraints. It includes `party_type` (Link, target DocType, read-only, hidden), `temporary_opening_account` (Link, target Account), `currency` (Link, target Currency), `cost_center` (Link, target Cost Center), `invoice_number` (Data), `party_name` (Data). The outstanding currency defaults to the company currency. The invoice number identifies the earlier system’s invoice.
+The Opening Invoice Creation Tool Item schema specifies these fields and their constraints. It includes `party_type` (Link, target DocType, read-only, hidden), `temporary_opening_account` (Link, target Account), `currency` (Link, target Currency), `cost_center` (Link, target Cost Center), `invoice_number` (Data), `party_name` (Data). The outstanding currency defaults to the company currency. The invoice number identifies the earlier system’s invoice. Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-468](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-468), [E-ACC-PINV-JE-469](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-469), [E-ACC-PINV-JE-470](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-470), [E-ACC-PINV-JE-471](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-471), [E-ACC-PINV-JE-473](/kb/rules/e-acc-pinv-je-4/#e-acc-pinv-je-473).
 
 **Evidence** [opening_invoice_creation_tool_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.py#L8-L8) `<module>`; [opening_invoice_creation_tool_item.json L29–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json#L29-L140) `<module>`
 
@@ -1378,7 +1382,7 @@ The Purchase Invoice form defines `is_return` (Check, excluded from copying, def
 
 **Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L276–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L276-L283) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1404,7 +1408,7 @@ The Purchase Invoice form defines `posting_date` (Date, required, default Today)
 
 **Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L313–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L313-L325) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1442,14 +1446,14 @@ The Purchase Invoice form defines `set_posting_time` (Check, default 0). Display
 
 `data-model` · trigger `client` · applies to Purchase Invoice · confidence high
 
-The Purchase Invoice form defines `sb_14` (Section Break). Display this section when `on_hold` is set. Apply the collapse condition to this section when `on_hold` is set.
+The Purchase Invoice form defines `sb_14` (Section Break). Display this section when `on_hold` is set. The section is collapsible. It starts expanded when `on_hold` is set, and starts collapsed otherwise. A section that would be collapsed is nevertheless left open when it has missing mandatory fields (`has_missing_mandatory`) or the user has expanded it (`expanded_by_user`).
 
 **Conditions**
 
 - Display this section when `on_hold` is set.
-- Apply the collapse condition to this section when `on_hold` is set.
+- The section is expanded when `on_hold` is set; otherwise it is collapsed unless it has missing mandatory fields or the user expanded it.
 
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L357–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L357-L364) `<module>`
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L357–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L357-L364) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -1479,7 +1483,7 @@ The Purchase Invoice form defines `release_date` (Date). Display this field when
 
 **Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L371–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L371-L378) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1505,13 +1509,13 @@ The Purchase Invoice form defines `hold_comment` (Small Text). Display this fiel
 
 `data-model` · trigger `client` · applies to Purchase Invoice · confidence high
 
-The Purchase Invoice form defines `supplier_invoice_details` (Section Break). Apply the collapse condition to this section when `posting_date` is set.
+The Purchase Invoice form defines `supplier_invoice_details` (Section Break). The section is collapsible. It starts expanded when `posting_date` is set, and starts collapsed otherwise. A section that would be collapsed is nevertheless left open when it has missing mandatory fields (`has_missing_mandatory`) or the user has expanded it (`expanded_by_user`).
 
 **Conditions**
 
-- Apply the collapse condition to this section when `posting_date` is set.
+- The section is expanded when `posting_date` is set; otherwise it is collapsed unless it has missing mandatory fields or the user expanded it.
 
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L389–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L389-L395) `<module>`
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L389–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L389-L395) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`; [layout.js L826–833](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L826-L833) `<module>`
 
 ---
 
@@ -1569,13 +1573,13 @@ The Purchase Invoice form defines `update_billed_amount_in_purchase_receipt` (Ch
 
 `data-model` · trigger `client` · applies to Purchase Invoice · confidence high
 
-The Purchase Invoice form defines `currency_and_price_list` (Section Break). Apply the collapse condition to this section when currency is set and differs from the company currency.
+The Purchase Invoice form defines `currency_and_price_list` (Section Break). The section is collapsible. It starts expanded when currency is set and differs from the company currency, and starts collapsed otherwise. A section that would be collapsed is nevertheless left open when it has missing mandatory fields (`has_missing_mandatory`) or the user has expanded it (`expanded_by_user`).
 
 **Conditions**
 
-- Apply the collapse condition to this section when currency is set and differs from the company currency.
+- The section is expanded when currency is set and differs from the company currency; otherwise it is collapsed unless it has missing mandatory fields or the user expanded it.
 
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L512–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L512-L519) `<module>`
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L512–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L512-L519) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -1673,13 +1677,13 @@ The Purchase Invoice form defines `update_stock` (Check, default 0). Display thi
 
 `data-model` · trigger `client` · applies to Purchase Invoice · confidence high
 
-The Purchase Invoice form defines `raw_materials_supplied` (Section Break). Apply the collapse condition to this section when `supplied_items` is set.
+The Purchase Invoice form defines `raw_materials_supplied` (Section Break). The section is collapsible. It starts expanded when `supplied_items` has at least one row, and starts collapsed otherwise. A section that would be collapsed is nevertheless left open when it has missing mandatory fields (`has_missing_mandatory`) or the user has expanded it (`expanded_by_user`).
 
 **Conditions**
 
-- Apply the collapse condition to this section when `supplied_items` is set.
+- The section is expanded when `supplied_items` has at least one row; otherwise it is collapsed unless it has missing mandatory fields or the user expanded it.
 
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L655–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L655-L661) `<module>`
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L655–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L655-L661) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`; [layout.js L826–833](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L826-L833) `<module>`
 
 ---
 

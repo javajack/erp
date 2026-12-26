@@ -24,7 +24,7 @@ GL Entry is a standalone document with hash naming under the old expression nami
 
 **Evidence** [gl_entry.json L1–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.json#L1-L146) `<module>`; [gl_entry.json L147–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.json#L147-L296) `<module>`; [gl_entry.json L297–410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.json#L297-L410) `<module>`; [gl_entry.py L28–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L28-L71) `<module>`; [general_ledger.py L462–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L462-L473) `make_entry`; [naming.py L186–199](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L186-L199) `set_new_name`; [gl_entry.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L25-L25) `<module>`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -66,7 +66,7 @@ The default metadata requests hash naming. If metadata selects any other method,
 
 **Evidence** [gl_entry.py L73–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L73-L76) `GLEntry.autoname`; [gl_entry.json L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.json#L1-L8) `<module>`; [naming.py L178–199](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L178-L199) `set_new_name`; [naming.py L290–291](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L290-L291) `make_autoname`; [naming.py L297–308](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L297-L308) `_get_timestamp_prefix`; [naming.py L311–324](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L311-L324) `_generate_random_string`; [monitor.py L42–45](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/monitor.py#L42-L45) `get_trace_id`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -241,6 +241,8 @@ A live receivable or payable row needs both party type and party unless the requ
 
 **Evidence** [gl_entry.py L133–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L133-L148) `GLEntry.check_mandatory`; [gl_entry.py L78–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L78-L88) `GLEntry.validate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-015"></a>
@@ -382,7 +384,7 @@ For a live row, resolve the account currency from local cache, falling back to t
 
 **Evidence** [gl_entry.py L275–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L275-L294) `GLEntry.validate_currency`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`; [gl_entry.py L78–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L78-L88) `GLEntry.validate`; [party.py L621–642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L621-L642) `get_party_gle_currency`; [party.py L669–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L669-L687) `validate_party_gle_currency`; [party.py L613–618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L613-L618) `get_party_account_currency`; [party.py L540–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L540-L567) `find_party_account`; [party.py L596–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L596-L610) `get_party_account_from_settings`; [party.py L645–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L645-L666) `get_party_gle_account`; [__init__.py L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L48-L56) `get_company_currency`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -434,7 +436,7 @@ Direct cancellation of a single GL Entry always fails. The user must cancel the 
 
 **Evidence** [gl_entry.py L322–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L322-L325) `GLEntry.on_cancel`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -458,7 +460,7 @@ For ordinary updates the controller checks account details, mandatory dimensions
 
 **Evidence** [gl_entry.py L92–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L92-L125) `GLEntry.on_update`; [general_ledger.py L462–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L462-L473) `make_entry`; [general_ledger.py L836–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L836-L846) `make_reverse_gl_entries`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -493,7 +495,7 @@ The account type recorded on a payment ledger row must equal the cached type of 
 
 **Evidence** [payment_ledger_entry.py L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L55-L59) `PaymentLedgerEntry.validate_account`; [payment_ledger_entry.py L63–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L63-L64) `PaymentLedgerEntry.validate_account`; [payment_ledger_entry.py L157–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L157-L158) `PaymentLedgerEntry.validate`; [payment_ledger_entry.py L55–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L55-L62) `PaymentLedgerEntry.validate_account`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -574,6 +576,8 @@ The controller rejects an account with document status 2. Other status values pa
 
 **Evidence** [gl_entry.py L225–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L225-L231) `GLEntry.validate_account_details`; [gl_entry.py L239–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L239-L242) `GLEntry.validate_account_details`; [gl_entry.py L92–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L92-L98) `GLEntry.on_update`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-030"></a>
@@ -652,7 +656,7 @@ For a Balance Sheet account, the validator reads enabled dimensions and requires
 
 **Evidence** [gl_entry.py L183–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L183-L186) `GLEntry.validate_dimensions_for_pl_and_bs`; [gl_entry.py L200–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L200-L211) `GLEntry.validate_dimensions_for_pl_and_bs`; [accounting_dimension.py L318–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L318-L332) `get_checks_for_pl_and_bs_accounts`; [gl_entry.py L92–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L92-L98) `GLEntry.on_update`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -706,7 +710,7 @@ In Allow mode a supplied dimension must belong to the enabled filter's value lis
 
 **Tests cited** `TestAccountingDimensionFilter.test_allowed_dimension_validation`, `TestAccountingDimensionFilter.test_invalid_dimension_message_uses_translated_label`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -751,7 +755,7 @@ The controller looks up the cached account before accepting the row. An account 
 
 **Evidence** [payment_ledger_entry.py L66–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L66-L72) `PaymentLedgerEntry.validate_account_details`; [payment_ledger_entry.py L73–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L73-L78) `PaymentLedgerEntry.validate_account_details`; [payment_ledger_entry.py L160–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L160-L168) `PaymentLedgerEntry.on_update`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -899,6 +903,8 @@ In Allow mode a supplied dimension must belong to the enabled filter's value lis
 
 **Evidence** [payment_ledger_entry.py L92–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L92-L99) `PaymentLedgerEntry.validate_allowed_dimensions`; [payment_ledger_entry.py L108–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L108-L117) `PaymentLedgerEntry.validate_allowed_dimensions`; [payment_ledger_entry.py L160–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L160-L168) `PaymentLedgerEntry.on_update`; [accounting_dimension_filter.py L71–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L71-L99) `get_dimension_filter_map`; [accounting_dimension_filter.py L102–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L102-L106) `get_dimension_label`; [accounting_dimension_filter.py L109–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L109-L115) `build_map`; [payment_ledger_entry.py L100–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L100-L106) `PaymentLedgerEntry.validate_allowed_dimensions`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-043"></a>
@@ -1015,7 +1021,7 @@ Raw balance = sum of `debit_in_account_currency` − sum of `credit_in_account_c
 
 **Evidence** [gl_entry.py L346–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L346-L377) `update_outstanding_amt`; [gl_entry.py L100–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L100-L125) `GLEntry.on_update`; [gl_entry.py L92–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L92-L125) `GLEntry.on_update`; [gl_entry.py L378–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L378-L406) `update_outstanding_amt`; [general_ledger.py L462–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L462-L473) `make_entry`; [general_ledger.py L836–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L836-L846) `make_reverse_gl_entries`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1137,7 +1143,7 @@ For a new posting, append dimension offsets, check the period and disabled accou
 
 **Tests cited** `TestPaymentLedgerEntry.test_payment_against_invoice`, `TestPaymentLedgerEntry.test_partial_payment_against_invoice`, `TestPaymentLedgerEntry.test_cr_note_against_invoice`, `TestPaymentLedgerEntry.test_je_against_inv_and_note`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1162,7 +1168,7 @@ Join enabled accounting dimensions to details for the first company with automat
 
 **Tests cited** `TestPurchaseInvoice.test_offsetting_entries_for_accounting_dimensions`, `TestPurchaseInvoice.test_offsetting_entries_swap_transaction_currency_amounts`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1199,7 +1205,7 @@ For each currency pair the new debit is original credit divided by dimension cou
 
 **Tests cited** `TestPurchaseInvoice.test_offsetting_entries_for_accounting_dimensions`, `TestPurchaseInvoice.test_offsetting_entries_swap_transaction_currency_amounts`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1397,7 +1403,7 @@ Target = round(original × cumulative percentage / 100, field precision). Child 
 
 **Tests cited** `TestCostCenterAllocation.test_transaction_currency_allocation_preserves_precision_and_totals`, `TestCostCenterAllocation.test_split_rows_add_up_to_the_original_amount`, `TestCostCenterAllocation.test_debit_credit_on_cost_center_allocation_for_commercial_rounding`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1425,7 +1431,7 @@ Build an ordered key from account, cost center, party, party type, voucher detai
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_merges_gl_entries_with_same_account_head`, `TestPaymentEntry.test_payment_entry_does_not_merge_gl_entries_when_setting_disabled`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -1633,7 +1639,7 @@ For each currency family, accumulate each rounded debit minus its rounded credit
 
 **Tests cited** `TestGLEntry.test_round_off_entry`, `TestGLEntry.test_existing_round_off_entry_is_kept_for_one_cent_imbalance`, `TestCostCenterAllocation.test_transaction_currency_allocation_preserves_precision_and_totals`, `TestPaymentEntry.test_reconcile_rounded_foreign_advance`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1726,7 +1732,7 @@ Use the company rounding account or fall back to the default expense account. Th
 
 **Tests cited** `TestGLEntry.test_round_off_entry`, `TestGLEntry.test_existing_round_off_entry_is_kept_for_one_cent_imbalance`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2041,7 +2047,7 @@ Unless this is an advance adjustment, compare calendar posting date to the compa
 
 **Tests cited** `TestPeriodClosingVoucher.test_immutable_ledger_reverse_entry_uses_passed_posting_date_after_pcv`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2167,6 +2173,8 @@ Income runs revenue conversion with optional deferred revenue account filtering.
 
 **Evidence** [deferred_revenue.py L62–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L62-L73) `build_conditions`; [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [process_deferred_accounting.json L10–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.json#L10-L81) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-092"></a>
@@ -2211,7 +2219,7 @@ Select distinct Sales Invoice parents joined to submitted items with `enable_def
 
 **Tests cited** `TestProcessDeferredAccounting.test_revenue_account_filter_books_only_invoices_of_the_company`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2242,7 +2250,7 @@ When automatic processing is enabled, enumerate all companies and create a Proce
 
 **Tests cited** `TestProcessDeferredAccounting.test_scheduled_run_continues_after_a_company_fails`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2318,6 +2326,8 @@ End = minimum of posting cutoff and the selected end date.
 
 **Tests cited** `TestSalesInvoice.test_deferred_revenue_with_service_stop_date_in_processed_period`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-099"></a>
@@ -2365,7 +2375,7 @@ Booked pair = GL pair + journal pair. Use company side for both when invoice and
 
 **Tests cited** `TestSalesInvoice.test_credit_note_for_unrecognized_deferred_revenue`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2495,7 +2505,7 @@ Period amount = round(net × (end − start + 1) / (service end − service star
 
 **Tests cited** `TestSalesInvoice.test_deferred_revenue`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2571,7 +2581,7 @@ Skip posting when account amount is falsy or base rounds to zero at GL debit pre
 
 **Tests cited** `TestProcessDeferredAccounting.test_period_with_base_amount_rounding_to_zero_is_skipped`, `TestProcessDeferredAccounting.test_creation_of_ledger_entry_on_submit`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2715,7 +2725,7 @@ Before the savepoint, snapshot messages and documents being saved, plus commit, 
 
 **Tests cited** `TestProcessDeferredAccounting.test_failed_first_posting_keeps_the_run`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2906,7 +2916,7 @@ Use the supplied address or the party's default address. Lead and Prospect use `
 
 **Tests cited** `PartyTestCase.test_billing_address_outside_the_company_needs_address_read`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 

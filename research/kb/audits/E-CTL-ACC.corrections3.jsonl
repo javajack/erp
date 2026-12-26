@@ -1,0 +1,19 @@
+{"ref":"E-CTL-ACC-505","source":"audit","action":"corrected","severity":"low","note":"Skip was stated per tax row; taxes_and_totals.py 694-695 skips per item detail. Template overrides (get_item_tax_map 1114-1129) can leave only some details counted, which are then compared with the full row tax (701-718). Rule says so now."}
+{"ref":"E-CTL-ACC-337","source":"audit","action":"corrected","severity":"medium","note":"Said only to skip; taxes_and_totals.py 1256-1268 re-totals paid amounts for a Sales Invoice and sets outstanding_amount to 0 before returning."}
+{"ref":"E-CTL-ACC-059","source":"audit","action":"corrected","severity":"low","note":"Gate (accounts_controller.py 1141-1171) was missing; now stated with a reference to E-CTL-ACC-058."}
+{"ref":"E-CTL-ACC-475","source":"audit","action":"corrected","severity":"low","note":"Omitted the Delivery Note exception: sales_and_purchase_return.py 486-487 returns factor 1 when the key is the item code (item total via 499-504 and rows without dn_detail)."}
+{"ref":"erpnext/controllers/accounts_controller.py:AccountsController.fetch_payment_terms_from_order","source":"audit","action":"added","severity":null,"note":"Rounding of the scaled Amount discount at source payment_amount precision (lines 3288-3294) added to E-CTL-ACC-154."}
+{"ref":"E-CTL-ACC-048","source":"pattern","action":"corrected","severity":null,"note":"Gate of the only caller (accounts_controller.py 952-969) was not stated."}
+{"ref":"E-CTL-ACC-079","source":"pattern","action":"corrected","severity":null,"note":"Caller gates (accounts_controller.py 1603-1614) were not stated."}
+{"ref":"E-CTL-ACC-078","source":"pattern","action":"corrected","severity":null,"note":"Did not point to the gates of its two callers (accounts_controller.py 1580-1623)."}
+{"ref":"E-CTL-ACC-215","source":"pattern","action":"corrected","severity":null,"note":"Gate at accounts_controller.py 2529-2536 was not stated."}
+{"ref":"E-CTL-ACC-153","source":"pattern","action":"corrected","severity":null,"note":"Did not say when the copy happens (accounts_controller.py 3095-3097, 3135-3143, 3165-3188)."}
+{"ref":"E-CTL-ACC-154","source":"pattern","action":"corrected","severity":null,"note":"Did not say when the copy happens (accounts_controller.py 3095-3097, 3135-3143, 3165-3188)."}
+{"ref":"E-CTL-ACC-269","source":"pattern","action":"corrected","severity":null,"note":"Earlier early returns (accounts_controller.py 5590-5604) not mentioned."}
+{"ref":"E-CTL-ACC-283","source":"pattern","action":"corrected","severity":null,"note":"Gate taxes_and_totals.py 102-107 not stated."}
+{"ref":"E-CTL-ACC-289","source":"pattern","action":"corrected","severity":null,"note":"Early exit at taxes_and_totals.py 223-227 not mentioned."}
+{"ref":"E-CTL-ACC-291","source":"pattern","action":"corrected","severity":null,"note":"Early exit at taxes_and_totals.py 223-227 not mentioned."}
+{"ref":"E-CTL-ACC-331","source":"pattern","action":"corrected","severity":null,"note":"Gates at taxes_and_totals.py 1080 and 1089-1091 not stated."}
+{"ref":"E-CTL-ACC-339","source":"pattern","action":"corrected","severity":null,"note":"Early exit at taxes_and_totals.py 1259-1268 not mentioned."}
+{"ref":"E-CTL-ACC-412","source":"pattern","action":"corrected","severity":null,"note":"Gate of the caller (accounts_controller.py 4752-4778) not stated."}
+{"ref":"E-CTL-ACC-487","source":"pattern","action":"corrected","severity":null,"note":"Early return at accounts_controller.py 1925-1926 not mentioned."}

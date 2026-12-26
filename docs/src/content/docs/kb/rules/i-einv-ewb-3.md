@@ -121,7 +121,7 @@ Before an amended document is inserted (`amended_from` is set), the hook `clear_
 
 **Evidence** [transaction.py L1745–1756](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1745-L1756) `clear_e_invoice_e_waybill_on_amend`; [hooks.py L174–175](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L174-L175) `<module>`; [hooks.py L196–197](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L196-L197) `<module>`; [hooks.py L232–232](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L232-L232) `<module>`; [hooks.py L262–263](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L262-L263) `<module>`; [hooks.py L280–281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L280-L281) `<module>`; [hooks.py L299–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L299-L300) `<module>`; [hooks.py L316–317](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L316-L317) `<module>`; [e_waybill.py L1179–1190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1179-L1190) `get_e_waybill_info`; [e_invoice.py L798–804](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L798-L804) `get_e_invoice_info`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -173,7 +173,7 @@ The caller needs submit access to the selected type. The endpoint parses bracket
 
 **Evidence** [e_waybill.py L113–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L113-L120) `bulk_update_transporter_in_docs`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -223,6 +223,8 @@ The service links every requested name omitted from the update in an orange noti
 
 **Evidence** [e_waybill.py L549–564](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L549-L564) `_bulk_update_transporter_in_docs`; [e_waybill.py L514–525](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L514-L525) `_bulk_update_transporter_in_docs`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-259"></a>
@@ -261,7 +263,7 @@ Set bulk mode and independently load each name with submit permission, running s
 
 **Tests cited** `TestBulkGeneration.test_ewaybill_bulk_all_succeed`, `TestBulkGeneration.test_ewaybill_bulk_first_fails_second_succeeds`, `TestBulkGeneration.test_ewaybill_bulk_all_fail`, `TestBulkGeneration.test_ewaybill_bulk_gsp_error_continues`, `TestBulkGeneration.test_ewaybill_bulk_runtime_error_continues`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -379,7 +381,7 @@ After building data, check the selected portal outage flag except in non-test sa
 
 **Tests cited** `TestEWaybill.test_generate_e_waybill_with_irn_ignores_e_waybill_outage`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -621,7 +623,7 @@ The service stores the direct `ewayBillNo` or invoice `EwbNo` as text, adds supp
 
 `state` · trigger `called-by:log_and_process_e_waybill_generation` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-The log records number, creation, validity, reference, current `sandbox_mode` and cancellation zero. Invoice generation reads `EwbDt` and `EwbValidTill`, direct generation `ewayBillDate` and `validUpto`. Only direct non-manual dates parse day first. Only non-manual generation with `fetch_e_waybill_data` requests follow-up retrieval. Time parsing follows [I-EINV-EWB-271](/kb/rules/i-einv-ewb-3/#i-einv-ewb-271) in strict mode. This process reads the current settings even on manually linked waybills.
+The log records number, creation, validity, reference, current `sandbox_mode` and cancellation zero. Invoice generation reads `EwbDt` and `EwbValidTill`, direct generation `ewayBillDate` and `validUpto`. Only direct non-manual dates parse day first. Only non-manual generation with `fetch_e_waybill_data` requests follow-up retrieval. Time parsing follows [I-EINV-EWB-271](/kb/rules/i-einv-ewb-3/#i-einv-ewb-271) in strict mode. This process reads the current settings even on manually linked waybills. Replacing the stored distance from the portal reply belongs to [I-EINV-EWB-269](/kb/rules/i-einv-ewb-3/#i-einv-ewb-269).
 
 **Conditions**
 
@@ -652,7 +654,7 @@ The log records number, creation, validity, reference, current `sandbox_mode` an
 
 **Tests cited** `TestEWaybill.test_generate_e_waybill`, `TestEWaybill.test_mark_e_waybill_as_generated`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -728,6 +730,8 @@ The endpoint loads the document with cancel permission, parses the values and ha
 
 **Tests cited** `TestEWaybill.test_cancel_e_waybill`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-273"></a>
@@ -736,12 +740,12 @@ The endpoint loads the document with cancel permission, parses the values and ha
 
 `state` · trigger `called-by:log_and_process_e_waybill_cancellation` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-Use the old waybill number to mark the log cancelled. Map Duplicate, Order Cancelled, Data Entry Mistake and Others to string codes one through four respectively. Default remark to reason and use now for code 312, otherwise parse `cancelDate` day first except for Manually Cancelled. Merge log details into onload information and schedule cleanup after commit even with fetching off. Clear the number, set only Sales Invoice status to the supplied status or Cancelled and request versioning.
+Use the old waybill number to mark the log cancelled. Map Duplicate, Order Cancelled, Data Entry Mistake and Others to string codes one through four respectively. Default remark to reason and use now for code 312, otherwise parse `cancelDate` day first except for Manually Cancelled. Merge log details into onload information and schedule cleanup after commit even with fetching off ([I-EINV-EWB-294](/kb/rules/i-einv-ewb-3/#i-einv-ewb-294)). Clear the number, set only Sales Invoice status to the supplied status or Cancelled and request versioning.
 
 **Conditions**
 
 - Default remark to reason and use now for code 312, otherwise parse `cancelDate` day first except for Manually Cancelled.
-- Merge log details into onload information and schedule cleanup after commit even with fetching off.
+- Merge log details into onload information and schedule cleanup after commit even with fetching off ([I-EINV-EWB-294](/kb/rules/i-einv-ewb-3/#i-einv-ewb-294)).
 - Clear the number, set only Sales Invoice status to the supplied status or Cancelled and request versioning.
 
 **Steps**
@@ -761,7 +765,7 @@ Use the old waybill number to mark the log cancelled. Map Duplicate, Order Cance
 
 **Tests cited** `TestEWaybill.test_cancel_e_waybill`, `TestEWaybill.test_mark_e_waybill_as_cancelled`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -830,7 +834,7 @@ Compare the supplied values against stored vehicle, receipt number and date, mod
 **Edge cases**
 
 - The reason and remark of the vehicle change are not among the compared labels, so they do not appear in the comment.
-- Place of change and state are compared against a dash, so they appear as changed whenever a value other than a dash is supplied.
+- Place of change and state are compared against a dash placeholder, so each appears as changed unless the supplied value is exactly a dash, including when no value is supplied.
 - A portal reply without `validUpto` clears the validity stored on the log.
 
 **Porting notes**
@@ -841,7 +845,7 @@ Compare the supplied values against stored vehicle, receipt number and date, mod
 
 **Tests cited** `TestEWaybill.test_update_vehicle_info`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -897,7 +901,7 @@ The comment names the current user and escaped old and new transporter identifie
 
 **Tests cited** `TestEWaybill.test_update_transporter`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1012,7 +1016,7 @@ At one in the morning select all uncancelled logs with extension scheduled and v
 
 **Tests cited** `TestEWaybill.test_schedule_e_waybill_for_extension`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1144,7 +1148,7 @@ Attachment and force default off. Require write access for attachment or print a
 
 **Tests cited** `TestEWaybill.test_fetch_e_waybill_data`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1225,6 +1229,8 @@ Only a non-return Purchase Invoice with a populated `bill_no` uses that field fo
 
 **Tests cited** `TestEWaybill.test_purchase_invoice_doc_no_is_the_bill_no`, `TestEWaybill.test_unregistered_purchase_without_bill_no_checks_the_name`, `TestEWaybillLookup.test_purchase_invoice_matches_on_bill_no`, `TestEWaybillLookup.test_purchase_return_matches_on_our_name`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-287"></a>
@@ -1258,7 +1264,7 @@ Query the direct API for the supplied day formatted as day/month/year. Compare `
 
 **Tests cited** `TestEWaybillLookup.test_links_the_row_for_this_doc`, `TestEWaybillLookup.test_ignores_a_cancelled_e_waybill`, `TestEWaybillLookup.test_ignores_another_docs_e_waybill`, `TestEWaybillLookup.test_nothing_on_the_portal_that_day`, `TestEWaybillLookup.test_purchase_invoice_matches_on_bill_no`, `TestEWaybillLookup.test_purchase_return_matches_on_our_name`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1531,6 +1537,8 @@ The extension logger starts with no result, not scheduled, no scheduled time and
 
 **Tests cited** `TestEWaybill.test_schedule_e_waybill_for_extension`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-296"></a>
@@ -1573,7 +1581,7 @@ Completion of an extension requires a document, non-empty values and a truthy po
 
 **Evidence** [e_waybill.py L1077–1098](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1098) `update_e_waybill_log_for_extention`; [e_waybill.py L1112–1147](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1112-L1147) `update_e_waybill_log_for_extention`; [e_waybill_log.json L9–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_waybill_log/e_waybill_log.json#L9-L32) `<module>`; [e_waybill.py L1038–1053](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1038-L1053) `log_e_waybill`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [__init__.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L6-L6) `<module>`; [e_waybill.py L1027–1035](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1027-L1035) `log_and_process_e_waybill`; [e_waybill.py L1077–1084](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1077-L1084) `update_e_waybill_log_for_extention`; [e_waybill.py L644–649](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L644-L649) `extend_validity`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1755,11 +1763,11 @@ Overseas transactions with 96-Other Countries replace `ship_to` with `port_addre
 
 `validation` · trigger `called-by:EWaybillData.__init__, EWaybillData.get_data` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-The builder defaults `for_json` off and excludes reverse-charge tax. It checks `enable_e_waybill` then permits Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement and Subcontracting Receipt. After validation the IRN route branches early. Direct output builds totals, items, transport and addresses then checks same-postal-code distance.
+The builder defaults `for_json` off and excludes reverse-charge tax. It checks `enable_e_waybill` then permits Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement and Subcontracting Receipt. After validation the IRN route branches early ([I-EINV-EWB-304](/kb/rules/i-einv-ewb-3/#i-einv-ewb-304)). Direct output builds totals, items, transport and addresses then checks same-postal-code distance.
 
 **Conditions**
 
-- After validation the IRN route branches early.
+- After validation the IRN route branches early ([I-EINV-EWB-304](/kb/rules/i-einv-ewb-3/#i-einv-ewb-304)).
 
 **Settings**
 
@@ -1871,7 +1879,7 @@ Require a linked waybill and reject a known expiry strictly before now. Require 
 
 **Tests cited** `TestEWaybill.test_get_update_vehicle_data`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1943,7 +1951,7 @@ Extension requires a linked number, an instant within eight hours either side of
 
 **Tests cited** `TestEWaybill.test_get_extend_validity_data`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -2039,7 +2047,7 @@ Require at least one HSN that does not start with 99 regardless of quantity. Wit
 
 **Tests cited** `TestEWaybill.test_validate_applicability`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2295,7 +2303,7 @@ For reverse charge the waybill builder zeros amounts and rates for central, stat
 
 **Tests cited** `TestEWaybill.test_e_waybill_for_registered_purchase`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2362,7 +2370,7 @@ Delivery Note and Stock Entry use CHL and O normally or I on return. Subcontract
 
 **Tests cited** `TestEWaybill.test_e_waybill_for_asset_movement`, `TestEWaybill.test_e_waybill_for_stock_entry`, `TestSubcontractingInwardEWaybill.test_e_waybill_data_for_subcontracting_delivery`, `TestSubcontractingInwardEWaybill.test_e_waybill_data_for_return_raw_material`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2441,7 +2449,7 @@ A distinct shipping destination loads its own address. In sandbox or from Indian
 
 **Tests cited** `TestEWaybill.test_e_waybill_ship_to_gstin_for_transaction_type_4`, `TestEWaybill.test_e_waybill_for_same_bill_to_and_ship_to_gstin`, `TestEWaybill.test_e_waybill_for_same_bill_to_and_ship_to_gstin_with_dispatch_from`, `TestEWaybill.test_e_waybill_ship_to_gstin_for_unregistered_bill_to_and_ship_to`, `TestEWaybill.test_ship_to_gstin_gated_by_rollout_date`, `TestEWaybill.test_same_bill_to_and_ship_to_gstin_gated_by_rollout_date`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2613,7 +2621,7 @@ Returns and SEZ recipients use the billing destination state, otherwise the inte
 
 **Tests cited** `TestEWaybill.test_e_waybill_ship_to_gstin_for_transaction_type_4`, `TestEWaybill.test_ship_to_gstin_gated_by_rollout_date`, `TestEWaybill.test_e_waybill_for_inter_state_sales_return`, `TestEWaybill.test_e_waybill_for_sez_outward_invoice`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2637,7 +2645,7 @@ Other value is rounding adjustment plus other charges minus discount.
 
 **Tests cited** `TestEWaybill.test_get_data`, `TestEWaybill.test_e_waybill_for_non_taxable_items`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2667,6 +2675,8 @@ Offline JSON renames `transactionType` to `transType`, `actFromStateCode` and `a
 
 **Tests cited** `TestEWaybill.test_get_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-333"></a>
@@ -2685,7 +2695,7 @@ Reported line amount is `taxable_amount` plus `non_taxable_amount`.
 
 **Tests cited** `TestEWaybill.test_e_waybill_for_non_taxable_items`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2790,7 +2800,7 @@ Automatic cancellation requires `ewaybill`, `enable_e_waybill` and `auto_cancel_
 
 **Tests cited** `TestEWaybill.test_auto_cancel_e_waybill_on_si_cancel`, `TestEWaybill.test_no_auto_cancel_when_setting_disabled`, `TestEWaybill.test_auto_cancel_e_waybill_on_pi_cancel`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2944,6 +2954,8 @@ GST Credential is a child table without submission. It receives a random hash na
 
 **Evidence** [gst_credential.py L8–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.py#L8-L8) `<module>`; [gst_credential.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.json#L1-L8) `<module>`; [gst_credential.json L90–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.json#L90-L107) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-342"></a>
@@ -2968,6 +2980,8 @@ These GST Credential fields are optional unless marked required. `company` has t
 
 **Evidence** [gst_credential.py L8–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.py#L8-L8) `<module>`; [gst_credential.json L21–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.json#L21-L51) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-344"></a>
@@ -2980,7 +2994,7 @@ The child schema marks none of these fields mandatory. The settings controller s
 
 **Evidence** [gst_credential.py L8–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.py#L8-L8) `<module>`; [gst_credential.json L52–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_credential/gst_credential.json#L52-L78) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3042,7 +3056,7 @@ GST Settings holds one change-tracked record, supports quick entry and has no su
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L1-L8) `<module>`; [gst_settings.json L699–738](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L699-L738) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3116,7 +3130,7 @@ These GST Settings fields are optional unless marked required. `enable_e_waybill
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L272–298](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L272-L298) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_settings.json L67–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L67-L68) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3130,7 +3144,7 @@ These fields have no required flag in the schema. The settings controller separa
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L299–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L299-L343) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3180,7 +3194,7 @@ These GST Settings fields are optional unless marked required. `nic_public_key` 
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L432–464](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L432-L464) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_settings.json L77–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L77-L79) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3266,7 +3280,7 @@ These GST Settings fields are optional unless marked required. `e_invoice_report
 
 **Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L660–686](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L660-L686) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_settings.json L43–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L43-L45) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

@@ -88,7 +88,7 @@ Transaction credit = mapped value / `conversion_rate` rounded at `item_tax_amoun
 
 **Tests cited** `TestPurchaseInvoice.test_debit_note_reverses_only_the_valuation_charge_it_carried`, `TestPurchaseInvoice.test_purchase_invoice_update_stock_gl_entry_with_perpetual_inventory`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -477,7 +477,7 @@ A normal invoice always counts as billing its receipts. A debit note counts only
 
 **Tests cited** `TestPurchaseInvoice.test_pr_pi_over_billing`, `TestPurchaseInvoice.test_receipt_over_billing_by_qty_when_landed_cost_follows_invoice_rate`, `TestPurchaseInvoice.test_qty_over_billing_counts_billed_rejected_qty`, `TestPurchaseInvoice.test_non_updating_debit_note_gives_no_qty_billing_room`, `TestPurchaseInvoice.test_non_updating_debit_note_capped_by_purchase_return`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -507,7 +507,7 @@ For nonzero linked net, billed quantity = other quantity − minimum of linked n
 
 **Tests cited** `TestPurchaseInvoice.test_non_updating_debit_note_gives_no_qty_billing_room`, `TestPurchaseInvoice.test_non_updating_debit_note_capped_by_purchase_return`, `TestPurchaseInvoice.test_rate_only_debit_note_gives_no_qty_billing_room`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -734,7 +734,7 @@ For an existing submitted invoice given no status, round outstanding at its prec
 
 **Tests cited** `TestPurchaseInvoice.test_standalone_return_updates_paid_invoice_status`, `TestPurchaseInvoice.test_debit_note`, `TestPurchaseInvoice.test_is_paid_default_paid_amount_is_in_invoice_currency`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -827,7 +827,7 @@ On purchase invoices collect populated receipt and receipt detail links. Otherwi
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -942,6 +942,8 @@ Skip absent supplier. With linked sales invoice require the enabled supplier rep
 
 **Evidence** [purchase_invoice.py L349–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L349-L351) `PurchaseInvoice.validate`; [sales_invoice.py L2954–2996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2954-L2996) `validate_inter_company_party`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-299"></a>
@@ -984,7 +986,7 @@ Build or extend a Purchase Receipt from a submitted Purchase Invoice. Parse stri
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_receipt_maps_qty_left_after_receipt_and_debit_note`, `TestPurchaseInvoice.test_purchase_receipt_from_invoice_after_update_stock_turned_off`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1187,6 +1189,8 @@ Drafts allow child selection from submitted company orders excluding Closed and 
 - Buying Settings `maintain_same_rate` activates the grid update.
 
 **Evidence** [purchase_invoice.js L160–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L160-L224) `<module>`; [purchase_invoice.js L160–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L160-L224) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1487,6 +1491,8 @@ Only debit or credit notes with `apply_tds` and a withholding category enter the
 
 **Evidence** [journal_entry.py L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L166-L166) `JournalEntry.validate`; [tax_withholding_entry.py L1194–1196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1194-L1196) `TaxWithholdingController.on_validate`; [tax_withholding_entry.py L1398–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1398-L1399) `JournalTaxWithholding._should_apply_tds`; [tax_withholding_entry.py L1517–1526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1517-L1526) `JournalTaxWithholding._is_tax_withholding_applicable`; [tax_withholding_entry.py L1172–1174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1172-L1174) `TaxWithholdingController._is_tax_withholding_applicable`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-320"></a>
@@ -1508,7 +1514,7 @@ Taxable amount = rounded sum of opposite side minus normal side on eligible rows
 
 **Evidence** [journal_entry.py L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L166-L166) `JournalEntry.validate`; [tax_withholding_entry.py L1304–1367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1304-L1367) `<module>`; [tax_withholding_entry.py L1289–1303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1289-L1303) `JournalTaxWithholding.__init__`; [tax_withholding_entry.py L1194–1196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1194-L1196) `TaxWithholdingController.on_validate`; [tax_withholding_entry.py L1398–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1398-L1399) `JournalTaxWithholding._should_apply_tds`; [tax_withholding_entry.py L1517–1526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1517-L1526) `JournalTaxWithholding._is_tax_withholding_applicable`; [tax_withholding_entry.py L378–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L378-L386) `TaxWithholdingController.calculate`; [general_ledger.py L639–644](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L639-L644) `get_account_type_map`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1581,7 +1587,7 @@ Initial account credit = round(round(tax, party precision) / fresh rate, party p
 
 **Evidence** [journal_entry.py L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L166-L166) `JournalEntry.validate`; [tax_withholding_entry.py L1456–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1456-L1515) `<module>`; [tax_withholding_entry.py L1374–1454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1374-L1454) `JournalTaxWithholding.update_tax_rows`; [tax_withholding_entry.py L1517–1526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1517-L1526) `JournalTaxWithholding._is_tax_withholding_applicable`; [tax_withholding_entry.py L914–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L914-L923) `TaxWithholdingController._calculate_account_wise_amount`; [journal_entry.py L1027–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1027-L1038) `JournalEntry.set_amounts_in_company_currency`; [journal_entry.py L952–973](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L952-L973) `JournalEntry.set_against_account`; [journal_entry.py L990–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L990-L1003) `JournalEntry.set_total_debit_credit`; [utils.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L136-L137) `get_exchange_rate`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1717,6 +1723,8 @@ Require a company currency and truthy conversion rate. For matching currencies r
 **Evidence** [purchase_invoice.py L319–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L319-L319) `PurchaseInvoice.validate`; [accounts_controller.py L3569–3583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3569-L3583) `AccountsController.check_conversion_rate`
 
 **Tests cited** `TestPurchaseInvoice.test_multi_currency_gle`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2018,7 +2026,7 @@ rate = round(`valuation_rate` × `conversion_factor` / `exchange_rate`, row rate
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_for_standalone_debit_note`, `TestPurchaseInvoice.test_standalone_debit_note_rate_is_in_the_row_uom`, `TestPurchaseInvoice.test_standalone_debit_note_rate_rounding_to_zero_is_rejected`, `TestPurchaseInvoice.test_standalone_debit_note_rate_is_in_the_invoice_currency`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2171,7 +2179,7 @@ For a submitted purchase invoice map rows with accepted or rejected quantity, bi
 
 **Tests cited** `TestPurchaseInvoice.test_stock_return_after_a_debit_note_without_update_stock_takes_back_its_own_qty`, `TestPurchaseInvoice.test_debit_note`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -2457,7 +2465,7 @@ Combined source = round((qty + `rejected_qty`) × `conversion_factor`, `stock_qt
 
 **Tests cited** `TestPurchaseInvoice.test_internal_transfer_invoice_with_rejected_qty`, `TestPurchaseInvoice.test_internal_transfer_invoice_with_every_unit_rejected`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2795,7 +2803,7 @@ Lock active invoice rows by voucher or take the supplied journal map. With rows 
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date`, `TestJournalEntry.test_multi_currency`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2909,7 +2917,7 @@ The Advance Taxes and Charges form defines `included_in_paid_amount` (Check, def
 
 **Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L169–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L169-L174) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2955,9 +2963,11 @@ The Advance Taxes and Charges form defines `is_tax_withholding_account` (Check, 
 
 `data-model` · trigger `metadata` · applies to Advance Taxes and Charges · confidence high
 
-The Advance Taxes and Charges schema specifies these fields and their constraints. It includes `account_head` (Link, target Account, required), `description` (Small Text, required), `project` (Link, target Project, allowed on submitted records), `rate` (Float), `tax_amount` (Currency, currency from currency), `total` (Currency, currency from currency, read-only).
+The Advance Taxes and Charges schema specifies these fields and their constraints. It includes `account_head` (Link, target Account, required), `description` (Small Text, required), `project` (Link, target Project, allowed on submitted records), `rate` (Float), `tax_amount` (Currency, currency from currency), `total` (Currency, currency from currency, read-only). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-372](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-372).
 
 **Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L54–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L54-L139) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -2967,7 +2977,7 @@ The Advance Taxes and Charges schema specifies these fields and their constraint
 
 `data-model` · trigger `metadata` · applies to Advance Taxes and Charges · confidence high
 
-The Advance Taxes and Charges schema specifies these fields and their constraints. It includes `base_tax_amount` (Currency, currency from company `default_currency`, read-only), `base_total` (Currency, currency from company `default_currency`, read-only), `net_amount` (Currency, currency from currency, read-only), `base_net_amount` (Currency, currency from company `default_currency`, read-only).
+The Advance Taxes and Charges schema specifies these fields and their constraints. It includes `base_tax_amount` (Currency, currency from company `default_currency`, read-only), `base_total` (Currency, currency from company `default_currency`, read-only), `net_amount` (Currency, currency from currency, read-only), `base_net_amount` (Currency, currency from company `default_currency`, read-only). Other fields declared in the cited lines are stated in [E-ACC-PINV-JE-373](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-373), [E-ACC-PINV-JE-374](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-374).
 
 **Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L144–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L144-L200) `<module>`
 
@@ -3011,7 +3021,7 @@ The Discounted Invoice form defines `posting_date` (Date, read-only, fetched fro
 
 **Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L34–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L34-L41) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -3093,7 +3103,7 @@ The Exchange Rate Revaluation form defines `posting_date` (Date, required, defau
 
 **Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L27–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L27-L34) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -3115,7 +3125,7 @@ The Exchange Rate Revaluation form defines `rounding_loss_allowance` (Float, pre
 
 **Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L103–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L103-L110) `<module>`; [exchange_rate_revaluation.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L46-L48) `ExchangeRateRevaluation.validate_rounding_loss_allowance`; [exchange_rate_revaluation.py L257–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L257-L270) `ExchangeRateRevaluation.get_account_balance_from_gle`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 

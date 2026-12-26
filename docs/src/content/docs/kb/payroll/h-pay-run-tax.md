@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `frappe/hrms` at commit `e1cfb4c16c63` (6,068 lines of logic in 85 files). **619 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful (first audit, before corrections: 42 of 70). Line-by-line re-read after those audits: **done**. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **29 of 30** sampled rules judged fully faithful, 0 high-severity findings; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 

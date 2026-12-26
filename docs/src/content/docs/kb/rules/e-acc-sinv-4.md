@@ -51,15 +51,15 @@ Accounts Manager has amend, cancel, create, delete, email, print, read, report, 
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-Require a customer to display the fetched read-only customer name and the collapsible currency and additional information sections. The currency section has a separate collapse dependency requiring a populated currency different from the company currency. The additional information section has no separate collapse predicate.
+The POS Invoice form shows the fetched read-only customer name, the Currency and Price List section (`currency_and_price_list`) and the More Information section (`more_information`) only when a customer (`customer`) is set. Both sections are collapsible and each refresh of the form sets their state. The currency section is expanded when the currency (`currency`) is set and differs from the company currency and collapsed otherwise. The More Information section has no collapse expression, so it is collapsed. Either section stays open instead when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- Visibility requires a customer. The collapse test requires a foreign currency.
+- A customer is set, which controls visibility.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L228–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L228-L239) `<module>`; [pos_invoice.json L499–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L499-L506) `<module>`; [pos_invoice.json L1302–1308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1302-L1308) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L228–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L228-L239) `<module>`; [pos_invoice.json L499–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L499-L506) `<module>`; [pos_invoice.json L1302–1308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1302-L1308) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -133,13 +133,13 @@ On the POS Invoice form, show `return_against` when `return_against` is true or 
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `currency_and_price_list` when currency is set and differs from the company currency. Otherwise the section condition is inactive.
+The section is shown only when a customer (`customer`) is set. The POS Invoice Currency and Price List section (`currency_and_price_list`) is collapsible. Each time the form refreshes, the section is expanded when the currency (`currency`) is set and differs from the company currency and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The form evaluates currency is set and differs from the company currency.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L499–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L499-L506) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L499–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L499-L506) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -197,13 +197,13 @@ On the POS Invoice form, show `packing_list`, `packed_items` when `packed_items`
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `time_sheet_list` when `total_billing_amount` exceeds 0. Otherwise the section condition is inactive.
+The POS Invoice Time Sheet List section (`time_sheet_list`) is collapsible. Each time the form refreshes, the section is expanded when `total_billing_amount` exceeds 0 and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The form evaluates `total_billing_amount` exceeds 0.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L649–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L649-L655) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L649–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L649-L655) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -213,13 +213,15 @@ On the POS Invoice form, evaluate the collapse condition for `time_sheet_list` w
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `section_break_49` when `discount_amount` is true or populated. Otherwise the section condition is inactive.
+The POS Invoice Additional Discount section (`section_break_49`) is collapsible. Each time the form refreshes, the section is expanded when the discount amount (`discount_amount`) is populated and not zero and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `discount_amount` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L876–882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L876-L882) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L876–882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L876-L882) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -253,7 +255,7 @@ On the POS Invoice form, show `payments_section` when `is_pos` strictly equals 1
 
 **Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1087–1093](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1087-L1093) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -287,7 +289,7 @@ On the POS Invoice form, show `paid_amount` when `is_pos` is true or populated o
 
 **Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1130–1141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1130-L1141) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -297,13 +299,13 @@ On the POS Invoice form, show `paid_amount` when `is_pos` is true or populated o
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `advances_section` when `advances` is true or populated. Otherwise the section condition is inactive.
+The POS Invoice Advance Payments section (`advances_section`) is collapsible. Each time the form refreshes, the section is expanded when the advances table (`advances`) has rows and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `advances` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1031–1040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1031-L1040) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1031–1040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1031-L1040) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -345,15 +347,15 @@ On the POS Invoice form, show `column_break4` when `grand_total` is true or popu
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-Visibility of the collapsible Write Off section requires a populated grand total. The separate collapse dependency tests the write-off amount.
+The POS Invoice Write Off section (`column_break4`) is shown only when `grand_total` is populated and not zero. It is collapsible. Each time the form refreshes, the section is expanded when the write-off amount (`write_off_amount`) is populated and not zero and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The visibility test requires a truthy grand total and the collapse test requires a truthy write-off amount.
+- The grand total is populated and not zero, which controls visibility.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1179–1187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1179-L1187) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1179–1187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1179-L1187) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -395,13 +397,13 @@ On the POS Invoice form, show `loyalty_points`, `loyalty_amount`, `loyalty_redem
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `payment_schedule_section` when `is_pos` is false or empty and `is_return` is false or empty. Otherwise the section condition is inactive.
+The shipped POS Invoice definition gives the section `payment_schedule_section` a collapse expression (true when both `is_pos` and `is_return` are unset) but does not mark the section collapsible. The form applies collapse expressions only to collapsible sections, so this expression has no effect and the section is never collapsed by it.
 
 **Conditions**
 
-- `is_pos` is false or empty and `is_return` is false or empty.
+- The section has no collapsible flag.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1063–1068](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1063-L1068) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1063–1068](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1063-L1068) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -427,13 +429,13 @@ On the POS Invoice form, show `payment_terms_template`, `payment_schedule` when 
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `terms_section_break` when `terms` is true or populated. Otherwise the section condition is inactive.
+The shipped POS Invoice definition gives the section `terms_section_break` a collapse expression (true when `terms` is populated) but does not mark the section collapsible. The form applies collapse expressions only to collapsible sections, so this expression has no effect and the section is never collapsed by it.
 
 **Conditions**
 
-- `terms` is true or populated.
+- The section has no collapsible flag.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1232–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1232-L1238) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1232–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1232-L1238) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -443,13 +445,13 @@ On the POS Invoice form, evaluate the collapse condition for `terms_section_brea
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `customer_po_details` when `po_no` is true or populated. Otherwise the section condition is inactive.
+The POS Invoice Customer PO Details section (`customer_po_details`) is collapsible. Each time the form refreshes, the section is expanded when the customer purchase order number (`po_no`) is populated and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `po_no` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L385–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L385-L391) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L385–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L385-L391) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -459,13 +461,13 @@ On the POS Invoice form, evaluate the collapse condition for `customer_po_detail
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `sales_team_section_break` when `sales_partner` is true or populated. Otherwise the section condition is inactive.
+The POS Invoice Commission section (`sales_team_section_break`) is collapsible. Each time the form refreshes, the section is expanded when `sales_partner` is populated and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `sales_partner` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1404–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1404-L1413) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1404–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1404-L1413) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -475,13 +477,13 @@ On the POS Invoice form, evaluate the collapse condition for `sales_team_section
 
 `data-model` · trigger `client` · applies to POS Invoice · confidence high
 
-On the POS Invoice form, evaluate the collapse condition for `section_break2` when `sales_team` is true or populated. Otherwise the section condition is inactive.
+The POS Invoice Sales Team section (`section_break2`) is collapsible. Each time the form refreshes, the section is expanded when the sales team table (`sales_team`) has rows and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `sales_team` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1447–1454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1447-L1454) `<module>`
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L1447–1454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1447-L1454) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -627,7 +629,7 @@ Use price list rate as the visibility dependency for margin type and both discou
 
 **Evidence** [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`; [pos_invoice_item.json L285–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L285-L292) `<module>`; [pos_invoice_item.json L313–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L313-L329) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -661,6 +663,8 @@ On the POS Invoice Item form, show `rate_with_margin`, `base_rate_with_margin` w
 
 **Evidence** [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`; [pos_invoice_item.json L300–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L300-L308) `<module>`; [pos_invoice_item.json L330–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L330-L338) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-sinv-425"></a>
@@ -669,13 +673,13 @@ On the POS Invoice Item form, show `rate_with_margin`, `base_rate_with_margin` w
 
 `data-model` · trigger `client` · applies to POS Invoice Item · confidence high
 
-On the POS Invoice Item form, evaluate the collapse condition for `drop_ship` when `delivered_by_supplier` equals 1. Otherwise the section condition is inactive.
+The POS Invoice Item Drop Ship section (`drop_ship`) is collapsible. Each time the form refreshes, the section is expanded when `delivered_by_supplier` equals 1 and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The form evaluates `delivered_by_supplier` equals 1.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`; [pos_invoice_item.json L456–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L456-L462) `<module>`
+**Evidence** [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`; [pos_invoice_item.json L456–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L456-L462) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -717,15 +721,15 @@ On the POS Invoice Item form, show `deferred_revenue_account`, `service_stop_dat
 
 `data-model` · trigger `client` · applies to POS Invoice Item · confidence high
 
-On the POS Invoice Item form, evaluate the collapse condition for `warehouse_and_reference` when `serial_no` is true or populated or `batch_no` is true or populated. Otherwise the section condition is inactive.
+The POS Invoice Item Stock Details section (`warehouse_and_reference`) is collapsible. Each time the form refreshes, the section is expanded when `serial_no` or `batch_no` is populated and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `serial_no` is true or populated or `batch_no` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`; [pos_invoice_item.json L602–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L602-L608) `<module>`
+**Evidence** [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`; [pos_invoice_item.json L602–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L602-L608) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -906,7 +910,7 @@ System Manager has cancel, create, delete, email, export, print, read, report, s
 
 **Evidence** [pos_invoice_merge_log.py L24–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L24-L25) `<module>`; [pos_invoice_merge_log.json L139–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L139-L194) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1024,7 +1028,7 @@ Follow the POS-OPE prefix with the year and a zero-padded five-place counter. Re
 
 **Evidence** [pos_opening_entry.py L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L12-L13) `<module>`; [pos_opening_entry.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L3-L3) `<module>`; [pos_opening_entry.json L28–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L28-L134) `<module>`; [pos_opening_entry.json L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L139-L139) `<module>`; [pos_opening_entry.json L184–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L184-L187) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1044,7 +1048,7 @@ System Manager has cancel, create, delete, email, export, print, read, report, s
 
 **Evidence** [pos_opening_entry.py L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L12-L13) `<module>`; [pos_opening_entry.json L141–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L141-L183) `<module>`; [pos_opening_entry.json L89–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L89-L92) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1069,6 +1073,8 @@ The POS Opening Entry schema defines initial values. Initialize `set_posting_dat
 The POS Opening Entry schema defines changes after submission. The schema permits post-submission updates to `status`, `pos_closing_entry` subject to access and validation.
 
 **Evidence** [pos_opening_entry.py L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L12-L13) `<module>`; [pos_opening_entry.json L104–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L104-L120) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1240,7 +1246,7 @@ The schema marks letter head and print heading as allowable submitted updates. P
 
 **Evidence** [pos_profile.py L17–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L17-L18) `<module>`; [pos_profile.json L181–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.json#L181-L190) `<module>`; [pos_profile.json L204–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.json#L204-L212) `<module>`; [pos_profile.json L578–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.json#L578-L609) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1376,13 +1382,13 @@ Accounts Manager has amend, cancel, create, delete, email, print, read, report, 
 
 `data-model` · trigger `client` · applies to Sales Invoice · confidence high
 
-Require a customer to display the fetched read-only customer name and the collapsible currency and additional information sections. The currency section has a separate collapse dependency requiring a populated currency different from the company currency. The additional information section has no separate collapse predicate.
+The Sales Invoice form shows the fetched read-only customer name, the Currency and Price List section (`currency_and_price_list`) and the Additional Info section (`more_information`) only when a customer (`customer`) is set. Both sections are collapsible and each refresh of the form sets their state. The currency section is expanded when the currency (`currency`) is set and differs from the company currency and collapsed otherwise. The Additional Info section has no collapse expression, so it is collapsed. Either section stays open instead when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- Visibility requires a customer. The collapse test requires a foreign currency.
+- A customer is set, which controls visibility.
 
-**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L283–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L283-L296) `<module>`; [sales_invoice.json L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L616-L625) `<module>`; [sales_invoice.json L1613–1621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L1613-L1621) `<module>`
+**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L283–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L283-L296) `<module>`; [sales_invoice.json L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L616-L625) `<module>`; [sales_invoice.json L1613–1621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L1613-L1621) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -1552,13 +1558,13 @@ The closing link depends on creation through the POS interface but is also marke
 
 `data-model` · trigger `client` · applies to Sales Invoice · confidence high
 
-On the Sales Invoice form, evaluate the collapse condition for `currency_and_price_list` when currency is set and differs from the company currency. Otherwise the section condition is inactive.
+The section is shown only when a customer (`customer`) is set. The Sales Invoice Currency and Price List section (`currency_and_price_list`) is collapsible. Each time the form refreshes, the section is expanded when the currency (`currency`) is set and differs from the company currency and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The form evaluates currency is set and differs from the company currency.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L616-L625) `<module>`
+**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L616-L625) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -1624,7 +1630,7 @@ On the Sales Invoice form, show `set_warehouse` when `update_stock` is true or p
 
 **Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L702–711](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L702-L711) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1730,13 +1736,13 @@ On the Sales Invoice form, show `section_tax_withholding_entry` when `apply_tds`
 
 `data-model` · trigger `client` · applies to Sales Invoice · confidence high
 
-On the Sales Invoice form, evaluate the collapse condition for `section_tax_withholding_entry` when `apply_tds` and `docstatus` equals 0. Otherwise the section condition is inactive.
+The section is shown only when `apply_tds` is set. The Sales Invoice Tax Withholding Entry section (`section_tax_withholding_entry`) is collapsible. Each time the form refreshes, the section is expanded when `apply_tds` is set and `docstatus` equals 0 and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The form evaluates `apply_tds` and `docstatus` equals 0.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L2236–2243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2236-L2243) `<module>`
+**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L2236–2243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2236-L2243) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -1794,12 +1800,12 @@ On the Sales Invoice form, show `packing_list`, `packed_items` when `packed_item
 
 `data-model` · trigger `client` · applies to Sales Invoice · confidence high
 
-On the Sales Invoice form, evaluate the collapse condition for `time_sheet_list` when `total_billing_amount` exceeds 0 or `total_billing_hours` exceeds 0. Otherwise the section condition is inactive.
+The Sales Invoice Time Sheet List section (`time_sheet_list`) is collapsible. Each time the form refreshes, the section is expanded when `total_billing_amount` or `total_billing_hours` exceeds 0 and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- The form evaluates `total_billing_amount` exceeds 0 or `total_billing_hours` exceeds 0.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L800–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L800-L809) `<module>`
+**Evidence** [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`; [sales_invoice.json L800–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L800-L809) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---

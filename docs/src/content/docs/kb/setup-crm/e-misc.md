@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `frappe/erpnext` at commit `3eb2a9435466` (10,625 lines of logic in 148 files). **579 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful. Line-by-line re-read after those audits: **single pass**. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 

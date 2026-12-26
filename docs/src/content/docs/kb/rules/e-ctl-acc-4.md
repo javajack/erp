@@ -68,7 +68,7 @@ distributed_discount_amount = round(mapped_additional_discount_amount × qty × 
 
 **Evidence** [taxes_and_totals.js L132–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L132-L174) `TaxesAndTotals.apply_mapped_additional_discount`; [taxes_and_totals.js L106–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L106-L113) `TaxesAndTotals.calculate_discount_amount`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -86,7 +86,7 @@ distributed_discount_amount = round(mapped_additional_discount_amount × qty × 
 
 **Evidence** [taxes_and_totals.js L176–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L176-L189) `TaxesAndTotals.drop_mapped_discount`; [transaction.js L146–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L146-L187) `<module>`; [transaction.js L805–813](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L805-L813) `<module>`; [transaction.js L1983–1985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1983-L1985) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -138,7 +138,7 @@ amount = net_amount = round(rate × effective quantity). total_weight = weight_p
 
 **Evidence** [taxes_and_totals.js L217–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L217-L229) `TaxesAndTotals.get_item_fields_to_round`; [taxes_and_totals.js L267–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L267-L294) `TaxesAndTotals.calculate_item_values`; [model.js L818–830](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/model/model.js#L818-L830) `round_floats_in`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -163,6 +163,8 @@ The billed quantity is `qty`, plus `rejected_qty` when all of these hold: the do
 billed quantity = qty + rejected_qty when eligible, else qty.
 
 **Evidence** [taxes_and_totals.js L231–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L231-L265) `TaxesAndTotals.get_billed_qty`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -266,7 +268,7 @@ net_total = Σ net_amount; total = Σ amount; total_qty = Σ qty.
 
 **Evidence** [taxes_and_totals.js L503–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L503-L533) `TaxesAndTotals.calculate_net_total`; [taxes_and_totals.js L50–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L50-L52) `TaxesAndTotals.calculate_taxes_and_totals`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -363,7 +365,7 @@ tax = rate / 100 × base; for On Item Quantity, tax = rate × qty.
 
 **Evidence** [taxes_and_totals.js L758–787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L758-L787) `TaxesAndTotals.get_current_tax_amount`; [taxes_and_totals.js L600–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L600-L635) `TaxesAndTotals.calculate_taxes`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -406,7 +408,7 @@ discrepancy = round(distribution total − discount_amount − last total, grand
 
 **Evidence** [taxes_and_totals.js L637–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L637-L677) `TaxesAndTotals.calculate_taxes`; [taxes_and_totals.js L789–808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L789-L808) `TaxesAndTotals.round_off_totals`; [taxes_and_totals.js L679–693](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L679-L693) `TaxesAndTotals.set_cumulative_total`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -433,6 +435,8 @@ diff = round(total + Σ exclusive signed tax − round(last total) − Σ mapped
 
 **Evidence** [taxes_and_totals.js L810–867](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L810-L867) `TaxesAndTotals.round_off_base_values`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-382"></a>
@@ -452,6 +456,8 @@ diff = round(total + Σ exclusive signed tax − round(last total) − Σ mapped
 total_taxes_and_charges = round(grand_total − net_total − correction).
 
 **Evidence** [taxes_and_totals.js L869–934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L869-L934) `TaxesAndTotals.calculate_totals`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -477,7 +483,7 @@ rounding_adjustment = round(rounded_total − grand_total). base_rounding_adjust
 
 **Evidence** [taxes_and_totals.js L936–976](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L936-L976) `TaxesAndTotals.set_rounded_total`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -629,6 +635,8 @@ outstanding_amount = round(amount to pay − paid + change). Loyalty is divided 
 
 **Evidence** [taxes_and_totals.js L1171–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1171-L1244) `TaxesAndTotals.calculate_outstanding_amount`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-390"></a>
@@ -659,7 +667,7 @@ refund = round((rounded_total or grand_total) − invoice-currency advances − 
 
 **Evidence** [taxes_and_totals.js L1246–1310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1246-L1310) `TaxesAndTotals.set_total_amount_to_default_mop`; [sales_and_purchase_return.py L1892–1892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1892-L1892) `<module>`; [sales_and_purchase_return.py L1896–1909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1896-L1909) `get_payment_data`; [taxes_and_totals.js L63–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L63-L69) `TaxesAndTotals.calculate_taxes_and_totals`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -707,7 +715,7 @@ paid_amount = round(Σ amount + round(loyalty_amount / conversion_rate)). base_p
 
 **Evidence** [taxes_and_totals.js L1352–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1352-L1378) `TaxesAndTotals.calculate_paid_amount`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -754,7 +762,7 @@ write_off_amount = round(outstanding_amount). base_write_off_amount = round(writ
 
 **Evidence** [taxes_and_totals.js L1408–1421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1408-L1421) `TaxesAndTotals.calculate_write_off_amount`; [taxes_and_totals.js L1198–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1198-L1244) `TaxesAndTotals.calculate_outstanding_amount`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -785,7 +793,7 @@ The date checked is `posting_date` if the type has that field, otherwise `transa
 
 **Evidence** [accounts_controller.py L1050–1073](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1050-L1073) `AccountsController.validate_date_with_fiscal_year`; [utils.py L99–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L99-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L191–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L191-L195) `validate_fiscal_year`; [utils.py L66–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L66-L96) `get_fiscal_year`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -897,6 +905,8 @@ document-currency charge = round(company charge / `conversion_rate`, 2) for fore
 
 **Evidence** [shipping_rule.py L102–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L102-L131) `ShippingRule.apply`; [shipping_rule.py L133–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L133-L138) `ShippingRule.get_shipping_amount_from_rules`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-401"></a>
@@ -917,6 +927,8 @@ The country is checked only when the document has a shipping address. When the r
 - A country outside the rule list is refused and named.
 
 **Evidence** [shipping_rule.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L108-L110) `ShippingRule.apply`; [shipping_rule.py L140–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L140-L153) `ShippingRule.validate_countries`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -939,7 +951,7 @@ A selling rule needs a document type with sales taxes and a buying rule one with
 
 **Evidence** [shipping_rule.py L155–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L155-L191) `ShippingRule.add_shipping_rule_to_tax_table`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`; [accounts_controller.py L2784–2802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2802) `AccountsController.get_stock_items`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -996,7 +1008,7 @@ Use ordinary item income when deferral is disabled and deferred revenue on enabl
 
 **Tests cited** `TestSalesInvoice.test_return_reverses_discount_where_original_invoice_booked_it`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1202,7 +1214,11 @@ open quantity = sum of reserved_qty - sum of delivered_qty per detail row
 
 `validation` · trigger `called-by:validate_blanket_order_changes` · applies to Sales Order, Purchase Order · confidence high
 
-The Blanket Order tests each of its item rows whose item code has a positive increase. The allowance percentage comes from Selling Settings for a Sales Order and from Buying Settings for a Purchase Order. The remaining quantity is the blanket quantity plus the allowance less the quantity already ordered, rounded at the precision of the blanket `qty`. The update is refused when that row has a non-zero `qty` and the remaining quantity is below the increase rounded at the same precision; equality passes.
+The Blanket Order tests each of its item rows whose item code has a positive increase. The allowance percentage comes from Selling Settings for a Sales Order and from Buying Settings for a Purchase Order. The remaining quantity is the blanket quantity plus the allowance less the quantity already ordered, rounded at the precision of the blanket `qty`. The update is refused when that row has a non-zero `qty` and the remaining quantity is below the increase rounded at the same precision; equality passes. The check is reached only from Update Items on a Sales Order or Purchase Order, for a positive change on a blanket order ([E-CTL-ACC-226](/kb/rules/e-ctl-acc-2/#e-ctl-acc-226)).
+
+**Conditions**
+
+- The check is reached only from Update Items on a Sales Order or Purchase Order, for a positive change on a blanket order ([E-CTL-ACC-226](/kb/rules/e-ctl-acc-2/#e-ctl-acc-226)).
 
 **Settings**
 
@@ -1221,9 +1237,9 @@ The Blanket Order tests each of its item rows whose item code has a positive inc
 
 remaining = qty + qty x blanket_order_allowance / 100 - ordered_qty
 
-**Evidence** [accounts_controller.py L4774–4778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4774-L4778) `validate_blanket_order_changes`; [blanket_order.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L116-L134) `BlanketOrder.validate_qty_can_be_ordered`
+**Evidence** [accounts_controller.py L4774–4778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4774-L4778) `validate_blanket_order_changes`; [blanket_order.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L116-L134) `BlanketOrder.validate_qty_can_be_ordered`; [accounts_controller.py L4752–4761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4752-L4761) `validate_blanket_order_changes`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1488,7 +1504,7 @@ Multiplier = 10 raised to precision.
 
 **Evidence** [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`; [data.py L1263–1279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1279) `_bankers_rounding_legacy`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `rounded`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -1518,7 +1534,7 @@ Epsilon = 2 raised to (base two logarithm of scaled magnitude − 52).
 
 **Evidence** [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`; [data.py L1316–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1316-L1337) `_bankers_rounding`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `rounded`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1632,7 +1648,7 @@ r = value mod fraction; result = value + fraction − r if r &gt; fraction / 2, 
 
 **Evidence** [taxes_and_totals.js L949–957](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L949-L957) `TaxesAndTotals.set_rounded_total`; [number_format.js L287–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L287-L303) `remainder`; [number_format.js L305–321](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L305-L321) `round_based_on_smallest_currency_fraction`; [number_format.js L208–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L208-L265) `_round`; [number_format.js L272–281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L272-L281) `precision`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1691,7 +1707,7 @@ Recognized pair = ledger debits + matching journal debits per currency and item.
 
 **Evidence** [accounts_controller.py L2538–2541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2538-L2541) `AccountsController.make_discount_gl_entries`; [sales_invoice.py L2291–2302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2291-L2302) `SalesInvoice.get_deferred_return_items`; [deferred_revenue.py L283–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L283-L356) `get_already_booked_amounts`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2082,7 +2098,7 @@ Partial base allocation = round(allocated amount × journal row exchange rate, c
 
 **Tests cited** `TestSalesInvoice.test_gain_loss_with_advance_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2204,7 +2220,7 @@ At invoice submission skip returns of either type and point-of-sale sales invoic
 
 **Evidence** [utils.py L793–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L793-L829) `update_reference_in_payment_entry`; [accounts_controller.py L2324–2390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2324-L2390) `AccountsController.update_against_document_in_jv`; [sales_invoice.py L626–627](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L626-L627) `SalesInvoice.on_submit`; [purchase_invoice.py L998–999](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L998-L999) `PurchaseInvoice.on_submit`; [utils.py L500–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L500-L508) `_build_dimensions_dict_for_exc_gain_loss`; [utils.py L511–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L511-L582) `reconcile_against_document`; [payment_entry.py L675–723](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L675-L723) `PaymentEntry.set_missing_ref_details`; [payment_entry.py L1672–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1672-L1682) `PaymentEntry.make_advance_gl_entries`; [payment_entry.py L1684–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1684-L1700) `PaymentEntry.add_advance_gl_entries`; [general_ledger.py L510–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L510-L540) `process_debit_credit_difference`; [payment_entry.py L1702–1720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1702-L1720) `PaymentEntry.get_dr_and_account_for_advances`; [payment_entry.py L1722–1791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1722-L1791) `PaymentEntry.add_advance_gl_for_reference`; [payment_entry.py L1237–1276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1237-L1276) `PaymentEntry.calculate_base_allocated_amount_for_reference`; [general_ledger.py L567–573](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L567-L573) `get_debit_credit_allowance`; [general_ledger.py L576–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L576-L581) `raise_debit_credit_not_equal_error`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2255,7 +2271,7 @@ For a Quotation or Supplier Quotation, the call first reads the parent's submitt
 
 **Evidence** [accounts_controller.py L5220–5226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5220-L5226) `update_child_qty_rate`; [quotation.py L738–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L738-L746) `get_ordered_items`; [supplier_quotation.py L415–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L415-L423) `get_ordered_items`; [accounts_controller.py L4723–4725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4723-L4725) `validate_child_on_delete`; [accounts_controller.py L4891–4893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4891-L4893) `validate_and_delete_children`; [accounts_controller.py L5458–5460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5458-L5460) `update_child_qty_rate`; [accounts_controller.py L5234–5239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5234-L5239) `update_child_qty_rate`; [accounts_controller.py L5251–5271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5251-L5271) `update_child_qty_rate`; [accounts_controller.py L5289–5289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5289-L5289) `update_child_qty_rate`; [accounts_controller.py L5067–5069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5067-L5069) `update_child_qty_rate.validate_quantity_and_rate`; [accounts_controller.py L5096–5111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5096-L5111) `update_child_qty_rate.validate_quantity_and_rate`; [accounts_controller.py L5113–5127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5113-L5127) `update_child_qty_rate.get_new_conversion_factor`; [accounts_controller.py L5245–5249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5245-L5249) `update_child_qty_rate`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2563,7 +2579,7 @@ Return rows are matched with rows of the original by item, or by item and source
 
 `validation` · trigger `validate` · applies to Returnable sales and purchase transactions · confidence high
 
-For each matched return row, the quantity already returned by other submitted returns against the same original, plus this row, plus earlier rows of this return, must not exceed the original quantity. Stock quantity is checked, and also received and rejected quantity on receipts and stock-updating purchase invoices. Invoices without `update_stock` are compared in the row unit, rounding the original quantity down; otherwise comparison is in the finer of row and stock unit. A positive quantity is refused.
+For each matched return row, the quantity already returned by other submitted returns against the same original, plus this row, plus earlier rows of this return, must not exceed the original quantity. Stock quantity is checked, and also received and rejected quantity on receipts and stock-updating purchase invoices. Invoices without `update_stock` are compared in the row unit, rounding the original quantity down; a Delivery Note check keyed by item code alone (the item total across all delivered rows, and return rows without `dn_detail`) is made in the stock unit; every other check is made in the finer of the row and stock units. A positive quantity is refused.
 
 **Conditions**
 
@@ -2584,7 +2600,9 @@ For each matched return row, the quantity already returned by other submitted re
 
 returned so far + |this row| ≤ original quantity (in the checking unit).
 
-**Evidence** [sales_and_purchase_return.py L395–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L395-L476) `validate_quantity`; [sales_and_purchase_return.py L479–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L479-L496) `get_return_check_uom_factor`; [sales_and_purchase_return.py L507–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L507-L520) `add_returned_row`; [sales_and_purchase_return.py L585–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L585-L620) `get_already_returned_items`; [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`
+**Evidence** [sales_and_purchase_return.py L395–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L395-L476) `validate_quantity`; [sales_and_purchase_return.py L479–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L479-L496) `get_return_check_uom_factor`; [sales_and_purchase_return.py L507–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L507-L520) `add_returned_row`; [sales_and_purchase_return.py L585–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L585-L620) `get_already_returned_items`; [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`; [sales_and_purchase_return.py L499–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L499-L504) `validate_delivery_note_item_qty`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2732,6 +2750,8 @@ With a posting date, the fiscal year list of the company (years restricted to it
 
 **Evidence** [accounts_controller.py L1691–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1691-L1700) `AccountsController.get_gl_dict`; [utils.py L115–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L144) `get_fiscal_years`; [utils.py L155–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L155-L167) `_get_fiscal_years`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-486"></a>
@@ -2752,9 +2772,13 @@ When the caller passes no `against_voucher_type` and the document has one, the d
 
 `calculation` · trigger `called-by:AccountsController._set_advances` · applies to Sales Invoice, Purchase Invoice, POS Invoice · confidence high
 
-The switch `only_include_allocated_payments` is read as an integer before it is negated, so empty or unreadable text means unallocated payments are searched. The running total adds each allocation after number conversion without the field precision, while the row keeps the computed minimum itself. `advance_amount` and `ref_exchange_rate` are number-converted, so a missing rate becomes 0. The advance `account` is taken from `paid_from` and then replaced by `paid_to` when present; journal entry candidates supply neither, so their rows get no account. The row type is the document type followed by the word Advance, appended to the `advances` table.
+The switch `only_include_allocated_payments` is read as an integer before it is negated, so empty or unreadable text means unallocated payments are searched. The running total adds each allocation after number conversion without the field precision, while the row keeps the computed minimum itself. `advance_amount` and `ref_exchange_rate` are number-converted, so a missing rate becomes 0. The advance `account` is taken from `paid_from` and then replaced by `paid_to` when present; journal entry candidates supply neither, so their rows get no account. The row type is the document type followed by the word Advance, appended to the `advances` table. None of this happens for a return, which gets no advance rows ([E-CTL-ACC-095](/kb/rules/e-ctl-acc-1/#e-ctl-acc-095)).
 
-**Evidence** [accounts_controller.py L1928–1953](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1928-L1953) `AccountsController._set_advances`; [accounts_controller.py L1938–1954](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1938-L1954) `AccountsController._set_advances`
+**Conditions**
+
+- None of this happens for a return, which gets no advance rows ([E-CTL-ACC-095](/kb/rules/e-ctl-acc-1/#e-ctl-acc-095)).
+
+**Evidence** [accounts_controller.py L1928–1953](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1928-L1953) `AccountsController._set_advances`; [accounts_controller.py L1938–1954](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1938-L1954) `AccountsController._set_advances`; [accounts_controller.py L1924–1926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1924-L1926) `AccountsController._set_advances`
 
 ---
 
@@ -2900,6 +2924,8 @@ On a processed existing row the incoming quantity, rate, description, unit and f
 
 **Evidence** [accounts_controller.py L5251–5253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5251-L5253) `update_child_qty_rate`; [accounts_controller.py L5307–5317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5307-L5317) `update_child_qty_rate`; [accounts_controller.py L5334–5343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5334-L5343) `update_child_qty_rate`; [accounts_controller.py L5237–5239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5237-L5239) `update_child_qty_rate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-acc-501"></a>
@@ -2977,15 +3003,16 @@ Opening a print preview of one of these documents asks the server for missing co
 
 <a id="e-ctl-acc-505"></a>
 
-### E-CTL-ACC-505 · Actual charges skip detail reconciliation
+### E-CTL-ACC-505 · Zero-rate Actual details skip reconciliation
 
 `calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_taxes` · applies to transactions with Actual tax rows · confidence medium
 
-The item tax map lists every tax row of the document that was not added by a template, with that row's `rate`, and the effective rate for a mapped account is that value converted to a number. An Actual row with an empty or zero rate therefore records its item details with rate 0, and reconciliation skips them: no difference is pushed to the last detail and no mismatch is raised for that row. Item details of such a row can differ from the row's base amount by the rounding left after proportional allocation.
+The item tax map lists every tax row of the document that was not added by a template, with that row's `rate`; entries from the item's tax template replace these values for the same account ([E-CTL-ACC-416](/kb/rules/e-ctl-acc-4/#e-ctl-acc-416)). Item-wise reconciliation ([E-CTL-ACC-312](/kb/rules/e-ctl-acc-3/#e-ctl-acc-312)) skips, one item detail at a time and not per tax row, every detail of an Actual row whose recorded rate equals 0. When all details of the row have rate 0, which is the case when the row's `rate` is empty or zero and no template gives the account another rate, nothing is pushed to any detail and no mismatch is raised. When some items carry a non-zero rate for the account, only those details are summed and compared with the full `base_tax_amount_after_discount_amount` of the row (negated for Deduct), so the difference is added to the last counted detail if it is within tolerance and is otherwise reported as a mismatch.
 
 **Conditions**
 
-- The Actual row's account is in the item's tax map with an empty or zero rate.
+- The tax row has charge type Actual.
+- The skip applies to each item detail whose recorded rate is 0.
 
 **Edge cases**
 
@@ -2995,6 +3022,8 @@ The item tax map lists every tax row of the document that was not added by a tem
 
 - The value an empty Actual rate takes when the map is built depends on how the row was loaded or validated on an earlier pass.
 
-**Evidence** [taxes_and_totals.py L525–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L525-L532) `calculate_taxes_and_totals._get_tax_rate`; [get_item_details.py L1117–1118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1117-L1118) `_get_item_tax_map`; [taxes_and_totals.py L692–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L692-L698) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L861–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L861-L866) `calculate_taxes_and_totals.set_item_wise_tax`; [data.py L1148–1149](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1149) `flt`
+**Evidence** [taxes_and_totals.py L525–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L525-L532) `calculate_taxes_and_totals._get_tax_rate`; [get_item_details.py L1117–1118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1117-L1118) `_get_item_tax_map`; [taxes_and_totals.py L692–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L692-L698) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L861–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L861-L866) `calculate_taxes_and_totals.set_item_wise_tax`; [data.py L1148–1149](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1149) `flt`; [taxes_and_totals.py L699–721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L699-L721) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---

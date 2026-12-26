@@ -40,6 +40,8 @@ The Sales Invoice definition declares the following data fields in the group run
 
 **Evidence** [sales_invoice.json L1679–1717](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L1679-L1717) `<module>`; [sales_invoice.json L1726–1747](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L1726-L1747) `<module>`; [sales_invoice.json L1757–1789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L1757-L1789) `<module>`; [sales_invoice.py L102–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L102-L103) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-sinv-870"></a>
@@ -917,6 +919,8 @@ The item group field of the point of sale queries groups through this method wit
 - A user without the required POS Profile permission is refused.
 
 **Evidence** [point_of_sale.py L347–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L347-L367) `item_group_query`; [pos_item_selector.js L247–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_selector.js#L247-L259) `<module>`; [point_of_sale.py L345–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L345-L367) `item_group_query`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

@@ -14,13 +14,13 @@ Part 4 of 5 for [General ledger, payment ledger, party and deferred accounting](
 
 ### E-ACC-GL-366 · Zero-balance revaluation journal
 
-`posting` · trigger `called-by:create_err_and_its_journals on the long queue from scheduler:daily_maintenance, weekly or monthly_long` · applies to Exchange Rate Revaluation · confidence high
+`posting` · trigger `called-by:create_err_and_its_journals on the long queue from scheduler:daily_maintenance, weekly or monthly_long, api:ExchangeRateRevaluation.make_jv_entries, client:Exchange Rate Revaluation Journal Entries button` · applies to Exchange Rate Revaluation · confidence high
 
 Require Journal Entry write access. Prepare a multicurrency Exchange Gain Or Loss journal first, only for a nonzero booked total and populated zero-balance rows. Use the revaluation company and date, default center and revaluation reference. Carry over account, currency and party, set rate zero and reverse the nonzero account balance if its replacement is zero, otherwise similarly reverse a remaining base balance. Round the magnitude at its balance field precision and clear the other currency. Pair each line with the company unrealized account at rate one, using its current balance and the same currency columns for the gain. Total the lines, save and announce the journal. Use the cached company cost center. The offset balance lookup passes only the account, so the revaluation date does not limit it unless supplied through request defaults. The saved journal is announced with a form link.
 
 **Conditions**
 
-- A submitted revaluation requests journals. A nonzero booked sum and at least one qualifying row are necessary. The worker submits only when enabled and the journal exists.
+- Journals are requested by the scheduled worker after it submits the revaluation, or by a user: the form offers the Journal Entries button on a submitted revaluation whose journals are not yet posted. The server method itself checks Journal Entry write access and has no document status test. A nonzero booked sum and at least one qualifying row are necessary. Only the worker submits the journal, when enabled and the journal exists.
 
 **Settings**
 
@@ -42,7 +42,7 @@ Require Journal Entry write access. Prepare a multicurrency Exchange Gain Or Los
 |---|---|---|---|---|
 | general | Negative original balance or negative gain on the offset. | Positive original balance or positive gain on the offset. | Absolute original balance and absolute row gain in the selected columns. | Only submission posts. Journal cancellation follows the general ledger reversal rules. |
 
-**Evidence** [utils.py L2104–2119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2104-L2119) `create_err_and_its_journals`; [exchange_rate_revaluation.py L358–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L358-L366) `ExchangeRateRevaluation.get_for_unrealized_gain_loss_account`; [exchange_rate_revaluation.py L369–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L369-L384) `ExchangeRateRevaluation.make_jv_entries`; [exchange_rate_revaluation.py L386–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L386-L497) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [journal_entry.py L990–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L990-L1003) `JournalEntry.set_total_debit_credit`; [journal_entry.py L1027–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1027-L1038) `JournalEntry.set_amounts_in_company_currency`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`; [utils.py L200–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L200-L234) `get_balance_on`
+**Evidence** [utils.py L2104–2119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2104-L2119) `create_err_and_its_journals`; [exchange_rate_revaluation.py L358–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L358-L366) `ExchangeRateRevaluation.get_for_unrealized_gain_loss_account`; [exchange_rate_revaluation.py L369–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L369-L384) `ExchangeRateRevaluation.make_jv_entries`; [exchange_rate_revaluation.py L386–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L386-L497) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [journal_entry.py L990–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L990-L1003) `JournalEntry.set_total_debit_credit`; [journal_entry.py L1027–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1027-L1038) `JournalEntry.set_amounts_in_company_currency`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`; [utils.py L200–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L200-L234) `get_balance_on`; [exchange_rate_revaluation.js L22–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L22-L42) `<module>`; [exchange_rate_revaluation.js L99–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L99-L114) `<module>`
 
 **Tests cited** `TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance`, `TestExchangeRateRevaluation.test_03_accounts_only_with_account_currency_balance`
 
@@ -52,13 +52,14 @@ Require Journal Entry write access. Prepare a multicurrency Exchange Gain Or Los
 
 ### E-ACC-GL-367 · Ordinary revaluation journal and rounding offset
 
-`posting` · trigger `called-by:create_err_and_its_journals on the long queue from scheduler:daily_maintenance, weekly or monthly_long` · applies to Exchange Rate Revaluation · confidence high
+`posting` · trigger `called-by:create_err_and_its_journals on the long queue from scheduler:daily_maintenance, weekly or monthly_long, api:ExchangeRateRevaluation.make_jv_entries, client:Exchange Rate Revaluation Journal Entries button` · applies to Exchange Rate Revaluation · confidence high
 
 After the zero-balance attempt prepare a multicurrency Exchange Rate Revaluation journal with the same company and date. Skip foreign balances rounding to zero at row balance precision. Pair the rounded magnitude at the new rate with the reverse at the current rate, rounding each rate at its own precision and preserving party and currency. Use default center and revaluation reference throughout. Replace unbooked gain with the calculated company difference, append a rate-one unrealized account offset with its current balance, convert and total again, save and announce. Return each saved name or null, submitting the ordinary journal first when enabled. Use the cached company cost center. The offset balance lookup passes only the account, so the revaluation date does not limit it unless supplied through request defaults. The saved journal is announced with a form link.
 
 **Conditions**
 
 - Journal write access, a nonzero unbooked sum and at least one ordinary row are required. Automatic submission requires the company flag and an identifier.
+- Besides the scheduled worker, a user can request the journals from the submitted revaluation form ([E-ACC-GL-366](/kb/rules/e-acc-gl-4/#e-acc-gl-366)). That route leaves the journals as saved drafts.
 
 **Steps**
 
@@ -86,7 +87,7 @@ After the zero-balance attempt prepare a multicurrency Exchange Rate Revaluation
 |---|---|---|---|---|
 | general | Positive foreign at new rate, negative at current rate, negative difference on offset. | Negative foreign at new rate, positive at current rate, positive difference on offset. | Rounded foreign balance at both rates and an offset for the resulting company difference. | Only submission posts. Journal cancellation follows the general ledger reversal rules. |
 
-**Evidence** [utils.py L2104–2119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2104-L2119) `create_err_and_its_journals`; [exchange_rate_revaluation.py L358–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L358-L366) `ExchangeRateRevaluation.get_for_unrealized_gain_loss_account`; [exchange_rate_revaluation.py L369–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L369-L384) `ExchangeRateRevaluation.make_jv_entries`; [exchange_rate_revaluation.py L499–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L499-L595) `ExchangeRateRevaluation.make_jv_for_revaluation`; [journal_entry.py L990–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L990-L1003) `JournalEntry.set_total_debit_credit`; [journal_entry.py L1027–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1027-L1038) `JournalEntry.set_amounts_in_company_currency`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`; [utils.py L200–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L200-L234) `get_balance_on`
+**Evidence** [utils.py L2104–2119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2104-L2119) `create_err_and_its_journals`; [exchange_rate_revaluation.py L358–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L358-L366) `ExchangeRateRevaluation.get_for_unrealized_gain_loss_account`; [exchange_rate_revaluation.py L369–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L369-L384) `ExchangeRateRevaluation.make_jv_entries`; [exchange_rate_revaluation.py L499–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L499-L595) `ExchangeRateRevaluation.make_jv_for_revaluation`; [journal_entry.py L990–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L990-L1003) `JournalEntry.set_total_debit_credit`; [journal_entry.py L1027–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1027-L1038) `JournalEntry.set_amounts_in_company_currency`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`; [utils.py L200–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L200-L234) `get_balance_on`; [exchange_rate_revaluation.js L22–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L22-L42) `<module>`; [exchange_rate_revaluation.js L99–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L99-L114) `<module>`
 
 **Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`
 
@@ -174,6 +175,8 @@ Converted advance = advance × dated exchange rate ÷ order conversion rate when
 
 **Tests cited** `TestPurchaseOrder.test_purchase_order_advance_payment_status`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-371"></a>
@@ -189,6 +192,8 @@ For submitted journals inspect each supplied allocation with a difference accoun
 - The source is a submitted Journal Entry with supplied arguments. Missing account, two rounded zeros or a duplicate suppress creation.
 
 **Evidence** [utils.py L535–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L535-L543) `reconcile_against_document`; [accounts_controller.py L2163–2227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2163-L2227) `AccountsController.make_exchange_gain_loss_journal`; [accounts_controller.py L2316–2322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2316-L2322) `AccountsController.is_payable_account`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -209,6 +214,8 @@ Search submitted Journal Entry Account rows for the difference account and exact
 - The comparison does not take the absolute value of a negative difference.
 
 **Evidence** [utils.py L535–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L535-L543) `reconcile_against_document`; [accounts_controller.py L2117–2153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2117-L2153) `AccountsController.gain_loss_journal_already_booked`; [accounts_controller.py L2193–2202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2193-L2202) `AccountsController.make_exchange_gain_loss_journal`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -407,7 +414,7 @@ Paid = absolute value of the sum of signed linked amounts, or zero.
 
 **Tests cited** `TestGratuity.test_gratuity_based_on_all_previous_slabs_via_payment_entry`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -462,6 +469,8 @@ For submitted advances compare at paid precision in order. A positive claim equa
 **Evidence** [utils.py L2324–2333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2324-L2333) `update_voucher_outstanding`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L288–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L288-L288) `<module>`; [employee_advance.py L75–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L75-L77) `EmployeeAdvance.publish_update`; [employee_advance.py L108–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L108-L146) `EmployeeAdvance.set_status`; [employee_advance.py L212–218](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L212-L218) `EmployeeAdvance.set_total_advance_paid`; [employee_advance.py L240–256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L240-L256) `EmployeeAdvance.set_pending_amount`; [__init__.py L9–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/__init__.py#L9-L15) `refetch_resource`
 
 **Tests cited** `TestEmployeeAdvance.test_paid_amount_and_status`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -831,19 +840,40 @@ Journals pass nonempty maps with outstanding updates enabled except for Deferred
 
 `integration` · trigger `called-by:StockController.make_gl_entries, Asset.make_gl_entries, AssetCapitalization.make_gl_entries, AssetRepair.make_gl_entries` · applies to Stock transactions, Asset, Asset Capitalization, Asset Repair · confidence high
 
-Stock and capitalization controllers pass the repost choice only on submitted documents. Stock uses default merging and capitalization disables merging. Both use separate reversal on cancellation. Asset booking passes a work-in-progress credit and fixed asset debit for purchase amount dated when available for use, then marks the asset booked. Capitalized repairs pass their cancellation choice only for positive repair cost.
+Stock and capitalization controllers pass the repost choice only on submitted documents. Stock uses default merging and capitalization disables merging, and both use separate reversal on cancellation. Asset booking runs only for an asset that passes the eligibility check `validate_make_gl_entry`. It then passes a work-in-progress credit and a fixed asset debit for the purchase amount, dated when available for use, and marks the asset booked (`booked_fixed_asset`). Capitalized repairs pass their cancellation choice only for positive repair cost.
 
 **Conditions**
 
-- The asset booking path requires the asset to be available by today. Ordinary assets need a purchase amount and either a stock-updating purchase invoice or a purchase receipt. Composite assets require a submitted capitalization without an existing nonzero debit on its target account, counting cancelled rows too.
+- On Asset submission the asset must not already be booked (`booked_fixed_asset`), must not be a Composite Component and must pass `validate_make_gl_entry`.
+- The daily job `make_post_gl_entry` takes submitted, unbooked assets available through today in categories with `enable_cwip_accounting` set, and applies the same `validate_make_gl_entry` check. Its asset filter has no separate Composite Component exclusion.
+- Eligibility: a Composite Asset passes at once. Any other asset needs a purchase document, which is the purchase invoice when that invoice updates stock and the purchase receipt otherwise; without one nothing is posted.
+- For a purchase invoice, a GL row of that invoice on the fixed asset account stops booking, because the cost is already there. Otherwise a GL row on the work-in-progress account is required.
+- For a purchase receipt, a work-in-progress account must resolve and the receipt must have a GL row on it. These GL searches match voucher number and account only.
+- The posting itself also requires the asset to be available by today, and either a Composite Asset or a purchase document with a purchase amount.
+- A Composite Asset is additionally skipped when it has no submitted capitalization, or when that capitalization already has a nonzero debit on its target fixed asset account, counting cancelled rows too.
 - Repair submission and cancellation require capitalization of repair cost and a positive total.
 - Submitted stock transactions need stock or packed items with perpetual inventory, a fixed asset item or provisional accounting. Submitted capitalizations need rows.
+
+**Steps**
+
+1. Check eligibility, resolve the fixed asset account from the asset category and the work-in-progress account, apply the date, amount and capitalization conditions, post the two rows and mark the asset booked. The eligibility rules are also stated in [E-ASSETS-048](/kb/rules/e-assets-1/#e-assets-048) and the daily job in [E-ASSETS-055](/kb/rules/e-assets-1/#e-assets-055).
 
 **Settings**
 
 - Company `enable_perpetual_inventory` defaults to zero on a falsy lookup. The separate `enable_provisional_accounting_for_non_stock_items` switch can qualify the document independently.
 
-**Evidence** [general_ledger.py L30–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L47) `make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [stock_controller.py L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L403) `StockController.make_gl_entries`; [accounts_controller.py L2784–2792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2792) `AccountsController.get_stock_items`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`; [asset_capitalization.py L465–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L465-L474) `AssetCapitalization.make_gl_entries`; [asset.py L1114–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1114-L1160) `Asset.make_gl_entries`; [asset.py L1078–1084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1078-L1084) `Asset.get_purchase_document`; [asset.py L1162–1178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1162-L1178) `Asset.check_asset_capitalization_gl_entries`; [asset.py L1270–1283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1270-L1283) `has_gl_entries`; [asset_repair.py L405–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L405-L411) `AssetRepair.make_gl_entries`; [asset_repair.py L225–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L225-L236) `AssetRepair.on_submit`; [asset_repair.py L248–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L248-L254) `AssetRepair.on_cancel`
+**Refused when**
+
+- Booking is refused when the asset category has no fixed asset account for the company; the user is asked to set it. The lookup happens for a non-composite asset once it has a purchase document, and again when posting.
+- During the eligibility check of a non-composite asset, a failed work-in-progress account lookup is raised when the category has work-in-progress accounting enabled, asking for the account in the asset category or company. Otherwise, and during posting, the failure is ignored.
+
+**Edge cases**
+
+- The daily job handles each asset separately: a failure is rolled back and logged, and the other assets are still posted.
+
+**Evidence** [general_ledger.py L30–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L47) `make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [stock_controller.py L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L403) `StockController.make_gl_entries`; [accounts_controller.py L2784–2792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2792) `AccountsController.get_stock_items`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`; [asset_capitalization.py L465–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L465-L474) `AssetCapitalization.make_gl_entries`; [asset.py L1114–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1114-L1160) `Asset.make_gl_entries`; [asset.py L1078–1084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1078-L1084) `Asset.get_purchase_document`; [asset.py L1162–1178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1162-L1178) `Asset.check_asset_capitalization_gl_entries`; [asset.py L1270–1283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1270-L1283) `has_gl_entries`; [asset_repair.py L405–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L405-L411) `AssetRepair.make_gl_entries`; [asset_repair.py L225–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L225-L236) `AssetRepair.on_submit`; [asset_repair.py L248–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_repair/asset_repair.py#L248-L254) `AssetRepair.on_cancel`; [asset.py L266–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L266-L275) `Asset.on_submit`; [asset.py L1041–1076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1041-L1076) `Asset.validate_make_gl_entry`; [asset.py L1086–1099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1086-L1099) `Asset.get_fixed_asset_account`; [asset.py L1101–1112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1101-L1112) `Asset.get_cwip_account`; [asset.py L1486–1509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1486-L1509) `get_asset_account`; [asset.py L1309–1326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1309-L1326) `make_post_gl_entry`; [asset.py L1329–1342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1329-L1342) `post_cwip_gl_entry`; [hooks.py L569–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L579) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1277,6 +1307,8 @@ Check the date before the company. On failure clear and refresh the party field 
 
 **Evidence** [party.py L78–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L78-L99) `get_party_details`; [party.py L117–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L117-L121) `get_party_details`; [party.js L82–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L82-L153) `<module>`; [party.js L155–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L155-L174) `<module>`; [party.js L433–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L433-L447) `<module>`; [party.js L459–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L459-L477) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-421"></a>
@@ -1285,7 +1317,7 @@ Check the date before the company. On failure clear and refresh the party field 
 
 `defaulting` · trigger `client:Sales Invoice and POS Invoice customer, Purchase Invoice supplier` · applies to Sales Invoice, Purchase Invoice, POS Invoice · confidence high
 
-Send posting date, current party account and price list through the shared helper. Sales Invoice sends its profile in POS mode. Purchase Invoice also sends bill date. Both request default terms only when the return flag equals zero and default terms are allowed. POS Invoice passes its profile and company address, leaving the terms request at the server default.
+Send posting date, current party account and price list through the shared helper. Sales Invoice sends its profile in POS mode. Purchase Invoice also sends bill date. Both request default terms only when the return flag equals zero and default terms are allowed. POS Invoice passes its profile and company address, leaving the terms request at the server default. On Sales Invoice, when the handler was not skipped and a customer is set, it then also calls `get_loyalty_programs`. No program does nothing, more than one opens a dialog asking the user to choose, and exactly one is written to the customer by `set_loyalty_program`.
 
 **Conditions**
 
@@ -1295,8 +1327,15 @@ Send posting date, current party account and price list through the shared helpe
 
 1. On Sales Invoice set the withholding flag if either withholding default exists, clear withholding rows and reapply pricing. Purchase Invoice applies pricing before the same withholding refresh.
 2. Purchase Invoice restores and refreshes the prior terms template when link triggers are explicitly false. POS Invoice reapplies pricing.
+3. The loyalty lookup returns only the existing program for an already enrolled customer. The assignment is a server write that saves the Customer only when the user has write permission. See [E-ACC-SINV-605](/kb/rules/e-acc-sinv-5/#e-acc-sinv-605) and [E-ACC-SINV-923](/kb/rules/e-acc-sinv-8/#e-acc-sinv-923).
 
-**Evidence** [party.py L78–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L78-L96) `get_party_details`; [sales_invoice.js L457–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L457-L486) `<module>`; [purchase_invoice.js L358–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L358-L394) `<module>`; [pos_invoice.js L145–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.js#L145-L164) `<module>`
+**Refused when**
+
+- The loyalty program lookup is refused when the user lacks read permission on the Customer.
+
+**Evidence** [party.py L78–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L78-L96) `get_party_details`; [sales_invoice.js L457–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L457-L486) `<module>`; [purchase_invoice.js L358–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L358-L394) `<module>`; [pos_invoice.js L145–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.js#L145-L164) `<module>`; [sales_invoice.js L488–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L488-L511) `<module>`; [sales_invoice.py L3702–3712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3702-L3712) `get_loyalty_programs`; [sales_invoice.py L3715–3720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3715-L3720) `set_loyalty_program`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1438,7 +1477,7 @@ Party details replace the account for a named party under [E-ACC-GL-121](/kb/rul
 
 `defaulting` · trigger `client:transaction company handler and Purchase Invoice company handler` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-The common handler looks up the current party in the new company. On a successful populated response set the sales receivable or purchase payable and run pricing. If the lookup guard fails, proceed directly to pricing. Purchase Invoice also has a company handler that requests the supplier account even without a supplier, allowing the company default. It writes the returned payable whenever the response object exists.
+The common handler looks up the current party in the new company. On a successful populated response set the sales receivable or purchase payable and run pricing. If the lookup guard fails, proceed directly to pricing. Purchase Invoice also has a company handler that requests the supplier account even without a supplier, allowing the company default. It writes the returned payable whenever the response object exists. The Purchase Invoice company handler also clears the tax withholding rows (`tax_withholding_entries`) on every company change, before it requests the account.
 
 **Conditions**
 
@@ -1551,7 +1590,7 @@ For eligible drafts request both accounts and use the second result for the paym
 
 `defaulting` · trigger `client:party change in both reconciliation forms` · applies to Payment Reconciliation, Process Payment Reconciliation · confidence high
 
-Clear the receivable or payable selection and request advance inclusion. The interactive form clears child tables, while the process form also clears its default advance field up front. On a successful populated response assign a scalar directly or assign list positions one and two to the ordinary and default advance fields, then refresh the form.
+Clear the receivable or payable selection and request advance inclusion. The interactive form clears child tables, while the process form also clears its default advance field up front. On a successful populated response assign a scalar directly or assign list positions one and two to the ordinary and default advance fields. The form is refreshed when the request returns, whether or not anything was assigned.
 
 **Conditions**
 
@@ -1585,6 +1624,8 @@ For invoice advances validate the existing account’s company, retain that acco
 - Opening totals sum live company-currency debit and credit and their difference before the start date by account set and party name. The aggregate has no additional company, party type or submission predicate.
 
 **Evidence** [party.py L503–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L503-L524) `get_party_account`; [accounts_controller.py L1965–2007](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1965-L2007) `AccountsController.get_advance_entries`; [accounts_controller.py L2015–2034](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2015-L2034) `AccountsController.validate_party_account_company`; [sales_register.py L34–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/sales_register/sales_register.py#L34-L51) `_execute`; [sales_register.py L66–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/sales_register/sales_register.py#L66-L71) `_execute`; [sales_register.py L541–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/sales_register/sales_register.py#L541-L550) `get_payments`; [purchase_register.py L34–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/purchase_register/purchase_register.py#L34-L51) `_execute`; [purchase_register.py L64–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/purchase_register/purchase_register.py#L64-L69) `_execute`; [purchase_register.py L494–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/purchase_register/purchase_register.py#L494-L500) `get_invoices`; [purchase_register.py L521–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/purchase_register/purchase_register.py#L521-L531) `get_payments`; [utils.py L499–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L499-L517) `get_opening_row`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1732,7 +1773,7 @@ After the later-close and freeze checks, cancel all linked submitted process doc
 
 `defaulting` · trigger `api:erpnext.accounts.party.get_due_date, api:erpnext.accounts.party.get_payment_terms_template, called-by:set_account_and_due_date, _get_party_details, set_missing_values and Purchase Receipt mapping` · applies to Sales Invoice, POS Invoice, Purchase Invoice, Purchase Receipt · confidence high
 
-Sales and POS invoices fill an empty due date for a named customer using posting date and the invoice template. A Purchase Invoice with no due date passes the supplier, bill date, posting date and template. Invoice party details request the due date without an explicit template even when the separate template output is suppressed. Purchase Receipt mapping sets supplier terms before loading the mapped invoice and filling missing values.
+Sales and POS invoices fill an empty due date for a named customer using posting date and the invoice template. A Purchase Invoice with no due date passes the supplier, bill date, posting date and template. Invoice party details request the due date without an explicit template even when the separate template output is suppressed. Purchase Receipt mapping first builds the invoice document from the mapped values, then overwrites its payment terms template (`payment_terms_template`) with the lookup result for the supplier, which can be empty, and only then fills missing values.
 
 **Conditions**
 
@@ -1753,6 +1794,8 @@ Sales and POS invoices fill an empty due date for a named customer using posting
 
 **Tests cited** `PartyTestCase.test_zero_credit_days_template_should_limit_the_due_date`
 
+**Audit** round 3 (after the re-read): inaccurate, then corrected
+
 ---
 
 <a id="e-acc-gl-442"></a>
@@ -1761,7 +1804,7 @@ Sales and POS invoices fill an empty due date for a named customer using posting
 
 `defaulting` · trigger `client:posting_date and called-by:Delivery Note invoice mapping` · applies to Sales Invoice, Purchase Invoice, Delivery Note · confidence high
 
-A populated posting date on a Sales Invoice with customer or Purchase Invoice with supplier requests [E-ACC-GL-156](/kb/rules/e-acc-gl-2/#e-acc-gl-156) with company and bill date, omitting the form template. A truthy response replaces and refreshes the due date, then updates rates and recalculates terms with the saved schedule shift. A falsy response does none of these callback actions. Delivery Note mapping instead copies the linked order template, even if empty, and calls the endpoint with that value and the invoice customer, company and posting date.
+A populated posting date on a Sales Invoice with customer or Purchase Invoice with supplier requests [E-ACC-GL-156](/kb/rules/e-acc-gl-2/#e-acc-gl-156) with company and bill date, omitting the form template. A truthy response replaces and refreshes the due date, then updates rates and recalculates terms with the saved schedule shift. A falsy response does none of these callback actions. Delivery Note mapping instead copies the linked order template, even if empty, and calls the endpoint with that value and the invoice customer, company and posting date. On any other document, or when the invoice has no party, a populated posting date only updates the rates for the new date; no due date is requested and terms are not recalculated.
 
 **Conditions**
 
@@ -2480,6 +2523,8 @@ Regenerate the full expected voucher, including noninventory lines, before compa
 
 **Evidence** [utils.py L1825–1842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1825-L1842) `repost_gle_for_stock_vouchers`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`; [stock_controller.py L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L403) `StockController.make_gl_entries`; [utils.py L1833–1842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1833-L1842) `repost_gle_for_stock_vouchers`; [sales_invoice.py L2009–2036](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2009-L2036) `SalesInvoice.get_gl_entries`; [purchase_invoice.py L1103–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1103-L1131) `PurchaseInvoice.get_gl_entries`; [purchase_receipt.py L463–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L463-L473) `PurchaseReceipt.get_gl_entries`; [subcontracting_receipt.py L1544–1554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1544-L1554) `SubcontractingReceipt.get_gl_entries`; [stock_reconciliation.py L1332–1336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1332-L1336) `StockReconciliation.get_gl_entries`; [stock_entry.py L3580–3655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3580-L3655) `StockEntry.get_gl_entries`; [company.json L795–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L795-L800) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-gl-474"></a>
@@ -2856,6 +2901,8 @@ Row difference = round(base allocation − allocation × advance rate, claim `to
 **Evidence** [utils.py L2724–2751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2724-L2751) `create_gain_loss_journal`; [expense_claim.py L195–203](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L195-L203) `ExpenseClaim.on_submit`; [expense_claim.py L421–474](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L421-L474) `ExpenseClaim.create_exchange_gain_loss_je`
 
 **Tests cited** `TestExpenseClaim.test_advance_claim_multicurrency_gain_loss`, `TestExpenseClaim.test_no_exchange_gain_loss_when_advance_exchange_rate_missing`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

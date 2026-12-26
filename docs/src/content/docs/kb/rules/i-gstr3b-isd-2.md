@@ -124,7 +124,7 @@ Collect company, GSTIN, state, numeric branch turnover and purchase posting date
 
 `automation` · trigger `called-by:bulk_create_isd_distribution_invoices and ISDDistributionInvoice.on_submit, as a background job queued after commit` · applies to ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item · India-specific · confidence high
 
-For every tuple use the previous fiscal year of its date or today. A supplied GSTIN overrides the state using its first two characters. Round amount at Turnover Record precision. For the same company and state with overlapping inclusive dates, replace only the amount. Otherwise insert the full period and identifiers. Saves and inserts bypass permission checks and log caught write failures.
+For every tuple use the previous fiscal year of its date or today. A supplied GSTIN overrides the state using its first two characters. Round amount at Turnover Record precision. For the same company and state with overlapping inclusive dates, replace only the amount. Otherwise insert the full period and identifiers. Saves and inserts bypass permission checks and log caught write failures. Each insert or save also runs the Turnover Record's own validation, which checks the GSTIN, refuses a GSTIN whose state differs from `gst_state`, refuses another record of the same company and state with an overlapping interval, and sets the `period_state` label. These refusals are caught with the other write errors, so the turnover is then not stored.
 
 **Conditions**
 
@@ -136,6 +136,11 @@ For every tuple use the previous fiscal year of its date or today. A supplied GS
 2. Round the turnover and search the same company and state for an overlapping interval.
 3. Replace only the amount on a match, otherwise create a record for the full interval. Log caught write errors.
 
+**Refused when**
+
+- The record validation refuses a GSTIN whose state differs from the chosen GST state; on this path the state is derived from a supplied GSTIN first, and any refusal is only logged.
+- The record validation refuses a second record for the same company and state with an overlapping interval, naming the existing record; on this path the refusal is only logged.
+
 **Edge cases**
 
 - Only the insert or save is inside the error guard. A failure while resolving the fiscal year or the state stops the remaining tuples.
@@ -144,7 +149,7 @@ For every tuple use the previous fiscal year of its date or today. A supplied GS
 
 - The lookup and subsequent write are separate operations. A later tuple for the same state may overwrite the first.
 
-**Evidence** [isd.py L573–582](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L573-L582) `_upsert_turnover_records`; [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `<module>`; [turnover_record.py L78–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L78-L116) `<module>`; [isd_distribution_invoice.py L58–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py#L58-L62) `ISDDistributionInvoice.on_submit`
+**Evidence** [isd.py L573–582](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L573-L582) `_upsert_turnover_records`; [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `<module>`; [turnover_record.py L78–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L78-L116) `<module>`; [isd_distribution_invoice.py L58–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py#L58-L62) `ISDDistributionInvoice.on_submit`; [turnover_record.py L17–21](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L17-L21) `TurnoverRecord.validate`; [turnover_record.py L23–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L23-L25) `TurnoverRecord.set_period_state`; [turnover_record.py L27–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L27-L35) `TurnoverRecord.validate_and_set_gst_state`; [turnover_record.py L37–53](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L37-L53) `TurnoverRecord.validate_duplicate_record`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_turnover_record_is_upserted_on_submit`, `IntegrationTestISDBulkDistribution.test_turnover_is_enqueued_for_every_row_including_one_that_failed`
 
@@ -187,6 +192,8 @@ Validation of a distribution checks its document name against the GST numbering 
 - The distribution name fails GST number validation.
 
 **Evidence** [isd_distribution_invoice.py L39–39](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py#L39-L39) `ISDDistributionInvoice.validate`; [__init__.py L1245–1272](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1245-L1272) `<module>`; [__init__.py L1277–1277](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1277-L1277) `<module>`; [__init__.py L1483–1483](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1483-L1483) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -407,6 +414,8 @@ A returned purchase requires a credit note. This guard does not prohibit credit 
 **Evidence** [isd_distribution_invoice.py L135–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py#L135-L140) `ISDDistributionInvoice.validate_purchase_invoice`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_return_purchase_invoice_is_distributed_as_a_credit_note`, `IntegrationTestISDDistributionInvoice.test_return_and_credit_note_must_agree`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1270,7 +1279,7 @@ The receipt and distribution must have the same truth value for the credit-note 
 
 `validation` · trigger `validate` · applies to ISD Recipient Invoice · India-specific · confidence high
 
-For each GST head sum distributed amounts on source items filtered by distribution name and parent type. Round expected and received aggregates to source precision. Compare each separately, allowing an absolute difference of 0.01. This comparison excludes expense.
+For each GST head the receipt sums the distributed amounts of the distribution's source items, selected by distribution name and parent type, and sums what its own source items receive. Both aggregates are rounded to source precision. A head mismatches when the absolute difference of the two rounded values, compared as an unrounded floating-point number, is strictly greater than the `tolerance` of 0.01. Binary floating-point error therefore decides the one-paisa boundary: many pairs that differ by exactly one paisa are rejected, while some are accepted. This comparison excludes expense.
 
 **Conditions**
 
@@ -1278,11 +1287,15 @@ For each GST head sum distributed amounts on source items filtered by distributi
 
 **Refused when**
 
-- Larger differences stop validation with one table of component names and precision-formatted expected and received values.
+- When any GST head's difference compares as greater than the tolerance, validation stops with one table listing each such component and its precision-formatted expected and received values.
+
+**Edge cases**
+
+- One hundred rupees against one hundred rupees and one paisa is rejected, and so is one rupee against one rupee and one paisa, although both differ by one paisa. One paisa against two paise is accepted.
 
 **Formula**
 
-Mismatch when abs(rounded expected − rounded received) &gt; 0.01.
+Mismatch when abs(rounded expected − rounded received) &gt; 0.01, evaluated in binary floating point without rounding the difference.
 
 **Evidence** [isd_recipient_invoice.py L208–234](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.py#L208-L234) `ISDRecipientInvoice.reconcile_distributed_amounts`; [isd_controller.py L300–307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L300-L307) `ISDController.get_distributed_by_head`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
 
@@ -1670,6 +1683,8 @@ Require bill number and date, items, taxes, posting date defaulted to today and 
 
 **Evidence** [bill_of_entry.py L73–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L73-L80) `BillofEntry.validate`; [bill_of_entry.json L65–160](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.json#L65-L160) `<module>`; [bill_of_entry.json L167–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.json#L167-L269) `<module>`; [bill_of_entry.json L271–303](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.json#L271-L303) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-192"></a>
@@ -1678,9 +1693,11 @@ Require bill number and date, items, taxes, posting date defaulted to today and 
 
 `data-model` · trigger `validate` · applies to Bill of Entry Item · India-specific · confidence high
 
-This hash-named child requires read-only item code and assessable value. It carries purchase, hidden read-only detail key, quantity, read-only unit, expense dimensions, duty, read-only taxable value and template. Company currency applies to money. The five tax rates and amounts are read-only and omitted from copies. Empty HSN and ineligibility fetch from the item, with HSN editable after submission and ineligibility defaulting off. Empty read-only treatment fetches from the template with Taxable, Zero-Rated, Nil-Rated, Exempted and Non-GST choices.
+This hash-named child row of a Bill of Entry requires an item code (`item_code`, read-only) and an assessable value (`assessable_value`). It holds an editable item name (`item_name`), the purchase invoice, a hidden read-only purchase line key (`pi_detail`), quantity, a read-only unit, expense dimensions, customs duty, a read-only taxable value and an item tax template. Money is in company currency. The five tax rates, the five tax amounts and the GST treatment (`gst_treatment`) are not copied to a new document; the rates, amounts and treatment are also read-only. An empty HSN code and ineligibility flag are fetched from the item, the HSN code stays editable after submission and ineligibility defaults to off. An empty treatment is fetched from the item tax template and offers Taxable, Zero-Rated, Nil-Rated, Exempted and Non-GST.
 
 **Evidence** [bill_of_entry_item.py L5–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry_item/bill_of_entry_item.py#L5-L9) `<module>`; [bill_of_entry_item.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry_item/bill_of_entry_item.json#L1-L8) `<module>`; [bill_of_entry_item.json L43–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry_item/bill_of_entry_item.json#L43-L139) `<module>`; [bill_of_entry_item.json L144–280](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry_item/bill_of_entry_item.json#L144-L280) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1756,7 +1773,7 @@ This singleton requires company, GSTIN and either GSTR-2A or GSTR-2B, defaulting
 
 `data-model` · trigger `validate` · applies to GSTR 3B Report · India-specific · confidence high
 
-Join GSTR3B, period label, year and company GSTIN with hyphens for the report name. Company, GSTIN, year and calendar month or quarter are set once. The purchase filter defaults to ITC Claim Period with Posting Date as alternative. Background generation defaults off and controls visibility of read-only generation status. Filing is virtual with Filed and Not Filed choices and JSON is read-only. Accounts Manager, Accounts User and System Manager receive create, read and write rights.
+Join GSTR3B, period label, year and company GSTIN with hyphens for the report name. Company, GSTIN, year and calendar month or quarter are set once. The purchase filter defaults to ITC Claim Period with Posting Date as alternative. Background generation defaults off and controls visibility of read-only generation status. The filing status is a virtual read-only field with Filed and Not Filed choices, and the JSON output is read-only. Accounts Manager, Accounts User and System Manager receive create, read and write rights.
 
 **Evidence** [gstr_3b_report.json L1–122](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.json#L1-L122) `<module>`; [gstr_3b_report.json L123–152](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.json#L123-L152) `<module>`; [gstr_3b_report.py L55–55](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py#L55-L55) `GSTR3BReport.filing_status`; [gstr_3b_report.py L57–57](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py#L57-L57) `GSTR3BReport.validate`
 
@@ -1930,6 +1947,8 @@ Read and parse the adjacent `gstr_3b_report_template` JSON, fill GSTIN and use t
 **Evidence** [gstr_3b_report.py L120–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py#L120-L126) `GSTR3BReport.get_data`; [gstr_3b_report.py L261–264](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py#L261-L264) `get_json`; [__init__.py L1431–1464](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1431-L1464) `<module>`
 
 **Tests cited** `TestGSTR3BReport.test_gstr_3b_report`, `TestGSTR3BReport.test_file_name_for_quarterly_report`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2391,6 +2410,8 @@ Read Purchase Invoice, Bill of Entry, Journal Entry and ISD Recipient Invoice in
 
 **Tests cited** `TestGSTR3BReport.test_gstr_3b_report`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-228"></a>
@@ -2435,6 +2456,8 @@ For a row lacking subcategory, choose the first passing category in definition o
 **Evidence** [gstr3b_inward_data.py L498–527](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L498-L527) `GSTR3BInwardInvoices.get_processed_invoices`; [gstr3b_inward_data.py L565–569](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L565-L569) `GSTR3BInwardInvoices.set_invoice_category`; [gstr3b_inward_data.py L571–574](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L571-L574) `GSTR3BInwardInvoices.set_invoice_sub_category`
 
 **Tests cited** `TestGSTR3BReport.test_mixed_item_section_17_5_pi_reverses_only_ineligible_item`, `TestGSTR3BReport.test_ineligible_isd_recipient_invoice_nets_to_zero`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

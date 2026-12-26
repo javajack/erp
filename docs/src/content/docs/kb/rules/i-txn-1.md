@@ -266,7 +266,7 @@ An address outside India must use Overseas. The reverse implication does not app
 
 **Evidence** [address.py L52–58](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/address.py#L52-L58) `validate`; [address.py L61–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/address.py#L61-L68) `validate_overseas_gst_category`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -321,6 +321,8 @@ Require six digits starting with a nonzero digit. Where the state has a range ma
 
 **Tests cited** `TestUtils.test_validate_pincode`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-012"></a>
@@ -350,7 +352,7 @@ Derive PAN from the address number as in [I-TXN-005](/kb/rules/i-txn-1/#i-txn-00
 
 **Tests cited** `TestUtils.test_oidar_gstin_on_address_does_not_set_pan`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -368,7 +370,7 @@ Copy GSTIN to the transporter identifier, alert the user and leave the identifie
 
 **Evidence** [supplier.py L9–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/supplier.py#L9-L11) `validate`; [supplier.py L14–34](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/supplier.py#L14-L34) `validate_gst_transporter_id`; [hooks.py L320–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L320-L326) `<module>`; [supplier.py L35–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/supplier.py#L35-L37) `validate_gst_transporter_id`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -462,7 +464,7 @@ Filter its rows from GST Settings accounts, credentials and applicable e-invoice
 
 **Tests cited** `TestCompany.test_company_is_cleared_from_gst_settings`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -508,7 +510,7 @@ When a Company is saved for India with the country-change flag set, the applicat
 
 **Tests cited** `TestCompany.test_tax_defaults_setup`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -531,6 +533,8 @@ When a Company is saved for India with the country-change flag set, the applicat
 - The parent lookup applies no disabled filter and no explicit ordering.
 
 **Evidence** [company.py L349–382](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L349-L382) `create_default_company_account`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -781,7 +785,7 @@ Require a code whose length is four, six or eight and at least the configured in
 
 **Evidence** [item.py L25–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/item.py#L25-L30) `validate_hsn_code`; [gst_hsn_code.py L115–133](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L115-L133) `<module>`; [__init__.py L632–643](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L632-L643) `<module>`; [__init__.py L1529–1529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1529-L1529) `<module>`; [gst_settings.json L130–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L130-L145) `<module>`; [__init__.py L1529–1529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1529-L1529) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -857,7 +861,7 @@ Compare the absolute row rate, default zero, exactly against half the GST rate f
 
 **Tests cited** `TestTransaction.test_item_tax_template_for_foreign_company`, `TestTransaction.test_item_tax_template_for_indian_company`, `TestTransaction.test_validate_tax_rates`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -907,7 +911,7 @@ On rename replace the matching Property Setter value with the new name. On delet
 
 **Evidence** [email_template.py L4–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/email_template.py#L4-L8) `after_rename`; [email_template.py L11–12](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/email_template.py#L11-L12) `on_trash`; [__init__.py L137–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L137-L153) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1030,7 +1034,7 @@ Any `company_gstin` on the document establishes registration immediately. Otherw
 
 **Tests cited** `TestTransaction.test_transaction_for_unregistered_company`, `TestTransaction.test_transaction_for_foreign_company`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1051,7 +1055,7 @@ Give Opening Entry priority when `is_opening` is Yes. Otherwise a nonempty compa
 
 **Tests cited** `TestTransaction.test_out_of_scope_of_gst_set_by_ic`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1090,7 +1094,7 @@ Write the derived flag and reason. For nonopening exclusions disable automatic t
 
 **Tests cited** `TestTransaction.test_out_of_scope_of_gst`, `TestTransaction.test_out_of_scope_of_gst_set_by_ic`, `TestTransaction.test_out_of_scope_of_gst_exceptions`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1100,7 +1104,7 @@ Write the derived flag and reason. For nonopening exclusions disable automatic t
 
 `defaulting` · trigger `before_validate` · applies to Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice · India-specific · confidence high
 
-Return false on bypass. Otherwise derive missing `place_of_supply`, consider automatic reverse charge and mark `_party_address_not_set` only on a new document lacking its mapped party address. Existing documents never get this marker here. The nine types in [I-TXN-275](/kb/rules/i-txn-3/#i-txn-275) use this hook. A derived place follows [I-TXN-084](/kb/rules/i-txn-1/#i-txn-084) or [I-TXN-085](/kb/rules/i-txn-1/#i-txn-085).
+First recompute whether the document is out of the scope of GST through `set_out_of_scope_of_gst` ([I-TXN-041](/kb/rules/i-txn-1/#i-txn-041) to [I-TXN-043](/kb/rules/i-txn-1/#i-txn-043)); this happens before the bypass test, so it also runs on bypassed documents. Then return false on bypass. Otherwise derive a missing `place_of_supply`, consider automatic reverse charge and mark `_party_address_not_set` only on a new document lacking its mapped party address. Existing documents never get this marker here. The nine types in [I-TXN-275](/kb/rules/i-txn-3/#i-txn-275) use this hook. A derived place follows [I-TXN-084](/kb/rules/i-txn-1/#i-txn-084) or [I-TXN-085](/kb/rules/i-txn-1/#i-txn-085).
 
 **Conditions**
 
@@ -1110,7 +1114,7 @@ Return false on bypass. Otherwise derive missing `place_of_supply`, consider aut
 
 **Tests cited** `TestTransaction.test_place_of_supply_is_set`, `TestPlaceOfSupply.test_correct_place_of_supply_on_address_update_by_erpnext`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1328,6 +1332,8 @@ Check truthiness in order. The first missing value returns false when `ignore_ma
 
 **Tests cited** `TestTransaction.test_validate_mandatory_company_address`, `TestTransaction.test_validate_mandatory_gst_category`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-054"></a>
@@ -1360,7 +1366,7 @@ Require `company_address` on detailed sales and `billing_address` on detailed pu
 
 `validation` · trigger `validate` · applies to all transactions · India-specific · confidence high
 
-Check overseas eligibility first. Sales then check distributor status, classification codes and reverse charge. Sales and Payment Entry use billing GSTIN and prohibit OIDAR buyers, while others use supplier GSTIN. Use [I-TXN-004](/kb/rules/i-txn-1/#i-txn-004) for category checks. Payment Entry skips the three sales-only checks and uses sales account rules, but is outside the refund types and detailed item processing.
+After the mandatory checks, shared validation runs the remaining checks in a fixed order, and the first refusal stops the rest. Sales documents and Payment Entry use the billing GSTIN (`billing_address_gstin`) and apply the OIDAR buyer check; all other documents use `supplier_gstin`. Payment Entry is treated as a sale but skips the three sales-only checks for distributor status, classification codes and reverse charge buyer. It also falls outside the document types that get refund checks and detailed item processing.
 
 **Conditions**
 
@@ -1368,9 +1374,13 @@ Check overseas eligibility first. Sales then check distributor status, classific
 
 **Steps**
 
-1. Validate registration status, transporter and commerce identifiers, then category compatibility and GST accounts.
-2. Check reverse charge balance when selected, otherwise refund accounts.
-3. Allocate taxable values, check item tax detail, update item components and verify item templates.
+1. Check overseas eligibility with `validate_overseas_gst_category` ([I-TXN-058](/kb/rules/i-txn-1/#i-txn-058)).
+2. On sales documents, check the distributor exclusion, classification codes and the reverse charge buyer ([I-TXN-059](/kb/rules/i-txn-1/#i-txn-059) to [I-TXN-062](/kb/rules/i-txn-1/#i-txn-062)).
+3. On sales documents and Payment Entry, refuse OIDAR buyers ([I-TXN-063](/kb/rules/i-txn-1/#i-txn-063)).
+4. Check the registration status, then the transporter identifier, then the e-commerce operator GSTIN ([I-TXN-064](/kb/rules/i-txn-1/#i-txn-064) to [I-TXN-067](/kb/rules/i-txn-1/#i-txn-067)).
+5. Check that the GST category fits the GSTIN ([I-TXN-004](/kb/rules/i-txn-1/#i-txn-004)), then run the GST account checks ([I-TXN-068](/kb/rules/i-txn-1/#i-txn-068) to [I-TXN-078](/kb/rules/i-txn-1/#i-txn-078)).
+6. If `is_reverse_charge` is set, check the reverse charge balance ([I-TXN-091](/kb/rules/i-txn-1/#i-txn-091) to [I-TXN-093](/kb/rules/i-txn-1/#i-txn-093)); otherwise check the refund accounts ([I-TXN-094](/kb/rules/i-txn-1/#i-txn-094) and [I-TXN-095](/kb/rules/i-txn-1/#i-txn-095)).
+7. Rebuild taxable values, check item-wise tax detail, update item GST components and finally verify item tax templates ([I-TXN-096](/kb/rules/i-txn-1/#i-txn-096) to [I-TXN-110](/kb/rules/i-txn-1/#i-txn-110)).
 
 **Evidence** [transaction.py L1851–1881](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1851-L1881) `validate_transaction`; [transaction.py L1145–1148](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1145-L1148) `validate_gst_refund_accounts`; [transaction.py L62–72](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L62-L72) `<module>`; [transaction.py L1884–1888](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1884-L1888) `update_item_gst_details`
 
@@ -1380,9 +1390,9 @@ Check overseas eligibility first. Sales then check distributor status, classific
 
 ### I-TXN-057 · Constrain overseas sales destinations
 
-`validation` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`validation` · trigger `validate, before_update_after_submit (address or place change)` · applies to all transactions · India-specific · confidence high
 
-On sales documents the place of supply 96-Other Countries is reserved for the GST category Overseas. An Overseas document with any other place of supply is accepted only when it has a shipping address (`shipping_address_name`) whose country is India, which treats it as a domestic consumer supply. Both checks run only for the sales document types; purchases, Payment Entry, stock movements and subcontracting documents skip them.
+On sales documents the place of supply 96-Other Countries is reserved for the GST category Overseas. An Overseas document with any other place of supply is accepted only when it has a shipping address (`shipping_address_name`) whose country is India, which treats it as a domestic consumer supply. Both checks run only for the sales document types; purchases, Payment Entry, stock movements and subcontracting documents skip them. The same two checks repeat on a submitted sales document when its party address or `place_of_supply` changes, under [I-TXN-122](/kb/rules/i-txn-2/#i-txn-122).
 
 **Conditions**
 
@@ -1393,7 +1403,7 @@ On sales documents the place of supply 96-Other Countries is reserved for the GS
 - A sales document with place of supply 96-Other Countries and another GST category is refused; the user is told to select a party address outside India (the field label of the party address) or a place of supply within India.
 - An Overseas sales document with a domestic place of supply and no Indian shipping address is refused, asking for a shipping address in India.
 
-**Evidence** [transaction.py L592–625](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L592-L625) `validate_place_of_supply`; [__init__.py L1489–1489](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1489-L1489) `<module>`
+**Evidence** [transaction.py L592–625](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L592-L625) `validate_place_of_supply`; [__init__.py L1489–1489](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1489-L1489) `<module>`; [transaction.py L2195–2199](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2195-L2199) `sync_address_dependent_fields_after_submit`
 
 **Tests cited** `TestTransaction.test_place_of_supply_for_exports`, `TestTransaction.test_other_countries_place_of_supply_requires_overseas`
 
@@ -1447,6 +1457,8 @@ Read the linked address category from cache. Only Input Service Distributor trig
 - A distributor address blocks outward supply with a link to the address.
 
 **Evidence** [transaction.py L1728–1742](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1728-L1742) `validate_isd_not_supplier`; [__init__.py L93–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L93-L93) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1546,7 +1558,7 @@ Reject an OIDAR number beginning with two nines followed by two digits, three up
 
 **Tests cited** `TestTransaction.test_sales_to_oidar_is_blocked`, `TestTransaction.test_sales_to_oidar_is_blocked_after_submit`, `TestAdvancePaymentEntry.test_advance_from_oidar_party_with_gst_is_blocked`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1554,9 +1566,9 @@ Reject an OIDAR number beginning with two nines followed by two digits, three up
 
 ### I-TXN-064 · Refresh party GSTIN status
 
-`automation` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`automation` · trigger `validate, before_update_after_submit (address or place change)` · applies to all transactions · India-specific · confidence high
 
-Prefer `transaction_date` over `posting_date`. With a date and production API refresh a missing record, a status outside Active and Cancelled or an age in days at least the interval. The caller leaves the refresh helper’s document status at zero. Queue refresh after commit on the short queue with the document, validation callback and job identifier based on GSTIN, date and hour. Otherwise validate stored data synchronously. Validation defaults on and the refresh interval defaults to 30 days. API access requires `enable_api` and either `api_secret` or the site secret `ic_api_secret`. API and sandbox switches default off.
+Prefer `transaction_date` over `posting_date`. With a date and production API refresh a missing record, a status outside Active and Cancelled or an age in days at least the interval. The caller leaves the refresh helper’s document status at zero. Queue refresh after commit on the short queue with the document, validation callback and job identifier based on GSTIN, date and hour. Otherwise validate stored data synchronously. Validation defaults on and the refresh interval defaults to 30 days. API access requires `enable_api` and either `api_secret` or the site secret `ic_api_secret`. API and sandbox switches default off. The check also runs on a submitted document whose party address or place of supply changed, for a populated party `gstin`, under [I-TXN-122](/kb/rules/i-txn-2/#i-txn-122).
 
 **Conditions**
 
@@ -1570,7 +1582,7 @@ Prefer `transaction_date` over `posting_date`. With a date and production API re
 
 - Queued validation cannot prevent the originating commit.
 
-**Evidence** [transaction.py L1690–1695](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1690-L1695) `validate_gstin_status`; [gstin.py L120–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L120-L153) `<module>`; [gstin.py L226–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L245) `<module>`; [gst_settings.json L201–207](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L201-L207) `<module>`; [gst_settings.json L322–328](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L322-L328) `<module>`; [gst_settings.json L376–383](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L376-L383) `<module>`; [gst_settings.json L419–425](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L419-L425) `<module>`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`
+**Evidence** [transaction.py L1690–1695](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1690-L1695) `validate_gstin_status`; [gstin.py L120–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L120-L153) `<module>`; [gstin.py L226–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L245) `<module>`; [gst_settings.json L201–207](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L201-L207) `<module>`; [gst_settings.json L322–328](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L322-L328) `<module>`; [gst_settings.json L376–383](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L376-L383) `<module>`; [gst_settings.json L419–425](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L419-L425) `<module>`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [transaction.py L2192–2205](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2192-L2205) `sync_address_dependent_fields_after_submit`
 
 **Tests cited** `TestSpecificTransactions.test_saved_gstin_status_is_validated`
 
@@ -1605,9 +1617,9 @@ Skip absent records or dates. Require a registration date no later than the tran
 
 ### I-TXN-066 · Normalize transaction transporter ID
 
-`validation` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`validation` · trigger `validate, before_update_after_submit (transporter change)` · applies to all transactions · India-specific · confidence high
 
-Trim and uppercase the supplied transporter identifier and store it back. The transporter switch skips checksum validation. An empty value is ignored.
+Trim and uppercase the supplied transporter identifier and store it back. The transporter switch skips checksum validation. An empty value is ignored. The same normalization and length check run again on a submitted document without an `ewaybill` when a transporter field changes, under [I-TXN-119](/kb/rules/i-txn-1/#i-txn-119).
 
 **Conditions**
 
@@ -1617,7 +1629,7 @@ Trim and uppercase the supplied transporter identifier and store it back. The tr
 
 - Length other than 15 stops validation with the required length.
 
-**Evidence** [transaction.py L1698–1704](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1698-L1704) `validate_gst_transporter_id`; [__init__.py L393–407](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L407) `<module>`
+**Evidence** [transaction.py L1698–1704](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1698-L1704) `validate_gst_transporter_id`; [__init__.py L393–407](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L407) `<module>`; [transaction.py L2135–2157](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2135-L2157) `validate_transporter_fields_after_submit`
 
 ---
 
@@ -1687,7 +1699,7 @@ Each account head must belong to the directional list. The shared refusal mechan
 
 **Tests cited** `TestTransaction.test_invalid_gst_account_type`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1902,7 +1914,7 @@ For every item row that has an item tax template, the system reads all account h
 
 **Tests cited** `TestTransaction.test_invalid_item_tax_template`, `TestTransaction.test_valid_item_tax_template`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2073,7 +2085,7 @@ After Payment Entry returns, a set exclusion flag with any reason except Opening
 
 **Tests cited** `TestTransaction.test_out_of_scope_of_gst`, `TestTransaction.test_export_without_payment_of_gst`, `TestTransaction.test_purchase_from_unregistered_supplier`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2155,7 +2167,7 @@ Sales and payments take the company GSTIN prefix. Stock Entry and Asset Movement
 
 **Tests cited** `TestTransaction.test_purchase_with_different_place_of_supply`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2204,7 +2216,7 @@ Normalize the base amount after discount by reversing returns. Deduct requires a
 
 **Tests cited** `TestTransaction.test_reverse_charge_transaction`, `TestTransaction.test_rcm_transaction_with_returns`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2278,7 +2290,7 @@ Sum numeric `base_tax_amount_after_discount_amount` over all recognized types in
 
 **Tests cited** `TestTransaction.test_validate_gst_refund_accounts`, `TestTransaction.test_validate_gst_refund_accounts_with_none_tax_amount`, `TestTransaction.test_validate_gst_refund_accounts_for_credit_note`, `TestTransaction.test_validate_gst_refund_accounts_with_other_charges`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2352,6 +2364,8 @@ Skip other details. Each selected detail with a nonzero amount needs a nonzero r
 
 **Tests cited** `TestTransaction.test_invalid_charge_type_as_actual`, `TestTransaction.test_invalid_item_wise_tax_details`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-099"></a>
@@ -2388,7 +2402,7 @@ Fetch treatment by distinct nonempty template names in one query, skipping the q
 
 **Tests cited** `TestTransaction.test_regular_purchase_without_gst_taxes_is_nil_rated`, `TestTransaction.test_item_gst_details_for_non_gst_transactions`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2414,9 +2428,9 @@ Use each item’s template treatment when both template and treatment exist. Oth
 
 ### I-TXN-102 · Reset and populate component fields
 
-`state` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`state` · trigger `validate, before_update_after_submit` · applies to all transactions · India-specific · confidence high
 
-Reset count and each ordinary central, state, integrated, cess and quantity cess rate and amount to zero per item before testing bypass. If enabled, resolve precisions, prepare temporary details, allocate only ordinary GST components and validate amounts. Missing rows and reverse charge or refund types are excluded. The ordinary preparation hook does nothing, leaving allocation dependent on existing temporary rows. Movement controllers can supply their own details under [I-TXN-233](/kb/rules/i-txn-2/#i-txn-233). Use the bound document’s assets on Asset Movement and items otherwise, stopping without updates on an empty collection.
+Reset count and each ordinary central, state, integrated, cess and quantity cess rate and amount to zero per item before testing bypass. If enabled, resolve precisions, prepare temporary details, allocate only ordinary GST components and validate amounts. Missing rows and reverse charge or refund types are excluded. The ordinary preparation hook does nothing, leaving allocation dependent on existing temporary rows. Movement controllers can supply their own details under [I-TXN-233](/kb/rules/i-txn-2/#i-txn-233). Use the bound document’s assets on Asset Movement and items otherwise, stopping without updates on an empty collection. The same step also runs before an update after submission (`before_update_after_submit`), when `through_update_item` marks a change to the items of a submitted order or quotation under [I-TXN-118](/kb/rules/i-txn-1/#i-txn-118).
 
 **Conditions**
 
@@ -2426,7 +2440,7 @@ Reset count and each ordinary central, state, integrated, cess and quantity cess
 
 - Preserve item order and the component-specific precision rules in [I-TXN-103](/kb/rules/i-txn-1/#i-txn-103) and [I-TXN-105](/kb/rules/i-txn-1/#i-txn-105).
 
-**Evidence** [transaction.py L1884–1888](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1884-L1888) `update_item_gst_details`; [transaction.py L1227–1243](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1227-L1243) `ItemGSTDetails.update`; [transaction.py L1246–1253](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1246-L1253) `ItemGSTDetails.get_item_defaults`; [transaction.py L1317–1321](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1317-L1321) `ItemGSTDetails.set_item_defaults`; [transaction.py L1473–1477](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1473-L1477) `ItemGSTDetails.is_gst_tax_row`; [__init__.py L15–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L29) `<module>`; [__init__.py L1528–1534](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1528-L1534) `<module>`; [transaction.py L1514–1516](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1514-L1516) `ItemGSTDetails.set_temp_item_wise_tax_detail_object`; [transaction.py L1190–1191](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1190-L1191) `ItemGSTDetails.__init__`; [transaction.py L1194–1195](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1194-L1195) `ItemGSTDetails._items`
+**Evidence** [transaction.py L1884–1888](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1884-L1888) `update_item_gst_details`; [transaction.py L1227–1243](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1227-L1243) `ItemGSTDetails.update`; [transaction.py L1246–1253](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1246-L1253) `ItemGSTDetails.get_item_defaults`; [transaction.py L1317–1321](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1317-L1321) `ItemGSTDetails.set_item_defaults`; [transaction.py L1473–1477](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1473-L1477) `ItemGSTDetails.is_gst_tax_row`; [__init__.py L15–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L29) `<module>`; [__init__.py L1528–1534](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1528-L1534) `<module>`; [transaction.py L1514–1516](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1514-L1516) `ItemGSTDetails.set_temp_item_wise_tax_detail_object`; [transaction.py L1190–1191](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1190-L1191) `ItemGSTDetails.__init__`; [transaction.py L1194–1195](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1194-L1195) `ItemGSTDetails._items`; [transaction.py L2108–2126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2108-L2126) `before_update_after_submit`
 
 **Tests cited** `TestTransaction.test_gst_details_set_correctly`, `TestTransaction.test_gst_details_reset_when_transaction_becomes_ineligible`
 
@@ -2513,7 +2527,7 @@ Allocation = round(round(running sum, component precision) minus prior rounded c
 
 **Tests cited** `TestTransaction.test_rounding_gst_details`, `TestTransaction.test_rounding_gst_details_across_many_items`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2521,13 +2535,13 @@ Allocation = round(round(running sum, component precision) minus prior rounded c
 
 ### I-TXN-106 · Allocate live item details
 
-`calculation` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`calculation` · trigger `validate, before_update_after_submit` · applies to all transactions · India-specific · confidence high
 
-Seed a difference by type with summed numeric `base_tax_amount_after_discount_amount`. Iterate temporary detail pairs, skipping nonordinary taxes and nonzero calculated amounts without a rate. Diffuse each calculated amount, subtract it from the difference and add it to the item component. The last rate for that component replaces earlier rates. Remember the last item receiving any nonzero allocation. A missing temporary collection allocates nothing. Add to the numerically converted current amount without another rounding step.
+Seed a difference by type with summed numeric `base_tax_amount_after_discount_amount`. Iterate temporary detail pairs, skipping nonordinary taxes and nonzero calculated amounts without a rate. Diffuse each calculated amount, subtract it from the difference and add it to the item component. The last rate for that component replaces earlier rates. Remember the last item receiving any nonzero allocation. A missing temporary collection allocates nothing. Add to the numerically converted current amount without another rounding step. The same step also runs before an update after submission (`before_update_after_submit`), when `through_update_item` marks a change to the items of a submitted order or quotation under [I-TXN-118](/kb/rules/i-txn-1/#i-txn-118).
 
 **Conditions**
 
-- Live GST detail processing is active.
+- Live GST detail processing is active, either while saving or during a marked item update of a submitted order or quotation.
 
 **Edge cases**
 
@@ -2542,9 +2556,11 @@ Seed a difference by type with summed numeric `base_tax_amount_after_discount_am
 
 Outstanding difference per component = tax row total minus cumulative allocations.
 
-**Evidence** [transaction.py L1255–1305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1255-L1305) `ItemGSTDetails.set_item_name_wise_tax_details`; [transaction.py L1523–1524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1523-L1524) `ItemGSTDetails.tax_amount_field`
+**Evidence** [transaction.py L1255–1305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1255-L1305) `ItemGSTDetails.set_item_name_wise_tax_details`; [transaction.py L1523–1524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1523-L1524) `ItemGSTDetails.tax_amount_field`; [transaction.py L2108–2126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2108-L2126) `before_update_after_submit`
 
 **Tests cited** `TestTransaction.test_gst_details_set_correctly`, `TestTransaction.test_rounding_gst_details_across_many_items`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2552,9 +2568,9 @@ Outstanding difference per component = tax row total minus cumulative allocation
 
 ### I-TXN-107 · Tie items to posted tax totals
 
-`calculation` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`calculation` · trigger `validate, before_update_after_submit` · applies to all transactions · India-specific · confidence high
 
-Apply every component residual to the same last taxed item, even if its most recent allocation was another component. Without such an item leave differences unapplied. Use [I-TXN-289](/kb/rules/i-txn-3/#i-txn-289) for this final addition at the component precision. With no precision convert without rounding.
+Apply every component residual to the same last taxed item, even if its most recent allocation was another component. Without such an item leave differences unapplied. Use [I-TXN-289](/kb/rules/i-txn-3/#i-txn-289) for this final addition at the component precision. With no precision convert without rounding. The same step also runs before an update after submission (`before_update_after_submit`), when `through_update_item` marks a change to the items of a submitted order or quotation under [I-TXN-118](/kb/rules/i-txn-1/#i-txn-118).
 
 **Conditions**
 
@@ -2573,7 +2589,7 @@ Apply every component residual to the same last taxed item, even if its most rec
 
 Final component = round(previous component plus difference, component amount precision).
 
-**Evidence** [transaction.py L1307–1315](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1307-L1315) `ItemGSTDetails.set_item_name_wise_tax_details`; [transaction.py L1302–1305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1302-L1305) `ItemGSTDetails.set_item_name_wise_tax_details`
+**Evidence** [transaction.py L1307–1315](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1307-L1315) `ItemGSTDetails.set_item_name_wise_tax_details`; [transaction.py L1302–1305](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1302-L1305) `ItemGSTDetails.set_item_name_wise_tax_details`; [transaction.py L2108–2126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2108-L2126) `before_update_after_submit`
 
 **Tests cited** `TestTransaction.test_item_gst_details_tie_to_rounded_tax_row`
 
@@ -2611,15 +2627,17 @@ Difference = summed `base_tax_amount_after_discount_amount` less diffused amount
 
 **Evidence** [transaction.py L1198–1225](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1198-L1225) `ItemGSTDetails.get`; [transaction.py L1323–1410](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1323-L1410) `ItemGSTDetails.get_item_name_wise_tax_details`; [transaction.py L1412–1420](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1412-L1420) `ItemGSTDetails.get_tax_detail_by_item_name`; [transaction.py L1523–1524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1523-L1524) `ItemGSTDetails.tax_amount_field`; [improve_item_tax_template.py L343–360](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/improve_item_tax_template.py#L343-L360) `_update_gst_details`; [transaction.py L1518–1520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1518-L1520) `ItemGSTDetails.build_item_wise_tax_detail_from_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-txn-109"></a>
 
 ### I-TXN-109 · Bound component discrepancies
 
-`validation` · trigger `validate` · applies to all transactions · India-specific · confidence high
+`validation` · trigger `validate, before_update_after_submit` · applies to all transactions · India-specific · confidence high
 
-For each item and ordinary component compare its stored amount with the unrounded amount calculated from the final rate. Group absolute differences strictly greater than one by row and uppercase component. Equality passes. Use quantity for non-ad-valorem cess and taxable value divided by 100 for the other four components. Check the amounts after the residual assignment in [I-TXN-107](/kb/rules/i-txn-1/#i-txn-107).
+For each item and ordinary component compare its stored amount with the unrounded amount calculated from the final rate. Group absolute differences strictly greater than one by row and uppercase component. Equality passes. Use quantity for non-ad-valorem cess and taxable value divided by 100 for the other four components. Check the amounts after the residual assignment in [I-TXN-107](/kb/rules/i-txn-1/#i-txn-107). The same step also runs before an update after submission (`before_update_after_submit`), when `through_update_item` marks a change to the items of a submitted order or quotation under [I-TXN-118](/kb/rules/i-txn-1/#i-txn-118).
 
 **Conditions**
 
@@ -2627,7 +2645,7 @@ For each item and ordinary component compare its stored amount with the unrounde
 
 **Refused when**
 
-- Any excess blocks saving with affected indices and components.
+- Any excess blocks the save, or the item update of a submitted order or quotation, with the affected row indices and components.
 
 **Edge cases**
 
@@ -2642,9 +2660,11 @@ For each item and ordinary component compare its stored amount with the unrounde
 
 Absolute difference = absolute value of (stored amount minus rate times the applicable multiplier).
 
-**Evidence** [transaction.py L1422–1451](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1422-L1451) `ItemGSTDetails.validate_item_gst_details`; [transaction.py L74–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L74-L74) `<module>`; [transaction.py L1488–1490](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1488-L1490) `ItemGSTDetails.get_item_tax_amount`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
+**Evidence** [transaction.py L1422–1451](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1422-L1451) `ItemGSTDetails.validate_item_gst_details`; [transaction.py L74–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L74-L74) `<module>`; [transaction.py L1488–1490](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1488-L1490) `ItemGSTDetails.get_item_tax_amount`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [transaction.py L2108–2126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2108-L2126) `before_update_after_submit`
 
 **Tests cited** `TestTransaction.test_invalid_item_gst_details`, `TestTransaction.test_rounding_gst_details_across_many_items`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2730,6 +2750,8 @@ This guard uses the posting date (`posting_date`) and the date up to which GSTR-
 **Evidence** [transaction.py L679–686](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L679-L686) `validate_backdated_transaction`; [gst_settings.py L640–674](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L640-L674) `<module>`; [gst_settings.json L570–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L570-L577) `<module>`; [sales_invoice.py L117–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L117-L120) `on_submit`; [sales_invoice.py L147–150](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L147-L150) `before_cancel`; [sales_invoice.py L189–195](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/sales_invoice.py#L189-L195) `validate_shipping_fields_after_submit`; [transaction.py L2192–2193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2192-L2193) `sync_address_dependent_fields_after_submit`; [payment_entry.py L93–94](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L93-L94) `on_submit`; [payment_entry.py L105–115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/payment_entry.py#L105-L115) `validate_backdated_transaction`; [data.py L119–128](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L128) `<module>`
 
 **Tests cited** `TestSpecificTransactions.test_backdated_transaction`, `TestSpecificTransactions.test_backdated_transaction_with_comment`, `TestSpecificTransactions.test_post_submit_edit_flags_gstr1_for_refresh`, `TestSpecificTransactions.test_block_post_submit_edit_after_gstr1_filed`, `TestSpecificTransactions.test_restriction_precedes_tax_change_validation_after_gstr1_filed`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2867,6 +2889,8 @@ Watch transporter, `gst_transporter_id`, `lr_no`, `lr_date`, `vehicle_no`, dista
 **Evidence** [transaction.py L2135–2157](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2135-L2157) `validate_transporter_fields_after_submit`; [__init__.py L43–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L43-L52) `<module>`; [__init__.py L88–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L88-L93) `<module>`; [custom_fields.py L2198–2210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2210) `<module>`; [hooks.py L169–173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L169-L173) `<module>`; [hooks.py L189–193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L189-L193) `<module>`; [hooks.py L220–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L220-L229) `<module>`; [hooks.py L250–259](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L250-L259) `<module>`; [hooks.py L266–272](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L266-L272) `<module>`; [hooks.py L293–298](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L293-L298) `<module>`; [hooks.py L308–315](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L308-L315) `<module>`
 
 **Tests cited** `TestTransaction.test_transporter_details_after_submit`, `TestSubcontractingTransaction.test_transporter_details_after_submit`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

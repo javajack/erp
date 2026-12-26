@@ -201,6 +201,8 @@ For Send to Subcontractor referencing a Purchase Order read its `is_old_subcontr
 
 **Evidence** [stock_entry.py L3243–3254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3243-L3254) `StockEntry.validate_purchase_order`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-128"></a>
@@ -838,6 +840,8 @@ After the landed cost and the manufacturing or receipt variance lines are added,
 
 **Tests cited** `TestStockEntry.test_additional_cost_no_rounding_residual_on_stock_adjustment`, `TestStockEntry.test_additional_cost_gl_matches_valuation_split`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-151"></a>
@@ -1102,6 +1106,8 @@ When a Send to Subcontractor entry, or a component return of a reserving subcont
 - Send to Subcontractor or a return qualifying under [E-STK-ENTRY-160](/kb/rules/e-stk-entry-2/#e-stk-entry-160) is cancelled.
 
 **Evidence** [stock_entry.py L4012–4020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4012-L4020) `StockEntry.cancel_stock_reservation_entries_for_subcontracting`; [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`; [stock_reservation_entry.py L2253–2280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2253-L2280) `cancel_stock_reservation_entries`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1617,6 +1623,8 @@ Batch pool = sum of qualifying full child quantities, without subtracting delive
 
 **Evidence** [stock_entry.py L4653–4679](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4653-L4679) `StockEntry.get_available_reserved_materials`; [stock_entry.py L4681–4707](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4681-L4707) `StockEntry.get_reserved_materials`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-184"></a>
@@ -1741,6 +1749,8 @@ Initialize absent production context to an empty map. For a linked order load it
 **Evidence** [stock_entry.py L4844–4857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4844-L4857) `StockEntry.set_work_order_details`
 
 **Tests cited** `TestStockEntry.test_get_items_checks_bom_of_work_order`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2421,6 +2431,8 @@ On submission check the inspection document status then its acceptance status in
 
 **Tests cited** `TestStockEntry.test_quality_check`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-218"></a>
@@ -2663,6 +2675,8 @@ For linked subcontract dispatch or Material Transfer call the trusted order upda
 
 **Evidence** [stock_entry.py L6135–6143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6135-L6143) `StockEntry.update_subcontracting_order_status`; [subcontracting_order.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L782-L786) `set_subcontracting_order_status`; [subcontracting_order.py L423–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L423-L450) `SubcontractingOrder.update_status`; [subcontracting_order.py L452–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L452-L467) `SubcontractingOrder.get_transfer_status`; [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-entry-228"></a>
@@ -2696,6 +2710,8 @@ Recalculate stock quantities first, then historical availability and then rates 
 **Evidence** [stock_entry.py L6153–6157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6153-L6157) `StockEntry.set_missing_values`
 
 **Tests cited** `TestStockEntry.test_mapped_stock_entry`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

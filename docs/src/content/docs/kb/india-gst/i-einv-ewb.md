@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `resilient-tech/india-compliance` at commit `e5fa88154747` (8,112 lines of logic in 33 files). **469 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful (first audit, before corrections: 34 of 70). Line-by-line re-read after those audits: **done**. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **26 of 30** sampled rules judged fully faithful, 0 high-severity findings; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 

@@ -52,7 +52,7 @@ Loading a shareholder requests the framework's linked address and contact inform
 
 **Evidence** [shareholder.py L34–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shareholder/shareholder.py#L34-L36) `Shareholder.onload`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -146,7 +146,7 @@ amount = `no_of_shares` × rate
 
 **Evidence** [shareholder.py L68–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shareholder/shareholder.py#L68-L70) `Shareholder.before_save`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -230,6 +230,8 @@ For Issue clear the sender and require a recipient. Generate the recipient folio
 - An issue without an asset account requires one.
 
 **Evidence** [share_transfer.py L184–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L184-L191) `ShareTransfer.basic_validations`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -318,7 +320,7 @@ amount = round(rate × `no_of_shares`, amount precision)
 
 **Tests cited** `TestShareTransfer.test_fractional_rate_submission_after_reload`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -404,7 +406,7 @@ Scan balances of the company holder for Issue and the sender otherwise. Skip oth
 
 `state` · trigger `on_submit` · applies to Share Transfer · confidence high
 
-On Issue append the type, endpoints, rate, value and count first to the company as issued company shares and then to the recipient without those markers. Save both with `from_share_transfer` enabled.
+On Issue append the type, endpoints, rate, value and count first to the company as issued company shares and then to the recipient without those markers. Save both with `from_share_transfer` enabled. The Purchase and Transfer submission branches are described in [E-ACC-PINV-JE-018](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-018).
 
 **Conditions**
 
@@ -451,7 +453,7 @@ Purchase removes the range from sender then company. Transfer removes it from se
 
 `state` · trigger `on_cancel` · applies to Share Transfer · confidence high
 
-Cancellation of Issue removes the range from company then recipient. Cancellation of Purchase restores sender then company by appending the transfer data and saving each under `from_share_transfer`. The restored company row has no explicit company or issued marker.
+Cancellation of Issue removes the range from company then recipient. Cancellation of Purchase restores sender then company by appending the transfer data and saving each under `from_share_transfer`. The restored company row has no explicit company or issued marker. Transfer cancellation and the removal of a share range are described in [E-ACC-PINV-JE-020](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-020), [E-ACC-PINV-JE-021](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-021).
 
 **Conditions**
 
@@ -706,7 +708,7 @@ Leave rows alone without company. Otherwise clear all accounts on voucher change
 
 `report` · trigger `onload` · applies to Opening Invoice Creation Tool · confidence high
 
-Load summary, maxima and temporary account. With no visible companies return null summary and maxima. For each sales and purchase invoice type group submitted opening invoices by visible company, count invoices and total outstanding in company currency. Escape company keys for display.
+Load summary, maxima and temporary account. With no visible companies return null summary and maxima. For each sales and purchase invoice type group submitted opening invoices by visible company, count invoices and total outstanding in company currency. Escape company keys for display. The merging of the two type totals into the returned summary is described in [E-ACC-PINV-JE-034](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-034).
 
 **Conditions**
 
@@ -823,7 +825,7 @@ For each opening row the tool substitutes one for a null or empty quantity. It c
 
 **Tests cited** `TestOpeningInvoiceCreationTool.test_party_currency_does_not_change_company_currency_amount`, `TestOpeningInvoiceCreationTool.test_explicit_foreign_currency_and_summary`, `TestOpeningInvoiceCreationTool.test_invalid_quantity_is_rejected_before_import`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1036,7 +1038,7 @@ Create a single-item Sales Invoice for Sales or Purchase Invoice otherwise. Set 
 
 `automation` · trigger `called-by:make_invoices` · applies to Opening Invoice Creation Tool · confidence high
 
-For each invoice create a savepoint with an eight-character random suffix. Use supplied invoice number as explicit name when present. Ignore mandatory fields, suppress automatic taxes, insert and submit. Commit each success outside tests, collect its name and publish progress.
+For each invoice create a savepoint with an eight-character random suffix. Use supplied invoice number as explicit name when present. Ignore mandatory fields, suppress automatic taxes, insert and submit. Commit each success outside tests, collect its name and publish progress. Error handling, progress and the returned names are described in [E-ACC-PINV-JE-046](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-046).
 
 **Conditions**
 
@@ -1175,27 +1177,36 @@ Changing invoice type clears rows and switches customer or supplier labels. New 
 
 `automation` · trigger `client` · applies to Opening Invoice Creation Tool · confidence high
 
-Disable saving and invoke `make_invoices` with the form frozen. When idle show available summaries linking to submitted opening lists by company and type. Reset dashboard on first progress, show intermediate completion percentage and clear progress after 1500 milliseconds on completion. Clear rows only for error-free completion.
+On form setup the accounting dimensions visible to the user (excluding Project) are fetched, and the dimension fields of the form and of its child tables are filtered according to the accounts entered and the company. Default dimension values for the company are written only when the record is new (`is_new`) and the company and its defaults are present; they are written to header fields that exist, and to rows of a table named `items` or `accounts`, so the `invoices` rows of this tool are not filled by this step. Disable saving and invoke `make_invoices` with the form frozen. When idle show available summaries linking to submitted opening lists by company and type. Reset the dashboard on first progress, show the intermediate completion percentage and clear progress after 1500 milliseconds on completion. Clear the rows only when completion had no errors.
 
 **Conditions**
 
-- Disable saving and invoke `make_invoices` with the form frozen.
-- When idle show available summaries linking to submitted opening lists by company and type.
-- Reset dashboard on first progress, show intermediate completion percentage and clear progress after 1500 milliseconds on completion.
-- Clear rows only for error-free completion.
+- The form is being set up or refreshed, or a progress event arrives.
+- Dimension defaults need a new record, a selected company and defaults for that company.
 
 **Steps**
 
-1. Disable saving and invoke `make_invoices` with the form frozen.
-2. When idle show available summaries linking to submitted opening lists by company and type.
-3. Reset dashboard on first progress, show intermediate completion percentage and clear progress after 1500 milliseconds on completion.
-4. Clear rows only for error-free completion.
+1. Fetch dimensions and apply dimension filters and defaults.
+2. Disable saving and invoke `make_invoices` with the form frozen.
+3. When idle show available summaries linking to submitted opening lists by company and type.
+4. Reset the dashboard on first progress, show the intermediate completion percentage and clear progress after 1500 milliseconds on completion.
+5. Clear the rows only when completion had no errors.
+
+**Edge cases**
+
+- The default-value step requires a new, unsaved record. This tool is a single-record document (`issingle`), so under the framework's usual loading of single records the step is expected not to run.
+
+**Open questions**
+
+- Whether the framework ever marks this single-record form as new cannot be shown from the cited code.
 
 **Formula**
 
 Progress percentage = count / total × 100
 
-**Evidence** [opening_invoice_creation_tool.js L18–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js#L18-L82) `<module>`; [opening_invoice_creation_tool.js L139–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js#L139-L158) `<module>`
+**Evidence** [opening_invoice_creation_tool.js L18–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js#L18-L82) `<module>`; [opening_invoice_creation_tool.js L139–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js#L139-L158) `<module>`; [dimension_tree_filter.js L4–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/dimension_tree_filter.js#L4-L110) `<module>`; [form.js L1791–1793](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/form.js#L1791-L1793) `<module>`; [opening_invoice_creation_tool.json L91–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.json#L91-L92) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1218,7 +1229,7 @@ Validate `rounding_loss_allowance` before totaling results. Allow zero and all p
 
 **Evidence** [exchange_rate_revaluation.py L42–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L42-L44) `ExchangeRateRevaluation.validate`; [exchange_rate_revaluation.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L46-L48) `ExchangeRateRevaluation.validate_rounding_loss_allowance`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1440,7 +1451,7 @@ The bulk fetch requires the company and the posting date (`posting_date`). It re
 
 `defaulting` · trigger `called-by:get_account_balance_from_gle` · applies to Exchange Rate Revaluation · confidence high
 
-Without company or posting date there is no search. A supplied account bypasses discovery. Otherwise select company balance sheet leaves in Asset, Liability or Equity, excluding Stock and company currency, ordered by account name.
+Without company or posting date there is no search. A supplied account bypasses discovery. Otherwise select company balance sheet leaves in Asset, Liability or Equity, excluding Stock and company currency, ordered by account name. The balance query and rounding applied to these accounts are described in [E-ACC-PINV-JE-060](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-060), [E-ACC-PINV-JE-061](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-061).
 
 **Conditions**
 
@@ -1572,7 +1583,7 @@ Process unflagged balances first. Use base divided by account balance as current
 
 **Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1807,7 +1818,7 @@ Otherwise when a nonzero base balance becomes zero, credit positive or debit neg
 
 **Tests cited** `TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1959,7 +1970,7 @@ When the new exchange rate of a row is edited, the form sets the new base balanc
 
 **Evidence** [exchange_rate_revaluation.js L87–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L87-L97) `<module>`; [exchange_rate_revaluation.js L125–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L125-L135) `<module>`; [exchange_rate_revaluation.js L151–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js#L151-L153) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2129,7 +2140,7 @@ Before ledger work set `is_discounted` on every referenced sales invoice at subm
 
 `posting` · trigger `on_submit,on_cancel` · applies to Invoice Discounting · confidence high
 
-On submission and on cancellation the code reads, for every invoice row, the sales invoice receivable (`debit_to`), `party_account_currency`, `conversion_rate`, cost center and enabled accounting dimensions. A row whose `outstanding_amount` is zero produces nothing. Otherwise the base amount is the row outstanding multiplied by the invoice `conversion_rate`, rounded at the precision of the row `outstanding_amount` field. The invoice receivable is credited and the receivable credit account (`accounts_receivable_credit`) is debited with that base amount, both for the row customer, with the sales invoice as against voucher, the invoice cost center and dimensions. The entries are handed to the general ledger with invoice outstanding updates switched off, and as a reversal when the document is cancelled.
+On submission and on cancellation the code reads, for every invoice row, the sales invoice receivable (`debit_to`), `party_account_currency`, `conversion_rate`, cost center and enabled accounting dimensions. A row whose `outstanding_amount` is zero produces nothing. Otherwise the base amount is the row outstanding multiplied by the invoice `conversion_rate`, rounded at the precision of the row `outstanding_amount` field. The invoice receivable is credited and the receivable credit account (`accounts_receivable_credit`) is debited with that base amount, both for the row customer, with the sales invoice as against voucher, the invoice cost center and dimensions. Each ledger row carries the opposite account as its counterpart (`against`): the credit on the invoice receivable names the receivable credit account, and the debit on the receivable credit account names the invoice receivable. The entries are handed to the general ledger with invoice outstanding updates switched off, and as a reversal when the document is cancelled.
 
 **Conditions**
 
@@ -2202,7 +2213,7 @@ Bank debit = `total_amount` − `bank_charges`
 
 **Tests cited** `TestInvoiceDiscounting.test_on_disbursed`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2256,7 +2267,7 @@ The close-loan builder returns an unsaved ordinary Journal Entry for the company
 
 **Tests cited** `TestInvoiceDiscounting.test_on_close_after_loan_period`, `TestInvoiceDiscounting.test_on_close_after_loan_period_after_inv_payment`, `TestInvoiceDiscounting.test_on_close_before_loan_period`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2291,7 +2302,7 @@ The close-loan journal moves unpaid invoices only when `loan_end_date` is strict
 
 **Tests cited** `TestInvoiceDiscounting.test_on_close_after_loan_period`, `TestInvoiceDiscounting.test_on_close_after_loan_period_after_inv_payment`, `TestInvoiceDiscounting.test_on_close_before_loan_period`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2343,6 +2354,8 @@ Offer submitted company sales invoices with positive outstanding. Use company le
 
 **Evidence** [invoice_discounting.js L4–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js#L4-L51) `<module>`; [invoice_discounting.js L222–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js#L222-L230) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-091"></a>
@@ -2364,6 +2377,8 @@ Offer invoice search in draft, disbursement for submitted Sanctioned and closure
 3. For positive document status link consolidated voucher ledger from posting through modification date for company, including cancelled entries only on cancellation.
 
 **Evidence** [invoice_discounting.js L53–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js#L53-L84) `<module>`; [invoice_discounting.js L175–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js#L175-L219) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2513,7 +2528,7 @@ With a company, validate each populated account against cached company and group
 
 **Tests cited** `TestJournalEntry.test_validate_account_company_mismatch_on_save`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2633,7 +2648,7 @@ Gap = round(round(stock, row precision) − round(ledger, row precision), differ
 
 **Evidence** [journal_entry.py L228–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L228-L264) `JournalEntry.get_balance_for_periodic_accounting`; [journal_entry.py L266–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L266-L275) `JournalEntry.validate_company_for_periodic_accounting`; [journal_entry.py L277–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L277-L296) `JournalEntry.get_stock_accounts_for_periodic_accounting`; [utils.py L2045–2079](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2045-L2079) `get_stock_and_account_balance`; [utils.py L225–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L225-L234) `get_balance_on`; [utils.py L314–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L314-L344) `get_balance_on`; [utils.py L63–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L63-L96) `get_stock_value_on`; [journal_entry.js L62–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L62-L70) `<module>`; [journal_entry.json L564–583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L564-L583) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2712,7 +2727,7 @@ Run parent trash handling first. If it succeeds and the journal has a payment or
 
 **Evidence** [journal_entry.py L343–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L343-L347) `JournalEntry.on_trash`; [payment_order.py L326–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L326-L333) `clear_payment_reference`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2828,7 +2843,7 @@ On submission of a Depreciation Entry process each named Asset reference with Ex
 
 **Evidence** [journal_entry.py L414–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L414-L416) `JournalEntry.update_asset_value`; [journal_entry.py L418–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L418-L439) `JournalEntry.update_asset_on_depreciation`; [journal_entry.py L217–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L222) `JournalEntry.on_submit`; [journal_entry.py L441–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L441-L452) `JournalEntry.update_value_after_depreciation`; [journal_entry.py L454–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L454-L464) `JournalEntry.update_journal_entry_link_on_depr_schedule`; [asset.py L814–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L814-L823) `Asset.set_total_booked_depreciations`; [asset.py L1002–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1002-L1020) `Asset.sync_value_after_depreciation`; [asset_depreciation_schedule.py L363–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L363-L368) `get_depr_schedule`; [asset_depreciation_schedule.py L372–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L372-L380) `get_asset_depr_schedule_doc`; [asset_depreciation_schedule.py L383–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L383-L403) `get_asset_depr_schedule_name`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2860,7 +2875,7 @@ Select the first book matching a supplied finance book or default to the first r
 
 **Evidence** [journal_entry.py L441–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L441-L452) `JournalEntry.update_value_after_depreciation`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -3241,7 +3256,7 @@ Sum `credit_in_account_currency` for sales or `debit_in_account_currency` for pu
 
 **Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 

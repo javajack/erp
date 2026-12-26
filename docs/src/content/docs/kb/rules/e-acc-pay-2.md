@@ -243,7 +243,7 @@ Difference = rounded payment product less rounded target product, negated for Pa
 
 **Tests cited** `TestPaymentReconciliation.test_difference_amount_via_payment_entry`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -459,7 +459,7 @@ Carry both voucher identities, source row, main ledger, exchange rate, party ide
 
 **Evidence** [payment_reconciliation.py L625–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L625-L654) `PaymentReconciliation.get_payment_details`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -632,7 +632,7 @@ Check only actual payment ledger columns. Reject a selected value outside a none
 
 **Tests cited** `TestPaymentReconciliation.test_user_permission_on_accounting_dimension_filters_vouchers`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -770,7 +770,7 @@ Skip zero differences. For Customer debit the party for positive difference and 
 
 **Evidence** [payment_reconciliation.py L935–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L935-L962) `reconcile_dr_cr_note`; [utils.py L2724–2801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2724-L2801) `create_gain_loss_journal`; [payment_reconciliation.py L919–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L919-L933) `reconcile_dr_cr_note`; [payment_reconciliation.py L72–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L72-L77) `PaymentReconciliation.__init__`; [payment_reconciliation.py L596–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L596-L597) `PaymentReconciliation.reconcile_allocations`; [payment_reconciliation.py L646–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L646-L654) `PaymentReconciliation.get_payment_details`; [accounting_dimension.py L349–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L349-L375) `get_dimensions`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -955,7 +955,7 @@ Remaining = previous amount − accepted allocation.
 
 **Evidence** [payment_reconciliation.js L412–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js#L412-L446) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1088,6 +1088,8 @@ For a company account require a company and exact ownership or report that the b
 
 **Evidence** [payment_request.py L189–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L189-L195) `PaymentRequest.validate_bank_account`; [payment_request.py L176–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L176-L186) `PaymentRequest.validate_bank_account`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-162"></a>
@@ -1177,7 +1179,7 @@ Reject a missing type or name and ask for a source document. Reject any type out
 
 **Tests cited** `TestPaymentRequest.test_payment_request_reference_doctype_must_be_allowed`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1250,7 +1252,7 @@ A request whose grand total equals zero fails validation. The error asks for a n
 
 **Evidence** [payment_request.py L261–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L261-L266) `PaymentRequest.validate_payment_request_amount`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1354,7 +1356,7 @@ For subscriptions compare the linked plan gateway with the request gateway accou
 
 **Evidence** [payment_request.py L311–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L311-L334) `PaymentRequest.validate_subscription_details`; [subscription_plan.py L45–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L45-L86) `get_plan_rate`; [subscription_plan.py L89–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L89-L98) `get_prorate_factor`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`; [subscription_settings.json L27–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_settings/subscription_settings.json#L27-L32) `<module>`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -1550,7 +1552,7 @@ Before an inward request on a non-phone channel is submitted, a payment link is 
 
 **Evidence** [payment_request.py L404–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L404-L412) `PaymentRequest.payment_gateway_validation`; [payment_request.py L414–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L414-L416) `PaymentRequest.set_payment_request_url`; [payment_request.py L341–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L341-L348) `PaymentRequest.before_submit`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1823,7 +1825,7 @@ The payment invitation is sent to `email_to` with the request subject, the rende
 
 **Tests cited** `TestPaymentRequest.test_resend_payment_email_uses_saved_values`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1877,6 +1879,8 @@ Only for provider stripe import the guarded integration and return its subscript
 
 **Evidence** [payment_request.py L632–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L632-L637) `PaymentRequest.create_subscription`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-192"></a>
@@ -1914,6 +1918,8 @@ Unlinked remainder = round(original allocation − outstanding).
 **Evidence** [payment_request.py L644–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L644-L698) `PaymentRequest._allocate_payment_request_to_pe_references`
 
 **Tests cited** `TestPaymentRequest.test_single_payment_with_payment_term_for_same_currency`, `TestPaymentRequest.test_single_payment_with_payment_term_for_multi_currency`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2014,7 +2020,7 @@ For selected schedules, join requests by source name alone to their references. 
 
 **Tests cited** `TestPaymentRequest.test_draft_pr_reuse_merges_payment_references`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2094,6 +2100,8 @@ Residual = initial amount − existing outstanding.
 **Evidence** [payment_request.py L792–796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L792-L796) `make_payment_request.validate_and_calculate_grand_total`; [payment_request.py L798–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L798-L811) `make_payment_request`
 
 **Tests cited** `TestPaymentRequest.test_schedule_payment_request_counts_existing_payment_requests`, `TestPaymentRequest.test_schedule_payment_request_counts_existing_payment_requests`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2180,7 +2188,7 @@ A new request takes the gateway account, gateway, payment ledger and channel fro
 
 **Tests cited** `TestPaymentRequest.test_payment_request_linkings`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2376,6 +2384,8 @@ Grand total = sum of merged row amounts.
 
 **Tests cited** `TestPaymentRequest.test_draft_pr_reuse_merges_payment_references`, `TestPaymentRequest.test_draft_pr_reuse_merges_payment_references`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-207"></a>
@@ -2457,6 +2467,8 @@ Available = round(preferred total − converted advance) for positive balances.
 
 **Tests cited** `TestPaymentRequest.test_multiple_payment_entries_against_sales_order`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-210"></a>
@@ -2495,7 +2507,7 @@ Available = currency-rounded positive amount or zero.
 
 **Tests cited** `TestPaymentRequest.test_payment_channels`, `TestPaymentRequest.test_payment_entry_against_purchase_invoice`, `TestPaymentRequest.test_schedule_payment_request_counts_credit_note`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2599,7 +2611,7 @@ The print format choices for a request are returned under the key `print_format`
 
 **Tests cited** `TestPaymentRequest.test_print_format_list_follows_print_format_permissions`, `TestPaymentRequest.test_print_format_list_follows_print_format_permissions`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2807,7 +2819,7 @@ A submitted or other payment request can be mapped into a Payment Order. The ord
 
 **Tests cited** `TestPaymentOrder.test_payment_order_keeps_payment_request_status`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2988,7 +3000,7 @@ Show failure reason in red for Failed. For saved submitted Inward non-Phone requ
 
 **Evidence** [payment_request.js L47–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.js#L47-L100) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3006,7 +3018,7 @@ On subscription flag changes require the gateway account and subscription plans 
 
 **Evidence** [payment_request.js L102–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.js#L102-L129) `<module>`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -3059,7 +3071,7 @@ Use orange for partial, red for cancelled, draft or failed, green for initiated 
 
 **Evidence** [payment_request_list.js L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request_list.js#L1-L18) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

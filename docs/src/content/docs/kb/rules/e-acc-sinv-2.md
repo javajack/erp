@@ -246,6 +246,8 @@ Fetch the allowed mode names from profile payment children. Require each new amo
 
 **Tests cited** `TestPOSInvoice.test_update_payments_refuses_negative_amount_and_other_modes`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-sinv-130"></a>
@@ -423,7 +425,7 @@ Free quantity equals `actual_qty` less `reserved_stock` less POS reserved quanti
 
 **Tests cited** `TestPOSClosingEntry.test_pos_qty_for_item`, `TestPOSInvoice.test_pos_screen_checks_reserved_stock_for_item_allowing_negative_stock`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -460,7 +462,7 @@ Capacity equals the minimum of the initial cap and stock component ratios minus 
 
 **Tests cited** `TestPOSInvoice.test_bundle_stock_availability_validation`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -509,7 +511,7 @@ Global negative stock permission returns true immediately. Otherwise require non
 
 **Tests cited** `TestPOSInvoice.test_pos_screen_checks_reserved_stock_for_item_allowing_negative_stock`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -544,7 +546,7 @@ POS reservations equal summed `stock_qty` on regular lines plus summed packed qu
 
 **Tests cited** `TestPOSClosingEntry.test_pos_qty_for_item`, `TestPOSInvoice.test_pos_batch_reservation`, `TestPOSInvoice.test_pos_batch_reservation_with_return_qty`, `TestPOSInvoice.test_pos_batch_reservation_in_stock_uom`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -615,7 +617,7 @@ Available stock equals numeric `actual_qty` less numeric `reserved_stock` less P
 
 **Tests cited** `TestPOSInvoice.test_stock_check_excludes_reserved_stock`, `TestPOSInvoice.test_reserved_stock_is_checked_for_item_allowing_negative_stock`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -794,7 +796,7 @@ Base amount equals entered amount times invoice `conversion_rate` without explic
 
 **Tests cited** `TestPOSInvoice.test_multi_payment_for_partly_paid_invoices`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -846,7 +848,7 @@ Displayed quantity equals floor of available stock divided by the barcode factor
 
 **Evidence** [point_of_sale.py L48–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L48-L61) `search_by_term`; [point_of_sale.py L165–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L165-L178) `get_items`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -898,6 +900,8 @@ Check profile access and read warehouse and availability preference. For nonempt
 - The filter for scan results uses the groups listed on the profile together with all their descendants, without the user permission restriction that the ordinary catalogue search applies.
 
 **Evidence** [point_of_sale.py L115–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L115-L121) `filter_result_items`; [point_of_sale.py L164–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L164-L178) `get_items`; [pos_invoice.py L1217–1225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1217-L1225) `get_item_group`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1178,7 +1182,7 @@ A Sales Invoice carries one status updater rule that feeds Sales Order billing: 
 
 **Tests cited** `TestSalesInvoice.test_non_stock_item_over_billing_against_so_is_blocked`, `TestSalesInvoice.test_return_against_over_billed_so_is_not_blocked`, `TestSalesInvoice.test_return_without_update_billed_amount_skips_over_billing_check`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1246,7 +1250,7 @@ At the start of validation a Sales Invoice is marked not consolidated (`is_conso
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_copy_of_consolidated_invoice_computes_its_own_change_amount`, `TestSalesInvoice.test_rate_adjustment_does_not_bill_order_or_delivery_note`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1869,7 +1873,7 @@ When updating stock invoke stock ledger processing first. Process depreciation t
 
 **Tests cited** `TestSalesInvoice.test_serialized_cancel`, `TestSalesInvoice.test_gle_made_when_asset_is_returned`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1972,7 +1976,7 @@ Delivered basis equals `stock_qty` from both linked sources.
 
 **Evidence** [sales_invoice.py L817–819](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L817-L819) `SalesInvoice.update_status_updater_args`; [sales_invoice.py L843–862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L843-L862) `SalesInvoice.update_status_updater_args`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2107,7 +2111,7 @@ New `billed_qty` equals previous `billed_qty` plus the signed sum of `stock_qty`
 
 **Evidence** [sales_invoice.py L984–995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L984-L995) `SalesInvoice.update_billed_qty_in_scio`; [sales_invoice.py L997–1002](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L997-L1002) `SalesInvoice.get_scio_self_rm_stock_qty`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 

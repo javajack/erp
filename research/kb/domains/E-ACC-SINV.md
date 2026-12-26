@@ -295,7 +295,7 @@ There is no standalone report definition on this checklist. The following operat
 * Support both tracking bundles and the older serial and batch inputs. Bundle restoration during cancellation and the last-row tracking check need explicit regression cases (E-ACC-SINV-076, E-ACC-SINV-093, E-ACC-SINV-100–E-ACC-SINV-109, E-ACC-SINV-192). No independent delete workflow is established by a role's delete permission. Preserve the external deletion checks separately from the cancellation sequence.
 
 * Treat these observed behaviours as probable defects and decide deliberately whether to reproduce them: the checkout preference rebuild on profile deletion excludes nothing (E-ACC-SINV-019), a missing or disabled refund mode fails with an unhandled error (E-ACC-SINV-147), a second delete handler on the order summary passes wrong arguments (E-ACC-SINV-651), repeated visits to checkout stack dialogs (E-ACC-SINV-654), quick switching between summaries can mix rows (E-ACC-SINV-650), the cart edit shortcut ignores visibility (E-ACC-SINV-892) and Italian regeneration fails without a company tax identifier (E-ACC-SINV-707). The cached discount accounting property and the warehouse fallback have no caller (E-ACC-SINV-265, E-ACC-SINV-920).
-* Keep form visibility, collapse, hidden, read-only and submitted-update flags independent. For example, the receipt Write Off section depends on grand total for visibility and on write-off for collapse. The Sales Invoice payments section requires numeric POS one for visibility, making its falsy collapse test fail whenever visible. Profile printing fields have submitted-update flags even though the profile has no submitted lifecycle (E-ACC-SINV-385, E-ACC-SINV-403, E-ACC-SINV-467, E-ACC-SINV-506, E-ACC-SINV-513).
+* Keep form visibility, collapse, hidden, read-only and submitted-update flags independent. A collapse expression keeps a collapsible section expanded while it is truthy and collapses it while it is falsy; a missing mandatory value or the user expanding it also keeps it open, and the expression does nothing on a section that is not collapsible. For example, the receipt Write Off section depends on grand total for visibility and on the write-off amount for staying open. The Sales Invoice payments section is visible only for numeric POS one, and its expression (not POS) is then always false, so it starts collapsed whenever visible. Profile printing fields have submitted-update flags even though the profile has no submitted lifecycle (E-ACC-SINV-385, E-ACC-SINV-403, E-ACC-SINV-467, E-ACC-SINV-506, E-ACC-SINV-513).
 * A checkout catalog cache hit uses selling list and search text without group. A stale remote result can render even when no longer cacheable. Preserve the distinction between the selector and the cart’s stock check. A positive shortage raises an error without removing the row, yet for a newly added row the comparison cannot fail because the conversion factor is not yet loaded, so only a nonpositive balance is caught then (E-ACC-SINV-629–E-ACC-SINV-630, E-ACC-SINV-647–E-ACC-SINV-648).
 
 ## Open questions
@@ -334,13 +334,13 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `pos_invoices` | Table | `POS Invoice Reference` | read only | — |
 | `sales_invoices` | Table | `Sales Invoice Reference` | read only | — |
 | `taxes` | Table | `POS Closing Entry Taxes` | read only | — |
-| `section_break_13` | Section Break | — | — | Evaluate section collapse when `docstatus` equals 0 |
+| `section_break_13` | Section Break | — | — | Collapse expression (`docstatus` equals 0) has no effect: the section is not collapsible |
 | `total_quantity` | Float | — | read only | — |
 | `net_total` | Currency | — | read only, default `0` | — |
 | `total_taxes_and_charges` | Currency | — | read only | — |
 | `grand_total` | Currency | — | read only, default `0` | — |
 | `payment_reconciliation` | Table | `POS Closing Entry Detail` | — | — |
-| `failure_description_section` | Section Break | — | — | Show when `error_message`. Evaluate section collapse when `error_message` |
+| `failure_description_section` | Section Break | — | — | Show when `error_message`. Collapsible: stays expanded when `error_message`, otherwise starts collapsed |
 | `error_message` | Small Text | — | read only | Show when `error_message` |
 | `amended_from` | Link | `POS Closing Entry` | read only, omit on copy | — |
 
@@ -402,7 +402,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `return_against` | Link | `POS Invoice` | read only, omit on copy | Show when `return_against` |
 | `project` | Link | `Project` | — | — |
 | `cost_center` | Link | `Cost Center` | — | — |
-| `currency_and_price_list` | Section Break | — | collapsible | Show when `customer`. Evaluate section collapse when currency is set and differs from the company currency |
+| `currency_and_price_list` | Section Break | — | collapsible | Show when `customer`. Collapsible: stays expanded when currency is set and differs from the company currency, otherwise starts collapsed |
 | `currency` | Link | `Currency` | required | — |
 | `conversion_rate` | Float | — | required, precision 9 | — |
 | `selling_price_list` | Link | `Price List` | required | — |
@@ -418,7 +418,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `packing_list` | Section Break | — | — | Show when `packed_items` |
 | `packed_items` | Table | `Packed Item` | — | Show when `packed_items` |
 | `product_bundle_help` | HTML | — | — | — |
-| `time_sheet_list` | Section Break | — | — | Evaluate section collapse when `total_billing_amount` exceeds 0 |
+| `time_sheet_list` | Section Break | — | — | Collapsible: stays expanded when `total_billing_amount` exceeds 0, otherwise starts collapsed |
 | `timesheets` | Table | `Sales Invoice Timesheet` | — | — |
 | `total_billing_amount` | Currency | `currency` | read only, default `0` | — |
 | `total_qty` | Float | — | read only | — |
@@ -435,7 +435,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `item_wise_tax_details` | Table | `Item Wise Tax Detail` | hidden, omit on copy | — |
 | `base_total_taxes_and_charges` | Currency | `Company:company:default_currency` | read only | — |
 | `total_taxes_and_charges` | Currency | `currency` | read only | — |
-| `section_break_49` | Section Break | — | — | Evaluate section collapse when `discount_amount` |
+| `section_break_49` | Section Break | — | — | Collapsible: stays expanded when `discount_amount`, otherwise starts collapsed |
 | `coupon_code` | Link | `Coupon Code` | — | Show when `coupon_code` |
 | `apply_discount_on` | Select | blank, `Grand Total`, `Net Total` | default `Grand Total` | — |
 | `base_discount_amount` | Currency | `Company:company:default_currency` | read only | — |
@@ -459,11 +459,11 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `base_change_amount` | Currency | `Company:company:default_currency` | read only, omit on copy | Show when `is_pos` |
 | `change_amount` | Currency | `currency` | omit on copy | Show when `is_pos` |
 | `account_for_change_amount` | Link | `Account` | — | Show when `is_pos` |
-| `advances_section` | Section Break | — | — | Evaluate section collapse when `advances` |
+| `advances_section` | Section Break | — | — | Collapsible: stays expanded when `advances`, otherwise starts collapsed |
 | `allocate_advances_automatically` | Check | — | default `0` | — |
 | `get_advances` | Button | `set_advances` | — | Show when not `allocate_advances_automatically` |
 | `advances` | Table | `Sales Invoice Advance` | — | — |
-| `column_break4` | Section Break | — | collapsible | Show when `grand_total`. Evaluate section collapse when `write_off_amount` |
+| `column_break4` | Section Break | — | collapsible | Show when `grand_total`. Collapsible: stays expanded when `write_off_amount`, otherwise starts collapsed |
 | `write_off_amount` | Currency | `currency` | omit on copy | Lock when `write_off_outstanding_amount_automatically` |
 | `base_write_off_amount` | Currency | `Company:company:default_currency` | read only, omit on copy | — |
 | `write_off_outstanding_amount_automatically` | Check | — | default `0` | Show when `is_pos` |
@@ -487,13 +487,13 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `company_address` | Link | `Address` | — | — |
 | `company_address_display` | Text Editor | — | read only, hidden | — |
 | `company_contact_person` | Link | `Contact` | — | — |
-| `payment_schedule_section` | Section Break | — | — | Evaluate section collapse when not `is_pos` and not `is_return` |
+| `payment_schedule_section` | Section Break | — | — | Collapse expression (not `is_pos` and not `is_return`) has no effect: the section is not collapsible |
 | `payment_terms_template` | Link | `Payment Terms Template` | omit on copy | Show when not `is_pos` and not `is_return` |
 | `payment_schedule` | Table | `Payment Schedule` | omit on copy | Show when not `is_pos` and not `is_return` |
-| `terms_section_break` | Section Break | — | — | Evaluate section collapse when `terms` |
+| `terms_section_break` | Section Break | — | — | Collapse expression (`terms`) has no effect: the section is not collapsible |
 | `tc_name` | Link | `Terms and Conditions` | — | — |
 | `terms` | Text Editor | — | — | — |
-| `customer_po_details` | Section Break | — | — | Evaluate section collapse when `po_no` |
+| `customer_po_details` | Section Break | — | — | Collapsible: stays expanded when `po_no`, otherwise starts collapsed |
 | `po_no` | Data | — | post-submit flag, omit on copy | — |
 | `po_date` | Date | — | post-submit flag | — |
 | `letter_head` | Link | `Letter Head` | post-submit flag | — |
@@ -513,12 +513,12 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `party_account_currency` | Link | `Currency` | read only, hidden, omit on copy | — |
 | `is_opening` | Select | `No`, `Yes` | default `No` | — |
 | `remarks` | Small Text | — | omit on copy | — |
-| `sales_team_section_break` | Section Break | — | — | Evaluate section collapse when `sales_partner` |
+| `sales_team_section_break` | Section Break | — | — | Collapsible: stays expanded when `sales_partner`, otherwise starts collapsed |
 | `sales_partner` | Link | `Sales Partner` | — | — |
 | `amount_eligible_for_commission` | Currency | `Company:company:default_currency` | read only | — |
 | `commission_rate` | Float | — | — | — |
 | `total_commission` | Currency | `Company:company:default_currency` | — | — |
-| `section_break2` | Section Break | — | — | Evaluate section collapse when `sales_team` |
+| `section_break2` | Section Break | — | — | Collapsible: stays expanded when `sales_team`, otherwise starts collapsed |
 | `sales_team` | Table | `Sales Team` | post-submit flag | — |
 | `from_date` | Date | — | post-submit flag, omit on copy | — |
 | `to_date` | Date | — | post-submit flag, omit on copy | — |
@@ -567,7 +567,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `net_amount` | Currency | `currency` | read only | — |
 | `base_net_rate` | Currency | `Company:company:default_currency` | read only | — |
 | `base_net_amount` | Currency | `Company:company:default_currency` | read only | — |
-| `drop_ship` | Section Break | — | — | Evaluate section collapse when `delivered_by_supplier` equals 1 |
+| `drop_ship` | Section Break | — | — | Collapsible: stays expanded when `delivered_by_supplier` equals 1, otherwise starts collapsed |
 | `delivered_by_supplier` | Check | — | read only, default `0` | — |
 | `income_account` | Link | `Account` | required | — |
 | `is_fixed_asset` | Check | — | read only, hidden, omit on copy, default `0` | — |
@@ -582,7 +582,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `weight_per_unit` | Float | — | read only | — |
 | `total_weight` | Float | — | read only | — |
 | `weight_uom` | Link | `UOM` | read only | — |
-| `warehouse_and_reference` | Section Break | — | collapsible | Evaluate section collapse when `serial_no` or `batch_no` |
+| `warehouse_and_reference` | Section Break | — | collapsible | Collapsible: stays expanded when `serial_no` or `batch_no`, otherwise starts collapsed |
 | `warehouse` | Link | `Warehouse` | — | — |
 | `target_warehouse` | Link | `Warehouse` | hidden, omit on copy, ignore user permissions | — |
 | `quality_inspection` | Link | `Quality Inspection` | — | Show when not `__islocal` |
@@ -771,7 +771,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `has_subcontracted` | Check | — | read only, hidden, default `0` | — |
 | `cost_center` | Link | `Cost Center` | post-submit flag | — |
 | `project` | Link | `Project` | post-submit flag | — |
-| `currency_and_price_list` | Section Break | — | collapsible | Show when `customer`. Evaluate section collapse when currency is set and differs from the company currency |
+| `currency_and_price_list` | Section Break | — | collapsible | Show when `customer`. Collapsible: stays expanded when currency is set and differs from the company currency, otherwise starts collapsed |
 | `currency` | Link | `Currency` | required | Lock when `inter_company_invoice_reference` |
 | `conversion_rate` | Float | — | required, precision 9 | — |
 | `selling_price_list` | Link | `Price List` | required | — |
@@ -810,7 +810,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `base_rounded_total` | Currency | `Company:company:default_currency` | read only | Show when not `disable_rounded_total` |
 | `total_advance` | Currency | `party_account_currency` | read only | — |
 | `outstanding_amount` | Currency | `party_account_currency` | read only, omit on copy | — |
-| `section_tax_withholding_entry` | Section Break | — | — | Show when `apply_tds`. Evaluate section collapse when `apply_tds` and `docstatus` equals 0 |
+| `section_tax_withholding_entry` | Section Break | — | — | Show when `apply_tds`. Collapsible: stays expanded when `apply_tds` and `docstatus` equals 0, otherwise starts collapsed |
 | `tax_withholding_group` | Link | `Tax Withholding Group` | — | — |
 | `ignore_tax_withholding_threshold` | Check | — | default `0` | — |
 | `override_tax_withholding_entries` | Check | — | default `0` | — |
@@ -828,12 +828,12 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `packing_list` | Section Break | — | — | Show when `packed_items` |
 | `packed_items` | Table | `Packed Item` | — | Show when `packed_items` |
 | `product_bundle_help` | HTML | — | — | — |
-| `time_sheet_list` | Section Break | — | — | Evaluate section collapse when `total_billing_amount` exceeds 0 or `total_billing_hours` exceeds 0 |
+| `time_sheet_list` | Section Break | — | — | Collapsible: stays expanded when `total_billing_amount` exceeds 0 or `total_billing_hours` exceeds 0, otherwise starts collapsed |
 | `timesheets` | Table | `Sales Invoice Timesheet` | — | — |
 | `section_break_104` | Section Break | — | — | Show when `total_billing_amount` exceeds 0 or `total_billing_hours` exceeds 0 |
 | `total_billing_hours` | Float | — | read only | — |
 | `total_billing_amount` | Currency | `currency` | read only, default `0` | — |
-| `payments_section` | Section Break | — | collapsible | Show when `is_pos` strictly equals 1. Evaluate section collapse when not `is_pos` |
+| `payments_section` | Section Break | — | collapsible | Show when `is_pos` strictly equals 1. Collapsible: stays expanded when not `is_pos`, otherwise starts collapsed |
 | `cash_bank_account` | Link | `Account` | hidden, post-submit flag | Visibility dependency passes when `is_pos` |
 | `payments` | Table | `Sales Invoice Payment` | — | Show when `is_pos` strictly equals 1 |
 | `base_paid_amount` | Currency | `Company:company:default_currency` | read only, omit on copy | Show when `is_pos` or `redeem_loyalty_points` |
@@ -842,12 +842,12 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `base_change_amount` | Currency | `Company:company:default_currency` | read only, omit on copy | Show when `is_pos` |
 | `change_amount` | Currency | `currency` | omit on copy | Show when `is_pos` |
 | `account_for_change_amount` | Link | `Account` | post-submit flag | Show when `is_pos` |
-| `advances_section` | Section Break | — | — | Evaluate section collapse when `advances` |
+| `advances_section` | Section Break | — | — | Collapse expression (`advances`) has no effect: the section is not collapsible |
 | `allocate_advances_automatically` | Check | — | default `0` | — |
 | `only_include_allocated_payments` | Check | — | default `0` | Show when `allocate_advances_automatically` |
 | `get_advances` | Button | `set_advances` | — | Show when not `allocate_advances_automatically` |
 | `advances` | Table | `Sales Invoice Advance` | — | — |
-| `write_off_section` | Section Break | — | collapsible | Show when `is_pos`. Evaluate section collapse when `write_off_amount` |
+| `write_off_section` | Section Break | — | collapsible | Show when `is_pos`. Collapsible: stays expanded when `write_off_amount`, otherwise starts collapsed |
 | `write_off_amount` | Currency | `currency` | omit on copy | Lock when `write_off_outstanding_amount_automatically` |
 | `base_write_off_amount` | Currency | `Company:company:default_currency` | read only, omit on copy | — |
 | `write_off_outstanding_amount_automatically` | Check | — | default `0` | Show when `is_pos` |
@@ -879,7 +879,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `payment_schedule` | Table | `Payment Schedule` | omit on copy | Show when not `is_pos` and not `is_return` |
 | `tc_name` | Link | `Terms and Conditions` | — | — |
 | `terms` | Text Editor | — | — | — |
-| `customer_po_details` | Section Break | — | — | Evaluate section collapse when `po_no` |
+| `customer_po_details` | Section Break | — | — | Collapsible: stays expanded when `po_no`, otherwise starts collapsed |
 | `po_no` | Data | — | post-submit flag, omit on copy | — |
 | `po_date` | Date | — | post-submit flag | — |
 | `debit_to` | Link | `Account` | required | — |
@@ -887,12 +887,12 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `is_opening` | Select | `No`, `Yes` | hidden, default `No` | — |
 | `unrealized_profit_loss_account` | Link | `Account` | post-submit flag, ignore user permissions | Show when `is_internal_customer` |
 | `against_income_account` | Small Text | — | hidden, omit on copy | — |
-| `commission_section` | Section Break | — | — | Evaluate section collapse when `sales_partner` |
+| `commission_section` | Section Break | — | — | Collapsible: stays expanded when `sales_partner`, otherwise starts collapsed |
 | `sales_partner` | Link | `Sales Partner` | — | — |
 | `amount_eligible_for_commission` | Currency | `Company:company:default_currency` | read only | — |
 | `commission_rate` | Float | — | — | — |
 | `total_commission` | Currency | `Company:company:default_currency` | — | — |
-| `sales_team_section` | Section Break | — | — | Evaluate section collapse when `sales_team` |
+| `sales_team_section` | Section Break | — | — | Collapsible: stays expanded when `sales_team`, otherwise starts collapsed |
 | `sales_team` | Table | `Sales Team` | post-submit flag | — |
 | `letter_head` | Link | `Letter Head` | post-submit flag | — |
 | `group_same_items` | Check | — | post-submit flag, default `0` | — |
@@ -952,7 +952,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `stock_qty` | Float | — | read only, omit on copy | Show when `uom` differs from `stock_uom` |
 | `price_list_rate` | Currency | `currency` | read only | — |
 | `base_price_list_rate` | Currency | `Company:company:default_currency` | read only | — |
-| `discount_and_margin` | Section Break | — | — | Evaluate section collapse when `margin_type` or `discount_amount` or `distributed_discount_amount` |
+| `discount_and_margin` | Section Break | — | — | Collapsible: stays expanded when `margin_type` or `discount_amount` or `distributed_discount_amount`, otherwise starts collapsed |
 | `margin_type` | Select | blank, `Percentage`, `Amount` | — | Show when `price_list_rate` |
 | `margin_rate_or_amount` | Float | — | — | Show when `margin_type` and `price_list_rate` |
 | `rate_with_margin` | Currency | `currency` | read only | Show when `margin_type` and `price_list_rate` and `margin_rate_or_amount` |
@@ -977,7 +977,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `net_amount` | Currency | `currency` | read only | — |
 | `base_net_rate` | Currency | `Company:company:default_currency` | read only | — |
 | `base_net_amount` | Currency | `Company:company:default_currency` | read only | — |
-| `drop_ship` | Section Break | — | — | Evaluate section collapse when `delivered_by_supplier` equals 1 |
+| `drop_ship` | Section Break | — | — | Collapsible: stays expanded when `delivered_by_supplier` equals 1, otherwise starts collapsed |
 | `delivered_by_supplier` | Check | — | read only, default `0` | — |
 | `income_account` | Link | `Account` | required, post-submit flag | — |
 | `is_fixed_asset` | Check | — | read only, hidden, omit on copy, default `0` | — |
@@ -987,7 +987,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `asset_value_after_depreciation` | Currency | `Company:company:default_currency` | read only, hidden, omit on copy | — |
 | `expense_account` | Link | `Account` | post-submit flag | — |
 | `discount_account` | Link | `Account` | post-submit flag | — |
-| `deferred_revenue` | Section Break | — | — | Evaluate section collapse when `enable_deferred_revenue` |
+| `deferred_revenue` | Section Break | — | — | Collapsible: stays expanded when `enable_deferred_revenue`, otherwise starts collapsed |
 | `deferred_revenue_account` | Link | `Account` | — | Show when `enable_deferred_revenue` |
 | `service_stop_date` | Date | — | post-submit flag, omit on copy | Show when `enable_deferred_revenue` |
 | `enable_deferred_revenue` | Check | — | default `0` | — |
@@ -996,7 +996,7 @@ Fields follow schema order. A dash indicates no entry in that column. Required m
 | `weight_per_unit` | Float | — | read only | — |
 | `total_weight` | Float | — | read only | — |
 | `weight_uom` | Link | `UOM` | read only | — |
-| `warehouse_and_reference` | Section Break | — | collapsible | Show when parent `update_stock`. Evaluate section collapse when `serial_no` or `batch_no` |
+| `warehouse_and_reference` | Section Break | — | collapsible | Show when parent `update_stock`. Collapsible: stays expanded when `serial_no` or `batch_no`, otherwise starts collapsed |
 | `warehouse` | Link | `Warehouse` | — | — |
 | `target_warehouse` | Link | `Warehouse` | hidden, omit on copy, ignore user permissions | Visibility dependency passes when parent `is_internal_customer` |
 | `quality_inspection` | Link | `Quality Inspection` | omit on copy | Show when not `__islocal` |

@@ -271,7 +271,7 @@ Base side = round(rounded account side × `exchange_rate`, base side precision)
 
 **Tests cited** `TestJournalEntry.test_multi_currency`, `TestJournalEntry.test_totals_are_rounded_to_precision`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -498,7 +498,7 @@ Only send nonempty maps, forwarding cancellation and advance adjustment flags an
 
 **Tests cited** `TestJournalEntry.test_negative_debit_and_credit_with_same_account_head`, `TestJournalEntry.test_toggle_debit_credit_if_negative`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -610,7 +610,7 @@ Require company select permission. A supplied payment mode replaces even an expl
 
 **Evidence** [journal_entry.py L1386–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1386-L1444) `get_default_bank_cash_account`; [sales_invoice.py L3055–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3055-L3076) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -792,6 +792,8 @@ Require Account access before decoding string arguments as JSON. For journals an
 **Evidence** [journal_entry.py L1651–1663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1651-L1663) `get_outstanding`
 
 **Tests cited** `TestJournalEntry.test_get_outstanding_requires_read_on_referenced_invoice`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1264,6 +1266,8 @@ Account amount = absolute prior net / `exchange_rate`.
 
 **Evidence** [journal_entry.js L790–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L790-L811) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-188"></a>
@@ -1310,7 +1314,7 @@ Require amount, debit and credit accounts, date defaulting from form and series 
 
 **Evidence** [journal_entry.js L634–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L634-L726) `<module>`; [journal_entry.js L108–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L108-L112) `<module>`; [journal_entry.js L728–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L728-L742) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1411,7 +1415,7 @@ Before saving, the invoice clears its release date (`release_date`) if the hold 
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_temporary_blocked`, `TestPurchaseInvoice.test_purchase_invoice_explicit_block`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1549,7 +1553,7 @@ Include only rows having receipt, receipt detail and nonzero received quantity. 
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-Skip same-company internal suppliers, companies without perpetual inventory and invoice-rate landed costing. Combine direct stock receipts with indirectly billed receipts. Compare only same-currency receipts with nonzero numeric rate and require exact numeric invoice rate equality. Check direct links even on returns. No receipt status filter applies to this final name search. Empty inputs or no differences end validation silently. Perpetual inventory defaults on and invoice-rate costing off.
+Skip same-company internal suppliers, companies without perpetual inventory and invoice-rate landed costing. Combine direct stock receipts with indirectly billed receipts. Compare only same-currency receipts with nonzero numeric rate and require exact numeric invoice rate equality. Check direct links even on returns. No receipt status filter applies to this final name search. Empty inputs or no differences end validation silently. Perpetual inventory defaults on and invoice-rate costing off. How indirectly billed receipts are found and allocated is described in [E-ACC-PINV-JE-200](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-200), [E-ACC-PINV-JE-201](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-201).
 
 **Conditions**
 
@@ -1574,6 +1578,8 @@ Skip same-company internal suppliers, companies without perpetual inventory and 
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference`, `TestPurchaseInvoice.test_order_invoice_validates_exchange_rate_of_pending_receipts`, `TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference_for_non_stock_item`
 
+**Audit** round 3 (after the re-read): faithful, then corrected
+
 ---
 
 <a id="e-acc-pinv-je-200"></a>
@@ -1582,7 +1588,7 @@ Skip same-company internal suppliers, companies without perpetual inventory and 
 
 `calculation` · trigger `called-by:validate_exchange_rate_with_purchase_receipt` · applies to Purchase Invoice · confidence high
 
-Only for purchases with perpetual inventory and receipt-rate costing that are not internal transfers, skip indirect billing on stock updates and returns. Select distinct stock order details lacking receipt detail and stop if none or no submitted nonreturn receipts match. Order by posting timestamp, receipt name and child index. Sum submitted direct amounts by receipt detail and submitted non-stock-updating amounts and quantities with null receipt detail by order detail. Count returns only if they update receipt billing. Add current invoice rows by receipt first, otherwise by selected order, with missing pool values zero. Unless billing rejects, sum absolute submitted return quantities times their conversion factors per original detail, excluding returns from rejected warehouses, and divide by original factor. Deduct this quantity and its value at receipt rate before allocation.
+Only for purchases with perpetual inventory and receipt-rate costing that are not internal transfers, skip indirect billing on stock updates and returns. Select distinct stock order details lacking receipt detail and stop if none or no submitted nonreturn receipts match. Order by posting timestamp, receipt name and child index. Sum submitted direct amounts by receipt detail and submitted non-stock-updating amounts and quantities with null receipt detail by order detail. Count returns only if they update receipt billing. Add current invoice rows by receipt first, otherwise by selected order, with missing pool values zero. Unless billing rejects, sum absolute submitted return quantities times their conversion factors per original detail, excluding returns from rejected warehouses, and divide by original factor. Deduct this quantity and its value at receipt rate before allocation. The allocation and the parity check that use these pools are described in [E-ACC-PINV-JE-199](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-199), [E-ACC-PINV-JE-201](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-201).
 
 **Conditions**
 
@@ -1602,7 +1608,7 @@ Only for purchases with perpetual inventory and receipt-rate costing that are no
 
 **Tests cited** `TestPurchaseInvoice.test_order_invoice_validates_exchange_rate_of_pending_receipts`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1612,7 +1618,7 @@ Only for purchases with perpetual inventory and receipt-rate costing that are no
 
 `calculation` · trigger `called-by:get_receipts_billed_through_order` · applies to Purchase Invoice · confidence high
 
-For each receipt detail allocate only when order amount remains and direct billing is below net value. With no direct billing and nonzero order quantity exceeding net quantity, consume a proportional amount and subtract net quantity. Otherwise consume the smaller of unbilled net amount and remaining order amount, reducing remaining quantity proportionally. Include a parent for rate review only when simulated less stored billed amount is positive at item amount precision.
+For each receipt detail allocate only when order amount remains and direct billing is below net value. With no direct billing and nonzero order quantity exceeding net quantity, consume a proportional amount and subtract net quantity. Otherwise consume the smaller of unbilled net amount and remaining order amount, reducing remaining quantity proportionally. Include a parent for rate review only when simulated less stored billed amount is positive at item amount precision. The billing pools and the parity check are described in [E-ACC-PINV-JE-199](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-199), [E-ACC-PINV-JE-200](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-200).
 
 **Conditions**
 
@@ -2165,6 +2171,8 @@ An omitted write-off cost center passes. When supplied it must exist, belong to 
 
 **Evidence** [purchase_invoice.py L860–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L860-L869) `PurchaseInvoice.validate_write_off_cost_center`; [purchase_invoice.py L330–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L330-L332) `PurchaseInvoice.validate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pinv-je-222"></a>
@@ -2318,7 +2326,7 @@ An invoice that updates stock may not have a purchase receipt on any item. Buyin
 
 **Evidence** [purchase_invoice.py L960–969](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L960-L969) `PurchaseInvoice.validate_purchase_receipt_if_update_stock`; [purchase_invoice.py L303–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L303) `PurchaseInvoice.validate`; [purchase_invoice.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L327) `PurchaseInvoice.validate`; [purchase_invoice.py L346–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L346-L347) `PurchaseInvoice.validate`; [purchase_invoice.py L729–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L729-L744) `PurchaseInvoice.set_expense_account`; [buying_controller.py L78–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L78-L81) `BuyingController.validate`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2465,7 +2473,7 @@ Disable automatic outstanding updates for a paid invoice or any write-off accoun
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_without_perpetual_inventory`, `TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory`, `TestPurchaseInvoice.test_gain_loss_with_advance_entry`, `TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2491,7 +2499,7 @@ Collect distinct linked receipts and their invoice item names. If any, mark rece
 
 **Tests cited** `TestPurchaseInvoice.test_provisional_accounting_entry`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2599,7 +2607,7 @@ Base credit = round(selected base total, `base_grand_total` precision).
 
 **Tests cited** `TestPurchaseInvoice.test_multi_currency_gle`, `TestPurchaseInvoice.test_rounding_adjustment_in_foreign_currency`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2667,7 +2675,7 @@ Before looping over items, collect the posting inputs. For stock updates under p
 
 **Tests cited** `TestPurchaseInvoice.test_provisional_accounting_entry`, `TestPurchaseInvoice.test_adjust_incoming_rate`, `TestPurchaseInvoice.test_landed_cost_on_an_internal_transfer_invoice`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2926,7 +2934,7 @@ Difference = qty × `net_rate` × (receipt `conversion_rate` − invoice `conver
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2969,7 +2977,7 @@ Transaction debit = round(`item_tax_amount` / `conversion_rate`, item tax precis
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory_against_pr`, `TestPurchaseInvoice.test_debit_note_reverses_only_the_valuation_charge_it_carried`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -3106,7 +3114,7 @@ Signed value = allocated quantity × factor × receipt rate × receipt conversio
 
 **Tests cited** `TestPurchaseReceipt.test_order_invoices_reverse_receipt_provisional_entries`, `TestPurchaseReceipt.test_order_credit_note_restores_the_provision`, `TestPurchaseReceipt.test_order_invoice_after_a_cancelled_one_reverses_only_the_open_provision`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -3212,7 +3220,7 @@ Transit value = negative source warehouse stock difference.
 
 **Tests cited** `TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value`, `TestPurchaseInvoice.test_return_of_an_internal_transfer_invoice_that_rejected_everything`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -3277,7 +3285,7 @@ Transfer debit = round(round(transit value) − round(rejected value) + `landed_
 
 **Tests cited** `TestPurchaseInvoice.test_invoice_qty_below_stock_qty_precision_is_valued`, `TestPurchaseInvoice.test_stock_updating_invoice_values_the_stock_qty_the_ledger_posts`, `TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value`, `TestPurchaseInvoice.test_landed_cost_on_an_internal_transfer_invoice`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -3317,7 +3325,7 @@ Stock quantity for each portion = round(qty × `conversion_factor`, `stock_qty` 
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_for_standalone_debit_note`, `TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value`, `TestPurchaseInvoice.test_return_of_an_internal_transfer_invoice_that_rejected_everything`, `TestPurchaseInvoice.test_return_without_a_reference_books_both_warehouses`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -3411,7 +3419,7 @@ Only for nonopening noninternal documents collect Valuation or Valuation and Tot
 
 **Tests cited** `TestPurchaseInvoice.test_debit_note_reverses_only_the_valuation_charge_it_carried`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 

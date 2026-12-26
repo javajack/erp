@@ -38,6 +38,8 @@ Tax = sum of the selected side outside the cess account. Cess = sum on that acco
 
 **Tests cited** `TestGSTR3BReport.test_payment_entry_advance`, `TestGSTR3BReport.test_payment_entry_adjustment`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-242"></a>
@@ -619,6 +621,8 @@ The module converters handle `table5A` as FG Received first and then `m2jw` as R
 
 **Tests cited** `TestFGReceived.test_convert_to_internal_data_format`, `TestFGReceived.test_convert_to_gov_data_format`, `TestRMSent.test_convert_to_internal_data_format`, `TestRMSent.test_convert_to_gov_data_format`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-266"></a>
@@ -686,6 +690,8 @@ Return the earliest supported month and the first day of the latest available mo
 **Evidence** [gst_return_export.py L126–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py#L126-L134) `GSTReturnExport.get_period_bounds`; [return_adapters.py L226–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L226-L229) `<module>`; [return_adapters.py L240–243](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L240-L243) `<module>`; [__init__.py L1600–1608](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1600-L1608) `<module>`
 
 **Tests cited** `TestExportPermissions.test_period_bounds_require_permission`, `TestGSTReturnExportController.test_sync_status_stops_at_the_portal_cut_off`, `TestGSTReturnExportController.test_range_starts_where_the_return_does`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -814,7 +820,7 @@ The endpoint normalizes the return type, clips the requested dates to supported 
 
 `automation` · trigger `called-by:_sync_return_data` · applies to GST Return Export · India-specific · confidence high
 
-Invoke the appropriate return downloader. Delete exports attached to the requested return logs and rebuild each period summary in order. Log names join internal type, period and GSTIN with hyphens.
+Invoke the appropriate return downloader. Delete exports attached to the requested return logs and rebuild each period summary in order. Log names join internal type, period and GSTIN with hyphens. The downloader itself stores what it receives before the exports are invalidated, including the raw statement and the inward supply records ([I-GSTR3B-ISD-275](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-275), [I-GSTR3B-ISD-277](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-277), [I-GSTR3B-ISD-386](/kb/rules/i-gstr3b-isd-4/#i-gstr3b-isd-386), [I-GSTR2-RECO-049](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-049), [I-GSTR2-RECO-056](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-056)). A GSTR-2B download can also change return logs through its filing lookup ([I-GSTR3B-ISD-276](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-276)).
 
 **Conditions**
 
@@ -862,7 +868,7 @@ For each period and configured action publish request progress. Log missing reco
 
 `integration` · trigger `called-by:_sync_return_data` · applies to GST Return Export · India-specific · confidence high
 
-Publish progress once per requested month. For ungenerated data with a filed return record no data and block redownload. Otherwise remember the first ungenerated month. Mark inapplicable months as missing and nonrepeatable and simple empty results as missing. Log queue identifiers with retry minutes. A premature request sends an orange notification and skips that month.
+Publish progress once per requested month. For ungenerated data with a filed return record no data and block redownload. Otherwise remember the first ungenerated month. Mark inapplicable months as missing and nonrepeatable and simple empty results as missing. Log queue identifiers with retry minutes. A premature request sends an orange notification and skips that month. The portal filing lookup also writes data. When the query returns a response, `update_gstr_returns_info` queues `process_gstr_returns_info` after commit, so a GSTR-2B download can create or change GST Return Logs. For each GSTR1 entry the job creates a missing log with filing status, acknowledgement number and filing date, and updates an existing log only when its acknowledgement number differs. It then advances the GSTR-1 filed-through date of the registration to the latest Filed period (`update_gstr_1_filed_upto`, [I-GSTR1-111](/kb/rules/i-gstr1-1/#i-gstr1-111)). For each Filed GSTR3B entry it creates or overwrites that period's log with the same three filing details ([I-GSTR1-112](/kb/rules/i-gstr1-1/#i-gstr1-112)). A failed query is only logged, because this path passes `throw` as False, and the period then counts as unfiled.
 
 **Conditions**
 
@@ -872,12 +878,18 @@ Publish progress once per requested month. For ungenerated data with a filed ret
 
 1. Decide that GSTR-3B is filed if the local GSTR3B return log of the period is Filed and has an `acknowledgement_number`; otherwise, when GSTIN information can be fetched, ask the portal for the fiscal year's filing list and look for a Filed GSTR3B of that period; otherwise treat it as not filed.
 
+**Refused when**
+
+- A failure of the portal filing query is raised only for callers that leave `throw` on. This download turns it off, so the failure is logged and the download continues.
+
 **Edge cases**
 
 - An unknown filing status counts as not filed, so the period can be offered for regeneration.
 - Only the first ungenerated unfiled month of the request is offered for regeneration.
 
-**Evidence** [return_adapters.py L245–246](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L245-L246) `GSTR2BAdapter.download`; [__init__.py L164–242](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L164-L242) `<module>`; [__init__.py L295–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L295-L314) `is_gstr_3b_filed_on_portal`
+**Evidence** [return_adapters.py L245–246](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L245-L246) `GSTR2BAdapter.download`; [__init__.py L164–242](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L164-L242) `<module>`; [__init__.py L295–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L295-L314) `is_gstr_3b_filed_on_portal`; [gstin_info.py L354–391](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L354-L391) `update_gstr_returns_info`; [gst_return_log.py L218–220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L218-L220) `process_gstr_returns_info`; [gst_return_log.py L223–270](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L223-L270) `process_gstr_1_returns_info`; [gst_return_log.py L273–295](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L273-L295) `process_gstr_3b_returns_info`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1139,6 +1151,8 @@ Normalize type, periods and grouping then resolve a fresh private file solely fr
 
 **Tests cited** `TestExportFileLifecycle.test_download_streams_the_file`, `TestExportFileLifecycle.test_download_is_shared_between_users`, `TestExportFileLifecycle.test_download_refuses_when_nothing_was_built`, `TestExportFileLifecycle.test_download_never_serves_a_file_outside_the_private_store`, `TestExportFileLifecycle.test_download_never_serves_a_file_not_named_for_the_request`, `TestExportFileLifecycle.test_download_ignores_a_same_named_file_of_another_request`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-288"></a>
@@ -1182,6 +1196,8 @@ Documents = row count. Each amount = sum of corresponding numeric values.
 **Evidence** [return_adapters.py L25–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L25-L41) `<module>`; [return_adapters.py L61–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L61-L62) `section_rank`; [return_adapters.py L65–71](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/return_adapters.py#L65-L71) `section_totals`
 
 **Tests cited** `TestSummaryHelpers.test_section_rank_orders_known_sections`, `TestSummaryHelpers.test_section_rank_unknown_goes_last`, `TestComputeSummary2B.test_sections_come_in_portal_order`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1453,6 +1469,8 @@ Prefer a sheet-specific full label override. Otherwise strip a leading original 
 
 **Tests cited** `TestGSTR2AExport.test_b2ba_amendment_columns`, `TestGSTR2AExport.test_amendment_total_row_marks_the_revised_document`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr3b-isd-303"></a>
@@ -1489,13 +1507,15 @@ Open the configured template and retain each dictionary payload by period while 
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-Convert day-month-year dates to slash separators and month-year periods to abbreviated month, apostrophe and two-digit year. Invalid date conversions retain input or blank. State lookups pad codes to two characters and retain unmatched input. Percent text multiplies by 100 with general numeric formatting. Amendment A means modification and G or D means addition, otherwise preserve the code or blank.
+The portal workbook formatters behave as follows. A day-month-year date is rewritten with slashes, and a month-year period becomes the abbreviated month, an apostrophe and the two-digit year. An empty value gives blank, and a value that fails date conversion is written as received. A state code is padded to two characters and replaced by the state name; an unknown code is kept as received. A percentage is the value times 100 in general numeric format followed by a percent sign, with a missing or unreadable value counting as zero. The amendment code A is written as the word Amendment, G and D are both written as the word Addition, and any other value is kept, or left blank when empty.
 
 **Conditions**
 
 - A mapped cell requests a built-in formatter.
 
 **Evidence** [template_exporter.py L107–112](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L107-L112) `reformat_date`; [template_exporter.py L115–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L115-L116) `raw_date_text`; [template_exporter.py L119–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L119-L120) `period_text`; [template_exporter.py L126–127](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L126-L127) `state_from_code`; [template_exporter.py L130–131](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L130-L131) `percent_text`; [template_exporter.py L134–135](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L134-L135) `amend_text`; [template_exporter.py L123–123](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/template_exporter.py#L123-L123) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1679,7 +1699,7 @@ Each replacement is the sum of truthy line values of the corresponding key.
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-Use `docdata` for ordinary B2B, amended B2BA, note CDNR and CDNRA, operator ECOM and ECOMA, ISD and ISDA and both import categories. Split IMPG and IMPGSEZ to their A-suffixed tabs only for `isamd` equal to Y. Nested `itcrev` feeds the two invoice reversal and DNR and DNRA note tabs. Top-level `docRejdata` feeds rejected variants for all nonimport categories. Render only populated sources with two-decimal numeric display.
+Use `docdata` for ordinary B2B, amended B2BA, note CDNR and CDNRA, operator ECOM and ECOMA, ISD and ISDA and both import categories. Split IMPG and IMPGSEZ to their A-suffixed tabs only for `isamd` equal to Y. Nested `itcrev` feeds the two invoice reversal and DNR and DNRA note tabs. Top-level `docRejdata` feeds rejected variants for all nonimport categories. Render only populated sources with two-decimal numeric display. The tab names are B2B, B2BA, B2B-CDNR, B2B-CDNRA, ECO, ECOA, ISD, ISDA, IMPG, IMPGA, IMPGSEZ and IMPGSEZA. The reversal tabs are B2B (ITC Reversal), B2BA (ITC Reversal), B2B-DNR and B2B-DNRA, and each rejected tab is the ordinary tab name followed by (Rejected).
 
 **Conditions**
 
@@ -1697,7 +1717,7 @@ Use `docdata` for ordinary B2B, amended B2BA, note CDNR and CDNRA, operator ECOM
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-Use `ctin` and `trdnm` for identity, `supprd` and `supfildt` for supplier period and filing date across header variants. Use `inum` or `ntnum`, `dt` and `val`. Type `typ` gives regular R, paid or unpaid SEZ via SEZWP or SEZWOP, deemed export DE or local integrated supply CBW. Notes use C for credit or D for debit and `suptyp` for supply type. Render `pos` as state, `rev` as yes or no and `srctyp`, `irn` and `irngendate` as registration details.
+Use `ctin` and `trdnm` for identity, `supprd` and `supfildt` for supplier period and filing date across header variants. Use `inum` or `ntnum`, `dt` and `val`. The invoice type `typ` and note supply type `suptyp` are written as words: R as Regular, SEZWP as SEZ With Payment of Tax, SEZWOP as SEZ Without Payment of Tax, DE as Deemed Export and CBW as Intra-State Supplies Attracting IGST. For notes, `typ` C is written as Credit Note and D as Debit Note. Render `pos` as state, `rev` as Yes or No and `srctyp`, `irn` and `irngendate` as registration details.
 
 **Conditions**
 
@@ -1719,7 +1739,7 @@ Use `ctin` and `trdnm` for identity, `supprd` and `supfildt` for supplier period
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-Read `txval` and integrated, central, state and cess fields. Decode Y and N as yes and no, plus T as temporary for availability. Reason P indicates supplier and supply states coincide but recipient differs, and C indicates late annual cutoff. Missing or unit `diffprcnt` displays full rate, 0.65 displays the corresponding percentage and other values are blank. Decode `itcRedReq` and copy `declIgst`, `declCgst`, `declSgst`, `declCess` and remarks separately.
+Read `txval` and integrated, central, state and cess fields. Y and N are written as Yes and No, and availability also writes T as Temporary. Reason code P is written as POS and supplier state are same but recipient state is different, and code C as Return filed post annual cut-off. Missing or unit `diffprcnt` displays full rate, 0.65 displays the corresponding percentage and other values are blank. Decode `itcRedReq` and copy `declIgst`, `declCgst`, `declSgst`, `declCess` and remarks separately.
 
 **Conditions**
 
@@ -1737,7 +1757,7 @@ Read `txval` and integrated, central, state and cess fields. Decode Y and N as y
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-ISD uses `doctyp` with ISDC for credits and ISDI for invoices, `docnum` and `docdt` plus underlying `oinvnum` and `oinvdt`. Original ISD type is `odoctyp` and both ISDA sheets override original document number and date with `odocnum` and `odocdt`. Other originals use `oinum` and `oidt` or `onttyp`, `ontnum` and `ontdt` for notes. Imports take `portcode`, `boenum`, `boedt`, value, IGST, cess, `refdt` and `amendType`.
+ISD uses `doctyp` with ISDC for credits and ISDI for invoices, `docnum` and `docdt` plus underlying `oinvnum` and `oinvdt`. Original ISD type is `odoctyp` and both ISDA sheets override original document number and date with `odocnum` and `odocdt`. Other originals use `oinum` and `oidt` or `onttyp`, `ontnum` and `ontdt` for notes. Imports take `portcode`, `boenum`, `boedt`, value, IGST, cess, `refdt` and `amendType`. The ISD type codes ISDC and ISDI are written as ISD Credit Note and ISD Invoice. The amendment type `amendType` is written as a word as described in [I-GSTR3B-ISD-304](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-304).
 
 **Conditions**
 
@@ -1755,7 +1775,7 @@ ISD uses `doctyp` with ISDC for credits and ISDI for invoices, `docnum` and `doc
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-Available, unavailable, reversal and rejected tabs use `itcavl`, `itcunavl`, `itcrev` and `itcRejected`. Walk normalized column B headings. Registered nonreverse, IMS variant and rule 37A reversal select `nonrevsup`. Distributor, reverse, import and other headings select `isdsup`, `revsup`, `imports` and `othersup`. Each recognized total switches the current bucket and writes IGST, CGST, SGST and cess to D through G with zero fallback. A processed summary sheet counts as filled even without documents.
+Available, unavailable, reversal and rejected tabs use `itcavl`, `itcunavl`, `itcrev` and `itcRejected`. Walk normalized column B headings. Registered nonreverse, IMS variant and rule 37A reversal select `nonrevsup`. Distributor, reverse, import and other headings select `isdsup`, `revsup`, `imports` and `othersup`. Each recognized total switches the current bucket and writes IGST, CGST, SGST and cess to D through G with zero fallback. A processed summary sheet counts as filled even without documents. The four tabs are named ITC Available, ITC not available, ITC Reversal and ITC Rejected.
 
 **Conditions**
 
@@ -1899,7 +1919,7 @@ Total row numeric fields = sums of truthy item values by field, with rate replac
 
 `report` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-The supplier GSTIN comes from `ctin`. Filing status, filing date, filing period, return-filing flag and cancellation date come from `cfs`, `fldtr1`, `flprdr1`, `cfs3b` and `dtcancel`. Invoices use `inum`, `inv_typ`, `idt` and `val`. Notes use `ntty`, `nt_num`, `nt_dt` and `val`, with `inv_typ` as the note supply type. The place of supply `pos` is converted from a state code to a state, reverse charge is `rchrg`, the related period is `aspd`, the amendment marker is `atyp`, and e-invoice source, reference number and date are `srctyp`, `irn` and `irngendate`. Original documents use `oinum` and `oidt`, also on the ECOA sheet, and original notes use `ont_num` and `ont_dt` with the current note type `ntty`. Rate, taxable value and the four taxes use `rt`, `txval`, `iamt`, `camt`, `samt` and `csamt`.
+The supplier GSTIN comes from `ctin`. Filing status, filing date, filing period, return-filing flag and cancellation date come from `cfs`, `fldtr1`, `flprdr1`, `cfs3b` and `dtcancel`. Invoices use `inum`, `inv_typ`, `idt` and `val`. Notes use `ntty`, `nt_num`, `nt_dt` and `val`, with `inv_typ` as the note supply type. The place of supply `pos` is converted from a state code to a state, reverse charge is `rchrg`, the related period is `aspd`, the amendment marker is `atyp`, and e-invoice source, reference number and date are `srctyp`, `irn` and `irngendate`. Original documents use `oinum` and `oidt`, also on the ECOA sheet, and original notes use `ont_num` and `ont_dt` with the current note type `ntty`. Rate, taxable value and the four taxes use `rt`, `txval`, `iamt`, `camt`, `samt` and `csamt`. Apart from the state name written for `pos`, the GSTR-2A columns hold codes, dates and periods exactly as the payload has them, without the word labels and date rewriting used for GSTR-2B.
 
 **Conditions**
 
@@ -2437,6 +2457,8 @@ Raw increment = rate × quantity for `cess_non_advol` or rate × taxable value �
 **Evidence** [bill_of_entry.py L78–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L78-L78) `BillofEntry.validate`; [taxes_controller.py L17–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/taxes_controller.py#L17-L59) `<module>`; [taxes_controller.py L85–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/taxes_controller.py#L85-L88) `<module>`; [transaction.py L1227–1321](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1227-L1321) `<module>`; [transaction.py L1453–1477](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1453-L1477) `<module>`; [transaction.py L1487–1506](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1487-L1506) `<module>`; [transaction.py L2032–2034](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2032-L2034) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`
 
 **Tests cited** `TestBillofEntry.test_gst_details_in_boe`, `TestBillofEntry.test_charge_type_actual_preserves_item_wise_tax_rates`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

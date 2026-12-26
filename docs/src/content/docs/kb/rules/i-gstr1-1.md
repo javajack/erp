@@ -78,7 +78,7 @@ Rate = `cgst_rate` + `sgst_rate` + `igst_rate`. Tax = `cgst_amount` + `sgst_amou
 
 **Tests cited** `TestGSTR1BooksData.test_b2b_regular_transaction`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -192,7 +192,7 @@ Piece = money of current target minus preceding target, with the difference roun
 
 **Tests cited** `TestSplit.test_pieces_add_back_to_the_total`, `TestSplit.test_no_piece_carries_everyone_elses_rounding`, `TestSplit.test_one_piece_takes_the_whole_total`, `TestSplit.test_credit_notes_share_out_a_negative_total`, `TestSplit.test_a_zero_weight_gets_nothing_and_the_total_still_holds`, `TestSplit.test_total_is_honoured_even_when_it_disagrees_with_the_weights`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -279,7 +279,7 @@ New quantity = running quantity plus next quantity rounded together to 9 places.
 
 **Tests cited** `TestSettleAmounts.test_the_same_rows_add_up_the_same_grouped_any_other_way`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -324,7 +324,7 @@ An export requires both the overseas GST category and place of supply `96-Other 
 
 **Tests cited** `TestGSTR1BooksData.test_b2cs_overseas_intra_state_credit_note`, `TestGSTR1BooksData.test_transaction_split_b2b_nil`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -376,7 +376,7 @@ Unless an invoice subcategory is already present, test operator reverse charge, 
 
 **Tests cited** `TestGSTR1BooksData.test_ecommerce_invoices_aggregate_under_supecom`, `TestGSTR1BooksData.test_9_5_reported_only_in_supecom`, `TestGSTR1BooksData.test_52_reported_in_both_primary_and_supecom`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -401,7 +401,7 @@ A registered, non-export sale goes to the B2B category and a registered credit o
 
 **Tests cited** `TestGSTR1BooksData.test_b2b_regular_transaction`, `TestGSTR1BooksData.test_b2b_regular_transaction_with_gst_inclusive_price`, `TestGSTR1BooksData.test_b2b_rcm_transaction`, `TestGSTR1BooksData.test_sez_without_tax`, `TestGSTR1BooksData.test_sez_with_tax`, `TestGSTR1BooksData.test_deemed_export_transaction`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -480,7 +480,7 @@ The nil category test looks only at the item treatment (nil-rated, exempted or n
 
 **Tests cited** `TestGSTR1BooksData.test_nil_exempt_transaction`, `TestGSTR1BooksData.test_transaction_split_b2b_nil`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -508,7 +508,7 @@ Use an explicit split choice when the caller gives one. Otherwise take the first
 
 **Tests cited** `TestGSTR1BooksData.test_9_5_reported_only_in_supecom`, `TestGSTR1BooksData.test_hsn_summary_with_bifurcation`, `TestGSTR1BooksData.test_hsn_summary_without_bifurcation`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -620,7 +620,7 @@ Parent amount or count = sum of corresponding subtype amounts or counts.
 
 **Evidence** [gstr_1_data.py L585–625](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L585-L625) `GSTR1Invoices.get_overview`; [gstr1.py L298–317](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L298-L317) `<module>`; [gstr_1_data.py L437–443](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L437-L443) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -691,7 +691,7 @@ For the issued-documents table, sales invoices are read through an inner join wi
 
 **Evidence** [gstr_1_data.py L793–814](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L793-L814) `GSTR1DocumentIssuedSummary.get_query_for_sales_invoice`; [gstr_1_data.py L816–832](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L816-L832) `GSTR1DocumentIssuedSummary.get_query_for_purchase_invoice`; [gstr_1_data.py L744–791](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L744-L791) `GSTR1DocumentIssuedSummary.build_query`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -715,6 +715,8 @@ Job work challans come from two sources. A Stock Entry counts as billed to the s
 - Subcontracting receipts return no opening flag, so the opening-entry exclusion never applies to them.
 
 **Evidence** [gstr_1_data.py L834–850](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L834-L850) `GSTR1DocumentIssuedSummary.get_query_for_stock_entry`; [gstr_1_data.py L852–861](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L852-L861) `GSTR1DocumentIssuedSummary.get_query_for_subcontracting_receipt`; [gstr_1_data.py L744–791](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L744-L791) `GSTR1DocumentIssuedSummary.build_query`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -780,7 +782,7 @@ Adjacent names share a range if the second remaining integer minus the first equ
 
 **Evidence** [gstr_1_data.py L899–949](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L899-L949) `GSTR1DocumentIssuedSummary.is_same_naming_series`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -807,7 +809,7 @@ Within one nature of document, the ordered list is cut wherever two neighbouring
 
 **Evidence** [gstr_1_data.py L863–897](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L863-L897) `GSTR1DocumentIssuedSummary.seperate_data_by_naming_series`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -934,7 +936,7 @@ Books generation fetches the settled sales item rows, classifies them, and split
 
 **Tests cited** `TestSettleAmounts.test_tax_survives_on_a_row_whose_taxable_value_rounds_away`, `TestGSTR1BooksData.test_hsn_summary_with_bifurcation`, `TestGSTR1BooksData.test_hsn_summary_without_bifurcation`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1000,7 +1002,7 @@ Each rate amount = column sum rounded to 2 decimals. Each invoice amount = sum o
 
 **Tests cited** `TestGSTR1BooksData.test_b2b_regular_transaction`, `TestGSTR1BooksData.test_b2b_regular_transaction_with_gst_inclusive_price`, `TestGSTR1BooksData.test_b2b_rounding_adjustment`, `TestGSTR1BooksData.test_transaction_split_b2b_nil`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1029,7 +1031,7 @@ Each amount = sum of applicable `taxable_value` entries rounded to 2 places, emp
 
 **Tests cited** `TestGSTR1BooksData.test_nil_exempt_rounding_adjustment`, `TestGSTR1BooksData.test_nil_exempt_transaction`, `TestGSTR1BooksData.test_transaction_split_b2b_nil`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1129,7 +1131,7 @@ New total = previous total plus this invoice’s column sum, rounded together to
 
 **Tests cited** `TestGSTR1BooksData.test_ecommerce_invoices_aggregate_under_supecom`, `TestGSTR1BooksData.test_9_5_reported_only_in_supecom`, `TestGSTR1BooksData.test_52_reported_in_both_primary_and_supecom`, `TestGSTR1BooksData.test_supecom_rounding_at_invoice_level`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1201,7 +1203,7 @@ Rate = round(tax_amount / taxable_value × 100); signed value = amount × multip
 
 **Evidence** [gstr_1_books_map.py L335–363](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L335-L363) `BooksDataMapper.process_data_for_advances_received_or_adjusted`; [gstr_1_books_map.py L513–546](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L513-L546) `GSTR1BooksData.prepare_advances_received_or_adjusted_data`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1253,7 +1255,7 @@ Resolve the supplied month name to its one-based calendar position. For quarterl
 
 **Evidence** [gstr_1_books_map.py L398–401](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L398-L401) `GSTR1BooksData.__init__`; [gstr_1_books_map.py L548–565](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L548-L565) `GSTR1BooksData.process_for_quarterly`; [__init__.py L1431–1452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1431-L1452) `get_month_or_quarter_dict`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1297,7 +1299,7 @@ At a quarter-closing month, the logs of the two preceding months are opened by t
 
 **Evidence** [gstr_1_books_map.py L623–663](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L623-L663) `GSTR1BooksData.get_already_filed_docs`; [gstr_1_books_map.py L548–565](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L548-L565) `GSTR1BooksData.process_for_quarterly`; [gst_return_log.py L384–397](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L384-L397) `get_gst_return_log`; [generate_gstr_1.py L620–640](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L620-L640) `GenerateGSTR1.generate_gstr1_data`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1348,7 +1350,7 @@ A portal payload is converted by visiting registered invoices, large consumer, e
 
 **Tests cited** `TestKeyTables.test_every_category_is_registered`, `TestRoundTrip.test_every_category`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1371,6 +1373,8 @@ In error mode visit each converted category and each value within it. Expand lis
 **Evidence** [gstr_1_json_map.py L20–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_json_map.py#L20-L43) `convert_to_internal_data_format`; [gstr1.py L90–91](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L90-L91) `<module>`
 
 **Tests cited** `TestUploadErrorReport.test_a_rejected_invoice_is_reported`, `TestUploadErrorReport.test_a_rejected_row_in_a_list_category_is_reported`, `TestUploadErrorReport.test_rows_without_an_error_are_left_out`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1433,7 +1437,7 @@ Section readers and writers share five value transformations, each called separa
 
 **Tests cited** `TestPlaceOfSupply.test_portal_number_becomes_the_stored_format`, `TestPlaceOfSupply.test_stored_format_goes_back_as_a_number`, `TestPlaceOfSupply.test_round_trips`, `TestFlag.test_never_reaches_canonical`, `TestFlag.test_survives_to_the_portal_when_the_export_sets_it`, `TestFlag.test_absent_when_not_set`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -1483,7 +1487,7 @@ New field total = existing amount or zero plus every applicable nonblank line am
 
 **Tests cited** `TestItemTotals.test_item_amounts_pair_with_prefixed_invoice_totals`, `TestItemTotals.test_accumulates_rather_than_resets`, `TestItemTotals.test_tolerates_no_items`, `TestMoney.test_reading_does_not_round`, `TestMoney.test_writing_rounds`, `TestBlanksFromThePortal.test_a_null_amount_is_not_turned_into_a_zero`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -1571,6 +1575,8 @@ Group invoices by customer GSTIN, sending that identifier as header. Encode date
 
 **Tests cited** `TestMoney.test_writing_rounds`, `TestFlag.test_survives_to_the_portal_when_the_export_sets_it`, `TestFlag.test_absent_when_not_set`, `TestZeroDifference.test_dropped_by_every_category_that_maps_it`, `TestB2B.test_convert_to_gov_data_format`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-065"></a>
@@ -1653,6 +1659,8 @@ One flat portal row is written for each stored row; rows with the same place and
 
 **Tests cited** `TestZeroDifference.test_dropped_by_every_category_that_maps_it`, `TestB2CS.test_convert_to_gov_data_format`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-069"></a>
@@ -1689,7 +1697,7 @@ Group by customer registration. Map transaction and invoice types back to codes,
 
 **Tests cited** `TestCreditNoteSigns.test_filed_unsigned`, `TestCreditNoteSigns.test_deemed_export_note_files_the_portal_code`, `TestCreditNoteSigns.test_a_note_value_is_made_unsigned_before_it_is_rounded`, `TestCreditNoteSigns.test_a_note_stored_with_the_old_label_still_files_the_portal_code`, `TestWritingLeavesStoredRowsAlone.test_no_writer_changes_the_rows_it_was_given`, `TestCDNR.test_convert_to_gov_data_format`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1763,6 +1771,8 @@ Group by stored document type and use its code as the export header. Convert inv
 
 **Tests cited** `TestExports.test_convert_to_gov_data_format`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-075"></a>
@@ -1781,7 +1791,7 @@ Drop the entry marker, expand the supply location and remove the item list from 
 
 **Tests cited** `TestBlanksFromThePortal.test_a_null_place_of_supply_still_reads`, `TestRoundTrip.test_adjusted_advances_are_stored_negative`, `TestAT.test_convert_to_internal_data_format`, `TestTXPD.test_convert_to_internal_data_format`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1828,7 +1838,7 @@ Taxable total = sum of the three amounts with blanks as zero rounded to 2 decima
 
 **Tests cited** `TestCategoryRules.test_a_nil_rated_line_with_nothing_in_it_is_dropped`, `TestNilRated.test_convert_to_internal_data_format`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1892,7 +1902,7 @@ Each stored operator row is placed under `clttx` or `paytx` according to its doc
 
 **Tests cited** `TestSUPECOM.test_convert_to_gov_data_format`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1921,7 +1931,7 @@ Issued-document groups are read from `doc_det`, each with its range list `docs`.
 
 **Tests cited** `TestDOC_ISSUE.test_convert_to_internal_data_format`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -2000,7 +2010,7 @@ Document value = taxable amount plus integrated, central, state and cess amounts
 
 **Tests cited** `TestCategoryRules.test_a_repeated_hsn_section_merges_instead_of_replacing`, `TestHSNSUM.test_convert_to_internal_data_format`, `TestHSNSUM_With_Bifurcation.test_convert_to_internal_data_format`, `TestHSNSUMError.test_convert_to_internal_data_format`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2038,6 +2048,8 @@ Uppercase the unit. A hyphenated value normally becomes the part before the firs
 
 **Tests cited** `TestCategoryRules.test_a_service_hsn_reports_no_unit`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-088"></a>
@@ -2060,7 +2072,7 @@ Nil taxable amount = sum of `ttl_expt_amt`, `ttl_nilsup_amt` and `ttl_ngsup_amt`
 
 **Tests cited** `TestSummary.test_document_ranges_count_what_was_issued`, `TestRETSUM.test_nil_section_summarized_without_records`, `TestRETSUM.test_empty_nil_section_excluded`, `TestRETSUM.test_convert_to_internal_data_format`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2086,7 +2098,7 @@ Each portal summary line is indexed by the translated name of its section. For `
 
 **Tests cited** `TestSummary.test_an_amended_ecommerce_section_names_its_subsections`, `TestSummary.test_a_summary_without_subsections_falls_back_to_our_own`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2112,7 +2124,7 @@ The summary rows are indexed by description, a later row winning. Categories are
 
 **Tests cited** `TestSummary.test_overview_indents_subcategories_under_their_category`, `TestRETSUM.test_nil_section_summarized_without_records`, `TestRETSUM.test_empty_nil_section_excluded`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2141,6 +2153,8 @@ Sum each of record count, taxable value and four taxes independently with false 
 
 **Tests cited** `TestSummary.test_amendments_collapse_into_one_closing_line`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-092"></a>
@@ -2153,7 +2167,7 @@ A new government data mapper builds one zero total per default item amount, name
 
 **Evidence** [gstr_mapper_utils.py L15–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_mapper_utils.py#L15-L25) `GovDataMapper.__init__`; [gstr_mapper_utils.py L103–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_mapper_utils.py#L103-L104) `GovDataMapper.set_total_defaults`; [gstr_mapper_utils.py L106–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_mapper_utils.py#L106-L107) `GovDataMapper.reverse_dict`; [gstr_mapper_utils.py L9–13](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_mapper_utils.py#L9-L13) `<module>`; [itc_04_json_map.py L19–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_json_map.py#L19-L32) `<module>`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -2177,7 +2191,7 @@ The general mapper converts one record. It first copies the caller's defaults th
 
 **Evidence** [gstr_mapper_utils.py L27–91](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_mapper_utils.py#L27-L91) `GovDataMapper.format_data`; [gstr_mapper_utils.py L106–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_mapper_utils.py#L106-L107) `GovDataMapper.reverse_dict`; [itc_04_json_map.py L34–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_json_map.py#L34-L41) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2295,7 +2309,7 @@ On form load intercept clicks on the displayed attachment links for filed and un
 
 **Evidence** [gst_return_log.js L4–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.js#L4-L29) `<module>`; [gst_return_log.json L120–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.json#L120-L126) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2415,6 +2429,8 @@ Return immediately for an empty field. Otherwise resolve the File, clear the fie
 
 **Tests cited** `TestGSTR1.test_recompute_replaces_stored_books`, `TestGSTR1.test_mark_as_filed_before_portal_lists_the_return`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-104"></a>
@@ -2442,7 +2458,7 @@ Use a scrubbed lock name derived from return type, period and GSTIN for both rea
 
 **Tests cited** `TestGSTReturnLog.test_portal_data_roundtrip`, `TestGSTReturnLog.test_filed_gstr1_stores_raw`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2555,7 +2571,7 @@ Always require books and books summary. When portal access is enabled add reconc
 
 **Tests cited** `TestGSTR1.test_login_only_when_portal_data_is_downloaded`, `TestGSTR1.test_mark_as_filed_before_portal_lists_the_return`, `TestGstinInfo.test_march_gstr_1_is_found_in_its_own_financial_year`, `TestGstinInfo.test_failed_returns_lookup_is_logged_once_per_request`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2645,6 +2661,8 @@ For each Filed GSTR3B entry load its named log or initialise a new one. Populate
 
 **Evidence** [gst_return_log.py L273–295](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py#L273-L295) `process_gstr_3b_returns_info`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-gstr1-113"></a>
@@ -2681,7 +2699,7 @@ Derive the log period from the posting month and year. Clear `is_latest_data` an
 
 **Tests cited** `TestGSTReturnLog.test_add_comment_creates_log_when_missing`, `TestGSTReturnLog.test_add_comment_creates_log_when_missing`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2733,6 +2751,8 @@ Government data is downloaded only when the log has no stored, non-empty data fo
 **Evidence** [gstr_1_download.py L30–60](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_download.py#L30-L60) `download_gstr1_json_data`; [gstr_1_download.py L14–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_download.py#L14-L27) `<module>`; [taxpayer_returns.py L119–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L119-L130) `GSTR1API.setup`; [taxpayer_returns.py L132–140](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L132-L140) `GSTR1API.get_gstr_1_data`; [generate_gstr_1.py L695–709](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L695-L709) `GenerateGSTR1.get_gov_gstr1_data`
 
 **Tests cited** `TestGSTReturnLog.test_filed_gstr1_stores_raw`, `TestGSTR1.test_login_only_when_portal_data_is_downloaded`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2872,6 +2892,8 @@ Find or create the import log by registration, type, period and classification w
 - Missing classification does not restrict lookup. The two boolean flags default off and zero delay leaves request time unchanged.
 
 **Evidence** [gstr_1_download.py L82–83](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_download.py#L82-L83) `download_gstr1_json_data`; [gstr_import_log.py L13–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py#L13-L47) `create_import_log`; [gstr_import_log.py L50–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py#L50-L59) `toggle_scheduled_jobs`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

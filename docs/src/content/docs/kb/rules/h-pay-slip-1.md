@@ -20,7 +20,7 @@ The schema defines Additional Salary as a submittable document. The naming direc
 
 **Evidence** [additional_salary.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L13-L13) `<module>`; [additional_salary.json L1–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L1-L12) `<module>`; [additional_salary.json L206–206](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L206-L206) `<module>`; [additional_salary.json L211–211](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L211-L211) `<module>`; [additional_salary.json L259–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L259-L259) `<module>`; [additional_salary.json L254–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L254-L259) `<module>`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -49,6 +49,10 @@ The following field definitions apply to Additional Salary. `naming_series` uses
 - `payroll_date` is shown when (`doc.is_recurring` equals 0).
 - `payroll_date` becomes mandatory when (`doc.is_recurring` equals 0).
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-004](/kb/rules/h-pay-slip-1/#h-pay-slip-004).
+
 **Evidence** [additional_salary.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L13-L13) `<module>`; [additional_salary.json L28–122](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L28-L122) `<module>`
 
 ---
@@ -69,9 +73,13 @@ The following field definitions apply to Additional Salary. `company` uses Link 
 - `to_date` becomes mandatory when (`doc.is_recurring` equals 1).
 - `currency` is shown when (`doc.docstatus` equals 1 or `doc.employee`).
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-003](/kb/rules/h-pay-slip-1/#h-pay-slip-003).
+
 **Evidence** [additional_salary.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L13-L13) `<module>`; [additional_salary.json L105–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L105-L197) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -89,7 +97,7 @@ The following field definitions apply to Additional Salary. `disabled` uses Chec
 
 **Evidence** [additional_salary.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L13-L13) `<module>`; [additional_salary.json L178–214](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L178-L214) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -132,6 +140,10 @@ The following field definitions apply to Arrear. `amended_from` uses Link with o
 - `arrear_start_date` is shown when `doc.salary_structure`.
 - `salary_structure` is shown when `doc.payroll_period`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-009](/kb/rules/h-pay-slip-1/#h-pay-slip-009).
+
 **Evidence** [arrear.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.py#L16-L16) `<module>`; [arrear.json L20–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.json#L20-L112) `<module>`
 
 ---
@@ -150,6 +162,10 @@ The following field definitions apply to Arrear. `currency` uses Link with optio
 - `earning_arrears` is shown when `earning_arrears`.
 - `deduction_arrears` is shown when `deduction_arrears`.
 - `accrual_arrears` is shown when `accrual_arrears`.
+
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-008](/kb/rules/h-pay-slip-1/#h-pay-slip-008).
 
 **Evidence** [arrear.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.py#L16-L16) `<module>`; [arrear.json L96–153](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.json#L96-L153) `<module>`
 
@@ -192,6 +208,10 @@ The following field definitions apply to Payroll Correction. `amended_from` uses
 - `currency` is shown when `doc.company` and `doc.employee`.
 - `month_for_lwp_reversal` is shown when `payroll_period`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-013](/kb/rules/h-pay-slip-1/#h-pay-slip-013).
+
 **Evidence** [payroll_correction.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L16-L16) `<module>`; [payroll_correction.json L25–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.json#L25-L115) `<module>`
 
 ---
@@ -214,6 +234,10 @@ The following field definitions apply to Payroll Correction. `salary_slip_refere
 - `deduction_arrears` is shown when `deduction_arrears`.
 - `accrual_arrears` is shown when `accrual_arrears`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-014](/kb/rules/h-pay-slip-1/#h-pay-slip-014).
+
 **Evidence** [payroll_correction.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L16-L16) `<module>`; [payroll_correction.json L99–186](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.json#L99-L186) `<module>`
 
 ---
@@ -230,6 +254,10 @@ The following field definitions apply to Payroll Correction. `payment_days` uses
 
 - `payment_days` is shown when `salary_slip_reference`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-013](/kb/rules/h-pay-slip-1/#h-pay-slip-013).
+
 **Evidence** [payroll_correction.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L16-L16) `<module>`; [payroll_correction.json L170–194](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.json#L170-L194) `<module>`
 
 ---
@@ -243,6 +271,8 @@ The following field definitions apply to Payroll Correction. `payment_days` uses
 The Payroll Correction Child definition marks the document as a child table and lists no independent role permissions. The definition enables renaming.
 
 **Evidence** [payroll_correction_child.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.py#L8-L8) `<module>`; [payroll_correction_child.json L1–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json#L1-L12) `<module>`; [payroll_correction_child.json L32–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json#L32-L32) `<module>`; [payroll_correction_child.json L37–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json#L37-L37) `<module>`; [payroll_correction_child.json L39–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json#L39-L39) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -268,7 +298,7 @@ The schema defines Salary Component as a non-submittable master. The naming dire
 
 **Evidence** [salary_component.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L14-L14) `<module>`; [salary_component.json L1–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L1-L12) `<module>`; [salary_component.json L304–304](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L304-L304) `<module>`; [salary_component.json L340–340](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L340-L340) `<module>`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -299,6 +329,10 @@ The following field definitions apply to Salary Component. `salary_component` us
 - `do_not_include_in_total` is shown when `doc.type` differs from `Employer Contribution`.
 - `deduct_full_tax_on_selected_payroll_date` is shown when `doc.is_tax_applicable` and `doc.type` equals `Earning`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-020](/kb/rules/h-pay-slip-1/#h-pay-slip-020).
+
 **Evidence** [salary_component.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L14-L14) `<module>`; [salary_component.json L43–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L43-L131) `<module>`
 
 ---
@@ -320,9 +354,13 @@ The following field definitions apply to Salary Component. `statistical_componen
 - `section_break_5` is shown when `doc.statistical_component` differs from 1.
 - `condition_and_formula` is shown when `doc.is_flexible_benefit` differs from 1 and `doc.variable_based_on_taxable_salary` differs from 1.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-019](/kb/rules/h-pay-slip-1/#h-pay-slip-019), rule [H-PAY-SLIP-021](/kb/rules/h-pay-slip-1/#h-pay-slip-021).
+
 **Evidence** [salary_component.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L14-L14) `<module>`; [salary_component.json L116–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L116-L197) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -332,7 +370,7 @@ The following field definitions apply to Salary Component. `statistical_componen
 
 `data-model` · trigger `schema` · applies to Salary Component · confidence high
 
-The following field definitions apply to Salary Component. `formula` uses Code with option `PythonExpression`. `amount` uses Currency. `amount` is restricted to nonnegative values. `round_to_the_nearest_integer` uses Check, defaulting to `0`. `exempted_from_income_tax` uses Check, defaulting to `0`. `is_income_tax_component` uses Check, defaulting to `0`. `flexible_benefits_tab` uses Tab Break. `formula` is shown when `amount_based_on_formula`. `amount` is shown when `doc.amount_based_on_formula` differs strictly from 1. `exempted_from_income_tax` is shown when `doc.type` equals `Deduction` and not `doc.variable_based_on_taxable_salary`. `is_income_tax_component` is shown when `doc.type` equals `Deduction`. `flexible_benefits_tab` is shown when `doc.type` equals `Earning` and `doc.statistical_component` differs from 1. The formula switch `amount_based_on_formula` defaults to 0, so a new component holds a fixed `amount` until the switch is turned on.
+The following field definitions apply to Salary Component. `formula` uses Code with option `PythonExpression`. `amount` uses Currency. `amount` is restricted to nonnegative values. `round_to_the_nearest_integer` uses Check, defaulting to `0`. `exempted_from_income_tax` uses Check, defaulting to `0`. `is_income_tax_component` uses Check, defaulting to `0`. `flexible_benefits_tab` uses Tab Break. `formula` is shown when `amount_based_on_formula`. `amount` is shown when `doc.amount_based_on_formula` differs strictly from 1. `exempted_from_income_tax` is shown when `doc.type` equals `Deduction` and not `doc.variable_based_on_taxable_salary`. `is_income_tax_component` is shown when `doc.type` equals `Deduction`. `flexible_benefits_tab` is shown when `doc.type` equals `Earning` and `doc.statistical_component` differs from 1. The formula switch `amount_based_on_formula` defaults to 0, so a new component holds a fixed `amount` until the switch is turned on. `help` uses HTML.
 
 **Conditions**
 
@@ -342,9 +380,13 @@ The following field definitions apply to Salary Component. `formula` uses Code w
 - `is_income_tax_component` is shown when `doc.type` equals `Deduction`.
 - `flexible_benefits_tab` is shown when `doc.type` equals `Earning` and `doc.statistical_component` differs from 1.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-022](/kb/rules/h-pay-slip-1/#h-pay-slip-022).
+
 **Evidence** [salary_component.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L14-L14) `<module>`; [salary_component.json L179–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L179-L259) `<module>`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -382,7 +424,7 @@ The Salary Component Account definition marks the document as a child table and 
 
 **Evidence** [salary_component_account.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component_account/salary_component_account.py#L8-L8) `<module>`; [salary_component_account.json L1–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component_account/salary_component_account.json#L1-L12) `<module>`; [salary_component_account.json L38–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component_account/salary_component_account.json#L38-L38) `<module>`; [salary_component_account.json L43–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component_account/salary_component_account.json#L43-L43) `<module>`; [salary_component_account.json L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component_account/salary_component_account.json#L45-L45) `<module>`
 
-**Audit** round 1: wrong-citation, then corrected
+**Audit** round 1 (before the re-read): wrong-citation, then corrected
 
 ---
 
@@ -430,7 +472,13 @@ The following field definitions apply to Salary Detail. `salary_component` uses 
 - `variable_based_on_taxable_salary` is shown when `doc.parentfield` equals `deductions`.
 - `section_break_2` is shown when `doc.is_flexible_benefit` differs strictly from 1.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-027](/kb/rules/h-pay-slip-1/#h-pay-slip-027).
+
 **Evidence** [salary_detail.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_detail/salary_detail.py#L8-L8) `<module>`; [salary_detail.json L33–142](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_detail/salary_detail.json#L33-L142) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -451,6 +499,10 @@ The following field definitions apply to Salary Detail. `condition` uses Code wi
 - `default_amount` is shown when `doc.parenttype` equals `Salary Structure`.
 - `tax_on_flexible_benefit` is shown when `doc.parenttype` equals `Salary Slip` and `doc.parentfield` equals `deductions` and `doc.variable_based_on_taxable_salary` equals 1.
 - `tax_on_additional_salary` is shown when `doc.parenttype` equals `Salary Slip` and `doc.parentfield` equals `deductions` and `doc.variable_based_on_taxable_salary` equals 1.
+
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-028](/kb/rules/h-pay-slip-1/#h-pay-slip-028).
 
 **Evidence** [salary_detail.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_detail/salary_detail.py#L8-L8) `<module>`; [salary_detail.json L125–219](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_detail/salary_detail.json#L125-L219) `<module>`
 
@@ -512,6 +564,10 @@ The following field definitions apply to Salary Slip. `posting_date` uses Date a
 
 - `designation` is shown when `doc.designation`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-032](/kb/rules/h-pay-slip-1/#h-pay-slip-032).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L104–214](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L104-L214) `<module>`
 
 ---
@@ -524,7 +580,13 @@ The following field definitions apply to Salary Slip. `posting_date` uses Date a
 
 The following field definitions apply to Salary Slip. `letter_head` uses Link with option `Letter Head`. `letter_head` is allowed after submission, suppressed in print, exempt from user permission filtering. `salary_slip_based_on_timesheet` uses Check, defaulting to `0`. `salary_slip_based_on_timesheet` is read-only. `start_date` uses Date. `start_date` is indexed. `end_date` uses Date. `end_date` is indexed. `salary_structure` uses Link with option `Salary Structure` and is required. `salary_structure` is read-only, indexed. `payroll_frequency` uses Select with choices blank, `Monthly`, `Fortnightly`, `Bimonthly`, `Weekly`, `Daily`. `total_working_days` uses Float and is required. `total_working_days` is read-only. `leave_without_pay` uses Float. `payment_days` uses Float and is required. `payment_days` is read-only. `timesheets` uses Table with option `Salary Slip Timesheet`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-033](/kb/rules/h-pay-slip-1/#h-pay-slip-033).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L200–293](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L200-L293) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -535,6 +597,10 @@ The following field definitions apply to Salary Slip. `letter_head` uses Link wi
 `data-model` · trigger `schema` · applies to Salary Slip · confidence high
 
 The following field definitions apply to Salary Slip. `total_working_hours` uses Float. `total_working_hours` is omitted from print when empty. `hour_rate` uses Currency with option `currency`. `hour_rate` is omitted from print when empty. `bank_name` uses Data. `bank_account_no` uses Data. `deduct_tax_for_unsubmitted_tax_exemption_proof` uses Check, defaulting to `0`. `earnings` uses Table with option `Salary Detail`. `deductions` uses Table with option `Salary Detail`. `gross_pay` uses Currency with option `currency`. `gross_pay` is read-only.
+
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-032](/kb/rules/h-pay-slip-1/#h-pay-slip-032), rule [H-PAY-SLIP-034](/kb/rules/h-pay-slip-1/#h-pay-slip-034).
 
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L275–357](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L275-L357) `<module>`
 
@@ -552,6 +618,10 @@ The following field definitions apply to Salary Slip. `net_pay` uses Currency wi
 
 - `currency` is shown when (`doc.docstatus` equals 1 or `doc.salary_structure`).
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-035](/kb/rules/h-pay-slip-1/#h-pay-slip-035).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L337–421](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L337-L421) `<module>`
 
 ---
@@ -563,6 +633,10 @@ The following field definitions apply to Salary Slip. `net_pay` uses Currency wi
 `data-model` · trigger `schema` · applies to Salary Slip · confidence high
 
 The following field definitions apply to Salary Slip. `total_deduction` uses Currency with option `currency`. `total_deduction` is read-only. `total_in_words` uses Data, with length 240. `total_in_words` is read-only. `base_hour_rate` uses Currency with option `Company:company:default_currency`. `base_hour_rate` is omitted from print when empty. `base_gross_pay` uses Currency with option `Company:company:default_currency`. `base_gross_pay` is read-only. `exchange_rate` uses Float and is required, defaulting to `1.0`. `exchange_rate` is hidden, suppressed in print. `base_total_deduction` uses Currency with option `Company:company:default_currency`. `base_total_deduction` is read-only. `base_net_pay` uses Currency with option `Company:company:default_currency`. `base_net_pay` is read-only. `base_rounded_total` uses Currency with option `Company:company:default_currency`. `base_rounded_total` is read-only. `base_total_in_words` uses Data, with length 240. `base_total_in_words` is read-only.
+
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-036](/kb/rules/h-pay-slip-1/#h-pay-slip-036).
 
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L406–494](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L406-L494) `<module>`
 
@@ -576,9 +650,13 @@ The following field definitions apply to Salary Slip. `total_deduction` uses Cur
 
 The following field definitions apply to Salary Slip. `year_to_date` uses Currency with option `currency`. `year_to_date` is read-only. `month_to_date` uses Currency with option `currency`. `month_to_date` is read-only. `base_year_to_date` uses Currency with option `Company:company:default_currency`. `base_year_to_date` is read-only. `base_month_to_date` uses Currency with option `Company:company:default_currency`. `base_month_to_date` is read-only. `leave_details` uses Table with option `Salary Slip Leave`. `leave_details` is read-only. `gross_year_to_date` uses Currency with option `currency`. `gross_year_to_date` is read-only. `base_gross_year_to_date` uses Currency with option `Company:company:default_currency`. `base_gross_year_to_date` is read-only.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-035](/kb/rules/h-pay-slip-1/#h-pay-slip-035).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L477–561](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L477-L561) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -594,6 +672,10 @@ The following field definitions apply to Salary Slip. `income_tax_calculation_br
 
 - `income_tax_calculation_breakup_section` is shown when `doc.ctc`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-038](/kb/rules/h-pay-slip-1/#h-pay-slip-038).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L542–606](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L542-L606) `<module>`
 
 ---
@@ -606,6 +688,10 @@ The following field definitions apply to Salary Slip. `income_tax_calculation_br
 
 The following field definitions apply to Salary Slip. `income_from_other_sources` uses Currency with option `currency`. `income_from_other_sources` is read-only. `total_earnings` uses Currency with option `currency`. `total_earnings` is read-only. `non_taxable_earnings` uses Currency with option `currency`. `non_taxable_earnings` is read-only. `deductions_before_tax_calculation` uses Currency with option `currency`. `deductions_before_tax_calculation` is read-only. `tax_exemption_declaration` uses Currency with option `currency`. `tax_exemption_declaration` is read-only. `standard_tax_exemption_amount` uses Currency with option `currency`. `standard_tax_exemption_amount` is read-only. `annual_taxable_amount` uses Currency with option `currency`. `annual_taxable_amount` is read-only. `income_tax_deducted_till_date` uses Currency with option `currency`. `income_tax_deducted_till_date` is read-only.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-037](/kb/rules/h-pay-slip-1/#h-pay-slip-037), rule [H-PAY-SLIP-039](/kb/rules/h-pay-slip-1/#h-pay-slip-039).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L589–673](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L589-L673) `<module>`
 
 ---
@@ -616,15 +702,19 @@ The following field definitions apply to Salary Slip. `income_from_other_sources
 
 `data-model` · trigger `schema` · applies to Salary Slip · confidence high
 
-The following field definitions apply to Salary Slip. `future_income_tax_deductions` uses Currency with option `currency`. `future_income_tax_deductions` is read-only. `current_month_income_tax` uses Currency with option `currency`. `current_month_income_tax` is read-only. `total_income_tax` uses Currency with option `currency`. `total_income_tax` is read-only. `timesheets_section` uses Section Break. `timesheets_section` is shown when `doc.salary_slip_based_on_timesheet`.
+The following field definitions apply to Salary Slip. `future_income_tax_deductions` uses Currency with option `currency`. `future_income_tax_deductions` is read-only. `current_month_income_tax` uses Currency with option `currency`. `current_month_income_tax` is read-only. `total_income_tax` uses Currency with option `currency`. `total_income_tax` is read-only. `timesheets_section` uses Section Break. `timesheets_section` is shown when `doc.salary_slip_based_on_timesheet`. `payment_days_calculation_help` uses HTML.
 
 **Conditions**
 
 - `timesheets_section` is shown when `doc.salary_slip_based_on_timesheet`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-040](/kb/rules/h-pay-slip-1/#h-pay-slip-040).
+
 **Evidence** [salary_slip.py L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L78-L78) `<module>`; [salary_slip.json L654–727](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L654-L727) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -634,7 +724,7 @@ The following field definitions apply to Salary Slip. `future_income_tax_deducti
 
 `data-model` · trigger `schema` · applies to Salary Slip · confidence high
 
-The following field definitions apply to Salary Slip. `salary_withholding` uses Link with option `Salary Withholding`. `salary_withholding` is read-only, excluded from copying, suppressed in print. `salary_withholding_cycle` uses Data. `salary_withholding_cycle` is read-only, hidden, excluded from copying, suppressed in print. `current_payroll_period` uses Link with option `Payroll Period`. `current_payroll_period` is read-only, hidden, indexed. `accrued_benefits` uses Table with option `Employee Benefit Detail`. `accrued_benefits` is read-only, suppressed in print. `employer_contributions_section` uses Section Break. `employer_contributions` uses Table with option `Salary Detail`. `employer_contributions` is suppressed in print. `employer_contributions_section` is shown when `doc.employer_contributions` and `doc.employer_contributions.length`.
+The following field definitions apply to Salary Slip. `salary_withholding` uses Link with option `Salary Withholding`. `salary_withholding` is read-only, excluded from copying, suppressed in print. `salary_withholding_cycle` uses Data. `salary_withholding_cycle` is read-only, hidden, excluded from copying, suppressed in print. `current_payroll_period` uses Link with option `Payroll Period`. `current_payroll_period` is read-only, hidden, indexed. `accrued_benefits` uses Table with option `Employee Benefit Detail`. `accrued_benefits` is read-only, suppressed in print. `employer_contributions_section` uses Section Break. `employer_contributions` uses Table with option `Salary Detail`. `employer_contributions` is suppressed in print. `employer_contributions_section` is shown when `doc.employer_contributions` and `doc.employer_contributions.length`. `payment_days_calculation_help` uses HTML.
 
 **Conditions**
 
@@ -656,7 +746,7 @@ The Salary Slip Leave definition marks the document as a child table and lists n
 
 **Evidence** [salary_slip_leave.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_leave/salary_slip_leave.py#L9-L9) `<module>`; [salary_slip_leave.json L1–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_leave/salary_slip_leave.json#L1-L12) `<module>`; [salary_slip_leave.json L67–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_leave/salary_slip_leave.json#L67-L67) `<module>`; [salary_slip_leave.json L72–72](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_leave/salary_slip_leave.json#L72-L72) `<module>`; [salary_slip_leave.json L78–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_leave/salary_slip_leave.json#L78-L78) `<module>`; [salary_slip_leave.json L74–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_leave/salary_slip_leave.json#L74-L74) `<module>`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -681,6 +771,8 @@ The following field definitions apply to Salary Slip Leave. `leave_type` uses Li
 The Salary Slip Loan definition marks the document as a child table and lists no independent role permissions. The definition enables change tracking.
 
 **Evidence** [salary_slip_loan.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.py#L9-L9) `<module>`; [salary_slip_loan.json L1–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json#L1-L12) `<module>`; [salary_slip_loan.json L88–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json#L88-L88) `<module>`; [salary_slip_loan.json L93–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json#L93-L93) `<module>`; [salary_slip_loan.json L100–100](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json#L100-L100) `<module>`; [salary_slip_loan.json L95–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json#L95-L95) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -742,7 +834,7 @@ The Salary Structure definition grants the following actions before any record r
 
 **Evidence** [salary_structure.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L18-L18) `<module>`; [salary_structure.json L275–313](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.json#L275-L313) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -758,6 +850,10 @@ The following field definitions apply to Salary Structure. `company` uses Link w
 
 - `payroll_frequency` is shown when `doc.salary_slip_based_on_timesheet` equals 0.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-050](/kb/rules/h-pay-slip-1/#h-pay-slip-050).
+
 **Evidence** [salary_structure.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L18-L18) `<module>`; [salary_structure.json L37–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.json#L37-L133) `<module>`
 
 ---
@@ -770,9 +866,13 @@ The following field definitions apply to Salary Structure. `company` uses Link w
 
 The following field definitions apply to Salary Structure. `hour_rate` uses Currency with option `currency`. `hour_rate` is restricted to nonnegative values. `leave_encashment_amount_per_day` uses Currency with option `currency`. `leave_encashment_amount_per_day` is allowed after submission, restricted to nonnegative values. `max_benefits` uses Currency with option `currency`. `max_benefits` is restricted to nonnegative values. `earnings` uses Table with option `Salary Detail`. `deductions` uses Table with option `Salary Detail`. `employer_contributions` uses Table with option `Salary Detail`. `total_earning` uses Currency with option `currency`. `total_earning` is read-only, hidden.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-049](/kb/rules/h-pay-slip-1/#h-pay-slip-049), rule [H-PAY-SLIP-051](/kb/rules/h-pay-slip-1/#h-pay-slip-051).
+
 **Evidence** [salary_structure.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L18-L18) `<module>`; [salary_structure.json L115–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.json#L115-L202) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -782,11 +882,17 @@ The following field definitions apply to Salary Structure. `hour_rate` uses Curr
 
 `data-model` · trigger `schema` · applies to Salary Structure · confidence high
 
-The following field definitions apply to Salary Structure. `total_deduction` uses Currency with option `currency`. `total_deduction` is read-only, hidden. `net_pay` uses Currency with option `currency`. `net_pay` is read-only, hidden. `mode_of_payment` uses Link with option `Mode of Payment`. `payment_account` uses Link with option `Account`. `amended_from` uses Link with option `Salary Structure`. `amended_from` is read-only, excluded from copying, suppressed in print. `currency` uses Link with option `Currency` and is required. `currency` is indexed. `employee_benefits` uses Table with option `Employee Benefit Detail`.
+The following field definitions apply to Salary Structure. `total_deduction` uses Currency with option `currency`. `total_deduction` is read-only, hidden. `net_pay` uses Currency with option `currency`. `net_pay` is read-only, hidden. `mode_of_payment` uses Link with option `Mode of Payment`. `payment_account` uses Link with option `Account`. `amended_from` uses Link with option `Salary Structure`. `amended_from` is read-only, excluded from copying, suppressed in print. `currency` uses Link with option `Currency` and is required. `currency` is indexed. `employee_benefits` uses Table with option `Employee Benefit Detail`. `conditions_and_formula_variable_and_example` uses HTML.
+
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-050](/kb/rules/h-pay-slip-1/#h-pay-slip-050).
 
 **Evidence** [salary_structure.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L18-L18) `<module>`; [salary_structure.json L186–270](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.json#L186-L270) `<module>`
 
 **Tests cited** `TestSalaryStructure.test_multi_currency_salary_structure`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -822,9 +928,15 @@ The Salary Structure Assignment definition grants the following actions before a
 
 The following field definitions apply to Salary Structure Assignment. `employee` uses Link with option `Employee` and is required. `employee` is indexed. `employee_name` uses Data, fetching `employee.employee_name`. `employee_name` is read-only. `department` uses Link with option `Department`, fetching `employee.department`. `department` is read-only. `designation` uses Link with option `Designation`, fetching `employee.designation`. `designation` is read-only. `salary_structure` uses Link with option `Salary Structure` and is required, fetching `grade.default_salary_structure` only when empty. `salary_structure` is indexed. `from_date` uses Date and is required. `company` uses Link with option `Company` and is required, fetching `employee.company`. `base` uses Currency with option `currency`, fetching `grade.default_base_pay` only when empty. `base` is restricted to nonnegative values.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-055](/kb/rules/h-pay-slip-1/#h-pay-slip-055).
+
 **Evidence** [salary_structure_assignment.py L52–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L52-L52) `<module>`; [salary_structure_assignment.json L37–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.json#L37-L133) `<module>`
 
 **Tests cited** `TestSalaryStructure.test_employee_grade_defaults`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -844,9 +956,13 @@ The following field definitions apply to Salary Structure Assignment. `annual_gr
 - `payroll_payable_account` is shown when `employee`.
 - `section_break_17` is shown when `employee`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-054](/kb/rules/h-pay-slip-1/#h-pay-slip-054), rule [H-PAY-SLIP-056](/kb/rules/h-pay-slip-1/#h-pay-slip-056).
+
 **Evidence** [salary_structure_assignment.py L52–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L52-L52) `<module>`; [salary_structure_assignment.json L116–211](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.json#L116-L211) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -862,6 +978,10 @@ The following field definitions apply to Salary Structure Assignment. `payroll_c
 
 - `opening_balances_section` has a collapse condition `doc.taxable_earnings_till_date` and `doc.tax_deducted_till_date`.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-057](/kb/rules/h-pay-slip-1/#h-pay-slip-057).
+
 **Evidence** [salary_structure_assignment.py L52–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L52-L52) `<module>`; [salary_structure_assignment.json L193–276](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.json#L193-L276) `<module>`
 
 ---
@@ -873,6 +993,10 @@ The following field definitions apply to Salary Structure Assignment. `payroll_c
 `data-model` · trigger `schema` · applies to Salary Structure Assignment · confidence high
 
 The following field definitions apply to Salary Structure Assignment. `leave_encashment_amount_per_day` uses Currency with option `currency`, fetching `salary_structure.leave_encashment_amount_per_day` only when empty. `leave_encashment_amount_per_day` is restricted to nonnegative values.
+
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-056](/kb/rules/h-pay-slip-1/#h-pay-slip-056).
 
 **Evidence** [salary_structure_assignment.py L52–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L52-L52) `<module>`; [salary_structure_assignment.json L259–289](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.json#L259-L289) `<module>`
 
@@ -910,6 +1034,10 @@ The Salary Withholding definition grants the following actions before any record
 
 The following field definitions apply to Salary Withholding. `employee` uses Link with option `Employee` and is required. `employee` is indexed. `employee_name` uses Data, fetching `employee.employee_name`. `employee_name` is read-only. `company` uses Link with option `Company`, fetching `employee.company`. `company` is read-only. `payroll_frequency` uses Select with choices blank, `Monthly`, `Fortnightly`, `Bimonthly`, `Weekly`, `Daily`. `payroll_frequency` is read-only. `number_of_withholding_cycles` uses Int and is required. `number_of_withholding_cycles` is restricted to nonnegative values. `posting_date` uses Date and is required, defaulting to `Today`. `from_date` uses Date and is required.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-061](/kb/rules/h-pay-slip-1/#h-pay-slip-061).
+
 **Evidence** [salary_withholding.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L14-L14) `<module>`; [salary_withholding.json L24–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.json#L24-L108) `<module>`
 
 ---
@@ -922,9 +1050,13 @@ The following field definitions apply to Salary Withholding. `employee` uses Lin
 
 The following field definitions apply to Salary Withholding. `to_date` uses Date and is required. `to_date` is read-only. `date_of_joining` uses Date, fetching `employee.date_of_joining`. `date_of_joining` is read-only. `relieving_date` uses Date, fetching `employee.relieving_date`. `relieving_date` is read-only. `reason_for_withholding_salary` uses Small Text. `cycles` uses Table with option `Salary Withholding Cycle`. `cycles` is read-only. `amended_from` uses Link with option `Salary Withholding`. `amended_from` is read-only, excluded from copying, suppressed in print, indexed. `status` uses Select with choices blank, `Draft`, `Withheld`, `Released`, `Cancelled`, defaulting to `Draft`. `status` is read-only. `relieving_date` is shown in the list view, and `status` is both a list column and a standard filter.
 
+**Edge cases**
+
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-060](/kb/rules/h-pay-slip-1/#h-pay-slip-060).
+
 **Evidence** [salary_withholding.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L14-L14) `<module>`; [salary_withholding.json L90–172](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.json#L90-L172) `<module>`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -950,7 +1082,7 @@ The following field definitions apply to Salary Withholding Cycle. `from_date` u
 
 **Evidence** [salary_withholding_cycle.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding_cycle/salary_withholding_cycle.py#L8-L8) `<module>`; [salary_withholding_cycle.json L8–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding_cycle/salary_withholding_cycle.json#L8-L57) `<module>`
 
-**Audit** round 2: faithful
+**Audit** round 2 (before the re-read): faithful
 
 ---
 
@@ -971,6 +1103,8 @@ Before an Additional Salary is validated, the system keeps only the date fields 
 - Switching the mode on a draft discards the dates of the other mode without warning.
 
 **Evidence** [additional_salary.py L14–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L14-L19) `AdditionalSalary.before_validate`; [document.py L1745–1747](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1745-L1747) `Document.run_before_save_methods`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1090,7 +1224,7 @@ First, when both `from_date` and `to_date` are present, `to_date` must not be ea
 
 **Evidence** [additional_salary.py L111–121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L111-L121) `AdditionalSalary.validate_dates`; [document.py L2272–2293](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2293) `Document.validate_from_to_dates`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1178,6 +1312,8 @@ When `overwrite_salary_structure_amount` is set, the system refuses the record i
 
 **Tests cited** `TestAdditionalSalary.test_validate_duplicate_or_overlapping_additional_salary`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-slip-073"></a>
@@ -1204,7 +1340,7 @@ For a salary component with `variable_based_on_taxable_salary` set, the Addition
 
 **Tests cited** `TestAdditionalSalary.test_overwrite_tax_component`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1390,7 +1526,7 @@ Limit employees to the company excluding Inactive. On selection request employee
 
 `defaulting` · trigger `client` · applies to Additional Salary · confidence high
 
-Switching to recurrence clears the payroll date and switching back clears both range dates. A component change fetches its amount only without a reference type and applies it on successful lookup.
+Switching to recurrence clears the payroll date and switching back clears both range dates. A component change fetches its amount only without a reference type and on a successful lookup writes the component's `amount` into the form's `amount`.
 
 **Conditions**
 
@@ -1538,7 +1674,7 @@ historical amount = sum of eligible detail amounts
 
 **Tests cited** `TestArrear.test_arrear_calculation`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1692,7 +1828,7 @@ preview total = sum of eligible amounts per category and component
 
 **Tests cited** `TestArrear.test_arrear_calculation`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1803,7 +1939,7 @@ On submission, after the empty-table check, each earning arrear row and then eac
 
 `posting` · trigger `on_submit, on_cancel` · applies to Arrear · confidence high
 
-On submission of an Arrear, each accrual row with a component and a nonzero amount is inserted into the Employee Benefit Ledger as an Accrual. The entry carries the employee and employee name, company, payroll period, component, amount, the component’s `is_flexible_benefit` value, the Arrear as reference and a fixed remark saying it comes from arrears. No salary slip is recorded on it. When the Arrear is cancelled, ledger rows whose `reference_document` equals the Arrear name are deleted.
+On submission of an Arrear, each accrual row with a component and a nonzero amount is inserted into the Employee Benefit Ledger as an Accrual. The entry carries the employee and employee name, company, payroll period, component, amount, the component’s `is_flexible_benefit` value, the Arrear as reference and a fixed remark saying it comes from arrears. No salary slip is recorded on it. When the Arrear is cancelled, ledger rows whose `reference_document` equals the Arrear name are deleted. The row is inserted without bypassing permissions, and the shipped Employee Benefit Ledger definition grants `create` to no role, so by code reading only the user Administrator passes the insert unless the site adds a custom permission. No posting date is supplied, so `posting_date` takes the definition's default, Today.
 
 **Conditions**
 
@@ -1813,6 +1949,7 @@ On submission of an Arrear, each accrual row with a component and a nonzero amou
 **Refused when**
 
 - The ledger rejects components other than earnings.
+- The submitting user lacks `create` permission on Employee Benefit Ledger: the insert raises a permission error and the submission fails.
 
 **Edge cases**
 
@@ -1823,13 +1960,17 @@ On submission of an Arrear, each accrual row with a component and a nonzero amou
 
 - The cancel handler deletes ledger rows by reference name without a reference type constraint. It does not explicitly cancel generated Additional Salary records.
 
+**Open questions**
+
+- Whether real sites grant `create` on Employee Benefit Ledger through custom permissions; this was established by reading code, not by running it.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | other | No account is specified. | Employee benefit accrual increases. | Use the row amount without conversion. | Delete entries by reference name. |
 
-**Evidence** [arrear.py L431–455](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.py#L431-L455) `Arrear.create_benefit_ledger_entry`; [arrear.py L34–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.py#L34-L35) `Arrear.on_cancel`; [employee_benefit_ledger.py L11–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L11-L18) `EmployeeBenefitLedger.validate`; [employee_benefit_ledger.py L76–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L76-L81) `delete_employee_benefit_ledger_entry`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`
+**Evidence** [arrear.py L431–455](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.py#L431-L455) `Arrear.create_benefit_ledger_entry`; [arrear.py L34–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.py#L34-L35) `Arrear.on_cancel`; [employee_benefit_ledger.py L11–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L11-L18) `EmployeeBenefitLedger.validate`; [employee_benefit_ledger.py L76–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L76-L81) `delete_employee_benefit_ledger_entry`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [document.py L725–730](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L725-L730) `Document.insert`; [permissions.py L105–110](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L105-L110) `has_permission`; [employee_benefit_ledger.json L148–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.json#L148-L190) `<module>`; [employee_benefit_ledger.json L57–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.json#L57-L61) `<module>`
 
 **Tests cited** `TestArrear.test_arrear_calculation`
 
@@ -1931,7 +2072,7 @@ When the form is refreshed or the employee or payroll period changes, the correc
 
 **Evidence** [payroll_correction.py L57–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L57-L109) `PayrollCorrection.fetch_salary_slip_details`; [payroll_correction.js L4–27](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.js#L4-L27) `<module>`; [payroll_correction.js L47–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.js#L47-L50) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1965,7 +2106,7 @@ Payroll Correction loads the referenced slip and takes the first truthy precisio
 
 **Tests cited** `TestPayrollCorrection.test_payroll_correction`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2038,7 +2179,7 @@ arrear = round(basis ÷ applicable days × days to reverse, precision)
 
 `validation` · trigger `on_submit` · applies to Payroll Correction, Payroll Correction Child · confidence high
 
-Before scheduling pay then recording benefits on submission, check all three arrear tables. Any populated table suffices.
+On submission, before creating the Additional Salary records (rule [H-PAY-SLIP-106](/kb/rules/h-pay-slip-1/#h-pay-slip-106)) and then the benefit ledger entries (rule [H-PAY-SLIP-107](/kb/rules/h-pay-slip-1/#h-pay-slip-107)), the correction checks all three arrear tables and refuses when all are empty. Any populated table suffices.
 
 **Conditions**
 
@@ -2088,7 +2229,7 @@ On submission of a Payroll Correction, every earning arrear row and then every d
 
 `posting` · trigger `on_submit, on_cancel` · applies to Payroll Correction, Payroll Correction Child · confidence high
 
-On submission of a Payroll Correction, each accrual row with a component and a nonzero amount is inserted into the Employee Benefit Ledger as an Accrual, with employee and employee name, company, payroll period, component, amount, the component’s `is_flexible_benefit` value, the original salary slip, the correction as reference and a fixed remark. On cancellation the ledger rows whose `reference_document` equals the correction name are deleted.
+On submission of a Payroll Correction, each accrual row with a component and a nonzero amount is inserted into the Employee Benefit Ledger as an Accrual, with employee and employee name, company, payroll period, component, amount, the component’s `is_flexible_benefit` value, the original salary slip, the correction as reference and a fixed remark. On cancellation the ledger rows whose `reference_document` equals the correction name are deleted. The row is inserted without bypassing permissions, and the shipped Employee Benefit Ledger definition grants `create` to no role, so by code reading only the user Administrator passes the insert unless the site adds a custom permission. No posting date is supplied, so `posting_date` takes the definition's default, Today.
 
 **Conditions**
 
@@ -2098,6 +2239,7 @@ On submission of a Payroll Correction, each accrual row with a component and a n
 **Refused when**
 
 - Only earnings are accepted by the ledger.
+- The submitting user lacks `create` permission on Employee Benefit Ledger: the insert raises a permission error and the submission fails.
 
 **Edge cases**
 
@@ -2108,13 +2250,17 @@ On submission of a Payroll Correction, each accrual row with a component and a n
 
 - The cancel handler deletes ledger rows by reference name without a reference type constraint. It does not explicitly cancel generated Additional Salary records.
 
+**Open questions**
+
+- Whether real sites grant `create` on Employee Benefit Ledger through custom permissions; this was established by reading code, not by running it.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | other | No account is specified. | Employee benefit accrual increases. | Use the component amount unchanged. | Delete by correction name. |
 
-**Evidence** [payroll_correction.py L219–244](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L219-L244) `PayrollCorrection.create_benefit_ledger_entry`; [payroll_correction.py L53–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L53-L54) `PayrollCorrection.on_cancel`; [employee_benefit_ledger.py L11–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L11-L18) `EmployeeBenefitLedger.validate`; [employee_benefit_ledger.py L76–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L76-L81) `delete_employee_benefit_ledger_entry`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`
+**Evidence** [payroll_correction.py L219–244](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L219-L244) `PayrollCorrection.create_benefit_ledger_entry`; [payroll_correction.py L53–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.py#L53-L54) `PayrollCorrection.on_cancel`; [employee_benefit_ledger.py L11–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L11-L18) `EmployeeBenefitLedger.validate`; [employee_benefit_ledger.py L76–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L76-L81) `delete_employee_benefit_ledger_entry`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [document.py L725–730](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L725-L730) `Document.insert`; [permissions.py L105–110](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L105-L110) `has_permission`; [employee_benefit_ledger.json L148–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.json#L148-L190) `<module>`; [employee_benefit_ledger.json L57–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.json#L57-L61) `<module>`
 
 **Tests cited** `TestPayrollCorrection.test_payroll_correction`
 
@@ -2264,7 +2410,7 @@ Start with new Salary Slip defaults. For every numeric metadata field whose defa
 
 **Tests cited** `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_uncovered_slip_fields`, `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_salary_slip_custom_field`, `TestSalaryStructureAssignment.test_get_evaluated_components_uses_declared_field_defaults`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2296,7 +2442,7 @@ The shared formula context is built for both salary slip evaluation and assignme
 
 **Tests cited** `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_salary_slip_fields`, `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_uncovered_slip_fields`, `TestSalaryStructureAssignment.test_get_evaluated_components_resolves_salary_slip_custom_field`, `TestSalaryStructureAssignment.test_get_evaluated_components_uses_declared_field_defaults`
 
-**Audit** round 2: incomplete
+**Audit** round 2 (before the re-read): incomplete
 
 ---
 
@@ -2420,7 +2566,7 @@ scale = target ÷ periods
 
 **Evidence** [utils.py L181–210](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L181-L210) `solve_base_for_ctc`; [utils.py L198–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L198-L201) `solve_base_for_ctc.ctc_at`; [job_offer.py L309–315](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L309-L315) `compute_compensation`; [job_offer.py L339–348](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L339-L348) `_resolve_base_for_target`; [employee_promotion.py L84–85](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L84-L85) `EmployeePromotion.solve_revised_base`; [salary_structure_assignment.py L39–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L39-L45) `<module>`; [salary_structure_assignment.py L342–350](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L342-L350) `SalaryStructureAssignment.calculate_ctc_and_gross`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2468,6 +2614,6 @@ candidate = round(lower base + (target − lower cost) ÷ slope, 2)
 
 **Evidence** [utils.py L221–233](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L221-L233) `_solve_on_line`; [utils.py L181–184](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L181-L184) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---

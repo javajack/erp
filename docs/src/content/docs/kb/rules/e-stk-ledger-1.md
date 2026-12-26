@@ -28,6 +28,8 @@ The stock module declares a list named `install_docs` with the roles Stock Manag
 
 **Evidence** [__init__.py L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L4-L16) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-002"></a>
@@ -235,7 +237,7 @@ Read the plan reservation for this pair, including subassemblies. If it is absen
 
 **Evidence** [bin.py L112–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L112-L137) `Bin.update_reserved_qty_for_production_plan`; [bin.py L145–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L145-L146) `Bin.update_reserved_qty_for_for_sub_assembly`; [bin.py L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L139-L144) `<module>`; [production_plan.py L2992–3004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2992-L3004) `get_reserved_qty_for_production_plan`; [production_plan.py L3022–3025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3022-L3025) `_get_plan_reservations`; [production_plan.py L3045–3063](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3045-L3063) `_get_sub_assembly_plan_query`; [production_plan.py L914–925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L914-L925) `ProductionPlan.update_bin_qty`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -364,7 +366,7 @@ Projection = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` − `
 
 `calculation` · trigger `called-by:update_qty` · applies to Bin · confidence high
 
-Start from the bin’s actual quantity or zero. Replace it from the latest ledger balance on cancellation or when future entries exist. Add floating deltas to ordered, reserved, requested and planned quantities while retaining manufacturing and subcontract deductions. Prepare the new quantities and projection for persistence. A refreshed balance comes from the first active pair row by descending posting instant then descending creation, or zero. Missing deltas count as zero. See [E-STK-LEDGER-417](/kb/rules/e-stk-ledger-4/#e-stk-ledger-417) for future detection. The only caller is ledger posting of a stock item, which passes the ledger row as the delta source, after the current voucher has been reposted.
+Start from the bin’s actual quantity or zero. Replace it from the latest ledger balance on cancellation or when future entries exist. Add floating deltas to ordered, reserved, requested and planned quantities while retaining manufacturing and subcontract deductions. Prepare the new quantities and projection for persistence. A refreshed balance comes from the first active pair row by descending posting instant then descending creation, or zero. Missing deltas count as zero. See [E-STK-LEDGER-417](/kb/rules/e-stk-ledger-4/#e-stk-ledger-417) for future detection. The only caller is ledger posting of a stock item, which passes the ledger row as the delta source, after the current voucher has been reposted. The stock value written for Standard Cost items is stated by [E-STK-LEDGER-017](/kb/rules/e-stk-ledger-1/#e-stk-ledger-017).
 
 **Conditions**
 
@@ -391,6 +393,8 @@ Projection = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` − `
 **Evidence** [bin.py L266–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L266-L302) `update_qty`; [bin.py L223–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L223-L238) `get_bin_details`; [bin.py L318–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L318-L319) `get_actual_qty`; [bin.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L322-L338) `get_last_sle_values`; [stock_ledger.py L320–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L320-L327) `make_sl_entries`; [stock_ledger.py L313–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L313-L314) `make_sl_entries`; [stock_ledger.py L328–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L328-L331) `make_sl_entries`
 
 **Tests cited** `TestBin.test_cancelling_last_entry_resets_bin`, `TestBin.test_cancelling_transfer_restores_bin_stock_value`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -509,7 +513,7 @@ Contribution = component or stock quantity × max(ordered − delivered − appl
 
 **Evidence** [stock_balance.py L94–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L94-L152) `get_reserved_qty`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -578,7 +582,7 @@ Pending per row = (qty − `received_qty`) × `conversion_factor` before optiona
 
 **Evidence** [stock_balance.py L201–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L201-L227) `get_purchase_order_qty`; [stock_balance.py L184–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L184-L192) `get_ordered_qty`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -629,7 +633,7 @@ Planned units = sum of positive values of `qty` − `produced_qty` − applicabl
 
 **Evidence** [stock_balance.py L258–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L258-L276) `get_planned_qty`; [work_order.py L3978–3979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3978-L3979) `counted_process_loss_qty`; [work_order.py L1698–1710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1698-L1710) `WorkOrder.update_planned_qty`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -730,7 +734,7 @@ Before save disable parallel processing when item-based processing is off. If pa
 
 **Evidence** [stock_reposting_settings.py L37–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L37-L38) `StockRepostingSettings.before_save`; [stock_reposting_settings.py L40–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L40-L45) `StockRepostingSettings.reset_parallel_reposting_settings`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -832,7 +836,7 @@ If metadata specifies anything except hash naming, generate a hash name explicit
 
 **Evidence** [stock_ledger_entry.py L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L87-L90) `StockLedgerEntry.autoname`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -874,7 +878,7 @@ Suppress submission comments and combine date and time before checking required 
 
 `validation` · trigger `validate` · applies to Stock Ledger Entry · confidence high
 
-Every ledger movement requires a warehouse, posting date, voucher type, voucher number and company. The validator visits those fields in that order and stops at the first falsy value.
+Every ledger movement requires a warehouse, posting date, voucher type, voucher number and company. The validator visits those fields in that order and stops at the first falsy value. The movement quantity check that follows is stated by [E-STK-LEDGER-036](/kb/rules/e-stk-ledger-1/#e-stk-ledger-036).
 
 **Conditions**
 
@@ -889,6 +893,8 @@ Every ledger movement requires a warehouse, posting date, voucher type, voucher 
 - If the company is missing, validation stops and identifies the company field.
 
 **Evidence** [stock_ledger_entry.py L319–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L319-L324) `StockLedgerEntry.validate_mandatory`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -958,7 +964,7 @@ A fiscal year is resolved from the posting date and company even when the entry 
 
 **Evidence** [stock_ledger_entry.py L389–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L389-L397) `StockLedgerEntry.validate_and_set_fiscal_year`; [utils.py L86–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L86-L96) `get_fiscal_year`; [utils.py L115–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L191–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L191-L195) `validate_fiscal_year`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -1130,6 +1136,8 @@ Join bundle children by parent, also allowing delimited legacy serial matches on
 
 **Tests cited** `TestStockLedgerEntry.test_last_inward_dimensions_with_many_serial_nos`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-047"></a>
@@ -1138,7 +1146,7 @@ Join bundle children by parent, also allowing delimited legacy serial matches on
 
 `state` · trigger `on_submit` · applies to Stock Ledger Entry · confidence high
 
-Skip cancelled entries marked 1. For other entries read cached item data, compare serial and batch flags separately and write only differences. No write occurs when both match.
+Skip cancelled entries marked 1. For other entries read cached item data, compare serial and batch flags separately and write only differences. No write occurs when both match. When this check runs at all is stated by [E-STK-LEDGER-397](/kb/rules/e-stk-ledger-4/#e-stk-ledger-397).
 
 **Conditions**
 
@@ -1154,7 +1162,7 @@ Skip cancelled entries marked 1. For other entries read cached item data, compar
 
 `validation` · trigger `on_submit` · applies to Stock Ledger Entry · confidence high
 
-The tracking validator skips an entry marked cancelled. Otherwise it requires an existing item without variants whose stock flag is 1. A template cannot hold inventory.
+The tracking validator skips an entry marked cancelled. Otherwise it requires an existing item without variants whose stock flag is 1. A template cannot hold inventory. When this check runs at all is stated by [E-STK-LEDGER-397](/kb/rules/e-stk-ledger-4/#e-stk-ledger-397).
 
 **Conditions**
 
@@ -1180,7 +1188,7 @@ The tracking validator skips an entry marked cancelled. Otherwise it requires an
 
 `validation` · trigger `on_submit` · applies to Stock Ledger Entry · confidence high
 
-A noncancelled entry requires a bundle if either serial or batch tracking applies. Untracked items must leave the bundle empty.
+A noncancelled entry requires a bundle if either serial or batch tracking applies. Untracked items must leave the bundle empty. When this check runs at all is stated by [E-STK-LEDGER-397](/kb/rules/e-stk-ledger-4/#e-stk-ledger-397).
 
 **Conditions**
 
@@ -1397,7 +1405,7 @@ Match when rounded lot rate equals rounded outgoing rate.
 
 **Evidence** [valuation.py L212–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L212-L247) `LIFOValuation.remove_stock`; [valuation.py L269–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation.py#L269-L271) `round_rate`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1428,7 +1436,7 @@ For either method, if demand reaches or exceeds the selected quantity, subtract 
 
 **Tests cited** `TestStockLedgerEntry.test_negative_fifo_valuation`, `TestStockLedgerEntry.test_queue_rate_for_small_leftover`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1517,7 +1525,7 @@ Quantity gap = recorded − expected. Value gap = running value − recorded `st
 
 **Evidence** [stock_ledger_audit.py L99–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L99-L117) `StockLedgerAudit.get_first_incorrect_sle`; [stock_ledger_audit.py L119–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger_audit.py#L119-L131) `StockLedgerAudit.get_opening_sle`; [stock_ledger_invariant_check.py L55–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py#L55-L101) `add_invariant_check_fields`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1782,7 +1790,7 @@ A submitted Period Closing Voucher for the company with period end at or beyond 
 
 `state` · trigger `on_cancel` · applies to Stock Closing Entry · confidence high
 
-On cancellation check the closed period lock, persist Cancelled for document status 2 and delete all balance rows referencing this closing. Other closings retain their rows.
+On cancellation check the closed period lock, persist Cancelled for document status 2 and delete all balance rows referencing this closing. Other closings retain their rows. The locking period voucher boundary is stated by [E-STK-LEDGER-074](/kb/rules/e-stk-ledger-1/#e-stk-ledger-074) and the later-closing refusal by [E-STK-LEDGER-072](/kb/rules/e-stk-ledger-1/#e-stk-ledger-072).
 
 **Conditions**
 
@@ -1793,6 +1801,8 @@ On cancellation check the closed period lock, persist Cancelled for document sta
 - Deny the operation and link the period voucher to cancel first.
 
 **Evidence** [stock_closing_entry.py L223–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L223-L226) `StockClosingEntry.on_cancel`; [stock_closing_entry.py L335–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L335-L337) `StockClosingEntry.remove_stock_closing`; [stock_closing_entry.py L129–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L129-L138) `StockClosingEntry.set_status`; [stock_closing_entry.py L261–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L261-L274) `StockClosingEntry.validate_closed_period_lock`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -1936,7 +1946,7 @@ On worker entry skip a closing whose stored document status is no longer 1. If r
 
 `state` · trigger `called-by:prepare_closing_stock_balance` · applies to Stock Closing Entry · confidence high
 
-After creating balances recheck submission under a row lock. If lost, remove balances, mark Cancelled and stop. Otherwise lock the company and mark Outdated if any company ledger row through the end was modified at or after start, or a submitted company repost through the end is Queued or In Progress. Both probes lock a matching row. Otherwise mark Completed. A build or publication exception sets Failed and logs the error. The second probe runs only when the ledger probe is negative. Both limit the locking read to one row.
+After creating balances recheck submission under a row lock. If lost, remove balances, mark Cancelled and stop. Otherwise lock the company and mark Outdated if any company ledger row through the end was modified at or after start, or a submitted company repost through the end is Queued or In Progress. Both probes lock a matching row. Otherwise mark Completed. A build or publication exception sets Failed and logs the error. The second probe runs only when the ledger probe is negative. Both limit the locking read to one row. Balances are created only after the entry checks of [E-STK-LEDGER-080](/kb/rules/e-stk-ledger-1/#e-stk-ledger-080) pass.
 
 **Conditions**
 
@@ -1969,7 +1979,7 @@ After creating balances recheck submission under a row lock. If lost, remove bal
 
 `calculation` · trigger `called-by:StockClosingEntry.create_stock_closing_balance_entries` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
 
-Obtain company ageing queues through the end ignoring permissions. Round each aggregated quantity at Stock Closing Balance quantity precision. Skip only when both rounded quantity and cumulative value change are zero. Attach queues by key only to plain rows without dimension key or batch. Preserve value even when rounded quantity is zero. The queue lookup uses the value tuple as key and may return no queue. Apply the floating rounding method described in [E-STK-LEDGER-422](/kb/rules/e-stk-ledger-4/#e-stk-ledger-422).
+Obtain company ageing queues through the end ignoring permissions. Round each aggregated quantity at Stock Closing Balance quantity precision. Skip only when both rounded quantity and cumulative value change are zero. Attach queues by key only to plain rows without dimension key or batch. Preserve value even when rounded quantity is zero. The queue lookup uses the value tuple as key and may return no queue. Apply the floating rounding method described in [E-STK-LEDGER-422](/kb/rules/e-stk-ledger-4/#e-stk-ledger-422). Each retained row is then saved as stated by [E-STK-LEDGER-083](/kb/rules/e-stk-ledger-1/#e-stk-ledger-083).
 
 **Conditions**
 
@@ -1983,6 +1993,8 @@ Obtain company ageing queues through the end ignoring permissions. Round each ag
 **Evidence** [stock_closing_entry.py L368–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L368-L390) `StockClosingEntry.create_stock_closing_balance_entries`; [stock_closing_entry.py L415–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L415-L417) `set_stock_value_and_valuation_rate`
 
 **Tests cited** `TestStockClosingBalance.test_closing_stores_stock_value_and_valuation_rate`, `TestStockClosingBalance.test_fifo_queue_consumes_lots_in_order`, `TestStockClosingBalance.test_fifo_queue_is_carried_forward_from_previous_closing`, `TestStockClosingBalance.test_previous_closing_without_fifo_queue_is_rebuilt_from_ledger`, `TestStockClosingEntry.test_zero_qty_closing_with_float_residue_keeps_value`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -2128,7 +2140,7 @@ Pair contribution = ledger change or zero for a repeated named row. Other contri
 
 **Tests cited** `TestStockClosingEntry.test_batch_zero_values_in_closing_balance`, `TestStockClosingEntry.test_zero_value_batch_in_joined_closing_entries`, `TestStockClosingEntry.test_adjustment_entry_write_off_uses_ledger_basis_for_batched_item`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2261,7 +2273,7 @@ Every validation of a repost request runs these steps in this order, and the fir
 
 **Tests cited** `TestRepostItemValuation.test_repost_refused_inside_stock_freeze`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -2283,7 +2295,7 @@ Only a null posting time is replaced by the current time. The posting date has n
 
 **Evidence** [repost_item_valuation.py L124–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L124-L129) `RepostItemValuation.set_default_posting_time`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2589,7 +2601,7 @@ On submission mark submitted Completed stock closings for the company ending on 
 
 **Evidence** [repost_item_valuation.py L399–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L399-L416) `RepostItemValuation.on_submit`; [repost_item_valuation.py L105–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L105-L106) `RepostItemValuation.repost_now`; [stock_closing_entry.py L48–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L48-L63) `mark_closing_entries_outdated`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2711,7 +2723,7 @@ This runs after a run ends as Completed. Accounting-only work only performs the 
 
 **Tests cited** `TestRepostItemValuation.test_later_repost_is_skipped_only_after_a_completed_repost`, `TestRepostItemValuation.test_repost_queued_after_start_is_not_skipped`, `TestRepostItemValuation.test_resumed_repost_keeps_its_first_start_time`, `TestRepostItemValuation.test_deduplication`, `TestRepostItemValuation.test_repost_covering_earlier_date_is_not_skipped`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2744,7 +2756,7 @@ A starting run merges other queued work only when it is Item and Warehouse based
 
 **Tests cited** `TestRepostItemValuation.test_queued_item_reposts_are_merged_into_one_pass`, `TestRepostItemValuation.test_queued_item_reposts_are_not_merged_after_a_merged_repost_fails`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2792,6 +2804,8 @@ Decode the saved item list only using it when longer than one. Otherwise reconst
 
 **Tests cited** `TestRepostItemValuation.test_queued_item_reposts_are_merged_into_one_pass`, `TestRepostItemValuation.test_transfer_target_queued_before_the_transfer_is_reposted_once`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-ledger-119"></a>
@@ -2836,7 +2850,7 @@ For a transaction with recreation enabled, write source document status 2 and up
 
 **Evidence** [repost_item_valuation.py L570–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L570-L578) `RepostItemValuation.recreate_stock_ledger_entries`; [repost_item_valuation.py L674–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L674-L682) `repost`; [repost_item_valuation.py L695–701](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L695-L701) `repost`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 

@@ -35,7 +35,7 @@ Without a token the parent record is left unchanged. Otherwise a child row is ad
 
 **Evidence** [gstr_action.py L12–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_action/gstr_action.py#L12-L29) `set_gstr_actions`; [generate_gstr_1.py L845–845](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L845-L845) `<module>`; [gst_invoice_management_system.py L452–452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py#L452-L452) `<module>`; [gst_invoice_management_system.py L475–475](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py#L475-L475) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -121,7 +121,7 @@ The inactive fetch path currently yields no data and prevents writes. If supplie
 
 **Evidence** [pan.py L69–110](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L69-L110) `fetch_and_update_pan_status`; [pan.py L119–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/pan/pan.py#L119-L120) `fetch_pan_status`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -288,7 +288,7 @@ The start and end are each the corresponding fiscal boundary minus one calendar 
 
 **Tests cited** `TestTurnoverRecord.test_relevant_period_is_the_preceding_financial_year`, `TestTurnoverRecord.test_lookup_resolves_a_record_filed_for_part_of_the_relevant_period`, `TestTurnoverRecord.test_each_company_keeps_its_own_turnover_for_a_state`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -365,6 +365,8 @@ Turnover is the sum of signed item taxable values in the filtered base query.
 
 **Evidence** [turnover_record.py L119–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L119-L132) `get_turnover_from_sales_invoices`; [gstr_1_data.py L81–116](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L81-L116) `<module>`; [gstr_1_data.py L139–177](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L139-L177) `<module>`; [gstr_1_data.py L117–138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L117-L138) `<module>`; [gstr_1_data.py L179–188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L179-L188) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [create_turnover_records_for_isd_recipients.py L38–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/v15/create_turnover_records_for_isd_recipients.py#L38-L40) `get_turnover_by_gstin`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-143"></a>
@@ -435,6 +437,8 @@ Setup limits account and credential companies to India and queries registration 
 - A failed company permission check stops the lookup with a permission error.
 
 **Evidence** [gst_settings.js L16–34](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L16-L34) `<module>`; [gst_settings.js L68–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.js#L68-L79) `<module>`; [utils.js L135–156](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L135-L156) `<module>`; [__init__.py L236–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L236-L269) `<module>`; [__init__.py L1402–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1402-L1429) `<module>`; [qb_query.py L26–47](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L26-L47) `<module>`; [qb_query.py L156–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L156-L181) `<module>`; [qb_query.py L194–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L194-L213) `<module>`; [query.py L342–345](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L342-L345) `<module>`; [query.py L358–371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L358-L371) `<module>`; [query.py L1336–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1369) `<module>`; [address.json L241–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.json#L241-L242) `<module>`; [utils.py L114–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L132) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -612,7 +616,7 @@ The endpoint parses a serialized document context before checking the session us
 
 **Evidence** [gstin_info.py L51–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L51-L59) `get_gstin_info`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -762,7 +766,7 @@ A zero or missing `archive_party_info_days` disables reuse. Otherwise the query 
 
 `defaulting` · trigger `called-by:_get_address` · applies to GSTIN · India-specific · confidence high
 
-The service strips whitespace and commas from dst, stcd, pncd, bno, flno, bnm, st, loc, city, `landMark` and locality in that order, clearing exact repeats among district, building name, street, location, city, landmark and locality. It joins nonempty title-cased building number, floor and building name on the first line and location and city on the second with comma-space separators. Street leads the second if the first is longer, otherwise it ends the first. District and state become title-cased city and state, pncd supplies postal code and country is India. An absent nested address starts as an empty mapping and each falsy part becomes an empty string. Cleanup mutates the supplied address mapping.
+The service strips whitespace and commas from dst, stcd, pncd, bno, flno, bnm, st, loc, city, `landMark` and locality in that order, clearing exact repeats among district, building name, street, location, city, landmark and locality. It joins nonempty title-cased building number, floor and building name on the first line and location and city on the second with comma-space separators. Street leads the second if the first is longer, otherwise it ends the first. District and state become title-cased city and state, pncd supplies postal code and country is India. An absent nested address starts as an empty mapping and each falsy part becomes an empty string. Cleanup mutates the supplied address mapping. Title casing preserves abbreviations as described in [I-EINV-EWB-158](/kb/rules/i-einv-ewb-2/#i-einv-ewb-158).
 
 **Conditions**
 
@@ -792,7 +796,7 @@ The service strips whitespace and commas from dst, stcd, pncd, bno, flno, bnm, s
 
 `defaulting` · trigger `called-by:_extract_address_lines` · applies to GSTIN · India-specific · confidence high
 
-The service splits existing lines and street at commas and compares trimmed parts without case. It tries title-cased landmark then locality, omitting known or empty parts. Each candidate goes before location and city only if the complete comma-separated second line fits its configured length or database string limit. Only accepted parts join the duplicate set. The field limit is converted to integer, falling back to the database limit on zero. Repeated parts within a single candidate can survive. The preexisting street and city text is never shortened here.
+The service splits existing lines and street at commas and compares trimmed parts without case. It tries title-cased landmark then locality, omitting known or empty parts. Each candidate goes before location and city only if the complete comma-separated second line fits its configured length or database string limit. Only accepted parts join the duplicate set. The field limit is converted to integer, falling back to the database limit on zero. Repeated parts within a single candidate can survive. The preexisting street and city text is never shortened here. Title casing preserves abbreviations as described in [I-EINV-EWB-158](/kb/rules/i-einv-ewb-2/#i-einv-ewb-158).
 
 **Conditions**
 
@@ -858,7 +862,7 @@ GSTIN validation occurs outside service error handling. A cached server failure 
 
 **Evidence** [gstin_info.py L217–250](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L217-L250) `fetch_gstin_status`; [gstin_info.py L266–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L266-L279) `get_formatted_response_for_status`; [gst_settings.py L163–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L163-L181) `GSTSettings.get_gstin_with_credentials`; [public.py L17–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/public.py#L17-L19) `PublicAPI.setup`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`; [gstin_info.py L252–263](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L252-L263) `fetch_gstin_status`; [__init__.py L920–940](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L920-L940) `<module>`; [e_invoice.py L59–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L59-L61) `EInvoiceAPI.setup`; [e_invoice.py L20–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L20-L35) `<module>`; [base.py L66–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L66-L69) `BaseAPI.__init__`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -889,7 +893,7 @@ Non-strict failures log a traceback and clear the last message. Only a provider 
 
 `integration` · trigger `called-by:fetch_transporter_id_status` · applies to GSTIN · India-specific · confidence high
 
-Disabled `enable_e_waybill` or no matching credential registration returns no result. Otherwise the service uses that company registration to fetch transporter details and maps truthy `transin` to Active and other replies to Invalid. Non-strict failures log a trace, clear the message and return nothing. It sets the context company GSTIN from the first combined row even if blank. Strict handling defaults on in this provider.
+Disabled `enable_e_waybill` or no matching credential registration returns no result. Otherwise the service uses that company registration to fetch transporter details and maps truthy `transin` to Active and other replies to Invalid. Non-strict failures log a trace, clear the message and return nothing. It sets the context company GSTIN from the first combined row even if blank. Strict handling defaults on in this provider. The result is a mapping holding only the queried transporter identifier under `gstin` and the `transporter_id_status`.
 
 **Conditions**
 
@@ -901,6 +905,7 @@ Disabled `enable_e_waybill` or no matching credential registration returns no re
 1. Disabled `enable_e_waybill` or no matching credential registration returns no result.
 2. Otherwise the service uses that company registration to fetch transporter details and maps truthy `transin` to Active and other replies to Invalid.
 3. Non-strict failures log a trace, clear the message and return nothing.
+4. Return the queried transporter identifier under `gstin` with `transporter_id_status`.
 
 **Settings**
 
@@ -1154,7 +1159,7 @@ The generator chooses the year before the period year for January through March,
 
 **Evidence** [gstin_info.py L522–535](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L522-L535) `get_logs_for_year`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1241,7 +1246,7 @@ Only Sales Invoice and Purchase Invoice can enter electronic invoice actions. Ty
 
 **Evidence** [e_invoice.py L533–540](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L533-L540) `validate_e_invoice_doctype`; [e_invoice.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/e_invoice.py#L10-L10) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1345,7 +1350,7 @@ After payload validation, the endpoint checks the invoice outage marker, ignored
 
 **Tests cited** `TestPortalBusy.test_slow_inflight_call_is_busy`, `TestPortalBusy.test_worker_is_never_busy`, `TestPortalBusy.test_not_busy_once_the_response_is_out`, `TestPortalRouting.test_dedicated_queue_when_the_bench_has_one`, `TestRequestTimeout.test_slow_inflight_call_is_seen_before_it_returns`, `TestRequestTimeout.test_stale_inflight_entries_are_not_counted`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1636,7 +1641,7 @@ The duplicate check decodes the earlier signed invoice without verifying its sig
 
 **Tests cited** `TestEInvoice.test_e_invoice_for_duplicate_irn`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1676,7 +1681,7 @@ The processor writes the IRN and the status, taking a supplied `einvoice_status`
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_generate_e_invoice_with_service_item`, `TestEInvoice.test_credit_note_e_invoice_with_goods_item`, `TestEInvoice.test_debit_note_e_invoice_with_goods_item`, `TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow`, `TestEInvoice.test_mark_e_invoice_as_generated`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -1776,7 +1781,7 @@ The IRN is first checked for cancellability. An attached e-Waybill is then cance
 
 **Tests cited** `TestEInvoice.test_cancel_e_invoice`, `TestEInvoice.test_irn_cancel_failure_after_e_waybill_cancel_is_retryable`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1918,7 +1923,7 @@ The logger consumes explicit name or defaults to the IRN. If the log is missing,
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_cancel_e_invoice`, `TestEInvoice.test_mark_e_invoice_as_cancelled`, `TestEInvoice.test_mark_e_invoice_as_generated`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1986,7 +1991,7 @@ An existing IRN ends evaluation first. Otherwise an out-of-scope transaction end
 
 **Tests cited** `TestEInvoice.test_validate_e_invoice_applicability`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2119,6 +2124,8 @@ The status helper runs from invoice validation, after the transaction check does
 
 **Tests cited** `TestEInvoice.test_validate_e_invoice_applicability`, `TestPurchaseInvoiceEInvoice.test_e_invoice_applicability_for_purchase_invoice`, `TestPurchaseInvoiceEInvoice.test_rcm_domestic_credit_note`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-202"></a>
@@ -2240,6 +2247,8 @@ No IRN bypasses the restriction. Otherwise only an explicit false result from th
 
 **Tests cited** `TestEInvoice.test_cancellation_when_e_invoice_not_cancellable`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-206"></a>
@@ -2274,7 +2283,7 @@ On invoice cancellation require enabled API access with a settings or site secre
 
 **Tests cited** `TestEInvoice.test_auto_cancel_e_invoice`, `TestEWaybill.test_portal_cancel_is_deferred_to_after_commit`, `TestEWaybill.test_portal_cancel_is_enqueued_outside_the_desk`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2644,6 +2653,8 @@ The validator strips spaces from each `gst_hsn_code`, collecting missing and wro
 
 **Tests cited** `TestEInvoice.test_validate_transaction`, `TestEWaybill.test_validate_transaction`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-219"></a>
@@ -2721,7 +2732,7 @@ The banker tolerance is two raised to the difference between the base-two logari
 
 `calculation` · trigger `called-by:EInvoiceData.get_data, EWaybillData.get_data` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-The builder sums signed individually rounded `taxable_value` over all rows and separately over Taxable and Zero-Rated rows. It reports absolute rounded totals and the absolute rounded signed difference as non-taxable. For each central, state, integrated and both cess components it sums absolute row amounts then rounds, skipping reverse-charge taxes when exclusion is enabled by the waybill builder. It extracts the place code before the hyphen and formats the document date using the builder date format. All five tax totals start at zero and missing tax keys contribute zero. Each rounding here uses two places under [I-EINV-EWB-219](/kb/rules/i-einv-ewb-2/#i-einv-ewb-219). Totals precede grouping. The header also stores company GSTIN, name and zero other charges. Company and party names use the default text limits. A missing party name triggers a lookup using that same falsy value as the document key.
+The builder sums signed individually rounded `taxable_value` over all rows and separately over Taxable and Zero-Rated rows. It reports absolute rounded totals and the absolute rounded signed difference as non-taxable. For each central, state, integrated and both cess components it sums absolute row amounts then rounds, skipping reverse-charge taxes when exclusion is enabled by the waybill builder. It extracts the place code before the hyphen and formats the document date using the builder date format. All five tax totals start at zero and missing tax keys contribute zero. Each rounding here uses two places under [I-EINV-EWB-219](/kb/rules/i-einv-ewb-2/#i-einv-ewb-219). Totals precede grouping. The header also stores company GSTIN, name and zero other charges. Company and party names use the default text limits. A missing party name triggers a lookup using that same falsy value as the document key. The grand total, foreign total, rounding adjustment and discount are set as described in [I-EINV-EWB-222](/kb/rules/i-einv-ewb-2/#i-einv-ewb-222).
 
 **Conditions**
 
@@ -2860,6 +2871,8 @@ Each grouped quantity is the sum of original quantities for that code.
 
 **Tests cited** `TestEWaybill.test_get_all_item_details`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-einv-ewb-225"></a>
@@ -2900,7 +2913,7 @@ Line value is the magnitude of rounded `taxable_value`.
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_nil_exempted_item`, `TestEInvoice.test_request_data_with_nil_exempted_item_as_other_charges`, `TestEInvoice.test_request_data_with_nil_exempted_item_as_line_item`, `TestEWaybill.test_e_waybill_for_non_taxable_items`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2975,7 +2988,7 @@ GST rate is the sum of the three independently rounded component rates.
 
 **Tests cited** `TestEInvoice.test_progressive_item_tax_amount`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3042,7 +3055,7 @@ The builder sets PIN 999999 for state 97, then overrides state to 96 and PIN to 
 
 **Tests cited** `TestUtils.test_validate_pincode`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3122,7 +3135,7 @@ For invoice generation and both direct and IRN waybill API generation the builde
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3132,7 +3145,7 @@ For invoice generation and both direct and IRN waybill API generation the builde
 
 `validation` · trigger `called-by:EInvoiceData.get_data, EWaybillData.get_data` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-The strict mode check requires a mode, a vehicle for Road, both vehicle and receipt number for Ship and a receipt number for Rail or Air. Other populated modes pass. Waybill applicability invokes it when transporter GSTIN is absent. Non-strict use returns no approval on failure.
+The strict mode check requires a mode, a vehicle for Road, both vehicle and receipt number for Ship and a receipt number for Rail or Air. Other populated modes pass. Waybill applicability invokes it when transporter GSTIN is absent. Non-strict use returns no approval on failure. On the IRN route this non-strict check is reached only when the combined transport gate of [I-EINV-EWB-243](/kb/rules/i-einv-ewb-2/#i-einv-ewb-243) passes.
 
 **Conditions**
 
@@ -3156,6 +3169,8 @@ The strict mode check requires a mode, a vehicle for Road, both vehicle and rece
 **Evidence** [e_invoice.py L979–997](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L979-L997) `EInvoiceData.set_transporter_details`; [e_waybill.py L1436–1437](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L1436-L1437) `EWaybillData.validate_applicability`; [transaction_data.py L194–217](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L194-L217) `<module>`
 
 **Tests cited** `TestEWaybill.test_validate_applicability`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -3277,7 +3292,7 @@ During invoice item update accept barcodes of length three through 30 and batche
 
 **Tests cited** `TestEInvoice.test_batch_details_in_item_list`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
@@ -3337,7 +3352,7 @@ New taxable total is the two-place rounded sum of both original totals.
 
 **Tests cited** `TestEInvoice.test_request_data_for_nil_only_invoice_with_other_charges`, `TestEInvoice.test_request_data_for_nil_only_invoice_with_taxable_values`, `TestEInvoice.test_request_data_for_mixed_invoice_with_do_not_generate`, `TestEInvoice.test_request_data_with_nil_exempted_item_as_other_charges`, `TestEInvoice.test_request_data_with_nil_exempted_item_as_line_item`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3367,7 +3382,7 @@ Outstanding is the absolute two-place rounded product of `outstanding_amount` an
 
 **Tests cited** `TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3400,7 +3415,7 @@ The builder deduplicates payment row modes and includes the invoice mode only fo
 
 **Evidence** [e_invoice.py L956–967](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_invoice.py#L956-L967) `EInvoiceData.get_mode_of_payment`; [transaction_data.py L29–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L29-L33) `<module>`; [transaction_data.py L529–539](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L529-L539) `<module>`; [transaction_data.py L581–604](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/transaction_data.py#L581-L604) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -3515,7 +3530,7 @@ Initialize shipping and dispatch as absent and leave both absent on self-invoice
 
 **Tests cited** `TestEInvoice.test_request_data_for_different_shipping_dispatch_address`, `TestEInvoice.test_e_invoice_ship_to_gstin_outside_sandbox`, `TestEInvoice.test_e_invoice_for_same_buyer_and_ship_to_gstin`, `TestEInvoice.test_e_invoice_ship_to_gstin_in_sandbox`, `TestUtils.test_is_ship_to_gstin_applicable_rolls_over_in_ist`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -3580,7 +3595,7 @@ Sandbox replaces the number with a random six-character string stripped of leadi
 
 **Tests cited** `TestEInvoice.test_generate_e_invoice_with_goods_item`, `TestEInvoice.test_refund_transaction_invoice_total`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 

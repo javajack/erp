@@ -74,7 +74,7 @@ Before the POS Settings invoice type is switched to Sales Invoice, the system lo
 
 **Tests cited** `TestPOSClosingEntry.test_invoice_type_switch_requires_all_pos_invoices_to_be_consolidated`, `TestPOSSettings.test_invoice_type_cannot_switch_to_sales_invoice_with_unconsolidated_pos_invoices`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -118,6 +118,8 @@ Skip field synchronization without an invoice type. Otherwise resolve each name 
 **Evidence** [pos_settings.py L120–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L120-L140) `POSSettings.validate_invoice_fields`; [pos_settings.py L175–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L175-L176) `is_valid_invoice_field`; [__init__.py L53–66](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/__init__.py#L53-L66) `<module>`
 
 **Tests cited** `TestPOSSettings.test_invoice_field_is_validated_against_invoice_type`, `TestPOSSettings.test_field_common_to_both_invoice_types_is_allowed`, `TestPOSSettings.test_unknown_invoice_field_is_not_allowed`, `TestPOSSettings.test_layout_invoice_field_is_not_allowed`, `TestPOSSettings.test_invoice_field_properties_are_set_from_the_invoice`, `TestPOSSettings.test_invoice_fields_are_skipped_when_no_invoice_type_is_selected`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -435,7 +437,7 @@ After a POS Profile is saved (including first creation) and when one is deleted,
 
 **Evidence** [pos_profile.py L224–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L224-L225) `POSProfile.on_update`; [pos_profile.py L227–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L227-L228) `POSProfile.on_trash`; [pos_profile.py L230–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L230-L246) `POSProfile.set_defaults`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -842,6 +844,8 @@ Group Sales Invoice references by name with positions counted from 1. Only repea
 
 **Evidence** [pos_closing_entry.py L145–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L145-L158) `POSClosingEntry.validate_duplicate_sales_invoices`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-sinv-037"></a>
@@ -1217,7 +1221,7 @@ For each account `tax_amount` equals the sum of `tax_amount_after_discount_amoun
 
 **Evidence** [pos_closing_entry.py L403–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L403-L424) `get_taxes`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1553,6 +1557,8 @@ The source invoices are mapped one after another, in the order given, onto the s
 **Evidence** [pos_invoice_merge_log.py L235–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L235-L249) `POSInvoiceMergeLog.merge_pos_invoice_into`; [mapper.py L192–220](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L220) `map_fields`
 
 **Tests cited** `TestPOSClosingEntry.test_backdated_pos_session`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1963,7 +1969,7 @@ The dimension key is the hexadecimal SHA-256 digest of the encoded JSON mapping.
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_separate_consolidated_invoice_for_different_accounting_dimensions`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -2043,6 +2049,8 @@ Index references by receipt name, retaining the last duplicate. Fetch matching r
 **Evidence** [pos_invoice_merge_log.py L596–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L596-L608) `split_invoices`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidation_preserves_stock_returned_before_resale`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2339,7 +2347,7 @@ During validation derive status, check named payment modes for enabled status un
 
 **Tests cited** `TestPOSInvoice.test_without_payment`, `TestPOSInvoice.test_partial_payment`, `TestPOSInvoice.test_split_payment_matching_total_is_full_payment`, `TestPOSInvoice.test_write_off_comparisons_are_rounded`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2540,7 +2548,7 @@ Retain payment children whose amount is neither zero, null nor empty text. Delet
 
 **Evidence** [pos_invoice.py L325–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L325-L329) `POSInvoice.clear_unallocated_mode_of_payments`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2794,6 +2802,8 @@ On returns split any serial field and find each serial in an item of the origina
 **Evidence** [pos_invoice.py L515–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L515-L519) `POSInvoice.validate_return_items_qty`; [pos_invoice.py L527–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L527-L552) `POSInvoice.validate_return_items_qty`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`
 
 **Tests cited** `TestPOSInvoice.test_pos_return_for_serialized_item`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

@@ -81,6 +81,7 @@ The India localisation adds a custom Select field `component_type` to Salary Com
 **Edge cases**
 
 - The localisation uninstall routine deletes the field.
+- Other fields that fall inside the cited lines are defined in rule [H-PAY-SLIP-019](/kb/rules/h-pay-slip-1/#h-pay-slip-019).
 
 **Evidence** [setup.py L28–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L28-L41) `get_custom_fields`; [setup.py L11–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L11-L24) `<module>`; [salary_component.json L68–121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.json#L68-L121) `<module>`; [salary_component.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L14-L14) `<module>`
 
@@ -203,6 +204,8 @@ For each ordinary tax candidate that was calculated, the slip writes the compone
 
 **Evidence** [salary_slip.py L1746–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1746-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1741–1744](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1741-L1744) `SalarySlip.add_tax_components`; [salary_slip.py L1893–1916](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1893-L1916) `SalarySlip.update_component_row`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-pay-slip-390"></a>
@@ -276,6 +279,8 @@ When a user changes `leave_without_pay` on a slip that has an employee and both 
 - Because zero counts as not supplied, a user cannot force zero unpaid days this way when records show some.
 
 **Evidence** [salary_slip.py L2387–2390](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2387-L2390) `SalarySlip.process_salary_based_on_working_days`; [salary_slip.py L541–550](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L541-L550) `SalarySlip.get_working_days_details`; [salary_slip.js L237–247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L237-L247) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -384,6 +389,8 @@ The component picker requires read access on Salary Component and, when a compan
 - The browser sends lowercase component types, so matching the stored type relies on the case rules of the database collation.
 
 **Evidence** [salary_structure.py L440–474](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L440-L474) `get_salary_component`; [salary_structure.py L439–444](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.py#L439-L444) `get_salary_component`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

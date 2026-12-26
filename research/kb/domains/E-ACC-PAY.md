@@ -113,10 +113,10 @@ After submission, changes to accounting dimensions, project or cost center can c
 | Return allocation | Return for receivable | Invoice for receivable | Opposite for payable. Cap return side at unused magnitude. | E-ACC-PAY-146 |
 | Rounding | Negative residual | Positive residual | Net existing round-off first | E-ACC-PAY-314 |
 | Payment ledger | Receivable increases | Payable increases | Directional net in base and account currencies. Advance event distinguishes Submit from Adjustment. | E-ACC-PAY-471, E-ACC-PAY-472 |
-| India: GST on advance | Each GST account, against the payment | Party, against the sales invoice or journal reference | GST apportioned by reference base amount over base paid less included tax; built with the payment map, so it reverses with it | E-ACC-PAY-397, E-ACC-PAY-555 |
+| India: GST on advance | Each GST account, against the payment | Party, against the sales invoice or journal reference | GST apportioned by reference base amount over base paid less included tax; on cancellation the already posted rows are left out of the rebuilt map, so no reversing entry is written: they are only flagged cancelled when the immutable ledger is off and stay unreversed when it is on | E-ACC-PAY-397, E-ACC-PAY-555 |
 | Cancel | Original credits | Original debits | Negate payment nets and swap all general ledger pairs on rows with base or account activity. Immutable offsets remain linked and active on the supplied date or today. Mutable books delink payment rows, change matched advance events to Cancel and mark general entries cancelled. | E-ACC-PAY-471 through E-ACC-PAY-475 |
 
-Cancelling a payment reverses the map rebuilt from the current document, not the stored general entries (E-ACC-PAY-474).
+Cancelling a payment reverses the map rebuilt from the current document, not the stored general entries (E-ACC-PAY-474). Rows a regional override leaves out of that map, such as already posted advance GST reversal rows, get no reversing entry (E-ACC-PAY-555).
 
 ### From payment rows to posted amounts
 

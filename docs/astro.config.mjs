@@ -131,6 +131,7 @@ export default defineConfig({
 				section('Adaptability', 'adaptability'),
 				section('Platform', 'platform'),
 				section('Roadmap', 'roadmap'),
+				section('Domain specifications', 'domain-specs'),
 				{
 					label: 'Source knowledge base',
 					collapsed: true,

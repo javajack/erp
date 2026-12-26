@@ -613,7 +613,7 @@ Outside reposts cancel exchange journals. If voucher GL exists, invoke invoice a
 
 **Tests cited** `TestSalesInvoice.test_serialized_cancel`, `TestSalesInvoice.test_system_generated_exchange_gain_or_loss_je_after_repost`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -712,7 +712,7 @@ For each nonzero numeric post-discount base tax, credit the tax head against the
 
 **Tests cited** `TestSalesInvoice.test_tax_calculation_with_multiple_items`, `TestSalesInvoice.test_sales_invoice_with_payable_tax_account`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -835,7 +835,7 @@ Credit each computed component, which can be net, discount-restored, or a separa
 
 **Tests cited** `TestSalesInvoice.test_sales_invoice_gl_entry_without_perpetual_inventory`, `TestSalesInvoice.test_multi_currency_gle`, `TestSalesInvoice.test_deferred_revenue`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -972,7 +972,7 @@ Booked pair equals summed debits and summed account-currency debits, substitutin
 
 **Tests cited** `TestSalesInvoice.test_credit_note_for_unrecognized_deferred_revenue`, `TestSalesInvoice.test_credit_note_after_deferred_revenue_recognition`, `TestSalesInvoice.test_deferred_return_account_queries`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1012,7 +1012,7 @@ Accumulated depreciation equals gross asset value minus depreciated value rounde
 
 **Tests cited** `TestSalesInvoice.test_gle_made_when_asset_is_returned`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1184,7 +1184,7 @@ Require both a discount amount and an additional discount account. If Selling Se
 
 **Tests cited** `TestSalesInvoice.test_discount_amount_gl_entry`, `TestSalesInvoice.test_additional_discount_for_sales_invoice_with_discount_accounting_enabled`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -1354,7 +1354,7 @@ Only with POS, write-off account and nonzero write-off at field precision credit
 
 **Tests cited** `TestSalesInvoice.test_auto_write_off_amount`, `TestPOSInvoiceMergeLog.test_consolidated_invoice_keeps_pos_invoice_write_off`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -1425,7 +1425,7 @@ For nonzero precision-rounded adjustment and truthy base adjustment outside inte
 
 **Tests cited** `TestSalesInvoice.test_rounding_adjustment`, `TestSalesInvoice.test_rounding_adjustment_in_foreign_currency`, `TestSalesInvoice.test_validation_on_opening_invoice_with_rounding`, `TestSalesInvoice.test_opening_invoice_with_rounding_adjustment`, `TestSalesInvoice.test_rounding_validation_for_opening_with_inclusive_tax`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1647,7 +1647,7 @@ Truncate toward zero after dividing numeric grand total less integer loyalty amo
 
 **Tests cited** `TestPOSInvoice.test_loyalty_points`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -1737,7 +1737,7 @@ Redeemed per award equals the lesser of remaining demand and award points minus 
 
 **Tests cited** `TestPOSInvoice.test_loyalty_points_redeemption`, `TestPOSInvoice.test_cross_doctype_loyalty_points_redemption`, `TestSalesInvoice.test_loyalty_points_redemption_with_shopping_cart`
 
-**Audit** round 1: inaccurate
+**Audit** round 1 (before the re-read): inaccurate
 
 ---
 
@@ -1889,7 +1889,7 @@ Overdue holds when rounded total less rounded outstanding, rounded again, is str
 
 **Tests cited** `TestSalesInvoice.test_payment_statuses`, `TestSalesInvoice.test_update_invoice_status`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2006,7 +2006,7 @@ Require company select access, then find the mode by exact name in a permission-
 
 **Evidence** [sales_invoice.py L3046–3052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3046-L3052) `get_bank_cash_account`; [sales_invoice.py L3055–3062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3055-L3062) `check_mode_of_payment_permission`; [sales_invoice.py L3065–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3065-L3076) `get_mode_of_payment_account`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2123,7 +2123,7 @@ Use the sole candidate directly. With multiple candidates try the address dynami
 
 **Tests cited** `TestSalesInvoice.test_validate_inter_company_transaction_address_links`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2268,7 +2268,7 @@ For a purchase target copy only populated address keys linked through Address to
 
 **Tests cited** `TestSalesInvoice.test_validate_inter_company_transaction_address_links`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2323,7 +2323,7 @@ Pending equals rounded nonnegative stock remainder divided by the effective fact
 
 **Tests cited** `TestSalesInvoice.test_returned_inter_company_pi_can_be_invoiced_again`, `TestSalesInvoice.test_repeat_inter_company_pi_converts_invoiced_qty_to_sales_invoice_uom`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2351,7 +2351,7 @@ Set pending quantity. For purchase order to sales order preserve purchase parent
 
 **Tests cited** `TestSalesInvoice.test_repeat_inter_company_pi_converts_invoiced_qty_to_sales_invoice_uom`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2457,6 +2457,8 @@ Allow Purchase Invoice against Sales Invoice using `sales_invoice_item`, Purchas
 **Evidence** [sales_invoice.py L3498–3522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3498-L3522) `get_received_items`
 
 **Tests cited** `TestSalesInvoice.test_repeat_inter_company_pi_converts_invoiced_qty_to_sales_invoice_uom`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2617,6 +2619,8 @@ Query party details by party, type, company, target type and party, company and 
 
 **Evidence** [sales_invoice.py L3665–3689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3665-L3689) `update_taxes`; [delivery_note.py L1910–1918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1910-L1918) `make_inter_company_transaction`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-sinv-355"></a>
@@ -2713,7 +2717,7 @@ Treat a Boolean argument payload as the permission bypass option, otherwise pars
 
 **Evidence** [sales_invoice.py L3835–3843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3835-L3843) `create_dunning`; [sales_invoice.py L3886–3907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3886-L3907) `create_dunning`; [sales_invoice.py L3836–3842](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3836-L3842) `create_dunning`; [sales_invoice.py L3886–3907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3886-L3907) `create_dunning`; [sales_invoice.js L162–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L162-L168) `<module>`; [dunning.js L61–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.js#L61-L75) `<module>`; [sales_invoice.js L144–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L144-L144) `<module>`
 
-**Audit** round 1: faithful
+**Audit** round 1 (before the re-read): faithful
 
 ---
 
@@ -2820,7 +2824,7 @@ When automatic invoice payment unlinking is active, use the original for a linke
 
 **Evidence** [sales_invoice.py L3910–3951](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3910-L3951) `check_if_return_invoice_linked_with_payment_entry`; [sales_invoice.py L732–734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L732-L734) `SalesInvoice.on_cancel`; [accounts_settings.json L154–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L154-L159) `<module>`
 
-**Audit** round 1: incomplete
+**Audit** round 1 (before the re-read): incomplete
 
 ---
 
@@ -2872,13 +2876,13 @@ System Manager has cancel, create, delete, email, export, print, read, report, s
 
 `data-model` · trigger `client` · applies to POS Closing Entry · confidence high
 
-On the POS Closing Entry form, evaluate the collapse condition for `section_break_13` when `docstatus` equals 0. Otherwise the section condition is inactive.
+The shipped POS Closing Entry definition gives the section `section_break_13` a collapse expression (true when `docstatus` equals 0) but does not mark the section collapsible. The form applies collapse expressions only to collapsible sections, so this expression has no effect and the section is never collapsed by it.
 
 **Conditions**
 
-- The form evaluates `docstatus` equals 0.
+- The section has no collapsible flag.
 
-**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L122–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L122-L127) `<module>`
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L122–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L122-L127) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 
@@ -2904,13 +2908,13 @@ On the POS Closing Entry form, show `failure_description_section`, `error_messag
 
 `data-model` · trigger `client` · applies to POS Closing Entry · confidence high
 
-On the POS Closing Entry form, evaluate the collapse condition for `failure_description_section` when `error_message` is true or populated. Otherwise the section condition is inactive.
+The section is shown only when `error_message` is populated. The POS Closing Entry Failure Description section (`failure_description_section`) is collapsible. Each time the form refreshes, the section is expanded when `error_message` is populated and collapsed otherwise. A collapsed result is overridden, and the section stays open, when a mandatory field in it has no value or the user has expanded it.
 
 **Conditions**
 
-- `error_message` is true or populated.
+- The section is marked collapsible and has a collapse expression.
 
-**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L201–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L201-L208) `<module>`
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L201–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L201-L208) `<module>`; [layout.js L505–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L523) `<module>`
 
 ---
 

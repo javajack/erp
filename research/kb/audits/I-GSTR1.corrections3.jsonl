@@ -1,0 +1,1 @@
+{"ref":"I-GSTR1-246","source":"audit","action":"corrected","severity":"medium","note":"Confirmed in gstr_1.js 2477-2482: only upload status P returns (2478); PE shows the errors tab (2479) and continues to re-enable the buttons (2482), ER handling, reset and proceed handling (2484-2504) and the alert (2554-2575). The rule now says so."}

@@ -230,7 +230,7 @@ Payment Gateway Account is a document without submission. The schema grants thes
 
 **Evidence** [payment_gateway_account.py L1–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py#L1-L26) `<module>`; [payment_gateway_account.json L1–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.json#L1-L113) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -341,7 +341,7 @@ Payment Reconciliation is a singleton. The schema grants these operations by rol
 
 **Evidence** [payment_reconciliation.py L1–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L1-L71) `<module>`; [payment_reconciliation.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L1-L140) `<module>`; [payment_reconciliation.json L141–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L141-L264) `<module>`; [payment_reconciliation.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L3-L3) `<module>`; [payment_reconciliation.json L233–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L233-L233) `<module>`; [payment_reconciliation.json L83–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L83-L83) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -509,7 +509,7 @@ Payment Schedule is a child table. The schema grants no separate role permission
 
 **Evidence** [payment_schedule.py L1–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_schedule/payment_schedule.py#L1-L52) `<module>`; [payment_schedule.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_schedule/payment_schedule.json#L1-L140) `<module>`; [payment_schedule.json L141–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_schedule/payment_schedule.json#L141-L235) `<module>`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -661,6 +661,8 @@ Process Payment Reconciliation Log is a document without submission. Its naming 
 
 **Evidence** [process_payment_reconciliation_log.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.py#L1-L31) `<module>`; [process_payment_reconciliation_log.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L1-L140) `<module>`; [process_payment_reconciliation_log.json L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L141-L143) `<module>`; [process_payment_reconciliation_log.json L110–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L110-L110) `<module>`; [process_payment_reconciliation_log.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L5-L5) `<module>`; [process_payment_reconciliation_log.json L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L139-L139) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-023"></a>
@@ -690,6 +692,8 @@ Process Payment Reconciliation Log Allocations is a child table. The schema gran
 15. The Check field `reconciled` is optional by default. It defaults to `0`.
 
 **Evidence** [process_payment_reconciliation_log_allocations.py L1–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.py#L1-L37) `<module>`; [process_payment_reconciliation_log_allocations.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json#L1-L140) `<module>`; [process_payment_reconciliation_log_allocations.json L141–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json#L141-L176) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -771,7 +775,7 @@ Schema updates index both voucher identities separately. Each index pairs type w
 
 **Evidence** [advance_payment_ledger_entry.py L41–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L41-L50) `on_doctype_update`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -840,7 +844,7 @@ Each default account for a mode of payment must be a leaf ledger of type Bank, C
 
 **Tests cited** `TestModeofPayment.test_invalid_default_accounts_are_rejected`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -925,7 +929,7 @@ If there is a linked payment request, return its stored outstanding amount each 
 
 **Evidence** [payment_entry_reference.py L42–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.py#L42-L46) `PaymentEntryReference.payment_request_outstanding`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -959,7 +963,7 @@ On every save of a Payment Gateway Account the currency is refreshed from the ca
 
 **Evidence** [payment_gateway_account.py L31–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py#L31-L35) `PaymentGatewayAccount.validate`; [payment_gateway_account.py L37–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py#L37-L44) `PaymentGatewayAccount.update_default_payment_gateway`; [payment_gateway_account.py L46–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py#L46-L50) `PaymentGatewayAccount.set_as_default_if_not_set`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1045,6 +1049,8 @@ Compare each term, credit days, credit months and due date basis together agains
 
 **Tests cited** `TestPaymentTermsTemplate.test_duplicate_terms`, `TestPaymentTermsTemplate.test_duplicate_terms`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-040"></a>
@@ -1069,6 +1075,8 @@ Restrict each default account to enabled non-group Bank, Cash or Receivable acco
 
 **Evidence** [mode_of_payment.js L4–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.js#L4-L18) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-042"></a>
@@ -1085,7 +1093,7 @@ When the party type filter exists, restrict it on load to keys of the boot party
 
 **Evidence** [payment_entry_list.js L1–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry_list.js#L1-L13) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1130,6 +1138,8 @@ On refresh or a change of allocation mode, require the term link in the grid exa
 - On refresh or a change of allocation mode, require the term link in the grid exactly when term allocation is selected.
 
 **Evidence** [payment_terms_template.js L4–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.js#L4-L18) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1295,7 +1305,7 @@ Skip a blank company bank link here. If the cached bank account is absent or dis
 
 **Evidence** [payment_order.py L134–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L134-L145) `PaymentOrder.validate_company_bank_account`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1349,6 +1359,8 @@ reopened when total_requested &gt; 0 and round(outstanding) &gt;= round(total_re
 **Evidence** [payment_order.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L160-L161) `PaymentOrder.on_cancel`; [payment_order.py L163–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L163-L173) `PaymentOrder.update_payment_status`; [payment_order.py L175–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L175-L190) `PaymentOrder.reset_payment_request_status`; [payment_request.py L1311–1315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1311-L1315) `get_payment_request_status`; [payment_request.py L1305–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1305-L1306) `get_payment_requests_with_total_requested`
 
 **Tests cited** `TestPaymentOrder.test_payment_order_keeps_payment_request_status`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1474,7 +1486,7 @@ Before building a supplier journal the service selects the order rows whose `sup
 
 **Tests cited** `TestPaymentOrder.test_journal_entry_skips_rows_claimed_after_payment_order_was_loaded`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -1669,7 +1681,7 @@ Only submitted request orders offer journal creation. Query supplier and mode by
 
 **Evidence** [payment_order.js L47–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.js#L47-L52) `<module>`; [payment_order.js L117–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.js#L117-L168) `<module>`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2278,6 +2290,8 @@ When allowed companies restrict the user, exclude logs linked through `process_p
 
 **Evidence** [process_payment_reconciliation_log.py L17–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.py#L17-L29) `ProcessPaymentReconciliationLog`; [linked_company_permission.py L26–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/linked_company_permission.py#L26-L109) `<module>`; [hooks.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L364-L364) `<module>`; [hooks.py L385–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L385-L385) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-094"></a>
@@ -2346,7 +2360,7 @@ Company changes clear party and both accounts. Party type clears party. Party ch
 
 **Evidence** [process_payment_reconciliation.js L113–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.js#L113-L149) `<module>`; [party.py L511–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L524) `get_party_account`; [party.py L579–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L579-L593) `get_party_advance_account`; [party.py L570–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L570-L576) `check_account_permission`
 
-**Audit** round 1: incomplete, then corrected
+**Audit** round 1 (before the re-read): incomplete, then corrected
 
 ---
 
@@ -2626,7 +2640,7 @@ Difference = round(net × return rate) − round(net × row rate).
 
 **Evidence** [unreconcile_payment.py L154–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L154-L173) `UnreconcilePayment.cancel_legacy_return_exchange_journal`
 
-**Audit** round 1: faithful, then none-needed
+**Audit** round 1 (before the re-read): faithful, then none-needed
 
 ---
 
@@ -2807,6 +2821,8 @@ On refresh restrict types to Payment Entry and Journal Entry and names to submit
 
 **Evidence** [unreconcile_payment.js L4–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.js#L4-L39) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-pay-116"></a>
@@ -2827,7 +2843,7 @@ Payment Reconciliation is a working document that is never stored. When an insta
 
 **Evidence** [payment_reconciliation.py L72–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L72-L77) `PaymentReconciliation.__init__`; [payment_reconciliation.py L83–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L83-L109) `PaymentReconciliation.load_from_db`; [payment_reconciliation.py L111–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L111-L112) `PaymentReconciliation.save`; [payment_reconciliation.py L126–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L126-L127) `PaymentReconciliation.db_insert`; [payment_reconciliation.py L129–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L129-L130) `PaymentReconciliation.db_update`; [payment_reconciliation.py L132–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L132-L133) `PaymentReconciliation.delete`; [accounting_dimension.py L349–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L349-L382) `get_dimensions`; [payment_reconciliation.py L114–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L114-L124) `PaymentReconciliation`
 
-**Audit** round 1: inaccurate, then corrected
+**Audit** round 1 (before the re-read): inaccurate, then corrected
 
 ---
 
