@@ -12,17 +12,17 @@ Part 4 of 5 for [Items, item details lookup, prices, warehouses and stock settin
 
 <a id="e-stk-item-361"></a>
 
-### E-STK-ITEM-361 · Item Customer Detail fields beginning with customer_name
+### E-STK-ITEM-361 · Item Customer Detail fields: customer_name, customer_group, ref_code
 
 `data-model` · trigger `validate` · applies to Item Customer Detail · confidence high
 
-The link field `customer_name` is optional and refers to Customer. The link field `customer_group` is optional and refers to Customer Group. The data field `ref_code` is required.
+Item Customer Detail field definitions. The link field `customer_name` links to Customer. It is not mandatory. The link field `customer_group` links to Customer Group. It is not mandatory. The data field `ref_code` is defined. It is always mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_customer_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_customer_detail/item_customer_detail.py#L8-L8) `<module>`; [item_customer_detail.json L15–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_customer_detail/item_customer_detail.json#L15-L28) `<module>`; [item_customer_detail.json L29–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_customer_detail/item_customer_detail.json#L29-L37) `<module>`; [item_customer_detail.json L38–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_customer_detail/item_customer_detail.json#L38-L52) `<module>`
+**Evidence** [item_customer_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_customer_detail/item_customer_detail.py#L8-L8) `<module>`; [item_customer_detail.json L15–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_customer_detail/item_customer_detail.json#L15-L52) `<module>`
 
 ---
 
@@ -32,92 +32,87 @@ The link field `customer_name` is optional and refers to Customer. The link fiel
 
 `data-model` · trigger `validate` · applies to Item Default · confidence high
 
-The Item Default record is a child row and has no submission stage. No rename flag is enabled.
+Item Default is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L259–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L259-L259) `<module>`; [item_default.json L264–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L264-L264) `<module>`
+**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L259–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L259-L259) `<module>`; [item_default.json L272–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L272-L272) `<module>`; [item_default.json L267–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L267-L267) `<module>`; [item_default.json L269–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L269-L269) `<module>`; [item_default.json L270–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L270-L270) `<module>`
 
 ---
 
 <a id="e-stk-item-363"></a>
 
-### E-STK-ITEM-363 · Item Default fields beginning with company
+### E-STK-ITEM-363 · Item Default fields: company, default_warehouse, default_price_list and related
 
 `data-model` · trigger `validate` · applies to Item Default · confidence high
 
-The link field `company` is required and refers to Company. The link field `default_warehouse` is optional and refers to Warehouse. The link field `default_price_list` is optional and refers to Price List. The link field `buying_cost_center` is optional and refers to Cost Center. The link field `default_supplier` is optional and refers to Supplier.
+Item Default field definitions. The link field `company` links to Company. It is always mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `default_warehouse` links to Warehouse. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `default_price_list` links to Price List. It is not mandatory. The link field `buying_cost_center` links to Cost Center. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `default_supplier` links to Supplier. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L40–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L40-L48) `<module>`; [item_default.json L49–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L49-L57) `<module>`; [item_default.json L62–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L62-L70) `<module>`; [item_default.json L76–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L76-L84) `<module>`; [item_default.json L85–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L85-L91) `<module>`
+**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L40–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L40-L57) `<module>`; [item_default.json L62–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L62-L70) `<module>`; [item_default.json L76–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L76-L91) `<module>`
 
 ---
 
 <a id="e-stk-item-364"></a>
 
-### E-STK-ITEM-364 · Item Default fields beginning with expense_account
+### E-STK-ITEM-364 · Item Default fields: expense_account, selling_cost_center, income_account and related
 
 `data-model` · trigger `validate` · applies to Item Default · confidence high
 
-The link field `expense_account` is optional and refers to Account. The link field `selling_cost_center` is optional and refers to Cost Center. The link field `income_account` is optional and refers to Account. The link field `default_discount_account` is optional and refers to Account. The link field `default_provisional_account` is optional and refers to Account.
+Item Default field definitions. The link field `expense_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `selling_cost_center` links to Cost Center. It is not mandatory. The link field `income_account` links to Account. It is not mandatory. The link field `default_discount_account` links to Account. It is not mandatory. The link field `default_provisional_account` links to Account. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L96–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L96-L104) `<module>`; [item_default.json L110–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L110-L117) `<module>`; [item_default.json L122–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L122-L129) `<module>`; [item_default.json L130–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L130-L135) `<module>`; [item_default.json L136–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L136-L142) `<module>`
+**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L96–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L96-L104) `<module>`; [item_default.json L110–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L110-L117) `<module>`; [item_default.json L122–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L122-L142) `<module>`
 
 ---
 
 <a id="e-stk-item-365"></a>
 
-### E-STK-ITEM-365 · Item Default fields beginning with deferred_expense_account
+### E-STK-ITEM-365 · Item Default fields: deferred_expense_account, deferred_revenue_account, default_cogs_account and related
 
 `data-model` · trigger `validate` · applies to Item Default · confidence high
 
-The link field `deferred_expense_account` is optional and refers to Account. Display depends on `parent.enable_deferred_expense`. The link field `deferred_revenue_account` is optional and refers to Account. Display depends on `parent.enable_deferred_revenue`. The link field `default_cogs_account` is optional and refers to Account. The link field `purchase_expense_account` is optional and refers to Account. The link field `purchase_expense_contra_account` is optional and refers to Account.
-
-**Conditions**
-
-- The link field `deferred_expense_account` is optional and refers to Account. Display depends on `parent.enable_deferred_expense`.
-- The link field `deferred_revenue_account` is optional and refers to Account. Display depends on `parent.enable_deferred_revenue`.
+Item Default field definitions. The link field `deferred_expense_account` links to Account. It is not mandatory. It is shown only when `enable_deferred_expense` of the parent record. User-permission restrictions on the linked records are not applied to this field. The link field `deferred_revenue_account` links to Account. It is not mandatory. It is shown only when `enable_deferred_revenue` of the parent record. The link field `default_cogs_account` links to Account. It is not mandatory. The link field `purchase_expense_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `purchase_expense_contra_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L148–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L148-L157) `<module>`; [item_default.json L158–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L158-L166) `<module>`; [item_default.json L180–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L180-L187) `<module>`; [item_default.json L188–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L188-L196) `<module>`; [item_default.json L197–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L197-L204) `<module>`
+**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L148–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L148-L166) `<module>`; [item_default.json L180–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L180-L204) `<module>`
 
 ---
 
 <a id="e-stk-item-366"></a>
 
-### E-STK-ITEM-366 · Item Default fields beginning with expenses_added_to_stock_account
+### E-STK-ITEM-366 · Item Default fields: expenses_added_to_stock_account, expenses_added_to_stock_contra_account, purchase_price_variance_account and related
 
 `data-model` · trigger `validate` · applies to Item Default · confidence high
 
-The link field `expenses_added_to_stock_account` is optional and refers to Account. The link field `expenses_added_to_stock_contra_account` is optional and refers to Account. The link field `purchase_price_variance_account` is optional and refers to Account. The link field `manufacturing_variance_account` is optional and refers to Account. The link field `default_inventory_account` is optional and refers to Account.
+Item Default field definitions. The link field `expenses_added_to_stock_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `expenses_added_to_stock_contra_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `purchase_price_variance_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `manufacturing_variance_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `default_inventory_account` links to Account. It is not mandatory. User-permission restrictions on the linked records are not applied to this field.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L205–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L205-L213) `<module>`; [item_default.json L214–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L214-L222) `<module>`; [item_default.json L223–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L223-L231) `<module>`; [item_default.json L232–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L232-L240) `<module>`; [item_default.json L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L241-L249) `<module>`
+**Evidence** [item_default.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.py#L8-L8) `<module>`; [item_default.json L205–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_default/item_default.json#L205-L249) `<module>`
 
 ---
 
 <a id="e-stk-item-367"></a>
 
-### E-STK-ITEM-367 · Item Default fields beginning with inventory_account_currency
+### E-STK-ITEM-367 · Item Default fields: inventory_account_currency
 
 `data-model` · trigger `validate` · applies to Item Default · confidence high
 
-The link field `inventory_account_currency` is optional and refers to Currency. Its metadata marks it as read-only. It fetches `default_inventory_account.account_currency`.
+Item Default field definitions. The link field `inventory_account_currency` links to Currency. It is not mandatory. It is read-only on forms. Its value is copied from `account_currency` of the record selected in `default_inventory_account`.
 
 **Porting notes**
 
@@ -131,15 +126,15 @@ The link field `inventory_account_currency` is optional and refers to Currency. 
 
 ### E-STK-ITEM-368 · Item Lead Time identity
 
-`data-model` · trigger `validate` · applies to Item Lead Time · confidence high
+`naming` · trigger `validate` · applies to Item Lead Time · confidence high
 
-The Item Lead Time record is a standalone document and has no submission stage. The naming field is `item_code`. Metadata permits renaming.
+Item Lead Time is a standalone record. It has no submit step. The definition names each record after the value of `item_code`. Users may rename a record. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_lead_time.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.py#L15-L15) `<module>`; [item_lead_time.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L4-L4) `<module>`; [item_lead_time.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L3-L3) `<module>`; [item_lead_time.json L192–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L192-L192) `<module>`
+**Evidence** [item_lead_time.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.py#L15-L15) `<module>`; [item_lead_time.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L4-L4) `<module>`; [item_lead_time.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L3-L3) `<module>`; [item_lead_time.json L252–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L252-L252) `<module>`; [item_lead_time.json L253–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L253-L253) `<module>`
 
 ---
 
@@ -149,7 +144,7 @@ The Item Lead Time record is a standalone document and has no submission stage. 
 
 `permission` · trigger `called-by:has_permission` · applies to Item Lead Time · confidence high
 
-For Item Lead Time, the configured grants for System Manager, Manufacturing Manager, Item Manager are create, delete, email, export, print, read, report, share, write at permission level 0. For Item Lead Time, the configured grants for Stock Manager, Manufacturing User are email, export, print, read, report, share at permission level 0.
+Item Lead Time permissions. At permission level 0, System Manager, Manufacturing Manager, Item Manager are each granted: read, write, create, delete, report, export, share, print, email. At permission level 0, Stock Manager, Manufacturing User are each granted: read, report, export, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -161,11 +156,11 @@ For Item Lead Time, the configured grants for System Manager, Manufacturing Mana
 
 <a id="e-stk-item-370"></a>
 
-### E-STK-ITEM-370 · Item Lead Time fields beginning with item_code
+### E-STK-ITEM-370 · Item Lead Time fields: item_code, item_name, buffer_time and related
 
 `data-model` · trigger `validate` · applies to Item Lead Time · confidence high
 
-The link field `item_code` is optional and refers to Item. Its metadata marks it as unique. The data field `item_name` is optional. Its metadata marks it as read-only. It fetches `item_code.item_name`. The int field `buffer_time` is optional. Its metadata marks it as nonnegative. The int field `no_of_shift` is optional with default `1`. Its metadata marks it as nonnegative. The int field `manufacturing_time_in_mins` is optional. Its metadata marks it as nonnegative.
+Item Lead Time field definitions. The link field `item_code` links to Item. It is not mandatory. Its value must be unique across records. The data field `item_name` is defined. It is not mandatory. It is read-only on forms. Its value is copied from `item_name` of the record selected in `item_code`. The integer field `buffer_time` is defined. It is not mandatory. Negative values are not accepted. The integer field `no_of_shift` is defined. It is not mandatory. Its default is `1`. Negative values are not accepted. The integer field `manufacturing_time_in_mins` is defined. It is not mandatory. Negative values are not accepted.
 
 **Porting notes**
 
@@ -177,27 +172,27 @@ The link field `item_code` is optional and refers to Item. Its metadata marks it
 
 <a id="e-stk-item-371"></a>
 
-### E-STK-ITEM-371 · Item Lead Time fields beginning with total_workstation_time
+### E-STK-ITEM-371 · Item Lead Time fields: total_workstation_time, daily_yield, capacity_per_day and related
 
 `data-model` · trigger `validate` · applies to Item Lead Time · confidence high
 
-The int field `total_workstation_time` is optional. The percent field `daily_yield` is optional with default `90`. Its metadata marks it as nonnegative. The int field `capacity_per_day` is optional. The int field `no_of_units_produced` is optional. The int field `purchase_time` is optional. Its metadata marks it as nonnegative.
+Item Lead Time field definitions. The integer field `total_workstation_time` is defined. It is not mandatory. The percentage field `daily_yield` is defined. It is not mandatory. Its default is `90`. Negative values are not accepted. The integer field `capacity_per_day` is defined. It is not mandatory. The integer field `no_of_units_produced` is defined. It is not mandatory. The integer field `purchase_time` is defined. It is not mandatory. Negative values are not accepted.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_lead_time.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.py#L15-L15) `<module>`; [item_lead_time.json L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L99-L104) `<module>`; [item_lead_time.json L105–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L105-L112) `<module>`; [item_lead_time.json L113–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L113-L119) `<module>`; [item_lead_time.json L120–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L120-L125) `<module>`; [item_lead_time.json L126–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L126-L133) `<module>`
+**Evidence** [item_lead_time.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.py#L15-L15) `<module>`; [item_lead_time.json L99–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_lead_time/item_lead_time.json#L99-L133) `<module>`
 
 ---
 
 <a id="e-stk-item-372"></a>
 
-### E-STK-ITEM-372 · Item Lead Time fields beginning with shift_time_in_hours
+### E-STK-ITEM-372 · Item Lead Time fields: shift_time_in_hours, no_of_workstations, stock_uom
 
 `data-model` · trigger `validate` · applies to Item Lead Time · confidence high
 
-The int field `shift_time_in_hours` is optional. Its metadata marks it as nonnegative. The int field `no_of_workstations` is optional. Its metadata marks it as nonnegative. The link field `stock_uom` is optional and refers to UOM. Its metadata marks it as read-only. It fetches `item_code.stock_uom`.
+Item Lead Time field definitions. The integer field `shift_time_in_hours` is defined. It is not mandatory. Negative values are not accepted. The integer field `no_of_workstations` is defined. It is not mandatory. Negative values are not accepted. The link field `stock_uom` links to UOM. It is not mandatory. It is read-only on forms. Its value is copied from `stock_uom` of the record selected in `item_code`.
 
 **Porting notes**
 
@@ -213,13 +208,13 @@ The int field `shift_time_in_hours` is optional. Its metadata marks it as nonneg
 
 `data-model` · trigger `validate` · applies to Item Manufacturer · confidence high
 
-The Item Manufacturer record is a standalone document and has no submission stage. No rename flag is enabled.
+Item Manufacturer is a standalone record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Records can be bulk imported. Records are titled by `item_code`. Lists sort by `creation` in `ASC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_manufacturer.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.py#L12-L12) `<module>`; [item_manufacturer.json L71–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L71-L71) `<module>`
+**Evidence** [item_manufacturer.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.py#L12-L12) `<module>`; [item_manufacturer.json L116–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L116-L116) `<module>`; [item_manufacturer.json L111–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L111-L111) `<module>`; [item_manufacturer.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L3-L3) `<module>`; [item_manufacturer.json L115–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L115-L115) `<module>`; [item_manufacturer.json L112–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L112-L112) `<module>`; [item_manufacturer.json L113–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L113-L113) `<module>`
 
 ---
 
@@ -229,7 +224,7 @@ The Item Manufacturer record is a standalone document and has no submission stag
 
 `permission` · trigger `called-by:has_permission` · applies to Item Manufacturer · confidence high
 
-For Item Manufacturer, the configured grants for Stock User, Stock Manager, Item Manager are create, delete, email, export, print, read, report, share, write at permission level 0.
+Item Manufacturer permissions. At permission level 0, Stock User, Stock Manager, Item Manager are each granted: read, write, create, delete, report, export, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -241,27 +236,27 @@ For Item Manufacturer, the configured grants for Stock User, Stock Manager, Item
 
 <a id="e-stk-item-375"></a>
 
-### E-STK-ITEM-375 · Item Manufacturer fields beginning with manufacturer
+### E-STK-ITEM-375 · Item Manufacturer fields: manufacturer, manufacturer_part_no, item_code and related
 
 `data-model` · trigger `validate` · applies to Item Manufacturer · confidence high
 
-The link field `manufacturer` is required and refers to Manufacturer. The data field `manufacturer_part_no` is required. The link field `item_code` is required and refers to Item. The data field `item_name` is optional. Its metadata marks it as read-only. It fetches `item_code.item_name`. The small text field `description` is optional. Its metadata marks it as read-only. It fetches `item_code.description`.
+Item Manufacturer field definitions. The link field `manufacturer` links to Manufacturer. It is always mandatory. The data field `manufacturer_part_no` is defined. It is always mandatory. The link field `item_code` links to Item. It is always mandatory. The data field `item_name` is defined. It is not mandatory. It is read-only on forms. Its value is copied from `item_name` of the record selected in `item_code`. The small text field `description` is defined. It is not mandatory. It is read-only on forms. Its value is copied from `description` of the record selected in `item_code`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_manufacturer.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.py#L12-L12) `<module>`; [item_manufacturer.json L18–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L18-L25) `<module>`; [item_manufacturer.json L26–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L26-L32) `<module>`; [item_manufacturer.json L33–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L33-L39) `<module>`; [item_manufacturer.json L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L40-L46) `<module>`; [item_manufacturer.json L51–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L51-L57) `<module>`
+**Evidence** [item_manufacturer.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.py#L12-L12) `<module>`; [item_manufacturer.json L18–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L18-L46) `<module>`; [item_manufacturer.json L51–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.json#L51-L57) `<module>`
 
 ---
 
 <a id="e-stk-item-376"></a>
 
-### E-STK-ITEM-376 · Item Manufacturer fields beginning with is_default
+### E-STK-ITEM-376 · Item Manufacturer fields: is_default
 
 `data-model` · trigger `validate` · applies to Item Manufacturer · confidence high
 
-The following field requirements apply to Item Manufacturer. The check field `is_default` is optional with default `0`.
+Item Manufacturer field definitions. The check box field `is_default` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
@@ -275,15 +270,15 @@ The following field requirements apply to Item Manufacturer. The check field `is
 
 ### E-STK-ITEM-377 · Item Price identity
 
-`data-model` · trigger `validate` · applies to Item Price · confidence high
+`naming` · trigger `validate` · applies to Item Price · confidence high
 
-The Item Price record is a standalone document and has no submission stage. The framework assigns a random key. No rename flag is enabled.
+Item Price is a standalone record. It has no submit step. The definition gives each record a random `hash` name. Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Records can be bulk imported. Records are titled by `item_name`. Lists sort by `creation` in `ASC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L4-L4) `<module>`; [item_price.json L233–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L233-L233) `<module>`
+**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L4-L4) `<module>`; [item_price.json L270–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L270-L270) `<module>`; [item_price.json L264–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L264-L264) `<module>`; [item_price.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L3-L3) `<module>`; [item_price.json L269–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L269-L269) `<module>`; [item_price.json L266–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L266-L266) `<module>`; [item_price.json L267–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L267-L267) `<module>`
 
 ---
 
@@ -293,7 +288,7 @@ The Item Price record is a standalone document and has no submission stage. The 
 
 `permission` · trigger `called-by:has_permission` · applies to Item Price · confidence high
 
-For Item Price, the configured grants for Sales Master Manager, Purchase Master Manager are create, delete, email, export, import, print, read, report, share, write at permission level 0.
+Item Price permissions. At permission level 0, Sales Master Manager, Purchase Master Manager are each granted: read, write, create, delete, report, export, import, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -305,70 +300,65 @@ For Item Price, the configured grants for Sales Master Manager, Purchase Master 
 
 <a id="e-stk-item-379"></a>
 
-### E-STK-ITEM-379 · Item Price fields beginning with item_code
+### E-STK-ITEM-379 · Item Price fields: item_code, uom, packing_unit and related
 
 `data-model` · trigger `validate` · applies to Item Price · confidence high
 
-The link field `item_code` is required and refers to Item. The link field `uom` is required and refers to UOM. It fetches `item_code.stock_uom`. The int field `packing_unit` is optional with default `0`. The data field `item_name` is optional. Its metadata marks it as read-only. The link field `brand` is optional and refers to Brand. Its metadata marks it as read-only. It fetches `item_code.brand`.
+Item Price field definitions. The link field `item_code` links to Item. It is always mandatory. The link field `uom` links to UOM. It is always mandatory. Its value is copied from `stock_uom` of the record selected in `item_code`, only while this field is empty. The integer field `packing_unit` is defined. It is not mandatory. Its default is `0`. The data field `item_name` is defined. It is not mandatory. It is read-only on forms. The link field `brand` links to Brand. It is not mandatory. It is read-only on forms. Its value is copied from `brand` of the record selected in `item_code`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L41–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L41-L54) `<module>`; [item_price.json L55–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L55-L63) `<module>`; [item_price.json L64–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L64-L70) `<module>`; [item_price.json L75–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L75-L81) `<module>`; [item_price.json L82–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L82-L90) `<module>`
+**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L41–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L41-L70) `<module>`; [item_price.json L75–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L75-L90) `<module>`
 
 ---
 
 <a id="e-stk-item-380"></a>
 
-### E-STK-ITEM-380 · Item Price fields beginning with item_description
+### E-STK-ITEM-380 · Item Price fields: item_description, price_list, customer and related
 
 `data-model` · trigger `validate` · applies to Item Price · confidence high
 
-The text editor field `item_description` is optional. Its metadata marks it as read-only. The link field `price_list` is required and refers to Price List. The link field `customer` is optional and refers to Customer. Display depends on `doc.selling` equals 1. The link field `supplier` is optional and refers to Supplier. Display depends on `doc.buying` equals 1. The check field `buying` is optional with default `0`. Its metadata marks it as read-only.
-
-**Conditions**
-
-- The link field `customer` is optional and refers to Customer. Display depends on `doc.selling` equals 1.
-- The link field `supplier` is optional and refers to Supplier. Display depends on `doc.buying` equals 1.
+Item Price field definitions. The rich text field `item_description` is defined. It is not mandatory. It is read-only on forms. The link field `price_list` links to Price List. It is always mandatory. The link field `customer` links to Customer. It is not mandatory. It is shown only when `selling` equals 1. The link field `supplier` links to Supplier. It is not mandatory. It is shown only when `buying` equals 1. The check box field `buying` is defined. It is not mandatory. Its default is `0`. It is read-only on forms.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L91–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L91-L96) `<module>`; [item_price.json L103–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L103-L113) `<module>`; [item_price.json L114–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L114-L121) `<module>`; [item_price.json L122–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L122-L128) `<module>`; [item_price.json L133–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L133-L139) `<module>`
+**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L91–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L91-L96) `<module>`; [item_price.json L103–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L103-L128) `<module>`; [item_price.json L133–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L133-L139) `<module>`
 
 ---
 
 <a id="e-stk-item-381"></a>
 
-### E-STK-ITEM-381 · Item Price fields beginning with selling
+### E-STK-ITEM-381 · Item Price fields: selling, currency, price_list_rate and related
 
 `data-model` · trigger `validate` · applies to Item Price · confidence high
 
-The check field `selling` is optional with default `0`. Its metadata marks it as read-only. The link field `currency` is optional and refers to Currency. Its metadata marks it as read-only. It fetches `price_list.currency`. The currency field `price_list_rate` is required and uses `currency`. The date field `valid_from` is optional with default `Today`. The int field `lead_time_days` is optional with default `0`.
+Item Price field definitions. The check box field `selling` is defined. It is not mandatory. Its default is `0`. It is read-only on forms. The link field `currency` links to Currency. It is not mandatory. It is read-only on forms. Its value is copied from `currency` of the record selected in `price_list`. The currency field `price_list_rate` is expressed in the currency given by `currency`. It is always mandatory. The date field `valid_from` is defined. It is not mandatory. Its default is `Today`. The integer field `lead_time_days` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L140–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L140-L146) `<module>`; [item_price.json L152–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L152-L160) `<module>`; [item_price.json L165–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L165-L176) `<module>`; [item_price.json L181–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L181-L186) `<module>`; [item_price.json L187–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L187-L192) `<module>`
+**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L140–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L140-L146) `<module>`; [item_price.json L152–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L152-L160) `<module>`; [item_price.json L165–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L165-L176) `<module>`; [item_price.json L181–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L181-L192) `<module>`
 
 ---
 
 <a id="e-stk-item-382"></a>
 
-### E-STK-ITEM-382 · Item Price fields beginning with valid_upto
+### E-STK-ITEM-382 · Item Price fields: valid_upto, note, reference and related
 
 `data-model` · trigger `validate` · applies to Item Price · confidence high
 
-The date field `valid_upto` is optional. The text field `note` is optional. The data field `reference` is optional. The link field `batch_no` is optional and refers to Batch.
+Item Price field definitions. The date field `valid_upto` is defined. It is not mandatory. The text field `note` is defined. It is not mandatory. The data field `reference` is defined. It is not mandatory. The link field `batch_no` links to Batch. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L197–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L197-L201) `<module>`; [item_price.json L206–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L206-L210) `<module>`; [item_price.json L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L211-L217) `<module>`; [item_price.json L218–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L218-L223) `<module>`
+**Evidence** [item_price.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.py#L16-L16) `<module>`; [item_price.json L197–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L197-L201) `<module>`; [item_price.json L206–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_price/item_price.json#L206-L223) `<module>`
 
 ---
 
@@ -376,57 +366,47 @@ The date field `valid_upto` is optional. The text field `note` is optional. The 
 
 ### E-STK-ITEM-383 · Item Quality Inspection Parameter identity
 
-`data-model` · trigger `validate` · applies to Item Quality Inspection Parameter · confidence high
+`naming` · trigger `validate` · applies to Item Quality Inspection Parameter · confidence high
 
-The Item Quality Inspection Parameter record is a child row and has no submission stage. The framework assigns a random key. No rename flag is enabled.
+Item Quality Inspection Parameter is a child table: its rows exist only inside a parent record. It has no submit step. The definition gives each record a random `hash` name. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_quality_inspection_parameter.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.py#L8-L8) `<module>`; [item_quality_inspection_parameter.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L3-L3) `<module>`; [item_quality_inspection_parameter.json L91–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L91-L91) `<module>`; [item_quality_inspection_parameter.json L96–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L96-L96) `<module>`
+**Evidence** [item_quality_inspection_parameter.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.py#L8-L8) `<module>`; [item_quality_inspection_parameter.json L91–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L91-L91) `<module>`; [item_quality_inspection_parameter.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L3-L3) `<module>`; [item_quality_inspection_parameter.json L99–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L99-L99) `<module>`; [item_quality_inspection_parameter.json L100–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L100-L100) `<module>`
 
 ---
 
 <a id="e-stk-item-384"></a>
 
-### E-STK-ITEM-384 · Item Quality Inspection Parameter fields beginning with specification
+### E-STK-ITEM-384 · Item Quality Inspection Parameter fields: specification, value, acceptance_formula and related
 
 `data-model` · trigger `validate` · applies to Item Quality Inspection Parameter · confidence high
 
-The link field `specification` is required and refers to Quality Inspection Parameter. The data field `value` is optional. Display depends on (not `doc.formula_based_criteria` and not `doc.numeric`). The code field `acceptance_formula` is optional and uses `PythonExpression`. Display depends on `formula_based_criteria`. The check field `formula_based_criteria` is optional with default `0`. The float field `min_value` is optional. Display depends on (not `doc.formula_based_criteria` and `doc.numeric`).
-
-**Conditions**
-
-- The data field `value` is optional. Display depends on (not `doc.formula_based_criteria` and not `doc.numeric`).
-- The code field `acceptance_formula` is optional and uses `PythonExpression`. Display depends on `formula_based_criteria`.
-- The float field `min_value` is optional. Display depends on (not `doc.formula_based_criteria` and `doc.numeric`).
+Item Quality Inspection Parameter field definitions. The link field `specification` links to Quality Inspection Parameter. It is always mandatory. The data field `value` is defined. It is not mandatory. It is shown only when (not `formula_based_criteria` and not `numeric`). The code field `acceptance_formula` holds an expression of type `PythonExpression`. It is not mandatory. It is shown only when the field `formula_based_criteria` has a value. The check box field `formula_based_criteria` is defined. It is not mandatory. Its default is `0`. The float field `min_value` is defined. It is not mandatory. It is shown only when (not `formula_based_criteria` and `numeric`).
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_quality_inspection_parameter.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.py#L8-L8) `<module>`; [item_quality_inspection_parameter.json L20–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L20-L31) `<module>`; [item_quality_inspection_parameter.json L32–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L32-L40) `<module>`; [item_quality_inspection_parameter.json L45–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L45-L52) `<module>`; [item_quality_inspection_parameter.json L53–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L53-L58) `<module>`; [item_quality_inspection_parameter.json L59–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L59-L65) `<module>`
+**Evidence** [item_quality_inspection_parameter.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.py#L8-L8) `<module>`; [item_quality_inspection_parameter.json L20–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L20-L40) `<module>`; [item_quality_inspection_parameter.json L45–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L45-L65) `<module>`
 
 ---
 
 <a id="e-stk-item-385"></a>
 
-### E-STK-ITEM-385 · Item Quality Inspection Parameter fields beginning with max_value
+### E-STK-ITEM-385 · Item Quality Inspection Parameter fields: max_value, numeric, parameter_group
 
 `data-model` · trigger `validate` · applies to Item Quality Inspection Parameter · confidence high
 
-The float field `max_value` is optional. Display depends on (not `doc.formula_based_criteria` and `doc.numeric`). The check field `numeric` is optional with default `1`. The link field `parameter_group` is optional and refers to Quality Inspection Parameter Group. Its metadata marks it as read-only. It fetches `specification.parameter_group`.
-
-**Conditions**
-
-- The float field `max_value` is optional. Display depends on (not `doc.formula_based_criteria` and `doc.numeric`).
+Item Quality Inspection Parameter field definitions. The float field `max_value` is defined. It is not mandatory. It is shown only when (not `formula_based_criteria` and `numeric`). The check box field `numeric` is defined. It is not mandatory. Its default is `1`. The link field `parameter_group` links to Quality Inspection Parameter Group. It is not mandatory. It is read-only on forms. Its value is copied from `parameter_group` of the record selected in `specification`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_quality_inspection_parameter.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.py#L8-L8) `<module>`; [item_quality_inspection_parameter.json L66–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L66-L72) `<module>`; [item_quality_inspection_parameter.json L73–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L73-L80) `<module>`; [item_quality_inspection_parameter.json L81–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L81-L88) `<module>`
+**Evidence** [item_quality_inspection_parameter.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.py#L8-L8) `<module>`; [item_quality_inspection_parameter.json L66–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json#L66-L88) `<module>`
 
 ---
 
@@ -434,31 +414,31 @@ The float field `max_value` is optional. Display depends on (not `doc.formula_ba
 
 ### E-STK-ITEM-386 · Item Reorder identity
 
-`data-model` · trigger `validate` · applies to Item Reorder · confidence high
+`naming` · trigger `validate` · applies to Item Reorder · confidence high
 
-The Item Reorder record is a child row and has no submission stage. The framework assigns a random key. No rename flag is enabled.
+Item Reorder is a child table: its rows exist only inside a parent record. It has no submit step. The definition gives each record a random `hash` name. Renaming is not enabled. Users cannot create it directly from a list. Lists sort by `creation` in `ASC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_reorder.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.py#L10-L10) `<module>`; [item_reorder.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L4-L4) `<module>`; [item_reorder.json L65–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L65-L65) `<module>`; [item_reorder.json L70–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L70-L70) `<module>`
+**Evidence** [item_reorder.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.py#L10-L10) `<module>`; [item_reorder.json L65–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L65-L65) `<module>`; [item_reorder.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L4-L4) `<module>`; [item_reorder.json L64–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L64-L64) `<module>`; [item_reorder.json L75–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L75-L75) `<module>`; [item_reorder.json L76–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L76-L76) `<module>`
 
 ---
 
 <a id="e-stk-item-387"></a>
 
-### E-STK-ITEM-387 · Item Reorder fields beginning with warehouse_group
+### E-STK-ITEM-387 · Item Reorder fields: warehouse_group, warehouse, warehouse_reorder_level and related
 
 `data-model` · trigger `validate` · applies to Item Reorder · confidence high
 
-The link field `warehouse_group` is optional and refers to Warehouse. The link field `warehouse` is required and refers to Warehouse. The float field `warehouse_reorder_level` is optional. Its metadata marks it as nonnegative. The float field `warehouse_reorder_qty` is optional. Its metadata marks it as nonnegative. The select field `material_request_type` is required and offers `Purchase`, `Transfer`, `Material Issue`, `Manufacture`.
+Item Reorder field definitions. The link field `warehouse_group` links to Warehouse. It is not mandatory. User-permission restrictions on the linked records are not applied to this field. The link field `warehouse` links to Warehouse. It is always mandatory. User-permission restrictions on the linked records are not applied to this field. The float field `warehouse_reorder_level` is defined. It is not mandatory. Negative values are not accepted. The float field `warehouse_reorder_qty` is defined. It is not mandatory. Negative values are not accepted. The select field `material_request_type` offers `Purchase`, `Transfer`, `Material Issue`, `Manufacture`. It is always mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_reorder.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.py#L10-L10) `<module>`; [item_reorder.json L18–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L18-L26) `<module>`; [item_reorder.json L27–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L27-L36) `<module>`; [item_reorder.json L37–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L37-L44) `<module>`; [item_reorder.json L45–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L45-L52) `<module>`; [item_reorder.json L53–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L53-L61) `<module>`
+**Evidence** [item_reorder.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.py#L10-L10) `<module>`; [item_reorder.json L18–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_reorder/item_reorder.json#L18-L61) `<module>`
 
 ---
 
@@ -466,15 +446,15 @@ The link field `warehouse_group` is optional and refers to Warehouse. The link f
 
 ### E-STK-ITEM-388 · Item Standard Cost identity
 
-`data-model` · trigger `validate` · applies to Item Standard Cost · confidence high
+`naming` · trigger `validate` · applies to Item Standard Cost · confidence high
 
-The Item Standard Cost record is a standalone document and supports submission. The naming series determines the identifier. No rename flag is enabled.
+Item Standard Cost is a standalone record. It can be submitted and so follows the draft, submitted and cancelled lifecycle. The record name is generated from the chosen `naming_series` value. Renaming is not enabled. Changes to records are tracked in a version history. Records can be bulk imported. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_standard_cost.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L15-L15) `<module>`; [item_standard_cost.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L4-L4) `<module>`; [item_standard_cost.json L98–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L98-L98) `<module>`; [item_standard_cost.json L103–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L103-L103) `<module>`
+**Evidence** [item_standard_cost.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L15-L15) `<module>`; [item_standard_cost.json L98–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L98-L98) `<module>`; [item_standard_cost.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L4-L4) `<module>`; [item_standard_cost.json L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L139-L139) `<module>`; [item_standard_cost.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L3-L3) `<module>`; [item_standard_cost.json L136–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L136-L136) `<module>`; [item_standard_cost.json L137–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L137-L137) `<module>`
 
 ---
 
@@ -484,7 +464,7 @@ The Item Standard Cost record is a standalone document and supports submission. 
 
 `permission` · trigger `called-by:has_permission` · applies to Item Standard Cost · confidence high
 
-For Item Standard Cost, the configured grants for Stock Manager, Accounts Manager are cancel, create, delete, email, export, print, read, report, share, submit, write at permission level 0.
+Item Standard Cost permissions. At permission level 0, Stock Manager, Accounts Manager are each granted: read, write, create, delete, submit, cancel, report, export, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -496,33 +476,33 @@ For Item Standard Cost, the configured grants for Stock Manager, Accounts Manage
 
 <a id="e-stk-item-390"></a>
 
-### E-STK-ITEM-390 · Item Standard Cost fields beginning with naming_series
+### E-STK-ITEM-390 · Item Standard Cost fields: naming_series, item_code, company and related
 
 `data-model` · trigger `validate` · applies to Item Standard Cost · confidence high
 
-The select field `naming_series` is required and offers `ISC-.YYYY.-` with default `ISC-.YYYY.-`. Its metadata marks it as set only once. The link field `item_code` is required and refers to Item. The link field `company` is required and refers to Company. The currency field `standard_rate` is required and uses `Company:company:default_currency`. The date field `effective_date` is required with default `Today`.
+Item Standard Cost field definitions. The select field `naming_series` offers `ISC-.YYYY.-`. It is always mandatory. Its default is `ISC-.YYYY.-`. It can be set once and cannot be changed afterwards. The link field `item_code` links to Item. It is always mandatory. The link field `company` links to Company. It is always mandatory. The currency field `standard_rate` is expressed in the currency given by `Company:company:default_currency`. It is always mandatory. The date field `effective_date` is defined. It is always mandatory. Its default is `Today`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_standard_cost.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L15-L15) `<module>`; [item_standard_cost.json L22–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L22-L30) `<module>`; [item_standard_cost.json L31–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L31-L40) `<module>`; [item_standard_cost.json L41–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L41-L50) `<module>`; [item_standard_cost.json L55–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L55-L62) `<module>`; [item_standard_cost.json L63–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L63-L70) `<module>`
+**Evidence** [item_standard_cost.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L15-L15) `<module>`; [item_standard_cost.json L22–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L22-L50) `<module>`; [item_standard_cost.json L55–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L55-L70) `<module>`
 
 ---
 
 <a id="e-stk-item-391"></a>
 
-### E-STK-ITEM-391 · Item Standard Cost fields beginning with revaluation_entry
+### E-STK-ITEM-391 · Item Standard Cost fields: revaluation_entry, amended_from
 
 `data-model` · trigger `validate` · applies to Item Standard Cost · confidence high
 
-The link field `revaluation_entry` is optional and refers to Stock Reconciliation. Its metadata marks it as read-only. The link field `amended_from` is optional and refers to Item Standard Cost. Its metadata marks it as read-only.
+Item Standard Cost field definitions. The link field `revaluation_entry` links to Stock Reconciliation. It is not mandatory. It is read-only on forms. It is not carried over when the record is duplicated. The link field `amended_from` links to Item Standard Cost. It is not mandatory. It is read-only on forms. It is not carried over when the record is duplicated.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_standard_cost.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L15-L15) `<module>`; [item_standard_cost.json L76–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L76-L84) `<module>`; [item_standard_cost.json L85–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L85-L94) `<module>`
+**Evidence** [item_standard_cost.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L15-L15) `<module>`; [item_standard_cost.json L76–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.json#L76-L94) `<module>`
 
 ---
 
@@ -532,29 +512,29 @@ The link field `revaluation_entry` is optional and refers to Stock Reconciliatio
 
 `data-model` · trigger `validate` · applies to Item Supplier · confidence high
 
-The Item Supplier record is a child row and has no submission stage. No rename flag is enabled.
+Item Supplier is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Changes to records are tracked in a version history. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_supplier.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.py#L8-L8) `<module>`; [item_supplier.json L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L36-L36) `<module>`; [item_supplier.json L41–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L41-L41) `<module>`
+**Evidence** [item_supplier.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.py#L8-L8) `<module>`; [item_supplier.json L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L36-L36) `<module>`; [item_supplier.json L48–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L48-L48) `<module>`; [item_supplier.json L45–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L45-L45) `<module>`; [item_supplier.json L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L46-L46) `<module>`
 
 ---
 
 <a id="e-stk-item-393"></a>
 
-### E-STK-ITEM-393 · Item Supplier fields beginning with supplier
+### E-STK-ITEM-393 · Item Supplier fields: supplier, supplier_part_no
 
 `data-model` · trigger `validate` · applies to Item Supplier · confidence high
 
-The link field `supplier` is required and refers to Supplier. The data field `supplier_part_no` is optional.
+Item Supplier field definitions. The link field `supplier` links to Supplier. It is always mandatory. The data field `supplier_part_no` is defined. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_supplier.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.py#L8-L8) `<module>`; [item_supplier.json L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L13-L20) `<module>`; [item_supplier.json L21–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L21-L29) `<module>`
+**Evidence** [item_supplier.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.py#L8-L8) `<module>`; [item_supplier.json L13–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_supplier/item_supplier.json#L13-L29) `<module>`
 
 ---
 
@@ -564,29 +544,29 @@ The link field `supplier` is required and refers to Supplier. The data field `su
 
 `data-model` · trigger `validate` · applies to Item Tax · confidence high
 
-The Item Tax record is a child row and has no submission stage. No rename flag is enabled.
+Item Tax is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_tax.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.py#L8-L8) `<module>`; [item_tax.json L54–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L54-L54) `<module>`; [item_tax.json L59–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L59-L59) `<module>`
+**Evidence** [item_tax.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.py#L8-L8) `<module>`; [item_tax.json L54–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L54-L54) `<module>`; [item_tax.json L62–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L62-L62) `<module>`; [item_tax.json L63–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L63-L63) `<module>`
 
 ---
 
 <a id="e-stk-item-395"></a>
 
-### E-STK-ITEM-395 · Item Tax fields beginning with item_tax_template
+### E-STK-ITEM-395 · Item Tax fields: item_tax_template, tax_category, valid_from and related
 
 `data-model` · trigger `validate` · applies to Item Tax · confidence high
 
-The link field `item_tax_template` is required and refers to Item Tax Template. The link field `tax_category` is optional and refers to Tax Category. The date field `valid_from` is optional. The float field `maximum_net_rate` is optional. The float field `minimum_net_rate` is optional.
+Item Tax field definitions. The link field `item_tax_template` links to Item Tax Template. It is always mandatory. The link field `tax_category` links to Tax Category. It is not mandatory. The date field `valid_from` is defined. It is not mandatory. The float field `maximum_net_rate` is defined. It is not mandatory. The float field `minimum_net_rate` is defined. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_tax.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.py#L8-L8) `<module>`; [item_tax.json L15–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L15-L24) `<module>`; [item_tax.json L25–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L25-L33) `<module>`; [item_tax.json L34–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L34-L39) `<module>`; [item_tax.json L40–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L40-L45) `<module>`; [item_tax.json L46–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L46-L51) `<module>`
+**Evidence** [item_tax.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.py#L8-L8) `<module>`; [item_tax.json L15–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_tax/item_tax.json#L15-L51) `<module>`
 
 ---
 
@@ -596,29 +576,29 @@ The link field `item_tax_template` is required and refers to Item Tax Template. 
 
 `data-model` · trigger `validate` · applies to Item Variant · confidence high
 
-The Item Variant record is a child row and has no submission stage. No rename flag is enabled.
+Item Variant is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.py#L8-L8) `<module>`; [item_variant.json L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L29-L29) `<module>`; [item_variant.json L34–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L34-L34) `<module>`
+**Evidence** [item_variant.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.py#L8-L8) `<module>`; [item_variant.json L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L29-L29) `<module>`; [item_variant.json L37–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L37-L37) `<module>`; [item_variant.json L38–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L38-L38) `<module>`
 
 ---
 
 <a id="e-stk-item-397"></a>
 
-### E-STK-ITEM-397 · Item Variant fields beginning with item_attribute
+### E-STK-ITEM-397 · Item Variant fields: item_attribute, item_attribute_value
 
 `data-model` · trigger `validate` · applies to Item Variant · confidence high
 
-The link field `item_attribute` is required and refers to Item Attribute. The data field `item_attribute_value` is required.
+Item Variant field definitions. The link field `item_attribute` links to Item Attribute. It is always mandatory. The data field `item_attribute_value` is defined. It is always mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.py#L8-L8) `<module>`; [item_variant.json L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L13-L20) `<module>`; [item_variant.json L21–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L21-L27) `<module>`
+**Evidence** [item_variant.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.py#L8-L8) `<module>`; [item_variant.json L13–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant/item_variant.json#L13-L27) `<module>`
 
 ---
 
@@ -628,50 +608,45 @@ The link field `item_attribute` is required and refers to Item Attribute. The da
 
 `data-model` · trigger `validate` · applies to Item Variant Attribute · confidence high
 
-The Item Variant Attribute record is a child row and has no submission stage. No rename flag is enabled.
+Item Variant Attribute is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant_attribute.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.py#L8-L8) `<module>`; [item_variant_attribute.json L87–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L87-L87) `<module>`; [item_variant_attribute.json L92–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L92-L92) `<module>`
+**Evidence** [item_variant_attribute.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.py#L8-L8) `<module>`; [item_variant_attribute.json L87–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L87-L87) `<module>`; [item_variant_attribute.json L95–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L95-L95) `<module>`; [item_variant_attribute.json L96–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L96-L96) `<module>`
 
 ---
 
 <a id="e-stk-item-399"></a>
 
-### E-STK-ITEM-399 · Item Variant Attribute fields beginning with variant_of
+### E-STK-ITEM-399 · Item Variant Attribute fields: variant_of, attribute, attribute_value and related
 
 `data-model` · trigger `validate` · applies to Item Variant Attribute · confidence high
 
-The link field `variant_of` is optional and refers to Item. The link field `attribute` is required and refers to Item Attribute. The data field `attribute_value` is optional. The check field `numeric_values` is optional with default `0`. Display depends on `has_variants`. The section break field `section_break_4` is optional. Display depends on `numeric_values`.
-
-**Conditions**
-
-- The check field `numeric_values` is optional with default `0`. Display depends on `has_variants`.
-- The section break field `section_break_4` is optional. Display depends on `numeric_values`.
+Item Variant Attribute field definitions. The link field `variant_of` links to Item. It is not mandatory. The link field `attribute` links to Item Attribute. It is always mandatory. The data field `attribute_value` is defined. It is not mandatory. The check box field `numeric_values` is defined. It is not mandatory. Its default is `0`. It is shown only when the field `has_variants` has a value. The section heading field `section_break_4` is defined. It is shown only when the field `numeric_values` has a value.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant_attribute.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.py#L8-L8) `<module>`; [item_variant_attribute.json L22–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L22-L28) `<module>`; [item_variant_attribute.json L29–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L29-L37) `<module>`; [item_variant_attribute.json L42–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L42-L47) `<module>`; [item_variant_attribute.json L48–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L48-L54) `<module>`; [item_variant_attribute.json L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L55-L59) `<module>`
+**Evidence** [item_variant_attribute.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.py#L8-L8) `<module>`; [item_variant_attribute.json L22–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L22-L37) `<module>`; [item_variant_attribute.json L42–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L42-L59) `<module>`
 
 ---
 
 <a id="e-stk-item-400"></a>
 
-### E-STK-ITEM-400 · Item Variant Attribute fields beginning with from_range
+### E-STK-ITEM-400 · Item Variant Attribute fields: from_range, increment, to_range and related
 
 `data-model` · trigger `validate` · applies to Item Variant Attribute · confidence high
 
-The float field `from_range` is optional. The float field `increment` is optional. The float field `to_range` is optional. The check field `disabled` is optional with default `0`. It fetches `attribute.disabled`.
+Item Variant Attribute field definitions. The float field `from_range` is defined. It is not mandatory. The float field `increment` is defined. It is not mandatory. The float field `to_range` is defined. It is not mandatory. The check box field `disabled` is defined. It is not mandatory. Its default is `0`. Its value is copied from `disabled` of the record selected in `attribute`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant_attribute.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.py#L8-L8) `<module>`; [item_variant_attribute.json L60–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L60-L64) `<module>`; [item_variant_attribute.json L65–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L65-L69) `<module>`; [item_variant_attribute.json L74–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L74-L78) `<module>`; [item_variant_attribute.json L79–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L79-L85) `<module>`
+**Evidence** [item_variant_attribute.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.py#L8-L8) `<module>`; [item_variant_attribute.json L60–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L60-L69) `<module>`; [item_variant_attribute.json L74–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json#L74-L85) `<module>`
 
 ---
 
@@ -681,13 +656,13 @@ The float field `from_range` is optional. The float field `increment` is optiona
 
 `data-model` · trigger `validate` · applies to Item Variant Settings · confidence high
 
-The Item Variant Settings record is a singleton and has no submission stage. No rename flag is enabled.
+Item Variant Settings is a single settings record; there is exactly one. It has no submit step. Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant_settings.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.py#L10-L10) `<module>`; [item_variant_settings.json L54–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L54-L54) `<module>`; [item_variant_settings.json L59–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L59-L59) `<module>`
+**Evidence** [item_variant_settings.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.py#L10-L10) `<module>`; [item_variant_settings.json L54–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L54-L54) `<module>`; [item_variant_settings.json L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L86-L86) `<module>`; [item_variant_settings.json L81–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L81-L81) `<module>`; [item_variant_settings.json L83–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L83-L83) `<module>`; [item_variant_settings.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L84-L84) `<module>`
 
 ---
 
@@ -697,7 +672,7 @@ The Item Variant Settings record is a singleton and has no submission stage. No 
 
 `permission` · trigger `called-by:has_permission` · applies to Item Variant Settings · confidence high
 
-For Item Variant Settings, the configured grants for System Manager, Item Manager are create, email, print, read, share, write at permission level 0.
+Item Variant Settings permissions. At permission level 0, System Manager, Item Manager are each granted: read, write, create, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -709,24 +684,17 @@ For Item Variant Settings, the configured grants for System Manager, Item Manage
 
 <a id="e-stk-item-403"></a>
 
-### E-STK-ITEM-403 · Item Variant Settings fields beginning with do_not_update_variants
+### E-STK-ITEM-403 · Item Variant Settings fields: do_not_update_variants, allow_rename_attribute_value, fields and related
 
 `data-model` · trigger `validate` · applies to Item Variant Settings · confidence high
 
-The check field `do_not_update_variants` is optional with default `0`. The check field `allow_rename_attribute_value` is optional with default `0`. The table field `fields` is optional and refers to Variant Field. The check field `allow_different_uom` is optional with default `0`.
-
-**Settings**
-
-- The check field `do_not_update_variants` is optional with default `0`.
-- The check field `allow_rename_attribute_value` is optional with default `0`.
-- The table field `fields` is optional and refers to Variant Field.
-- The check field `allow_different_uom` is optional with default `0`.
+Item Variant Settings field definitions. The check box field `do_not_update_variants` is defined. It is not mandatory. Its default is `0`. The check box field `allow_rename_attribute_value` is defined. It is not mandatory. Its default is `0`. The table field `fields` holds child rows of Variant Field. It is not mandatory. The check box field `allow_different_uom` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_variant_settings.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.py#L10-L10) `<module>`; [item_variant_settings.json L20–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L20-L26) `<module>`; [item_variant_settings.json L27–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L27-L33) `<module>`; [item_variant_settings.json L39–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L39-L44) `<module>`; [item_variant_settings.json L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L45-L50) `<module>`
+**Evidence** [item_variant_settings.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.py#L10-L10) `<module>`; [item_variant_settings.json L20–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L20-L33) `<module>`; [item_variant_settings.json L39–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_variant_settings/item_variant_settings.json#L39-L50) `<module>`
 
 ---
 
@@ -736,29 +704,29 @@ The check field `do_not_update_variants` is optional with default `0`. The check
 
 `data-model` · trigger `validate` · applies to Item Website Specification · confidence high
 
-The Item Website Specification record is a child row and has no submission stage. No rename flag is enabled.
+Item Website Specification is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_website_specification.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.py#L10-L10) `<module>`; [item_website_specification.json L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L31-L31) `<module>`; [item_website_specification.json L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L36-L36) `<module>`
+**Evidence** [item_website_specification.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.py#L10-L10) `<module>`; [item_website_specification.json L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L31-L31) `<module>`; [item_website_specification.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L39-L39) `<module>`; [item_website_specification.json L40–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L40-L40) `<module>`
 
 ---
 
 <a id="e-stk-item-405"></a>
 
-### E-STK-ITEM-405 · Item Website Specification fields beginning with label
+### E-STK-ITEM-405 · Item Website Specification fields: label, description
 
 `data-model` · trigger `validate` · applies to Item Website Specification · confidence high
 
-The data field `label` is optional. The text editor field `description` is optional.
+Item Website Specification field definitions. The data field `label` is defined. It is not mandatory. The rich text field `description` is defined. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [item_website_specification.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.py#L10-L10) `<module>`; [item_website_specification.json L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L13-L20) `<module>`; [item_website_specification.json L21–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L21-L28) `<module>`
+**Evidence** [item_website_specification.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.py#L10-L10) `<module>`; [item_website_specification.json L13–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_website_specification/item_website_specification.json#L13-L28) `<module>`
 
 ---
 
@@ -766,15 +734,15 @@ The data field `label` is optional. The text editor field `description` is optio
 
 ### E-STK-ITEM-406 · Manufacturer identity
 
-`data-model` · trigger `validate` · applies to Manufacturer · confidence high
+`naming` · trigger `validate` · applies to Manufacturer · confidence high
 
-The Manufacturer record is a standalone document and has no submission stage. The naming field is `short_name`. Metadata permits renaming.
+Manufacturer is a standalone record. It has no submit step. The definition names each record after the value of `short_name`. Users may rename a record. Records can be bulk imported. Records are titled by `short_name`. Record search also looks at `short_name`, `full_name`. The record name appears in global search. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [manufacturer.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.py#L9-L9) `<module>`; [manufacturer.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L5-L5) `<module>`; [manufacturer.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L4-L4) `<module>`; [manufacturer.json L94–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L94-L94) `<module>`
+**Evidence** [manufacturer.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.py#L9-L9) `<module>`; [manufacturer.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L5-L5) `<module>`; [manufacturer.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L4-L4) `<module>`; [manufacturer.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L3-L3) `<module>`; [manufacturer.json L132–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L132-L132) `<module>`; [manufacturer.json L127–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L127-L127) `<module>`; [manufacturer.json L128–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L128-L128) `<module>`; [manufacturer.json L129–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L129-L129) `<module>`; [manufacturer.json L130–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L130-L130) `<module>`
 
 ---
 
@@ -784,7 +752,7 @@ The Manufacturer record is a standalone document and has no submission stage. Th
 
 `permission` · trigger `called-by:has_permission` · applies to Manufacturer · confidence high
 
-For Manufacturer, the configured grants for Stock Manager are create, delete, email, export, print, read, report, share, write at permission level 0. For Manufacturer, the configured grants for Stock User are email, export, print, read, report, share at permission level 0. For Manufacturer, the configured grants for Accounts Manager, Accounts User are select at permission level 0.
+Manufacturer permissions. At permission level 0, Stock Manager is granted: read, write, create, delete, report, export, share, print, email. At permission level 0, Stock User is granted: read, report, export, share, print, email. At permission level 0, Accounts Manager, Accounts User are each granted: select. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -796,37 +764,33 @@ For Manufacturer, the configured grants for Stock Manager are create, delete, em
 
 <a id="e-stk-item-408"></a>
 
-### E-STK-ITEM-408 · Manufacturer fields beginning with short_name
+### E-STK-ITEM-408 · Manufacturer fields: short_name, full_name, website and related
 
 `data-model` · trigger `validate` · applies to Manufacturer · confidence high
 
-The data field `short_name` is required. Its metadata marks it as unique. The data field `full_name` is optional. The data field `website` is optional. The link field `country` is optional and refers to Country. The attach image field `logo` is optional.
+Manufacturer field definitions. The data field `short_name` is defined. It is always mandatory. Its value must be unique across records. The data field `full_name` is defined. It is not mandatory. The data field `website` is defined. It is not mandatory. The link field `country` links to Country. It is not mandatory. The image attachment field `logo` is defined. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [manufacturer.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.py#L9-L9) `<module>`; [manufacturer.json L26–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L26-L33) `<module>`; [manufacturer.json L34–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L34-L39) `<module>`; [manufacturer.json L40–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L40-L44) `<module>`; [manufacturer.json L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L45-L50) `<module>`; [manufacturer.json L51–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L51-L55) `<module>`
+**Evidence** [manufacturer.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.py#L9-L9) `<module>`; [manufacturer.json L26–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L26-L55) `<module>`
 
 ---
 
 <a id="e-stk-item-409"></a>
 
-### E-STK-ITEM-409 · Manufacturer fields beginning with notes
+### E-STK-ITEM-409 · Manufacturer fields: notes, address_contacts
 
 `data-model` · trigger `validate` · applies to Manufacturer · confidence high
 
-The small text field `notes` is optional. The section break field `address_contacts` is optional. Display depends on not `doc.__islocal`.
-
-**Conditions**
-
-- The section break field `address_contacts` is optional. Display depends on not `doc.__islocal`.
+Manufacturer field definitions. The small text field `notes` is defined. It is not mandatory. The section heading field `address_contacts` is defined. It is shown only when the record has already been saved (not `__islocal`).
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [manufacturer.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.py#L9-L9) `<module>`; [manufacturer.json L56–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L56-L60) `<module>`; [manufacturer.json L61–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L61-L67) `<module>`
+**Evidence** [manufacturer.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.py#L9-L9) `<module>`; [manufacturer.json L56–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/manufacturer/manufacturer.json#L56-L67) `<module>`
 
 ---
 
@@ -834,15 +798,15 @@ The small text field `notes` is optional. The section break field `address_conta
 
 ### E-STK-ITEM-410 · Price List identity
 
-`data-model` · trigger `validate` · applies to Price List · confidence high
+`naming` · trigger `validate` · applies to Price List · confidence high
 
-The Price List record is a standalone document and has no submission stage. The naming field is `price_list_name`. Metadata permits renaming.
+Price List is a standalone record. It has no submit step. The definition names each record after the value of `price_list_name`. Users may rename a record. Records can be bulk imported. Record search also looks at `currency`. The record name appears in global search. Record names are marked as translatable. At most 1 file attachment is allowed. Lists sort by `creation` in `ASC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [price_list.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.py#L24-L24) `<module>`; [price_list.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L5-L5) `<module>`; [price_list.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L4-L4) `<module>`; [price_list.json L93–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L93-L93) `<module>`
+**Evidence** [price_list.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.py#L24-L24) `<module>`; [price_list.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L5-L5) `<module>`; [price_list.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L4-L4) `<module>`; [price_list.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L3-L3) `<module>`; [price_list.json L164–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L164-L164) `<module>`; [price_list.json L165–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L165-L165) `<module>`; [price_list.json L169–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L169-L169) `<module>`; [price_list.json L89–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L89-L89) `<module>`; [price_list.json L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L166-L166) `<module>`; [price_list.json L167–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L167-L167) `<module>`
 
 ---
 
@@ -852,7 +816,7 @@ The Price List record is a standalone document and has no submission stage. The 
 
 `permission` · trigger `called-by:has_permission` · applies to Price List · confidence high
 
-For Price List, the configured grants for Sales User, Purchase User are read, report at permission level 0. For Price List, the configured grants for Sales Master Manager are create, delete, export, import, read, report, share, write at permission level 0. For Price List, the configured grants for Purchase Master Manager are create, delete, read, report, share, write at permission level 0. For Price List, the configured grants for Manufacturing User are read at permission level 0. For Price List, the configured grants for Accounts Manager, Accounts User, Delivery Manager, Delivery User, Maintenance Manager, Maintenance User, Stock Manager, Website Manager are select at permission level 0.
+Price List permissions. At permission level 0, Sales User, Purchase User are each granted: read, report. At permission level 0, Sales Master Manager is granted: read, write, create, delete, report, export, import, share. At permission level 0, Purchase Master Manager is granted: read, write, create, delete, report, share. At permission level 0, Manufacturing User is granted: read. At permission level 0, Accounts Manager, Accounts User, Delivery Manager, Delivery User, Maintenance Manager, Maintenance User, Stock Manager, Website Manager are each granted: select. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -864,27 +828,27 @@ For Price List, the configured grants for Sales User, Purchase User are read, re
 
 <a id="e-stk-item-412"></a>
 
-### E-STK-ITEM-412 · Price List fields beginning with enabled
+### E-STK-ITEM-412 · Price List fields: enabled, price_list_name, currency and related
 
 `data-model` · trigger `validate` · applies to Price List · confidence high
 
-The check field `enabled` is optional with default `1`. The data field `price_list_name` is required. Its metadata marks it as unique. The link field `currency` is required and refers to Currency. The check field `buying` is optional with default `0`. The check field `selling` is optional with default `0`.
+Price List field definitions. The check box field `enabled` is defined. It is not mandatory. Its default is `1`. The data field `price_list_name` is defined. It is always mandatory. Its value must be unique across records. It is not carried over when the record is duplicated. The link field `currency` links to Currency. It is always mandatory. The check box field `buying` is defined. It is not mandatory. Its default is `0`. The check box field `selling` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [price_list.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.py#L24-L24) `<module>`; [price_list.json L24–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L24-L29) `<module>`; [price_list.json L34–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L34-L43) `<module>`; [price_list.json L44–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L44-L52) `<module>`; [price_list.json L53–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L53-L60) `<module>`; [price_list.json L61–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L61-L68) `<module>`
+**Evidence** [price_list.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.py#L24-L24) `<module>`; [price_list.json L24–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L24-L29) `<module>`; [price_list.json L34–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.json#L34-L68) `<module>`
 
 ---
 
 <a id="e-stk-item-413"></a>
 
-### E-STK-ITEM-413 · Price List fields beginning with price_not_uom_dependent
+### E-STK-ITEM-413 · Price List fields: price_not_uom_dependent, countries
 
 `data-model` · trigger `validate` · applies to Price List · confidence high
 
-The check field `price_not_uom_dependent` is optional with default `0`. The table field `countries` is optional and refers to Price List Country.
+Price List field definitions. The check box field `price_not_uom_dependent` is defined. It is not mandatory. Its default is `0`. The table field `countries` holds child rows of Price List Country. It is not mandatory.
 
 **Porting notes**
 
@@ -900,23 +864,23 @@ The check field `price_not_uom_dependent` is optional with default `0`. The tabl
 
 `data-model` · trigger `validate` · applies to Price List Country · confidence high
 
-The Price List Country record is a child row and has no submission stage. No rename flag is enabled.
+Price List Country is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [price_list_country.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.py#L8-L8) `<module>`; [price_list_country.json L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.json#L20-L20) `<module>`; [price_list_country.json L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.json#L25-L25) `<module>`
+**Evidence** [price_list_country.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.py#L8-L8) `<module>`; [price_list_country.json L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.json#L20-L20) `<module>`; [price_list_country.json L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.json#L28-L28) `<module>`; [price_list_country.json L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list_country/price_list_country.json#L29-L29) `<module>`
 
 ---
 
 <a id="e-stk-item-415"></a>
 
-### E-STK-ITEM-415 · Price List Country fields beginning with country
+### E-STK-ITEM-415 · Price List Country fields: country
 
 `data-model` · trigger `validate` · applies to Price List Country · confidence high
 
-The following field requirements apply to Price List Country. The link field `country` is required and refers to Country.
+Price List Country field definitions. The link field `country` links to Country. It is always mandatory.
 
 **Porting notes**
 
@@ -932,13 +896,13 @@ The following field requirements apply to Price List Country. The link field `co
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The Stock Settings record is a singleton and has no submission stage. No rename flag is enabled.
+Stock Settings is a single settings record; there is exactly one. It has no submit step. Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Lists sort by `creation` in `ASC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L598-L598) `<module>`; [stock_settings.json L603–603](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L603-L603) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L598–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L598-L598) `<module>`; [stock_settings.json L625–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L625-L625) `<module>`; [stock_settings.json L620–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L620-L620) `<module>`; [stock_settings.json L622–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L622-L622) `<module>`; [stock_settings.json L623–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L623-L623) `<module>`
 
 ---
 
@@ -948,7 +912,7 @@ The Stock Settings record is a singleton and has no submission stage. No rename 
 
 `permission` · trigger `called-by:has_permission` · applies to Stock Settings · confidence high
 
-For Stock Settings, the configured grants for Stock Manager are create, email, print, read, share, write at permission level 0. For Stock Settings, the configured grants for Sales User are read at permission level 0.
+Stock Settings permissions. At permission level 0, Stock Manager is granted: read, write, create, share, print, email. At permission level 0, Sales User is granted: read. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -960,290 +924,171 @@ For Stock Settings, the configured grants for Stock Manager are create, email, p
 
 <a id="e-stk-item-418"></a>
 
-### E-STK-ITEM-418 · Stock Settings fields beginning with item_naming_by
+### E-STK-ITEM-418 · Stock Settings fields: item_naming_by, item_group, stock_uom and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The select field `item_naming_by` is optional and offers `Item Code`, `Naming Series` with default `Item Code`. The link field `item_group` is optional and refers to Item Group. The link field `stock_uom` is optional and refers to UOM. The select field `valuation_method` is optional and offers `FIFO`, `Moving Average`, `LIFO`, `Standard Cost`. The float field `over_delivery_receipt_allowance` is optional. Its metadata marks it as nonnegative.
-
-**Settings**
-
-- The select field `item_naming_by` is optional and offers `Item Code`, `Naming Series` with default `Item Code`.
-- The link field `item_group` is optional and refers to Item Group.
-- The link field `stock_uom` is optional and refers to UOM.
-- The select field `valuation_method` is optional and offers `FIFO`, `Moving Average`, `LIFO`, `Standard Cost`.
-- The float field `over_delivery_receipt_allowance` is optional. Its metadata marks it as nonnegative.
+Stock Settings field definitions. The select field `item_naming_by` offers `Item Code`, `Naming Series`. It is not mandatory. Its default is `Item Code`. The link field `item_group` links to Item Group. It is not mandatory. The link field `stock_uom` links to UOM. It is not mandatory. The select field `valuation_method` offers `FIFO`, `Moving Average`, `LIFO`, `Standard Cost`. It is not mandatory. The float field `over_delivery_receipt_allowance` is defined. It is not mandatory. Negative values are not accepted.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L91–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L91-L98) `<module>`; [stock_settings.json L99–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L99-L106) `<module>`; [stock_settings.json L107–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L107-L113) `<module>`; [stock_settings.json L118–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L118-L124) `<module>`; [stock_settings.json L125–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L125-L131) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L91–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L91-L113) `<module>`; [stock_settings.json L118–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L118-L131) `<module>`
 
 ---
 
 <a id="e-stk-item-419"></a>
 
-### E-STK-ITEM-419 · Stock Settings fields beginning with action_if_quality_inspection_is_not_submitted
+### E-STK-ITEM-419 · Stock Settings fields: action_if_quality_inspection_is_not_submitted, show_barcode_field, clean_description_html and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The select field `action_if_quality_inspection_is_not_submitted` is optional and offers `Stop`, `Warn` with default `Stop`. The check field `show_barcode_field` is optional with default `1`. The check field `clean_description_html` is optional with default `1`. The section break field `section_break_7` is optional. Display depends on `enable_serial_and_batch_no_for_item`. The check field `auto_insert_price_list_rate_if_missing` is optional with default `0`.
-
-**Conditions**
-
-- The section break field `section_break_7` is optional. Display depends on `enable_serial_and_batch_no_for_item`.
-
-**Settings**
-
-- The select field `action_if_quality_inspection_is_not_submitted` is optional and offers `Stop`, `Warn` with default `Stop`.
-- The check field `show_barcode_field` is optional with default `1`.
-- The check field `clean_description_html` is optional with default `1`.
-- The section break field `section_break_7` is optional. Display depends on `enable_serial_and_batch_no_for_item`.
-- The check field `auto_insert_price_list_rate_if_missing` is optional with default `0`.
+Stock Settings field definitions. The select field `action_if_quality_inspection_is_not_submitted` offers `Stop`, `Warn`. It is not mandatory. Its default is `Stop`. The check box field `show_barcode_field` is defined. It is not mandatory. Its default is `1`. The check box field `clean_description_html` is defined. It is not mandatory. Its default is `1`. The section heading field `section_break_7` is defined. It is shown only when the field `enable_serial_and_batch_no_for_item` has a value. The check box field `auto_insert_price_list_rate_if_missing` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L132-L138) `<module>`; [stock_settings.json L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L139-L144) `<module>`; [stock_settings.json L145–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L145-L150) `<module>`; [stock_settings.json L151–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L151-L156) `<module>`; [stock_settings.json L157–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L157-L163) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L132–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L132-L163) `<module>`
 
 ---
 
 <a id="e-stk-item-420"></a>
 
-### E-STK-ITEM-420 · Stock Settings fields beginning with allow_negative_stock
+### E-STK-ITEM-420 · Stock Settings fields: allow_negative_stock, auto_indent, reorder_email_notify and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `allow_negative_stock` is optional with default `0`. The check field `auto_indent` is optional with default `0`. The check field `reorder_email_notify` is optional with default `0`. The date field `stock_frozen_upto` is optional. The int field `stock_frozen_upto_days` is optional.
-
-**Settings**
-
-- The check field `allow_negative_stock` is optional with default `0`.
-- The check field `auto_indent` is optional with default `0`.
-- The check field `reorder_email_notify` is optional with default `0`.
-- The date field `stock_frozen_upto` is optional.
-- The int field `stock_frozen_upto_days` is optional.
+Stock Settings field definitions. The check box field `allow_negative_stock` is defined. It is not mandatory. Its default is `0`. The check box field `auto_indent` is defined. It is not mandatory. Its default is `0`. The check box field `reorder_email_notify` is defined. It is not mandatory. Its default is `0`. The date field `stock_frozen_upto` is defined. It is not mandatory. The integer field `stock_frozen_upto_days` is defined. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L164–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L164-L171) `<module>`; [stock_settings.json L177–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L177-L183) `<module>`; [stock_settings.json L184–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L184-L190) `<module>`; [stock_settings.json L191–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L191-L196) `<module>`; [stock_settings.json L197–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L197-L202) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L164–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L164-L171) `<module>`; [stock_settings.json L177–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L177-L202) `<module>`
 
 ---
 
 <a id="e-stk-item-421"></a>
 
-### E-STK-ITEM-421 · Stock Settings fields beginning with stock_auth_role
+### E-STK-ITEM-421 · Stock Settings fields: stock_auth_role, use_naming_series, naming_series_prefix and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The link field `stock_auth_role` is optional and refers to Role. Display depends on (`doc.stock_frozen_upto` or `doc.stock_frozen_upto_days`). The check field `use_naming_series` is optional with default `0`. The data field `naming_series_prefix` is optional with default `BATCH-`. Display depends on `doc.use_naming_series` equals 1. The link field `role_allowed_to_create_edit_back_dated_transactions` is optional and refers to Role. The check field `disable_serial_no_and_batch_selector` is optional with default `0`.
-
-**Conditions**
-
-- The link field `stock_auth_role` is optional and refers to Role. Display depends on (`doc.stock_frozen_upto` or `doc.stock_frozen_upto_days`).
-- The data field `naming_series_prefix` is optional with default `BATCH-`. Display depends on `doc.use_naming_series` equals 1.
-
-**Settings**
-
-- The link field `stock_auth_role` is optional and refers to Role. Display depends on (`doc.stock_frozen_upto` or `doc.stock_frozen_upto_days`).
-- The check field `use_naming_series` is optional with default `0`.
-- The data field `naming_series_prefix` is optional with default `BATCH-`. Display depends on `doc.use_naming_series` equals 1.
-- The link field `role_allowed_to_create_edit_back_dated_transactions` is optional and refers to Role.
-- The check field `disable_serial_no_and_batch_selector` is optional with default `0`.
+Stock Settings field definitions. The link field `stock_auth_role` links to Role. It is not mandatory. It is shown only when (`stock_frozen_upto` or `stock_frozen_upto_days`). The check box field `use_naming_series` is defined. It is not mandatory. Its default is `0`. The data field `naming_series_prefix` is defined. It is not mandatory. Its default is `BATCH-`. It is shown only when `use_naming_series` equals 1. The link field `role_allowed_to_create_edit_back_dated_transactions` links to Role. It is not mandatory. The check box field `disable_serial_no_and_batch_selector` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L203–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L203-L210) `<module>`; [stock_settings.json L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L211-L217) `<module>`; [stock_settings.json L218–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L218-L224) `<module>`; [stock_settings.json L225–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L225-L231) `<module>`; [stock_settings.json L241–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L241-L247) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L203–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L203-L231) `<module>`; [stock_settings.json L241–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L241-L247) `<module>`
 
 ---
 
 <a id="e-stk-item-422"></a>
 
-### E-STK-ITEM-422 · Stock Settings fields beginning with role_allowed_to_over_deliver_receive
+### E-STK-ITEM-422 · Stock Settings fields: role_allowed_to_over_deliver_receive, action_if_quality_inspection_is_rejected, mr_qty_allowance and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The link field `role_allowed_to_over_deliver_receive` is optional and refers to Role. The select field `action_if_quality_inspection_is_rejected` is optional and offers `Stop`, `Warn` with default `Stop`. The float field `mr_qty_allowance` is optional. Its metadata marks it as nonnegative. The check field `update_existing_price_list_rate` is optional with default `0`. Display depends on `auto_insert_price_list_rate_if_missing`. The check field `enable_stock_reservation` is optional with default `0`.
-
-**Conditions**
-
-- The check field `update_existing_price_list_rate` is optional with default `0`. Display depends on `auto_insert_price_list_rate_if_missing`.
-
-**Settings**
-
-- The link field `role_allowed_to_over_deliver_receive` is optional and refers to Role.
-- The select field `action_if_quality_inspection_is_rejected` is optional and offers `Stop`, `Warn` with default `Stop`.
-- The float field `mr_qty_allowance` is optional. Its metadata marks it as nonnegative.
-- The check field `update_existing_price_list_rate` is optional with default `0`. Display depends on `auto_insert_price_list_rate_if_missing`.
-- The check field `enable_stock_reservation` is optional with default `0`.
+Stock Settings field definitions. The link field `role_allowed_to_over_deliver_receive` links to Role. It is not mandatory. The select field `action_if_quality_inspection_is_rejected` offers `Stop`, `Warn`. It is not mandatory. Its default is `Stop`. The float field `mr_qty_allowance` is defined. It is not mandatory. Negative values are not accepted. The check box field `update_existing_price_list_rate` is defined. It is not mandatory. Its default is `0`. It is shown only when the field `auto_insert_price_list_rate_if_missing` has a value. The check box field `enable_stock_reservation` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L248–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L248-L254) `<module>`; [stock_settings.json L269–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L269-L275) `<module>`; [stock_settings.json L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L276-L282) `<module>`; [stock_settings.json L283–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L283-L289) `<module>`; [stock_settings.json L329–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L329-L335) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L248–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L248-L254) `<module>`; [stock_settings.json L269–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L269-L289) `<module>`; [stock_settings.json L329–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L329-L335) `<module>`
 
 ---
 
 <a id="e-stk-item-423"></a>
 
-### E-STK-ITEM-423 · Stock Settings fields beginning with allow_partial_reservation
+### E-STK-ITEM-423 · Stock Settings fields: allow_partial_reservation, pick_serial_and_batch_based_on, auto_create_serial_and_batch_bundle_for_outward and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `allow_partial_reservation` is optional with default `1`. Display depends on `doc.enable_stock_reservation`. The select field `pick_serial_and_batch_based_on` is required when `doc.enable_serial_and_batch_no_for_item` and `doc.auto_create_serial_and_batch_bundle_for_outward` and offers `FIFO`, `LIFO`, `Expiry` with default `FIFO`. Display depends on `doc.enable_serial_and_batch_no_for_item` and `doc.auto_create_serial_and_batch_bundle_for_outward`. The check field `auto_create_serial_and_batch_bundle_for_outward` is optional with default `1`. Display depends on `enable_serial_and_batch_no_for_item`. The check field `auto_reserve_serial_and_batch` is optional with default `1`. Display depends on `doc.enable_stock_reservation`. The check field `allow_to_edit_stock_uom_qty_for_sales` is optional with default `0`.
-
-**Conditions**
-
-- The check field `allow_partial_reservation` is optional with default `1`. Display depends on `doc.enable_stock_reservation`.
-- The select field `pick_serial_and_batch_based_on` is required when `doc.enable_serial_and_batch_no_for_item` and `doc.auto_create_serial_and_batch_bundle_for_outward` and offers `FIFO`, `LIFO`, `Expiry` with default `FIFO`. Display depends on `doc.enable_serial_and_batch_no_for_item` and `doc.auto_create_serial_and_batch_bundle_for_outward`.
-- The check field `auto_create_serial_and_batch_bundle_for_outward` is optional with default `1`. Display depends on `enable_serial_and_batch_no_for_item`.
-- The check field `auto_reserve_serial_and_batch` is optional with default `1`. Display depends on `doc.enable_stock_reservation`.
-
-**Settings**
-
-- The check field `allow_partial_reservation` is optional with default `1`. Display depends on `doc.enable_stock_reservation`.
-- The select field `pick_serial_and_batch_based_on` is required when `doc.enable_serial_and_batch_no_for_item` and `doc.auto_create_serial_and_batch_bundle_for_outward` and offers `FIFO`, `LIFO`, `Expiry` with default `FIFO`. Display depends on `doc.enable_serial_and_batch_no_for_item` and `doc.auto_create_serial_and_batch_bundle_for_outward`.
-- The check field `auto_create_serial_and_batch_bundle_for_outward` is optional with default `1`. Display depends on `enable_serial_and_batch_no_for_item`.
-- The check field `auto_reserve_serial_and_batch` is optional with default `1`. Display depends on `doc.enable_stock_reservation`.
-- The check field `allow_to_edit_stock_uom_qty_for_sales` is optional with default `0`.
+Stock Settings field definitions. The check box field `allow_partial_reservation` is defined. It is not mandatory. Its default is `1`. It is shown only when `enable_stock_reservation`. The select field `pick_serial_and_batch_based_on` offers `FIFO`, `LIFO`, `Expiry`. It is mandatory only when `enable_serial_and_batch_no_for_item` and `auto_create_serial_and_batch_bundle_for_outward`. Its default is `FIFO`. It is shown only when `enable_serial_and_batch_no_for_item` and `auto_create_serial_and_batch_bundle_for_outward`. The check box field `auto_create_serial_and_batch_bundle_for_outward` is defined. It is not mandatory. Its default is `1`. It is shown only when the field `enable_serial_and_batch_no_for_item` has a value. The check box field `auto_reserve_serial_and_batch` is defined. It is not mandatory. Its default is `1`. It is shown only when `enable_stock_reservation`. The check box field `allow_to_edit_stock_uom_qty_for_sales` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L340–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L340-L347) `<module>`; [stock_settings.json L348–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L348-L356) `<module>`; [stock_settings.json L357–363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L357-L363) `<module>`; [stock_settings.json L364–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L364-L371) `<module>`; [stock_settings.json L382–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L382-L388) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L340–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L340-L371) `<module>`; [stock_settings.json L382–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L382-L388) `<module>`
 
 ---
 
 <a id="e-stk-item-424"></a>
 
-### E-STK-ITEM-424 · Stock Settings fields beginning with allow_to_edit_stock_uom_qty_for_purchase
+### E-STK-ITEM-424 · Stock Settings fields: allow_to_edit_stock_uom_qty_for_purchase, allow_to_edit_stock_uom_qty_for_stock_entry, auto_reserve_stock_for_sales_order_on_purchase and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `allow_to_edit_stock_uom_qty_for_purchase` is optional with default `0`. The check field `allow_to_edit_stock_uom_qty_for_stock_entry` is optional with default `0`. The check field `auto_reserve_stock_for_sales_order_on_purchase` is optional with default `0`. Display depends on `doc.enable_stock_reservation`. The check field `use_serial_batch_fields` is optional with default `1`. The check field `do_not_update_serial_batch_on_creation_of_auto_bundle` is optional with default `1`. Display depends on `enable_serial_and_batch_no_for_item`.
-
-**Conditions**
-
-- The check field `auto_reserve_stock_for_sales_order_on_purchase` is optional with default `0`. Display depends on `doc.enable_stock_reservation`.
-- The check field `do_not_update_serial_batch_on_creation_of_auto_bundle` is optional with default `1`. Display depends on `enable_serial_and_batch_no_for_item`.
-
-**Settings**
-
-- The check field `allow_to_edit_stock_uom_qty_for_purchase` is optional with default `0`.
-- The check field `allow_to_edit_stock_uom_qty_for_stock_entry` is optional with default `0`.
-- The check field `auto_reserve_stock_for_sales_order_on_purchase` is optional with default `0`. Display depends on `doc.enable_stock_reservation`.
-- The check field `use_serial_batch_fields` is optional with default `1`.
-- The check field `do_not_update_serial_batch_on_creation_of_auto_bundle` is optional with default `1`. Display depends on `enable_serial_and_batch_no_for_item`.
+Stock Settings field definitions. The check box field `allow_to_edit_stock_uom_qty_for_purchase` is defined. It is not mandatory. Its default is `0`. The check box field `allow_to_edit_stock_uom_qty_for_stock_entry` is defined. It is not mandatory. Its default is `0`. The check box field `auto_reserve_stock_for_sales_order_on_purchase` is defined. It is not mandatory. Its default is `0`. It is shown only when `enable_stock_reservation`. The check box field `use_serial_batch_fields` is defined. It is not mandatory. Its default is `1`. The check box field `do_not_update_serial_batch_on_creation_of_auto_bundle` is defined. It is not mandatory. Its default is `1`. It is shown only when the field `enable_serial_and_batch_no_for_item` has a value.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L389–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L389-L395) `<module>`; [stock_settings.json L396–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L396-L402) `<module>`; [stock_settings.json L403–410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L403-L410) `<module>`; [stock_settings.json L411–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L411-L417) `<module>`; [stock_settings.json L418–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L418-L425) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L389–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L389-L425) `<module>`
 
 ---
 
 <a id="e-stk-item-425"></a>
 
-### E-STK-ITEM-425 · Stock Settings fields beginning with allow_internal_transfer_at_arms_length_price
+### E-STK-ITEM-425 · Stock Settings fields: allow_internal_transfer_at_arms_length_price, do_not_use_batchwise_valuation, over_picking_allowance and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `allow_internal_transfer_at_arms_length_price` is optional with default `0`. The check field `do_not_use_batchwise_valuation` is optional with default `0`. The percent field `over_picking_allowance` is optional. Its metadata marks it as nonnegative. The check field `allow_existing_serial_no` is optional with default `1`. The check field `auto_reserve_stock` is optional with default `0`.
-
-**Settings**
-
-- The check field `allow_internal_transfer_at_arms_length_price` is optional with default `0`.
-- The check field `do_not_use_batchwise_valuation` is optional with default `0`.
-- The percent field `over_picking_allowance` is optional. Its metadata marks it as nonnegative.
-- The check field `allow_existing_serial_no` is optional with default `1`.
-- The check field `auto_reserve_stock` is optional with default `0`.
+Stock Settings field definitions. The check box field `allow_internal_transfer_at_arms_length_price` is defined. It is not mandatory. Its default is `0`. The check box field `do_not_use_batchwise_valuation` is defined. It is not mandatory. Its default is `0`. The percentage field `over_picking_allowance` is defined. It is not mandatory. Negative values are not accepted. The check box field `allow_existing_serial_no` is defined. It is not mandatory. Its default is `1`. The check box field `auto_reserve_stock` is defined. It is not mandatory. Its default is `0`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L426–432](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L426-L432) `<module>`; [stock_settings.json L433–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L433-L439) `<module>`; [stock_settings.json L440–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L440-L446) `<module>`; [stock_settings.json L447–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L447-L452) `<module>`; [stock_settings.json L453–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L453-L459) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L426–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L426-L459) `<module>`
 
 ---
 
 <a id="e-stk-item-426"></a>
 
-### E-STK-ITEM-426 · Stock Settings fields beginning with set_serial_and_batch_bundle_naming_based_on_naming_series
+### E-STK-ITEM-426 · Stock Settings fields: set_serial_and_batch_bundle_naming_based_on_naming_series, section_break_gnhq, allow_uom_with_conversion_rate_defined_in_item and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `set_serial_and_batch_bundle_naming_based_on_naming_series` is optional with default `0`. Display depends on `enable_serial_and_batch_no_for_item`. The section break field `section_break_gnhq` is optional. Display depends on `enable_serial_and_batch_no_for_item`. The check field `allow_uom_with_conversion_rate_defined_in_item` is optional with default `0`. The check field `allow_to_make_quality_inspection_after_purchase_or_delivery` is optional with default `0`. The select field `update_price_list_based_on` is required when `doc.auto_insert_price_list_rate_if_missing` and offers `Rate`, `Price List Rate` with default `Rate`. Display depends on `doc.auto_insert_price_list_rate_if_missing`.
-
-**Conditions**
-
-- The check field `set_serial_and_batch_bundle_naming_based_on_naming_series` is optional with default `0`. Display depends on `enable_serial_and_batch_no_for_item`.
-- The section break field `section_break_gnhq` is optional. Display depends on `enable_serial_and_batch_no_for_item`.
-- The select field `update_price_list_based_on` is required when `doc.auto_insert_price_list_rate_if_missing` and offers `Rate`, `Price List Rate` with default `Rate`. Display depends on `doc.auto_insert_price_list_rate_if_missing`.
-
-**Settings**
-
-- The check field `set_serial_and_batch_bundle_naming_based_on_naming_series` is optional with default `0`. Display depends on `enable_serial_and_batch_no_for_item`.
-- The section break field `section_break_gnhq` is optional. Display depends on `enable_serial_and_batch_no_for_item`.
-- The check field `allow_uom_with_conversion_rate_defined_in_item` is optional with default `0`.
-- The check field `allow_to_make_quality_inspection_after_purchase_or_delivery` is optional with default `0`.
-- The select field `update_price_list_based_on` is required when `doc.auto_insert_price_list_rate_if_missing` and offers `Rate`, `Price List Rate` with default `Rate`. Display depends on `doc.auto_insert_price_list_rate_if_missing`.
+Stock Settings field definitions. The check box field `set_serial_and_batch_bundle_naming_based_on_naming_series` is defined. It is not mandatory. Its default is `0`. It is shown only when the field `enable_serial_and_batch_no_for_item` has a value. The section heading field `section_break_gnhq` is defined. It is shown only when the field `enable_serial_and_batch_no_for_item` has a value. The check box field `allow_uom_with_conversion_rate_defined_in_item` is defined. It is not mandatory. Its default is `0`. The check box field `allow_to_make_quality_inspection_after_purchase_or_delivery` is defined. It is not mandatory. Its default is `0`. The select field `update_price_list_based_on` offers `Rate`, `Price List Rate`. It is mandatory only when `auto_insert_price_list_rate_if_missing`. Its default is `Rate`. It is shown only when `auto_insert_price_list_rate_if_missing`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L460–466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L460-L466) `<module>`; [stock_settings.json L467–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L467-L472) `<module>`; [stock_settings.json L473–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L473-L479) `<module>`; [stock_settings.json L485–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L485-L490) `<module>`; [stock_settings.json L491–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L491-L499) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L460–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L460-L479) `<module>`; [stock_settings.json L485–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L485-L499) `<module>`
 
 ---
 
 <a id="e-stk-item-427"></a>
 
-### E-STK-ITEM-427 · Stock Settings fields beginning with validate_material_transfer_warehouses
+### E-STK-ITEM-427 · Stock Settings fields: validate_material_transfer_warehouses, allow_negative_stock_for_batch, enable_serial_and_batch_no_for_item and related
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `validate_material_transfer_warehouses` is optional with default `0`. The check field `allow_negative_stock_for_batch` is optional with default `0`. The check field `enable_serial_and_batch_no_for_item` is optional with default `0`. The small text field `naming_series_details` is optional. Its metadata marks it as read-only, hidden. The small text field `naming_series_preview` is optional. Its metadata marks it as read-only, hidden.
-
-**Settings**
-
-- The check field `validate_material_transfer_warehouses` is optional with default `0`.
-- The check field `allow_negative_stock_for_batch` is optional with default `0`.
-- The check field `enable_serial_and_batch_no_for_item` is optional with default `0`.
-- The small text field `naming_series_details` is optional. Its metadata marks it as read-only, hidden.
-- The small text field `naming_series_preview` is optional. Its metadata marks it as read-only, hidden.
+Stock Settings field definitions. The check box field `validate_material_transfer_warehouses` is defined. It is not mandatory. Its default is `0`. The check box field `allow_negative_stock_for_batch` is defined. It is not mandatory. Its default is `0`. The check box field `enable_serial_and_batch_no_for_item` is defined. It is not mandatory. Its default is `0`. The small text field `naming_series_details` is defined. It is not mandatory. It is virtual and not stored. It is read-only on forms. It is hidden on forms. The button field `configure` is defined. It is hidden on forms. The small text field `naming_series_preview` is defined. It is not mandatory. It is virtual and not stored. It is read-only on forms. It is hidden on forms. The button field `configure_series` is defined. It is hidden on forms.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L500–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L500-L506) `<module>`; [stock_settings.json L507–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L507-L513) `<module>`; [stock_settings.json L514–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L514-L519) `<module>`; [stock_settings.json L530–537](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L530-L537) `<module>`; [stock_settings.json L563–570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L563-L570) `<module>`
+**Evidence** [stock_settings.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L19-L19) `<module>`; [stock_settings.json L500–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L500-L519) `<module>`; [stock_settings.json L530–537](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L530-L537) `<module>`; [stock_settings.json L547–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L547-L552) `<module>`; [stock_settings.json L563–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L563-L576) `<module>`
 
 ---
 
 <a id="e-stk-item-428"></a>
 
-### E-STK-ITEM-428 · Stock Settings fields beginning with auto_map_raw_materials_to_finished_goods
+### E-STK-ITEM-428 · Stock Settings fields: auto_map_raw_materials_to_finished_goods
 
 `data-model` · trigger `validate` · applies to Stock Settings · confidence high
 
-The check field `auto_map_raw_materials_to_finished_goods` is optional with default `0`. Display depends on `enable_serial_and_batch_no_for_item`.
-
-**Conditions**
-
-- The check field `auto_map_raw_materials_to_finished_goods` is optional with default `0`. Display depends on `enable_serial_and_batch_no_for_item`.
-
-**Settings**
-
-- The check field `auto_map_raw_materials_to_finished_goods` is optional with default `0`. Display depends on `enable_serial_and_batch_no_for_item`.
+Stock Settings field definitions. The check box field `auto_map_raw_materials_to_finished_goods` is defined. It is not mandatory. Its default is `0`. It is shown only when the field `enable_serial_and_batch_no_for_item` has a value.
 
 **Porting notes**
 
@@ -1257,15 +1102,15 @@ The check field `auto_map_raw_materials_to_finished_goods` is optional with defa
 
 ### E-STK-ITEM-429 · UOM Category identity
 
-`data-model` · trigger `validate` · applies to UOM Category · confidence high
+`naming` · trigger `validate` · applies to UOM Category · confidence high
 
-The UOM Category record is a standalone document and has no submission stage. The naming field is `category_name`. Metadata permits renaming.
+UOM Category is a standalone record. It has no submit step. The definition names each record after the value of `category_name`. Users may rename a record. New records can be created from a short quick-entry form. Record names are marked as translatable. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [uom_category.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.py#L8-L8) `<module>`; [uom_category.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L4-L4) `<module>`; [uom_category.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L3-L3) `<module>`; [uom_category.json L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L28-L28) `<module>`
+**Evidence** [uom_category.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.py#L8-L8) `<module>`; [uom_category.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L4-L4) `<module>`; [uom_category.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L3-L3) `<module>`; [uom_category.json L80–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L80-L80) `<module>`; [uom_category.json L85–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L85-L85) `<module>`; [uom_category.json L82–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L82-L82) `<module>`; [uom_category.json L83–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_category/uom_category.json#L83-L83) `<module>`
 
 ---
 
@@ -1275,7 +1120,7 @@ The UOM Category record is a standalone document and has no submission stage. Th
 
 `permission` · trigger `called-by:has_permission` · applies to UOM Category · confidence high
 
-For UOM Category, the configured grants for Item Manager are create, delete, email, export, print, read, report, share, write at permission level 0. For UOM Category, the configured grants for Stock Manager, Stock User, Sales User, Sales Manager are email, export, print, read, report, share at permission level 0.
+UOM Category permissions. At permission level 0, Item Manager is granted: read, write, create, delete, report, export, share, print, email. At permission level 0, Stock Manager, Stock User, Sales User, Sales Manager are each granted: read, report, export, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -1287,11 +1132,11 @@ For UOM Category, the configured grants for Item Manager are create, delete, ema
 
 <a id="e-stk-item-431"></a>
 
-### E-STK-ITEM-431 · UOM Category fields beginning with category_name
+### E-STK-ITEM-431 · UOM Category fields: category_name
 
 `data-model` · trigger `validate` · applies to UOM Category · confidence high
 
-The data field `category_name` is required. Its metadata marks it as unique.
+UOM Category field definitions. The data field `category_name` is defined. It is always mandatory. Its value must be unique across records.
 
 **Porting notes**
 
@@ -1305,31 +1150,31 @@ The data field `category_name` is required. Its metadata marks it as unique.
 
 ### E-STK-ITEM-432 · UOM Conversion Detail identity
 
-`data-model` · trigger `validate` · applies to UOM Conversion Detail · confidence high
+`naming` · trigger `validate` · applies to UOM Conversion Detail · confidence high
 
-The UOM Conversion Detail record is a child row and has no submission stage. The framework assigns a random key. No rename flag is enabled.
+UOM Conversion Detail is a child table: its rows exist only inside a parent record. It has no submit step. The definition gives each record a random `hash` name. Renaming is not enabled. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [uom_conversion_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.py#L8-L8) `<module>`; [uom_conversion_detail.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L3-L3) `<module>`; [uom_conversion_detail.json L40–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L40-L40) `<module>`; [uom_conversion_detail.json L45–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L45-L45) `<module>`
+**Evidence** [uom_conversion_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.py#L8-L8) `<module>`; [uom_conversion_detail.json L40–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L40-L40) `<module>`; [uom_conversion_detail.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L3-L3) `<module>`; [uom_conversion_detail.json L49–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L49-L49) `<module>`; [uom_conversion_detail.json L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L50-L50) `<module>`
 
 ---
 
 <a id="e-stk-item-433"></a>
 
-### E-STK-ITEM-433 · UOM Conversion Detail fields beginning with uom
+### E-STK-ITEM-433 · UOM Conversion Detail fields: uom, conversion_factor
 
 `data-model` · trigger `validate` · applies to UOM Conversion Detail · confidence high
 
-The link field `uom` is required and refers to UOM. The float field `conversion_factor` is optional. Its metadata marks it as nonnegative, at precision 9.
+UOM Conversion Detail field definitions. The link field `uom` links to UOM. It is always mandatory. The float field `conversion_factor` is defined. It is not mandatory. Negative values are not accepted. It is kept with a precision of 9 decimal places.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [uom_conversion_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.py#L8-L8) `<module>`; [uom_conversion_detail.json L14–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L14-L23) `<module>`; [uom_conversion_detail.json L24–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L24-L33) `<module>`
+**Evidence** [uom_conversion_detail.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.py#L8-L8) `<module>`; [uom_conversion_detail.json L14–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json#L14-L33) `<module>`
 
 ---
 
@@ -1339,23 +1184,23 @@ The link field `uom` is required and refers to UOM. The float field `conversion_
 
 `data-model` · trigger `validate` · applies to Variant Field · confidence high
 
-The Variant Field record is a child row and has no submission stage. No rename flag is enabled.
+Variant Field is a child table: its rows exist only inside a parent record. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [variant_field.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.py#L8-L8) `<module>`; [variant_field.json L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L19-L19) `<module>`; [variant_field.json L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L24-L24) `<module>`
+**Evidence** [variant_field.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.py#L8-L8) `<module>`; [variant_field.json L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L19-L19) `<module>`; [variant_field.json L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L31-L31) `<module>`; [variant_field.json L27–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L27-L27) `<module>`; [variant_field.json L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L28-L28) `<module>`; [variant_field.json L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/variant_field/variant_field.json#L29-L29) `<module>`
 
 ---
 
 <a id="e-stk-item-435"></a>
 
-### E-STK-ITEM-435 · Variant Field fields beginning with field_name
+### E-STK-ITEM-435 · Variant Field fields: field_name
 
 `data-model` · trigger `validate` · applies to Variant Field · confidence high
 
-The following field requirements apply to Variant Field. The autocomplete field `field_name` is required.
+Variant Field field definitions. The autocomplete field `field_name` is defined. It is always mandatory.
 
 **Porting notes**
 
@@ -1371,13 +1216,13 @@ The following field requirements apply to Variant Field. The autocomplete field 
 
 `data-model` · trigger `validate` · applies to Warehouse · confidence high
 
-The Warehouse record belongs to a tree and has no submission stage. No rename flag is enabled.
+Warehouse is a tree of records. Each node points to its parent through `parent_warehouse`. It has no submit step. The definition sets no naming rule, so naming is left to the controller or the framework default. The controller also defines its own `autoname` method, which takes part in naming; see [E-STK-ITEM-186](/kb/rules/e-stk-item-2/#e-stk-item-186). Renaming is not enabled. Changes to records are tracked in a version history. Records can be bulk imported. The record name appears in global search. The default list view is the `Tree` view. Lists sort by `creation` in `DESC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L297–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L297-L297) `<module>`; [warehouse.json L292–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L292-L292) `<module>`; [warehouse.json L298–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L298-L298) `<module>`
+**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L292–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L292-L292) `<module>`; [warehouse.json L298–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L298-L298) `<module>`; [warehouse.py L54–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L54-L54) `Warehouse.autoname`; [warehouse.json L387–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L387-L387) `<module>`; [warehouse.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L3-L3) `<module>`; [warehouse.json L383–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L383-L383) `<module>`; [warehouse.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L5-L5) `<module>`; [warehouse.json L384–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L384-L384) `<module>`; [warehouse.json L385–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L385-L385) `<module>`
 
 ---
 
@@ -1387,7 +1232,7 @@ The Warehouse record belongs to a tree and has no submission stage. No rename fl
 
 `permission` · trigger `called-by:has_permission` · applies to Warehouse · confidence high
 
-For Warehouse, the configured grants for Item Manager are create, delete, email, export, import, print, read, report, share, write at permission level 0. For Warehouse, the configured grants for Stock User, Stock Manager, Sales User, Purchase User, Accounts User are email, print, read, report at permission level 0. For Warehouse, the configured grants for Manufacturing User are read at permission level 0. For Warehouse, the configured grants for Delivery Manager, Delivery User, HR Manager, Maintenance Manager, Maintenance User, Quality Manager, Website Manager are select at permission level 0.
+Warehouse permissions. At permission level 0, Item Manager is granted: read, write, create, delete, report, export, import, share, print, email. At permission level 0, Stock User, Stock Manager, Sales User, Purchase User, Accounts User are each granted: read, report, print, email. At permission level 0, Manufacturing User is granted: read. At permission level 0, Delivery Manager, Delivery User, HR Manager, Maintenance Manager, Maintenance User, Quality Manager, Website Manager are each granted: select. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -1399,98 +1244,81 @@ For Warehouse, the configured grants for Item Manager are create, delete, email,
 
 <a id="e-stk-item-438"></a>
 
-### E-STK-ITEM-438 · Warehouse fields beginning with warehouse_name
+### E-STK-ITEM-438 · Warehouse fields: warehouse_name, is_group, company and related
 
 `data-model` · trigger `validate` · applies to Warehouse · confidence high
 
-The data field `warehouse_name` is required. The check field `is_group` is optional with default `0`. The link field `company` is required and refers to Company. Editing is locked when not `doc.__islocal`. The check field `disabled` is optional with default `0`. Its metadata marks it as hidden. The link field `account` is optional and refers to Account.
-
-**Conditions**
-
-- The link field `company` is required and refers to Company. Editing is locked when not `doc.__islocal`.
+Warehouse field definitions. The data field `warehouse_name` is defined. It is always mandatory. The check box field `is_group` is defined. It is not mandatory. Its default is `0`. The link field `company` links to Company. It is always mandatory. It becomes read-only when the record has already been saved (not `__islocal`). The form pre-fills the value the user chose last time. The check box field `disabled` is defined. It is not mandatory. Its default is `0`. It is hidden on forms. The link field `account` links to Account. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L55–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L55-L62) `<module>`; [warehouse.json L63–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L63-L71) `<module>`; [warehouse.json L72–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L72-L85) `<module>`; [warehouse.json L86–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L86-L92) `<module>`; [warehouse.json L97–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L97-L104) `<module>`
+**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L55–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L55-L92) `<module>`; [warehouse.json L97–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L97-L104) `<module>`
 
 ---
 
 <a id="e-stk-item-439"></a>
 
-### E-STK-ITEM-439 · Warehouse fields beginning with address_and_contact
+### E-STK-ITEM-439 · Warehouse fields: address_and_contact, email_id, phone_no and related
 
 `data-model` · trigger `validate` · applies to Warehouse · confidence high
 
-The section break field `address_and_contact` is optional. Display depends on not `doc.__islocal`. The data field `email_id` is optional. Its metadata marks it as hidden. The data field `phone_no` is optional and uses `Phone`. The data field `mobile_no` is optional and uses `Phone`. The data field `address_line_1` is optional.
-
-**Conditions**
-
-- The section break field `address_and_contact` is optional. Display depends on not `doc.__islocal`.
+Warehouse field definitions. The section heading field `address_and_contact` is defined. It is shown only when the record has already been saved (not `__islocal`). The data field `email_id` is defined. It is not mandatory. It is hidden on forms. The data field `phone_no` is formatted as `Phone`. It is not mandatory. The data field `mobile_no` is formatted as `Phone`. It is not mandatory. The data field `address_line_1` is defined. It is not mandatory.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L105–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L105-L110) `<module>`; [warehouse.json L131–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L131-L138) `<module>`; [warehouse.json L139–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L139-L146) `<module>`; [warehouse.json L147–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L147-L154) `<module>`; [warehouse.json L160–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L160-L166) `<module>`
+**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L105–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L105-L110) `<module>`; [warehouse.json L131–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L131-L154) `<module>`; [warehouse.json L160–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L160-L166) `<module>`
 
 ---
 
 <a id="e-stk-item-440"></a>
 
-### E-STK-ITEM-440 · Warehouse fields beginning with address_line_2
+### E-STK-ITEM-440 · Warehouse fields: address_line_2, city, state and related
 
 `data-model` · trigger `validate` · applies to Warehouse · confidence high
 
-The data field `address_line_2` is optional. The data field `city` is optional. The data field `state` is optional. The data field `pin` is optional. The link field `parent_warehouse` is optional and refers to Warehouse.
+Warehouse field definitions. The data field `address_line_2` is defined. It is not mandatory. The data field `city` is defined. It is not mandatory. The data field `state` is defined. It is not mandatory. The data field `pin` is defined. It is not mandatory. The link field `parent_warehouse` links to Warehouse. It is not mandatory. User-permission restrictions on the linked records are not applied to this field.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L167–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L167-L173) `<module>`; [warehouse.json L174–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L174-L180) `<module>`; [warehouse.json L181–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L181-L187) `<module>`; [warehouse.json L188–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L188-L194) `<module>`; [warehouse.json L201–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L201-L210) `<module>`
+**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L167–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L167-L194) `<module>`; [warehouse.json L201–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L201-L210) `<module>`
 
 ---
 
 <a id="e-stk-item-441"></a>
 
-### E-STK-ITEM-441 · Warehouse fields beginning with lft
+### E-STK-ITEM-441 · Warehouse fields: lft, rgt, old_parent and related
 
 `data-model` · trigger `validate` · applies to Warehouse · confidence high
 
-The int field `lft` is optional. Its metadata marks it as read-only, hidden. The int field `rgt` is optional. Its metadata marks it as read-only, hidden. The link field `old_parent` is optional and refers to Warehouse. Its metadata marks it as read-only, hidden. The link field `warehouse_type` is optional and refers to Warehouse Type. Display depends on (not `doc.is_group`). The link field `default_in_transit_warehouse` is optional and refers to Warehouse. Display depends on `doc.warehouse_type` differs from 'Transit'.
-
-**Conditions**
-
-- The link field `warehouse_type` is optional and refers to Warehouse Type. Display depends on (not `doc.is_group`).
-- The link field `default_in_transit_warehouse` is optional and refers to Warehouse. Display depends on `doc.warehouse_type` differs from 'Transit'.
+Warehouse field definitions. The integer field `lft` is defined. It is not mandatory. It is read-only on forms. It is hidden on forms. The integer field `rgt` is defined. It is not mandatory. It is read-only on forms. It is hidden on forms. The link field `old_parent` links to Warehouse. It is not mandatory. It is read-only on forms. It is hidden on forms. User-permission restrictions on the linked records are not applied to this field. The link field `warehouse_type` links to Warehouse Type. It is not mandatory. It is shown only when (not `is_group`). The link field `default_in_transit_warehouse` links to Warehouse. It is not mandatory. It is shown only when `warehouse_type` differs from 'Transit'. User-permission restrictions on the linked records are not applied to this field.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L211-L217) `<module>`; [warehouse.json L218–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L218-L224) `<module>`; [warehouse.json L225–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L225-L233) `<module>`; [warehouse.json L234–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L234-L241) `<module>`; [warehouse.json L246–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L246-L253) `<module>`
+**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L211–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L211-L241) `<module>`; [warehouse.json L246–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L246-L253) `<module>`
 
 ---
 
 <a id="e-stk-item-442"></a>
 
-### E-STK-ITEM-442 · Warehouse fields beginning with is_rejected_warehouse
+### E-STK-ITEM-442 · Warehouse fields: is_rejected_warehouse, customer
 
 `data-model` · trigger `validate` · applies to Warehouse · confidence high
 
-The check field `is_rejected_warehouse` is optional with default `0`. The link field `customer` is optional and refers to Customer. Display depends on not `doc.disabled`.
-
-**Conditions**
-
-- The link field `customer` is optional and refers to Customer. Display depends on not `doc.disabled`.
+Warehouse field definitions. The check box field `is_rejected_warehouse` is defined. It is not mandatory. Its default is `0`. The link field `customer` links to Customer. It is not mandatory. It is shown only when not `disabled`.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L264–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L264-L270) `<module>`; [warehouse.json L271–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L271-L279) `<module>`
+**Evidence** [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.json L264–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.json#L264-L279) `<module>`
 
 ---
 
@@ -1498,15 +1326,15 @@ The check field `is_rejected_warehouse` is optional with default `0`. The link f
 
 ### E-STK-ITEM-443 · Warehouse Type identity
 
-`data-model` · trigger `validate` · applies to Warehouse Type · confidence high
+`naming` · trigger `validate` · applies to Warehouse Type · confidence high
 
-The Warehouse Type record is a standalone document and has no submission stage. The user supplies the identifier. No rename flag is enabled.
+Warehouse Type is a standalone record. It has no submit step. The user types the record name (`Prompt` naming). Renaming is not enabled. Changes to records are tracked in a version history. New records can be created from a short quick-entry form. Lists sort by `creation` in `ASC` order by default.
 
 **Porting notes**
 
 - Apply the document metadata before controller-specific overrides.
 
-**Evidence** [warehouse_type.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.py#L10-L10) `<module>`; [warehouse_type.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L3-L3) `<module>`; [warehouse_type.json L23–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L23-L23) `<module>`
+**Evidence** [warehouse_type.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.py#L10-L10) `<module>`; [warehouse_type.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L3-L3) `<module>`; [warehouse_type.json L112–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L112-L112) `<module>`; [warehouse_type.json L108–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L108-L108) `<module>`; [warehouse_type.json L109–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L109-L109) `<module>`; [warehouse_type.json L110–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse_type/warehouse_type.json#L110-L110) `<module>`
 
 ---
 
@@ -1516,7 +1344,7 @@ The Warehouse Type record is a standalone document and has no submission stage. 
 
 `permission` · trigger `called-by:has_permission` · applies to Warehouse Type · confidence high
 
-For Warehouse Type, the configured grants for System Manager, Item Manager, Stock Manager are create, delete, email, export, print, read, report, share, write at permission level 0. For Warehouse Type, the configured grants for Sales User, Stock User, Purchase User, Accounts User, Manufacturing User are email, export, print, read, report, share at permission level 0.
+Warehouse Type permissions. At permission level 0, System Manager, Item Manager, Stock Manager are each granted: read, write, create, delete, report, export, share, print, email. At permission level 0, Sales User, Stock User, Purchase User, Accounts User, Manufacturing User are each granted: read, report, export, share, print, email. No other role is listed, and no operation beyond those named is granted to a listed role.
 
 **Porting notes**
 
@@ -1528,11 +1356,11 @@ For Warehouse Type, the configured grants for System Manager, Item Manager, Stoc
 
 <a id="e-stk-item-445"></a>
 
-### E-STK-ITEM-445 · Warehouse Type fields beginning with description
+### E-STK-ITEM-445 · Warehouse Type fields: description
 
 `data-model` · trigger `validate` · applies to Warehouse Type · confidence high
 
-The following field requirements apply to Warehouse Type. The small text field `description` is optional.
+Warehouse Type field definitions. The small text field `description` is defined. It is not mandatory.
 
 **Porting notes**
 
@@ -1662,99 +1490,60 @@ Step = ten raised to negative precision.
 
 <a id="e-stk-item-449"></a>
 
-### E-STK-ITEM-449 · Pricing endpoint scope
+### E-STK-ITEM-449 · A pricing context must name an allowed transaction type and permitted parties
 
 `permission` · trigger `api:erpnext.stock.get_item_details.get_item_details` · applies to all transactions · confidence high
 
-Reject types outside Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, BOM, Request for Quotation and Opportunity. Require transaction permission at record level for an existing string name, otherwise type level. Clear supplied direction. Require select permission on any existing customer and supplier before checking lists.
+The context validation refuses any `doctype` other than Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, BOM, Request for Quotation or Opportunity. The caller needs permission on that type: on the specific record when `name` is text naming an existing one, otherwise on the type. It clears any supplied `transaction_type`, then requires `select` permission on the named customer and supplier when those records exist.
 
 **Conditions**
 
-- Reject types outside Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, BOM, Request for Quotation and Opportunity.
-- Require transaction permission at record level for an existing string name, otherwise type level.
-- Require select permission on any existing customer and supplier before checking lists.
-
-**Steps**
-
-1. Reject types outside Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, BOM, Request for Quotation and Opportunity.
-2. Require transaction permission at record level for an existing string name, otherwise type level.
-3. Clear supplied direction.
-4. Require select permission on any existing customer and supplier before checking lists.
+- Party permission is checked only for a filled party that exists.
 
 **Refused when**
 
-- Reject types outside Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, BOM, Request for Quotation and Opportunity.
-- Require transaction permission at record level for an existing string name, otherwise type level. If access is missing, deny the operation with a permission error.
-- Require select permission on any existing customer and supplier before checking lists. If access is missing, deny the operation with a permission error.
+- A transaction type outside the list is refused as invalid with a permission error.
+- A caller without permission on the transaction is refused.
+- A caller without select permission on the named customer or supplier is refused.
 
-**Edge cases**
-
-- Require transaction permission at record level for an existing string name, otherwise type level.
-
-**Evidence** [get_item_details.py L89–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L89-L101) `get_item_details`; [get_item_details.py L1998–2000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1998-L2000) `apply_price_list`; [get_item_details.py L1589–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1589-L1592) `get_batch_based_item_price`; [get_item_details.py L2212–2214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2212-L2214) `get_blanket_order_details`; [pricing_rule.py L17–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L17-L36) `<module>`; [pricing_rule.py L921–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L921-L937) `validate_pricing_context`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`
+**Evidence** [get_item_details.py L95–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L95-L95) `get_item_details`; [pricing_rule.py L17–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L17-L36) `<module>`; [pricing_rule.py L921–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L921-L937) `validate_pricing_context`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`
 
 ---
 
 <a id="e-stk-item-450"></a>
 
-### E-STK-ITEM-450 · Context price list access
+### E-STK-ITEM-450 · A pricing context may only name price lists that fit the side of the transaction
 
 `permission` · trigger `api:erpnext.stock.get_item_details.get_item_details` · applies to all transactions · confidence high
 
-Skip BOM. Prefer selling side if metadata includes a selling list, then buying if it has a buying list. Check all distinct nonempty explicit, selling and buying lists. Reject a missing side or a list lacking the required direction unless the corresponding customer or supplier is internal or the list and party match a readable submitted source of the same type for a return. The return exception requires a string source reference and return link metadata.
+For every distinct non-empty value among `price_list`, `selling_price_list` and `buying_price_list` in the context, the transaction type must have a price list side (selling if its form has `selling_price_list`, otherwise buying if it has `buying_price_list`) and the list must fit that side. A list fits when its side flag is set, when it is the list of the submitted document being returned, or when the customer (selling) or supplier (buying) is internal.
 
 **Conditions**
 
-- Skip BOM.
-- Prefer selling side if metadata includes a selling list, then buying if it has a buying list.
-- Reject a missing side or a list lacking the required direction unless the corresponding customer or supplier is internal or the list and party match a readable submitted source of the same type for a return.
-- The return exception requires a string source reference and return link metadata.
-- Check all distinct nonempty explicit, selling and buying lists.
-
-**Steps**
-
-1. Skip BOM.
-2. Prefer selling side if metadata includes a selling list, then buying if it has a buying list.
-3. Check all distinct nonempty explicit, selling and buying lists.
-4. Reject a missing side or a list lacking the required direction unless the corresponding customer or supplier is internal or the list and party match a readable submitted source of the same type for a return.
-5. The return exception requires a string source reference and return link metadata.
+- BOM contexts are not checked.
+- The return exception needs `is_return`, a text `return_against`, a transaction type with that field, a submitted source with the same price list and party on this side, and read permission on the source.
 
 **Refused when**
 
-- Reject a missing side or a list lacking the required direction unless the corresponding customer or supplier is internal or the list and party match a readable submitted source of the same type for a return.
+- The lookup is refused with a permission error saying the price list cannot be used in that transaction type, both when the type has no side and when the list does not fit it.
 
-**Edge cases**
-
-- Reject a missing side or a list lacking the required direction unless the corresponding customer or supplier is internal or the list and party match a readable submitted source of the same type for a return.
-
-**Evidence** [get_item_details.py L95–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L95-L96) `get_item_details`; [pricing_rule.py L947–963](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L947-L963) `validate_pricing_price_lists`; [pricing_rule.py L966–979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L966-L979) `fits_price_list_side`; [pricing_rule.py L982–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L982-L1003) `is_return_against_price_list`
+**Evidence** [pricing_rule.py L947–963](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L947-L963) `validate_pricing_price_lists`; [pricing_rule.py L966–979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L966-L979) `fits_price_list_side`; [pricing_rule.py L982–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L982-L1003) `is_return_against_price_list`; [get_item_details.py L95–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L95-L96) `get_item_details`
 
 ---
 
 <a id="e-stk-item-451"></a>
 
-### E-STK-ITEM-451 · Pricing direction
+### E-STK-ITEM-451 · The transaction type is derived from the transaction kind, then from the party
 
 `defaulting` · trigger `called-by:_preprocess_ctx` · applies to all transactions · confidence high
 
-Preserve a valid buying or selling direction. Use selling for Opportunity, Quotation, Sales Order, Delivery Note and Sales Invoice and buying for Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice. For remaining types use selling with a customer, buying otherwise.
-
-**Conditions**
-
-- Use selling for Opportunity, Quotation, Sales Order, Delivery Note and Sales Invoice and buying for Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice.
-- For remaining types use selling with a customer, buying otherwise.
-
-**Steps**
-
-1. Preserve a valid buying or selling direction.
-2. Use selling for Opportunity, Quotation, Sales Order, Delivery Note and Sales Invoice and buying for Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice.
-3. For remaining types use selling with a customer, buying otherwise.
+A `transaction_type` already equal to buying or selling is kept. Otherwise Opportunity, Quotation, Sales Order, Delivery Note and Sales Invoice are selling, and Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice are buying. Any other type is selling when a customer is given and buying otherwise.
 
 **Edge cases**
 
-- For remaining types use selling with a customer, buying otherwise.
+- POS Invoice is not in the selling list, so without a customer it is treated as buying.
 
-**Evidence** [get_item_details.py L75–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L75-L84) `_preprocess_ctx`; [pricing_rule.py L1006–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L1006-L1022) `set_transaction_type`
+**Evidence** [get_item_details.py L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L84-L84) `_preprocess_ctx`; [pricing_rule.py L1006–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L1006-L1022) `set_transaction_type`
 
 ---
 
@@ -1787,101 +1576,87 @@ From the cached item load the immediate group and any assigned brand. For each r
 
 <a id="e-stk-item-453"></a>
 
-### E-STK-ITEM-453 · Reserved serial priority
+### E-STK-ITEM-453 · Outward serial selection takes serials reserved for the voucher first
 
 `state` · trigger `called-by:set_serial_nos_for_outward` · applies to all transactions · confidence high
 
-For outward selection filter serials by item and supplied warehouse or nonnull warehouse if unspecified. Prioritize in-stock reservations for the voucher, using the sales order row for linked deliveries and sales invoices. Exclude caller-ignored serials and filter specified batches to unexpired or undated batches. Fill any integer shortfall recursively with reservation picking disabled and all current reserved numbers excluded. Exclude other voucher and point of sale reservations from general candidates.
+Serials reserved by submitted, not closed, partly undelivered Stock Reservation Entries for the item and warehouse are matched to the voucher: a Delivery Note or Sales Invoice with an order row uses that row; other types derive references from the saved voucher. Matching serials that are still in the warehouse and allowed batches are picked first, and any shortfall is filled from stock that excludes every reserved serial. When the voucher has no reservation of its own, serials reserved for others are excluded.
 
 **Conditions**
 
-- For outward selection filter serials by item and supplied warehouse or nonnull warehouse if unspecified.
-- Prioritize in-stock reservations for the voucher, using the sales order row for linked deliveries and sales invoices.
-- Fill any integer shortfall recursively with reservation picking disabled and all current reserved numbers excluded.
+- Reserved serials are picked first only because the lookup sets `pick_reserved_items`.
 
 **Steps**
 
-1. For outward selection filter serials by item and supplied warehouse or nonnull warehouse if unspecified.
-2. Prioritize in-stock reservations for the voucher, using the sales order row for linked deliveries and sales invoices.
-3. Exclude caller-ignored serials and filter specified batches to unexpired or undated batches.
-4. Fill any integer shortfall recursively with reservation picking disabled and all current reserved numbers excluded.
-5. Exclude other voucher and point of sale reservations from general candidates.
+1. Read reserved serials in bundle entry order.
+2. Pick the voucher reservations that are in stock, not ignored and in the requested batches.
+3. If the integer quantity is met, return them; otherwise call the selection again for the remainder with reservation picking off.
+4. In the general selection, exclude reservations of other vouchers, serials on POS invoices not yet consolidated, and ignored serials.
 
 **Edge cases**
 
-- Fill any integer shortfall recursively with reservation picking disabled and all current reserved numbers excluded.
+- When a batch restriction is given, expired batches are removed (a batch is usable through its expiry date, measured today without a posting date); if none remain, nothing is picked.
+- Without a batch restriction this path applies no expiry filter.
+- The preferred reserved serials are not checked against POS invoices.
 
-**Evidence** [get_item_details.py L393–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L393-L403) `set_serial_nos_for_outward`; [serial_no.py L315–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L315-L325) `get_serial_nos_for_outward`; [serial_and_batch_bundle.py L3140–3208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3140-L3208) `get_available_serial_nos`; [serial_and_batch_bundle.py L3267–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3267-L3276) `get_reserved_serial_nos_in_stock`; [serial_and_batch_bundle.py L3279–3290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3279-L3290) `set_batch_filter`; [serial_and_batch_bundle.py L3372–3386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3372-L3386) `get_non_expired_batches`
+**Evidence** [serial_and_batch_bundle.py L3140–3208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3140-L3208) `get_available_serial_nos`; [serial_and_batch_bundle.py L3629–3663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3629-L3663) `get_reserved_serial_nos_for_sre`; [serial_and_batch_bundle.py L3592–3610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3592-L3610) `get_reserved_serial_nos_for_voucher`; [serial_and_batch_bundle.py L3442–3504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3442-L3504) `get_reserved_voucher_details`; [get_item_details.py L393–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L393-L403) `set_serial_nos_for_outward`
 
 ---
 
 <a id="e-stk-item-454"></a>
 
-### E-STK-ITEM-454 · Serial ordering
+### E-STK-ITEM-454 · Order and locking of the serial numbers picked
 
 `integration` · trigger `called-by:set_serial_nos_for_outward` · applies to all transactions · confidence high
 
-Lock matching serial rows for update, limiting to integer requested quantity or 10000000 when zero. Use ascending creation then name by default and both descending for LIFO. For Expiry sort by batch expiry falling back to maintenance expiry then 9999-12-31, followed by creation and name ascending.
+The serial rows are read with a row lock, at most the integer requested quantity (10000000 when it is zero). By default they are ordered by creation then name, ascending; with LIFO both are descending. With Expiry they are ordered by batch expiry date, else the warranty maintenance expiry date `amc_expiry_date`, else 9999-12-31, then by creation and name.
 
-**Conditions**
+**Settings**
 
-- Lock matching serial rows for update, limiting to integer requested quantity or 10000000 when zero.
-- Use ascending creation then name by default and both descending for LIFO.
-- For Expiry sort by batch expiry falling back to maintenance expiry then 9999-12-31, followed by creation and name ascending.
-
-**Steps**
-
-1. Lock matching serial rows for update, limiting to integer requested quantity or 10000000 when zero.
-2. Use ascending creation then name by default and both descending for LIFO.
-3. For Expiry sort by batch expiry falling back to maintenance expiry then 9999-12-31, followed by creation and name ascending.
+- Stock Settings `pick_serial_and_batch_based_on` chooses the order.
 
 **Edge cases**
 
-- Lock matching serial rows for update, limiting to integer requested quantity or 10000000 when zero.
+- A fractional quantity is truncated, and a truncated value of zero removes the practical limit.
 
-**Evidence** [get_item_details.py L393–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L393-L403) `set_serial_nos_for_outward`; [serial_and_batch_bundle.py L3298–3347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3298-L3347) `get_serial_nos_based_on_filters`; [serial_and_batch_bundle.py L3140–3149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3140-L3149) `get_available_serial_nos`
+**Porting notes**
+
+- The locks are held until the surrounding transaction ends.
+
+**Evidence** [serial_and_batch_bundle.py L3298–3347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3298-L3347) `get_serial_nos_based_on_filters`; [serial_and_batch_bundle.py L3145–3149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3145-L3149) `get_available_serial_nos`; [get_item_details.py L344–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L344-L344) `update_stock`
 
 ---
 
 <a id="e-stk-item-455"></a>
 
-### E-STK-ITEM-455 · Available batch accumulation
+### E-STK-ITEM-455 · Which batch balances are considered when choosing a batch
 
-`calculation` · trigger `called-by:get_batch_no_covering_qty` · applies to all transactions · confidence medium
+`calculation` · trigger `called-by:get_batch_no_covering_qty` · applies to all transactions · confidence high
 
-For linked orders use distinct reserved batches and warehouses with submitted reservations and delivered quantity below reserved line quantity when present. Merge available and ledger quantities by batch and warehouse, appending missing ledger rows. Add signed point of sale and reservation adjustments only to existing rows, rounding each addition at ledger actual quantity precision. In expiry mode sort earliest first with absent dates treated as 9999-12-31. Keep only positive rounded balances and for zero requested quantity return all, accumulating repeated batch keys in encounter order.
+The available balance per batch is built from uncancelled ledger movements of bundle entries and of the older `batch_no` column, for enabled and unexpired batches of the item in the context warehouse. POS invoice and reservation quantities are subtracted only from batches already present, rounded at the ledger `actual_qty` precision. Only positive balances are kept, and balances of the same batch across warehouses are added together.
 
 **Conditions**
 
-- For linked orders use distinct reserved batches and warehouses with submitted reservations and delivered quantity below reserved line quantity when present.
-- Add signed point of sale and reservation adjustments only to existing rows, rounding each addition at ledger actual quantity precision.
-- Keep only positive rounded balances and for zero requested quantity return all, accumulating repeated batch keys in encounter order.
-- Merge available and ledger quantities by batch and warehouse, appending missing ledger rows.
-- In expiry mode sort earliest first with absent dates treated as 9999-12-31.
+- No posting date is passed, so there is no time cut-off and expiry is measured from today.
+- For a Delivery Note or Sales Invoice linked to a Sales Order with reserved batches, only those batches and warehouses are considered.
 
 **Steps**
 
-1. For linked orders use distinct reserved batches and warehouses with submitted reservations and delivered quantity below reserved line quantity when present.
-2. Merge available and ledger quantities by batch and warehouse, appending missing ledger rows.
-3. Add signed point of sale and reservation adjustments only to existing rows, rounding each addition at ledger actual quantity precision.
-4. In expiry mode sort earliest first with absent dates treated as 9999-12-31.
-5. Keep only positive rounded balances and for zero requested quantity return all, accumulating repeated batch keys in encounter order.
+1. Read bundle and legacy ledger balances grouped by batch and warehouse.
+2. Merge the two, appending batches seen only in the legacy data at the end.
+3. Subtract POS invoice and Stock Reservation Entry quantities.
+4. With Expiry picking, sort by expiry date with no date treated as 9999-12-31; with LIFO the bundle query orders by batch creation descending, otherwise ascending.
+5. Keep positive balances and sum them per batch in that order.
 
 **Edge cases**
 
-- Merge available and ledger quantities by batch and warehouse, appending missing ledger rows.
-- In expiry mode sort earliest first with absent dates treated as 9999-12-31.
-- Keep only positive rounded balances and for zero requested quantity return all, accumulating repeated batch keys in encounter order.
-
-**Open questions**
-
-- How do separate legacy and bundle ledger queries eliminate overlapping movements?
+- Disabled batches are excluded from the bundle ledger query; the legacy query shown does not filter on it.
 
 **Formula**
 
-Updated balance = round(existing quantity + signed adjustment, ledger precision).
+balance = round(balance + signed adjustment, ledger quantity precision)
 
-**Evidence** [get_item_details.py L419–430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L419-L430) `get_batch_no_covering_qty`; [batch.py L519–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/batch/batch.py#L519-L541) `get_available_batches`; [serial_and_batch_bundle.py L3847–3913](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3847-L3913) `get_auto_batch_nos`; [serial_and_batch_bundle.py L3944–3960](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3944-L3960) `get_batches_to_be_considered`; [serial_and_batch_bundle.py L4021–4035](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4021-L4035) `update_available_batches`
+**Evidence** [serial_and_batch_bundle.py L3847–3913](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3847-L3913) `get_auto_batch_nos`; [serial_and_batch_bundle.py L4038–4106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4038-L4106) `get_available_batches`; [serial_and_batch_bundle.py L4388–4421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4388-L4421) `get_stock_ledgers_batches`; [serial_and_batch_bundle.py L4021–4035](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4021-L4035) `update_available_batches`; [serial_and_batch_bundle.py L3944–3960](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3944-L3960) `get_batches_to_be_considered`; [batch.py L519–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/batch/batch.py#L519-L541) `get_available_batches`; [get_item_details.py L419–430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L419-L430) `get_batch_no_covering_qty`
 
 ---
 
@@ -1920,30 +1695,20 @@ Preserve an existing code. In attribute order look up attribute and matching tex
 
 <a id="e-stk-item-457"></a>
 
-### E-STK-ITEM-457 · Copying variant values
+### E-STK-ITEM-457 · Which template fields are copied to a variant
 
-`state` · trigger `on_update` · applies to Item · confidence high
+`automation` · trigger `on_update of a template (update_variants); also variant creation` · applies to Item · confidence high
 
-Copy required fields and configured Variant Field names plus variant basis. Exclude series, code, name, website publication, opening stock, template and valuation rate and for manufacturer basis also manufacturer and part. For saved variants with Item Variant Settings `allow_different_uom` exclude stock, purchase and sales units and conversions. Skip equal values, assign scalar values and rebuild tables with deep copies clearing populated child names. Set template link.
-
-**Conditions**
-
-- Copy required fields and configured Variant Field names plus variant basis.
-- Exclude series, code, name, website publication, opening stock, template and valuation rate and for manufacturer basis also manufacturer and part.
-- For saved variants with Item Variant Settings `allow_different_uom` exclude stock, purchase and sales units and conversions.
-- Skip equal values, assign scalar values and rebuild tables with deep copies clearing populated child names.
-
-**Steps**
-
-1. Copy required fields and configured Variant Field names plus variant basis.
-2. Exclude series, code, name, website publication, opening stock, template and valuation rate and for manufacturer basis also manufacturer and part.
-3. For saved variants with Item Variant Settings `allow_different_uom` exclude stock, purchase and sales units and conversions.
-4. Skip equal values, assign scalar values and rebuild tables with deep copies clearing populated child names.
-5. Set template link.
+A template field is copied when it is mandatory or listed in Variant Field (`variant_based_on` always counts as listed) and is not excluded. Always excluded: `naming_series`, `item_code`, `item_name`, `published_in_website`, `opening_stock`, `variant_of`, `valuation_rate`; on the Manufacturer basis also `manufacturer` and `manufacturer_part_no`; for an already saved variant with Item Variant Settings `allow_different_uom` on also `stock_uom`, `uoms`, `sales_uom` and `purchase_uom`. A field equal on both is skipped; a scalar is overwritten; a table is emptied and refilled with copies of the template rows without their names. `variant_of` is then set to the template.
 
 **Settings**
 
-- For saved variants with Item Variant Settings `allow_different_uom` exclude stock, purchase and sales units and conversions.
+- Item Variant Settings `allow_different_uom` keeps a saved variant's own units.
+- Variant Field records choose the optional fields.
+
+**Edge cases**
+
+- A copied table replaces the variant's own rows entirely, and an empty template value overwrites a filled variant value.
 
 **Evidence** [item.py L1919–1926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1919-L1926) `update_variants`; [item_variant.py L503–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L503-L515) `copy_attributes_to_variant`; [item_variant.py L518–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L518-L536) `get_fields_excluded_from_variant_copy`; [item_variant.py L539–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L539-L552) `copy_field_to_variant`
 
@@ -1953,29 +1718,16 @@ Copy required fields and configured Variant Field names plus variant basis. Excl
 
 <a id="e-stk-item-458"></a>
 
-### E-STK-ITEM-458 · Variant description
+### E-STK-ITEM-458 · Variant description built from template and attributes
 
-`state` · trigger `on_update` · applies to Item · confidence high
+`defaulting` · trigger `on_update of a template (update_variants); also variant creation` · applies to Item · confidence high
 
-Without description selection preserve populated variant descriptions and normalize an empty one to empty text. With selection and attribute basis and populated attributes build template description or empty text followed by one HTML division per attribute containing name and value. Replace only if the constructed description is absent as a substring.
-
-**Conditions**
-
-- Without description selection preserve populated variant descriptions and normalize an empty one to empty text.
-- Replace only if the constructed description is absent as a substring.
-- With selection and attribute basis and populated attributes build template description or empty text followed by one HTML division per attribute containing name and value.
-
-**Steps**
-
-1. Without description selection preserve populated variant descriptions and normalize an empty one to empty text.
-2. With selection and attribute basis and populated attributes build template description or empty text followed by one HTML division per attribute containing name and value.
-3. Replace only if the constructed description is absent as a substring.
+If `description` is not among the copied fields, a variant keeps its description, an empty one becoming empty text. If it is copied and the basis is Item Attribute and the variant has attribute rows, the description becomes the template description (or empty text) followed by one HTML division per attribute with its name and value, unless that whole text is already contained in the variant's current description.
 
 **Edge cases**
 
-- Without description selection preserve populated variant descriptions and normalize an empty one to empty text.
-- With selection and attribute basis and populated attributes build template description or empty text followed by one HTML division per attribute containing name and value.
-- Replace only if the constructed description is absent as a substring.
+- On the Manufacturer basis no attribute lines are added.
+- When description is copied, the field copy first replaces the variant's own text with the template's.
 
 **Evidence** [item.py L1919–1926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1919-L1926) `update_variants`; [item_variant.py L555–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L555-L569) `set_variant_description`
 
@@ -1983,36 +1735,16 @@ Without description selection preserve populated variant descriptions and normal
 
 <a id="e-stk-item-459"></a>
 
-### E-STK-ITEM-459 · Exact variant lookup
+### E-STK-ITEM-459 · Finding an existing variant with the same attributes
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`validation` · trigger `validate (Item.validate_variant_attributes through get_variant); also variant creation` · applies to Item · confidence high
 
-Require permission to read the template. After ignoring the image option for the presence test reject an empty attribute mapping. For each supplied attribute query distinct parent codes matching any provided value and belonging to the template. Intersect these sets and exclude the current item. Return the first candidate with equal attribute count and matching translated names and stringified values for every argument, otherwise none.
-
-**Conditions**
-
-- Require permission to read the template.
-- After ignoring the image option for the presence test reject an empty attribute mapping.
-- For each supplied attribute query distinct parent codes matching any provided value and belonging to the template.
-- Return the first candidate with equal attribute count and matching translated names and stringified values for every argument, otherwise none.
-
-**Steps**
-
-1. Require permission to read the template.
-2. After ignoring the image option for the presence test reject an empty attribute mapping.
-3. For each supplied attribute query distinct parent codes matching any provided value and belonging to the template.
-4. Intersect these sets and exclude the current item.
-5. Return the first candidate with equal attribute count and matching translated names and stringified values for every argument, otherwise none.
+The lookup requires read permission on the template and at least one attribute. For each attribute it collects the variants of the template having a row with that attribute and value, intersects the sets and removes the current item. The first candidate whose number of attribute rows equals the number of supplied attributes, and whose rows match every translated attribute name and text value, is returned; otherwise none.
 
 **Refused when**
 
-- Require permission to read the template. If access is missing, deny the operation with a permission error.
-- After ignoring the image option for the presence test reject an empty attribute mapping.
-
-**Edge cases**
-
-- After ignoring the image option for the presence test reject an empty attribute mapping.
-- Return the first candidate with equal attribute count and matching translated names and stringified values for every argument, otherwise none.
+- Refused when the user may not read the template.
+- Refused when no attribute is supplied (the image option does not count as one).
 
 **Evidence** [item.py L1219–1233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1219-L1233) `Item.validate_variant_attributes`; [item_variant.py L30–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L30-L60) `get_variant`; [item_variant.py L342–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L342-L361) `find_variant`; [product.py L118–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L118-L174) `get_item_codes_by_attributes`
 
@@ -2022,45 +1754,29 @@ Require permission to read the template. After ignoring the image option for the
 
 <a id="e-stk-item-460"></a>
 
-### E-STK-ITEM-460 · Numeric variant increments
+### E-STK-ITEM-460 · Numeric attribute values must fit the range and increment
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`validation` · trigger `validate (validate_item_variant_attributes)` · applies to Item · confidence high
 
-Use lowercase attribute keys with numeric ranges cached per template from numeric variant attribute rows. Skip falsy values. Reject values unparseable as numbers after comma removal. Reject zero increment. Round the offset remainder using the larger length of value and increment text after the last decimal point with trailing zeroes stripped. Reject values outside inclusive bounds or with rounded remainder other than zero or the increment, reporting range and step.
+For attributes the template marks numeric, a non-empty value must parse as a number after removing commas, lie within the inclusive `from_range` to `to_range`, and be a whole number of increments above `from_range`. The remainder is rounded to the larger of the lengths, for the value and the increment, of the text after the last decimal point with trailing zeros removed (the whole text when there is no point); a rounded remainder of 0 or of the increment passes.
 
 **Conditions**
 
-- Skip falsy values.
-- Reject values unparseable as numbers after comma removal.
-- Reject zero increment.
-- Round the offset remainder using the larger length of value and increment text after the last decimal point with trailing zeroes stripped.
-- Reject values outside inclusive bounds or with rounded remainder other than zero or the increment, reporting range and step.
-- Use lowercase attribute keys with numeric ranges cached per template from numeric variant attribute rows.
-
-**Steps**
-
-1. Use lowercase attribute keys with numeric ranges cached per template from numeric variant attribute rows.
-2. Skip falsy values.
-3. Reject values unparseable as numbers after comma removal.
-4. Reject zero increment.
-5. Round the offset remainder using the larger length of value and increment text after the last decimal point with trailing zeroes stripped.
-6. Reject values outside inclusive bounds or with rounded remainder other than zero or the increment, reporting range and step.
+- Empty or zero values passed as non-text are skipped.
 
 **Refused when**
 
-- Reject values unparseable as numbers after comma removal.
-- Reject zero increment.
-- Reject values outside inclusive bounds or with rounded remainder other than zero or the increment, reporting range and step.
+- Refused when the value is not a number.
+- Refused when the increment is 0.
+- Refused when the value is outside the range or off the increment; range and step are given.
 
-**Edge cases**
+**Porting notes**
 
-- Skip falsy values.
-- Reject zero increment.
-- Reject values outside inclusive bounds or with rounded remainder other than zero or the increment, reporting range and step.
+- Numeric settings are cached per template and attribute names are matched in lower case.
 
 **Formula**
 
-Remainder = round((value − lower bound) modulo increment, derived precision).
+remainder = round((value - from_range) mod increment, precision)
 
 **Evidence** [item.py L1239–1243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1239-L1243) `Item.validate_variant_attributes`; [item_variant.py L118–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L118-L137) `validate_item_variant_attributes`; [item_variant.py L140–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L140-L174) `validate_is_incremental`; [item_variant.py L320–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L320-L339) `get_attribute_values`
 
@@ -2070,39 +1786,22 @@ Remainder = round((value − lower bound) modulo increment, derived precision).
 
 <a id="e-stk-item-461"></a>
 
-### E-STK-ITEM-461 · Discrete attribute edits
+### E-STK-ITEM-461 · Discrete attribute values on a variant
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`validation` · trigger `validate (validate_item_variant_attributes); Item Attribute update (validate_exising_items)` · applies to Item, Item Attribute · confidence high
 
-Cache discrete values by lowercase attribute. Accept listed values or variant-side checks with Item Variant Settings `allow_rename_attribute_value` active. Otherwise reject invalid variant values naming attribute and item. When editing the master reject removing any still-used value even with renames enabled, suggesting enabling renames only when off.
-
-**Conditions**
-
-- Accept listed values or variant-side checks with Item Variant Settings `allow_rename_attribute_value` active.
-- Otherwise reject invalid variant values naming attribute and item.
-- When editing the master reject removing any still-used value even with renames enabled, suggesting enabling renames only when off.
-
-**Steps**
-
-1. Cache discrete values by lowercase attribute.
-2. Accept listed values or variant-side checks with Item Variant Settings `allow_rename_attribute_value` active.
-3. Otherwise reject invalid variant values naming attribute and item.
-4. When editing the master reject removing any still-used value even with renames enabled, suggesting enabling renames only when off.
+A non-empty value of a non-numeric attribute must be exactly one of the values defined for that attribute (attribute name matched in lower case). When Item Variant Settings `allow_rename_attribute_value` is on, any value is accepted by this check. New or changed rows are still subject to the existence check of [E-STK-ITEM-073](/kb/rules/e-stk-item-1/#e-stk-item-073). When the attribute master is edited instead, removing a value that a variant still uses is refused even if renaming is allowed; the setting then only changes the message.
 
 **Settings**
 
-- Accept listed values or variant-side checks with Item Variant Settings `allow_rename_attribute_value` active.
+- Item Variant Settings `allow_rename_attribute_value`.
 
 **Refused when**
 
-- Otherwise reject invalid variant values naming attribute and item.
-- When editing the master reject removing any still-used value even with renames enabled, suggesting enabling renames only when off.
+- Refused when the value is not defined for the attribute and renaming is not allowed.
+- Refused when editing the attribute removes a value still assigned to a variant; when renaming is off the message also suggests enabling it.
 
-**Edge cases**
-
-- Otherwise reject invalid variant values naming attribute and item.
-
-**Evidence** [item.py L1239–1243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1239-L1243) `Item.validate_variant_attributes`; [item_attribute.py L80–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_attribute/item_attribute.py#L80-L91) `ItemAttribute.validate_exising_items`; [item_variant.py L289–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L289-L317) `validate_item_attribute_value`; [item_variant.py L320–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L320-L339) `get_attribute_values`
+**Evidence** [item.py L1239–1243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1239-L1243) `Item.validate_variant_attributes`; [item_variant.py L289–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L289-L303) `validate_item_attribute_value`; [item_variant.py L320–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L320-L339) `get_attribute_values`; [item_variant.py L118–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L118-L137) `validate_item_variant_attributes`; [item_variant.py L304–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L304-L317) `validate_item_attribute_value`; [item_attribute.py L80–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_attribute/item_attribute.py#L80-L91) `ItemAttribute.validate_exising_items`
 
 **Tests cited** `TestItemAttribute.test_used_value_cannot_be_removed_when_rename_allowed`
 
@@ -2140,14 +1839,12 @@ For nonnumeric attributes with previous state match rows by child name and map c
 
 `state` · trigger `on_update` · applies to Item Attribute · confidence high
 
-For nonnumeric attributes compare previous abbreviations by child name and map affected current values to old abbreviations. Load distinct affected parents. Skip items without a template reference and skip custom codes that differ from the reconstructed former code. Rename when the newly generated code is populated and different, overwriting even customized display names when the generated name differs.
+For a non-numeric attribute, abbreviation changes are found by comparing rows with the previous save by row name, keyed by the current value. Every item having one of those values is loaded; a variant whose code still matches the former generated code gets a newly generated code and is renamed when that code is non-empty and different. After a rename the item name is also overwritten if the generated name differs, even if it had been customised. Generated codes and names are the template code or name followed by the hyphen-joined abbreviations of the variant's attributes, a numeric attribute contributing its value.
 
 **Conditions**
 
-- For nonnumeric attributes compare previous abbreviations by child name and map affected current values to old abbreviations.
-- Skip nontemplates without a template reference and skip custom codes that differ from the reconstructed former code.
-- Rename when the newly generated code is populated and different, overwriting even customized display names when the generated name differs.
-- Skip items without a template reference and skip custom codes that differ from the reconstructed former code.
+- Only variants (items with `variant_of`) are renamed.
+- An item whose code differs from the code rebuilt with the former abbreviations is considered custom and left alone.
 
 **Steps**
 
@@ -2156,7 +1853,7 @@ For nonnumeric attributes compare previous abbreviations by child name and map a
 3. Skip nontemplates without a template reference and skip custom codes that differ from the reconstructed former code.
 4. Rename when the newly generated code is populated and different, overwriting even customized display names when the generated name differs.
 
-**Evidence** [item_attribute.py L49–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_attribute/item_attribute.py#L49-L53) `ItemAttribute.on_update`; [item_variant.py L224–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L224-L240) `get_attribute_abbr_renames`; [item_variant.py L243–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L243-L261) `update_variant_item_codes_for_abbr_renames`; [item_variant.py L264–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L264-L286) `rename_variant_item_code`
+**Evidence** [item_attribute.py L49–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_attribute/item_attribute.py#L49-L53) `ItemAttribute.on_update`; [item_variant.py L224–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L224-L240) `get_attribute_abbr_renames`; [item_variant.py L243–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L243-L261) `update_variant_item_codes_for_abbr_renames`; [item_variant.py L264–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L264-L286) `rename_variant_item_code`; [item_variant.py L572–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L572-L579) `make_variant_item_code`; [item_variant.py L587–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L587-L602) `get_variant_abbreviations`
 
 **Tests cited** `TestItem.test_rename_attribute_abbr_updates_variant_item_code`, `TestItem.test_rename_attribute_abbr_updates_variant_item_name_from_template_name`, `TestItemAttribute.test_abbr_change_keeps_custom_variant_code`
 
@@ -2168,31 +1865,11 @@ For nonnumeric attributes compare previous abbreviations by child name and map a
 
 `state` · trigger `called-by:get_variant` · applies to Item · confidence high
 
-Require template access. For manufacturer basis and supplied manufacturer reuse one variant joined to that manufacturer and matching part, equating null with blank. Otherwise copy template fields and build a code from template, manufacturer and optional part separated by spaced hyphens, numbering collisions. Save ignoring mandatory checks. If the item lacks that manufacturer link save one with part ignoring mandatory and permission checks.
-
-**Conditions**
-
-- Require template access.
-- For manufacturer basis and supplied manufacturer reuse one variant joined to that manufacturer and matching part, equating null with blank.
-- If the item lacks that manufacturer link save one with part ignoring mandatory and permission checks.
-- Otherwise copy template fields and build a code from template, manufacturer and optional part separated by spaced hyphens, numbering collisions.
-
-**Steps**
-
-1. Require template access.
-2. For manufacturer basis and supplied manufacturer reuse one variant joined to that manufacturer and matching part, equating null with blank.
-3. Otherwise copy template fields and build a code from template, manufacturer and optional part separated by spaced hyphens, numbering collisions.
-4. Save ignoring mandatory checks.
-5. If the item lacks that manufacturer link save one with part ignoring mandatory and permission checks.
+The server requires permission on the template item. For manufacturer basis and supplied manufacturer reuse one variant joined to that manufacturer and matching part, equating null with blank. Otherwise copy template fields and build a code from template, manufacturer and optional part separated by spaced hyphens, numbering collisions. Save ignoring mandatory checks. If the item lacks that manufacturer link save one with part ignoring mandatory and permission checks.
 
 **Refused when**
 
-- Require template access. If access is missing, deny the operation with a permission error.
-
-**Edge cases**
-
-- For manufacturer basis and supplied manufacturer reuse one variant joined to that manufacturer and matching part, equating null with blank.
-- Otherwise copy template fields and build a code from template, manufacturer and optional part separated by spaced hyphens, numbering collisions.
+- The request is refused with a permission error when the user has no access to the template item.
 
 **Evidence** [item.js L963–996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.js#L963-L996) `<module>`; [item_variant.py L46–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L46-L51) `get_variant`; [item_variant.py L63–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L63-L96) `make_variant_based_on_manufacturer`; [item_variant.py L99–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L99-L115) `get_manufacturer_variant`
 
@@ -2206,34 +1883,13 @@ Require template access. For manufacturer basis and supplied manufacturer reuse 
 
 `automation` · trigger `called-by:enqueue_multiple_variant_creation` · applies to Item · confidence high
 
-Require Item creation access. Discard empty selections and reject no remaining choices. Reject a product of choice counts at least 600 even though the advice specifies 500. Below 10 process immediately, otherwise enqueue with immediate execution in tests. Expand combinations in key order with later choices varying fastest, skip existing variants, optionally copy available template image, save and count created variants.
-
-**Conditions**
-
-- Require Item creation access.
-- Discard empty selections and reject no remaining choices.
-- Reject a product of choice counts at least 600 even though the advice specifies 500.
-- Expand combinations in key order with later choices varying fastest, skip existing variants, optionally copy available template image, save and count created variants.
-- Below 10 process immediately, otherwise enqueue with immediate execution in tests.
-
-**Steps**
-
-1. Require Item creation access.
-2. Discard empty selections and reject no remaining choices.
-3. Reject a product of choice counts at least 600 even though the advice specifies 500.
-4. Below 10 process immediately, otherwise enqueue with immediate execution in tests.
-5. Expand combinations in key order with later choices varying fastest, skip existing variants, optionally copy available template image, save and count created variants.
+Bulk variant generation requires permission to create Item. Attributes with no selected values are discarded, and the request is refused when none remain. It is also refused when the product of the value counts is 600 or more, although the message speaks of 500. Below 10 combinations the variants are created immediately and the count is returned; otherwise the work is queued (run immediately in tests) and the reply is `queued`. Combinations are expanded in attribute key order with later attributes varying fastest; each combination that has no existing variant is created, given the template image if requested and present, saved and counted.
 
 **Refused when**
 
-- Require Item creation access. If access is missing, deny the operation with a permission error.
-- Discard empty selections and reject no remaining choices.
-- Reject a product of choice counts at least 600 even though the advice specifies 500.
-
-**Edge cases**
-
-- Discard empty selections and reject no remaining choices.
-- Below 10 process immediately, otherwise enqueue with immediate execution in tests.
+- A user without Item create permission is refused.
+- A request with no selected values is refused with a message to select at least one attribute value.
+- A request of 600 or more combinations is refused with a message not to create more than 500 items at a time.
 
 **Evidence** [item.js L1165–1193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.js#L1165-L1193) `<module>`; [item_variant.py L396–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L396-L425) `enqueue_multiple_variant_creation`; [item_variant.py L428–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L428-L445) `create_multiple_variants`; [item_variant.py L466–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L466-L500) `generate_keyed_value_combinations`
 
@@ -2245,24 +1901,12 @@ Require Item creation access. Discard empty selections and reject no remaining c
 
 `state` · trigger `called-by:create_variant` · applies to Item · confidence high
 
-Require Item creation permission. Require template read permission. Build an unsaved attribute variant in template row order using truthy values by translated then original key. Copy template fields, optionally assign available template image, generate code and return the document.
-
-**Conditions**
-
-- Require Item creation permission.
-- Require template read permission.
-
-**Steps**
-
-1. Require Item creation permission.
-2. Require template read permission.
-3. Build an unsaved attribute variant in template row order using truthy values by translated then original key.
-4. Copy template fields, optionally assign available template image, generate code and return the document.
+Preparing a single attribute variant requires permission to create Item and permission on the template item. The server builds an unsaved variant based on item attributes: for each template attribute row in order it takes the supplied value found by the translated attribute name, otherwise by the plain name, and skips attributes with no truthy value. It copies the template fields, assigns the template image when requested and present, generates the item code and returns the document.
 
 **Refused when**
 
-- Require Item creation permission. If access is missing, deny the operation with a permission error.
-- Require template read permission. If access is missing, deny the operation with a permission error.
+- A user without Item create permission is refused.
+- A user without access to the template item is refused.
 
 **Evidence** [item.js L1347–1360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.js#L1347-L1360) `<module>`; [item_variant.py L365–393](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L365-L393) `create_variant`
 
@@ -2274,7 +1918,7 @@ Require Item creation permission. Require template read permission. Build an uns
 
 ### E-STK-ITEM-467 · Item links
 
-`report` · trigger `report:Item` · applies to Item · confidence high
+`report` · trigger `client (Item form dashboard)` · applies to Item · confidence high
 
 Enable the stock movement heatmap with Stock Ledger drilldown. Link documents by `item_code` except Work Order by `production_item`, Product Bundle by `new_item_code` and BOM and Batch by item. Group bills, bundles and alternatives, prices and rules, selling, buying, manufacturing, traceability, stock movements, lead time and standard cost in the dashboard.
 
@@ -2295,17 +1939,22 @@ Enable the stock movement heatmap with Stock Ledger drilldown. Link documents by
 
 <a id="e-stk-item-468"></a>
 
-### E-STK-ITEM-468 · Warehouse tree maintenance
+### E-STK-ITEM-468 · Saving a warehouse maintains its position in the warehouse tree
 
 `state` · trigger `on_update` · applies to Warehouse · confidence high
 
-Pass updates to the nested set framework using `parent_warehouse` as the parent field. The explicit tree refresh invokes nested set maintenance for this document.
+After a warehouse is saved, the tree routine runs with `parent_warehouse` as the parent field. It first restores the stored left and right numbers (discarding values sent by the client), then inserts a node that has no numbers, or moves a node whose parent differs from `old_parent`, and records the current parent in `old_parent`. It then refuses the save if the warehouse is not a group but has child records that are not cancelled.
 
 **Conditions**
 
-- The explicit tree refresh invokes nested set maintenance for this document.
+- Runs on every insert and update of a warehouse.
 
-**Evidence** [warehouse.py L218–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L218-L219) `Warehouse.on_update`; [warehouse.py L221–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L221-L222) `Warehouse.update_nsm_model`; [warehouse.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L20-L20) `<module>`; [warehouse.py L52–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L52-L52) `<module>`
+**Refused when**
+
+- Saving is refused if a new or moved node would be placed under its own descendant.
+- Saving is refused if a non-group warehouse has children.
+
+**Evidence** [warehouse.py L218–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L218-L219) `Warehouse.on_update`; [warehouse.py L52–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L52-L52) `<module>`; [nestedset.py L300–302](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L300-L302) `NestedSet.on_update`; [nestedset.py L41–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L41-L65) `update_nsm`; [nestedset.py L68–77](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L68-L77) `restore_nsm_fields`; [nestedset.py L245–248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L245-L248) `validate_loop`; [nestedset.py L404–409](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L404-L409) `NestedSet.validate_ledger`
 
 **Tests cited** `TestWarehouse.test_warehouse_hierarchy`
 
@@ -2337,7 +1986,7 @@ Skip document status at least 2 and Sales Invoice or Purchase Invoice without st
 
 **Refused when**
 
-- Reject each remaining empty required field with row index, field label and dimension name.
+- The save is refused when a required or conditionally required dimension field is empty on a row that is not a service item; the message names the row, the field label and the dimension.
 
 **Edge cases**
 
@@ -2420,36 +2069,25 @@ For a still-empty target with a configured parent fetch, take that parent field.
 
 <a id="e-stk-item-472"></a>
 
-### E-STK-ITEM-472 · Record and user access failures
+### E-STK-ITEM-472 · How record and warehouse permission failures are refused
 
 `permission` · trigger `called-by:require_user_permission` · applies to all transactions · confidence high
 
-For the warehouse user check, convert the name to text and evaluate the session user's permissions on the loaded document. For an ordinary record permission request check the named document with the requested permission, defaulting to read. Both checks fail on empty converted names or missing records and restore the earlier message log after testing. A failed required check suppresses traceback and returns a permission error.
+The warehouse user-permission check converts the name to text, loads the warehouse and evaluates the user permissions of the session user against it. The record permission check used elsewhere tests the requested permission (read by default) on the named record. In both, an empty name, a missing record or a failed test refuses the request with a permission error without a traceback, and any messages produced while testing are discarded.
 
 **Conditions**
 
-- For the warehouse user check, convert the name to text and evaluate the session user's permissions on the loaded document.
-- For an ordinary record permission request check the named document with the requested permission, defaulting to read.
-- Both checks fail on empty converted names or missing records and restore the earlier message log after testing.
-- A failed required check suppresses traceback and returns a permission error.
-
-**Steps**
-
-1. For the warehouse user check, convert the name to text and evaluate the session user's permissions on the loaded document.
-2. For an ordinary record permission request check the named document with the requested permission, defaulting to read.
-3. Both checks fail on empty converted names or missing records and restore the earlier message log after testing.
-4. A failed required check suppresses traceback and returns a permission error.
+- Used by the public item lookup for filled warehouses.
 
 **Refused when**
 
-- A failed required check suppresses traceback and returns a permission error.
+- The request is refused with a permission error when the user may not use the warehouse.
 
 **Edge cases**
 
-- Both checks fail on empty converted names or missing records and restore the earlier message log after testing.
-- A failed required check suppresses traceback and returns a permission error.
+- See [E-STK-ITEM-488](/kb/rules/e-stk-item-5/#e-stk-item-488) for what the user-permission test compares.
 
-**Evidence** [get_item_details.py L95–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L95-L101) `get_item_details`; [__init__.py L216–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L216-L227) `_is_permitted`; [__init__.py L230–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L230-L232) `require_permission`; [__init__.py L235–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L235-L237) `require_user_permission`; [__init__.py L240–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L240-L253) `_is_within_user_permissions`; [__init__.py L256–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L256-L258) `_refuse`
+**Evidence** [get_item_details.py L97–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L97-L99) `get_item_details`; [__init__.py L235–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L235-L237) `require_user_permission`; [__init__.py L240–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L240-L253) `_is_within_user_permissions`; [__init__.py L256–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L256-L258) `_refuse`; [__init__.py L216–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L216-L227) `_is_permitted`; [__init__.py L230–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L230-L232) `require_permission`
 
 ---
 
@@ -2646,11 +2284,7 @@ Skip a reconciliation generated `via_item_standard_cost` and rows without a code
 
 **Conditions**
 
-- Skip a reconciliation generated `via_item_standard_cost` and rows without a code or outside Standard Cost valuation.
-- Without any submitted cost for the item and company reject a nonpositive floating opening rate and request an initial rate for that row.
-- For truthy rates round each to its row valuation precision and reject disagreements within the item, naming the row and company-wide requirement.
-- For each such rate with an existing cost, compare as floats against the rate effective on the posting date.
-- When different, reject omitted warehouses with nonzero actual quantity for this item and company, listing the missing warehouses and suggesting a direct cost change.
+- Stock Reconciliation validation; not run for the Adjustment Entry purpose.
 
 **Steps**
 
@@ -2662,16 +2296,16 @@ Skip a reconciliation generated `via_item_standard_cost` and rows without a code
 
 **Refused when**
 
-- Without any submitted cost for the item and company reject a nonpositive floating opening rate and request an initial rate for that row.
-- For truthy rates round each to its row valuation precision and reject disagreements within the item, naming the row and company-wide requirement.
-- When different, reject omitted warehouses with nonzero actual quantity for this item and company, listing the missing warehouses and suggesting a direct cost change.
+- Refused when an item without any submitted standard cost has a row rate of zero or less.
+- Refused when rows of one item carry different rounded rates.
+- Refused when a rate change omits a warehouse of the company that holds stock of the item.
 
 **Edge cases**
 
 - Without any submitted cost for the item and company reject a nonpositive floating opening rate and request an initial rate for that row.
 - When different, reject omitted warehouses with nonzero actual quantity for this item and company, listing the missing warehouses and suggesting a direct cost change.
 
-**Evidence** [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`; [item_standard_cost.py L368–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L368-L377) `has_item_standard_cost`; [stock_reconciliation.py L299–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L299-L340) `StockReconciliation.validate_standard_cost_items`; [stock_reconciliation.py L342–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L342-L362) `StockReconciliation.validate_rate_change_covers_stocked_warehouses`; [stock_reconciliation.py L1625–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1625-L1637) `get_stocked_warehouses`; [stock_reconciliation.py L1640–1641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1640-L1641) `is_standard_cost_item`
+**Evidence** [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`; [item_standard_cost.py L368–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L368-L377) `has_item_standard_cost`; [stock_reconciliation.py L299–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L299-L340) `StockReconciliation.validate_standard_cost_items`; [stock_reconciliation.py L342–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L342-L362) `StockReconciliation.validate_rate_change_covers_stocked_warehouses`; [stock_reconciliation.py L1625–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1625-L1637) `get_stocked_warehouses`; [stock_reconciliation.py L1640–1641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1640-L1641) `is_standard_cost_item`; [stock_reconciliation.py L81–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L81-L85) `StockReconciliation.validate`
 
 **Tests cited** `TestItemStandardCost.test_opening_reconciliation_requires_rate`, `TestItemStandardCost.test_reconciliation_rate_change_must_cover_all_stocked_warehouses`
 
@@ -2687,10 +2321,7 @@ Before preparing tracking bundles or posting stock, skip creation for a reconcil
 
 **Conditions**
 
-- Before preparing tracking bundles or posting stock, skip creation for a reconciliation marked `via_item_standard_cost`.
-- Otherwise skip rows without item code, with nonstandard valuation, with zero floating rate or whose item already generated a cost.
-- If a submitted cost exists, skip equal effective and incoming rates after rounding both to the row valuation precision.
-- Insert and submit a cost for the item and company with effective date equal to posting date, row valuation as standard rate and this reconciliation as revaluation link.
+- Not run for the Adjustment Entry purpose.
 
 **Steps**
 
@@ -2701,7 +2332,9 @@ Before preparing tracking bundles or posting stock, skip creation for a reconcil
 
 **Edge cases**
 
-- Otherwise skip rows without item code, with nonstandard valuation, with zero floating rate or whose item already generated a cost.
+- The cost is inserted and submitted with the submitting user's own permissions.
+- It is created before the reconciliation posts its ledger entries, so a first cost passes the no-earlier-stock check.
+- If a cost exists but none is effective on the posting date, the comparison treats the current rate as empty and tries to create a new cost, which the date rules may refuse ([E-STK-ITEM-150](/kb/rules/e-stk-item-2/#e-stk-item-150)).
 
 **Evidence** [item_standard_cost.py L139–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L139-L150) `ItemStandardCost.on_submit`; [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`; [item_standard_cost.py L368–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L368-L377) `has_item_standard_cost`; [stock_reconciliation.py L159–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L159-L165) `StockReconciliation.on_submit`; [stock_reconciliation.py L175–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L175-L206) `StockReconciliation.set_standard_cost_from_reconciliation`
 
@@ -2735,8 +2368,7 @@ For ordinary reconciliation cancellation check reserved stock, reverse stock and
 
 **Edge cases**
 
-- For ordinary reconciliation cancellation check reserved stock, reverse stock and general ledger activity, repost later entries and clean up automatically generated batches before processing linked costs.
-- Otherwise set `from_source_reconciliation` and cancel the cost without cancelling its source again.
+- A cost left intact because of later stock movement stays submitted although its reconciliation is cancelled.
 
 **Evidence** [item_standard_cost.py L211–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L211-L227) `ItemStandardCost.on_cancel`; [stock_reconciliation.py L208–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L208-L233) `StockReconciliation.cancel_created_item_standard_cost`; [stock_reconciliation.py L235–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L235-L257) `StockReconciliation.on_cancel`; [item_standard_cost.py L170–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L170-L194) `ItemStandardCost.has_stock_activity_on_or_after_effective_date`
 

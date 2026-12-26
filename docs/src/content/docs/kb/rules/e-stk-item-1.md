@@ -80,6 +80,7 @@ For a field referencing Item, Customer or Supplier, restrict names to masters wi
 **Edge cases**
 
 - Skip this condition without applicable company permissions or when the type is absent from distinct restriction parent types for `allowed_companies`.
+- When no restriction row exists for any record of that master type, no name condition is added at all, so a master with `restrict_to_companies` set but no rows is still listed by these linked-name filters, although the list condition and the document check would hide it.
 
 **Evidence** [company_restriction.py L83–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L83-L97) `get_allowed_masters_condition`; [company_restriction.py L155–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L155-L161) `get_restricted_master_doctypes`; [company_restriction.py L110–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L110-L123) `get_restriction_criterion`; [company_restriction.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L14-L14) `<module>`
 
@@ -157,8 +158,9 @@ For a supplied type intersect inherited link checks only for masters with applic
 - No checks means no filter.
 - A link passes if blank including null, if its dynamic type differs including blank, or if its name is outside the set failing the master restriction predicate.
 - Without a document type, the permission hook returns no restriction.
+- A master type with no restriction row anywhere is not filtered on inherited lists, even if one of its masters is restricted and has no row; opening the dependent document is still denied by the document check.
 
-**Evidence** [company_restriction.py L137–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L137-L152) `get_inherited_permission_query_conditions`; [company_restriction.py L164–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L164-L176) `get_linked_master_criterion`; [company_restriction.py L155–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L155-L161) `get_restricted_master_doctypes`; [company_restriction.py L110–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L110-L123) `get_restriction_criterion`; [hooks.py L368–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L368-L368) `<module>`
+**Evidence** [company_restriction.py L137–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L137-L152) `get_inherited_permission_query_conditions`; [company_restriction.py L164–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L164-L176) `get_linked_master_criterion`; [company_restriction.py L155–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L155-L161) `get_restricted_master_doctypes`; [company_restriction.py L110–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L110-L123) `get_restriction_criterion`; [hooks.py L368–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L368-L368) `<module>`; [company_restriction.py L293–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L293-L312) `get_blocked_masters`
 
 **Tests cited** `TestCompanyRestriction.test_item_price_inherits_item_company_restriction`, `TestCompanyRestriction.test_item_price_is_visible_without_company_permission`, `TestCompanyRestriction.test_optional_company_record_inherits_master_company_restriction`, `TestCompanyRestriction.test_transaction_hides_when_master_is_restricted_later`
 
@@ -184,6 +186,10 @@ For a document with inheritable links collect only its own nonempty references w
 2. Deny any permission type if any set contains a restricted master lacking a row for the user's applicable companies.
 3. Skip types without applicable limits and allow when nothing blocks access.
 
+**Edge cases**
+
+- Only links on the document itself are examined; links held in its child tables are not, unlike the transaction save check.
+
 **Evidence** [company_restriction.py L179–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L179-L190) `has_inherited_permission`; [company_restriction.py L283–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L283-L290) `collect_master_references`; [company_restriction.py L293–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L293-L312) `get_blocked_masters`; [hooks.py L389–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L389-L389) `<module>`
 
 **Tests cited** `TestCompanyRestriction.test_dynamic_link_inherits_master_company_restriction`
@@ -205,11 +211,12 @@ When restriction is off, clear `allowed_companies`. When restriction is on and n
 
 **Refused when**
 
-- When restriction is on and no rows exist, reject for missing companies unless `ignore_mandatory` is set.
+- Saving is refused with a mandatory-field error when `restrict_to_companies` is set, `allowed_companies` is empty and mandatory checks are not being ignored.
 
 **Edge cases**
 
 - When restriction is on and no rows exist, reject for missing companies unless `ignore_mandatory` is set.
+- The requirement is checked even when permissions are ignored, because it runs before that bypass.
 
 **Evidence** [company_restriction.py L215–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L215-L223) `validate_allowed_companies`; [hooks.py L444–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L444-L446) `<module>`
 
@@ -239,11 +246,12 @@ Skip company access checks under `ignore_permissions` or without applicable user
 
 **Refused when**
 
-- Reject adding or removing any company outside the session user's allowed set and identify that company.
+- Adding or removing a company outside the user permitted companies is refused with a permission error that names the company.
 
 **Edge cases**
 
 - Compare prior and current company sets, using empty sets for missing rows.
+- On a first save there is no previous document, so every listed company counts as added.
 
 **Evidence** [company_restriction.py L224–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L224-L241) `validate_allowed_companies`; [hooks.py L444–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L444-L446) `<module>`
 
@@ -257,12 +265,11 @@ Skip company access checks under `ignore_permissions` or without applicable user
 
 `validation` · trigger `validate` · applies to all transactions · confidence high
 
-Skip metadata under creation, missing or empty company links and fields other than a Company link named company. Exempt Asset, Bank Transaction, Communication, Exchange Rate Revaluation, Landed Cost Voucher, POS Closing Entry, POS Invoice Merge Log, Payment Reconciliation, Process Payment Reconciliation, Repost Accounting Ledger, Repost Item Valuation, Repost Payment Ledger, Serial No, Serial and Batch Bundle and Unreconcile Payment. Otherwise collect distinct Item, Customer and Supplier references on the parent and every populated child table, including dynamic links only for their selected types. Check each set against the transaction company.
+On validation of any document, the company restriction check runs for every document type except those whose definition is marked `in_create` (records users cannot create by hand) and the exempt types: Asset, Bank Transaction, Communication, Exchange Rate Revaluation, Landed Cost Voucher, POS Closing Entry, POS Invoice Merge Log, Payment Reconciliation, Process Payment Reconciliation, Repost Accounting Ledger, Repost Item Valuation, Repost Payment Ledger, Serial No, Serial and Batch Bundle and Unreconcile Payment. It also stops unless the type has a field `company` that is a link to Company and the field holds a value. It then collects the distinct Item, Customer and Supplier references on the document and on every populated child table, counting a dynamic link only when its type field names that master type, and checks each set against the document company.
 
 **Conditions**
 
-- Skip metadata under creation, missing or empty company links and fields other than a Company link named company.
-- Otherwise collect distinct Item, Customer and Supplier references on the parent and every populated child table, including dynamic links only for their selected types.
+- The hook is registered for all document types on `validate`.
 
 **Steps**
 
@@ -304,7 +311,11 @@ Query the sorted candidate names with `restrict_to_companies` enabled. If any ex
 
 **Refused when**
 
-- For a transaction reject a nonempty difference and identify the incompatible master names, type and company.
+- The save is refused when a referenced Item, Customer or Supplier is restricted and has no row for the document company; the message lists the master names, the master type and the company.
+
+**Edge cases**
+
+- A master with `restrict_to_companies` set and no rows at all is blocked for every company.
 
 **Evidence** [company_restriction.py L260–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L260-L270) `validate_masters_for_company`; [company_restriction.py L293–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L293-L312) `get_blocked_masters`
 
@@ -381,8 +392,8 @@ Check cached reference metadata before parent mapping. Reject child tables as di
 
 **Refused when**
 
-- Reject child tables as dimension references.
-- Reject Batch, Serial No, Warehouse and Item because they cannot serve as additional dimensions.
+- Saving is refused when the reference document type is a child table.
+- Saving is refused when the reference document is Batch, Serial No, Warehouse or Item.
 
 **Evidence** [inventory_dimension.py L63–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L63-L65) `InventoryDimension.validate`; [inventory_dimension.py L167–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L167-L180) `InventoryDimension.validate_reference_document`
 
@@ -412,7 +423,7 @@ Skip an empty `fetch_from_parent`. For global dimensions permit only the referen
 
 **Refused when**
 
-- Reject any other selection as an invalid parent reference, including every nonempty selection for a specific nonchild.
+- Saving is refused when `fetch_from_parent` is not among the allowed parent field names.
 
 **Edge cases**
 
@@ -445,7 +456,11 @@ Deny the lookup without Inventory Dimension read permission. Find parents throug
 
 **Refused when**
 
-- Deny the lookup without Inventory Dimension read permission.
+- The lookup is refused for a user without read permission on Inventory Dimension.
+
+**Edge cases**
+
+- Parent document types are found only through standard fields that point to the child type; a parent that embeds it through a custom field is not found.
 
 **Evidence** [inventory_dimension.py L506–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L506-L529) `get_parent_fields`
 
@@ -468,7 +483,11 @@ Skip new dimensions and those without uncancelled ledger usage. Reject a change 
 
 **Refused when**
 
-- Reject a change from the previous document to any metadata field except `fetch_from_parent`, `type_of_transaction`, condition and `validate_negative_stock`, identifying the locked field and dimension.
+- Saving a used dimension is refused when any field other than the four editable ones differs from the stored document; the message names the field and the dimension.
+
+**Edge cases**
+
+- The comparison runs before the save-time normalisation of direction, scope and field names.
 
 **Evidence** [inventory_dimension.py L97–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L97-L118) `InventoryDimension.do_not_update_document`; [inventory_dimension.py L55–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L55-L61) `InventoryDimension.has_stock_ledger`
 
@@ -498,8 +517,9 @@ After the usage check, global scope clears direction, child flag, document type 
 **Edge cases**
 
 - Derive each missing source and target identifier independently by applying framework name normalization to the dimension name.
+- Global scope does not clear `reqd` or `mandatory_depends_on_backend`.
 
-**Evidence** [inventory_dimension.py L87–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L87-L91) `InventoryDimension.before_save`; [inventory_dimension.py L159–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L159-L165) `InventoryDimension.reset_value`; [inventory_dimension.py L182–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L182-L187) `InventoryDimension.set_source_and_target_fieldname`; [inventory_dimension.py L93–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L93-L95) `InventoryDimension.set_type_of_transaction`; [__init__.py L863–865](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L863-L865) `scrub`
+**Evidence** [inventory_dimension.py L87–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L87-L91) `InventoryDimension.before_save`; [inventory_dimension.py L159–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L159-L165) `InventoryDimension.reset_value`; [inventory_dimension.py L182–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L182-L187) `InventoryDimension.set_source_and_target_fieldname`; [inventory_dimension.py L93–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L93-L95) `InventoryDimension.set_type_of_transaction`; [__init__.py L863–865](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L863-L865) `scrub`; [inventory_dimension.py L42–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L42-L44) `InventoryDimension`
 
 ---
 
@@ -524,7 +544,7 @@ The deletion endpoint loads the named dimension and invokes document deletion. A
 
 **Refused when**
 
-- At trash time reject deletion if any uncancelled ledger row has the dimension set.
+- Deletion is refused while any uncancelled Stock Ledger Entry carries a value in the dimension target field.
 
 **Edge cases**
 
@@ -556,7 +576,11 @@ For the selected type or every inventory type under global scope, delete custom 
 3. Bypass permissions and trash hooks, delete field property setters, remove the first matching field from each affected layout and save changed layouts ignoring permissions.
 4. Clear each affected type cache and notify the user.
 
-**Evidence** [inventory_dimension.py L131–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L131-L151) `InventoryDimension.delete_custom_fields`; [inventory_dimension.py L153–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L153-L157) `InventoryDimension.get_dimension_doctypes`; [inventory_dimension.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L571-L576) `delete_dimension_custom_field`; [inventory_dimension.py L579–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L579-L586) `remove_field_from_doctype_layouts`
+**Edge cases**
+
+- The inventory dimension section break and the transfer column break added with the fields are not in the list of names removed, so they remain.
+
+**Evidence** [inventory_dimension.py L131–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L131-L151) `InventoryDimension.delete_custom_fields`; [inventory_dimension.py L153–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L153-L157) `InventoryDimension.get_dimension_doctypes`; [inventory_dimension.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L571-L576) `delete_dimension_custom_field`; [inventory_dimension.py L579–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L579-L586) `remove_field_from_doctype_layouts`; [inventory_dimension.py L217–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L217-L225) `InventoryDimension.get_dimension_fields`; [inventory_dimension.py L327–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L327-L333) `InventoryDimension.add_transfer_field`
 
 **Tests cited** `TestInventoryDimension.test_delete_dimension_removes_only_its_own_custom_fields`
 
@@ -665,7 +689,11 @@ Generate source and transfer definitions for the configured type or each invento
 2. For Stock Ledger Entry and Stock Closing Balance copy the last generated primary link with target name only if definitions exist and neither standard nor custom target exists.
 3. Exclude Serial and Batch Bundle, Serial and Batch Entry, Pick List Item and Maintenance Visit Purpose and drop fields already defined as standard before writing.
 
-**Evidence** [inventory_dimension.py L189–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L189-L190) `InventoryDimension.on_update`; [inventory_dimension.py L251–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L251-L296) `InventoryDimension.add_custom_fields`; [inventory_dimension.py L346–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L346-L347) `field_exists`
+**Edge cases**
+
+- Under global scope the ledger field is copied from the source link of the last document type processed, so it carries that type label and visibility condition.
+
+**Evidence** [inventory_dimension.py L189–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L189-L190) `InventoryDimension.on_update`; [inventory_dimension.py L251–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L251-L296) `InventoryDimension.add_custom_fields`; [inventory_dimension.py L346–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L346-L347) `field_exists`; [inventory_dimension.py L226–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L226-L234) `InventoryDimension.get_dimension_fields`
 
 **Tests cited** `TestInventoryDimension.test_stock_manager_can_create_dimension_fields`, `TestInventoryDimension.test_check_standard_dimensions`
 
@@ -798,6 +826,7 @@ Return request-cached distinct dimensions ordered by creation with target as fie
 **Edge cases**
 
 - Return request-cached distinct dimensions ordered by creation with target as field name, source name, reference as type, negative stock check and record name as dimension name.
+- The method is callable by clients and itself makes no permission check.
 
 **Evidence** [inventory_dimension.py L484–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.py#L484-L496) `get_inventory_dimensions`
 
@@ -809,24 +838,12 @@ Return request-cached distinct dimensions ordered by creation with target as fie
 
 `integration` · trigger `client` · applies to Inventory Dimension · confidence high
 
-Exclude framework core types, child tables, singletons, Batch, Serial No, Warehouse, Item, Inventory Dimension, Accounting Dimension and Accounting Dimension Filter as references. Use the inventory document query for scope. With ledger usage lock all except disabled, parent fetch, direction, condition and negative stock check. For saved dimensions confirm removal including custom fields and return to list after deletion.
-
-**Conditions**
-
-- Use the inventory document query for scope.
-- With ledger usage lock all except disabled, parent fetch, direction, condition and negative stock check.
-- For saved dimensions confirm removal including custom fields and return to list after deletion.
-
-**Steps**
-
-1. Exclude framework core types, child tables, singletons, Batch, Serial No, Warehouse, Item, Inventory Dimension, Accounting Dimension and Accounting Dimension Filter as references.
-2. Use the inventory document query for scope.
-3. With ledger usage lock all except disabled, parent fetch, direction, condition and negative stock check.
-4. For saved dimensions confirm removal including custom fields and return to list after deletion.
+On the Inventory Dimension form, the reference document picker (`reference_document`) excludes child tables, single records, the framework core document types, and also Batch, Serial No, Warehouse, Item, Inventory Dimension, Accounting Dimension and Accounting Dimension Filter. The scope document picker (`document_type`) is filled by the server query `get_inventory_documents`. When the loaded record reports existing stock ledger rows (`has_stock_ledger` is not empty), every form field becomes read-only except `disabled`, `fetch_from_parent`, `type_of_transaction`, `condition` and `validate_negative_stock`. A saved record has a button to delete the dimension; after the user confirms a warning that the related custom fields will be deleted too, the form calls `delete_dimension` and returns to the list.
 
 **Edge cases**
 
-- With ledger usage lock all except disabled, parent fetch, direction, condition and negative stock check.
+- An unsaved record has no delete button.
+- Declining the confirmation leaves the dimension unchanged.
 
 **Evidence** [inventory_dimension.js L4–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.js#L4-L36) `<module>`; [inventory_dimension.js L38–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.js#L38-L69) `<module>`; [inventory_dimension.js L119–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.js#L119-L136) `<module>`
 
@@ -838,25 +855,12 @@ Exclude framework core types, child tables, singletons, Batch, Serial No, Wareho
 
 `defaulting` · trigger `client` · applies to Inventory Dimension · confidence high
 
-On load and changes of scope, reference, child flag or document type, offer only the reference for global scope or request parent choices for a specific child. Without required inputs offer none. Discard stale replies when inputs change. Include a blank choice, hide empty lists and clear invalid selections.
-
-**Conditions**
-
-- On load and changes of scope, reference, child flag or document type, offer only the reference for global scope or request parent choices for a specific child.
-- Without required inputs offer none.
-- Discard stale replies when inputs change.
-
-**Steps**
-
-1. On load and changes of scope, reference, child flag or document type, offer only the reference for global scope or request parent choices for a specific child.
-2. Without required inputs offer none.
-3. Discard stale replies when inputs change.
-4. Include a blank choice, hide empty lists and clear invalid selections.
+The form recomputes the choices for the parent-fetch field (`fetch_from_parent`) on load and whenever `reference_document`, `document_type`, `istable` or `apply_to_all_doctypes` changes. With no reference document, or with a specific scope that lacks a document type or is not a child table (`istable`), there are no choices. When the dimension applies to all document types, the only choice is the reference document itself. When it applies to one child table, the choices come from the server method `get_parent_fields` for that child type and reference document. A reply is ignored if the reference document, document type, all-types flag or child flag changed in the meantime.
 
 **Edge cases**
 
-- Without required inputs offer none.
-- Include a blank choice, hide empty lists and clear invalid selections.
+- A blank choice is always offered first, and the field is hidden when there are no choices.
+- A previously selected value that is no longer among the choices is cleared.
 
 **Evidence** [inventory_dimension.js L71–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.js#L71-L117) `<module>`; [inventory_dimension.js L139–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.js#L139-L146) `<module>`; [inventory_dimension.js L38–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/inventory_dimension/inventory_dimension.js#L38-L41) `<module>`
 
@@ -882,6 +886,10 @@ Expose stock usage, asset series, effective valuation for the default company an
 
 - Only without company fall back to Stock Settings method or FIFO.
 
+**Edge cases**
+
+- When a company is given and neither the item nor the company sets a method, the result is empty; the `FIFO` fallback applies only when no company is given.
+
 **Evidence** [item.py L165–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L165-L171) `Item.onload`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`; [item.py L720–721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L720-L721) `Item.has_submitted_assets`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`
 
 ---
@@ -892,7 +900,7 @@ Expose stock usage, asset series, effective valuation for the default company an
 
 `naming` · trigger `autoname` · applies to Item · confidence high
 
-With `item_naming_by` set to Naming Series, generate a series name and copy it to the code for nonvariants. For variants in that mode generate only missing codes from the template code and template name. In all modes trim the code and make it the document name. The generated suffix follows [E-STK-ITEM-456](/kb/rules/e-stk-item-4/#e-stk-item-456).
+When an Item is named and the default `item_naming_by` is `Naming Series`, an item that is not a variant takes the next name of its naming series and that name is copied into `item_code`, overwriting any typed code. A variant in this mode keeps a supplied code; when the code is empty it is generated from the template code and template `item_name` as described in [E-STK-ITEM-456](/kb/rules/e-stk-item-4/#e-stk-item-456), which also sets the variant `item_name`. In every mode the code is then trimmed and becomes the record name.
 
 **Conditions**
 
@@ -915,7 +923,7 @@ With `item_naming_by` set to Naming Series, generate a series name and copy it t
 
 - For variants in that mode generate only missing codes from the template code and template name.
 
-**Evidence** [item.py L173–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L173-L186) `Item.autoname`
+**Evidence** [item.py L173–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L173-L186) `Item.autoname`; [item_variant.py L572–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L572-L579) `make_variant_item_code`
 
 **Tests cited** `TestItem.test_autoname_series`
 
@@ -927,7 +935,7 @@ With `item_naming_by` set to Naming Series, generate a series name and copy it t
 
 `defaulting` · trigger `validate` · applies to Item · confidence high
 
-Coerce opening stock to floating point and fill absent item name from code. Run unit, description, conversion, item type and series checks before new-item opening checks. Then process shelf life, BOM, customer codes, taxes, barcodes, replenishment and BOM text before variant, asset, retention, conversion, customer supply and company default checks. Finish with stock switches, transaction locks, bundle and valuation checks and tax rate bounds. On edits remember the stored item group.
+On validation an Item converts `opening_stock` to a floating number (empty becomes zero) and fills an empty `item_name` from `item_code`. It then runs, in this order: unit check, description cleaning, stock unit row, conversion factors, removed units, item type, naming series; opening stock checks (new items only); shelf life, default BOM, customer codes, tax rows, barcodes, reorder rows, BOM descriptions; the variant checks (variant, has variants, attributes used by variants, stock on template, attributes, variant attributes, change of variant basis); fixed asset, clearing and checking sample retention, conversion factor lookup, default units, customer-provided rules, defaults from the item group, item defaults; the auto reorder and serial/batch setting checks, locked fields, serial bundle, serial-wise valuation and valuation method, standard cost change and tax rate bounds. The first refusal stops the save. On an existing item the stored `item_group` is remembered as `old_item_group`.
 
 **Conditions**
 
@@ -969,7 +977,11 @@ When Stock Settings `clean_description_html` converts to a nonzero integer and d
 
 **Settings**
 
-- When Stock Settings `clean_description_html` converts to a nonzero integer and description differs from item name, replace it with framework-cleaned HTML.
+- Stock Settings `clean_description_html` turns description cleaning on when non-zero.
+
+**Edge cases**
+
+- A description equal to the item name is left as it is.
 
 **Evidence** [item.py L290–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L290-L313) `Item.validate_description`
 
@@ -999,8 +1011,8 @@ For a customer-provided item apply the following checks before forcing the defau
 
 **Refused when**
 
-- Reject a purchase item as incompatible with customer supply.
-- Reject a nonzero valuation rate because the customer provides the part.
+- A customer-provided item that is also a purchase item is refused.
+- A customer-provided item with a non-zero `valuation_rate` is refused.
 
 **Evidence** [item.py L315–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L315-L321) `Item.validate_customer_provided_part`
 
@@ -1012,7 +1024,7 @@ For a customer-provided item apply the following checks before forcing the defau
 
 `defaulting` · trigger `after_insert` · applies to Item · confidence high
 
-For nonzero standard rate on a nontemplate, collect distinct companies from item, cached group and optional brand defaults, using one unspecified company when empty. For each take the first default price list in item, group, brand order. Accept a selling list, otherwise use Selling Settings `selling_price_list` then look up Standard Selling. Attempt insertion once per distinct result and announce the standard rate if any succeeds.
+After a new Item is inserted with a non-zero `standard_rate` and without `has_variants`, the companies named by the item default rows, the item group default rows and the brand default rows are collected (one unspecified company when there are none). For each company the candidate list is the first non-empty `default_price_list` of the item row, then the item group row, then the brand row. A candidate that is a selling list is used; otherwise the Selling Settings `selling_price_list` is used, and failing that the price list named `Standard Selling`. One Item Price is attempted per distinct resolved list, and a single message with the rate is shown if at least one was created.
 
 **Conditions**
 
@@ -1030,14 +1042,14 @@ For nonzero standard rate on a nontemplate, collect distinct companies from item
 
 **Settings**
 
-- Accept a selling list, otherwise use Selling Settings `selling_price_list` then look up Standard Selling.
+- Selling Settings `selling_price_list` supplies the fallback list.
 
 **Edge cases**
 
 - For nonzero standard rate on a nontemplate, collect distinct companies from item, cached group and optional brand defaults, using one unspecified company when empty.
 - Accept a selling list, otherwise use Selling Settings `selling_price_list` then look up Standard Selling.
 
-**Evidence** [item.py L188–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L188-L212) `Item.after_insert`; [item.py L323–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L323-L329) `Item.get_selling_price_list`
+**Evidence** [item.py L188–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L188-L212) `Item.after_insert`; [item.py L323–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L323-L329) `Item.get_selling_price_list`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`
 
 **Tests cited** `TestItem.test_standard_rate_price_goes_to_a_selling_list`
 
@@ -1049,7 +1061,7 @@ For nonzero standard rate on a nontemplate, collect distinct companies from item
 
 `calculation` · trigger `after_insert` · applies to Item · confidence high
 
-Resolve the selling list again and return false without one. Use its currency or the default currency and floating standard rate. When a default currency exists and differs, obtain the selling exchange rate from list to default currency and return false for zero or missing rate. Divide and round with framework floating conversion at Item Price `price_list_rate` precision for the list currency only on this branch. Insert Item Price with item name as code, stock unit, brand, list, currency and resulting rate and return true.
+To seed a selling price, the selling list is resolved again and nothing is done without one. The price currency is the list currency, or the default currency when the list has none. The rate is `standard_rate` as a floating number. Only when a default currency exists and differs from the price currency is the selling exchange rate from the price currency to the default currency fetched; the lookup uses today as its date and takes a stored exchange record, else the inverse of a stored record for the opposite direction, else (unless the exchange service is disabled) a pegged rate or the external provider; a zero or missing rate creates nothing, otherwise the rate is divided by it and rounded to the precision of Item Price `price_list_rate` for the price currency. An Item Price is then inserted with the list, the item record name as `item_code`, the stock unit, brand, currency and rate.
 
 **Conditions**
 
@@ -1066,15 +1078,32 @@ Resolve the selling list again and return false without one. Use its currency or
 4. Divide and round with framework floating conversion at Item Price `price_list_rate` precision for the list currency only on this branch.
 5. Insert Item Price with item name as code, stock unit, brand, list, currency and resulting rate and return true.
 
+**Settings**
+
+- Accounts Settings `allow_stale` and `stale_days` limit how old a stored rate may be.
+- Currency Exchange Settings `disabled` stops the external lookup, giving a zero rate.
+
+**Refused when**
+
+- A rate that must be fetched externally by a user who is not a system user is refused with a permission error.
+
 **Edge cases**
 
 - When a default currency exists and differs, obtain the selling exchange rate from list to default currency and return false for zero or missing rate.
+- The insert runs the normal Item Price validation and permission checks, so a refusal there fails the item creation.
+- In the default currency the rate is not rounded here.
+- A user who is not a system user is refused when the rate has to come from the external provider and is not cached.
+- The default currency is that of the default company, taken from the user default or else Global Defaults.
+
+**Open questions**
+
+- That the insert applies permission checks follows from no ignore flag being set; the framework behaviour was not re-read.
 
 **Formula**
 
-Foreign list rate = standard rate / selling exchange rate.
+price_list_rate = standard_rate / exchange_rate (foreign currency only)
 
-**Evidence** [item.py L331–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L331-L361) `Item.add_price`; [item.py L323–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L323-L329) `Item.get_selling_price_list`
+**Evidence** [item.py L331–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L331-L361) `Item.add_price`; [item.py L323–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L323-L329) `Item.get_selling_price_list`; [utils.py L101–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L156) `get_exchange_rate`; [utils.py L201–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L201-L210) `get_exchange_rate`; [__init__.py L29–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L29-L33) `get_default_currency`; [__init__.py L13–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L13-L26) `get_default_company`
 
 **Tests cited** `TestItem.test_standard_rate_price_uses_the_selling_exchange_rate`, `TestItem.test_standard_rate_price_in_another_currency_is_rounded`, `TestItem.test_standard_rate_price_is_rounded_to_its_currency_precision`
 
@@ -1133,8 +1162,8 @@ Only check new stock items with nonzero opening quantity. Reject serialized open
 
 **Refused when**
 
-- Reject serialized opening without a serial series and request one.
-- Reject batch opening without automatic batch creation and request activation.
+- Creating a serialized stock item with opening stock is refused without a `serial_no_series`.
+- Creating a batched stock item with opening stock is refused unless `create_new_batch` is set.
 
 **Evidence** [item.py L246–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L246-L247) `Item.validate`; [item.py L363–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L363-L375) `Item.validate_opening_stock`
 
@@ -1172,6 +1201,7 @@ Skip nonstock items. Require a nonnull valuation rate unless customer supplied, 
 **Edge cases**
 
 - Require a nonnull valuation rate unless customer supplied, allowing zero.
+- Each item default row that resolves a warehouse receives the full opening quantity, so two companies mean two reconciliations of the whole quantity.
 
 **Evidence** [item.py L377–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L377-L396) `Item.set_opening_stock`
 
@@ -1201,12 +1231,13 @@ For every resolved destination find one nongroup Temporary account of the compan
 
 **Refused when**
 
-- Reject missing accounts and request a temporary opening account.
+- Opening stock is refused for a company with no non-group account of type `Temporary`.
 
 **Edge cases**
 
 - Reject missing accounts and request a temporary opening account.
 - Create a reconciliation for the full opening quantity and valuation rate using that expense account, comment on it and link it in an orange alert for zero rate or green otherwise.
+- A comment marking it as opening stock is added to each reconciliation; how it is built and submitted is [E-STK-ITEM-117](/kb/rules/e-stk-item-1/#e-stk-item-117).
 
 **Evidence** [item.py L397–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L397-L434) `Item.set_opening_stock`
 
@@ -1238,10 +1269,10 @@ Reject a fixed asset classified as stock. Require its asset category when fixed.
 
 **Refused when**
 
-- Reject a fixed asset classified as stock.
-- Reject a fixed asset with no asset category and request the category.
-- Reject fixed classification with any uncancelled stock ledger entry.
-- Reject an existing nonfixed item with a submitted Asset and explain that fixed classification must remain enabled.
+- A fixed asset item that is also a stock item is refused.
+- A fixed asset item without `asset_category` is refused.
+- An item with uncancelled stock ledger entries cannot be a fixed asset.
+- `is_fixed_asset` cannot be cleared on an existing item that has a submitted Asset.
 
 **Evidence** [item.py L436–451](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L436-L451) `Item.validate_fixed_asset`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`; [item.py L720–721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L720-L721) `Item.has_submitted_assets`
 
@@ -1269,8 +1300,8 @@ Clear retention without batch tracking and zero sample quantity whenever retenti
 
 **Refused when**
 
-- If retaining samples reject when no Company has a retention warehouse configured.
-- The retention check also rejects retention without batch tracking if invoked before clearing.
+- Sample retention is refused when no Company has `sample_retention_warehouse` set.
+- Sample retention is refused on an item without batch tracking (unreachable during normal validation because the flag is cleared first).
 
 **Edge cases**
 
@@ -1297,7 +1328,7 @@ When automatic batch creation, batch tracking and expiry are all enabled, reject
 
 **Refused when**
 
-- When automatic batch creation, batch tracking and expiry are all enabled, reject a shelf life whose integer days are zero or negative and require a positive duration.
+- Saving is refused when `shelf_life_in_days` is zero or negative on a batched item with expiry and automatic batch creation.
 
 **Edge cases**
 
@@ -1345,7 +1376,7 @@ Reject each tax row whose floating maximum net rate is below the floating minimu
 
 **Refused when**
 
-- Reject each tax row whose floating maximum net rate is below the floating minimum and identify the row and bounds.
+- A tax row whose maximum net rate is below its minimum net rate is refused.
 
 **Evidence** [item.py L498–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L498-L507) `Item.validate_item_tax_net_rate_range`
 
@@ -1387,8 +1418,8 @@ Reject duplicate string representations of units in the conversion table. For a 
 
 **Refused when**
 
-- Reject duplicate string representations of units in the conversion table.
-- For a populated unit matching the stock unit as text reject a floating factor other than one and identify its row.
+- A unit listed twice in the conversion table is refused.
+- A stock unit row whose conversion factor is not 1 is refused.
 
 **Evidence** [item.py L529–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L529-L544) `Item.validate_conversion_factor`
 
@@ -1409,7 +1440,7 @@ Compare old and current sets of conversion units only with a previous document. 
 
 **Refused when**
 
-- If any removed unit appears on any Item Price for this item reject removal and link one matching price, regardless of validity dates.
+- Removing a unit that any Item Price of this item uses is refused, naming the unit and one such price.
 
 **Evidence** [item.py L546–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L546-L567) `Item.validate_removed_uoms_not_in_item_price`
 
@@ -1439,12 +1470,17 @@ Reject serial tracking on a nonstock item unless fixed asset classification appl
 
 **Refused when**
 
-- Reject serial tracking on a nonstock item unless fixed asset classification applies.
+- Serial tracking on a non-stock item that is not a fixed asset is refused.
 
 **Edge cases**
 
 - For nonstock items clear batch tracking and automatic creation individually when that flag or stock classification changed, preserving unchanged legacy flags.
 - Clear a populated serial series when serialization equals zero.
+- On a new item every field counts as changed, so a new non-stock item always has its batch flags cleared.
+
+**Open questions**
+
+- That a new record counts every field as changed comes from the framework method `has_value_changed`, which was not re-read.
 
 **Evidence** [item.py L569–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L569-L579) `Item.validate_item_type`
 
@@ -1488,8 +1524,10 @@ Run item series validation on every save. For new items only, derive each suppli
 - Split on periods and ignore empty parts.
 - Expand custom parser hooks first, then current short or full year, month, day, ordinal day, week and timestamp tokens, retaining other literal text when no document is passed.
 - A series that never reaches a numeric component fails prefix extraction.
+- Both series fields are first trimmed, blank stored as empty, and checked by the rules of [E-STK-ITEM-119](/kb/rules/e-stk-item-1/#e-stk-item-119).
+- The overlap warning words itself for the serial number series even when the batch series overlaps.
 
-**Evidence** [item.py L581–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L581-L602) `Item.validate_naming_series`; [naming.py L51–56](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L51-L56) `NamingSeries.__init__`; [naming.py L88–110](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L88-L110) `NamingSeries.get_prefix`; [naming.py L327–390](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L327-L390) `parse_naming_series`; [naming.py L393–395](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L393-L395) `has_custom_parser`; [naming.py L398–408](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L398-L408) `determine_consecutive_week_number`
+**Evidence** [item.py L581–602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L581-L602) `Item.validate_naming_series`; [naming.py L51–56](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L51-L56) `NamingSeries.__init__`; [naming.py L88–110](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L88-L110) `NamingSeries.get_prefix`; [naming.py L327–390](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L327-L390) `parse_naming_series`; [naming.py L393–395](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L393-L395) `has_custom_parser`; [naming.py L398–408](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L398-L408) `determine_consecutive_week_number`; [item_series.py L19–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item_series.py#L19-L24) `validate_item_series`
 
 **Tests cited** `TestItem.test_faulty_serial_and_batch_series_are_rejected`, `TestItem.test_existing_item_with_faulty_series_cannot_be_saved`
 
@@ -1510,7 +1548,7 @@ When a default BOM is supplied reject if its item matches neither this item nor 
 
 **Refused when**
 
-- When a default BOM is supplied reject if its item matches neither this item nor its template, requesting an applicable active bill.
+- Saving is refused when the `default_bom` belongs to neither this item nor its template.
 
 **Evidence** [item.py L604–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L604-L610) `Item.check_for_active_boms`
 
@@ -1549,7 +1587,7 @@ Reject repeated pairs of populated tax template and tax category, including repe
 
 **Refused when**
 
-- Reject repeated pairs of populated tax template and tax category, including repeated blank categories, and identify the template and any category.
+- The same pair of tax template and tax category entered twice is refused.
 
 **Edge cases**
 
@@ -1581,7 +1619,11 @@ For nonempty barcodes read the type choices from metadata. Reject a barcode alre
 
 **Refused when**
 
-- Reject a barcode already stored under a different item and identify the first conflicting parent.
+- A barcode already recorded on another item is refused, naming that item.
+
+**Edge cases**
+
+- Rows with an empty barcode are skipped entirely, including the type clean-up.
 
 **Evidence** [item.py L635–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L635-L655) `Item.validate_barcode`
 
@@ -1591,32 +1633,35 @@ For nonempty barcodes read the type choices from metadata. Reject a barcode alre
 
 <a id="e-stk-item-056"></a>
 
-### E-STK-ITEM-056 · Barcode format
+### E-STK-ITEM-056 · Barcode check-digit verification and type mapping
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-For a remaining type remove hyphens and uppercase it. Map EAN lengths 8 and 13 to EAN8 and EAN13 and UPCA to UPC, leaving others unchanged. When the barcode library recognizes the mapped type reject failed code verification with barcode and original type. Skip verification for unrecognized types.
+For each barcode row that has a barcode and still has a `barcode_type` after the clean-up in [E-STK-ITEM-055](/kb/rules/e-stk-item-1/#e-stk-item-055), the system removes hyphens from the type name, uppercases it and passes it with the barcode to `convert_erpnext_to_barcodenumber`. A type EAN becomes EAN8 when the barcode text has 8 characters and EAN13 when it has 13; with any other length the name stays EAN. UPCA becomes UPC and every other name passes through unchanged, and the conversion itself raises no error. When the external barcode library lists the resulting name, the library checks the barcode and a failing barcode is refused, naming the barcode and the original type; when the library does not list the name, the barcode is accepted without verification.
 
 **Conditions**
 
-- For a remaining type remove hyphens and uppercase it.
-- When the barcode library recognizes the mapped type reject failed code verification with barcode and original type.
-- Skip verification for unrecognized types.
+- The barcode row has a non-empty barcode.
+- The row's `barcode_type` is non-empty.
+- Verification runs only when the library lists the mapped type name.
 
 **Steps**
 
-1. For a remaining type remove hyphens and uppercase it.
-2. Map EAN lengths 8 and 13 to EAN8 and EAN13 and UPCA to UPC, leaving others unchanged.
-3. When the barcode library recognizes the mapped type reject failed code verification with barcode and original type.
-4. Skip verification for unrecognized types.
+1. Remove hyphens from the type name and uppercase it.
+2. Map EAN by the text length of the barcode (8 to EAN8, 13 to EAN13) and UPCA to UPC.
+3. If the library lists the mapped name, run its code check and refuse a failing barcode (`InvalidBarcode`).
 
 **Refused when**
 
-- When the barcode library recognizes the mapped type reject failed code verification with barcode and original type.
+- A barcode that fails the check of its recognised type is refused; the user is told the barcode is not a valid code of the chosen type.
 
 **Edge cases**
 
-- Map EAN lengths 8 and 13 to EAN8 and EAN13 and UPCA to UPC, leaving others unchanged.
+- The EAN variant is chosen purely from the text length of the barcode; a type EAN with any other length keeps the plain name EAN, so the outcome depends on whether the library lists that name.
+
+**Open questions**
+
+- Whether the external checksum library recognises the plain name EAN was not established.
 
 **Evidence** [item.py L656–667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L656-L667) `Item.validate_barcode`; [item.py L1512–1529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1512-L1529) `convert_erpnext_to_barcodenumber`
 
@@ -1646,8 +1691,8 @@ Default a missing group to the row warehouse. Reject a repeated warehouse and ma
 
 **Refused when**
 
-- Reject a repeated warehouse and material request type pair even across groups and identify the row.
-- For a nonzero reorder level reject missing or zero reorder quantity.
+- A second reorder row for the same warehouse and request type is refused.
+- A row with a reorder level but no reorder quantity is refused.
 
 **Edge cases**
 
@@ -1674,7 +1719,7 @@ When both warehouse and group exist skip the hierarchy check if the same saved r
 
 **Refused when**
 
-- Otherwise reject a warehouse outside the request-cached child warehouse selection for that group and identify the row.
+- A reorder warehouse that is neither the group warehouse nor one of its descendants is refused.
 
 **Edge cases**
 
@@ -1723,6 +1768,10 @@ Delete all bins and prices for this item directly, then invoke document deletion
 
 - Delete all bins and prices for this item directly, then invoke document deletion on every item whose template is this item.
 
+**Edge cases**
+
+- Bins and prices are removed by direct deletion, without their own delete checks or events.
+
 **Evidence** [item.py L744–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L744-L748) `Item.on_trash`
 
 ---
@@ -1769,6 +1818,10 @@ Without a target delete all source bins. With a target delete source bins only i
 - Without a target delete all source bins.
 - With a target delete source bins only in warehouses already holding target bins, preserving other demand.
 
+**Edge cases**
+
+- When the target item has no bins, no source bin is deleted.
+
 **Evidence** [item.py L782–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L782-L789) `Item.delete_old_bins`
 
 **Tests cited** `TestItem.test_merge_keeps_the_target_bin_reservations`, `TestItem.test_merge_keeps_the_source_demand_in_other_warehouses`
@@ -1777,19 +1830,24 @@ Without a target delete all source bins. With a target delete source bins only i
 
 <a id="e-stk-item-063"></a>
 
-### E-STK-ITEM-063 · Reconciliation collisions
+### E-STK-ITEM-063 · Merge refused when one reconciliation would hold the merged item twice
 
-`validation` · trigger `after_rename` · applies to Item · confidence high
+`validation` · trigger `after_rename with merge (Item.after_rename)` · applies to Item · confidence high
 
-After merge group submitted Stock Reconciliation Item rows for the new code by item, warehouse and parent and reject any count above one, listing documents and advising separate reconciliation.
+After an item merge has moved the old item's references to the surviving code, the system groups submitted Stock Reconciliation Item rows of the surviving code by item, warehouse and parent document. If any group holds more than one row, the merge is refused. This happens when the old and the surviving item were both counted for the same warehouse in one reconciliation.
 
 **Conditions**
 
-- After merge group submitted Stock Reconciliation Item rows for the new code by item, warehouse and parent and reject any count above one, listing documents and advising separate reconciliation.
+- The rename is a merge.
+- Only rows with `docstatus` 1 are counted.
 
 **Refused when**
 
-- After merge group submitted Stock Reconciliation Item rows for the new code by item, warehouse and parent and reject any count above one, listing documents and advising separate reconciliation.
+- The operation is refused when any submitted reconciliation has two or more rows for the surviving item in the same warehouse; the message names both items, links each affected Stock Reconciliation, and advises reconciling the old item in a separate document.
+
+**Porting notes**
+
+- The check runs after the rename has been applied, so the refusal relies on the whole rename being one transaction that rolls back.
 
 **Evidence** [item.py L791–818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L791-L818) `Item.validate_duplicate_item_in_stock_reconciliation`
 
@@ -1797,30 +1855,21 @@ After merge group submitted Stock Reconciliation Item rows for the new code by i
 
 <a id="e-stk-item-064"></a>
 
-### E-STK-ITEM-064 · Merge compatibility
+### E-STK-ITEM-064 · Items must be compatible to be merged
 
-`validation` · trigger `before_rename` · applies to Item · confidence high
+`validation` · trigger `before_rename with merge (Item.before_rename)` · applies to Item · confidence high
 
-Reject a nonexistent target and identify it. Reject any merge involving a template. Reject unequal string values for stock unit, stock status, serial tracking or batch tracking and list the required properties. A variant alone does not block merging.
+Before merging one item into another, the target must exist, neither item may be a template (`has_variants`), and `stock_uom`, `is_stock_item`, `has_serial_no` and `has_batch_no` must be equal, each compared as text between the stored target values and the source document. Being a variant of a template does not by itself block the merge.
 
 **Conditions**
 
-- Reject a nonexistent target and identify it.
-- Reject any merge involving a template.
-- Reject unequal string values for stock unit, stock status, serial tracking or batch tracking and list the required properties.
-
-**Steps**
-
-1. Reject a nonexistent target and identify it.
-2. Reject any merge involving a template.
-3. Reject unequal string values for stock unit, stock status, serial tracking or batch tracking and list the required properties.
-4. A variant alone does not block merging.
+- The rename is a merge.
 
 **Refused when**
 
-- Reject a nonexistent target and identify it.
-- Reject any merge involving a template.
-- Reject unequal string values for stock unit, stock status, serial tracking or batch tracking and list the required properties.
+- Refused when no Item with the target code exists.
+- Refused when the source or the target is a template.
+- Refused when any of the four properties differs; the message lists the labels of all four properties that must match.
 
 **Evidence** [item.py L820–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L820-L839) `Item.validate_properties_before_merge`
 
@@ -1830,24 +1879,19 @@ Reject a nonexistent target and identify it. Reject any merge involving a templa
 
 <a id="e-stk-item-065"></a>
 
-### E-STK-ITEM-065 · Bundle conflict
+### E-STK-ITEM-065 · Merge refused when both items head a product bundle
 
-`validation` · trigger `before_rename` · applies to Item · confidence high
+`validation` · trigger `before_rename with merge (Item.before_rename)` · applies to Item · confidence high
 
-Reject merging when each code has an enabled Product Bundle as its product, directing deletion of the source bundle. Disabled bundles do not count.
+A merge is refused when the old code and the surviving code are each the parent item (`new_item_code`) of a Product Bundle whose `disabled` flag is 0. A disabled bundle on either side does not count, and one enabled bundle on only one side is allowed.
 
 **Conditions**
 
-- Reject merging when each code has an enabled Product Bundle as its product, directing deletion of the source bundle.
-- Disabled bundles do not count.
+- The rename is a merge.
 
 **Refused when**
 
-- Reject merging when each code has an enabled Product Bundle as its product, directing deletion of the source bundle.
-
-**Edge cases**
-
-- Disabled bundles do not count.
+- Refused when both items have an enabled Product Bundle; the user is told to delete the source item's bundle before merging.
 
 **Evidence** [item.py L841–853](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L841-L853) `Item.validate_duplicate_product_bundles_before_merge`
 
@@ -1857,19 +1901,19 @@ Reject merging when each code has an enabled Product Bundle as its product, dire
 
 <a id="e-stk-item-066"></a>
 
-### E-STK-ITEM-066 · Lead time conflict
+### E-STK-ITEM-066 · Merge refused when both items have a lead time record
 
-`validation` · trigger `before_rename` · applies to Item · confidence high
+`validation` · trigger `before_rename with merge (Item.before_rename)` · applies to Item · confidence high
 
-Reject merging only when both items have Item Lead Time records and direct deletion of the source record first.
+A merge is refused only when both the old and the surviving item have an Item Lead Time record. A record on just one of the two items does not block the merge.
 
 **Conditions**
 
-- Reject merging only when both items have Item Lead Time records and direct deletion of the source record first.
+- The rename is a merge.
 
 **Refused when**
 
-- Reject merging only when both items have Item Lead Time records and direct deletion of the source record first.
+- Refused when both items have an Item Lead Time; the user is told to delete the source item's record, which is linked, first.
 
 **Evidence** [item.py L855–868](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L855-L868) `Item.validate_duplicate_lead_times_before_merge`
 
@@ -1879,19 +1923,15 @@ Reject merging only when both items have Item Lead Time records and direct delet
 
 <a id="e-stk-item-067"></a>
 
-### E-STK-ITEM-067 · Merged purchase rate
+### E-STK-ITEM-067 · Last purchase rate recomputed after a merge
 
-`state` · trigger `after_rename` · applies to Item · confidence high
+`calculation` · trigger `after_rename with merge (Item.after_rename)` · applies to Item · confidence high
 
-After a merge, store the latest base net rate on the target, using zero if absent and preserving its modification timestamp.
+After a merge the surviving item's `last_purchase_rate` is overwritten with the `base_net_rate` of its latest purchase, expressed per stock unit and in company currency (see [E-STK-ITEM-097](/kb/rules/e-stk-item-1/#e-stk-item-097) and [E-STK-ITEM-098](/kb/rules/e-stk-item-1/#e-stk-item-098)), or with 0 when there is no purchase. The write does not change the item's modification timestamp. This path does not look at any setting that disables last purchase rate updates.
 
 **Conditions**
 
-- After a merge, store the latest base net rate on the target, using zero if absent and preserving its modification timestamp.
-
-**Edge cases**
-
-- After a merge, store the latest base net rate on the target, using zero if absent and preserving its modification timestamp.
+- The rename is a merge.
 
 **Evidence** [item.py L870–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L870-L872) `Item.set_last_purchase_rate`
 
@@ -1901,41 +1941,33 @@ After a merge, store the latest base net rate on the target, using zero if absen
 
 <a id="e-stk-item-068"></a>
 
-### E-STK-ITEM-068 · Rebuild merged stock
+### E-STK-ITEM-068 · Bins rebuilt after a merge
 
-`state` · trigger `after_rename` · applies to Item · confidence medium
+`automation` · trigger `after_rename with merge (Item.after_rename)` · applies to Item, Bin · confidence medium
 
-After merging items, temporarily enable Stock Settings `allow_negative_stock`. Capture distinct ledger warehouses without a cancellation filter and existing bin warehouses, then delete target bins. Repost each ledger warehouse and request bin-only repost for remaining bin warehouses. Across the union get or create each bin and refresh subcontract reservations, reserved stock and production reservations in order. Restore the old switch on completion.
-
-**Conditions**
-
-- After merging items, temporarily enable Stock Settings `allow_negative_stock`.
-- Capture distinct ledger warehouses without a cancellation filter and existing bin warehouses, then delete target bins.
-- Repost each ledger warehouse and request bin-only repost for remaining bin warehouses.
+After a merge the system rebuilds the stock balance rows (Bin) of the surviving item. It saves the current Stock Settings `allow_negative_stock`, sets it to 1, collects the distinct warehouses of all Stock Ledger Entry rows of the item (cancelled rows included) and the warehouses of its existing bins, deletes all of its bins, rebuilds each warehouse, and finally restores the saved setting.
 
 **Steps**
 
-1. After merging items, temporarily enable Stock Settings `allow_negative_stock`.
-2. Capture distinct ledger warehouses without a cancellation filter and existing bin warehouses, then delete target bins.
-3. Repost each ledger warehouse and request bin-only repost for remaining bin warehouses.
-4. Across the union get or create each bin and refresh subcontract reservations, reserved stock and production reservations in order.
-5. Restore the old switch on completion.
+1. Save `allow_negative_stock` and set it to 1.
+2. Collect ledger warehouses (no cancellation filter) and bin warehouses, then delete every Bin of the item.
+3. For each ledger warehouse run the full repost of [E-STK-ITEM-489](/kb/rules/e-stk-item-5/#e-stk-item-489).
+4. For each warehouse that only had a bin run the same routine in bin-only mode.
+5. For every warehouse in either set rebuild the reservation quantities ([E-STK-ITEM-494](/kb/rules/e-stk-item-5/#e-stk-item-494) to [E-STK-ITEM-499](/kb/rules/e-stk-item-5/#e-stk-item-499)).
+6. Restore the saved `allow_negative_stock`.
 
 **Settings**
 
-- After merging items, temporarily enable Stock Settings `allow_negative_stock`.
+- Stock Settings `allow_negative_stock` is forced on for the duration and then restored to its previous value.
 
 **Edge cases**
 
-- Capture distinct ledger warehouses without a cancellation filter and existing bin warehouses, then delete target bins.
+- A warehouse with only cancelled ledger rows still gets a full repost.
 
 **Porting notes**
 
-- Restoration is outside a finally block. See [E-STK-ITEM-489](/kb/rules/e-stk-item-5/#e-stk-item-489) through [E-STK-ITEM-499](/kb/rules/e-stk-item-5/#e-stk-item-499) for reposting and reservation arithmetic.
-
-**Open questions**
-
-- How does the external repost recover from partial failures?
+- The restore is not protected by a finally block; a failure relies on transaction rollback.
+- The valuation repost is only queued here ([E-STK-ITEM-489](/kb/rules/e-stk-item-5/#e-stk-item-489)), so it runs later, after the setting has been restored.
 
 **Evidence** [item.py L874–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L874-L902) `Item.recalculate_bin_qty`; [item.py L1669–1675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1669-L1675) `rebuild_bin_reservations`
 
@@ -1945,15 +1977,24 @@ After merging items, temporarily enable Stock Settings `allow_negative_stock`. C
 
 <a id="e-stk-item-069"></a>
 
-### E-STK-ITEM-069 · Propagate descriptions
+### E-STK-ITEM-069 · Item description pushed to draft and submitted BOMs
 
-`state` · trigger `validate` · applies to Item · confidence high
+`automation` · trigger `validate` · applies to Item, BOM · confidence high
 
-On existing items with changed description directly replace description in BOM headers for this product and BOM Item and BOM Explosion Item rows for this code, only where document status is below two.
+When an existing item is saved with a `description` different from the stored one, the new description is written straight into three tables for every row with `docstatus` below 2 (draft or submitted): BOM headers whose `item` is this item, BOM Item rows whose `item_code` is this item, and BOM Explosion Item rows whose `item_code` is this item. The BOM documents are not re-saved or re-validated.
 
 **Conditions**
 
-- On existing items with changed description directly replace description in BOM headers for this product and BOM Item and BOM Explosion Item rows for this code, only where document status is below two.
+- The item already exists (nothing happens on first insert).
+- The description differs from the stored value.
+
+**Edge cases**
+
+- Cancelled BOM rows keep their old description.
+
+**Porting notes**
+
+- The update is a direct database write, so no BOM hooks run and no modification timestamp is changed.
 
 **Evidence** [item.py L904–934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L904-L934) `Item.update_bom_item_desc`
 
@@ -1961,27 +2002,25 @@ On existing items with changed description directly replace description in BOM h
 
 <a id="e-stk-item-070"></a>
 
-### E-STK-ITEM-070 · Group defaults
+### E-STK-ITEM-070 · Item Defaults seeded from the item group or system defaults
 
 `defaulting` · trigger `validate` · applies to Item · confidence high
 
-Skip populated defaults or missing group. Copy each cached group default's company, warehouse, price list, buying and selling cost centers, supplier, expense and income accounts. Only with no group rows append framework default company and warehouse if both exist and the warehouse belongs to that company.
+On save, an item that has no Item Default rows and has an `item_group` receives rows automatically. If the Item Group has default rows, each is copied with exactly these fields: `company`, `default_warehouse`, `default_price_list`, `buying_cost_center`, `default_supplier`, `expense_account`, `selling_cost_center` and `income_account`; other fields of the group row are not copied. Only when the group has no rows, one row with company and default warehouse is added from the system defaults, provided both `default_warehouse` and `company` are set there and the warehouse belongs to that company.
 
 **Conditions**
 
-- Skip populated defaults or missing group.
-- Only with no group rows append framework default company and warehouse if both exist and the warehouse belongs to that company.
-
-**Steps**
-
-1. Skip populated defaults or missing group.
-2. Copy each cached group default's company, warehouse, price list, buying and selling cost centers, supplier, expense and income accounts.
-3. Only with no group rows append framework default company and warehouse if both exist and the warehouse belongs to that company.
+- `item_defaults` is empty and `item_group` is set.
+- Only the item's own group is read; this function does not walk up to parent groups.
 
 **Edge cases**
 
-- Skip populated defaults or missing group.
-- Only with no group rows append framework default company and warehouse if both exist and the warehouse belongs to that company.
+- An item that already has any default row is left unchanged.
+- If neither source qualifies, the item stays without default rows.
+
+**Porting notes**
+
+- The group document is read from cache. The added rows are then checked by the Item Default validations ([E-STK-ITEM-108](/kb/rules/e-stk-item-1/#e-stk-item-108)).
 
 **Evidence** [item.py L939–973](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L939-L973) `Item.update_defaults_from_item_group`
 
@@ -1991,40 +2030,30 @@ Skip populated defaults or missing group. Copy each cached group default's compa
 
 <a id="e-stk-item-071"></a>
 
-### E-STK-ITEM-071 · Propagate template fields
+### E-STK-ITEM-071 · Template changes copied to its variants
 
-`automation` · trigger `on_update` · applies to Item · confidence high
+`automation` · trigger `on_update (Item.on_update)` · applies to Item · confidence high
 
-Skip if `dont_update_variants` or Item Variant Settings `do_not_update_variants` is set. For templates fetch all variant codes and do nothing for none. For at most 30 run immediately without progress and notify, otherwise queue after commit with timeout 600 and immediate execution in tests. Load each variant, apply the template copying controller and save, normally publishing percentage after each save. Field selection and description handling follow [E-STK-ITEM-457](/kb/rules/e-stk-item-4/#e-stk-item-457) and [E-STK-ITEM-458](/kb/rules/e-stk-item-4/#e-stk-item-458).
+When a template item is saved, all items whose `variant_of` is that template are updated from it. With at most 30 variants they are updated at once inside the same request and the user is told they were updated; with more than 30 a background job is queued to run after commit, with a timeout of 600 (run immediately in tests). Each variant is loaded, receives the template values ([E-STK-ITEM-457](/kb/rules/e-stk-item-4/#e-stk-item-457) and [E-STK-ITEM-458](/kb/rules/e-stk-item-4/#e-stk-item-458)) and is saved with its normal validations; the background path also publishes percentage progress after each save.
 
 **Conditions**
 
-- Skip if `dont_update_variants` or Item Variant Settings `do_not_update_variants` is set.
-- For templates fetch all variant codes and do nothing for none.
-- For at most 30 run immediately without progress and notify, otherwise queue after commit with timeout 600 and immediate execution in tests.
-- Load each variant, apply the template copying controller and save, normally publishing percentage after each save.
-- Field selection and description handling follow [E-STK-ITEM-457](/kb/rules/e-stk-item-4/#e-stk-item-457) and [E-STK-ITEM-458](/kb/rules/e-stk-item-4/#e-stk-item-458).
-
-**Steps**
-
-1. Skip if `dont_update_variants` or Item Variant Settings `do_not_update_variants` is set.
-2. For templates fetch all variant codes and do nothing for none.
-3. For at most 30 run immediately without progress and notify, otherwise queue after commit with timeout 600 and immediate execution in tests.
-4. Load each variant, apply the template copying controller and save, normally publishing percentage after each save.
-5. Field selection and description handling follow [E-STK-ITEM-457](/kb/rules/e-stk-item-4/#e-stk-item-457) and [E-STK-ITEM-458](/kb/rules/e-stk-item-4/#e-stk-item-458).
+- The `dont_update_variants` flag is not set on the document.
+- Item Variant Settings `do_not_update_variants` is off.
+- The item has `has_variants` set and has at least one variant.
 
 **Settings**
 
-- Skip if `dont_update_variants` or Item Variant Settings `do_not_update_variants` is set.
+- Item Variant Settings `do_not_update_variants` switches propagation off.
 
 **Edge cases**
 
-- For templates fetch all variant codes and do nothing for none.
-- For at most 30 run immediately without progress and notify, otherwise queue after commit with timeout 600 and immediate execution in tests.
+- A template without variants does nothing.
+- A validation failure on one variant raises out of the loop, so later variants are not processed.
 
 **Formula**
 
-Progress = 100 × saved count / total.
+progress percentage = variants saved so far / total variants * 100
 
 **Evidence** [item.py L975–994](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L975-L994) `Item.update_variants`; [item.py L1919–1926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1919-L1926) `update_variants`
 
@@ -2034,33 +2063,21 @@ Progress = 100 × saved count / total.
 
 <a id="e-stk-item-072"></a>
 
-### E-STK-ITEM-072 · Variant membership
+### E-STK-ITEM-072 · Variant must point at a template and use its attributes
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-Reject a variant whose referenced item is not a template. For attribute-based templates skip unchanged attribute and value pairs found anywhere on the prior document. Reject each remaining attribute absent from the selected template.
+For an item with `variant_of`, the referenced item must have `has_variants`. When the template's `variant_based_on` is Item Attribute, every attribute row whose (attribute, value) pair was not on the previously saved document must name an attribute listed on the template.
 
 **Conditions**
 
-- Reject a variant whose referenced item is not a template.
-- For attribute-based templates skip unchanged attribute and value pairs found anywhere on the prior document.
-- Reject each remaining attribute absent from the selected template.
-
-**Steps**
-
-1. Reject a variant whose referenced item is not a template.
-2. For attribute-based templates skip unchanged attribute and value pairs found anywhere on the prior document.
-3. Reject each remaining attribute absent from the selected template.
+- `variant_of` is set.
+- Attribute rows are checked only for attribute-based templates, and only new or changed pairs (all rows on insert).
 
 **Refused when**
 
-- Reject a variant whose referenced item is not a template.
-- Reject each remaining attribute absent from the selected template.
-
-**Edge cases**
-
-- For attribute-based templates skip unchanged attribute and value pairs found anywhere on the prior document.
-- Reject each remaining attribute absent from the selected template.
+- Refused when the referenced item is not a template.
+- Refused when a new or changed row names an attribute that the template does not list.
 
 **Evidence** [item.py L996–1023](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L996-L1023) `Item.validate_variant`
 
@@ -2070,34 +2087,26 @@ Reject a variant whose referenced item is not a template. For attribute-based te
 
 <a id="e-stk-item-073"></a>
 
-### E-STK-ITEM-073 · Variant choices
+### E-STK-ITEM-073 · Variant attribute must be enabled and its value known
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-For new or changed attribute pairs on attribute-based templates fetch numeric and disabled flags from the template row. Reject a disabled attribute by name. For nonnumeric attributes reject a nonempty value absent from that attribute's value table.
+For each new or changed attribute row of a variant of an attribute-based template, the system reads `numeric_values` and `disabled` from the template's row for that attribute. A disabled attribute is refused. For a non-numeric attribute, a non-empty value must exist among the Item Attribute Value records of that attribute. Numeric values are checked separately ([E-STK-ITEM-460](/kb/rules/e-stk-item-4/#e-stk-item-460)).
 
 **Conditions**
 
-- For new or changed attribute pairs on attribute-based templates fetch numeric and disabled flags from the template row.
-- Reject a disabled attribute by name.
-- For nonnumeric attributes reject a nonempty value absent from that attribute's value table.
-
-**Steps**
-
-1. For new or changed attribute pairs on attribute-based templates fetch numeric and disabled flags from the template row.
-2. Reject a disabled attribute by name.
-3. For nonnumeric attributes reject a nonempty value absent from that attribute's value table.
+- The row's (attribute, value) pair differs from every pair on the previously saved document.
+- The attribute is listed on the template ([E-STK-ITEM-072](/kb/rules/e-stk-item-1/#e-stk-item-072)).
 
 **Refused when**
 
-- Reject a disabled attribute by name.
-- For nonnumeric attributes reject a nonempty value absent from that attribute's value table.
+- Refused when the template marks the attribute as disabled.
+- Refused when a non-numeric value is not one of the attribute's defined values.
 
 **Edge cases**
 
-- For new or changed attribute pairs on attribute-based templates fetch numeric and disabled flags from the template row.
-- Reject a disabled attribute by name.
-- For nonnumeric attributes reject a nonempty value absent from that attribute's value table.
+- An empty value passes this check.
+- Unchanged rows are not re-checked, so an attribute disabled later does not block saving an existing variant.
 
 **Evidence** [item.py L1025–1046](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1025-L1046) `Item.validate_variant`; [item.py L1004–1015](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1004-L1015) `Item.validate_variant`
 
@@ -2107,19 +2116,19 @@ For new or changed attribute pairs on attribute-based templates fetch numeric an
 
 <a id="e-stk-item-074"></a>
 
-### E-STK-ITEM-074 · Preserve template status
+### E-STK-ITEM-074 · A template with variants cannot stop being a template
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-When editing and switching off template status reject if any Item references this template and explain that variants remain.
+On an existing item, unticking `has_variants` is refused while any item has this item as `variant_of`.
 
 **Conditions**
 
-- When editing and switching off template status reject if any Item references this template and explain that variants remain.
+- The item is not new, `has_variants` is off and has just changed.
 
 **Refused when**
 
-- When editing and switching off template status reject if any Item references this template and explain that variants remain.
+- Refused when at least one variant exists; the user is told the item has variants.
 
 **Evidence** [item.py L1048–1054](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1048-L1054) `Item.validate_has_variants`
 
@@ -2127,27 +2136,20 @@ When editing and switching off template status reject if any Item references thi
 
 <a id="e-stk-item-075"></a>
 
-### E-STK-ITEM-075 · Preserve used attributes
+### E-STK-ITEM-075 · Attributes in use by variants cannot be removed from the template
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-On existing templates compare old and current attribute sets. If any were removed find variant children using removed attributes. Reject any remaining use with affected variant links and sorted attribute names and advise retaining attributes or deleting variants. Additions alone pass.
+When an existing template is saved and some previously listed attribute is missing from the new attribute table, the system looks up the attribute rows of all its variants for the removed attributes. If any variant still uses one, the save is refused. Adding or reordering attributes is not affected.
 
 **Conditions**
 
-- If any were removed find variant children using removed attributes.
-- Reject any remaining use with affected variant links and sorted attribute names and advise retaining attributes or deleting variants.
-
-**Steps**
-
-1. On existing templates compare old and current attribute sets.
-2. If any were removed find variant children using removed attributes.
-3. Reject any remaining use with affected variant links and sorted attribute names and advise retaining attributes or deleting variants.
-4. Additions alone pass.
+- `has_variants` is set and the item is not new.
+- At least one previously saved attribute is absent from the new table.
 
 **Refused when**
 
-- Reject any remaining use with affected variant links and sorted attribute names and advise retaining attributes or deleting variants.
+- Refused when a variant uses a removed attribute; the message is a table linking each affected variant with its sorted attribute names and suggests deleting the variants or keeping the attributes.
 
 **Evidence** [item.py L1056–1123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1056-L1123) `Item.validate_attributes_in_variants`; [item.py L1093–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1093-L1095) `Item.validate_attributes_in_variants.body`; [item.py L1097–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1097-L1101) `Item.validate_attributes_in_variants.table_row`
 
@@ -2157,30 +2159,27 @@ On existing templates compare old and current attribute sets. If any were remove
 
 <a id="e-stk-item-076"></a>
 
-### E-STK-ITEM-076 · Transaction lock on variants
+### E-STK-ITEM-076 · Variant structure is frozen once stock has moved
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-With a previous document and uncancelled item ledger history apply two checks. Reject changes to integer template flag or template reference and request a new item. For templates and variants reject any changed attribute table and advise transferring stock to a new item.
+For an item that has at least one uncancelled Stock Ledger Entry, changing `has_variants` (compared as integers) or `variant_of` is refused. In addition, if the item is a template or a variant, any difference in its `attributes` table is refused. The table counts as different when the row count changes or when any row, compared in position order, differs in any field other than `modified`, `modified_by` and `creation`.
 
 **Conditions**
 
-- Reject changes to integer template flag or template reference and request a new item.
-- For templates and variants reject any changed attribute table and advise transferring stock to a new item.
-- With a previous document and uncancelled item ledger history apply two checks.
-
-**Steps**
-
-1. With a previous document and uncancelled item ledger history apply two checks.
-2. Reject changes to integer template flag or template reference and request a new item.
-3. For templates and variants reject any changed attribute table and advise transferring stock to a new item.
+- A previously saved document exists.
+- The item has uncancelled stock ledger usage.
 
 **Refused when**
 
-- Reject changes to integer template flag or template reference and request a new item.
-- For templates and variants reject any changed attribute table and advise transferring stock to a new item.
+- Refused when template status or template reference changes; the user is told to make a new item.
+- Refused when the attribute table of a template or variant changes; the user is told to make a new item and transfer the stock.
 
-**Evidence** [item.py L1125–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1125-L1144) `Item.validate_stock_exists_for_template_item`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`
+**Edge cases**
+
+- Reordering attribute rows counts as a change.
+
+**Evidence** [item.py L1125–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1125-L1144) `Item.validate_stock_exists_for_template_item`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`; [document.py L1198–1223](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1198-L1223) `Document.is_child_table_same`
 
 **Tests cited** `TestItem.test_stock_exists_against_template_item`
 
@@ -2188,19 +2187,24 @@ With a previous document and uncancelled item ledger history apply two checks. R
 
 <a id="e-stk-item-077"></a>
 
-### E-STK-ITEM-077 · Variant basis lock
+### E-STK-ITEM-077 · Variant basis cannot change on variants or used templates
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-Reject changing stored variant basis on an existing variant or an existing template with at least one variant. New items and unused templates bypass this lock.
+`variant_based_on` cannot differ from the stored value on an existing item that is a variant, or that is a template with at least one variant.
 
 **Conditions**
 
-- Reject changing stored variant basis on an existing variant or an existing template with at least one variant.
+- The item is not new.
+- `variant_of` is set, or `has_variants` is set and a variant exists.
 
 **Refused when**
 
-- Reject changing stored variant basis on an existing variant or an existing template with at least one variant.
+- Refused when the variant basis differs from the stored one.
+
+**Edge cases**
+
+- New items and templates without variants may change it.
 
 **Evidence** [item.py L1146–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1146-L1151) `Item.validate_variant_based_on_change`
 
@@ -2208,38 +2212,35 @@ Reject changing stored variant basis on an existing variant or an existing templ
 
 <a id="e-stk-item-078"></a>
 
-### E-STK-ITEM-078 · Variant stock units
+### E-STK-ITEM-078 · Stock unit and conversion units checked on save
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-Check enabled units for stock and all conversions and check existing items against bins. Unless Item Variant Settings `allow_different_uom` is enabled, check each variant against the proposed template stock unit too. Under that same restriction reject variants whose stock unit differs from the template and show both units. Discard blank units, deduplicate and reject any disabled unit in the resulting set.
+On save, every unit in `stock_uom` and in the conversion rows must be enabled (blank and repeated names are ignored). For an existing item the stock unit change is then checked against the ledger and bins ([E-STK-ITEM-099](/kb/rules/e-stk-item-1/#e-stk-item-099)). Unless Item Variant Settings `allow_different_uom` is on, a template also runs that check for each of its variants with the template's new stock unit, and a variant must have the same `stock_uom` as its template.
 
 **Conditions**
 
-- Check enabled units for stock and all conversions and check existing items against bins.
-- Unless Item Variant Settings `allow_different_uom` is enabled, check each variant against the proposed template stock unit too.
-- Under that same restriction reject variants whose stock unit differs from the template and show both units.
-- Discard blank units, deduplicate and reject any disabled unit in the resulting set.
+- The template and variant unit restrictions apply only when `allow_different_uom` is off.
 
 **Steps**
 
-1. Check enabled units for stock and all conversions and check existing items against bins.
-2. Unless Item Variant Settings `allow_different_uom` is enabled, check each variant against the proposed template stock unit too.
-3. Under that same restriction reject variants whose stock unit differs from the template and show both units.
-4. Discard blank units, deduplicate and reject any disabled unit in the resulting set.
+1. Refuse disabled units.
+2. For an existing item run the bin unit check on itself.
+3. For a template run it on every variant.
+4. For a variant compare its unit with the template's.
 
 **Settings**
 
-- Unless Item Variant Settings `allow_different_uom` is enabled, check each variant against the proposed template stock unit too.
+- Item Variant Settings `allow_different_uom` (when on, variant units may differ and variants are not migrated).
 
 **Refused when**
 
-- Under that same restriction reject variants whose stock unit differs from the template and show both units.
-- Reject disabled units and list their names.
+- Refused when any used unit is disabled; the message lists them.
+- Refused when a variant's stock unit differs from the template's; both units are named.
 
 **Edge cases**
 
-- Discard blank units, deduplicate and reject any disabled unit in the resulting set.
+- Running the bin unit check for variants also rewrites their bins to the new unit.
 
 **Evidence** [item.py L1153–1172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1153-L1172) `Item.validate_uom`; [uom.py L10–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.py#L10-L17) `validate_uoms_are_enabled`
 
@@ -2249,31 +2250,15 @@ Check enabled units for stock and all conversions and check existing items again
 
 <a id="e-stk-item-079"></a>
 
-### E-STK-ITEM-079 · Fill conversion gaps
+### E-STK-ITEM-079 · Missing conversion factors filled and must be positive
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`defaulting` · trigger `validate` · applies to Item · confidence high
 
-For each falsy conversion factor request a global conversion from row unit to stock unit and write it back. Reject any resulting floating factor at or below zero with row number. Preserve explicit positive factors.
-
-**Conditions**
-
-- For each falsy conversion factor request a global conversion from row unit to stock unit and write it back.
-- Reject any resulting floating factor at or below zero with row number.
-
-**Steps**
-
-1. For each falsy conversion factor request a global conversion from row unit to stock unit and write it back.
-2. Reject any resulting floating factor at or below zero with row number.
-3. Preserve explicit positive factors.
+For each unit conversion row with an empty or zero `conversion_factor`, the system looks up the factor from the row unit to the item's stock unit ([E-STK-ITEM-103](/kb/rules/e-stk-item-1/#e-stk-item-103), [E-STK-ITEM-104](/kb/rules/e-stk-item-1/#e-stk-item-104)) and writes it into the row. Every row must then have a factor greater than 0. A non-empty factor entered by the user is kept unchanged.
 
 **Refused when**
 
-- Reject any resulting floating factor at or below zero with row number.
-
-**Edge cases**
-
-- For each falsy conversion factor request a global conversion from row unit to stock unit and write it back.
-- Reject any resulting floating factor at or below zero with row number.
+- Refused when a row's factor is zero or negative, or no factor could be found; the row number is given.
 
 **Evidence** [item.py L1174–1180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1174-L1180) `Item.validate_uom_conversion_factor`
 
@@ -2283,28 +2268,23 @@ For each falsy conversion factor request a global conversion from row unit to st
 
 <a id="e-stk-item-080"></a>
 
-### E-STK-ITEM-080 · Default unit restriction
+### E-STK-ITEM-080 · Default sales and purchase units need a conversion
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-Only when Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is active, check populated sales and purchase units against stock unit and positive own or compatible template conversions. Reject unavailable defaults and advise adding a conversion or disabling the restriction.
+When Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is on, a non-empty `sales_uom` or `purchase_uom` must be among the item's allowed units ([E-STK-ITEM-105](/kb/rules/e-stk-item-1/#e-stk-item-105)), using the conversion rows currently on the unsaved document.
 
 **Conditions**
 
-- Only when Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is active, check populated sales and purchase units against stock unit and positive own or compatible template conversions.
-- Reject unavailable defaults and advise adding a conversion or disabling the restriction.
+- The setting is on; otherwise no check is made.
 
 **Settings**
 
-- Only when Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is active, check populated sales and purchase units against stock unit and positive own or compatible template conversions.
+- Stock Settings `allow_uom_with_conversion_rate_defined_in_item`.
 
 **Refused when**
 
-- Reject unavailable defaults and advise adding a conversion or disabling the restriction.
-
-**Edge cases**
-
-- Reject unavailable defaults and advise adding a conversion or disabling the restriction.
+- Refused when the default sales or purchase unit has no conversion; the message names the field and unit and offers adding a conversion or disabling the setting.
 
 **Evidence** [item.py L1182–1198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1182-L1198) `Item.validate_default_uoms`; [item.py L1842–1855](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1842-L1855) `get_allowed_uoms`
 
@@ -2314,33 +2294,24 @@ Only when Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is act
 
 <a id="e-stk-item-081"></a>
 
-### E-STK-ITEM-081 · Attribute requirement
+### E-STK-ITEM-081 · Templates and variants need a unique attribute list
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-For templates and variants default missing basis to Item Attribute. On this basis reject an empty attribute table. Reject a repeated attribute name even with distinct values.
+For a template or a variant, an empty `variant_based_on` is set to Item Attribute. On that basis the attribute table must not be empty and no attribute name may appear twice, even with different values.
 
 **Conditions**
 
-- For templates and variants default missing basis to Item Attribute.
-- On this basis reject an empty attribute table.
-- Reject a repeated attribute name even with distinct values.
-
-**Steps**
-
-1. For templates and variants default missing basis to Item Attribute.
-2. On this basis reject an empty attribute table.
-3. Reject a repeated attribute name even with distinct values.
+- `has_variants` or `variant_of` is set.
 
 **Refused when**
 
-- On this basis reject an empty attribute table.
-- Reject a repeated attribute name even with distinct values.
+- Refused when the attribute table is empty.
+- Refused when an attribute is selected more than once.
 
 **Edge cases**
 
-- For templates and variants default missing basis to Item Attribute.
-- On this basis reject an empty attribute table.
+- With the Manufacturer basis no attribute checks apply.
 
 **Evidence** [item.py L1200–1217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1200-L1217) `Item.validate_attributes`
 
@@ -2348,33 +2319,24 @@ For templates and variants default missing basis to Item Attribute. On this basi
 
 <a id="e-stk-item-082"></a>
 
-### E-STK-ITEM-082 · Variant combinations
+### E-STK-ITEM-082 · No two variants may share an attribute combination
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-For new attribute variants or those with changed ordered attribute and string value pairs, including missing prior documents, remove whitespace-only values and renumber remaining rows starting at one. Map attributes to values. Reject another variant for the template and same combination, identifying it. Invoke external variant value checks then stamp the template on each remaining row. Use [E-STK-ITEM-459](/kb/rules/e-stk-item-4/#e-stk-item-459) through [E-STK-ITEM-461](/kb/rules/e-stk-item-4/#e-stk-item-461) for combination and value checks.
+When an attribute-based variant is new, or its ordered list of (attribute, value as text) pairs has changed, rows whose value is blank or only spaces are removed and the rest renumbered from 1. The system then searches for another variant of the same template with exactly this combination ([E-STK-ITEM-459](/kb/rules/e-stk-item-4/#e-stk-item-459)) and refuses a duplicate; otherwise it validates the values ([E-STK-ITEM-460](/kb/rules/e-stk-item-4/#e-stk-item-460), [E-STK-ITEM-461](/kb/rules/e-stk-item-4/#e-stk-item-461)) and stamps `variant_of` on each remaining row.
 
 **Conditions**
 
-- For new attribute variants or those with changed ordered attribute and string value pairs, including missing prior documents, remove whitespace-only values and renumber remaining rows starting at one.
-- Reject another variant for the template and same combination, identifying it.
-- Use [E-STK-ITEM-459](/kb/rules/e-stk-item-4/#e-stk-item-459) through [E-STK-ITEM-461](/kb/rules/e-stk-item-4/#e-stk-item-461) for combination and value checks.
-
-**Steps**
-
-1. For new attribute variants or those with changed ordered attribute and string value pairs, including missing prior documents, remove whitespace-only values and renumber remaining rows starting at one.
-2. Map attributes to values.
-3. Reject another variant for the template and same combination, identifying it.
-4. Invoke external variant value checks then stamp the template on each remaining row.
-5. Use [E-STK-ITEM-459](/kb/rules/e-stk-item-4/#e-stk-item-459) through [E-STK-ITEM-461](/kb/rules/e-stk-item-4/#e-stk-item-461) for combination and value checks.
+- `variant_of` is set and `variant_based_on` is Item Attribute.
+- The item is new, has no previously saved document, or the attribute pairs changed.
 
 **Refused when**
 
-- Reject another variant for the template and same combination, identifying it.
+- Refused when another variant of the template has the same combination; it is named.
 
 **Edge cases**
 
-- For new attribute variants or those with changed ordered attribute and string value pairs, including missing prior documents, remove whitespace-only values and renumber remaining rows starting at one.
+- If removing blank rows leaves no attribute, the duplicate lookup itself refuses the save ([E-STK-ITEM-459](/kb/rules/e-stk-item-4/#e-stk-item-459)).
 
 **Evidence** [item.py L1219–1243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1219-L1243) `Item.validate_variant_attributes`; [item.py L1245–1253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1245-L1253) `Item.has_attribute_changes`; [item.py L1250–1251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1250-L1251) `Item.has_attribute_changes.get_values`
 
@@ -2384,19 +2346,19 @@ For new attribute variants or those with changed ordered attribute and string va
 
 <a id="e-stk-item-083"></a>
 
-### E-STK-ITEM-083 · Standard cost boundary
+### E-STK-ITEM-083 · Valuation method cannot move to or from Standard Cost after stock
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-Reject a changed valuation method on an existing item with uncancelled ledger usage when either old or new method is Standard Cost. Other changes bypass this specific check.
+On an existing item whose `valuation_method` has changed, if either the old or the new value is Standard Cost and the item has any uncancelled Stock Ledger Entry, the change is refused.
 
 **Conditions**
 
-- Reject a changed valuation method on an existing item with uncancelled ledger usage when either old or new method is Standard Cost.
+- The item is not new and the valuation method changed.
 
 **Refused when**
 
-- Reject a changed valuation method on an existing item with uncancelled ledger usage when either old or new method is Standard Cost.
+- Refused when switching into or out of Standard Cost on an item with stock transactions.
 
 **Evidence** [item.py L1255–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1255-L1267) `Item.validate_standard_cost_change`; [item.py L1269–1277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1269-L1277) `Item.is_standard_cost_valuation_change`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`
 
@@ -2406,38 +2368,35 @@ Reject a changed valuation method on an existing item with uncancelled ledger us
 
 <a id="e-stk-item-084"></a>
 
-### E-STK-ITEM-084 · Submitted document lock
+### E-STK-ITEM-084 · Stock attributes locked by submitted documents
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-On edits with stored values compare serial, stock, customer-provided and batch flags and valuation method as strings. When filling a previously empty valuation method compare against Stock Settings `valuation_method` or FIFO. Remove changes to Moving Average from this check. For any remaining changes reject if a linked transaction is found, naming changed fields and providing a sample link when available. When disabling stock also check open quantities.
+On save of an existing item, `has_serial_no`, `is_stock_item`, `is_customer_provided_item`, `valuation_method` and `has_batch_no` are compared as text with the stored values. If any remain changed and a linked transaction exists ([E-STK-ITEM-085](/kb/rules/e-stk-item-1/#e-stk-item-085)), the save is refused. A change of valuation method is ignored by this check whenever the new value is Moving Average.
 
 **Conditions**
 
-- When filling a previously empty valuation method compare against Stock Settings `valuation_method` or FIFO.
-- For any remaining changes reject if a linked transaction is found, naming changed fields and providing a sample link when available.
-- When disabling stock also check open quantities.
-- On edits with stored values compare serial, stock, customer-provided and batch flags and valuation method as strings.
+- The item is not new and has a stored record.
 
 **Steps**
 
-1. On edits with stored values compare serial, stock, customer-provided and batch flags and valuation method as strings.
-2. When filling a previously empty valuation method compare against Stock Settings `valuation_method` or FIFO.
-3. Remove changes to Moving Average from this check.
-4. For any remaining changes reject if a linked transaction is found, naming changed fields and providing a sample link when available.
-5. When disabling stock also check open quantities.
+1. If the stored method is empty and the document now has one, treat the stored value as Stock Settings `valuation_method`, or FIFO if that is empty.
+2. List the fields that differ.
+3. Drop `valuation_method` from the list if the new value is Moving Average.
+4. If the list is not empty, search for a linked transaction and refuse if found.
+5. Otherwise, if `is_stock_item` was just switched off, check open bin quantities ([E-STK-ITEM-086](/kb/rules/e-stk-item-1/#e-stk-item-086)).
 
 **Settings**
 
-- When filling a previously empty valuation method compare against Stock Settings `valuation_method` or FIFO.
+- Stock Settings `valuation_method` (default FIFO) stands in for an empty stored method.
 
 **Refused when**
 
-- For any remaining changes reject if a linked transaction is found, naming changed fields and providing a sample link when available.
+- Refused when a changed locked field has a linked transaction; the message lists the field labels and, when available, links an example document.
 
 **Edge cases**
 
-- When filling a previously empty valuation method compare against Stock Settings `valuation_method` or FIFO.
+- Filling an empty method with the global default is not a change; the company-level valuation method is not consulted here.
 
 **Evidence** [item.py L1279–1326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1279-L1326) `Item.cant_change`
 
@@ -2447,30 +2406,20 @@ On edits with stored values compare serial, stock, customer-provided and batch f
 
 <a id="e-stk-item-085"></a>
 
-### E-STK-ITEM-085 · Blocking transaction search
+### E-STK-ITEM-085 · What counts as a linked transaction for the item lock
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-First return an uncancelled item ledger voucher. Otherwise seek the first submitted matching row in Delivery Note, POS Invoice, Purchase Receipt, Stock Entry and Stock Reconciliation order. Add Purchase Invoice for stock flag changes. When enabling stock also check Sales Order, Purchase Order, Material Request, Work Order, then any Product Bundle by `new_item_code` and submitted BOM by product. Return parent type and name for rows or document type and product code or bill name for the latter matches.
+The lock first looks for any uncancelled Stock Ledger Entry of the item and returns its voucher. Failing that, it looks for a submitted (`docstatus` 1) row in Delivery Note, POS Invoice, Purchase Receipt, Stock Entry and Stock Reconciliation, in that order, and also in Purchase Invoice when `is_stock_item` is among the changed fields. When stock maintenance is being switched on, it further looks in Sales Order, Purchase Order, Material Request and Work Order rows, then in Product Bundle (by `new_item_code`), then in submitted BOM (by `item`). The first match wins.
 
 **Conditions**
 
-- Add Purchase Invoice for stock flag changes.
-- When enabling stock also check Sales Order, Purchase Order, Material Request, Work Order, then any Product Bundle by `new_item_code` and submitted BOM by product.
-- Return parent type and name for rows or document type and product code or bill name for the latter matches.
-- Otherwise seek the first submitted matching row in Delivery Note, POS Invoice, Purchase Receipt, Stock Entry and Stock Reconciliation order.
-
-**Steps**
-
-1. First return an uncancelled item ledger voucher.
-2. Otherwise seek the first submitted matching row in Delivery Note, POS Invoice, Purchase Receipt, Stock Entry and Stock Reconciliation order.
-3. Add Purchase Invoice for stock flag changes.
-4. When enabling stock also check Sales Order, Purchase Order, Material Request, Work Order, then any Product Bundle by `new_item_code` and submitted BOM by product.
-5. Return parent type and name for rows or document type and product code or bill name for the latter matches.
+- Called only when a locked field changed ([E-STK-ITEM-084](/kb/rules/e-stk-item-1/#e-stk-item-084)).
 
 **Edge cases**
 
-- Otherwise seek the first submitted matching row in Delivery Note, POS Invoice, Purchase Receipt, Stock Entry and Stock Reconciliation order.
+- The Product Bundle lookup has no status or disabled filter, so a disabled bundle also blocks enabling stock maintenance.
+- With no match the change is allowed.
 
 **Evidence** [item.py L1431–1483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1431-L1483) `Item._get_linked_submitted_documents`
 
@@ -2480,24 +2429,19 @@ First return an uncancelled item ledger voucher. Otherwise seek the first submit
 
 <a id="e-stk-item-086"></a>
 
-### E-STK-ITEM-086 · Outstanding quantities
+### E-STK-ITEM-086 · Stock maintenance cannot be switched off with open quantities
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-When disabling stock reject the first bin with any nonzero reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock, including negatives. Report warehouse and nonzero quantities and direct closing, completion or cancellation.
+When `is_stock_item` is being switched off and no linked transaction was found, the save is refused if any Bin of the item has a non-zero `reserved_qty`, `ordered_qty`, `indented_qty`, `planned_qty`, `reserved_qty_for_production`, `reserved_qty_for_sub_contract`, `reserved_qty_for_production_plan` or `reserved_stock`. Negative values also block.
 
 **Conditions**
 
-- When disabling stock reject the first bin with any nonzero reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock, including negatives.
-- Report warehouse and nonzero quantities and direct closing, completion or cancellation.
+- `is_stock_item` changed and is now off.
 
 **Refused when**
 
-- When disabling stock reject the first bin with any nonzero reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock, including negatives.
-
-**Edge cases**
-
-- Report warehouse and nonzero quantities and direct closing, completion or cancellation.
+- Refused for one offending bin (the first returned, no ordering); the message names the item, the warehouse and each non-zero quantity, and asks to complete, close or cancel the transactions holding them.
 
 **Evidence** [item.py L1325–1326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1325-L1326) `Item.cant_change`; [item.py L1328–1367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1328-L1367) `Item.validate_no_open_quantity_in_bin`
 
@@ -2507,24 +2451,19 @@ When disabling stock reject the first bin with any nonzero reserved, ordered, in
 
 <a id="e-stk-item-087"></a>
 
-### E-STK-ITEM-087 · Serial valuation activation
+### E-STK-ITEM-087 · Per-serial valuation cannot be enabled once serials exist
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-On existing items with prior state reject switching on per-serial valuation when any Serial No exists for the item because historic costs are unavailable. Unchanged settings bypass this check.
+On an existing item, switching `use_serial_no_wise_valuation` from off to on is refused if any Serial No record exists for the item, whatever its status.
 
 **Conditions**
 
-- On existing items with prior state reject switching on per-serial valuation when any Serial No exists for the item because historic costs are unavailable.
+- A previously saved document exists, the flag is now on and was off.
 
 **Refused when**
 
-- On existing items with prior state reject switching on per-serial valuation when any Serial No exists for the item because historic costs are unavailable.
-
-**Edge cases**
-
-- On existing items with prior state reject switching on per-serial valuation when any Serial No exists for the item because historic costs are unavailable.
-- Unchanged settings bypass this check.
+- Refused when serial numbers already exist, because their individual costs were never tracked.
 
 **Evidence** [item.py L1369–1382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1369-L1382) `Item.validate_serial_no_wise_valuation`
 
@@ -2532,31 +2471,29 @@ On existing items with prior state reject switching on per-serial valuation when
 
 <a id="e-stk-item-088"></a>
 
-### E-STK-ITEM-088 · Serial valuation exit
+### E-STK-ITEM-088 · Moving Average forced when per-serial valuation is off
 
-`state` · trigger `validate` · applies to Item · confidence high
+`defaulting` · trigger `validate` · applies to Item · confidence high
 
-For serialized items with per-serial valuation off and uncancelled ledger usage, skip if it was already off in the previous document. When editing with prior state reject simultaneous method changes to FIFO, LIFO or Standard Cost and require Moving Average. Otherwise force Moving Average.
+For a serialised item with `use_serial_no_wise_valuation` off that has uncancelled ledger entries, `valuation_method` is set to Moving Average, but only when the flag is being turned off now (or there is no previous document). If in that same save the user changed the method to FIFO, LIFO or Standard Cost, the save is refused instead. An item whose flag was already off keeps its own method.
 
 **Conditions**
 
-- For serialized items with per-serial valuation off and uncancelled ledger usage, skip if it was already off in the previous document.
-- When editing with prior state reject simultaneous method changes to FIFO, LIFO or Standard Cost and require Moving Average.
-- Otherwise force Moving Average.
-
-**Steps**
-
-1. For serialized items with per-serial valuation off and uncancelled ledger usage, skip if it was already off in the previous document.
-2. When editing with prior state reject simultaneous method changes to FIFO, LIFO or Standard Cost and require Moving Average.
-3. Otherwise force Moving Average.
+- `has_serial_no` is on and `use_serial_no_wise_valuation` is off.
+- There is no previous document, or in it the flag was on.
+- At least one uncancelled Stock Ledger Entry exists.
 
 **Refused when**
 
-- When editing with prior state reject simultaneous method changes to FIFO, LIFO or Standard Cost and require Moving Average.
+- Refused when an existing item's method is changed to FIFO, LIFO or Standard Cost while the flag is being switched off.
 
 **Edge cases**
 
-- Otherwise force Moving Average.
+- Without stock ledger entries the method is left as entered.
+
+**Porting notes**
+
+- This runs after the submitted-document lock ([E-STK-ITEM-084](/kb/rules/e-stk-item-1/#e-stk-item-084)), so the forced value is not itself checked by that lock.
 
 **Evidence** [item.py L1384–1410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1384-L1410) `Item.set_valuation_method_for_serial_no_wise_valuation`
 
@@ -2564,24 +2501,19 @@ For serialized items with per-serial valuation off and uncancelled ledger usage,
 
 <a id="e-stk-item-089"></a>
 
-### E-STK-ITEM-089 · Outstanding bundles
+### E-STK-ITEM-089 · Serial tracking cannot be removed while bundles exist
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-When an existing previously serialized item loses serialization, reject if any of its Serial and Batch Bundles have status below two and request deletion or cancellation. Cancelled bundles alone pass.
+When an existing serialised item has `has_serial_no` switched off, the save is refused if any Serial and Batch Bundle of the item has `docstatus` below 2 (draft or submitted).
 
 **Conditions**
 
-- When an existing previously serialized item loses serialization, reject if any of its Serial and Batch Bundles have status below two and request deletion or cancellation.
+- The item is not new, was serialised in the previous document and no longer is.
 
 **Refused when**
 
-- When an existing previously serialized item loses serialization, reject if any of its Serial and Batch Bundles have status below two and request deletion or cancellation.
-
-**Edge cases**
-
-- When an existing previously serialized item loses serialization, reject if any of its Serial and Batch Bundles have status below two and request deletion or cancellation.
-- Cancelled bundles alone pass.
+- Refused when such a bundle exists; the user is told to delete or cancel it first.
 
 **Evidence** [item.py L1412–1429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1412-L1429) `Item.validate_serialized_change_with_bundle`
 
@@ -2591,19 +2523,15 @@ When an existing previously serialized item loses serialization, reject if any o
 
 <a id="e-stk-item-090"></a>
 
-### E-STK-ITEM-090 · Reorder warning
+### E-STK-ITEM-090 · Warning when reorder levels exist but auto reorder is off
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-If reorder rows exist while Stock Settings `auto_indent` is off warn about inactive automatic replenishment without rejecting the rows.
-
-**Conditions**
-
-- If reorder rows exist while Stock Settings `auto_indent` is off warn about inactive automatic replenishment without rejecting the rows.
+If an item has reorder level rows while Stock Settings `auto_indent` is off, an orange warning says that automatic reordering must be enabled. The save is not blocked and the rows are kept.
 
 **Settings**
 
-- If reorder rows exist while Stock Settings `auto_indent` is off warn about inactive automatic replenishment without rejecting the rows.
+- Stock Settings `auto_indent`.
 
 **Evidence** [item.py L1485–1493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1485-L1493) `Item.validate_auto_reorder_enabled_in_stock_settings`
 
@@ -2611,35 +2539,23 @@ If reorder rows exist while Stock Settings `auto_indent` is off warn about inact
 
 <a id="e-stk-item-091"></a>
 
-### E-STK-ITEM-091 · Tracking activation
+### E-STK-ITEM-091 · Serial or batch tracking needs the global switch
 
 `validation` · trigger `validate` · applies to Item · confidence high
 
-Skip when Stock Settings `enable_serial_and_batch_no_for_item` is active. Otherwise reject each newly enabled serial or batch flag including on new items and identify the disabled setting. Preserve previously enabled flags.
+While Stock Settings `enable_serial_and_batch_no_for_item` is off, `has_serial_no` and `has_batch_no` cannot be newly switched on, including on a new item. Flags that were already on in the previous document may stay on.
 
 **Conditions**
 
-- Skip when Stock Settings `enable_serial_and_batch_no_for_item` is active.
-- Otherwise reject each newly enabled serial or batch flag including on new items and identify the disabled setting.
-- Preserve previously enabled flags.
-
-**Steps**
-
-1. Skip when Stock Settings `enable_serial_and_batch_no_for_item` is active.
-2. Otherwise reject each newly enabled serial or batch flag including on new items and identify the disabled setting.
-3. Preserve previously enabled flags.
+- The setting is off.
 
 **Settings**
 
-- Skip when Stock Settings `enable_serial_and_batch_no_for_item` is active.
+- Stock Settings `enable_serial_and_batch_no_for_item`.
 
 **Refused when**
 
-- Otherwise reject each newly enabled serial or batch flag including on new items and identify the disabled setting.
-
-**Edge cases**
-
-- Otherwise reject each newly enabled serial or batch flag including on new items and identify the disabled setting.
+- Refused for the first of the two flags that is newly enabled; the message names the flag and links Stock Settings.
 
 **Evidence** [item.py L1495–1509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1495-L1509) `Item.validate_serial_and_batch_no_enabled_in_stock_settings`
 
@@ -2649,15 +2565,15 @@ Skip when Stock Settings `enable_serial_and_batch_no_for_item` is active. Otherw
 
 <a id="e-stk-item-092"></a>
 
-### E-STK-ITEM-092 · Explicit price insertion
+### E-STK-ITEM-092 · Helper that creates an Item Price
 
-`state` · trigger `called-by:make_item_price` · applies to Item · confidence high
+`data-model` · trigger `called-by: make_item_price (no caller found in the application code searched)` · applies to Item Price · confidence medium
 
-Insert an Item Price with the supplied item code, list name and list rate, leaving other fields to document defaults.
+The helper inserts an Item Price with the given item code, price list and price list rate, leaving all other fields to the Item Price defaults and validations, with normal permission checks.
 
-**Conditions**
+**Open questions**
 
-- Insert an Item Price with the supplied item code, list name and list rate, leaving other fields to document defaults.
+- No production caller of this module function was found.
 
 **Evidence** [item.py L1532–1540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1532-L1540) `make_item_price`
 
@@ -2665,20 +2581,11 @@ Insert an Item Price with the supplied item code, list name and list rate, leavi
 
 <a id="e-stk-item-093"></a>
 
-### E-STK-ITEM-093 · Movement heatmap
+### E-STK-ITEM-093 · Item activity heatmap counts stock ledger rows
 
-`report` · trigger `called-by:get_timeline_data` · applies to Item · confidence high
+`report` · trigger `framework timeline data for the Item form (get_timeline_data)` · applies to Item · confidence high
 
-Count uncancelled ledger rows for the named item grouped by posting date strictly later than database today minus one year. Return counts keyed by Unix posting date timestamps with no upper bound.
-
-**Conditions**
-
-- Count uncancelled ledger rows for the named item grouped by posting date strictly later than database today minus one year.
-- Return counts keyed by Unix posting date timestamps with no upper bound.
-
-**Edge cases**
-
-- Return counts keyed by Unix posting date timestamps with no upper bound.
+The Item activity heatmap counts the uncancelled Stock Ledger Entry rows of the item per `posting_date`, for posting dates strictly later than one year before the database current date. There is no upper bound, so future-dated entries are included. The result maps the Unix timestamp of each date to its count.
 
 **Evidence** [item.py L1543–1556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1543-L1556) `get_timeline_data`
 
@@ -2688,33 +2595,20 @@ Count uncancelled ledger rows for the named item grouped by posting date strictl
 
 <a id="e-stk-item-094"></a>
 
-### E-STK-ITEM-094 · Service life
+### E-STK-ITEM-094 · Item must not be expired or disabled
 
-`validation` · trigger `called-by:validate_end_of_life` · applies to Item · confidence high
+`validation` · trigger `called-by: validate_end_of_life (item details lookup, buying item validation, Stock Reconciliation item validation, Work Order production item, Asset Capitalization)` · applies to buying transactions, Stock Reconciliation, Work Order, Asset Capitalization, item details lookup · confidence high
 
-Reload both fields if end date is falsy or disabled status unspecified. Reject a populated nonzero date on or before today's date and report expiry. Then reject a disabled item by name.
-
-**Conditions**
-
-- Reload both fields if end date is falsy or disabled status unspecified.
-- Reject a populated nonzero date on or before today's date and report expiry.
-- Then reject a disabled item by name.
-
-**Steps**
-
-1. Reload both fields if end date is falsy or disabled status unspecified.
-2. Reject a populated nonzero date on or before today's date and report expiry.
-3. Then reject a disabled item by name.
+The check refuses an item whose `end_of_life` date is on or before today, and then an item that is `disabled`. When the caller passes no end date, or no disabled value, both are re-read from the Item. An empty date or the value 0000-00-00 means no expiry.
 
 **Refused when**
 
-- Reject a populated nonzero date on or before today's date and report expiry.
-- Then reject a disabled item by name.
+- Refused when the end of life date is today or earlier; the message gives the item and date.
+- Refused when the item is disabled.
 
 **Edge cases**
 
-- Reload both fields if end date is falsy or disabled status unspecified.
-- Then reject a disabled item by name.
+- Stock Reconciliation collects these errors row by row and reports them together.
 
 **Evidence** [item.py L1559–1569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1559-L1569) `validate_end_of_life`
 
@@ -2722,24 +2616,15 @@ Reload both fields if end date is falsy or disabled status unspecified. Reject a
 
 <a id="e-stk-item-095"></a>
 
-### E-STK-ITEM-095 · Stock requirement
+### E-STK-ITEM-095 · Item must be a stock item
 
-`validation` · trigger `called-by:validate_is_stock_item` · applies to Item · confidence high
+`validation` · trigger `called-by: validate_is_stock_item (Stock Reconciliation item validation)` · applies to Stock Reconciliation · confidence high
 
-Reload the stock flag for any falsy supplied value. Reject the item as nonstock unless the resulting flag equals one.
-
-**Conditions**
-
-- Reload the stock flag for any falsy supplied value.
-- Reject the item as nonstock unless the resulting flag equals one.
+The check refuses an item unless its `is_stock_item` value equals 1. A false or missing value passed by the caller is re-read from the Item first.
 
 **Refused when**
 
-- Reject the item as nonstock unless the resulting flag equals one.
-
-**Edge cases**
-
-- Reload the stock flag for any falsy supplied value.
+- Refused when the item does not maintain stock.
 
 **Evidence** [item.py L1572–1577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1572-L1577) `validate_is_stock_item`
 
@@ -2749,24 +2634,15 @@ Reload the stock flag for any falsy supplied value. Reject the item as nonstock 
 
 <a id="e-stk-item-096"></a>
 
-### E-STK-ITEM-096 · Cancellation check
+### E-STK-ITEM-096 · Item must not be cancelled
 
-`validation` · trigger `called-by:validate_cancelled_item` · applies to Item · confidence high
+`validation` · trigger `called-by: validate_cancelled_item (Stock Reconciliation item validation)` · applies to Stock Reconciliation · confidence high
 
-Load document status only when unspecified. Reject status two as cancelled, identifying the item.
-
-**Conditions**
-
-- Load document status only when unspecified.
-- Reject status two as cancelled, identifying the item.
+The check refuses an item whose `docstatus` is 2. The status is read from the Item only when the caller passes none.
 
 **Refused when**
 
-- Reject status two as cancelled, identifying the item.
-
-**Edge cases**
-
-- Reject status two as cancelled, identifying the item.
+- Refused when the item is cancelled.
 
 **Evidence** [item.py L1580–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1580-L1585) `validate_cancelled_item`
 
@@ -2774,27 +2650,20 @@ Load document status only when unspecified. Reject status two as cancelled, iden
 
 <a id="e-stk-item-097"></a>
 
-### E-STK-ITEM-097 · Purchase history candidates
+### E-STK-ITEM-097 · Which past purchase lines count as purchase history
 
-`integration` · trigger `called-by:get_purchase_voucher_details` · applies to Item · confidence high
+`data-model` · trigger `called-by: get_last_purchase_details` · applies to Purchase Order, Purchase Receipt, Purchase Invoice · confidence high
 
-Join headers to lines by parent for the requested item, submitted headers, nonfree rows and external suppliers. Exclude any specified document name. For receipts and invoices exclude returns and order descending by posting date, time and name, otherwise by transaction date then name descending. Return at most one row including conversion rate, factor, base list, actual and net rates and percentage discount.
+For one purchase document type, the candidate is the single newest line of the item from submitted documents, excluding free lines (`is_free_item`), documents from internal suppliers (`is_internal_supplier`) and, if given, one named document. Purchase Receipts and Purchase Invoices also exclude returns and are ordered by posting date, posting time and name, all descending; Purchase Orders are ordered by transaction date and name, descending. The line supplies `conversion_factor`, `base_price_list_rate`, `base_rate`, `base_net_rate` and `discount_percentage`.
 
 **Conditions**
 
-- Join headers to lines by parent for the requested item, submitted headers, nonfree rows and external suppliers.
-- For receipts and invoices exclude returns and order descending by posting date, time and name, otherwise by transaction date then name descending.
-
-**Steps**
-
-1. Join headers to lines by parent for the requested item, submitted headers, nonfree rows and external suppliers.
-2. Exclude any specified document name.
-3. For receipts and invoices exclude returns and order descending by posting date, time and name, otherwise by transaction date then name descending.
-4. Return at most one row including conversion rate, factor, base list, actual and net rates and percentage discount.
+- Header `docstatus` is 1.
 
 **Edge cases**
 
-- For receipts and invoices exclude returns and order descending by posting date, time and name, otherwise by transaction date then name descending.
+- When the newest document has several lines of the item, the line chosen among them is not defined by the ordering.
+- Purchase Invoices are not filtered on whether they updated stock.
 
 **Evidence** [item.py L1629–1666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1629-L1666) `get_purchase_voucher_details`
 
@@ -2802,33 +2671,30 @@ Join headers to lines by parent for the requested item, submitted headers, nonfr
 
 <a id="e-stk-item-098"></a>
 
-### E-STK-ITEM-098 · Latest purchase normalization
+### E-STK-ITEM-098 · Latest purchase rates converted to the requested unit and currency
 
-`calculation` · trigger `called-by:get_last_purchase_details` · applies to Item · confidence high
+`calculation` · trigger `called-by: get_last_purchase_details (merge of items, last purchase rate update on submit and cancel, Purchase Order rate fetch, buying item details when no price list rate)` · applies to Item, buying transactions · confidence high
 
-Cache for this request the newest purchase by date across Purchase Order, Purchase Receipt and Purchase Invoice, resolving ties in that order. Return an empty mapping without candidates. Multiply each floating base list, actual and net rate by the requested factor divided by the historic factor, keeping discount percentage and date. Divide scaled list and actual rates and their nonnegative difference by caller currency rate to give list, actual and discount amounts. Falsy numeric caller factor and rate each default to one with no explicit rounding or historic zero divisor guard.
+The latest purchase is chosen by date among the newest line of Purchase Order, Purchase Receipt and Purchase Invoice; on equal dates the order wins over the receipt and the receipt over the invoice. Its `base_price_list_rate`, `base_rate` and `base_net_rate` are multiplied by the requested unit factor (1 if empty) divided by the historic `conversion_factor`, giving company-currency rates per requested unit. `price_list_rate`, `rate` and `discount_amount` are those values divided by the requested `conversion_rate` (1 if empty).
 
 **Conditions**
 
-- Return an empty mapping without candidates.
-- Falsy numeric caller factor and rate each default to one with no explicit rounding or historic zero divisor guard.
-
-**Steps**
-
-1. Cache for this request the newest purchase by date across Purchase Order, Purchase Receipt and Purchase Invoice, resolving ties in that order.
-2. Return an empty mapping without candidates.
-3. Multiply each floating base list, actual and net rate by the requested factor divided by the historic factor, keeping discount percentage and date.
-4. Divide scaled list and actual rates and their nonnegative difference by caller currency rate to give list, actual and discount amounts.
-5. Falsy numeric caller factor and rate each default to one with no explicit rounding or historic zero divisor guard.
+- With no candidate in any of the three types an empty result is returned.
 
 **Edge cases**
 
-- Return an empty mapping without candidates.
-- Falsy numeric caller factor and rate each default to one with no explicit rounding or historic zero divisor guard.
+- A rate above the price list rate gives a discount of 0.
+- No rounding is applied.
+- A historic factor of zero or empty would divide by zero; there is no guard.
+- `discount_percentage` is carried unchanged.
+
+**Porting notes**
+
+- The result is cached for the request, keyed by the arguments, so a purchase submitted later in the same request is not seen by an identical call.
 
 **Formula**
 
-Scaled rate = historical base rate × requested factor / historic factor. Discount = max(scaled list minus scaled actual, zero) / conversion rate.
+unit factor = requested unit factor / historic unit factor; each base rate (price list, rate, net) = historic base value * unit factor; price list rate = base price list rate / requested conversion rate; rate = base rate / requested conversion rate; discount = max(base price list rate - base rate, 0) / requested conversion rate
 
 **Evidence** [item.py L1589–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1589-L1626) `get_last_purchase_details`
 
@@ -2836,35 +2702,29 @@ Scaled rate = historical base rate × requested factor / historic factor. Discou
 
 <a id="e-stk-item-099"></a>
 
-### E-STK-ITEM-099 · Stock unit migration
+### E-STK-ITEM-099 · Stock unit change guarded by ledger and open bin quantities
 
-`validation` · trigger `called-by:check_stock_uom_with_bin` · applies to Item · confidence high
+`validation` · trigger `called-by: check_stock_uom_with_bin (Item.validate_uom for the item and, for templates, its variants)` · applies to Item, Bin · confidence high
 
-Skip if stored stock unit already matches. Reject a different nonempty unit found on one uncancelled ledger entry and advise creating another item. Reject if one mismatched bin has positive reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock and advise cancellation or replacement. Otherwise directly update every item bin to the proposed unit.
+When the proposed stock unit differs from the stored one, one uncancelled Stock Ledger Entry of the item is read and the change is refused if that entry's unit differs from the proposed unit. It is also refused if any Bin with another unit has a quantity greater than 0 in `reserved_qty`, `ordered_qty`, `indented_qty`, `planned_qty`, `reserved_qty_for_production`, `reserved_qty_for_sub_contract`, `reserved_qty_for_production_plan` or `reserved_stock`. Otherwise all bins of the item are rewritten to the proposed unit.
 
 **Conditions**
 
-- Skip if stored stock unit already matches.
-- Reject a different nonempty unit found on one uncancelled ledger entry and advise creating another item.
-- Reject if one mismatched bin has positive reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock and advise cancellation or replacement.
-- Otherwise directly update every item bin to the proposed unit.
-
-**Steps**
-
-1. Skip if stored stock unit already matches.
-2. Reject a different nonempty unit found on one uncancelled ledger entry and advise creating another item.
-3. Reject if one mismatched bin has positive reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock and advise cancellation or replacement.
-4. Otherwise directly update every item bin to the proposed unit.
+- The proposed unit differs from the stored `stock_uom`; otherwise nothing is read or written.
 
 **Refused when**
 
-- Reject a different nonempty unit found on one uncancelled ledger entry and advise creating another item.
-- Reject if one mismatched bin has positive reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock and advise cancellation or replacement.
+- Refused when the ledger already uses another unit; the user is told to create a new item.
+- Refused when a bin holds an open positive quantity; the user is told to cancel the linked documents or create a new item.
 
 **Edge cases**
 
-- Reject if one mismatched bin has positive reserved, ordered, indented, planned, production, subcontract or production plan reservation quantity or reserved stock and advise cancellation or replacement.
-- Otherwise directly update every item bin to the proposed unit.
+- Negative bin quantities do not block.
+- Only one ledger entry, in no defined order, is inspected.
+
+**Porting notes**
+
+- The bin update is a direct database write made during validation.
 
 **Evidence** [item.py L1678–1717](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1678-L1717) `check_stock_uom_with_bin`
 
@@ -2874,15 +2734,19 @@ Skip if stored stock unit already matches. Reject a different nonempty unit foun
 
 <a id="e-stk-item-100"></a>
 
-### E-STK-ITEM-100 · Company overlay
+### E-STK-ITEM-100 · Company defaults overlaid on the item data
 
-`defaulting` · trigger `called-by:get_item_defaults` · applies to Item · confidence high
+`defaulting` · trigger `called-by: get_item_defaults (item details, order mapping, stock entry, subscription, asset capitalization and other callers; initial Item Price creation)` · applies to all transactions that read item defaults · confidence high
 
-Start with the complete cached item dictionary and overlay every matching company default row without private properties or row name. Later rows override earlier values.
+The lookup returns the whole cached Item as a mapping and, for every Item Default row of the requested company, copies all of the row's values except `name` over it, later rows overriding earlier ones. With no matching row the plain item data is returned. No permission check is made.
 
-**Conditions**
+**Edge cases**
 
-- Start with the complete cached item dictionary and overlay every matching company default row without private properties or row name.
+- Empty values in the company row also overwrite item keys of the same name.
+
+**Porting notes**
+
+- Child-row bookkeeping keys other than `name` can replace the item's keys of the same name in this result.
 
 **Evidence** [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`
 
@@ -2892,22 +2756,25 @@ Start with the complete cached item dictionary and overlay every matching compan
 
 <a id="e-stk-item-101"></a>
 
-### E-STK-ITEM-101 · Fill company default
+### E-STK-ITEM-101 · Remember an income account as the item's company default
 
-`state` · trigger `called-by:set_item_default` · applies to Item · confidence high
+`defaulting` · trigger `validate of selling documents (set_default_income_account_for_item calls set_item_default)` · applies to Item, selling transactions · confidence high
 
-At the first matching company update only a falsy field directly and clear item cache after writing. Without a matching row append and insert a company row with that value directly and clear cache.
+When a selling document is validated, each line with an item and an `income_account` other than the company's `default_income_account` offers that account as the item's default; lines are processed in item code order. If the item has a default row for the company, the field is written only when it is empty; only the first matching row is considered. If there is no row for the company, a new row with the company and the value is inserted. The item cache is cleared after a write.
 
 **Conditions**
 
-- At the first matching company update only a falsy field directly and clear item cache after writing.
-- Without a matching row append and insert a company row with that value directly and clear cache.
+- Called only for lines whose income account differs from the company default.
 
 **Edge cases**
 
-- At the first matching company update only a falsy field directly and clear item cache after writing.
+- A field that already has a value is never overwritten.
 
-**Evidence** [item.py L1733–1746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1733-L1746) `set_item_default`
+**Porting notes**
+
+- Writes go directly to the database, without Item validation or an Item permission check, as a side effect of saving another document.
+
+**Evidence** [item.py L1733–1746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1733-L1746) `set_item_default`; [selling_controller.py L1470–1481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1470-L1481) `set_default_income_account_for_item`
 
 **Tests cited** `TestItem.test_set_item_default_refreshes_cached_item`
 
@@ -2915,27 +2782,15 @@ At the first matching company update only a falsy field directly and clear item 
 
 <a id="e-stk-item-102"></a>
 
-### E-STK-ITEM-102 · Full item endpoint
+### E-STK-ITEM-102 · Full item data lookup with optional company defaults
 
-`permission` · trigger `api:erpnext.stock.doctype.item.item.get_item_details` · applies to Item · confidence high
+`permission` · trigger `api:erpnext.stock.doctype.item.item.get_item_details; called-by: BOM through _get_item_details` · applies to Item · confidence high
 
-The public lookup always enforces document permission while the internal helper skips it by default. Deny unauthorized item access when enforcement applies. For a supplied company begin with company defaults then overlay the complete cached document, giving item fields precedence.
-
-**Conditions**
-
-- The public lookup always enforces document permission while the internal helper skips it by default.
-- Deny unauthorized item access when enforcement applies.
-- For a supplied company begin with company defaults then overlay the complete cached document, giving item fields precedence.
-
-**Steps**
-
-1. The public lookup always enforces document permission while the internal helper skips it by default.
-2. Deny unauthorized item access when enforcement applies.
-3. For a supplied company begin with company defaults then overlay the complete cached document, giving item fields precedence.
+The public method requires permission on the requested Item and returns its whole data. The internal form used by server code skips that check by default. With a company, the result starts from the company-default overlay ([E-STK-ITEM-100](/kb/rules/e-stk-item-1/#e-stk-item-100)) and the item's own values are then laid over it, so the item wins wherever both have the same key.
 
 **Refused when**
 
-- Deny unauthorized item access when enforcement applies.
+- The public call is refused when the user may not read the item.
 
 **Evidence** [item.py L1750–1753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1750-L1753) `get_item_details`; [item.py L1756–1768](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1756-L1768) `_get_item_details`
 
@@ -2943,20 +2798,23 @@ The public lookup always enforces document permission while the internal helper 
 
 <a id="e-stk-item-103"></a>
 
-### E-STK-ITEM-103 · Direct conversion
+### E-STK-ITEM-103 · Unit conversion factor from a direct or reverse record
 
-`calculation` · trigger `api:erpnext.stock.doctype.item.item.get_uom_conv_factor` · applies to Item · confidence high
+`calculation` · trigger `api:erpnext.stock.doctype.item.item.get_uom_conv_factor; called-by: item validation, item details conversion lookup, Product Bundle, Production Plan, child item update` · applies to Item, all transactions · confidence high
 
-Return one for equal units. Prefer a positive exact global conversion without rounding, then invert a positive reverse conversion and round via framework float at UOM Conversion Factor value precision.
+The factor from a unit to the stock unit is 1 when both are equal. Otherwise a UOM Conversion Factor record in that direction with a positive `value` is returned unrounded. Failing that, a positive record in the reverse direction gives 1 divided by its value, rounded to the precision of the `value` field.
 
-**Conditions**
+**Edge cases**
 
-- Return one for equal units.
-- Prefer a positive exact global conversion without rounding, then invert a positive reverse conversion and round via framework float at UOM Conversion Factor value precision.
+- Two empty arguments are equal and give 1.
+
+**Porting notes**
+
+- The public method makes no permission check.
 
 **Formula**
 
-Reverse result = 1 / reverse value.
+factor = 1 / value of the reverse record
 
 **Evidence** [item.py L1772–1797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1772-L1797) `get_uom_conv_factor`
 
@@ -2966,30 +2824,15 @@ Reverse result = 1 / reverse value.
 
 <a id="e-stk-item-104"></a>
 
-### E-STK-ITEM-104 · Conversion through a common unit
+### E-STK-ITEM-104 · Unit conversion factor through a shared third unit
 
-`calculation` · trigger `api:erpnext.stock.doctype.item.item.get_uom_conv_factor` · applies to Item · confidence high
+`calculation` · trigger `called-by: get_uom_conv_factor when no direct or reverse record exists` · applies to Item, all transactions · confidence high
 
-After direct and reverse misses, try positive conversions in the same category sharing a source, then those sharing a target. In each case take the first pair ordered by first and second record names. Divide common-to-stock by common-to-requested or requested-to-common by stock-to-common respectively and round at conversion value precision. Return no factor on failure.
-
-**Conditions**
-
-- After direct and reverse misses, try positive conversions in the same category sharing a source, then those sharing a target.
-
-**Steps**
-
-1. After direct and reverse misses, try positive conversions in the same category sharing a source, then those sharing a target.
-2. In each case take the first pair ordered by first and second record names.
-3. Divide common-to-stock by common-to-requested or requested-to-common by stock-to-common respectively and round at conversion value precision.
-4. Return no factor on failure.
-
-**Edge cases**
-
-- Return no factor on failure.
+First a pair of positive records of one category with the same source unit is sought, one leading to the stock unit and one to the requested unit; the factor is the first value divided by the second. Failing that, a pair of one category with the same target unit is sought, one starting at the requested unit and one at the stock unit. In each case the first pair ordered by the two record names is used and the quotient is rounded to the precision of the `value` field. If neither exists, no factor is returned.
 
 **Formula**
 
-Factor = first value / second value.
+shared source: factor = value(common to stock unit) / value(common to requested unit); shared target: factor = value(requested to common) / value(stock unit to common)
 
 **Evidence** [item.py L1799–1839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1799-L1839) `get_uom_conv_factor`
 
@@ -2999,24 +2842,11 @@ Factor = first value / second value.
 
 <a id="e-stk-item-105"></a>
 
-### E-STK-ITEM-105 · Allowed unit map
+### E-STK-ITEM-105 · Allowed units of an item and their factors
 
-`defaulting` · trigger `called-by:get_allowed_uoms` · applies to Item · confidence high
+`calculation` · trigger `called-by: get_allowed_uoms (default unit check, transaction row unit check, unit search on transaction forms)` · applies to Item, all transactions · confidence high
 
-Join conversion details whose parent type is Item to item records for all requested items and nonnull templates, ordered by child index. Start each map with stock unit at one. Overlay positive template factors only for equal stock units then positive item factors, taking unsaved rows for documents. Later duplicates win.
-
-**Conditions**
-
-- Join conversion details whose parent type is Item to item records for all requested items and nonnull templates, ordered by child index.
-- Overlay positive template factors only for equal stock units then positive item factors, taking unsaved rows for documents.
-- Start each map with stock unit at one.
-
-**Steps**
-
-1. Join conversion details whose parent type is Item to item records for all requested items and nonnull templates, ordered by child index.
-2. Start each map with stock unit at one.
-3. Overlay positive template factors only for equal stock units then positive item factors, taking unsaved rows for documents.
-4. Later duplicates win.
+The allowed units of an item are its stock unit with factor 1, plus the template's conversion units when the template rows' stock unit equals the item's, plus the item's own conversion units. Only rows with a factor greater than 0 are added. A later entry replaces an earlier one for the same unit, so the item's own factor wins over the template's. For an unsaved Item document its current rows are used; otherwise stored rows ordered by row index.
 
 **Evidence** [item.py L1842–1855](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1842-L1855) `get_allowed_uoms`; [item.py L1858–1875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1858-L1875) `get_uom_conversions`
 
@@ -3026,28 +2856,24 @@ Join conversion details whose parent type is Item to item records for all reques
 
 <a id="e-stk-item-106"></a>
 
-### E-STK-ITEM-106 · Transaction units
+### E-STK-ITEM-106 · Transaction line units need an item conversion
 
-`validation` · trigger `called-by:validate_item_uoms` · applies to Item · confidence high
+`validation` · trigger `validate of selling and buying documents (validate_item_uoms); update of child rows on submitted orders for new rows and rows whose unit changed` · applies to selling transactions, buying transactions · confidence high
 
-When Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is enabled, retain only rows with item and unit and load distinct items with template and stock unit. Reject a unit absent from the item's allowed map including missing items, reporting row, item, unit and conversion remedy.
+When Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is on, every line that has both `item_code` and `uom` must use a unit allowed for that item ([E-STK-ITEM-105](/kb/rules/e-stk-item-1/#e-stk-item-105)).
 
 **Conditions**
 
-- When Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is enabled, retain only rows with item and unit and load distinct items with template and stock unit.
-- Reject a unit absent from the item's allowed map including missing items, reporting row, item, unit and conversion remedy.
+- The setting is on.
+- Lines lacking an item code or unit are skipped.
 
 **Settings**
 
-- When Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is enabled, retain only rows with item and unit and load distinct items with template and stock unit.
+- Stock Settings `allow_uom_with_conversion_rate_defined_in_item`.
 
 **Refused when**
 
-- Reject a unit absent from the item's allowed map including missing items, reporting row, item, unit and conversion remedy.
-
-**Edge cases**
-
-- Reject a unit absent from the item's allowed map including missing items, reporting row, item, unit and conversion remedy.
+- Refused at the first line whose unit has no conversion; the message gives row, unit and item. A line naming a non-existent item is refused the same way.
 
 **Evidence** [item.py L1878–1903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1878-L1903) `validate_item_uoms`
 
@@ -3055,24 +2881,15 @@ When Stock Settings `allow_uom_with_conversion_rate_defined_in_item` is enabled,
 
 <a id="e-stk-item-107"></a>
 
-### E-STK-ITEM-107 · Attribute suggestions
+### E-STK-ITEM-107 · Attribute value suggestions
 
-`permission` · trigger `api:erpnext.stock.doctype.item.item.get_item_attribute` · applies to Item · confidence high
+`permission` · trigger `api:erpnext.stock.doctype.item.item.get_item_attribute (Item form autocomplete)` · applies to Item Attribute · confidence high
 
-Deny the lookup without Item permission. Return attribute values for the supplied parent containing the input text, defaulting to an empty substring.
-
-**Conditions**
-
-- Deny the lookup without Item permission.
-- Return attribute values for the supplied parent containing the input text, defaulting to an empty substring.
+The lookup requires Item permission and returns the values of the given attribute that contain the typed text (all values when the text is empty). The text is placed in a pattern match without escaping, and no ordering or limit is specified.
 
 **Refused when**
 
-- Deny the lookup without Item permission.
-
-**Edge cases**
-
-- Return attribute values for the supplied parent containing the input text, defaulting to an empty substring.
+- Refused when the user has no permission on Item.
 
 **Evidence** [item.py L1907–1916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1907-L1916) `get_item_attribute`
 
@@ -3082,31 +2899,17 @@ Deny the lookup without Item permission. Return attribute values for the supplie
 
 <a id="e-stk-item-108"></a>
 
-### E-STK-ITEM-108 · Company-specific links
+### E-STK-ITEM-108 · Default rows' linked records must belong to the row company
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`validation` · trigger `validate of Item, Item Group and Brand (validate_item_defaults)` · applies to Item, Item Group, Brand · confidence high
 
-Reject repeated companies in Item Default rows. For each populated metadata link to Warehouse, Cost Center or Account read its cached company. Reject a populated different company with row and field details. Then check inventory account and expense currency pairs.
-
-**Conditions**
-
-- Reject repeated companies in Item Default rows.
-- For each populated metadata link to Warehouse, Cost Center or Account read its cached company.
-- Reject a populated different company with row and field details.
-
-**Steps**
-
-1. Reject repeated companies in Item Default rows.
-2. For each populated metadata link to Warehouse, Cost Center or Account read its cached company.
-3. Reject a populated different company with row and field details.
-4. Then check inventory account and expense currency pairs.
+For every default row and every link field of Item Default that points to Warehouse, Cost Center or Account, a filled value whose record has a company different from the row's company is refused. A linked record with no company passes. Each row is then checked for its inventory account ([E-STK-ITEM-110](/kb/rules/e-stk-item-1/#e-stk-item-110)) and expense account currencies ([E-STK-ITEM-109](/kb/rules/e-stk-item-1/#e-stk-item-109)).
 
 **Refused when**
 
-- Reject repeated companies in Item Default rows.
-- Reject a populated different company with row and field details.
+- Refused when a linked warehouse, cost center or account belongs to another company; the message gives the row, record and company.
 
-**Evidence** [item.py L936–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L936-L937) `Item.validate_item_defaults`; [item.py L1929–1934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1929-L1934) `validate_item_defaults`; [item.py L1937–1960](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1937-L1960) `validate_item_default_company_links`
+**Evidence** [item.py L936–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L936-L937) `Item.validate_item_defaults`; [item.py L1937–1960](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1937-L1960) `validate_item_default_company_links`
 
 **Tests cited** `TestItem.test_item_default_validations`, `TestItem.test_item_default_accounts_follow_the_company_and_type`
 
@@ -3114,19 +2917,15 @@ Reject repeated companies in Item Default rows. For each populated metadata link
 
 <a id="e-stk-item-109"></a>
 
-### E-STK-ITEM-109 · Expense currency
+### E-STK-ITEM-109 · Purchase expense account pairs must be in company currency
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`validation` · trigger `validate of Item, Item Group and Brand default rows` · applies to Item, Item Group, Brand · confidence high
 
-Reject each populated purchase expense, purchase expense contra, expenses added to stock or corresponding contra account whose cached currency differs from the row company's default, identifying row, account and required currency.
-
-**Conditions**
-
-- Reject each populated purchase expense, purchase expense contra, expenses added to stock or corresponding contra account whose cached currency differs from the row company's default, identifying row, account and required currency.
+Each filled `purchase_expense_account`, `purchase_expense_contra_account`, `expenses_added_to_stock_account` and `expenses_added_to_stock_contra_account` must have an account currency equal to the row company's `default_currency`. Empty fields are skipped.
 
 **Refused when**
 
-- Reject each populated purchase expense, purchase expense contra, expenses added to stock or corresponding contra account whose cached currency differs from the row company's default, identifying row, account and required currency.
+- Refused when one of these accounts is in another currency; the message gives the row, field, account and required currency.
 
 **Evidence** [item.py L1963–1985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1963-L1985) `validate_expense_pair_account_currency`
 
@@ -3136,19 +2935,15 @@ Reject each populated purchase expense, purchase expense contra, expenses added 
 
 <a id="e-stk-item-110"></a>
 
-### E-STK-ITEM-110 · Inventory account
+### E-STK-ITEM-110 · Default inventory account must be a Stock ledger account
 
-`validation` · trigger `validate` · applies to Item · confidence high
+`validation` · trigger `validate of Item, Item Group and Brand default rows` · applies to Item, Item Group, Brand · confidence high
 
-When populated reject a default inventory account unless its cached type is Stock and it is a leaf, identifying the row and account.
-
-**Conditions**
-
-- When populated reject a default inventory account unless its cached type is Stock and it is a leaf, identifying the row and account.
+A filled `default_inventory_account` must be an account of type Stock that is not a group.
 
 **Refused when**
 
-- When populated reject a default inventory account unless its cached type is Stock and it is a leaf, identifying the row and account.
+- Refused when the account has another type or is a group; the row and account are named.
 
 **Evidence** [item.py L1988–2001](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1988-L2001) `validate_default_inventory_account`
 
@@ -3158,16 +2953,11 @@ When populated reject a default inventory account unless its cached type is Stoc
 
 <a id="e-stk-item-111"></a>
 
-### E-STK-ITEM-111 · Asset numbering lookup
+### E-STK-ITEM-111 · Asset naming series choices
 
-`integration` · trigger `api:erpnext.stock.doctype.item.item.get_asset_naming_series` · applies to Item · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.item.item.get_asset_naming_series (Item form when Is Fixed Asset changes); Item onload` · applies to Item, Asset · confidence high
 
-Return the asset controller's naming series choices directly without an additional item filter. The choices are the options of the Asset naming series metadata field.
-
-**Conditions**
-
-- Return the asset controller's naming series choices directly without an additional item filter.
-- The choices are the options of the Asset naming series metadata field.
+The method returns the option text of the `naming_series` field of the Asset document type, with no filtering and no permission check of its own.
 
 **Evidence** [item.py L2005–2008](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2005-L2008) `get_asset_naming_series`; [asset.py L1345–1347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1345-L1347) `get_asset_naming_series`
 
@@ -3175,31 +2965,23 @@ Return the asset controller's naming series choices directly without an addition
 
 <a id="e-stk-item-112"></a>
 
-### E-STK-ITEM-112 · Price tab
+### E-STK-ITEM-112 · Current prices shown on the item
 
-`permission` · trigger `api:erpnext.stock.doctype.item.item.get_item_prices` · applies to Item · confidence high
+`report` · trigger `api:erpnext.stock.doctype.item.item.get_item_prices (Item form prices tab)` · applies to Item, Item Price · confidence high
 
-Require Item Price read access before fetching permission-filtered noncancelled prices for this code with no end date or end date today or later. Sort by price list without checking start date. Fetch one beyond 10 and return at most 10 with overflow flag, record name, list, rate, currency, unit, parties, buying and selling flags and end date.
-
-**Conditions**
-
-- Require Item Price read access before fetching permission-filtered noncancelled prices for this code with no end date or end date today or later.
-- Sort by price list without checking start date.
-- Fetch one beyond 10 and return at most 10 with overflow flag, record name, list, rate, currency, unit, parties, buying and selling flags and end date.
-
-**Steps**
-
-1. Require Item Price read access before fetching permission-filtered noncancelled prices for this code with no end date or end date today or later.
-2. Sort by price list without checking start date.
-3. Fetch one beyond 10 and return at most 10 with overflow flag, record name, list, rate, currency, unit, parties, buying and selling flags and end date.
+With read permission on Item Price, the method lists the Item Price records of the item that the user is permitted to see, excluding cancelled ones, whose `valid_upto` is empty or today or later, ordered by price list. It returns at most 10 and sets `has_more` when an eleventh exists. Each entry has name, price list, rate, currency, unit, customer, supplier, buying and selling flags and end date.
 
 **Refused when**
 
-- Require Item Price read access before fetching permission-filtered noncancelled prices for this code with no end date or end date today or later. If access is missing, deny the operation with a permission error.
+- Refused when the user lacks read permission on Item Price.
 
 **Edge cases**
 
-- Require Item Price read access before fetching permission-filtered noncancelled prices for this code with no end date or end date today or later.
+- The start date of a price is not checked, so prices that start in the future are listed.
+
+**Porting notes**
+
+- The record-level permission filter matters: a user limited to some price lists must not see other parties' rates.
 
 **Evidence** [item.py L2022–2051](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2022-L2051) `get_item_prices`; [item.py L2018–2018](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2018-L2018) `<module>`
 
@@ -3207,67 +2989,40 @@ Require Item Price read access before fetching permission-filtered noncancelled 
 
 <a id="e-stk-item-113"></a>
 
-### E-STK-ITEM-113 · Manual opening eligibility
+### E-STK-ITEM-113 · Manual opening stock only for untracked stock items without history
 
-`permission` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry` · applies to Item · confidence high
+`permission` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry (Item form opening stock dialog)` · applies to Item, Stock Reconciliation · confidence high
 
-Deny manual opening without item write permission. Reject nonstock items. Redirect serialized or batched items to Stock Reconciliation. Reject any uncancelled ledger usage because opening already has movement history.
-
-**Conditions**
-
-- Deny manual opening without item write permission.
-- Reject nonstock items.
-- Redirect serialized or batched items to Stock Reconciliation.
-- Reject any uncancelled ledger usage because opening already has movement history.
-
-**Steps**
-
-1. Deny manual opening without item write permission.
-2. Reject nonstock items.
-3. Redirect serialized or batched items to Stock Reconciliation.
-4. Reject any uncancelled ledger usage because opening already has movement history.
+Creating opening stock from the item requires write permission on that item. The item must maintain stock, must be neither serialised nor batched, and must have no uncancelled Stock Ledger Entry.
 
 **Refused when**
 
-- Deny manual opening without item write permission.
-- Reject nonstock items.
-- Redirect serialized or batched items to Stock Reconciliation.
-- Reject any uncancelled ledger usage because opening already has movement history.
+- Refused without write permission on the item.
+- Refused for a non-stock item.
+- Refused for a serialised or batched item, which must use a Stock Reconciliation.
+- Refused when stock transactions already exist.
 
-**Evidence** [item.py L2055–2078](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2055-L2078) `make_opening_stock_entry`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`
+**Evidence** [item.py L2055–2078](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2055-L2078) `make_opening_stock_entry`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`; [item.py L709–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L709-L718) `Item.stock_ledger_created`
 
 ---
 
 <a id="e-stk-item-114"></a>
 
-### E-STK-ITEM-114 · Manual opening inputs
+### E-STK-ITEM-114 · Manual opening quantity, rate and warehouse checks
 
-`validation` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry` · applies to Item · confidence high
+`validation` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry` · applies to Item, Stock Reconciliation · confidence high
 
-Reject a floating quantity at or below zero and require positive stock. Reject negative floating valuation rates, permitting zero. Reject an explicit warehouse whose company differs from the request and identify both.
-
-**Conditions**
-
-- Reject a floating quantity at or below zero and require positive stock.
-- Reject negative floating valuation rates, permitting zero.
-- Reject an explicit warehouse whose company differs from the request and identify both.
-
-**Steps**
-
-1. Reject a floating quantity at or below zero and require positive stock.
-2. Reject negative floating valuation rates, permitting zero.
-3. Reject an explicit warehouse whose company differs from the request and identify both.
+The opening quantity must be greater than 0 and the valuation rate must not be negative (0 is allowed). An explicitly given warehouse must belong to the requested company. The warehouse actually used is then chosen as in [E-STK-ITEM-115](/kb/rules/e-stk-item-1/#e-stk-item-115).
 
 **Refused when**
 
-- Reject a floating quantity at or below zero and require positive stock.
-- Reject negative floating valuation rates, permitting zero.
-- Reject an explicit warehouse whose company differs from the request and identify both.
+- Refused when the quantity is zero or negative.
+- Refused when the valuation rate is negative.
+- Refused when the given warehouse belongs to another company or does not exist.
 
 **Edge cases**
 
-- Reject a floating quantity at or below zero and require positive stock.
-- Reject negative floating valuation rates, permitting zero.
+- A group or disabled warehouse is not rejected by these checks.
 
 **Evidence** [item.py L2080–2091](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2080-L2091) `make_opening_stock_entry`
 
@@ -3277,18 +3032,17 @@ Reject a floating quantity at or below zero and require positive stock. Reject n
 
 ### E-STK-ITEM-115 · Opening warehouse priority
 
-`defaulting` · trigger `called-by:get_default_warehouse_for_opening_stock` · applies to Item · confidence high
+`defaulting` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry` · applies to Item · confidence high
 
-Use an explicit warehouse then the first populated matching company item default, cached company default, then a localized Stores warehouse for that company. Reject failure to find any and request a company or item default warehouse.
-
-**Conditions**
-
-- Use an explicit warehouse then the first populated matching company item default, cached company default, then a localized Stores warehouse for that company.
-- Reject failure to find any and request a company or item default warehouse.
+The warehouse for manual opening stock is chosen in this order: the warehouse given by the caller; the first Item Default row of the requested company that has a `default_warehouse`; the company's `default_warehouse`; a Warehouse of that company whose `warehouse_name` equals the translated word Stores. If none is found the operation is refused.
 
 **Refused when**
 
-- Reject failure to find any and request a company or item default warehouse.
+- Refused when no warehouse can be determined; the user is told to set a default warehouse on the item or the company.
+
+**Edge cases**
+
+- The fallbacks do not check whether the warehouse is a group or disabled, and the translated name depends on the current user language.
 
 **Evidence** [item.py L2194–2214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2194-L2214) `get_default_warehouse_for_opening_stock`
 
@@ -3296,32 +3050,19 @@ Use an explicit warehouse then the first populated matching company item default
 
 <a id="e-stk-item-116"></a>
 
-### E-STK-ITEM-116 · Manual opening completion
+### E-STK-ITEM-116 · Manual opening reconciliation and its offset account
 
-`state` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry` · applies to Item · confidence high
+`posting` · trigger `api:erpnext.stock.doctype.item.item.make_opening_stock_entry` · applies to Item, Stock Reconciliation · confidence high
 
-Look up a nongroup Temporary account for the company. If absent reject and request temporary opening account configuration. Otherwise create opening reconciliation with that expense account, comment on it, display a success link and return its name.
-
-**Conditions**
-
-- Look up a nongroup Temporary account for the company.
-- If absent reject and request temporary opening account configuration.
-- Otherwise create opening reconciliation with that expense account, comment on it, display a success link and return its name.
-
-**Steps**
-
-1. Look up a nongroup Temporary account for the company.
-2. If absent reject and request temporary opening account configuration.
-3. Otherwise create opening reconciliation with that expense account, comment on it, display a success link and return its name.
+The offset account is a non-group account of type Temporary of the company (no ordering, any one of them). With it, an Opening Stock reconciliation is created and submitted ([E-STK-ITEM-117](/kb/rules/e-stk-item-1/#e-stk-item-117)), a comment is added to it, a success message with a link is shown, and its name is returned.
 
 **Refused when**
 
-- If absent reject and request temporary opening account configuration.
+- Refused when the company has no non-group Temporary account.
 
-**Edge cases**
+**Porting notes**
 
-- If absent reject and request temporary opening account configuration.
-- Otherwise create opening reconciliation with that expense account, comment on it, display a success link and return its name.
+- Item write permission alone is checked here; no flag bypasses the permission checks when the reconciliation is inserted and submitted.
 
 **Evidence** [item.py L2093–2124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2093-L2124) `make_opening_stock_entry`
 
@@ -3329,27 +3070,11 @@ Look up a nongroup Temporary account for the company. If absent reject and reque
 
 <a id="e-stk-item-117"></a>
 
-### E-STK-ITEM-117 · Opening stock document
+### E-STK-ITEM-117 · Opening stock reconciliation contents
 
-`state` · trigger `called-by:create_opening_stock_reconciliation` · applies to Item · confidence high
+`posting` · trigger `called-by: create_opening_stock_reconciliation (manual opening; opening stock after a new item is inserted)` · applies to Stock Reconciliation · confidence high
 
-Insert an Opening Stock reconciliation for the supplied company and expense account with one item and warehouse row using floating quantity and valuation rate. Permit zero valuation exactly for a zero rate and request reconciliation of all serial and batch quantities. Attach tracking before submission and return the submitted document.
-
-**Conditions**
-
-- Insert an Opening Stock reconciliation for the supplied company and expense account with one item and warehouse row using floating quantity and valuation rate.
-- Permit zero valuation exactly for a zero rate and request reconciliation of all serial and batch quantities.
-- Attach tracking before submission and return the submitted document.
-
-**Steps**
-
-1. Insert an Opening Stock reconciliation for the supplied company and expense account with one item and warehouse row using floating quantity and valuation rate.
-2. Permit zero valuation exactly for a zero rate and request reconciliation of all serial and batch quantities.
-3. Attach tracking before submission and return the submitted document.
-
-**Edge cases**
-
-- Permit zero valuation exactly for a zero rate and request reconciliation of all serial and batch quantities.
+An Opening Stock reconciliation is inserted with the company, the given expense account and one row: item, warehouse, quantity, valuation rate, `allow_zero_valuation_rate` set only when the rate equals 0, and `reconcile_all_serial_batch` set to 1. Tracking is attached ([E-STK-ITEM-118](/kb/rules/e-stk-item-1/#e-stk-item-118)) and the document is then submitted and returned. No posting date or time is set here, so the document defaults apply.
 
 **Evidence** [item.py L2127–2158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2127-L2158) `create_opening_stock_reconciliation`
 
@@ -3359,27 +3084,15 @@ Insert an Opening Stock reconciliation for the supplied company and expense acco
 
 <a id="e-stk-item-118"></a>
 
-### E-STK-ITEM-118 · Opening tracking bundle
+### E-STK-ITEM-118 · Serial and batch bundle for opening stock
 
-`state` · trigger `called-by:set_opening_stock_serial_batch_bundle` · applies to Item · confidence high
+`automation` · trigger `called-by: create_opening_stock_reconciliation, between insert and submit` · applies to Stock Reconciliation, Serial and Batch Bundle · confidence high
 
-For the first reconciliation row with cached serial or batch tracking request an unsubmitted inward bundle with item, warehouse, company, header type and name, detail name, posting date and time, quantity and valuation rate as average. If returned store its name on the row in memory and database without changing modification time. Otherwise leave the row alone.
-
-**Conditions**
-
-- For the first reconciliation row with cached serial or batch tracking request an unsubmitted inward bundle with item, warehouse, company, header type and name, detail name, posting date and time, quantity and valuation rate as average.
-- If returned store its name on the row in memory and database without changing modification time.
-- Otherwise leave the row alone.
-
-**Steps**
-
-1. For the first reconciliation row with cached serial or batch tracking request an unsubmitted inward bundle with item, warehouse, company, header type and name, detail name, posting date and time, quantity and valuation rate as average.
-2. If returned store its name on the row in memory and database without changing modification time.
-3. Otherwise leave the row alone.
+If the item of the first reconciliation row is serialised or batched, an inward Serial and Batch Bundle is created unsubmitted for that row, using the row's warehouse, quantity and valuation rate (as average rate) and the document's company, posting date and time. Its name is stored on the row without changing the modification time. Otherwise, or if no bundle is returned, nothing changes.
 
 **Edge cases**
 
-- Otherwise leave the row alone.
+- The manual opening method refuses tracked items earlier, so this applies to opening stock entered on a new item.
 
 **Evidence** [item.py L2161–2191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L2161-L2191) `set_opening_stock_serial_batch_bundle`
 

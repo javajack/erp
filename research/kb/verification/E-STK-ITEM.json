@@ -1,24 +1,24 @@
 {
  "package": "E-STK-ITEM",
  "source": "erpnext",
- "rules": 505,
+ "rules": 521,
  "by_kind": {
-  "permission": 49,
-  "validation": 113,
-  "state": 68,
-  "defaulting": 57,
-  "integration": 31,
-  "data-model": 115,
-  "automation": 10,
-  "calculation": 50,
-  "naming": 5,
-  "report": 2,
-  "posting": 5
+  "permission": 46,
+  "validation": 115,
+  "state": 55,
+  "defaulting": 66,
+  "integration": 27,
+  "data-model": 101,
+  "automation": 18,
+  "calculation": 58,
+  "naming": 23,
+  "report": 5,
+  "posting": 7
  },
  "india_specific": 0,
  "confidence": {
-  "high": 501,
-  "medium": 4
+  "high": 516,
+  "medium": 5
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -30,7 +30,7 @@
  "doctypes": 31,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1465,
+ "citations": 1492,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

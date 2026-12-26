@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,497**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
+Generated from the verification and audit files. Rules in total: **25,513**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
 
 The audits sampled the first-pass rules. Packages marked **done** under line-by-line re-read were afterwards re-read in full against the code and revised, so their audit figures describe the rules before that revision; no audit has been run since. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only.
 
@@ -33,8 +33,8 @@ The audits sampled the first-pass rules. Packages marked **done** under line-by-
 | [E-STK-SERIAL](/kb/inventory/e-stk-serial/) | Serial numbers, batches and serial-batch bundles | 8007 | 343 | pass | done | not run | not run | not run |
 | [E-STK-ENTRY](/kb/inventory/e-stk-entry/) | Stock entry | 8379 | 456 | pass | done | not run | not run | not run |
 | [E-STK-RCPT-DLV](/kb/inventory/e-stk-rcpt-dlv/) | Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection | 9010 | 1053 | pass | done | not run | not run | not run |
-| [E-STK-ITEM](/kb/inventory/e-stk-item/) | Items, item details lookup, prices, warehouses and stock settings | 8985 | 505 | pass | in progress | not run | not run | not run |
-| [E-STK-PLAN](/kb/inventory/e-stk-plan/) | Pick lists, reservation, reconciliation, material requests and putaway | 9423 | 421 | pass | not yet | not run | not run | not run |
+| [E-STK-ITEM](/kb/inventory/e-stk-item/) | Items, item details lookup, prices, warehouses and stock settings | 8985 | 521 | pass | done | not run | not run | not run |
+| [E-STK-PLAN](/kb/inventory/e-stk-plan/) | Pick lists, reservation, reconciliation, material requests and putaway | 9423 | 421 | pass | in progress | not run | not run | not run |
 | [E-STK-RPT-1](/kb/inventory/e-stk-rpt-1/) | Stock reports (part 1) | 6849 | 246 | pass | single pass | not run | not run | not run |
 | [E-STK-RPT-2](/kb/inventory/e-stk-rpt-2/) | Stock reports (part 2) | 7455 | 312 | pass | single pass | not run | not run | not run |
 | [E-STK-REST](/kb/inventory/e-stk-rest/) | Remaining stock documents, pages and helpers | 2266 | 154 | pass | single pass | not run | not run | not run |

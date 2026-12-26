@@ -1,5 +1,5 @@
 ---
-title: "E-STK-ITEM: rules 481 to 505"
+title: "E-STK-ITEM: rules 481 to 522"
 description: "Rule catalogue for Items, item details lookup, prices, warehouses and stock settings, part 5 of 5."
 sidebar:
   hidden: true
@@ -167,7 +167,7 @@ Restored stock value on the current bundle equals restored quantity times restor
 
 ### E-STK-ITEM-484 · Reconciliation inventory side
 
-`defaulting` · trigger `called-by:get_inventory_account_dict` · applies to Stock Reconciliation, Item Standard Cost · confidence high
+`defaulting` · trigger `on_submit (accounting entries, get_inventory_account_dict)` · applies to Stock Reconciliation, Item Standard Cost · confidence high
 
 When Company `enable_item_wise_inventory_account` is active, merge mappings from items, packed items, supplied items and stock items in order. Prefer a populated raw material code to item code, skipping missing and already mapped codes within each table. Use the inventory account and currency of the first populated item, group or brand default for this company. Reject a missing item mapping and request an inventory default for the item, group or brand. Otherwise use the company warehouse map in [E-STK-ITEM-202](/kb/rules/e-stk-item-2/#e-stk-item-202), preferring row to header warehouse and resolving and caching account and currency on a miss when error reporting is enabled. Reject remaining unassigned company warehouses and request warehouse or company inventory coverage.
 
@@ -399,35 +399,25 @@ The default picker skips permission filtering when there are no Warehouse grants
 
 <a id="e-stk-item-489"></a>
 
-### E-STK-ITEM-489 · Repost merged warehouses
+### E-STK-ITEM-489 · Per-warehouse rebuild used after a merge
 
-`state` · trigger `after_rename` · applies to Item, Bin · confidence high
+`automation` · trigger `after_rename` · applies to Bin · confidence high
 
-For a full warehouse rebuild request valuation reposting from 1900-01-01 at 00:01 with the local zero rate and negative stock parameters defaulting to false. In bin-only mode skip that request and take actual quantity from the latest uncancelled matching item and warehouse ledger entry ordered by descending posting timestamp then creation, defaulting to zero. For a populated item and warehouse unless limited to actuals, compute sales reservations, requests, orders and planned production. Compare fields as floats and update only changes, setting modification time and recomputing projected quantity in the same update with changed values and null remaining inputs treated as zero. Clear bin cache after writing.
-
-**Conditions**
-
-- For a full warehouse rebuild request valuation reposting from 1900-01-01 at 00:01 with the local zero rate and negative stock parameters defaulting to false.
-- In bin-only mode skip that request and take actual quantity from the latest uncancelled matching item and warehouse ledger entry ordered by descending posting timestamp then creation, defaulting to zero.
-- For a populated item and warehouse unless limited to actuals, compute sales reservations, requests, orders and planned production.
-- Compare fields as floats and update only changes, setting modification time and recomputing projected quantity in the same update with changed values and null remaining inputs treated as zero.
-- Clear bin cache after writing.
+In full mode the rebuild creates and submits a Repost Item Valuation for the item and warehouse from 1900-01-01 00:01 with `allow_zero_rate` off; this only queues the revaluation outside tests. It then computes reserved, requested, ordered and planned quantities and writes those that differ. In bin-only mode no repost is created and the actual quantity is also taken from the `qty_after_transaction` of the latest uncancelled ledger entry of the item and warehouse (by posting datetime, then creation, both descending), 0 if none.
 
 **Steps**
 
-1. For a full warehouse rebuild request valuation reposting from 1900-01-01 at 00:01 with the local zero rate and negative stock parameters defaulting to false.
-2. In bin-only mode skip that request and take actual quantity from the latest uncancelled matching item and warehouse ledger entry ordered by descending posting timestamp then creation, defaulting to zero.
-3. For a populated item and warehouse unless limited to actuals, compute sales reservations, requests, orders and planned production.
-4. Compare fields as floats and update only changes, setting modification time and recomputing projected quantity in the same update with changed values and null remaining inputs treated as zero.
-5. Clear bin cache after writing.
+1. Full mode only: create and submit the revaluation entry.
+2. Compute the four demand and supply quantities ([E-STK-ITEM-490](/kb/rules/e-stk-item-5/#e-stk-item-490) to [E-STK-ITEM-493](/kb/rules/e-stk-item-5/#e-stk-item-493)).
+3. Get or create the Bin and compare each value as a number.
+4. Write only changed values with a new modification time, recompute projected quantity in the same statement, and clear the bin cache.
 
 **Edge cases**
 
-- For a full warehouse rebuild request valuation reposting from 1900-01-01 at 00:01 with the local zero rate and negative stock parameters defaulting to false.
-- In bin-only mode skip that request and take actual quantity from the latest uncancelled matching item and warehouse ledger entry ordered by descending posting timestamp then creation, defaulting to zero.
-- Compare fields as floats and update only changes, setting modification time and recomputing projected quantity in the same update with changed values and null remaining inputs treated as zero.
+- After a merge, a freshly created bin of a ledger warehouse gets no actual quantity from this routine; it waits for the queued repost.
+- The negative stock argument is not stored on the repost entry.
 
-**Evidence** [item.py L893–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L893-L900) `Item.recalculate_bin_qty`; [stock_balance.py L45–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L45-L66) `repost_stock`; [stock_balance.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L69-L79) `repost_actual_qty`; [stock_balance.py L82–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L82-L91) `get_balance_qty_from_sle`; [stock_balance.py L279–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L279-L289) `update_bin_qty`; [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L12–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L18) `<module>`
+**Evidence** [item.py L893–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L893-L900) `Item.recalculate_bin_qty`; [stock_balance.py L45–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L45-L66) `repost_stock`; [stock_balance.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L69-L79) `repost_actual_qty`; [stock_balance.py L82–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L82-L91) `get_balance_qty_from_sle`; [stock_balance.py L279–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L279-L289) `update_bin_qty`; [bin.py L241–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L241-L249) `update_bin_columns`; [bin.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L252-L263) `get_projected_qty_term`; [bin.py L12–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L12-L18) `<module>`; [stock_controller.py L3315–3334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3315-L3334) `create_repost_item_valuation_entry`; [repost_item_valuation.py L399–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L399-L416) `RepostItemValuation.on_submit`
 
 **Tests cited** `TestItem.test_merge_keeps_the_target_bin_reservations`, `TestItem.test_merge_keeps_the_source_demand_in_other_warehouses`, `TestItem.test_item_merging`
 
@@ -439,15 +429,12 @@ For a full warehouse rebuild request valuation reposting from 1900-01-01 at 00:0
 
 `calculation` · trigger `after_rename` · applies to Item, Bin · confidence high
 
-Combine distinct packed and direct rows for the item and warehouse on submitted Sales Orders excluding On Hold and Closed. Take packed quantity for components differing from the parent item and stock quantity for direct lines. Exclude supplier deliveries, accepting null as off on direct rows and on the packed parent quantity lookup but requiring explicit off for packed parent delivered and returned amounts. Include only order quantities at least as large as delivered quantities. Selling Settings `dont_reserve_sales_order_qty_on_sales_return` additionally deducts returned quantity from undelivered demand before flooring at zero. Convert the sum to a floating quantity or zero. There is no explicit zero divisor guard.
+Reserved sales quantity of an item in a warehouse sums, over submitted Sales Orders not On Hold or Closed, the direct order lines' stock quantity and the packed component quantities (component differing from its parent item), each multiplied by the outstanding share of the order line: ordered quantity less delivered quantity (less returned quantity when the setting is on), floored at 0, divided by ordered quantity. No rounding is applied and a missing sum is 0.
 
 **Conditions**
 
-- Combine distinct packed and direct rows for the item and warehouse on submitted Sales Orders excluding On Hold and Closed.
-- Take packed quantity for components differing from the parent item and stock quantity for direct lines.
-- Exclude supplier deliveries, accepting null as off on direct rows and on the packed parent quantity lookup but requiring explicit off for packed parent delivered and returned amounts.
-- Include only order quantities at least as large as delivered quantities.
-- Selling Settings `dont_reserve_sales_order_qty_on_sales_return` additionally deducts returned quantity from undelivered demand before flooring at zero.
+- Sales Order `docstatus` 1 and status not On Hold or Closed.
+- Lines supplied directly by the supplier are excluded.
 
 **Steps**
 
@@ -460,14 +447,14 @@ Combine distinct packed and direct rows for the item and warehouse on submitted 
 
 **Settings**
 
-- Selling Settings `dont_reserve_sales_order_qty_on_sales_return` additionally deducts returned quantity from undelivered demand before flooring at zero.
+- Selling Settings `dont_reserve_sales_order_qty_on_sales_return`: when on, returned quantity is also deducted from the outstanding quantity.
 
 **Edge cases**
 
-- Exclude supplier deliveries, accepting null as off on direct rows and on the packed parent quantity lookup but requiring explicit off for packed parent delivered and returned amounts.
-- Selling Settings `dont_reserve_sales_order_qty_on_sales_return` additionally deducts returned quantity from undelivered demand before flooring at zero.
-- Convert the sum to a floating quantity or zero.
-- There is no explicit zero divisor guard.
+- For packed components the parent line's delivered and returned quantities are read only when `delivered_by_supplier` is exactly 0; a null flag there drops the component row.
+- Identical rows of the combined selection are merged by the union.
+- An order quantity of zero has no explicit guard.
+- Over-delivered lines are excluded and the outstanding share is floored at 0.
 
 **Porting notes**
 
@@ -493,9 +480,8 @@ For the given item and warehouse on submitted requests other than Stopped includ
 
 **Conditions**
 
-- For the given item and warehouse on submitted requests other than Stopped include only stock quantity greater than ordered quantity.
-- Add remaining quantities for Purchase, Manufacture, Customer Provided, Material Transfer and Subcontracting, subtract them for Material Issue and ignore other types.
-- Treat missing sums as zero.
+- Material Request `docstatus` 1 and status not Stopped.
+- Only rows with `stock_qty` greater than `ordered_qty`.
 
 **Steps**
 
@@ -505,7 +491,8 @@ For the given item and warehouse on submitted requests other than Stopped includ
 
 **Edge cases**
 
-- Treat missing sums as zero.
+- Other request types contribute nothing; a missing sum is 0.
+- The result can be negative when issue requests dominate.
 
 **Formula**
 
@@ -521,13 +508,11 @@ Requested balance equals inbound sum of stock quantity less ordered quantity min
 
 `calculation` · trigger `after_rename` · applies to Item, Bin · confidence high
 
-Sum submitted Purchase Order and Subcontracting Order quantities for the item and warehouse where ordered exceeds received. Exclude Closed on both, Delivered on purchases and Completed on subcontracting. Exclude supplier deliveries on purchases, treating null as off. Only for whole-number stock units apply database rounding to each converted remainder at Bin ordered quantity precision before summing. Add both floating totals, treating missing values as zero.
+Ordered quantity of an item in a warehouse is the sum of outstanding quantities, converted to stock units, of submitted Purchase Order lines and Subcontracting Order lines. Only when the stock unit must be a whole number is each line's converted remainder rounded in the database to the precision of Bin `ordered_qty` before summing. Missing totals count as 0.
 
 **Conditions**
 
-- Sum submitted Purchase Order and Subcontracting Order quantities for the item and warehouse where ordered exceeds received.
-- Only for whole-number stock units apply database rounding to each converted remainder at Bin ordered quantity precision before summing.
-- Add both floating totals, treating missing values as zero.
+- Both order types must be submitted and have ordered quantity above received quantity.
 
 **Steps**
 
@@ -539,8 +524,8 @@ Sum submitted Purchase Order and Subcontracting Order quantities for the item an
 
 **Edge cases**
 
-- Exclude supplier deliveries on purchases, treating null as off.
-- Add both floating totals, treating missing values as zero.
+- Purchase Orders that are Closed or Delivered and Subcontracting Orders that are Closed or Completed are excluded.
+- Purchase lines supplied by the supplier direct to the customer are excluded, a null flag counting as off.
 
 **Porting notes**
 
@@ -548,7 +533,7 @@ Sum submitted Purchase Order and Subcontracting Order quantities for the item an
 
 **Formula**
 
-Each stock remainder equals ordered less received quantity multiplied by conversion factor. 
+remainder = (qty - received_qty) * conversion_factor
 
 **Evidence** [item.py L893–897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L893-L897) `Item.recalculate_bin_qty`; [stock_balance.py L56–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L56-L62) `repost_stock`; [stock_balance.py L184–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L184-L192) `get_ordered_qty`; [stock_balance.py L195–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L195-L198) `get_whole_number_qty_precision`; [stock_balance.py L201–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L201-L227) `get_purchase_order_qty`; [stock_balance.py L230–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L230-L255) `get_subcontracting_order_qty`
 
@@ -564,8 +549,7 @@ Use submitted Work Orders for the finished item and finished goods warehouse exc
 
 **Conditions**
 
-- Use submitted Work Orders for the finished item and finished goods warehouse except Stopped, Completed or Closed.
-- For completion based on Manufactured Qty count no process loss, otherwise deduct process loss.
+- Work Order `docstatus` 1, status not Stopped, Completed or Closed, for this production item and finished goods warehouse.
 
 **Steps**
 
@@ -575,8 +559,7 @@ Use submitted Work Orders for the finished item and finished goods warehouse exc
 
 **Edge cases**
 
-- For completion based on Manufactured Qty count no process loss, otherwise deduct process loss.
-- Sum strictly positive remainders as a floating total or zero.
+- Only orders with a positive remainder are counted; a missing sum is 0.
 
 **Formula**
 
@@ -592,13 +575,7 @@ Planned output equals the sum of positive order quantity less produced quantity 
 
 `state` · trigger `after_rename` · applies to Item, Bin · confidence high
 
-Resolve a unique bin by item and warehouse. If missing, create one with permission checks bypassed under a savepoint. On a uniqueness conflict roll back only to that savepoint and use the latest matching bin. Reservation rebuilding loads the resolved bin before applying the three updates.
-
-**Conditions**
-
-- If missing, create one with permission checks bypassed under a savepoint.
-- On a uniqueness conflict roll back only to that savepoint and use the latest matching bin.
-- Reservation rebuilding loads the resolved bin before applying the three updates.
+Before rebuilding reservations, the Bin of the item and warehouse is looked up and, if missing, inserted without permission checks under a savepoint; if a concurrent insert causes a uniqueness conflict, only that savepoint is rolled back and the latest matching Bin is used. The bin document is then loaded and three updates run in order: subcontracting reservation, reserved stock, and production reservation.
 
 **Steps**
 
@@ -606,10 +583,6 @@ Resolve a unique bin by item and warehouse. If missing, create one with permissi
 2. If missing, create one with permission checks bypassed under a savepoint.
 3. On a uniqueness conflict roll back only to that savepoint and use the latest matching bin.
 4. Reservation rebuilding loads the resolved bin before applying the three updates.
-
-**Edge cases**
-
-- If missing, create one with permission checks bypassed under a savepoint.
 
 **Evidence** [item.py L1669–1675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1669-L1675) `rebuild_bin_reservations`; [utils.py L312–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L312-L319) `get_bin`; [utils.py L322–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L322-L328) `get_or_make_bin`; [utils.py L359–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L359-L372) `_create_bin`; [bin.py L219–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L219-L220) `on_doctype_update`
 
@@ -627,9 +600,7 @@ For the default Subcontracting Order path group supplied material rows by submit
 
 **Conditions**
 
-- For the default Subcontracting Order path group supplied material rows by submitted nonclosed order with receipt percentage below 100, matching raw item and reserve warehouse.
-- Subtract summed supplied quantities from summed requirements with nulls counted as zero.
-- Floor each order difference separately at zero before summing.
+- Subcontracting Order `docstatus` 1, not Closed, `per_received` below 100, with the warehouse as reserve warehouse.
 
 **Steps**
 
@@ -637,11 +608,6 @@ For the default Subcontracting Order path group supplied material rows by submit
 2. Subtract summed supplied quantities from summed requirements with nulls counted as zero.
 3. Floor each order difference separately at zero before summing.
 4. Write the reservation then refresh and write projected quantity, updating modification time.
-
-**Edge cases**
-
-- Subtract summed supplied quantities from summed requirements with nulls counted as zero.
-- Floor each order difference separately at zero before summing.
 
 **Formula**
 
@@ -657,12 +623,11 @@ Reservation equals the sum of nonnegative per-order shortfalls.
 
 `calculation` · trigger `after_rename` · applies to Item, Bin · confidence high
 
-Use submitted Stock Reservation Entry rows for the item with delivered below reserved, filtering by warehouse when supplied. Group by item and warehouse and take the first sum or zero. Write the floating result to reserved stock with updated modification time. The aggregation has no lower clamp.
+Reserved physical stock of an item and warehouse is the sum of `reserved_qty` less delivered, transferred and consumed quantity over submitted Stock Reservation Entry rows whose delivered quantity is below the reserved quantity, or 0 when there are none. The value is written to the bin's `reserved_stock` with a new modification time, with no lower limit.
 
 **Conditions**
 
-- Use submitted Stock Reservation Entry rows for the item with delivered below reserved, filtering by warehouse when supplied.
-- Write the floating result to reserved stock with updated modification time.
+- Entry `docstatus` 1 and `delivered_qty` below `reserved_qty`; status is not filtered.
 
 **Steps**
 
@@ -670,11 +635,6 @@ Use submitted Stock Reservation Entry rows for the item with delivered below res
 2. Group by item and warehouse and take the first sum or zero.
 3. Write the floating result to reserved stock with updated modification time.
 4. The aggregation has no lower clamp.
-
-**Edge cases**
-
-- Group by item and warehouse and take the first sum or zero.
-- The aggregation has no lower clamp.
 
 **Formula**
 
@@ -694,12 +654,7 @@ Match submitted Work Order materials for the item and source warehouse except St
 
 **Conditions**
 
-- Match submitted Work Order materials for the item and source warehouse except Stopped, Completed and Closed.
-- When completion uses Manufactured Qty and loss is positive scale the requirement by order quantity plus loss divided by order quantity and round upward for whole stock units.
-- Otherwise use the original requirement.
-- Exclude rows made by an earlier indexed operation on that order and require target demand above either transferred or consumed quantity.
-- Deduct transferred quantity when transfers are required or consumed quantity when skipped.
-- Persist the floating sum or zero before refreshing plan reservations and projection.
+- Submitted Work Order, status not Stopped, Completed or Closed, with the warehouse as source warehouse.
 
 **Steps**
 
@@ -713,9 +668,8 @@ Match submitted Work Order materials for the item and source warehouse except St
 
 **Edge cases**
 
-- Otherwise use the original requirement.
-- Cap each remainder at demand less subcontracted quantity and floor at zero.
-- Persist the floating sum or zero before refreshing plan reservations and projection.
+- Rows whose item is made by an earlier operation of the same order are excluded.
+- The result is 0 when nothing matches.
 
 **Formula**
 
@@ -735,12 +689,7 @@ For submitted plans other than Completed and Closed group item requirements by p
 
 **Conditions**
 
-- For submitted plans other than Completed and Closed group item requirements by plan and warehouse.
-- Add material request plan bill requirements and In House subassembly requirements by finished warehouse.
-- Separately sum item requirements from submitted work orders on those plans with nonempty source warehouses, without a status filter.
-- If any remainder exists distribute unmatched work demand proportionally across these remainders capped at the total remaining.
-- Without plan demand leave an already empty reservation alone, otherwise store the floating result or zero and defer projection to the caller.
-- Per plan subtract matching warehouse work demand with a floor of zero.
+- Only submitted Production Plans whose status is not Completed or Closed.
 
 **Steps**
 
@@ -754,8 +703,8 @@ For submitted plans other than Completed and Closed group item requirements by p
 
 **Edge cases**
 
-- Per plan subtract matching warehouse work demand with a floor of zero.
-- Without plan demand leave an already empty reservation alone, otherwise store the floating result or zero and defer projection to the caller.
+- A plan with nothing left after subtraction contributes 0.
+- When no open plan demands the item and the bin value is already empty, nothing is written.
 
 **Formula**
 
@@ -773,12 +722,6 @@ Unmatched demand equals total work demand minus total plan demand plus total rem
 
 Refresh projected stock after subcontract reservation and again after work order and plan reservation. Use floating quantities throughout with no explicit rounding. The separately written physical stock reservation does not enter this projection. Persist the final quantity with updated modification time.
 
-**Conditions**
-
-- Refresh projected stock after subcontract reservation and again after work order and plan reservation.
-- Use floating quantities throughout with no explicit rounding.
-- Persist the final quantity with updated modification time.
-
 **Steps**
 
 1. Refresh projected stock after subcontract reservation and again after work order and plan reservation.
@@ -788,7 +731,7 @@ Refresh projected stock after subcontract reservation and again after work order
 
 **Edge cases**
 
-- Use floating quantities throughout with no explicit rounding.
+- Physical stock reservation (`reserved_stock`) is not part of the projected quantity.
 
 **Formula**
 
@@ -802,252 +745,497 @@ Projection equals actual plus ordered plus requested plus planned, less sales re
 
 <a id="e-stk-item-500"></a>
 
-### E-STK-ITEM-500 · Prepare unlocked pricing
+### E-STK-ITEM-500 · Preparing a row for pricing rules, including the early exits
 
 `integration` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence high
 
-Parse string documents and load supplied documents before evaluation. Return an empty result for free items or a Material Request parent. Initialize row identity, empty free item results and no margin. With ignored pricing rules or missing code reset existing rule effects only for a persisted row with previous rules, then exit. When group or brand is missing reload both, leaving preparation early on a missing item. Reject a fetched item missing its group and request an item group. For selling reload customer group and territory when either is missing and customer exists unless quoting a noncustomer, then clear supplier and supplier group. For other transactions with supplier and no supplier group fill it and clear customer, group and territory.
-
-**Conditions**
-
-- Parse string documents and load supplied documents before evaluation.
-- Return an empty result for free items or a Material Request parent.
-- With ignored pricing rules or missing code reset existing rule effects only for a persisted row with previous rules, then exit.
-- When group or brand is missing reload both, leaving preparation early on a missing item.
-- Reject a fetched item missing its group and request an item group.
-- For selling reload customer group and territory when either is missing and customer exists unless quoting a noncustomer, then clear supplier and supplier group.
-- For other transactions with supplier and no supplier group fill it and clear customer, group and territory.
+Pricing returns nothing for a free item row or a row whose `parenttype` is Material Request. With `ignore_pricing_rule` set or no item code, no rules are applied; previously applied rules are reset only if the context document exists in the database and the row carries `pricing_rules`. Otherwise missing item group or brand are read from the item, and party fields are completed according to the transaction type.
 
 **Steps**
 
-1. Parse string documents and load supplied documents before evaluation.
-2. Return an empty result for free items or a Material Request parent.
-3. Initialize row identity, empty free item results and no margin.
-4. With ignored pricing rules or missing code reset existing rule effects only for a persisted row with previous rules, then exit.
-5. When group or brand is missing reload both, leaving preparation early on a missing item.
-6. Reject a fetched item missing its group and request an item group.
-7. For selling reload customer group and territory when either is missing and customer exists unless quoting a noncustomer, then clear supplier and supplier group.
-8. For other transactions with supplier and no supplier group fill it and clear customer, group and territory.
+1. For selling, when a customer is given and group or territory is missing, read both from the Customer, except when `quotation_to` is filled with something other than Customer; then clear supplier and supplier group.
+2. For buying, when a supplier is given without a group, read the group and clear customer, customer group and territory.
 
 **Refused when**
 
-- Reject a fetched item missing its group and request an item group.
+- Pricing is refused when the item has no item group in its master.
 
 **Edge cases**
 
-- Return an empty result for free items or a Material Request parent.
-- Initialize row identity, empty free item results and no margin.
-- With ignored pricing rules or missing code reset existing rule effects only for a persisted row with previous rules, then exit.
-- When group or brand is missing reload both, leaving preparation early on a missing item.
-- Reject a fetched item missing its group and request an item group.
-- For selling reload customer group and territory when either is missing and customer exists unless quoting a noncustomer, then clear supplier and supplier group.
-- For other transactions with supplier and no supplier group fill it and clear customer, group and territory.
+- If the item record is not found, preparation stops without filling the party fields.
+- The result starts with no margin and an empty list of free items.
 
-**Evidence** [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`; [pricing_rule.py L478–516](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L478-L516) `get_pricing_rule_for_item`; [pricing_rule.py L703–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L703-L728) `update_args_for_pricing_rule`
+**Evidence** [pricing_rule.py L478–516](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L478-L516) `get_pricing_rule_for_item`; [pricing_rule.py L703–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L703-L728) `update_args_for_pricing_rule`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`
 
 ---
 
 <a id="e-stk-item-501"></a>
 
-### E-STK-ITEM-501 · Reuse unchanged pricing at submission
+### E-STK-ITEM-501 · An unchanged row keeps its earlier pricing rules on submission
 
 `state` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence high
 
-Only in validation mode with prior rules and a submitting document with previous state, locate the named child among items and require its previous state too. Reuse prior rules only if item code, quantity, unit, conversion factor, list rate, warehouse and rules are unchanged and no present parent pricing field changed. The parent fields are company, currency, coupon, customer, supplier, party name, both party groups, territory, campaign, sales partner, selling and buying lists, posting and transaction dates. Otherwise request fresh pricing candidates. Compare selected names with previously applied names and in validation mode notify for each removed rule, identifying row and item.
+When pricing runs for validation on a row that already has rules, and the document is being submitted with a saved previous version, the earlier rules are reused if neither the row nor the pricing-relevant header fields changed; otherwise candidate rules are searched again. In validation mode, each previously applied rule that is no longer selected is reported to the user with the row and item.
 
 **Conditions**
 
-- Only in validation mode with prior rules and a submitting document with previous state, locate the named child among items and require its previous state too.
-- Reuse prior rules only if item code, quantity, unit, conversion factor, list rate, warehouse and rules are unchanged and no present parent pricing field changed.
-- Compare selected names with previously applied names and in validation mode notify for each removed rule, identifying row and item.
-- Otherwise request fresh pricing candidates.
+- Row fields compared: item code, quantity, unit, conversion factor, price list rate, warehouse and pricing rules.
+- Header fields compared, when the type has them: company, currency, coupon code, customer, supplier, party name, customer group, supplier group, territory, campaign, sales partner, selling and buying price lists, posting date and transaction date.
+- Both the document and the row must have a saved previous version.
 
-**Steps**
-
-1. Only in validation mode with prior rules and a submitting document with previous state, locate the named child among items and require its previous state too.
-2. Reuse prior rules only if item code, quantity, unit, conversion factor, list rate, warehouse and rules are unchanged and no present parent pricing field changed.
-3. The parent fields are company, currency, coupon, customer, supplier, party name, both party groups, territory, campaign, sales partner, selling and buying lists, posting and transaction dates.
-4. Otherwise request fresh pricing candidates.
-5. Compare selected names with previously applied names and in validation mode notify for each removed rule, identifying row and item.
-
-**Edge cases**
-
-- Reuse prior rules only if item code, quantity, unit, conversion factor, list rate, warehouse and rules are unchanged and no present parent pricing field changed.
-- Otherwise request fresh pricing candidates.
-
-**Evidence** [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`; [pricing_rule.py L38–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L38-L64) `<module>`; [pricing_rule.py L518–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L518-L531) `get_pricing_rule_for_item`; [pricing_rule.py L670–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L670-L676) `select_pricing_rules`; [pricing_rule.py L679–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L679-L689) `is_row_unchanged_since_save`; [pricing_rule.py L692–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L692-L700) `notify_removed_pricing_rules`
+**Evidence** [pricing_rule.py L670–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L670-L676) `select_pricing_rules`; [pricing_rule.py L679–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L679-L689) `is_row_unchanged_since_save`; [pricing_rule.py L38–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L38-L64) `<module>`; [pricing_rule.py L524–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L524-L531) `get_pricing_rule_for_item`; [pricing_rule.py L692–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L692-L700) `notify_removed_pricing_rules`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`
 
 ---
 
 <a id="e-stk-item-502"></a>
 
-### E-STK-ITEM-502 · Remove obsolete pricing
+### E-STK-ITEM-502 · Effects of pricing rules that no longer apply are undone
 
 `state` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence high
 
-If any removed rule set the rate, price a copy with both rate and list rate zeroed. On a null list result for selling with Selling Settings `fallback_to_default_price_list` enabled retry using `selling_price_list` and reset `price_list_uom_dependant` to null. Copy a nonnull rate into context and output. Reset removed effects before applying remaining candidates and reset prior effects when nothing applies but prior rules existed. If the result still lacks a list rate after removing a coupon rate rule, require an item price before changing that rule. For other removed rate rules with no result use the context list rate. Reset skips nonexistent rules, zeros both discounts and restores supplied rate or zero for price adjustments, clearing applicable margins. For enforced product quantities mark the same or specified free item for removal. For mixed or alternate targets record normalized target and comma-joined affected items. Clear rule text and mark removal.
-
-**Conditions**
-
-- If any removed rule set the rate, price a copy with both rate and list rate zeroed.
-- On a null list result for selling with Selling Settings `fallback_to_default_price_list` enabled retry using `selling_price_list` and reset `price_list_uom_dependant` to null.
-- Reset removed effects before applying remaining candidates and reset prior effects when nothing applies but prior rules existed.
-- If the result still lacks a list rate after removing a coupon rate rule, require an item price before changing that rule.
-- For other removed rate rules with no result use the context list rate.
-- Reset skips nonexistent rules, zeros both discounts and restores supplied rate or zero for price adjustments, clearing applicable margins.
-- For enforced product quantities mark the same or specified free item for removal.
-- For mixed or alternate targets record normalized target and comma-joined affected items.
+If a removed rule set the rate (type Rate), the list price is fetched again with `price_list_rate` and `rate` zeroed, falling back for selling to Selling Settings `selling_price_list` when none is found and `fallback_to_default_price_list` is on; a found rate replaces the context list rate. Removed rules are then reset: price rules clear discounts, set the rate to the list rate or zero, and clear margins; product rules flag the free item for removal when its quantity is enforced.
 
 **Steps**
 
-1. If any removed rule set the rate, price a copy with both rate and list rate zeroed.
-2. On a null list result for selling with Selling Settings `fallback_to_default_price_list` enabled retry using `selling_price_list` and reset `price_list_uom_dependant` to null.
-3. Copy a nonnull rate into context and output.
-4. Reset removed effects before applying remaining candidates and reset prior effects when nothing applies but prior rules existed.
-5. If the result still lacks a list rate after removing a coupon rate rule, require an item price before changing that rule.
-6. For other removed rate rules with no result use the context list rate.
-7. Reset skips nonexistent rules, zeros both discounts and restores supplied rate or zero for price adjustments, clearing applicable margins.
-8. For enforced product quantities mark the same or specified free item for removal.
-9. For mixed or alternate targets record normalized target and comma-joined affected items.
-10. Clear rule text and mark removal.
-
-**Settings**
-
-- On a null list result for selling with Selling Settings `fallback_to_default_price_list` enabled retry using `selling_price_list` and reset `price_list_uom_dependant` to null.
+1. Reset removed rules before applying the remaining candidates.
+2. If a removed Rate rule left no list rate, refuse when any of those rules is coupon based, else keep the context list rate.
+3. If no rule is retained but rules were applied before, reset all of them.
 
 **Refused when**
 
-- If the result still lacks a list rate after removing a coupon rate rule, require an item price before changing that rule.
+- The change is refused, asking for an Item Price, when a coupon-based Rate rule is removed and no list price can be found.
 
 **Edge cases**
 
-- On a null list result for selling with Selling Settings `fallback_to_default_price_list` enabled retry using `selling_price_list` and reset `price_list_uom_dependant` to null.
-- For other removed rate rules with no result use the context list rate.
-- Reset skips nonexistent rules, zeros both discounts and restores supplied rate or zero for price adjustments, clearing applicable margins.
+- Rules that no longer exist are skipped.
+- For mixed-condition or apply-on-other rules the target type and the comma-separated item list are returned so other rows can be updated.
+- The result clears `pricing_rules` and sets `pricing_rule_removed`.
 
-**Evidence** [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`; [pricing_rule.py L533–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L533-L565) `get_pricing_rule_for_item`; [pricing_rule.py L646–667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L646-L667) `get_pricing_rule_for_item`; [pricing_rule.py L861–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L861-L900) `reset_pricing_rule_details`
+**Evidence** [pricing_rule.py L533–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L533-L565) `get_pricing_rule_for_item`; [pricing_rule.py L646–667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L646-L667) `get_pricing_rule_for_item`; [pricing_rule.py L861–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L861-L900) `reset_pricing_rule_details`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`
 
 ---
 
 <a id="e-stk-item-503"></a>
 
-### E-STK-ITEM-503 · Order eligible adjustments
+### E-STK-ITEM-503 · Candidate pricing rules are filtered and applied in a fixed order
 
-`integration` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence medium
+`integration` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence high
 
-Skip empty candidates. Load named rules from cache, clear their unit and restore it only on an exact unit and target match including group ancestors or item template, then load affected items. Skip coupon rules without a matching coupon link and skip suggestions. Record each retained rule name, validation flag and discount type, normalizing mixed or alternate targets and serializing populated affected items. Validation-only rules contribute no adjustment. Process product awards during traversal, then all price rate overrides, then margins, then remaining price discounts in candidate order. With a nonempty candidate collection mark the rule flag and serialize retained names. Clear margin type and amount when applying adjustments without a margin.
-
-**Conditions**
-
-- Skip empty candidates.
-- Load named rules from cache, clear their unit and restore it only on an exact unit and target match including group ancestors or item template, then load affected items.
-- Skip coupon rules without a matching coupon link and skip suggestions.
-- Validation-only rules contribute no adjustment.
-- Clear margin type and amount when applying adjustments without a margin.
-- Process product awards during traversal, then all price rate overrides, then margins, then remaining price discounts in candidate order.
-- With a nonempty candidate collection mark the rule flag and serialize retained names.
+Each candidate rule is loaded, and coupon rules are skipped unless the context coupon maps to that rule; suggestion rules are skipped. A retained rule that only validates contributes no adjustment. Product rules are processed as they are met; then, over the price rules in candidate order, all Rate rules are applied, then all margins, then all discount rules.
 
 **Steps**
 
-1. Skip empty candidates.
-2. Load named rules from cache, clear their unit and restore it only on an exact unit and target match including group ancestors or item template, then load affected items.
-3. Skip coupon rules without a matching coupon link and skip suggestions.
-4. Record each retained rule name, validation flag and discount type, normalizing mixed or alternate targets and serializing populated affected items.
-5. Validation-only rules contribute no adjustment.
-6. Process product awards during traversal, then all price rate overrides, then margins, then remaining price discounts in candidate order.
-7. With a nonempty candidate collection mark the rule flag and serialize retained names.
-8. Clear margin type and amount when applying adjustments without a margin.
+1. For a rule given by name, set its unit only when one of its target rows matches both the item (or item group and ancestors, or template item, or brand) and the row unit.
+2. Record the rule name and, for mixed or other-item rules, the target type and item list.
+3. Apply Rate overrides, then margins, then discounts.
+4. When some rule applies adjustments but none supplied a margin, clear the margin type and set the margin to 0.
+5. Mark the row as having a pricing rule and store the list of rule names.
 
 **Edge cases**
 
-- Skip empty candidates.
-- Validation-only rules contribute no adjustment.
+- A validate-only rule leaves a typed margin in place.
+- If every candidate is skipped the stored rule list is empty.
 
 **Open questions**
 
-- Which voucher-specific eligibility and free item calculations apply inside the external candidate and product award engines?
+- The candidate search and the free item calculation are outside these lines.
 
-**Evidence** [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`; [pricing_rule.py L459–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L459-L475) `update_pricing_rule_uom`; [pricing_rule.py L518–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L518-L524) `get_pricing_rule_for_item`; [pricing_rule.py L567–644](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L567-L644) `get_pricing_rule_for_item`
+**Evidence** [pricing_rule.py L459–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L459-L475) `update_pricing_rule_uom`; [pricing_rule.py L567–644](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L567-L644) `get_pricing_rule_for_item`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`
 
 ---
 
 <a id="e-stk-item-504"></a>
 
-### E-STK-ITEM-504 · Override rates and combine margins
+### E-STK-ITEM-504 · Rate overrides replace the list rate and margins can be combined
 
 `calculation` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence high
 
-For a Rate rule with matching currency and nonzero rate overwrite the list rate and mark the rate override. Multiply by the conversion factor only for unequal units, defaulting an absent key to one. Rate rules always zero percentage discount but only clear amount when carried from last purchase. Accept percentage margins regardless of currency and amount margins only in matching currency. Replace the margin unless multiple rules are enabled and the prior margin is nonnull. In that case add margins, converting the percentage component of differing populated types to an amount using the output list rate or context rate when the key is absent. Record resulting type, amount and margin flag.
-
-**Conditions**
-
-- For a Rate rule with matching currency and nonzero rate overwrite the list rate and mark the rate override.
-- Multiply by the conversion factor only for unequal units, defaulting an absent key to one.
-- Rate rules always zero percentage discount but only clear amount when carried from last purchase.
-- Accept percentage margins regardless of currency and amount margins only in matching currency.
-- Replace the margin unless multiple rules are enabled and the prior margin is nonnull.
-- In that case add margins, converting the percentage component of differing populated types to an amount using the output list rate or context rate when the key is absent.
+A Rate rule whose currency equals the context currency and whose rate is non-zero replaces `price_list_rate`; the rate is multiplied by the row `conversion_factor` when the rule unit differs from the row unit. Every Rate rule sets the discount percentage to 0, and clears the discount amount only if it came from the last purchase. Percentage margins apply in any currency and amount margins only in matching currency.
 
 **Steps**
 
-1. For a Rate rule with matching currency and nonzero rate overwrite the list rate and mark the rate override.
-2. Multiply by the conversion factor only for unequal units, defaulting an absent key to one.
-3. Rate rules always zero percentage discount but only clear amount when carried from last purchase.
-4. Accept percentage margins regardless of currency and amount margins only in matching currency.
-5. Replace the margin unless multiple rules are enabled and the prior margin is nonnull.
-6. In that case add margins, converting the percentage component of differing populated types to an amount using the output list rate or context rate when the key is absent.
-7. Record resulting type, amount and margin flag.
+1. A later margin replaces the earlier one unless the rule allows multiple pricing rules and a margin value already exists.
+2. When adding margins of different types, convert the percentage one to an amount on the list rate and record the type as Amount.
 
 **Edge cases**
 
-- Multiply by the conversion factor only for unequal units, defaulting an absent key to one.
-- Rate rules always zero percentage discount but only clear amount when carried from last purchase.
-- In that case add margins, converting the percentage component of differing populated types to an amount using the output list rate or context rate when the key is absent.
+- No rounding is applied to these values.
+- The list rate used for conversion is the result rate, or the context rate when the result has none.
 
 **Formula**
 
-Percentage margin as an amount equals floating list rate times percentage divided by 100.
+margin amount from percentage = price list rate * percentage / 100
 
-**Evidence** [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`; [pricing_rule.py L620–626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L620-L626) `get_pricing_rule_for_item`; [pricing_rule.py L743–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L743-L766) `apply_price_discount_rule`; [pricing_rule.py L831–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L831-L850) `apply_pricing_rule_margin`
+**Evidence** [pricing_rule.py L743–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L743-L766) `apply_price_discount_rule`; [pricing_rule.py L831–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L831-L850) `apply_pricing_rule_margin`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`
 
 ---
 
 <a id="e-stk-item-505"></a>
 
-### E-STK-ITEM-505 · Combine amount and percentage discounts
+### E-STK-ITEM-505 · Discount amounts and percentages are accumulated on the margin-adjusted rate
 
 `calculation` · trigger `called-by:get_pricing_rule_for_item` · applies to all transactions · confidence high
 
-Use floating output list rate or context list rate if the key is absent. Increase by the margin amount or multiply by one plus margin percentage divided by 100. With a nonzero adjusted rate add flat discounts directly and convert percentages to amounts on that adjusted rate, first subtracting existing discounts when `apply_discount_on_rate` is set. Refresh percentage on percentage additions or when a percentage already exists. With zero adjusted rate add each rule value to its own field. If any nonzero flat discount rule was present, clear percentage at the end and replace a percentage classification with amount. No explicit intermediate precision is applied.
-
-**Conditions**
-
-- Use floating output list rate or context list rate if the key is absent.
-- With a nonzero adjusted rate add flat discounts directly and convert percentages to amounts on that adjusted rate, first subtracting existing discounts when `apply_discount_on_rate` is set.
-- Refresh percentage on percentage additions or when a percentage already exists.
-- If any nonzero flat discount rule was present, clear percentage at the end and replace a percentage classification with amount.
-- With zero adjusted rate add each rule value to its own field.
+The base is the list rate increased by the margin (by the amount, or by the percentage). A discount-amount rule adds its amount. A percentage rule converts its percentage of the base to an amount, first reducing the base by the discount already accumulated when the rule has `apply_discount_on_rate`, and the percentage shown is recomputed as total discount over the margin-adjusted rate. If any rule gives a non-zero flat amount, the percentage is finally set to 0.
 
 **Steps**
 
-1. Use floating output list rate or context list rate if the key is absent.
-2. Increase by the margin amount or multiply by one plus margin percentage divided by 100.
-3. With a nonzero adjusted rate add flat discounts directly and convert percentages to amounts on that adjusted rate, first subtracting existing discounts when `apply_discount_on_rate` is set.
-4. Refresh percentage on percentage additions or when a percentage already exists.
-5. With zero adjusted rate add each rule value to its own field.
-6. If any nonzero flat discount rule was present, clear percentage at the end and replace a percentage classification with amount.
-7. No explicit intermediate precision is applied.
+1. When the adjusted rate is zero, add each rule value to its own field instead of converting.
+2. Recompute the percentage after a percentage rule, or after a flat rule when a percentage already exists.
+3. After all rules, for a flat discount rule present, set the percentage to 0 and report a percentage classification as Discount Amount.
 
 **Edge cases**
 
-- Use floating output list rate or context list rate if the key is absent.
-- With zero adjusted rate add each rule value to its own field.
-- No explicit intermediate precision is applied.
+- No intermediate precision is applied.
 
 **Formula**
 
-Effective percentage equals accumulated discount amount divided by the adjusted rate times 100.
+discount_percentage = discount_amount / (price_list_rate adjusted for margin) * 100
 
-**Evidence** [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `apply_price_list_on_item`; [pricing_rule.py L627–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L627-L635) `get_pricing_rule_for_item`; [pricing_rule.py L768–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L768-L799) `apply_price_discount_rule`; [pricing_rule.py L802–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L802-L809) `get_rate_with_rule_margin`
+**Evidence** [pricing_rule.py L802–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L802-L809) `get_rate_with_rule_margin`; [pricing_rule.py L768–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L768-L799) `apply_price_discount_rule`; [pricing_rule.py L627–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L627-L635) `get_pricing_rule_for_item`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `_get_item_details`
+
+---
+
+<a id="e-stk-item-506"></a>
+
+### E-STK-ITEM-506 · Warehouse form actions
+
+`integration` · trigger `client` · applies to Warehouse · confidence high
+
+A saved Warehouse offers, to users with write permission, a button that flips `disabled` and saves at once, and a button that converts between group and ledger by calling `convert_to_group_or_ledger` and then refreshing the form. A saved record links to the Stock Balance report for this warehouse and company when the user is allowed that report. A non-group warehouse whose loaded data has an account links to the General Ledger report for that account and company when the user is allowed that report.
+
+**Evidence** [warehouse.js L42–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.js#L42-L98) `<module>`; [warehouse.js L108–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.js#L108-L119) `<module>`
+
+---
+
+<a id="e-stk-item-507"></a>
+
+### E-STK-ITEM-507 · One default row per company
+
+`validation` · trigger `validate of Item, Item Group and Brand (validate_item_defaults)` · applies to Item, Item Group, Brand · confidence high
+
+A set of default rows may hold each company only once. The check compares the number of distinct company values with the number of rows, so two rows without a company also count as duplicates. It runs before any other default row check.
+
+**Refused when**
+
+- Refused when two rows carry the same company.
+
+**Evidence** [item.py L1929–1934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1929-L1934) `validate_item_defaults`
+
+---
+
+<a id="e-stk-item-509"></a>
+
+### E-STK-ITEM-509 · Part number follows a changed manufacturer on saved buying documents
+
+`defaulting` · trigger `validate of buying documents (set_manufacturer_part_no)` · applies to buying transactions · confidence high
+
+On a previously saved buying document, a row whose `manufacturer` changed while its `manufacturer_part_no` stayed the same, and where no Item Manufacturer record matches item, new manufacturer and that part number, takes the part number recorded for the new manufacturer. If none is recorded the old part number is kept.
+
+**Conditions**
+
+- The document existed before this save and the row is matched to its saved row by name.
+- New rows and rows without a manufacturer are not touched.
+
+**Evidence** [buying_controller.py L102–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L102-L128) `BuyingController.set_manufacturer_part_no`; [item_manufacturer.py L89–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_manufacturer/item_manufacturer.py#L89-L94) `_get_item_manufacturer_part_no`
+
+---
+
+<a id="e-stk-item-510"></a>
+
+### E-STK-ITEM-510 · Choosing naming-series item naming shows the series field and hides the item code
+
+`naming` · trigger `validate` · applies to Stock Settings, Item · confidence high
+
+When Stock Settings is saved with `item_naming_by` equal to `Naming Series`, the system overrides the Item form so that `naming_series` is shown and is not mandatory, and `item_code` is not mandatory and is hidden. It then writes a default series into every Item whose `naming_series` is null or empty, using the first non-empty option of the Item naming series field.
+
+**Conditions**
+
+- `item_naming_by` equals `Naming Series`.
+- Runs on every save of Stock Settings, whether or not the naming mode changed.
+
+**Edge cases**
+
+- A missing-series exception raised during the backfill is ignored.
+- If the series field has no non-empty option, the default-series helper returns nothing and that empty value is what gets written.
+
+**Porting notes**
+
+- The backfill is a direct table update that bypasses Item validation and hooks.
+
+**Evidence** [stock_settings.py L90–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L90-L98) `StockSettings.validate`; [naming.py L9–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L33) `set_by_naming_series`; [naming.py L493–501](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L493-L501) `get_default_naming_series`
+
+---
+
+<a id="e-stk-item-511"></a>
+
+### E-STK-ITEM-511 · Choosing item-code item naming requires the code and copies record names into empty codes
+
+`naming` · trigger `validate` · applies to Stock Settings, Item · confidence high
+
+When Stock Settings is saved with `item_naming_by` set to anything other than `Naming Series`, the system overrides the Item form so that `naming_series` is hidden and not mandatory, and `item_code` is shown and mandatory. It then fills `item_code` with the record name on every Item where `item_code` is null or empty.
+
+**Conditions**
+
+- `item_naming_by` is not `Naming Series`.
+- Runs on every save of Stock Settings.
+
+**Porting notes**
+
+- The backfill is a direct table update that bypasses Item validation and hooks.
+
+**Evidence** [stock_settings.py L90–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L90-L98) `StockSettings.validate`; [naming.py L34–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L34-L48) `set_by_naming_series`
+
+---
+
+<a id="e-stk-item-512"></a>
+
+### E-STK-ITEM-512 · Turning stock reservation off also turns automatic reservation off
+
+`defaulting` · trigger `validate` · applies to Stock Settings · confidence high
+
+When Stock Settings is saved with `enable_stock_reservation` off and `auto_reserve_stock` on, the system sets `auto_reserve_stock` to 0. This correction is applied before, and regardless of, the test-mode exit that skips the reservation refusals.
+
+**Conditions**
+
+- `enable_stock_reservation` is off and `auto_reserve_stock` is on.
+
+**Evidence** [stock_settings.py L221–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L221-L226) `StockSettings.validate_stock_reservation`
+
+---
+
+<a id="e-stk-item-513"></a>
+
+### E-STK-ITEM-513 · Stock reservation cannot be disabled while reserved stock is outstanding
+
+`validation` · trigger `validate` · applies to Stock Settings, Stock Reservation Entry · confidence high
+
+When `enable_stock_reservation` is turned off, the system looks for one Stock Reservation Entry with `docstatus` 1 whose outstanding quantity is greater than zero, where outstanding is `reserved_qty` minus `delivered_qty`, `transferred_qty` and `consumed_qty`. If one exists, the change is refused.
+
+**Conditions**
+
+- The code is not running in test mode (`in_test`).
+- `enable_stock_reservation` changed and its new value is off.
+
+**Refused when**
+
+- Saving is refused because there is still reserved stock, so stock reservation cannot be disabled.
+
+**Edge cases**
+
+- Entries in draft or cancelled state do not block the change.
+- The check is across all items, warehouses and companies.
+
+**Formula**
+
+outstanding = reserved_qty - delivered_qty - transferred_qty - consumed_qty
+
+**Evidence** [stock_settings.py L224–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L224-L260) `StockSettings.validate_stock_reservation`; [stock_settings.py L367–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.py#L367-L378) `has_open_stock_reservation`
+
+---
+
+<a id="e-stk-item-514"></a>
+
+### E-STK-ITEM-514 · Changing a warehouse parent is checked by the tree framework
+
+`validation` · trigger `validate` · applies to Warehouse · confidence high
+
+When the `parent_warehouse` value of a warehouse changes to a non-empty value, the tree base class refuses a parent that is the warehouse itself or one of its descendants, and a parent that is not a group.
+
+**Conditions**
+
+- A parent is filled in and differs from the previous value.
+- The parent record can be read; a missing parent is not handled here.
+
+**Refused when**
+
+- Saving is refused because a node cannot be added to its own descendants.
+- Saving is refused because the parent must be a group node.
+
+**Evidence** [nestedset.py L296–298](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L296-L298) `NestedSet._validate`; [nestedset.py L304–323](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L304-L323) `NestedSet.validate_nsm_parent`; [nestedset.py L245–248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L245-L248) `validate_loop`; [warehouse.py L52–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L52-L52) `<module>`
+
+---
+
+<a id="e-stk-item-515"></a>
+
+### E-STK-ITEM-515 · Bulk resolution of warehouse accounts uses the already resolved parent before company fallbacks
+
+`defaulting` · trigger `called-by:get_warehouse_account_map` · applies to Warehouse · confidence medium
+
+The warehouse account map processes warehouses ordered by their left and right tree numbers, so parents come before children. A warehouse without an own account takes the account of its direct parent if that parent is already in the map; otherwise the company `default_inventory_account`, otherwise the company stock account when exactly one exists. Resolution never raises an error here; unresolved warehouses are skipped, and resolved ones carry the account currency.
+
+**Steps**
+
+1. Read name, account, parent, company and group flag of the warehouses in tree order.
+2. Preload the non-group Stock accounts of each company that has a warehouse without an account.
+3. Resolve each missing account and keep only resolved warehouses.
+
+**Edge cases**
+
+- While the map is still empty, the resolver falls back to an ancestor query that uses the left and right numbers; the rows read here do not include those numbers, so that query finds nothing and resolution continues with the company fallbacks.
+- A company-scoped map that is already non-empty is reused for the request outside tests; a map without a company is rebuilt on each call.
+
+**Evidence** [__init__.py L19–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L19-L64) `get_warehouse_account_map`; [__init__.py L67–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L67-L104) `get_warehouse_account`; [__init__.py L107–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L107-L108) `get_company_default_inventory_account`; [__init__.py L111–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/__init__.py#L111-L114) `get_company_stock_accounts`; [warehouse.py L367–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L367-L378) `get_warehouses_based_on_account`
+
+---
+
+<a id="e-stk-item-516"></a>
+
+### E-STK-ITEM-516 · Subcontracted rows receive a bill of materials
+
+`defaulting` · trigger `called-by:_get_item_details` · applies to all transactions · confidence high
+
+When the context is subcontracted (`is_subcontracted`), the result `bom` is the BOM already given in the context, otherwise the default BOM of the item (see [E-STK-ITEM-272](/kb/rules/e-stk-item-3/#e-stk-item-272) for how the default is chosen).
+
+**Conditions**
+
+- `is_subcontracted` is set.
+
+**Edge cases**
+
+- The result can be empty when no default BOM exists.
+
+**Evidence** [get_item_details.py L222–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L222-L223) `_get_item_details`
+
+---
+
+<a id="e-stk-item-517"></a>
+
+### E-STK-ITEM-517 · Material Request rows get a rate and an amount from the lookup
+
+`calculation` · trigger `called-by:_get_item_details` · applies to Material Request · confidence high
+
+For a Material Request, the result `rate` is the context rate when it is non-zero, otherwise the result `price_list_rate`. The result `amount` is the context quantity multiplied by that rate, with missing values counted as zero and no explicit rounding.
+
+**Conditions**
+
+- The context `doctype` is Material Request.
+
+**Edge cases**
+
+- Pricing rules return nothing for rows whose parent type is Material Request (see [E-STK-ITEM-500](/kb/rules/e-stk-item-5/#e-stk-item-500)).
+
+**Formula**
+
+amount = flt(qty) * flt(rate)
+
+**Evidence** [get_item_details.py L225–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L225-L227) `_get_item_details`
+
+---
+
+<a id="e-stk-item-518"></a>
+
+### E-STK-ITEM-518 · Desk refreshes a row tax template after a rate change
+
+`automation` · trigger `client` · applies to all transactions · confidence high
+
+When a row's rate changes and the row has an item code and a non-zero rate, the desk asks the server for the row's tax template, sending company, base net rate, tax category, current template and the posting, bill and transaction dates, and writes the answer to the row. An empty answer therefore clears the row's template.
+
+**Conditions**
+
+- item_code set and rate non-zero
+
+**Edge cases**
+
+- A row whose rate becomes zero keeps its template.
+
+**Evidence** [transaction.js L105–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L105-L125) `TransactionController.setup`; [get_item_details.py L991–997](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L991-L997) `get_item_tax_template`
+
+---
+
+<a id="e-stk-item-519"></a>
+
+### E-STK-ITEM-519 · Desk keeps row tax rates in step with template and tax rows
+
+`automation` · trigger `client` · applies to all transactions · confidence high
+
+When a row's tax template is changed to a value, the desk fetches the tax-rate map, stores it on the row, adds any missing tax rows and recalculates; when it is cleared the row map becomes an empty object. When a tax row rate is edited, or a taxes template is loaded into the table (other than appended under a shipping rule), the map is rebuilt for each distinct row template (rows without one included) from the company and the current tax rows, only the latest request being applied, and totals are recalculated.
+
+**Conditions**
+
+- not while party details are being updated (template change)
+- stale responses are discarded
+
+**Steps**
+
+1. fetch map per template
+2. write item_tax_rate
+3. recalculate
+
+**Evidence** [transaction.js L2877–2904](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2877-L2904) `TransactionController.item_tax_template`; [transaction.js L2838–2875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2838-L2875) `TransactionController.refresh_item_tax_rates`; [get_item_details.py L1117–1119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1117-L1119) `_get_item_tax_map`; [transaction.js L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L129-L131) `TransactionController.setup`; [transaction.js L2765–2773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L2765-L2773) `TransactionController.taxes_and_charges`
+
+---
+
+<a id="e-stk-item-520"></a>
+
+### E-STK-ITEM-520 · Write or clear the blanket order on a looked-up item row
+
+`defaulting` · trigger `called-by:_get_item_details` · applies to all transactions · confidence high
+
+During item detail lookup the blanket order search runs only when the row is flagged `against_blanket_order`. A match writes `blanket_order` and `blanket_order_rate` onto the returned row. When nothing matches, or there is no item code, `blanket_order` is cleared and `blanket_order_rate` is set to 0; the flag itself is left set.
+
+**Conditions**
+
+- The output value `against_blanket_order` is truthy.
+
+**Edge cases**
+
+- When the flag is not set, neither blanket field is added or cleared by this step.
+- A previously chosen order that no longer matches the filters ([E-STK-ITEM-276](/kb/rules/e-stk-item-3/#e-stk-item-276)) is removed from the row.
+
+**Evidence** [get_item_details.py L2205–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2205-L2207) `update_party_blanket_order`; [get_item_details.py L170–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L170-L170) `_get_item_details`
+
+---
+
+<a id="e-stk-item-521"></a>
+
+### E-STK-ITEM-521 · Price list application: row overrides, document mode and dropped rows
+
+`validation` · trigger `api:erpnext.stock.get_item_details.apply_price_list` · applies to all transactions · confidence medium
+
+This rule adds to [E-STK-ITEM-269](/kb/rules/e-stk-item-3/#e-stk-item-269). Each row is priced on a copy of the parent context overwritten with all the row's own values, except that the parent's buying or selling direction (`transaction_type`) is kept; the public authorisation check runs only on the parent context before this overlay. The price list default and the barcode or serial number to item code resolution are likewise applied to the parent context only. In document mode (`as_doc`) the routine needs a price list: without one the currency step returns an empty plain mapping and reading `price_list_currency` from it fails.
+
+**Conditions**
+
+- The row overlay applies to every entry of `items`.
+- The failure occurs only when `as_doc` is truthy and the context has no price list.
+
+**Edge cases**
+
+- Without `as_doc` and without a price list, the parent part of the response is empty and rows are still processed.
+- In the normal response, rows that returned nothing are removed from `children`, so the list can be shorter than the input and positions no longer correspond.
+- A price list value carried on a row replaces the parent's `price_list` for that row although only the parent's lists were authorised.
+
+**Porting notes**
+
+- The server-side caller `TransactionBase._apply_price_list` passes the context under the keyword `cts`, which the wrapper from `normalize_ctx_input` (it expects `ctx`) does not accept; that caller returns earlier when the row carries neither `selling_price_list` nor `buying_price_list`.
+
+**Open questions**
+
+- Whether any custom code reaches the server-side caller with a price list field on the row cannot be established here.
+
+**Evidence** [get_item_details.py L2029–2060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2029-L2060) `_apply_price_list`; [get_item_details.py L1996–2000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1996-L2000) `apply_price_list`; [get_item_details.py L75–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L75-L84) `_preprocess_ctx`; [get_item_details.py L2089–2091](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2089-L2091) `get_price_list_currency_and_exchange_rate`; [transaction_base.py L698–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L698-L746) `TransactionBase._apply_price_list`; [__init__.py L187–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L187-L195) `normalize_ctx_input`
+
+---
+
+<a id="e-stk-item-522"></a>
+
+### E-STK-ITEM-522 · Content of the reorder summary mail
+
+`report` · trigger `called-by:send_email_notification` · applies to Material Request · confidence high
+
+The reorder summary mail lists each Material Request created for the company with a link and a table of its lines: item code (with the item name when it differs), warehouse, quantity, unit and a projected quantity. The projected quantity shown is the figure after the request, namely `projected_on_hand` recorded on the line plus the line's `stock_qty`.
+
+**Conditions**
+
+- A mail is rendered only for a company that has recipients.
+
+**Formula**
+
+shown projected quantity = projected_on_hand + stock_qty
+
+**Evidence** [reorder_item.py L324–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/reorder_item.py#L324-L335) `send_email_notification`; [reorder_item.html L3–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/emails/reorder_item.html#L3-L30) `<module>`
+
+**Tests cited** `TestMaterialRequest.test_reorder_mail_goes_to_the_company_and_shows_stock_qty`
 
 ---
