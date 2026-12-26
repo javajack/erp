@@ -1,0 +1,40 @@
+{
+ "package": "H-ATTEND",
+ "source": "hrms",
+ "rules": 347,
+ "by_kind": {
+  "permission": 28,
+  "defaulting": 24,
+  "report": 37,
+  "state": 54,
+  "automation": 12,
+  "validation": 51,
+  "integration": 9,
+  "calculation": 26,
+  "posting": 1,
+  "naming": 14,
+  "data-model": 91
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 343,
+  "medium": 4
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 171,
+ "defs_cited_by_rules": 171,
+ "defs_uncovered": 0,
+ "throw_sites": 71,
+ "throws_uncovered": 0,
+ "doctypes": 15,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 847,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

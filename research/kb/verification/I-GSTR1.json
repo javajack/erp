@@ -1,0 +1,40 @@
+{
+ "package": "I-GSTR1",
+ "source": "india-compliance",
+ "rules": 275,
+ "by_kind": {
+  "report": 35,
+  "calculation": 42,
+  "automation": 21,
+  "validation": 20,
+  "defaulting": 19,
+  "state": 49,
+  "naming": 3,
+  "data-model": 21,
+  "permission": 5,
+  "integration": 56,
+  "posting": 4
+ },
+ "india_specific": 275,
+ "confidence": {
+  "high": 271,
+  "medium": 4
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 224,
+ "defs_cited_by_rules": 224,
+ "defs_uncovered": 0,
+ "throw_sites": 10,
+ "throws_uncovered": 0,
+ "doctypes": 2,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 914,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

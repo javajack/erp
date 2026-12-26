@@ -1,0 +1,39 @@
+{
+ "package": "I-TXN",
+ "source": "india-compliance",
+ "rules": 302,
+ "by_kind": {
+  "validation": 87,
+  "defaulting": 63,
+  "state": 60,
+  "automation": 13,
+  "permission": 3,
+  "calculation": 46,
+  "integration": 18,
+  "report": 2,
+  "posting": 9,
+  "naming": 1
+ },
+ "india_specific": 300,
+ "confidence": {
+  "high": 299,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 274,
+ "defs_cited_by_rules": 274,
+ "defs_uncovered": 0,
+ "throw_sites": 79,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1110,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

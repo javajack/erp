@@ -1,0 +1,40 @@
+{
+ "package": "E-ACC-STRUCT",
+ "source": "erpnext",
+ "rules": 434,
+ "by_kind": {
+  "state": 39,
+  "permission": 48,
+  "naming": 12,
+  "validation": 72,
+  "defaulting": 38,
+  "automation": 27,
+  "integration": 27,
+  "calculation": 30,
+  "posting": 16,
+  "report": 7,
+  "data-model": 118
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 431,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 251,
+ "defs_cited_by_rules": 251,
+ "defs_uncovered": 0,
+ "throw_sites": 128,
+ "throws_uncovered": 0,
+ "doctypes": 30,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1006,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

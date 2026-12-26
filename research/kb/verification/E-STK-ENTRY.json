@@ -1,0 +1,39 @@
+{
+ "package": "E-STK-ENTRY",
+ "source": "erpnext",
+ "rules": 421,
+ "by_kind": {
+  "calculation": 112,
+  "data-model": 14,
+  "state": 64,
+  "defaulting": 68,
+  "validation": 101,
+  "integration": 28,
+  "posting": 14,
+  "permission": 15,
+  "naming": 2,
+  "automation": 3
+ },
+ "india_specific": 1,
+ "confidence": {
+  "high": 418,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 283,
+ "defs_cited_by_rules": 283,
+ "defs_uncovered": 0,
+ "throw_sites": 123,
+ "throws_uncovered": 0,
+ "doctypes": 3,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1208,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

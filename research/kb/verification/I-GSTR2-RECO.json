@@ -1,0 +1,41 @@
+{
+ "package": "I-GSTR2-RECO",
+ "source": "india-compliance",
+ "rules": 263,
+ "by_kind": {
+  "data-model": 9,
+  "permission": 3,
+  "defaulting": 13,
+  "state": 54,
+  "integration": 39,
+  "validation": 26,
+  "calculation": 33,
+  "report": 59,
+  "automation": 26,
+  "naming": 1
+ },
+ "india_specific": 263,
+ "confidence": {
+  "high": 258,
+  "medium": 5
+ },
+ "dispositions": 2,
+ "by_disposition": {
+  "framework-plumbing": 2
+ },
+ "must_cover_defs": 230,
+ "defs_cited_by_rules": 228,
+ "defs_uncovered": 0,
+ "throw_sites": 26,
+ "throws_uncovered": 0,
+ "doctypes": 4,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.9,
+ "citations": 825,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

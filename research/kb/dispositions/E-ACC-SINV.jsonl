@@ -1,0 +1,1 @@
+{"package":"E-ACC-SINV","source":"erpnext","path":"erpnext/accounts/doctype/sales_invoice/sales_invoice.py","symbol":"get_list_context","start":3030,"end":3043,"category":"ui-formatting","reason":"The contact list provider supplies the data. This wrapper sets the portal sidebar, search visibility, breadcrumb visibility, page title and rendering template."}

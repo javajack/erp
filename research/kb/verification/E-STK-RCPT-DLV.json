@@ -1,0 +1,41 @@
+{
+ "package": "E-STK-RCPT-DLV",
+ "source": "erpnext",
+ "rules": 1007,
+ "by_kind": {
+  "state": 49,
+  "validation": 95,
+  "calculation": 152,
+  "permission": 43,
+  "defaulting": 118,
+  "automation": 33,
+  "integration": 51,
+  "posting": 26,
+  "data-model": 425,
+  "naming": 15
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 999,
+  "medium": 8
+ },
+ "dispositions": 1,
+ "by_disposition": {
+  "ui-formatting": 1
+ },
+ "must_cover_defs": 321,
+ "defs_cited_by_rules": 320,
+ "defs_uncovered": 0,
+ "throw_sites": 112,
+ "throws_uncovered": 0,
+ "doctypes": 24,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.3,
+ "citations": 2962,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

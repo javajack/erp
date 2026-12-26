@@ -1,0 +1,42 @@
+{
+ "package": "E-ACC-PAY",
+ "source": "erpnext",
+ "rules": 537,
+ "by_kind": {
+  "data-model": 25,
+  "state": 49,
+  "integration": 57,
+  "validation": 112,
+  "defaulting": 105,
+  "naming": 1,
+  "permission": 25,
+  "calculation": 119,
+  "report": 5,
+  "automation": 18,
+  "posting": 21
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 526,
+  "medium": 11
+ },
+ "dispositions": 1,
+ "by_disposition": {
+  "external-io-wrapper": 1
+ },
+ "must_cover_defs": 261,
+ "defs_cited_by_rules": 260,
+ "defs_uncovered": 0,
+ "throw_sites": 134,
+ "throws_uncovered": 0,
+ "doctypes": 25,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.4,
+ "citations": 1257,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

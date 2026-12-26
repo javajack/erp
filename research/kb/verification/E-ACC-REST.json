@@ -1,0 +1,51 @@
+{
+ "package": "E-ACC-REST",
+ "source": "erpnext",
+ "rules": 98,
+ "by_kind": {
+  "permission": 8,
+  "validation": 15,
+  "defaulting": 12,
+  "state": 7,
+  "report": 5,
+  "integration": 4,
+  "automation": 9,
+  "calculation": 19,
+  "data-model": 18,
+  "naming": 1
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 95,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 30,
+ "defs_cited_by_rules": 21,
+ "defs_uncovered": 9,
+ "throw_sites": 13,
+ "throws_uncovered": 0,
+ "doctypes": 19,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 311,
+ "verifier_version": 2,
+ "errors": 1,
+ "warnings": [],
+ "error_list": [
+  "E-ACC-REST: narrative file missing"
+ ],
+ "uncovered_defs": [
+  "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py::ProcessDeferredAccounting.on_cancel:74-82",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.create_customer:8-40",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.create_supplier:42-54",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.create_company:66-152",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.enable_advance_as_liability:154-159",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.disable_advance_as_liability:161-165",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.create_usd_receivable_account:173-193",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.create_usd_payable_account:195-215",
+  "erpnext/accounts/test/accounts_mixin.py::AccountsTestMixin.clear_old_entries:217-231"
+ ],
+ "uncovered_throws": []
+}

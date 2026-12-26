@@ -1,0 +1,40 @@
+{
+ "package": "E-STK-LEDGER",
+ "source": "erpnext",
+ "rules": 496,
+ "by_kind": {
+  "defaulting": 46,
+  "integration": 81,
+  "validation": 73,
+  "permission": 20,
+  "calculation": 126,
+  "state": 99,
+  "data-model": 13,
+  "automation": 21,
+  "posting": 10,
+  "naming": 2,
+  "report": 5
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 487,
+  "medium": 9
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 383,
+ "defs_cited_by_rules": 383,
+ "defs_uncovered": 0,
+ "throw_sites": 73,
+ "throws_uncovered": 0,
+ "doctypes": 6,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1861,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

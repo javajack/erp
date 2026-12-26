@@ -1,0 +1,2463 @@
+{
+ "summary": {
+  "slug": "14-hr-payroll-products-india",
+  "claims": 245,
+  "unparseable_lines": 0,
+  "unique_urls": 245,
+  "counts": {
+   "exact": 245
+  }
+ },
+ "results": [
+  {
+   "id": "14-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/payroll-software"
+  },
+  {
+   "id": "14-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/payroll-compliance"
+  },
+  {
+   "id": "14-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/payroll-processing"
+  },
+  {
+   "id": "14-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/hr-software"
+  },
+  {
+   "id": "14-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/workforce-management-software"
+  },
+  {
+   "id": "14-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/hr-workflow-automation"
+  },
+  {
+   "id": "14-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.keka.com/pricing"
+  },
+  {
+   "id": "14-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/employee-onboarding-software"
+  },
+  {
+   "id": "14-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developers.keka.com/docs/getting-started-with-webhooks"
+  },
+  {
+   "id": "14-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developers.keka.com/reference/get_payroll-salaries"
+  },
+  {
+   "id": "14-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/"
+  },
+  {
+   "id": "14-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/marketplace"
+  },
+  {
+   "id": "14-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.greythr.com/payroll-software/"
+  },
+  {
+   "id": "14-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.greythr.com/leave-management-software/"
+  },
+  {
+   "id": "14-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.greythr.com/attendance-management-software/"
+  },
+  {
+   "id": "14-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/pricing/"
+  },
+  {
+   "id": "14-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/statutory-compliance-reports/generate-statutory-compliance-reports/"
+  },
+  {
+   "id": "14-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/know-more-greythr/feature-comparison-starter-essential/"
+  },
+  {
+   "id": "14-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/calculate-process-employee-arrears/"
+  },
+  {
+   "id": "14-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/manage-employee-lop-days/"
+  },
+  {
+   "id": "14-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/greythr-integrations/deliver-jv-files-sftp-greythr"
+  },
+  {
+   "id": "14-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/lock-payroll-release-payslips/"
+  },
+  {
+   "id": "14-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/supplementary-payroll-greythr"
+  },
+  {
+   "id": "14-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.greythr.com/"
+  },
+  {
+   "id": "14-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/epf-wage-ceiling-increase/"
+  },
+  {
+   "id": "14-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/pf-kyc-mapping-guide/"
+  },
+  {
+   "id": "14-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/payroll/manage-employee-loans/"
+  },
+  {
+   "id": "14-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/workflows-use-cases/employee-confirmation-process-guide/"
+  },
+  {
+   "id": "14-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/employee-settings/configure-employee-probation-period/"
+  },
+  {
+   "id": "14-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/greythr-integrations/integrate-greythr-tally-api/"
+  },
+  {
+   "id": "14-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/statutory-compliance-reports/code-on-wages-2019-guide/"
+  },
+  {
+   "id": "14-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/pricing/"
+  },
+  {
+   "id": "14-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/whats-new/"
+  },
+  {
+   "id": "14-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/employees-onboarding/"
+  },
+  {
+   "id": "14-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/payroll-processing/"
+  },
+  {
+   "id": "14-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/features/employee-self-service-portal/"
+  },
+  {
+   "id": "14-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/payroll-compliance/"
+  },
+  {
+   "id": "14-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/mobile-apps/"
+  },
+  {
+   "id": "14-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/pay-runs/"
+  },
+  {
+   "id": "14-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/set-statutory-components.html"
+  },
+  {
+   "id": "14-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/automation/workflow-actions/webhooks.html"
+  },
+  {
+   "id": "14-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/automation/workflow-logs.html"
+  },
+  {
+   "id": "14-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/configure-approvals.html"
+  },
+  {
+   "id": "14-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/pay-groups.html"
+  },
+  {
+   "id": "14-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/record-locking.html"
+  },
+  {
+   "id": "14-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/integrations/integrations-books.html"
+  },
+  {
+   "id": "14-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/employees/"
+  },
+  {
+   "id": "14-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/employees/employee-exits.html"
+  },
+  {
+   "id": "14-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/employees/rehire-employees.html"
+  },
+  {
+   "id": "14-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/integrations/integrations-people.html"
+  },
+  {
+   "id": "14-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/set-salary-components.html"
+  },
+  {
+   "id": "14-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/settings/set-pay-schedule.html"
+  },
+  {
+   "id": "14-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/pricing-comparison/"
+  },
+  {
+   "id": "14-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/kb/employer/direct-deposit/edit-payment-details.html"
+  },
+  {
+   "id": "14-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/pay-runs/salary-withhold.html"
+  },
+  {
+   "id": "14-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/approvals/salary-revision.html"
+  },
+  {
+   "id": "14-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/it-declaration.html"
+  },
+  {
+   "id": "14-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/poi.html"
+  },
+  {
+   "id": "14-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/loans/"
+  },
+  {
+   "id": "14-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/payroll-faq/"
+  },
+  {
+   "id": "14-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/kb/employer/general/how-to-add-vpf.html"
+  },
+  {
+   "id": "14-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/leave-and-attendance/holiday.html"
+  },
+  {
+   "id": "14-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/leave-and-attendance/leave-types.html"
+  },
+  {
+   "id": "14-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/leave-and-attendance/manage-attendance.html"
+  },
+  {
+   "id": "14-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/leave-and-attendance/preferences.html"
+  },
+  {
+   "id": "14-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/ai-assistant-in-zoho-payroll/"
+  },
+  {
+   "id": "14-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/integrations/integrations-expense.html"
+  },
+  {
+   "id": "14-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/kb/employer/employees/assign-salary-structure-employee.html"
+  },
+  {
+   "id": "14-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/kb/employer/settings/monthly-ctc-differs-from-components.html"
+  },
+  {
+   "id": "14-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/payroll/help/employer/employees/leave-and-attendance.html"
+  },
+  {
+   "id": "14-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/payroll/"
+  },
+  {
+   "id": "14-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/people/zohopeople-pricing.html"
+  },
+  {
+   "id": "14-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/people/attendance-management-system.html"
+  },
+  {
+   "id": "14-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/people/api/attendance-shift-details.html"
+  },
+  {
+   "id": "14-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/people/whats-new.html"
+  },
+  {
+   "id": "14-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/payroll/"
+  },
+  {
+   "id": "14-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/payroll/hr-software/"
+  },
+  {
+   "id": "14-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/payroll/payroll-processing/"
+  },
+  {
+   "id": "14-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/payroll/payroll-compliance/"
+  },
+  {
+   "id": "14-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/payroll/leave-management-system/"
+  },
+  {
+   "id": "14-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/statutory-compliance"
+  },
+  {
+   "id": "14-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/account?preferred-country=US"
+  },
+  {
+   "id": "14-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/plans"
+  },
+  {
+   "id": "14-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/provident-fund"
+  },
+  {
+   "id": "14-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/professional-tax"
+  },
+  {
+   "id": "14-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/esi"
+  },
+  {
+   "id": "14-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/changelog"
+  },
+  {
+   "id": "14-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/payroll-payouts"
+  },
+  {
+   "id": "14-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/salary"
+  },
+  {
+   "id": "14-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/execute-payroll"
+  },
+  {
+   "id": "14-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/compensation/flexi-benefits"
+  },
+  {
+   "id": "14-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/payroll/slack/"
+  },
+  {
+   "id": "14-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/payroll/pricing/"
+  },
+  {
+   "id": "14-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll"
+  },
+  {
+   "id": "14-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payroll/faqs"
+  },
+  {
+   "id": "14-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://darwinbox.com/products/payroll"
+  },
+  {
+   "id": "14-097",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://darwinbox.com/en-us/products/payroll/payroll-for-india"
+  },
+  {
+   "id": "14-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://darwinbox.com/"
+  },
+  {
+   "id": "14-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://hrone.cloud/pricing/"
+  },
+  {
+   "id": "14-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://hrone.cloud/hr-software/payroll/"
+  },
+  {
+   "id": "14-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://hrone.cloud/hr-software/leave-management/"
+  },
+  {
+   "id": "14-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://hrone.cloud/hr-software/attendance/"
+  },
+  {
+   "id": "14-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.pockethrms.com/pricing/"
+  },
+  {
+   "id": "14-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/attendance-management-system/"
+  },
+  {
+   "id": "14-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/leave-management-system/"
+  },
+  {
+   "id": "14-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/employee-self-service-portal/"
+  },
+  {
+   "id": "14-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/payroll-software/"
+  },
+  {
+   "id": "14-108",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/employee-fnf-settlement/"
+  },
+  {
+   "id": "14-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/integrations-overview/"
+  },
+  {
+   "id": "14-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.pockethrms.com/"
+  },
+  {
+   "id": "14-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://kredily.com/pricing/"
+  },
+  {
+   "id": "14-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://kredily.com/payroll-software/"
+  },
+  {
+   "id": "14-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://kredily.com/attendance-management-system/"
+  },
+  {
+   "id": "14-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://kredily.com/leave-management/"
+  },
+  {
+   "id": "14-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://kredily.com/"
+  },
+  {
+   "id": "14-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://factohr.com/attendance-management-system/"
+  },
+  {
+   "id": "14-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://factohr.com/payroll-software/"
+  },
+  {
+   "id": "14-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://factohr.com/leave-management-system/"
+  },
+  {
+   "id": "14-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://factohr.com/hr-software/"
+  },
+  {
+   "id": "14-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://factohr.com/plans/"
+  },
+  {
+   "id": "14-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://factohr.com/payroll-compliance/"
+  },
+  {
+   "id": "14-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://sumhr.com/pricing-signup/"
+  },
+  {
+   "id": "14-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://sumhr.com/attendance-management-system"
+  },
+  {
+   "id": "14-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://sumhr.com/payroll-software/"
+  },
+  {
+   "id": "14-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://saralpaypack.com/desktop-pricing/"
+  },
+  {
+   "id": "14-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://saralpaypack.com/payroll-software/"
+  },
+  {
+   "id": "14-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://saral.pro/payroll-software/"
+  },
+  {
+   "id": "14-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://saral.pro/payroll-software-in-bangalore/"
+  },
+  {
+   "id": "14-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://spinetechnologies.com/payroll-and-compliance/"
+  },
+  {
+   "id": "14-130",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://spinetechnologies.com/core-hris/"
+  },
+  {
+   "id": "14-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://spinetechnologies.com/employee-self-service/"
+  },
+  {
+   "id": "14-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://spinetechnologies.com/hrsuite/"
+  },
+  {
+   "id": "14-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/payroll-features-of-tally-erp-tally/"
+  },
+  {
+   "id": "14-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/provident-fund-reports/payroll-e-challan-returns-tally/"
+  },
+  {
+   "id": "14-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/monthly-statement-esi-tally/"
+  },
+  {
+   "id": "14-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/professional-tax-statement-tally/"
+  },
+  {
+   "id": "14-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/income-tax-form-24q-tally/"
+  },
+  {
+   "id": "14-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/income-tax-form-16-tally/"
+  },
+  {
+   "id": "14-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/income-tax-form-12-ba-tally/"
+  },
+  {
+   "id": "14-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/income-tax-declarations-tally/"
+  },
+  {
+   "id": "14-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/payroll-create-employees-tally/"
+  },
+  {
+   "id": "14-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/payroll-reports/all-employees-report-payroll-tally/"
+  },
+  {
+   "id": "14-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/payroll/payroll-faq/"
+  },
+  {
+   "id": "14-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/payroll-reports/"
+  },
+  {
+   "id": "14-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/hrxpert/about-us.html"
+  },
+  {
+   "id": "14-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/hrxpert/features.html"
+  },
+  {
+   "id": "14-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/hrxpert/products.html"
+  },
+  {
+   "id": "14-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/hrxpert/index.html"
+  },
+  {
+   "id": "14-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/how-to-process-payroll-for-employees-in-busy-answerid-65784/"
+  },
+  {
+   "id": "14-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/how-are-monthly-salaries-calculated-including-leaves-and-other-deductions-answerid-59688/"
+  },
+  {
+   "id": "14-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/how-to-setup-payroll-and-process-salaries-in-busy-answerid-63047/"
+  },
+  {
+   "id": "14-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/busy-software-products/"
+  },
+  {
+   "id": "14-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/features/enterprise/25/"
+  },
+  {
+   "id": "14-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/features/enterprise/9/"
+  },
+  {
+   "id": "14-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/features/enterprise/5/"
+  },
+  {
+   "id": "14-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/professional-tax"
+  },
+  {
+   "id": "14-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/employee-state-insurance"
+  },
+  {
+   "id": "14-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/labour-welfare-fund"
+  },
+  {
+   "id": "14-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/employee-provident-fund"
+  },
+  {
+   "id": "14-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/tax-regime-selector"
+  },
+  {
+   "id": "14-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/reports"
+  },
+  {
+   "id": "14-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/multi-company-settings"
+  },
+  {
+   "id": "14-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/tds-filing"
+  },
+  {
+   "id": "14-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/syncing-tds-challans"
+  },
+  {
+   "id": "14-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/salary-component"
+  },
+  {
+   "id": "14-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/payroll-entry"
+  },
+  {
+   "id": "14-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/payroll-correction"
+  },
+  {
+   "id": "14-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/working-days-calculation-in-the-salary-slip"
+  },
+  {
+   "id": "14-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/leave-management/help-articles/how-do-i-set-up-carry-forward-and-expiry-of-unused-leave"
+  },
+  {
+   "id": "14-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/payroll-settings"
+  },
+  {
+   "id": "14-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/auto-attendance"
+  },
+  {
+   "id": "14-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/hr/leave-management/holiday-list-assignment"
+  },
+  {
+   "id": "14-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/leave-encashment"
+  },
+  {
+   "id": "14-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/salary-structure-assignment"
+  },
+  {
+   "id": "14-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/additional-salary"
+  },
+  {
+   "id": "14-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/india-payroll/introduction"
+  },
+  {
+   "id": "14-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/integrating-frappe-hr-with-biometric-attendance-devices"
+  },
+  {
+   "id": "14-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/compensatory-leave-request"
+  },
+  {
+   "id": "14-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/overtime"
+  },
+  {
+   "id": "14-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/arrears"
+  },
+  {
+   "id": "14-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/reports/salary-payments-via-ecs"
+  },
+  {
+   "id": "14-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/attendance-request"
+  },
+  {
+   "id": "14-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/leave-management/help-articles/leave-calculation-in-salary-slip"
+  },
+  {
+   "id": "14-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/applications/hr/payroll/payroll_localizations/india.html"
+  },
+  {
+   "id": "14-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/20.0/applications/hr/payroll/payroll_localizations/india.html"
+  },
+  {
+   "id": "14-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/saas-20.1/applications/hr/payroll/payroll_localizations/india.html"
+  },
+  {
+   "id": "14-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/saas-19.3/applications/hr/payroll/payroll_localizations/india.html"
+  },
+  {
+   "id": "14-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/keka/reviews"
+  },
+  {
+   "id": "14-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/keka-hris"
+  },
+  {
+   "id": "14-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?gl=US&hl=en_US&id=com.keka.xhr"
+  },
+  {
+   "id": "14-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/keka"
+  },
+  {
+   "id": "14-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/greythr/reviews"
+  },
+  {
+   "id": "14-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/greythr"
+  },
+  {
+   "id": "14-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?gl=us&hl=en&id=com.greytip.ghress"
+  },
+  {
+   "id": "14-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/greythr"
+  },
+  {
+   "id": "14-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/zoho-payroll/reviews"
+  },
+  {
+   "id": "14-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/zoho-payroll"
+  },
+  {
+   "id": "14-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?id=com.zoho.payroll&gl=in"
+  },
+  {
+   "id": "14-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/zoho-payroll"
+  },
+  {
+   "id": "14-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/zoho-people/reviews"
+  },
+  {
+   "id": "14-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/zoho-people"
+  },
+  {
+   "id": "14-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?id=com.zoho.people&hl=en_IN"
+  },
+  {
+   "id": "14-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/zoho-people"
+  },
+  {
+   "id": "14-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/razorpayx-payroll/reviews"
+  },
+  {
+   "id": "14-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/razorpayx-payroll"
+  },
+  {
+   "id": "14-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/darwinbox-hr"
+  },
+  {
+   "id": "14-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?id=com.darwinbox.darwinbox&hl=en_IN"
+  },
+  {
+   "id": "14-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/hrone/reviews"
+  },
+  {
+   "id": "14-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?id=com.hrone.android&hl=en_IN"
+  },
+  {
+   "id": "14-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/hrone"
+  },
+  {
+   "id": "14-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/pocket-hrms/reviews"
+  },
+  {
+   "id": "14-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/pocket-hrms"
+  },
+  {
+   "id": "14-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?id=com.pocket.hrms&hl=en_IN"
+  },
+  {
+   "id": "14-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/pocket-hrms"
+  },
+  {
+   "id": "14-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/kredily/reviews"
+  },
+  {
+   "id": "14-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/kredily"
+  },
+  {
+   "id": "14-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/factohr/reviews"
+  },
+  {
+   "id": "14-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/factohr"
+  },
+  {
+   "id": "14-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://play.google.com/store/apps/details?id=com.hrplug.ess&hl=en_IN"
+  },
+  {
+   "id": "14-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/sumhr/reviews"
+  },
+  {
+   "id": "14-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/sumhr"
+  },
+  {
+   "id": "14-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/saral-paypack/reviews"
+  },
+  {
+   "id": "14-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/spine-hr/reviews"
+  },
+  {
+   "id": "14-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/spine-hr"
+  },
+  {
+   "id": "14-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/4615"
+  },
+  {
+   "id": "14-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/5138"
+  },
+  {
+   "id": "14-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/3491"
+  },
+  {
+   "id": "14-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/3698"
+  },
+  {
+   "id": "14-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/5137"
+  },
+  {
+   "id": "14-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/5057"
+  },
+  {
+   "id": "14-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/3548"
+  },
+  {
+   "id": "14-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/4531"
+  },
+  {
+   "id": "14-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/3839"
+  },
+  {
+   "id": "14-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/3859"
+  },
+  {
+   "id": "14-235",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/3298"
+  },
+  {
+   "id": "14-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/2479"
+  },
+  {
+   "id": "14-237",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/1758"
+  },
+  {
+   "id": "14-238",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/4367"
+  },
+  {
+   "id": "14-239",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/4413"
+  },
+  {
+   "id": "14-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://github.com/frappe/hrms/issues/4903"
+  },
+  {
+   "id": "14-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/factohr"
+  },
+  {
+   "id": "14-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/saral-paypack"
+  },
+  {
+   "id": "14-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.keka.com/keka-ai"
+  },
+  {
+   "id": "14-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.greythr.com/greythr-mcp/"
+  },
+  {
+   "id": "14-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.greythr.com/help-admin/new-releases/connect-greythr-to-claude-chatgpt-mcp-connector/"
+  }
+ ]
+}

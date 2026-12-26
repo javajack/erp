@@ -1,0 +1,40 @@
+{
+ "package": "H-PAY-RUN-TAX",
+ "source": "hrms",
+ "rules": 612,
+ "by_kind": {
+  "permission": 37,
+  "automation": 17,
+  "defaulting": 54,
+  "validation": 55,
+  "calculation": 98,
+  "integration": 12,
+  "posting": 9,
+  "state": 32,
+  "report": 40,
+  "data-model": 244,
+  "naming": 14
+ },
+ "india_specific": 19,
+ "confidence": {
+  "high": 609,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 199,
+ "defs_cited_by_rules": 199,
+ "defs_uncovered": 0,
+ "throw_sites": 56,
+ "throws_uncovered": 0,
+ "doctypes": 28,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1712,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

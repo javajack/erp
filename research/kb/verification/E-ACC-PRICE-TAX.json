@@ -1,0 +1,39 @@
+{
+ "package": "E-ACC-PRICE-TAX",
+ "source": "erpnext",
+ "rules": 516,
+ "by_kind": {
+  "data-model": 119,
+  "permission": 27,
+  "naming": 5,
+  "validation": 97,
+  "integration": 72,
+  "defaulting": 49,
+  "calculation": 68,
+  "state": 65,
+  "automation": 5,
+  "posting": 9
+ },
+ "india_specific": 7,
+ "confidence": {
+  "high": 512,
+  "medium": 4
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 203,
+ "defs_cited_by_rules": 203,
+ "defs_uncovered": 0,
+ "throw_sites": 89,
+ "throws_uncovered": 0,
+ "doctypes": 32,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1088,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

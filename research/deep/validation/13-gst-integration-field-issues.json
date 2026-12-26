@@ -1,0 +1,4453 @@
+{
+ "summary": {
+  "slug": "13-gst-integration-field-issues",
+  "claims": 444,
+  "unparseable_lines": 0,
+  "unique_urls": 143,
+  "counts": {
+   "exact": 444
+  }
+ },
+ "results": [
+  {
+   "id": "13-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/irn-generation-error/"
+  },
+  {
+   "id": "13-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/duplicate-irn-error/"
+  },
+  {
+   "id": "13-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-address-length/#invalid-address-1"
+  },
+  {
+   "id": "13-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/gstin-inactive-or-cancelled/"
+  },
+  {
+   "id": "13-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/company-invalid-gstin/"
+  },
+  {
+   "id": "13-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/state-field-required/"
+  },
+  {
+   "id": "13-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/update-uqc-in-unit/"
+  },
+  {
+   "id": "13-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-bill-from-location"
+  },
+  {
+   "id": "13-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-hsn-sac-and-description/#hsn-code-mandatory"
+  },
+  {
+   "id": "13-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-hsn-sac-and-description/#mismatch-hsn-and-supply"
+  },
+  {
+   "id": "13-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-hsn-sac-and-description/#hsn-code-invalid"
+  },
+  {
+   "id": "13-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/field-rounding-off-amount-error/"
+  },
+  {
+   "id": "13-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/mismatch-in-field-doc-no/#field-doc-no-mismatch"
+  },
+  {
+   "id": "13-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/assessable-amount-error/"
+  },
+  {
+   "id": "13-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-product-description"
+  },
+  {
+   "id": "13-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-doc-date/"
+  },
+  {
+   "id": "13-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-transin-value/"
+  },
+  {
+   "id": "13-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/field-transport-document-number-mismatch/"
+  },
+  {
+   "id": "13-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/field-legal-name-error/"
+  },
+  {
+   "id": "13-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/e-invoice-option-disabled/"
+  },
+  {
+   "id": "13-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/cancel-the-current-e-invoice-generation-request-done-in-the-e-invoice1-portal/"
+  },
+  {
+   "id": "13-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/sezwop-transaction-error/"
+  },
+  {
+   "id": "13-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/gstin-state-code-mismatch-error/#supplier-gstin-state-code-mismatch"
+  },
+  {
+   "id": "13-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/irn-details-cannot-be-provided/"
+  },
+  {
+   "id": "13-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-from-pincode-or-to-pincode/"
+  },
+  {
+   "id": "13-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/valid-distance-for-same-pincode/"
+  },
+  {
+   "id": "13-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-consignee-gstin/"
+  },
+  {
+   "id": "13-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/incorrect-pin-to-pin-distance/#distance-between-pincode-high-or-low"
+  },
+  {
+   "id": "13-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-login-credentials/"
+  },
+  {
+   "id": "13-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/gstin-not-registered/"
+  },
+  {
+   "id": "13-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/document-type-or-sub-type-errors/#invalid-sub-supply-type"
+  },
+  {
+   "id": "13-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/document-type-or-sub-type-errors/#invalid-supply-type"
+  },
+  {
+   "id": "13-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/document-type-or-sub-type-errors/#doc-type-mismatch"
+  },
+  {
+   "id": "13-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-or-missing-pin-code/"
+  },
+  {
+   "id": "13-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-transporter-mode-or-date/#invalid-transporter-mode"
+  },
+  {
+   "id": "13-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/invalid-transporter-mode-or-date/#invalid-transporter-date"
+  },
+  {
+   "id": "13-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/ewb-extension-distance-error/"
+  },
+  {
+   "id": "13-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/duplicate-ewb-error/"
+  },
+  {
+   "id": "13-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/blocked-gstin/#consignor-gstin-blocked"
+  },
+  {
+   "id": "13-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/multiple-vouchers-errors/#update-transporter-id-not-applicable"
+  },
+  {
+   "id": "13-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/multiple-vouchers-errors/#update-part-b-not-applicable"
+  },
+  {
+   "id": "13-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/multiple-vouchers-errors/#cancel-ewb-not-applicable"
+  },
+  {
+   "id": "13-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/sandbox-access-error/"
+  },
+  {
+   "id": "13-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/error-820/"
+  },
+  {
+   "id": "13-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/ims-errors-and-resolutions/"
+  },
+  {
+   "id": "13-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/3253"
+  },
+  {
+   "id": "13-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/4044"
+  },
+  {
+   "id": "13-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/4289"
+  },
+  {
+   "id": "13-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/3677"
+  },
+  {
+   "id": "13-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/2646"
+  },
+  {
+   "id": "13-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/3730"
+  },
+  {
+   "id": "13-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/2648"
+  },
+  {
+   "id": "13-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/e-invoicing/tax-treatment-not-applicable.html"
+  },
+  {
+   "id": "13-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/e-invoicing/irn-update-in-zoho-books.html"
+  },
+  {
+   "id": "13-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/gst/convert-voided-invoice-to-draft.html"
+  },
+  {
+   "id": "13-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/gst/transactions-shown-as-missing-in-zoho-books.html"
+  },
+  {
+   "id": "13-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/e-invoicing/transaction-missing-in-gst-portal.html"
+  },
+  {
+   "id": "13-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/e-invoicing/einvoicing-not-enabled-customer.html"
+  },
+  {
+   "id": "13-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://einv-apisandbox.nic.in/NoteonTopErrors.html"
+  },
+  {
+   "id": "13-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://einv-apisandbox.nic.in/NoteonTopErrors.html"
+  },
+  {
+   "id": "13-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://einv-apisandbox.nic.in/NoteonTopErrors.html"
+  },
+  {
+   "id": "13-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/4044"
+  },
+  {
+   "id": "13-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-097",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-108",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-130",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/api-error-codes-list.html"
+  },
+  {
+   "id": "13-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "13-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "13-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "13-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/pre-requisites.html"
+  },
+  {
+   "id": "13-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/pre-requisites.html"
+  },
+  {
+   "id": "13-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/on-boarding-process.html"
+  },
+  {
+   "id": "13-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/on-boarding-process.html"
+  },
+  {
+   "id": "13-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/on-boarding-process.html"
+  },
+  {
+   "id": "13-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/authenticationV1.03.html"
+  },
+  {
+   "id": "13-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/authenticationV1.03.html"
+  },
+  {
+   "id": "13-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/authenticationV1.03.html"
+  },
+  {
+   "id": "13-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://gstzen.in/a/gst-government-portal-api-faq.html"
+  },
+  {
+   "id": "13-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/cancel-irn.html"
+  },
+  {
+   "id": "13-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-235",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-237",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-238",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-239",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/extend-validity.html"
+  },
+  {
+   "id": "13-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_metrorail_advisory.pdf"
+  },
+  {
+   "id": "13-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "13-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760531580_293%20Advisory%20Time%20Limit%20for%20Reporting%20e%20Invoice%20on%20the%20IRP%20Portal%20%20Lowering%20of%20Threshold%20to%20AATO%2010%20Crores%20and%20Above.pdf"
+  },
+  {
+   "id": "13-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760531580_293%20Advisory%20Time%20Limit%20for%20Reporting%20e%20Invoice%20on%20the%20IRP%20Portal%20%20Lowering%20of%20Threshold%20to%20AATO%2010%20Crores%20and%20Above.pdf"
+  },
+  {
+   "id": "13-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "13-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760596521_352%20Advisory%20regarding%20non-editable%20of%20auto-populated%20liability%20in%20GSTR-3B.pdf"
+  },
+  {
+   "id": "13-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_no_14digits_advisory.pdf"
+  },
+  {
+   "id": "13-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/release-notes.html"
+  },
+  {
+   "id": "13-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors/"
+  },
+  {
+   "id": "13-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/applying-for-production-access/"
+  },
+  {
+   "id": "13-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/access-to-sandbox/"
+  },
+  {
+   "id": "13-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/access-to-sandbox/"
+  },
+  {
+   "id": "13-270",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/guides/developer-resources/rate_limits"
+  },
+  {
+   "id": "13-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/guides/developer-resources/rate_limits"
+  },
+  {
+   "id": "13-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cbic-gst.gov.in/pdf/Circular_Refund_146.pdf"
+  },
+  {
+   "id": "13-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cgstcustvmzone.gov.in/introduction-of-e-invoicing-facility-for-recipient-generated-self-invoices-under-reverse-charge-mechanism-for-domestic-supplies-from-unregistered-persons-rcmdom-and-import-of-services-rcmimp/"
+  },
+  {
+   "id": "13-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/authentication/generate_otp"
+  },
+  {
+   "id": "13-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-1/file/save"
+  },
+  {
+   "id": "13-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/common/gst_return_status"
+  },
+  {
+   "id": "13-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/common/gst_return_status"
+  },
+  {
+   "id": "13-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-1/file/file"
+  },
+  {
+   "id": "13-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-282",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-285",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_IFF.htm"
+  },
+  {
+   "id": "13-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/E-invoice_Advisory_GSTR-1_v3.pdf"
+  },
+  {
+   "id": "13-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/E-invoice_Advisory_GSTR-1_v3.pdf"
+  },
+  {
+   "id": "13-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "13-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "13-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/View_of_Inward_Supplies_Returns_1.htm"
+  },
+  {
+   "id": "13-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQ_gstr2b.htm"
+  },
+  {
+   "id": "13-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQ_gstr2b.htm"
+  },
+  {
+   "id": "13-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQ_gstr2b.htm"
+  },
+  {
+   "id": "13-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf"
+  },
+  {
+   "id": "13-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/revised_advisory_on_ims.pdf"
+  },
+  {
+   "id": "13-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-3b/overview"
+  },
+  {
+   "id": "13-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/itc_pending_ledger.pdf"
+  },
+  {
+   "id": "13-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "13-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_gstr9.htm"
+  },
+  {
+   "id": "13-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/inputtaxcredit/FAQs_itc04.htm"
+  },
+  {
+   "id": "13-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_IFF.htm"
+  },
+  {
+   "id": "13-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_IFF.htm"
+  },
+  {
+   "id": "13-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_IFF.htm"
+  },
+  {
+   "id": "13-319",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-1/overview"
+  },
+  {
+   "id": "13-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "13-321",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/gstr9cofflineutilitynew.pdf"
+  },
+  {
+   "id": "13-322",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/gstr9cofflineutilitynew.pdf"
+  },
+  {
+   "id": "13-323",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/authentication.html"
+  },
+  {
+   "id": "13-324",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/authenticationV1.03.html"
+  },
+  {
+   "id": "13-325",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-326",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-327",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/Get_IRNdetailsbyDocDetails.html"
+  },
+  {
+   "id": "13-328",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.04/Sync-GSTIN-Details-from-CP.html"
+  },
+  {
+   "id": "13-329",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-330",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-331",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-332",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-333",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_IFF.htm"
+  },
+  {
+   "id": "13-334",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/gstr9cofflineutilitynew.pdf"
+  },
+  {
+   "id": "13-335",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/revised_advisory_on_ims.pdf"
+  },
+  {
+   "id": "13-336",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760596521_352%20Advisory%20regarding%20non-editable%20of%20auto-populated%20liability%20in%20GSTR-3B.pdf"
+  },
+  {
+   "id": "13-337",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-3b/overview"
+  },
+  {
+   "id": "13-338",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/common/gst_return_status"
+  },
+  {
+   "id": "13-339",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-3b/itc_reclaim_closing_balance"
+  },
+  {
+   "id": "13-340",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-3b/rcm_closing_balance"
+  },
+  {
+   "id": "13-341",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_IFF.htm"
+  },
+  {
+   "id": "13-342",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/NoteonTopErrors.html"
+  },
+  {
+   "id": "13-343",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.mastersindia.co/gst-verification-api"
+  },
+  {
+   "id": "13-344",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.mastersindia.co/gst-verification-api/search-gstin"
+  },
+  {
+   "id": "13-345",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.mastersindia.co/gst-verification-api/e-invoice-status"
+  },
+  {
+   "id": "13-346",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.mastersindia.co/gst-verification-api/gstin-search-by-pan-v2"
+  },
+  {
+   "id": "13-347",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.mastersindia.co/gst-verification-api/track-return"
+  },
+  {
+   "id": "13-348",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.mastersindia.co/gst-verification-api/api-count"
+  },
+  {
+   "id": "13-349",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/taxpayersdashboard/Search_HSN_SAC_Tax_Rates_manual.htm"
+  },
+  {
+   "id": "13-350",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "13-351",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "13-352",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "13-353",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "13-354",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "13-355",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "13-356",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/invoiceuploadofflineutility.pdf"
+  },
+  {
+   "id": "13-357",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/invoiceuploadofflineutility.pdf"
+  },
+  {
+   "id": "13-358",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/ledgers/FAQs_negativeliabilitystatement.htm"
+  },
+  {
+   "id": "13-359",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/public-keys/"
+  },
+  {
+   "id": "13-360",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/public-keys/"
+  },
+  {
+   "id": "13-361",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/advisory-on-case-insensitivity-in-irn-generation-effective-june-1-2025/"
+  },
+  {
+   "id": "13-362",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/advisory-on-case-insensitivity-in-irn-generation-effective-june-1-2025/"
+  },
+  {
+   "id": "13-363",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/update-transporter.html"
+  },
+  {
+   "id": "13-364",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/update-transporter.html"
+  },
+  {
+   "id": "13-365",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/downloads/API-interoperableservices.pdf"
+  },
+  {
+   "id": "13-366",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Enhancement_of_Interoperable_EWB_Services.pdf"
+  },
+  {
+   "id": "13-367",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-368",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-369",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-370",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-371",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-372",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-373",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-374",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-375",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-376",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-377",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-378",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760596799_340%20Advisory%20on%20reporting%20values%20in%20Table%203.2%20of%20GSTR-3B.pdf"
+  },
+  {
+   "id": "13-379",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760529178_364%20Advisory%20on%20reporting%20values%20in%20Table%203.2%20of%20GSTR-3B.pdf"
+  },
+  {
+   "id": "13-380",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cgstcustvmzone.gov.in/returns-advisory-on-reporting-values-in-table-3-2-of-gstr-3b/"
+  },
+  {
+   "id": "13-381",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760529178_364%20Advisory%20on%20reporting%20values%20in%20Table%203.2%20of%20GSTR-3B.pdf"
+  },
+  {
+   "id": "13-382",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-383",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-384",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-385",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-386",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-387",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "13-388",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gsterrorandresolution/gstissuesandsuggestedsolutions.pdf"
+  },
+  {
+   "id": "13-389",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf"
+  },
+  {
+   "id": "13-390",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.caclubindia.com/forum/gst-portal-is-live-now-611496.asp"
+  },
+  {
+   "id": "13-391",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/2741"
+  },
+  {
+   "id": "13-392",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-393",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-394",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-395",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "13-396",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-397",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-398",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-399",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf"
+  },
+  {
+   "id": "13-400",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "13-401",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-402",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "13-403",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "13-404",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "13-405",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "13-406",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-13-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "13-407",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/10ct_eng.pdf"
+  },
+  {
+   "id": "13-408",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-78-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "13-409",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-70-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "13-410",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-411",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-412",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-413",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-414",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-415",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einv-apisandbox.nic.in/version1.03/generate-irn.html"
+  },
+  {
+   "id": "13-416",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/duplicate-irn-error/"
+  },
+  {
+   "id": "13-417",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/duplicate-ewb-error/"
+  },
+  {
+   "id": "13-418",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/update-uqc-in-unit/"
+  },
+  {
+   "id": "13-419",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://github.com/resilient-tech/india-compliance/issues/3253"
+  },
+  {
+   "id": "13-420",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/common/gst_return_status"
+  },
+  {
+   "id": "13-421",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-3b/overview"
+  },
+  {
+   "id": "13-422",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-3b/overview"
+  },
+  {
+   "id": "13-423",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-2b/document"
+  },
+  {
+   "id": "13-424",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-2b/regenerate_gstr_2b"
+  },
+  {
+   "id": "13-425",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-2b/gstr_2b_regeneration_status"
+  },
+  {
+   "id": "13-426",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-2b/gstr_2b_regeneration_status"
+  },
+  {
+   "id": "13-427",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "13-428",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/public/overview"
+  },
+  {
+   "id": "13-429",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/public/overview"
+  },
+  {
+   "id": "13-430",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/public/overview"
+  },
+  {
+   "id": "13-431",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/public/overview"
+  },
+  {
+   "id": "13-432",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/public/overview"
+  },
+  {
+   "id": "13-433",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/e-way-bill/overview"
+  },
+  {
+   "id": "13-434",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-2a/overview"
+  },
+  {
+   "id": "13-435",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-2a/overview"
+  },
+  {
+   "id": "13-436",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-9/overview"
+  },
+  {
+   "id": "13-437",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-9/overview"
+  },
+  {
+   "id": "13-438",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  },
+  {
+   "id": "13-439",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  },
+  {
+   "id": "13-440",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  },
+  {
+   "id": "13-441",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  },
+  {
+   "id": "13-442",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  },
+  {
+   "id": "13-443",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  },
+  {
+   "id": "13-444",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview"
+  }
+ ]
+}

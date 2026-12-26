@@ -1,0 +1,40 @@
+{
+ "package": "E-ACC-GL",
+ "source": "erpnext",
+ "rules": 381,
+ "by_kind": {
+  "data-model": 8,
+  "permission": 23,
+  "naming": 6,
+  "integration": 13,
+  "defaulting": 68,
+  "validation": 75,
+  "calculation": 59,
+  "state": 59,
+  "posting": 21,
+  "automation": 20,
+  "report": 29
+ },
+ "india_specific": 5,
+ "confidence": {
+  "high": 373,
+  "medium": 8
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 192,
+ "defs_cited_by_rules": 192,
+ "defs_uncovered": 0,
+ "throw_sites": 82,
+ "throws_uncovered": 0,
+ "doctypes": 2,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1258,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

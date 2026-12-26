@@ -1,0 +1,17 @@
+Package <PACKAGE-ID> (<title>) of a knowledge base of ERP business logic has been audited by an independent reviewer. Your job is to correct the package. The authoring rules are in research/kb/extracted/_queue/prompts/kb-<PACKAGE-ID>.md: read that file in full first; everything you write must follow it. Source code: sources/<source>/ (read-only; never execute it; no web).
+
+AUDIT RESULTS
+- research/kb/audits/<PACKAGE-ID>.audit.jsonl (one verdict per sampled rule, disposition and function) and research/kb/audits/<PACKAGE-ID>.audit.md (summary and error patterns).
+- research/kb/audits/<PACKAGE-ID>.audit-input.json (what was sampled).
+
+WHAT TO DO
+1. Every sampled rule whose verdict is not "faithful": re-read the cited code yourself. If the auditor is right, rewrite the rule (same id) so that it is correct and complete, with citations that show every detail. If you can show from the code that the auditor is wrong, leave the rule and say why.
+2. Every function finding with behaviours_missing: read the function and add a rule for each missing behaviour (new ids continuing the sequence).
+3. Every disposition the auditor disagreed with: replace it with proper rules.
+4. Completeness pass over the WHOLE package. The sample covered only part of it; assume the unsampled rules have the same proportion of faults. Go through research/kb/extracted/packages/<PACKAGE-ID>/defs.tsv function by function (every must_cover function). Read each function line by line beside the rules that cite it and check that every branch, guard, calculation step, write and call that changes data is stated in a rule, correctly. The details most often left out across packages were: rounding and precision at intermediate steps and on converted (company-currency) amounts, and which rounding method applies; exactly which document types or party types a branch applies to; settings that switch a behaviour on or off, including their defaults; values written back to child rows or to other documents as a side effect; what happens for returns, cancellations, amendments and zero, negative or missing values; conditions imposed by the caller (the function runs only when the caller decides so); how missing values are coerced; early exits; the filters, ordering and limits of every query whose result drives the outcome; and helper functions that decide the result but are described only by name. When a helper decides the result, open it, state what it does and cite it. Add, extend or correct rules until nothing material is missing or wrong. This step is the main part of the job; do not shorten it.
+5. Update research/kb/domains/<PACKAGE-ID>.md wherever it repeats something you corrected.
+6. Run  python3 -I research/kb/_tools/verify_rules.py <PACKAGE-ID>  until it prints RESULT PASS.
+7. Write research/kb/audits/<PACKAGE-ID>.corrections.jsonl, one line per audit finding: {"ref": "rule id or path::symbol", "audit_verdict": "...", "action": "corrected | rules-added | disputed | none-needed", "note": "...", "rule_ids": ["affected or new ids"]}, then one final line {"ref": "generalisation", "rules_rechecked": 0, "rules_changed": ["ids"], "note": "..."} with true counts.
+
+Do not edit the audit files, the tools or the checklists. Do not copy source code into your output.
+Reply with ONLY the JSON verdict {status, summary, artifacts, checks}; the summary must give: findings corrected, findings disputed, rules added, further rules changed in step 4, and the final verifier line.

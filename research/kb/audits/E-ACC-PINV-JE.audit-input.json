@@ -1,0 +1,4562 @@
+{
+ "package": "E-ACC-PINV-JE",
+ "round": 1,
+ "population": {
+  "rules": 648,
+  "money_rules": 108,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-PINV-JE-647",
+   "package": "E-ACC-PINV-JE",
+   "title": "Measure existing provisional balances",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:get_order_billing_provisional_reversals",
+   "statement": "Map selected receipt items and submitted receipt lines pointing to them to the original order details. Select other submitted invoice items matching either these receipt references or the order details. Prefer the order key from a matching receipt. Add invoice items with receipt detail to the booking set and keep those without receipt detail as order reversals. For these detail identifiers sum uncancelled credits less debits across the provisional account set, excluding the current voucher number.",
+   "conditions": [
+    "Use the grouped receipts from E-ACC-PINV-JE-644.",
+    "The other invoice must be submitted with a different name and at least one matching reference.",
+    "Only entries on the selected accounts with qualifying voucher details contribute."
+   ],
+   "steps": [
+    "Build the booking and order-only sets separately.",
+    "Aggregate the ledger net by voucher detail.",
+    "Sum booking nets by order and adjust for the current invoice as described in E-ACC-PINV-JE-648.",
+    "Negate each order-only net and sum by order, retaining the per-invoice-item amount for linked returns."
+   ],
+   "formula": "Detail balance = sum of credit less debit. Previously reversed value by order = sum of negated order-only invoice detail balances.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The receipt-link search for additional booking rows checks submission and the referenced row. It does not independently test a return flag."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.get_provisional_accounts",
+     "start": 1527,
+     "end": 1533,
+     "anchors": [
+      "get_order_billing_provisional_reversals",
+      "order_provisional_reversals"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "get_order_billing_provisional_reversals",
+     "start": 2218,
+     "end": 2245,
+     "anchors": [
+      "get_order_billing_provisional_reversals",
+      "po_detail"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "get_posted_provision",
+     "start": 2288,
+     "end": 2308,
+     "anchors": [
+      "get_posted_provision",
+      "booking_rows",
+      "reversed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "get_receipt_return_rows",
+     "start": 2328,
+     "end": 2334,
+     "anchors": [
+      "get_receipt_return_rows",
+      "purchase_receipt_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "get_other_invoice_rows",
+     "start": 2337,
+     "end": 2358,
+     "anchors": [
+      "get_other_invoice_rows",
+      "po_detail"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "get_provisional_balances",
+     "start": 2361,
+     "end": 2374,
+     "anchors": [
+      "get_provisional_balances",
+      "voucher_no",
+      "voucher_detail_no"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/test_purchase_receipt.py",
+     "symbol": "TestPurchaseReceipt.test_order_invoice_after_a_cancelled_one_reverses_only_the_open_provision"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/test_purchase_receipt.py",
+     "symbol": "TestPurchaseReceipt.test_order_invoice_clears_the_provision_of_returned_receipts"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-102",
+   "package": "E-ACC-PINV-JE",
+   "title": "Periodic adjustment",
+   "kind": "posting",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.journal_entry.journal_entry.JournalEntry.get_balance_for_periodic_accounting",
+   "statement": "Validate company and select stock accounts before clearing rows. For each account round stock less accounting balance at difference precision. Alert and skip zero. For positive amounts debit stock and credit periodic difference, reversing sides for negative amounts. Append absolute amounts in account currency.",
+   "conditions": [
+    "Validate company and select stock accounts before clearing rows.",
+    "For each account round stock less accounting balance at difference precision.",
+    "Alert and skip zero.",
+    "For positive amounts debit stock and credit periodic difference, reversing sides for negative amounts."
+   ],
+   "steps": [
+    "Validate company and select stock accounts before clearing rows.",
+    "For each account round stock less accounting balance at difference precision.",
+    "Alert and skip zero.",
+    "For positive amounts debit stock and credit periodic difference, reversing sides for negative amounts.",
+    "Append absolute amounts in account currency."
+   ],
+   "formula": "difference = round(stock balance \u2212 account balance, difference precision)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Stock for positive, difference for negative",
+     "credit": "Difference for positive, stock for negative",
+     "amount": "Absolute rounded gap",
+     "reversal": "Journal cancellation reverses posted rows"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The framework exposes this method to remote callers. Apply the documented permission checks on the server."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.get_balance_for_periodic_accounting",
+     "start": 228,
+     "end": 264,
+     "anchors": [
+      "get_stock_accounts_for_periodic_accounting",
+      "validate_company_for_periodic_accounting"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-254",
+   "package": "E-ACC-PINV-JE",
+   "title": "Transit sign",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:get_transit_stock_value",
+   "statement": "Only use a populated source on an internal transfer with rejected warehouse different from source. Missing stock difference or failing these conditions yields null. Preserve a numeric zero as available.",
+   "conditions": [
+    "Only use a populated source on an internal transfer with rejected warehouse different from source.",
+    "Missing stock difference or failing these conditions yields null."
+   ],
+   "steps": [
+    "Only use a populated source on an internal transfer with rejected warehouse different from source.",
+    "Missing stock difference or failing these conditions yields null.",
+    "Preserve a numeric zero as available."
+   ],
+   "formula": "Transit value = negative source warehouse stock difference.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A zero source difference is available for the transit calculation."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.get_transit_stock_value",
+     "start": 1671,
+     "end": 1683,
+     "anchors": [
+      "voucher_wise_stock_value",
+      "get_transit_stock_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_return_of_an_internal_transfer_invoice_that_rejected_everything"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-232",
+   "package": "E-ACC-PINV-JE",
+   "title": "Invoice dispatch",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "on_submit,on_cancel",
+   "statement": "Disable automatic outstanding updates for paid invoices or any write-off account. Submitted documents first cancel provisional entries, use supplied nonempty rows or build them and only for nonempty rows post without further merging, forwarding repost mode, then make the exchange journal. Cancellation outside repost cancels exchange journals and invokes invoice posting only if ledger rows exist. Cancelled posting reverses by voucher then cancels provisional entries. Finish by invoking supplier outstanding handling.",
+   "conditions": [
+    "Submitted documents first cancel provisional entries, use supplied nonempty rows or build them and only for nonempty rows post without further merging, forwarding repost mode, then make the exchange journal.",
+    "Cancellation outside repost cancels exchange journals and invokes invoice posting only if ledger rows exist."
+   ],
+   "steps": [
+    "Disable automatic outstanding updates for paid invoices or any write-off account.",
+    "Submitted documents first cancel provisional entries, use supplied nonempty rows or build them and only for nonempty rows post without further merging, forwarding repost mode, then make the exchange journal.",
+    "Cancellation outside repost cancels exchange journals and invokes invoice posting only if ledger rows exist.",
+    "Cancelled posting reverses by voucher then cancels provisional entries.",
+    "Finish by invoking supplier outstanding handling."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Invoice map",
+     "credit": "Invoice map",
+     "amount": "Mapped values",
+     "reversal": "Reverse voucher rows on cancellation"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_gl_entries",
+     "start": 1048,
+     "end": 1067,
+     "anchors": [
+      "make_exchange_gain_loss_journal",
+      "update_supplier_outstanding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.on_cancel",
+     "start": 2127,
+     "end": 2127,
+     "anchors": [
+      "make_gl_entries_on_cancel",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_gl_entries_on_cancel",
+     "start": 1988,
+     "end": 1996,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_gl_entries_on_cancel"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_gl_entries_without_perpetual_inventory"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_gain_loss_with_advance_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-084",
+   "package": "E-ACC-PINV-JE",
+   "title": "Fund loan",
+   "kind": "posting",
+   "applies_to": [
+    "Invoice Discounting"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.create_disbursement_entry",
+   "statement": "Return an unsaved company journal using default cost center. Debit bank for net proceeds and charges account only for nonzero charges. Credit short-term loan for full principal with discounting reference.",
+   "conditions": [
+    "Return an unsaved company journal using default cost center.",
+    "Debit bank for net proceeds and charges account only for nonzero charges.",
+    "Credit short-term loan for full principal with discounting reference."
+   ],
+   "steps": [
+    "Return an unsaved company journal using default cost center.",
+    "Debit bank for net proceeds and charges account only for nonzero charges.",
+    "Credit short-term loan for full principal with discounting reference."
+   ],
+   "formula": "Bank debit = `total_amount` \u2212 `bank_charges`",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Bank and charges",
+     "credit": "Short-term loan",
+     "amount": "Account currency principal",
+     "reversal": "An unsaved journal is returned. Journal cancellation after submission is covered by E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The framework exposes this method to remote callers. Apply the documented permission checks on the server."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "InvoiceDiscounting.create_disbursement_entry",
+     "start": 190,
+     "end": 225,
+     "anchors": [
+      "credit_in_account_currency",
+      "create_disbursement_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "InvoiceDiscounting.create_disbursement_entry",
+     "start": 253,
+     "end": 253,
+     "anchors": [
+      "return"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_disbursed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-132",
+   "package": "E-ACC-PINV-JE",
+   "title": "Reference accumulation",
+   "kind": "calculation",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Clear an orphan reference name or type. For complete sales and purchase invoice or order references aggregate by name alone, retaining the last account and type. Deferred Revenue and Deferred Expense initialize totals but add nothing.",
+   "conditions": [],
+   "steps": [
+    "Clear an orphan reference name or type.",
+    "For complete sales and purchase invoice or order references aggregate by name alone, retaining the last account and type.",
+    "Deferred Revenue and Deferred Expense initialize totals but add nothing."
+   ],
+   "formula": "Sum `credit_in_account_currency` for sales or `debit_in_account_currency` for purchases.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Two reference types sharing a name can contribute to the same aggregate."
+   ],
+   "porting_notes": [
+    "Keys omit reference type. Identical names across different document types collide."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.validate_reference_doc",
+     "start": 782,
+     "end": 805,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.validate_reference_doc",
+     "start": 820,
+     "end": 828,
+     "anchors": [
+      "reference_accounts",
+      "reference_totals"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_jv_against_sales_order"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_jv_against_purchase_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-087",
+   "package": "E-ACC-PINV-JE",
+   "title": "Early settlement",
+   "kind": "posting",
+   "applies_to": [
+    "Invoice Discounting"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.close_loan",
+   "statement": "Only with loan end strictly after today reread each sales invoice. For positive current outstanding add customer rows referencing discounting with default cost center. At maturity or later omit this transfer entirely.",
+   "conditions": [
+    "Only with loan end strictly after today reread each sales invoice.",
+    "For positive current outstanding add customer rows referencing discounting with default cost center."
+   ],
+   "steps": [
+    "Only with loan end strictly after today reread each sales invoice.",
+    "For positive current outstanding add customer rows referencing discounting with default cost center.",
+    "At maturity or later omit this transfer entirely."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Unpaid receivable",
+     "credit": "Discounted receivable",
+     "amount": "Current outstanding in account currencies",
+     "reversal": "An unsaved journal is returned. Journal cancellation after submission is covered by E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "Settlement on the maturity date omits the receivable transfer."
+   ],
+   "porting_notes": [
+    "The framework exposes this method to remote callers. Apply the documented permission checks on the server."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "InvoiceDiscounting.close_loan",
+     "start": 256,
+     "end": 260,
+     "anchors": [
+      "voucher_type",
+      "Discounting"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "InvoiceDiscounting.close_loan",
+     "start": 282,
+     "end": 314,
+     "anchors": [
+      "accounts_receivable_discounted",
+      "credit_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_close_after_loan_period"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_close_after_loan_period_after_inv_payment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_close_before_loan_period"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-062",
+   "package": "E-ACC-PINV-JE",
+   "title": "Ordinary valuation",
+   "kind": "calculation",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "called-by:calculate_new_account_balance",
+   "statement": "Process unflagged balances first. Use base divided by account balance as current rate, falling back to zero on a zero divisor. Fetch account-to-company rate for posting date and preserve foreign balance. Multiply that balance by the new rate and subtract old base after rounding each base figure at the new base field's company-currency precision.",
+   "conditions": [
+    "Multiply that balance by the new rate and subtract old base after rounding each base figure at the new base field's company-currency precision."
+   ],
+   "steps": [
+    "Process unflagged balances first.",
+    "Use base divided by account balance as current rate, falling back to zero on a zero divisor.",
+    "Fetch account-to-company rate for posting date and preserve foreign balance.",
+    "Multiply that balance by the new rate and subtract old base after rounding each base figure at the new base field's company-currency precision."
+   ],
+   "formula": "`gain_loss` = round(`balance_in_account_currency` \u00d7 `new_exchange_rate`) \u2212 round(balance)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py",
+     "symbol": "ExchangeRateRevaluation.calculate_new_account_balance",
+     "start": 275,
+     "end": 308,
+     "anchors": [
+      "new_balance_in_account_currency",
+      "calculate_new_account_balance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/test_exchange_rate_revaluation.py",
+     "symbol": "TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-251",
+   "package": "E-ACC-PINV-JE",
+   "title": "Indirect provision reversal",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_provisional_gl_entry",
+   "statement": "Without direct receipt use allocated order receipt quantities keyed by invoice row. Negative invoice quantities release allocations with a restoration factor and others consume with an open factor. Skip scaled allocations rounding to zero at nine places. Negate provisional credit and receipt expense debit at invoice date with invoice detail and explicit receipt detail for expense lookup. Rules E-ACC-PINV-JE-644 through E-ACC-PINV-JE-648 specify receipt selection, replay and deductions.",
+   "conditions": [
+    "Provision lookup and expense reversal are enabled as described in E-ACC-PINV-JE-239 and E-ACC-PINV-JE-245.",
+    "The invoice item has an order detail without receipt detail, no direct receipt, and a matching receipt allocation.",
+    "The scaled quantity remains nonzero when rounded to nine decimals."
+   ],
+   "steps": [
+    "Without direct receipt use allocated order receipt quantities keyed by invoice row.",
+    "Negative invoice quantities release allocations with a restoration factor and others consume with an open factor.",
+    "Skip scaled allocations rounding to zero at nine places.",
+    "Negate provisional credit and receipt expense debit at invoice date with invoice detail and explicit receipt detail for expense lookup."
+   ],
+   "formula": "Value = allocated scaled qty \u00d7 rate \u00d7 `conversion_rate`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Receipt provisional",
+     "credit": "Receipt expense",
+     "amount": "Scaled quantity at receipt rates",
+     "reversal": "Reverse the voucher as described in E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_provisional_gl_entry",
+     "start": 1576,
+     "end": 1604,
+     "anchors": [
+      "order_provisional_reversals",
+      "provisional_expense_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "<module>",
+     "start": 2169,
+     "end": 2245,
+     "anchors": [
+      "get_order_billing_provisional_reversals",
+      "get_posted_to_replayed_factors"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/test_purchase_receipt.py",
+     "symbol": "TestPurchaseReceipt.test_order_invoices_reverse_receipt_provisional_entries"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/test_purchase_receipt.py",
+     "symbol": "TestPurchaseReceipt.test_order_credit_note_restores_the_provision"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/test_purchase_receipt.py",
+     "symbol": "TestPurchaseReceipt.test_order_invoice_after_a_cancelled_one_reverses_only_the_open_provision"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-278",
+   "package": "E-ACC-PINV-JE",
+   "title": "Prior receipt usage",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:validate_multiple_billing",
+   "statement": "Unless referencing a purchase return exclude returns without receipt billing. For amount sum submitted rows excluding current parent by reference. Quantity mode uses submitted child rows without that explicit parent exclusion. Separate nonstock-updating returns linked to original invoice items and cap their reduction at physical returns still available. Zero out the adjusted result if it rounds to zero at nine places.",
+   "conditions": [
+    "Unless referencing a purchase return exclude returns without receipt billing.",
+    "Quantity mode uses submitted child rows without that explicit parent exclusion.",
+    "Zero out the adjusted result if it rounds to zero at nine places."
+   ],
+   "steps": [
+    "Unless referencing a purchase return exclude returns without receipt billing.",
+    "For amount sum submitted rows excluding current parent by reference.",
+    "Quantity mode uses submitted child rows without that explicit parent exclusion.",
+    "Separate nonstock-updating returns linked to original invoice items and cap their reduction at physical returns still available.",
+    "Zero out the adjusted result if it rounds to zero at nine places."
+   ],
+   "formula": "Billed quantity = other qty sum \u2212 minimum of negated linked return qty sum and unused physical returns.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The quantity query omits the current-parent exclusion used for amounts."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.get_already_billed_amount",
+     "start": 2269,
+     "end": 2278,
+     "anchors": [
+      "get_billed_qty_amount_against_purchase_receipt",
+      "update_billed_amount_in_purchase_receipt"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.get_already_billed_amount",
+     "start": 2729,
+     "end": 2753,
+     "anchors": [
+      "get_already_billed_amount",
+      "reference_names"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "<module>",
+     "start": 1641,
+     "end": 1693,
+     "anchors": [
+      "get_billed_qty_amount_against_purchase_receipt",
+      "get_returned_qty_left_for_invoice_debit_notes"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_non_updating_debit_note_gives_no_qty_billing_room"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_non_updating_debit_note_capped_by_purchase_return"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_rate_only_debit_note_gives_no_qty_billing_room"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-007",
+   "package": "E-ACC-PINV-JE",
+   "title": "Reprice holdings",
+   "kind": "calculation",
+   "applies_to": [
+    "Shareholder"
+   ],
+   "trigger": "before_save",
+   "statement": "Before saving a holder, overwrite every balance amount using its own quantity and rate without explicit rounding.",
+   "conditions": [
+    "Before saving a holder, overwrite every balance amount using its own quantity and rate without explicit rounding."
+   ],
+   "steps": [],
+   "formula": "amount = `no_of_shares` \u00d7 rate",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/shareholder/shareholder.py",
+     "symbol": "Shareholder.before_save",
+     "start": 68,
+     "end": 70,
+     "anchors": [
+      "share_balance",
+      "no_of_shares"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-257",
+   "package": "E-ACC-PINV-JE",
+   "title": "Return variance",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_stock_adjustment_entry",
+   "statement": "With no transit value, stock update and a return from internal supplier or without original, replace warehouse debit with rounded accepted ledger value. Compare accepted plus separately rounded rejected value against base net plus item tax and landed cost at base net precision. When sales incoming rate exists substitute accepted and rejected transit amounts for base net, each rounded stock quantity times incoming rate divided by conversion factor. Only on rounded mismatch debit variance for the unrounded expected less combined actual value.",
+   "conditions": [
+    "The warehouse adjustment is requested under E-ACC-PINV-JE-240.",
+    "With no transit value, stock update and a return from internal supplier or without original, replace warehouse debit with rounded accepted ledger value.",
+    "When sales incoming rate exists substitute accepted and rejected transit amounts for base net, each rounded stock quantity times incoming rate divided by conversion factor.",
+    "Only on rounded mismatch debit variance for the unrounded expected less combined actual value."
+   ],
+   "steps": [
+    "With no transit value, stock update and a return from internal supplier or without original, replace warehouse debit with rounded accepted ledger value.",
+    "Compare accepted plus separately rounded rejected value against base net plus item tax and landed cost at base net precision.",
+    "When sales incoming rate exists substitute accepted and rejected transit amounts for base net, each rounded stock quantity times incoming rate divided by conversion factor.",
+    "Only on rounded mismatch debit variance for the unrounded expected less combined actual value."
+   ],
+   "formula": "Stock quantity for each portion = round(qty \u00d7 `conversion_factor`, `stock_qty` precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Variance",
+     "credit": "Item expense counterpart",
+     "amount": "Signed base gap divided by conversion rate for transaction",
+     "reversal": "Reverse the voucher as described in E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_stock_adjustment_entry",
+     "start": 1713,
+     "end": 1714,
+     "anchors": [
+      "make_stock_adjustment_entry",
+      "voucher_wise_stock_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_stock_adjustment_entry",
+     "start": 1733,
+     "end": 1774,
+     "anchors": [
+      "debit_in_transaction_currency",
+      "landed_cost_voucher_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_stock_qty",
+     "start": 2257,
+     "end": 2259,
+     "anchors": [
+      "conversion_factor",
+      "get_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_transit_amount",
+     "start": 2276,
+     "end": 2278,
+     "anchors": [
+      "sales_incoming_rate",
+      "get_transit_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_gl_entries_for_standalone_debit_note"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_return_of_an_internal_transfer_invoice_that_rejected_everything"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_return_without_a_reference_books_both_warehouses"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-264",
+   "package": "E-ACC-PINV-JE",
+   "title": "Stock capitalization offset",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_tax_gl_entries",
+   "statement": "With perpetual inventory, stock update and valuation map, separately credit each tax head for its nonzero capitalized value against supplier using tax center. Omit zero shares.",
+   "conditions": [
+    "The valuation map is populated under E-ACC-PINV-JE-260.",
+    "With perpetual inventory, stock update and valuation map, separately credit each tax head for its nonzero capitalized value against supplier using tax center."
+   ],
+   "steps": [
+    "With perpetual inventory, stock update and valuation map, separately credit each tax head for its nonzero capitalized value against supplier using tax center.",
+    "Omit zero shares."
+   ],
+   "formula": "Transaction credit = mapped value / `conversion_rate` rounded at `item_tax_amount` precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Stock separately",
+     "credit": "Valuation tax",
+     "amount": "Mapped signed amount",
+     "reversal": "Reverse the voucher as described in E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_tax_gl_entries",
+     "start": 1888,
+     "end": 1906,
+     "anchors": [
+      "credit_in_transaction_currency",
+      "auto_accounting_for_stock"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_debit_note_reverses_only_the_valuation_charge_it_carried"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_update_stock_gl_entry_with_perpetual_inventory"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-151",
+   "package": "E-ACC-PINV-JE",
+   "title": "Dispatch journal ledger",
+   "kind": "posting",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "on_submit,on_cancel",
+   "statement": "Only send nonempty maps, forwarding cancellation and advance adjustment flags and merge preference. Disable outstanding updates for deferred revenue and expense only. Reset global party exemption after posting. On cancellation also cancel related gain or loss journals.",
+   "conditions": [
+    "Only send nonempty maps, forwarding cancellation and advance adjustment flags and merge preference.",
+    "Disable outstanding updates for deferred revenue and expense only.",
+    "Reset global party exemption after posting.",
+    "On cancellation also cancel related gain or loss journals."
+   ],
+   "steps": [
+    "Only send nonempty maps, forwarding cancellation and advance adjustment flags and merge preference.",
+    "Disable outstanding updates for deferred revenue and expense only.",
+    "Reset global party exemption after posting.",
+    "On cancellation also cancel related gain or loss journals."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `merge_similar_account_heads` controls merging."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Mapped debits",
+     "credit": "Mapped credits",
+     "amount": "Journal amounts",
+     "reversal": "Cancel map and exchange journal"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The global party exemption is reset only on successful dispatch inside this routine."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.make_gl_entries",
+     "start": 1254,
+     "end": 1275,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "merge_similar_account_heads"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_negative_debit_and_credit_with_same_account_head"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_toggle_debit_credit_if_negative"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-200",
+   "package": "E-ACC-PINV-JE",
+   "title": "Order billing simulation",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:validate_exchange_rate_with_purchase_receipt",
+   "statement": "Skip stock updates and returns. Find distinct order details of stock rows without receipt detail and retrieve submitted nonreturn receipts by date and time, name then row index. Start with submitted amounts by receipt and submitted nonstock-updating amount and quantity by order for null receipt detail, excluding returns that leave receipt billing unchanged. Add current rows directly by receipt or otherwise by selected order. Net returns out unless rejected quantities are billed.",
+   "conditions": [
+    "Skip stock updates and returns.",
+    "Find distinct order details of stock rows without receipt detail and retrieve submitted nonreturn receipts by date and time, name then row index.",
+    "Start with submitted amounts by receipt and submitted nonstock-updating amount and quantity by order for null receipt detail, excluding returns that leave receipt billing unchanged.",
+    "Add current rows directly by receipt or otherwise by selected order.",
+    "Net returns out unless rejected quantities are billed."
+   ],
+   "steps": [
+    "Skip stock updates and returns.",
+    "Find distinct order details of stock rows without receipt detail and retrieve submitted nonreturn receipts by date and time, name then row index.",
+    "Start with submitted amounts by receipt and submitted nonstock-updating amount and quantity by order for null receipt detail, excluding returns that leave receipt billing unchanged.",
+    "Add current rows directly by receipt or otherwise by selected order.",
+    "Net returns out unless rejected quantities are billed."
+   ],
+   "formula": "`net_qty` = qty \u2212 returned quantity and `net_amount` = amount \u2212 returned quantity \u00d7 rate.",
+   "settings": [
+    "Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` suppresses return subtraction."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.get_receipts_billed_through_order",
+     "start": 427,
+     "end": 457,
+     "anchors": [
+      "get_purchase_receipts_against_po_details",
+      "get_receipts_billed_through_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "<module>",
+     "start": 1318,
+     "end": 1359,
+     "anchors": [
+      "bill_for_rejected_quantity_in_purchase_invoice",
+      "get_purchase_receipts_against_po_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "<module>",
+     "start": 1362,
+     "end": 1413,
+     "anchors": [
+      "get_billed_amount_against_pr",
+      "get_billed_amount_against_po"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "updates_receipt_billing",
+     "start": 1682,
+     "end": 1684,
+     "anchors": [
+      "update_billed_amount_in_purchase_receipt",
+      "updates_receipt_billing"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_order_invoice_validates_exchange_rate_of_pending_receipts"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-247",
+   "package": "E-ACC-PINV-JE",
+   "title": "Valuation clearing",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_item_gl_entries",
+   "statement": "Independently for nonopening perpetual stock with item tax, receipt and eligible valuation heads check any receipt ledger row on those heads. Only when absent debit stock clearing against supplier at item tax precision and accumulate that rounded amount as negative expense. Use header cost center and item project before header. A fixed asset clearing lookup does not replace the posted account.",
+   "conditions": [
+    "Independently for nonopening perpetual stock with item tax, receipt and eligible valuation heads check any receipt ledger row on those heads.",
+    "Only when absent debit stock clearing against supplier at item tax precision and accumulate that rounded amount as negative expense.",
+    "Use header cost center and item project before header."
+   ],
+   "steps": [
+    "Independently for nonopening perpetual stock with item tax, receipt and eligible valuation heads check any receipt ledger row on those heads.",
+    "Only when absent debit stock clearing against supplier at item tax precision and accumulate that rounded amount as negative expense.",
+    "Use header cost center and item project before header.",
+    "A fixed asset clearing lookup does not replace the posted account."
+   ],
+   "formula": "Transaction debit = round(`item_tax_amount` / `conversion_rate`, item tax precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Stock clearing",
+     "credit": "Valuation tax offset separately",
+     "amount": "Rounded item tax",
+     "reversal": "Reverse the voucher as described in E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_item_gl_entries",
+     "start": 1213,
+     "end": 1218,
+     "anchors": [
+      "base_tax_amount_after_discount_amount",
+      "valuation_tax_accounts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_item_gl_entries",
+     "start": 1481,
+     "end": 1522,
+     "anchors": [
+      "negative_expense_booked_in_pr",
+      "asset_received_but_not_billed"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory_against_pr"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_debit_note_reverses_only_the_valuation_charge_it_carried"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-237",
+   "package": "E-ACC-PINV-JE",
+   "title": "Payable basis",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:get_gl_entries",
+   "statement": "Choose rounded total only if both adjustment and rounded total are truthy. Make this choice independently in base currency and round the result to base grand total precision. Skip the supplier row for zero transaction total or internal transfer.",
+   "conditions": [
+    "Choose rounded total only if both adjustment and rounded total are truthy.",
+    "Skip the supplier row for zero transaction total or internal transfer."
+   ],
+   "steps": [
+    "Choose rounded total only if both adjustment and rounded total are truthy.",
+    "Make this choice independently in base currency and round the result to base grand total precision.",
+    "Skip the supplier row for zero transaction total or internal transfer."
+   ],
+   "formula": "Base credit = round(selected base total, `base_grand_total` precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A rounded total without an adjustment is insufficient to select it."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_supplier_gl_entry",
+     "start": 1142,
+     "end": 1156,
+     "anchors": [
+      "base_rounding_adjustment",
+      "make_supplier_gl_entry"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_multi_currency_gle"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_rounding_adjustment_in_foreign_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-358",
+   "package": "E-ACC-PINV-JE",
+   "title": "Source quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "on_submit,on_cancel",
+   "statement": "Normally take accepted quantity. For an internal receipt with nonzero rejected stock quantity include rejects unless the accepted row has a bundle without a rejected bundle. Round the combined quantity once at stock precision. Transit capping additionally requires an unbundled internal receipt linked through purchase receipt item on returns or delivery note item otherwise.",
+   "conditions": [
+    "For an internal receipt with nonzero rejected stock quantity include rejects unless the accepted row has a bundle without a rejected bundle.",
+    "Transit capping additionally requires an unbundled internal receipt linked through purchase receipt item on returns or delivery note item otherwise."
+   ],
+   "steps": [
+    "Normally take accepted quantity.",
+    "For an internal receipt with nonzero rejected stock quantity include rejects unless the accepted row has a bundle without a rejected bundle.",
+    "Round the combined quantity once at stock precision.",
+    "Transit capping additionally requires an unbundled internal receipt linked through purchase receipt item on returns or delivery note item otherwise."
+   ],
+   "formula": "Combined source = round((qty + `rejected_qty`) \u00d7 `conversion_factor`, `stock_qty` precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.on_submit",
+     "start": 1007,
+     "end": 1010,
+     "anchors": [
+      "make_bundle_using_old_serial_batch_fields",
+      "make_bundle_for_sales_purchase_return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.on_cancel",
+     "start": 2120,
+     "end": 2121,
+     "anchors": [
+      "update_stock_ledger",
+      "update_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "<module>",
+     "start": 1414,
+     "end": 1423,
+     "anchors": [
+      "keeps_transit_package",
+      "is_internal_transfer"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_source_warehouse_qty",
+     "start": 1434,
+     "end": 1440,
+     "anchors": [
+      "get_source_warehouse_qty",
+      "get_received_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.is_capped_in_transit",
+     "start": 1458,
+     "end": 1467,
+     "anchors": [
+      "rejected_serial_and_batch_bundle",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_received_stock_qty",
+     "start": 1571,
+     "end": 1579,
+     "anchors": [
+      "rejected_serial_and_batch_bundle",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_stock_qty",
+     "start": 2257,
+     "end": 2259,
+     "anchors": [
+      "conversion_factor",
+      "get_stock_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_internal_transfer_invoice_with_rejected_qty"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_internal_transfer_invoice_with_every_unit_rejected"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-320",
+   "package": "E-ACC-PINV-JE",
+   "title": "Journal withholding basis",
+   "kind": "calculation",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Use first named customer or supplier row and its account. Mark different later party identifiers as multiple. Supplier normal side is credit and customer normal side debit. Exclude party account, tax, chargeable and marked withholding rows. Use first category and normal-side row precision. The party row rate defaults to one.",
+   "conditions": [
+    "The first named supplier or customer determines the party side."
+   ],
+   "steps": [
+    "Use first named customer or supplier row and its account.",
+    "Mark different later party identifiers as multiple.",
+    "Supplier normal side is credit and customer normal side debit.",
+    "Exclude party account, tax, chargeable and marked withholding rows.",
+    "Use first category and normal-side row precision.",
+    "The party row rate defaults to one."
+   ],
+   "formula": "Taxable amount = rounded sum of opposite side minus normal side on eligible rows.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.validate",
+     "start": 166,
+     "end": 166,
+     "anchors": [
+      "JournalTaxWithholding",
+      "on_validate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py",
+     "symbol": "<module>",
+     "start": 1304,
+     "end": 1367,
+     "anchors": [
+      "is_tax_withholding_account",
+      "tax_withholding_category"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-013",
+   "package": "E-ACC-PINV-JE",
+   "title": "Transfer price",
+   "kind": "calculation",
+   "applies_to": [
+    "Share Transfer"
+   ],
+   "trigger": "validate",
+   "statement": "The transfer amount equals the number of shares times the rate rounded at amount precision. If the caller supplies a nonzero amount, compare it at the same precision and refuse a mismatch. Replace an omitted, zero or matching amount with the calculated value.",
+   "conditions": [
+    "The comparison applies only to a nonzero supplied amount. The calculation applies to every transfer."
+   ],
+   "steps": [
+    "Calculate value at amount precision.",
+    "Compare only a truthy supplied amount at the same precision, then replace it with the computed value even if originally zero."
+   ],
+   "formula": "amount = round(rate \u00d7 `no_of_shares`, amount precision)",
+   "settings": [],
+   "errors": [
+    "A rounded mismatch requires reconciling quantity, rate and amount."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A supplied zero amount is replaced even when the computed price is nonzero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_transfer/share_transfer.py",
+     "symbol": "ShareTransfer.basic_validations",
+     "start": 203,
+     "end": 208,
+     "anchors": [
+      "inconsistencies",
+      "no_of_shares"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_transfer/test_share_transfer.py",
+     "symbol": "TestShareTransfer.test_fractional_rate_submission_after_reload"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-113",
+   "package": "E-ACC-PINV-JE",
+   "title": "Book selection",
+   "kind": "calculation",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "called-by:update_asset_on_depreciation",
+   "statement": "Select the first book matching a supplied finance book or default to the first row on absence or no match. Reduce and persist that book's value without explicit rounding.",
+   "conditions": [
+    "Select the first book matching a supplied finance book or default to the first row on absence or no match.",
+    "Reduce and persist that book's value without explicit rounding."
+   ],
+   "steps": [
+    "Select the first book matching a supplied finance book or default to the first row on absence or no match.",
+    "Reduce and persist that book's value without explicit rounding."
+   ],
+   "formula": "`value_after_depreciation` = prior value \u2212 `depr_amount`",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A supplied finance book that cannot be matched falls back to the first row."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.update_value_after_depreciation",
+     "start": 441,
+     "end": 452,
+     "anchors": [
+      "update_value_after_depreciation",
+      "value_after_depreciation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-256",
+   "package": "E-ACC-PINV-JE",
+   "title": "Expected warehouse debit",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_stock_adjustment_entry",
+   "statement": "Round quantity times conversion factor at stock quantity precision before multiplying by valuation rate. Round result at base net precision. When transit value exists replace this calculation using separately rounded transit and rejected values, adding landed cost before final rounding.",
+   "conditions": [
+    "The warehouse adjustment is requested under E-ACC-PINV-JE-240.",
+    "Round quantity times conversion factor at stock quantity precision before multiplying by valuation rate.",
+    "When transit value exists replace this calculation using separately rounded transit and rejected values, adding landed cost before final rounding."
+   ],
+   "steps": [
+    "Round quantity times conversion factor at stock quantity precision before multiplying by valuation rate.",
+    "Round result at base net precision.",
+    "When transit value exists replace this calculation using separately rounded transit and rejected values, adding landed cost before final rounding."
+   ],
+   "formula": "Transfer debit = round(round(transit value) \u2212 round(rejected value) + `landed_cost_voucher_amount`), all at base net precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_stock_adjustment_entry",
+     "start": 1713,
+     "end": 1731,
+     "anchors": [
+      "make_stock_adjustment_entry",
+      "landed_cost_voucher_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_stock_qty",
+     "start": 2257,
+     "end": 2259,
+     "anchors": [
+      "conversion_factor",
+      "get_stock_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_invoice_qty_below_stock_qty_precision_is_valued"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_stock_updating_invoice_values_the_stock_qty_the_ledger_posts"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_landed_cost_on_an_internal_transfer_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-076",
+   "package": "E-ACC-PINV-JE",
+   "title": "Rate edits",
+   "kind": "calculation",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "client",
+   "statement": "Changing rate sets new base to account balance times rate at new base precision then subtracts old base for gain. Retotal after edits or removals unless no rows remain, which leaves the prior total.",
+   "conditions": [
+    "Retotal after edits or removals unless no rows remain, which leaves the prior total."
+   ],
+   "steps": [
+    "Changing rate sets new base to account balance times rate at new base precision then subtracts old base for gain.",
+    "Retotal after edits or removals unless no rows remain, which leaves the prior total."
+   ],
+   "formula": "`total_gain_loss` = sum of row gains rounded individually at gain precision, then rounded at total precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Deleting the final account row can leave the displayed gain unchanged."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js",
+     "symbol": "<module>",
+     "start": 87,
+     "end": 97,
+     "anchors": [
+      "get_total_gain_loss",
+      "total_gain_loss"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js",
+     "symbol": "<module>",
+     "start": 125,
+     "end": 135,
+     "anchors": [
+      "new_balance_in_base_currency",
+      "balance_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js",
+     "symbol": "<module>",
+     "start": 151,
+     "end": 153,
+     "anchors": [
+      "get_total_gain_loss",
+      "accounts_remove"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-322",
+   "package": "E-ACC-PINV-JE",
+   "title": "Journal withholding row",
+   "kind": "posting",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Use first marked row on the tax account or append one with account currency, dated rate and header or default cost center. Credit tax rounded at party precision and zero both debits. Remove every other marked withholding row and recalculate company movements, totals and counterparties.",
+   "conditions": [
+    "Use first marked row on the tax account or append one with account currency, dated rate and header or default cost center."
+   ],
+   "steps": [
+    "Use first marked row on the tax account or append one with account currency, dated rate and header or default cost center.",
+    "Credit tax rounded at party precision and zero both debits.",
+    "Remove every other marked withholding row and recalculate company movements, totals and counterparties."
+   ],
+   "formula": "Account credit = round(rounded tax / `exchange_rate`, party precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Party adjustment",
+     "credit": "Withholding account",
+     "amount": "Rounded tax and converted account amount",
+     "reversal": "Through journal cancellation"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.validate",
+     "start": 166,
+     "end": 166,
+     "anchors": [
+      "JournalTaxWithholding",
+      "on_validate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py",
+     "symbol": "<module>",
+     "start": 1456,
+     "end": 1515,
+     "anchors": [
+      "set_amounts_in_company_currency",
+      "tax_amount_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-367",
+   "package": "E-ACC-PINV-JE",
+   "title": "Full ledger reversal",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice",
+    "Journal Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "For invoice cancellation lock active voucher rows for update. Journal cancellation supplies its map. With entries present use today by default under immutable accounting. Cancel payment ledger first then check period, freezing and closure. In mutable mode mark named originals cancelled or mark by voucher when names incomplete. Copy rows without identity swapping base, account and transaction sides, mark reversals cancelled except in immutable mode and apply supplied or immutable date. Insert only for nonzero base or account movements with outstanding update enabled.",
+   "conditions": [
+    "With entries present use today by default under immutable accounting.",
+    "In mutable mode mark named originals cancelled or mark by voucher when names incomplete.",
+    "Copy rows without identity swapping base, account and transaction sides, mark reversals cancelled except in immutable mode and apply supplied or immutable date.",
+    "Insert only for nonzero base or account movements with outstanding update enabled."
+   ],
+   "steps": [
+    "For invoice cancellation lock active voucher rows for update.",
+    "Journal cancellation supplies its map.",
+    "With entries present use today by default under immutable accounting.",
+    "Cancel payment ledger first then check period, freezing and closure.",
+    "In mutable mode mark named originals cancelled or mark by voucher when names incomplete.",
+    "Copy rows without identity swapping base, account and transaction sides, mark reversals cancelled except in immutable mode and apply supplied or immutable date.",
+    "Insert only for nonzero base or account movements with outstanding update enabled."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Prior credit",
+     "credit": "Prior debit",
+     "amount": "Swapped amounts in each currency",
+     "reversal": "Immutable mode leaves originals active"
+    },
+    {
+     "ledger": "payment",
+     "debit": "Prior credit side",
+     "credit": "Prior debit side",
+     "amount": "Original map passed with cancellation requested",
+     "reversal": "Payment ledger cancellation precedes general reversal"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The invoice path depends on row locks and voucher-level transaction boundaries."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_gl_entries",
+     "start": 1063,
+     "end": 1065,
+     "anchors": [
+      "cancel_provisional_entries",
+      "make_reverse_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.make_gl_entries",
+     "start": 1265,
+     "end": 1272,
+     "anchors": [
+      "update_outstanding",
+      "make_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_gl_entries",
+     "start": 69,
+     "end": 70,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "update_outstanding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 728,
+     "end": 776,
+     "anchors": [
+      "is_immutable_ledger_enabled",
+      "create_payment_ledger_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 803,
+     "end": 846,
+     "anchors": [
+      "credit_in_transaction_currency",
+      "debit_in_transaction_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_multi_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-086",
+   "package": "E-ACC-PINV-JE",
+   "title": "Settle principal",
+   "kind": "posting",
+   "applies_to": [
+    "Invoice Discounting"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.close_loan",
+   "statement": "Return an unsaved company settlement journal at default cost center for the entire original principal. Reference the discounting on the loan side.",
+   "conditions": [
+    "Return an unsaved company settlement journal at default cost center for the entire original principal."
+   ],
+   "steps": [
+    "Return an unsaved company settlement journal at default cost center for the entire original principal.",
+    "Reference the discounting on the loan side."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Short-term loan",
+     "credit": "Bank",
+     "amount": "Total in account currencies",
+     "reversal": "An unsaved journal is returned. Journal cancellation after submission is covered by E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The framework exposes this method to remote callers. Apply the documented permission checks on the server."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "InvoiceDiscounting.close_loan",
+     "start": 255,
+     "end": 280,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "InvoiceDiscounting.close_loan",
+     "start": 314,
+     "end": 314,
+     "anchors": [
+      "return"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_close_after_loan_period"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_close_after_loan_period_after_inv_payment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/test_invoice_discounting.py",
+     "symbol": "TestInvoiceDiscounting.test_on_close_before_loan_period"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-144",
+   "package": "E-ACC-PINV-JE",
+   "title": "Convert movements",
+   "kind": "calculation",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Skip conversion on multicurrency Exchange Gain Or Loss. Otherwise round each account-currency debit and credit to its own precision before converting and rounding each base field separately.",
+   "conditions": [
+    "Skip conversion on multicurrency Exchange Gain Or Loss.",
+    "Otherwise round each account-currency debit and credit to its own precision before converting and rounding each base field separately."
+   ],
+   "steps": [
+    "Skip conversion on multicurrency Exchange Gain Or Loss.",
+    "Otherwise round each account-currency debit and credit to its own precision before converting and rounding each base field separately."
+   ],
+   "formula": "Base side = round(rounded account side \u00d7 `exchange_rate`, base side precision)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.set_amounts_in_company_currency",
+     "start": 1027,
+     "end": 1038,
+     "anchors": [
+      "set_amounts_in_company_currency",
+      "credit_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_multi_currency"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_totals_are_rounded_to_precision"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-246",
+   "package": "E-ACC-PINV-JE",
+   "title": "Receipt rate difference",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_item_gl_entries",
+   "statement": "Within ordinary noninternal expense posting require incoming adjustment disabled, linked receipt, perpetual inventory, stock item, nonzero differing receipt conversion rate and equal net rates. Debit expense and credit company exchange account with the signed difference. Pass expense currency to both rows and use item center and project with header project fallback.",
+   "conditions": [
+    "The item enters the other expense branch in E-ACC-PINV-JE-240.",
+    "Within ordinary noninternal expense posting require incoming adjustment disabled, linked receipt, perpetual inventory, stock item, nonzero differing receipt conversion rate and equal net rates.",
+    "Debit expense and credit company exchange account with the signed difference.",
+    "Pass expense currency to both rows and use item center and project with header project fallback."
+   ],
+   "steps": [
+    "Within ordinary noninternal expense posting require incoming adjustment disabled, linked receipt, perpetual inventory, stock item, nonzero differing receipt conversion rate and equal net rates.",
+    "Debit expense and credit company exchange account with the signed difference.",
+    "Pass expense currency to both rows and use item center and project with header project fallback."
+   ],
+   "formula": "Difference = qty \u00d7 `net_rate` \u00d7 (receipt rate \u2212 invoice `conversion_rate`).",
+   "settings": [
+    "Company `exchange_gain_loss_account` supplies the credit."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Expense",
+     "credit": "Exchange gain or loss",
+     "amount": "Signed base difference",
+     "reversal": "Reverse the voucher as described in E-ACC-PINV-JE-367."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "Equal conversion rates add no exchange posting."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_item_gl_entries",
+     "start": 1417,
+     "end": 1417,
+     "anchors": [
+      "is_internal_transfer",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_item_gl_entries",
+     "start": 1438,
+     "end": 1479,
+     "anchors": [
+      "discrepancy_caused_by_exchange_rate_difference",
+      "exchange_gain_loss_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-340",
+   "package": "E-ACC-PINV-JE",
+   "title": "Standalone debit note pricing",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Only for stock-updating unlinked returns establish supplier and buying currency. For nonpositive rates supply missing unit from purchase or stock and refetch factor. Use one for stock unit otherwise supplied or resolved factor. Request incoming value using item, warehouse, posting timestamp, bundle, company and voucher row with stock quantity rounded after conversion. Use invoice then supplier then company currency, unit exchange for local and supplied rate or unity otherwise. Clear percentage and amount discounts and margin value after replacement.",
+   "conditions": [
+    "Only for stock-updating unlinked returns establish supplier and buying currency.",
+    "For nonpositive rates supply missing unit from purchase or stock and refetch factor.",
+    "Use one for stock unit otherwise supplied or resolved factor.",
+    "Request incoming value using item, warehouse, posting timestamp, bundle, company and voucher row with stock quantity rounded after conversion.",
+    "Use invoice then supplier then company currency, unit exchange for local and supplied rate or unity otherwise.",
+    "Clear percentage and amount discounts and margin value after replacement."
+   ],
+   "steps": [
+    "Only for stock-updating unlinked returns establish supplier and buying currency.",
+    "For nonpositive rates supply missing unit from purchase or stock and refetch factor.",
+    "Use one for stock unit otherwise supplied or resolved factor.",
+    "Request incoming value using item, warehouse, posting timestamp, bundle, company and voucher row with stock quantity rounded after conversion.",
+    "Use invoice then supplier then company currency, unit exchange for local and supplied rate or unity otherwise.",
+    "Clear percentage and amount discounts and margin value after replacement."
+   ],
+   "formula": "rate = round(`valuation_rate` \u00d7 `conversion_factor` / `exchange_rate`, row rate precision).",
+   "settings": [],
+   "errors": [
+    "Missing required unit conversion prevents resolving the default unit.",
+    "Positive valuation rounding to zero requires higher precision or manual rate."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A positive valuation can still yield a zero price after rounding."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.validate",
+     "start": 303,
+     "end": 303,
+     "anchors": [
+      "validate",
+      "super"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "<module>",
+     "start": 501,
+     "end": 567,
+     "anchors": [
+      "get_standalone_debit_note_conversion_factor",
+      "get_standalone_debit_note_exchange_rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_gl_entries_for_standalone_debit_note"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_standalone_debit_note_rate_is_in_the_row_uom"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_standalone_debit_note_rate_rounding_to_zero_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_standalone_debit_note_rate_is_in_the_invoice_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-070",
+   "package": "E-ACC-PINV-JE",
+   "title": "Base residual",
+   "kind": "posting",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "called-by:make_jv_for_zero_balance",
+   "statement": "Otherwise when a nonzero base balance becomes zero, credit positive or debit negative magnitude at base field precision. Pair with unit-rate unrealized account debit for loss or credit for gain using absolute gain. Zero account currency amounts on both rows and use default cost center and revaluation reference.",
+   "conditions": [
+    "The zero-balance journal passes the selection conditions of E-ACC-PINV-JE-068.",
+    "Otherwise when a nonzero base balance becomes zero, credit positive or debit negative magnitude at base field precision.",
+    "Pair with unit-rate unrealized account debit for loss or credit for gain using absolute gain.",
+    "Zero account currency amounts on both rows and use default cost center and revaluation reference."
+   ],
+   "steps": [
+    "Otherwise when a nonzero base balance becomes zero, credit positive or debit negative magnitude at base field precision.",
+    "Pair with unit-rate unrealized account debit for loss or credit for gain using absolute gain.",
+    "Zero account currency amounts on both rows and use default cost center and revaluation reference."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Negative balance or loss",
+     "credit": "Positive balance or gain",
+     "amount": "Absolute base values",
+     "reversal": "Separate reverse journal"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py",
+     "symbol": "ExchangeRateRevaluation.make_jv_for_zero_balance",
+     "start": 462,
+     "end": 492,
+     "anchors": [
+      "unrealized_exchange_gain_loss_account",
+      "new_balance_in_base_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/test_exchange_rate_revaluation.py",
+     "symbol": "TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PINV-JE-459",
+   "package": "E-ACC-PINV-JE",
+   "title": "Journal Entry Template Account record identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Journal Entry Template Account"
+   ],
+   "trigger": "metadata",
+   "statement": "Journal Entry Template Account is a child table without independent permission rows. No explicit naming pattern is defined here. Metadata enables change tracking.",
+   "conditions": [
+    "Journal Entry Template Account is a child table without independent permission rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "JournalEntryTemplateAccount",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 7,
+     "anchors": [
+      "editable_grid",
+      "field_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json",
+     "symbol": "<module>",
+     "start": 61,
+     "end": 75,
+     "anchors": [
+      "Administrator",
+      "track_changes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-107",
+   "package": "E-ACC-PINV-JE",
+   "title": "Payment reference cleanup",
+   "kind": "integration",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "on_trash",
+   "statement": "After parent deletion handling, ask the payment order subsystem to clear the journal's payment reference.",
+   "conditions": [
+    "After parent deletion handling, ask the payment order subsystem to clear the journal's payment reference."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.on_trash",
+     "start": 343,
+     "end": 347,
+     "anchors": [
+      "clear_payment_reference",
+      "payment_order"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-591",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Item \u00b7 page break",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Item"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice Item form defines `page_break` (Check, excluded from copying, allowed on submitted records, default 0).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json",
+     "symbol": "<module>",
+     "start": 717,
+     "end": 726,
+     "anchors": [
+      "allow_on_submit",
+      "report_hide"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-493",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice \u00b7 release date",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice form defines `release_date` (Date). Display this field when `on_hold` is set.",
+   "conditions": [
+    "Display this field when `on_hold` is set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 86,
+     "anchors": [
+      "BuyingController",
+      "PurchaseInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json",
+     "symbol": "<module>",
+     "start": 371,
+     "end": 378,
+     "anchors": [
+      "release_date",
+      "search_index"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-633",
+   "package": "E-ACC-PINV-JE",
+   "title": "Share Transfer \u00b7 date fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Share Transfer"
+   ],
+   "trigger": "metadata",
+   "statement": "The Share Transfer schema specifies these fields and their constraints. It includes `date` (Date, required), `share_type` (Link, target Share Type, required), `from_no` (Int, required), `rate` (Currency, currency from company `default_currency`, required), `no_of_shares` (Int, required), `to_no` (Int, required).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_transfer/share_transfer.py",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 17,
+     "anchors": [
+      "ShareTransfer",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_transfer/share_transfer.json",
+     "symbol": "<module>",
+     "start": 51,
+     "end": 149,
+     "anchors": [
+      "equity_or_liability_account",
+      "from_shareholder"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-346",
+   "package": "E-ACC-PINV-JE",
+   "title": "Return header",
+   "kind": "integration",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_debit_note",
+   "statement": "Map submitted source items with quantity or rejects, retaining serial, batch, bill of materials and zero valuation permission. Set return and original link, suppress pricing rules and clear warehouse default. Select debit note heading, copy withholding group and threshold choice and clear advances and automatic allocation. Negate actual taxes, both paid amounts and any discount, remove terms and schedule and recalculate totals.",
+   "conditions": [
+    "The caller requests a Purchase Invoice debit note under E-ACC-PINV-JE-296.",
+    "Map submitted source items with quantity or rejects, retaining serial, batch, bill of materials and zero valuation permission.",
+    "Set return and original link, suppress pricing rules and clear warehouse default."
+   ],
+   "steps": [
+    "Map submitted source items with quantity or rejects, retaining serial, batch, bill of materials and zero valuation permission.",
+    "Set return and original link, suppress pricing rules and clear warehouse default.",
+    "Select debit note heading, copy withholding group and threshold choice and clear advances and automatic allocation.",
+    "Negate actual taxes, both paid amounts and any discount, remove terms and schedule and recalculate totals."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Mapping requires a submitted source invoice."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "make_debit_note",
+     "start": 2416,
+     "end": 2420,
+     "anchors": [
+      "sales_and_purchase_return",
+      "make_debit_note"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 846,
+     "end": 852,
+     "anchors": [
+      "ignore_pricing_rule",
+      "set_missing_values"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 862,
+     "end": 880,
+     "anchors": [
+      "default_warehouse_for_sales_return",
+      "ignore_tax_withholding_threshold"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 913,
+     "end": 929,
+     "anchors": [
+      "calculate_taxes_and_totals",
+      "payment_terms_template"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc",
+     "start": 1155,
+     "end": 1193,
+     "anchors": [
+      "return_against_rejected_qty",
+      "return_against_packed_item"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_stock_return_after_a_debit_note_without_update_stock_takes_back_its_own_qty"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_debit_note"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-612",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Item \u00b7 weight per unit fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Item"
+   ],
+   "trigger": "metadata",
+   "statement": "The Purchase Invoice Item schema specifies these fields and their constraints. It includes `weight_per_unit` (Float), `total_weight` (Float, read-only), `weight_uom` (Link, target UOM), `warehouse` (Link, target Warehouse), `rejected_warehouse` (Link, target Warehouse, ignores user permissions), `batch_no` (Link, target Batch).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json",
+     "symbol": "<module>",
+     "start": 410,
+     "end": 469,
+     "anchors": [
+      "ignore_user_permissions",
+      "rejected_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-051",
+   "package": "E-ACC-PINV-JE",
+   "title": "Rounding tolerance",
+   "kind": "validation",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "validate",
+   "statement": "Validate `rounding_loss_allowance` before totaling results. Allow zero and all positive values strictly below one.",
+   "conditions": [
+    "Validate `rounding_loss_allowance` before totaling results.",
+    "Allow zero and all positive values strictly below one."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A negative allowance or one at least unity requires a value within the permitted interval."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py",
+     "symbol": "ExchangeRateRevaluation.validate",
+     "start": 42,
+     "end": 44,
+     "anchors": [
+      "validate_rounding_loss_allowance",
+      "set_total_gain_loss"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py",
+     "symbol": "ExchangeRateRevaluation.validate_rounding_loss_allowance",
+     "start": 46,
+     "end": 48,
+     "anchors": [
+      "validate_rounding_loss_allowance",
+      "rounding_loss_allowance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-610",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Item \u00b7 uom fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Item"
+   ],
+   "trigger": "metadata",
+   "statement": "The Purchase Invoice Item schema specifies these fields and their constraints. It includes `uom` (Link, target UOM, required), `price_list_rate` (Currency, currency from currency), `base_price_list_rate` (Currency, currency from company `default_currency`, read-only), `rate` (Currency, currency from currency, required), `amount` (Currency, currency from currency, required, read-only), `base_rate` (Currency, currency from company `default_currency`, required, read-only).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json",
+     "symbol": "<module>",
+     "start": 229,
+     "end": 336,
+     "anchors": [
+      "base_price_list_rate",
+      "discount_percentage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-382",
+   "package": "E-ACC-PINV-JE",
+   "title": "Discounted Invoice \u00b7 posting date",
+   "kind": "data-model",
+   "applies_to": [
+    "Discounted Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Discounted Invoice form defines `posting_date` (Date, read-only, fetched from `sales_invoice`.`posting_date`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "DiscountedInvoice",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 41,
+     "anchors": [
+      "sales_invoice",
+      "posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-389",
+   "package": "E-ACC-PINV-JE",
+   "title": "Exchange Rate Revaluation \u00b7 rounding loss allowance",
+   "kind": "data-model",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "client",
+   "statement": "The Exchange Rate Revaluation form defines `rounding_loss_allowance` (Float, precision 9, default 0.05).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "ExchangeRateRevaluation",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json",
+     "symbol": "<module>",
+     "start": 103,
+     "end": 110,
+     "anchors": [
+      "rounding_loss_allowance",
+      "description"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-277",
+   "package": "E-ACC-PINV-JE",
+   "title": "Receipt billing basis",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Check ordinary invoices, returns enabling receipt billing and any return with a referenced receipt detail having negative received quantity. Otherwise skip. Normally compare amount. With invoice-rate landed costing compare quantity against receipt quantity or received quantity if billing rejects.",
+   "conditions": [
+    "Check ordinary invoices, returns enabling receipt billing and any return with a referenced receipt detail having negative received quantity.",
+    "Otherwise skip.",
+    "With invoice-rate landed costing compare quantity against receipt quantity or received quantity if billing rejects."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` selects quantity and `bill_for_rejected_quantity_in_purchase_invoice` includes rejects."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.validate",
+     "start": 333,
+     "end": 345,
+     "anchors": [
+      "set_landed_cost_based_on_purchase_invoice_rate",
+      "bill_for_rejected_quantity_in_purchase_invoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.counts_as_receipt_billing",
+     "start": 2250,
+     "end": 2256,
+     "anchors": [
+      "update_billed_amount_in_purchase_receipt",
+      "has_purchase_return_reference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.has_purchase_return_reference",
+     "start": 2258,
+     "end": 2267,
+     "anchors": [
+      "has_purchase_return_reference",
+      "received_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_pr_pi_over_billing"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_receipt_over_billing_by_qty_when_landed_cost_follows_invoice_rate"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_qty_over_billing_counts_billed_rejected_qty"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_non_updating_debit_note_gives_no_qty_billing_room"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_non_updating_debit_note_capped_by_purchase_return"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-157",
+   "package": "E-ACC-PINV-JE",
+   "title": "Bank or cash resolution",
+   "kind": "permission",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.journal_entry.journal_entry.get_default_bank_cash_account",
+   "statement": "Require company select permission. A supplied payment mode replaces even an explicit account with its company default after a permission-filtered lookup. If still unresolved use company Bank or Cash default according to requested type, otherwise the sole company leaf of that type. Multiple fallback matches remain unresolved.",
+   "conditions": [
+    "Require company select permission.",
+    "A supplied payment mode replaces even an explicit account with its company default after a permission-filtered lookup.",
+    "If still unresolved use company Bank or Cash default according to requested type, otherwise the sole company leaf of that type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `default_bank_account` and `default_cash_account` take precedence over singleton lookup."
+   ],
+   "errors": [
+    "Company selection denial blocks lookup.",
+    "An invisible payment mode cannot be selected.",
+    "Missing mode mapping requires a default bank or cash account."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Multiple eligible fallback accounts leave the account unresolved."
+   ],
+   "porting_notes": [
+    "The framework exposes this method to remote callers. Apply the documented permission checks on the server."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "get_default_bank_cash_account",
+     "start": 1386,
+     "end": 1425,
+     "anchors": [
+      "check_mode_of_payment_permission",
+      "get_default_bank_cash_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 3055,
+     "end": 3076,
+     "anchors": [
+      "check_mode_of_payment_permission",
+      "get_mode_of_payment_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-189",
+   "package": "E-ACC-PINV-JE",
+   "title": "Quick journal",
+   "kind": "defaulting",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "client",
+   "statement": "Require amount, debit and credit accounts, date defaulting from form and series defaulting to configured or first. Set date and series, enable custom remark only when supplied and clear remark otherwise. Replace all rows with equal account-currency debit and credit on chosen accounts and save.",
+   "conditions": [
+    "Require amount, debit and credit accounts, date defaulting from form and series defaulting to configured or first.",
+    "Set date and series, enable custom remark only when supplied and clear remark otherwise.",
+    "Replace all rows with equal account-currency debit and credit on chosen accounts and save."
+   ],
+   "steps": [
+    "Require amount, debit and credit accounts, date defaulting from form and series defaulting to configured or first.",
+    "Set date and series, enable custom remark only when supplied and clear remark otherwise.",
+    "Replace all rows with equal account-currency debit and credit on chosen accounts and save."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.js",
+     "symbol": "<module>",
+     "start": 634,
+     "end": 726,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-374",
+   "package": "E-ACC-PINV-JE",
+   "title": "Advance Taxes and Charges \u00b7 included in paid amount",
+   "kind": "data-model",
+   "applies_to": [
+    "Advance Taxes and Charges"
+   ],
+   "trigger": "client",
+   "statement": "The Advance Taxes and Charges form defines `included_in_paid_amount` (Check, default 0).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "AdvanceTaxesandCharges",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json",
+     "symbol": "<module>",
+     "start": 169,
+     "end": 174,
+     "anchors": [
+      "included_in_paid_amount",
+      "Considered"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-562",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Advance record identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Advance"
+   ],
+   "trigger": "metadata",
+   "statement": "Purchase Invoice Advance is a child table without independent permission rows. No explicit naming pattern is defined here. Metadata enables quick entry.",
+   "conditions": [
+    "Purchase Invoice Advance is a child table without independent permission rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceAdvance",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "document_type",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json",
+     "symbol": "<module>",
+     "start": 123,
+     "end": 138,
+     "anchors": [
+      "index_web_pages_for_search",
+      "Administrator"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-568",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Item \u00b7 item name",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Item"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice Item form defines `item_name` (Data, required, fetched from `item_code`.`item_name` only when empty).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json",
+     "symbol": "<module>",
+     "start": 147,
+     "end": 156,
+     "anchors": [
+      "fetch_if_empty",
+      "oldfieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-635",
+   "package": "E-ACC-PINV-JE",
+   "title": "Share Type record identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Share Type"
+   ],
+   "trigger": "metadata",
+   "statement": "Share Type is a standalone record without submission. Use the value of title as the record name. Metadata enables change tracking, quick entry.",
+   "conditions": [
+    "Share Type is a standalone record without submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_type/share_type.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "ShareType",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_type/share_type.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "editable_grid",
+      "description"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/share_type/share_type.json",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 114,
+     "anchors": [
+      "Administrator",
+      "track_changes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-488",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice \u00b7 posting date",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice form defines `posting_date` (Date, required, default Today).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 86,
+     "anchors": [
+      "BuyingController",
+      "PurchaseInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json",
+     "symbol": "<module>",
+     "start": 313,
+     "end": 325,
+     "anchors": [
+      "in_standard_filter",
+      "posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-472",
+   "package": "E-ACC-PINV-JE",
+   "title": "Opening Invoice Creation Tool Item \u00b7 qty",
+   "kind": "data-model",
+   "applies_to": [
+    "Opening Invoice Creation Tool Item"
+   ],
+   "trigger": "client",
+   "statement": "The Opening Invoice Creation Tool Item form defines `qty` (Data, default 1).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "OpeningInvoiceCreationToolItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json",
+     "symbol": "<module>",
+     "start": 101,
+     "end": 107,
+     "anchors": [
+      "description",
+      "fieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-396",
+   "package": "E-ACC-PINV-JE",
+   "title": "Invoice Discounting record identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Invoice Discounting"
+   ],
+   "trigger": "metadata",
+   "statement": "Invoice Discounting is a submittable transaction. Assign names with the series ACC-INV-DISC-.YYYY.-.#####. Metadata enables imports, bulk edits, change tracking.",
+   "conditions": [
+    "Assign names with the series ACC-INV-DISC-.YYYY.-.#####."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 17,
+     "anchors": [
+      "InvoiceDiscounting",
+      "AccountsController"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 12,
+     "anchors": [
+      "invoice_discounting",
+      "allow_bulk_edit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json",
+     "symbol": "<module>",
+     "start": 173,
+     "end": 205,
+     "anchors": [
+      "is_submittable",
+      "Administrator"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-193",
+   "package": "E-ACC-PINV-JE",
+   "title": "Hold expiry",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "before_save",
+   "statement": "Before saving, the invoice clears its release date (`release_date`) if the hold flag (`on_hold`) is off. The invoice blocks payment only when the flag is set and the date is absent or strictly after today. Expiry changes the result of the payment check without clearing the stored flag.",
+   "conditions": [
+    "An unset hold flag triggers the date reset before save.",
+    "Blocking requires a set flag and an absent or future release date."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A release date equal to today no longer blocks payment even if the flag remains set."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.before_save",
+     "start": 289,
+     "end": 291,
+     "anchors": [
+      "release_date",
+      "before_save"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.invoice_is_blocked",
+     "start": 293,
+     "end": 294,
+     "anchors": [
+      "invoice_is_blocked",
+      "release_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_temporary_blocked"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_explicit_block"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-299",
+   "package": "E-ACC-PINV-JE",
+   "title": "Receipt selection",
+   "kind": "integration",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_purchase_receipt",
+   "statement": "Parse string arguments or use an empty mapping when absent. Sum existing target quantities by source invoice row, including an unsaved serialized target. Map submitted invoices only. Select rows whose absolute received plus mapped total is below absolute invoiced quantity and whose name is in `filtered_children` if nonempty. Carry invoice and detail links, bill of materials, order and line, request and line and composite asset.",
+   "conditions": [
+    "Parse string arguments or use an empty mapping when absent.",
+    "Map submitted invoices only.",
+    "Select rows whose absolute received plus mapped total is below absolute invoiced quantity and whose name is in `filtered_children` if nonempty."
+   ],
+   "steps": [
+    "Parse string arguments or use an empty mapping when absent.",
+    "Sum existing target quantities by source invoice row, including an unsaved serialized target.",
+    "Map submitted invoices only.",
+    "Select rows whose absolute received plus mapped total is below absolute invoiced quantity and whose name is in `filtered_children` if nonempty.",
+    "Carry invoice and detail links, bill of materials, order and line, request and line and composite asset."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Receipt mapping requires a submitted source."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Include unsaved target rows when repeatedly mapping one invoice into a receipt."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "make_purchase_receipt",
+     "start": 2448,
+     "end": 2458,
+     "anchors": [
+      "received_and_mapped_qty",
+      "get_qty_already_mapped"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "make_purchase_receipt.received_and_mapped_qty",
+     "start": 2457,
+     "end": 2458,
+     "anchors": [
+      "received_and_mapped_qty",
+      "mapped_qty_by_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "make_purchase_receipt",
+     "start": 2500,
+     "end": 2542,
+     "anchors": [
+      "received_and_mapped_qty",
+      "purchase_invoice_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "make_purchase_receipt.select_item",
+     "start": 2500,
+     "end": 2503,
+     "anchors": [
+      "filtered_children",
+      "filtered_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/mapper.py",
+     "symbol": "get_qty_already_mapped",
+     "start": 8,
+     "end": 25,
+     "anchors": [
+      "get_qty_already_mapped",
+      "target_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_receipt_maps_qty_left_after_receipt_and_debit_note"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_receipt_from_invoice_after_update_stock_turned_off"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-451",
+   "package": "E-ACC-PINV-JE",
+   "title": "Journal Entry Template record identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Journal Entry Template"
+   ],
+   "trigger": "metadata",
+   "statement": "Journal Entry Template is a standalone record without submission. Use the value of `template_title` as the record name. Metadata enables change tracking.",
+   "conditions": [
+    "Journal Entry Template is a standalone record without submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry_template/journal_entry_template.py",
+     "symbol": "<module>",
+     "start": 10,
+     "end": 10,
+     "anchors": [
+      "JournalEntryTemplate",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 11,
+     "anchors": [
+      "template_title",
+      "document_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json",
+     "symbol": "<module>",
+     "start": 89,
+     "end": 138,
+     "anchors": [
+      "template_title",
+      "Administrator"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-239",
+   "package": "E-ACC-PINV-JE",
+   "title": "Item posting inputs",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:get_gl_entries",
+   "statement": "Build inventory account map for perpetual stock updates and fetch landed costs. For stock updates keep the first uncancelled ledger difference per item detail and warehouse without summing. Gather nonzero post-discount valuation or combined tax heads and source rates. Load provisional data only when enabled and read incoming rate policy.",
+   "conditions": [
+    "For stock updates keep the first uncancelled ledger difference per item detail and warehouse without summing.",
+    "Load provisional data only when enabled and read incoming rate policy."
+   ],
+   "steps": [
+    "Build inventory account map for perpetual stock updates and fetch landed costs.",
+    "For stock updates keep the first uncancelled ledger difference per item detail and warehouse without summing.",
+    "Gather nonzero post-discount valuation or combined tax heads and source rates.",
+    "Load provisional data only when enabled and read incoming rate policy."
+   ],
+   "formula": null,
+   "settings": [
+    "Company `enable_provisional_accounting_for_non_stock_items` activates provision lookup.",
+    "Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` controls incoming adjustment."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Multiple stock differences for one detail and warehouse are not summed."
+   ],
+   "porting_notes": [
+    "No order is specified for stock differences. Multiple movements for a detail and warehouse make the chosen first value sensitive to database order."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_item_gl_entries",
+     "start": 1189,
+     "end": 1233,
+     "anchors": [
+      "enable_provisional_accounting_for_non_stock_items",
+      "set_landed_cost_based_on_purchase_invoice_rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_provisional_accounting_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_adjust_incoming_rate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-614",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Item \u00b7 item tax rate fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Item"
+   ],
+   "trigger": "metadata",
+   "statement": "The Purchase Invoice Item schema specifies these fields and their constraints. It includes `item_tax_rate` (Code, read-only, hidden), `item_tax_amount` (Currency, currency from company `default_currency`, read-only, hidden, excluded from copying), `purchase_order` (Link, target Purchase Order, read-only, excluded from copying), `po_detail` (Data, read-only, hidden, excluded from copying), `purchase_receipt` (Link, target Purchase Receipt, read-only, excluded from copying), `pr_detail` (Data, read-only, hidden, excluded from copying).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json",
+     "symbol": "<module>",
+     "start": 616,
+     "end": 738,
+     "anchors": [
+      "is_old_subcontracting_flow",
+      "include_exploded_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-036",
+   "package": "E-ACC-PINV-JE",
+   "title": "Normalize openings",
+   "kind": "defaulting",
+   "applies_to": [
+    "Opening Invoice Creation Tool"
+   ],
+   "trigger": "called-by:get_invoices",
+   "statement": "For each opening row the tool substitutes one for a null or empty quantity. It converts other quantities numerically and rejects nonfinite or nonpositive values. The tool fills missing currency from the company, missing account from the temporary account lookup and missing item name with an opening item label. Each absent date defaults independently to today. The tool sets the party type to Customer for Sales and Supplier otherwise.",
+   "conditions": [
+    "Default null or empty quantity to one and convert other inputs to numbers.",
+    "Fill missing currency from company, account from temporary lookup, item name with an opening item label and both missing dates independently with today.",
+    "Force Customer for Sales and Supplier otherwise."
+   ],
+   "steps": [
+    "Default null or empty quantity to one and convert other inputs to numbers.",
+    "Fill missing currency from company, account from temporary lookup, item name with an opening item label and both missing dates independently with today.",
+    "Force Customer for Sales and Supplier otherwise."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A nonfinite or nonpositive quantity requires a positive number on the indicated row."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A zero quantity is invalid. Only null and empty inputs receive the default."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py",
+     "symbol": "OpeningInvoiceCreationTool.set_missing_values",
+     "start": 120,
+     "end": 131,
+     "anchors": [
+      "get_temporary_opening_account",
+      "temporary_opening_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/opening_invoice_creation_tool/test_opening_invoice_creation_tool.py",
+     "symbol": "TestOpeningInvoiceCreationTool.test_party_currency_does_not_change_company_currency_amount"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/opening_invoice_creation_tool/test_opening_invoice_creation_tool.py",
+     "symbol": "TestOpeningInvoiceCreationTool.test_explicit_foreign_currency_and_summary"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/opening_invoice_creation_tool/test_opening_invoice_creation_tool.py",
+     "symbol": "TestOpeningInvoiceCreationTool.test_invalid_quantity_is_rejected_before_import"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-260",
+   "package": "E-ACC-PINV-JE",
+   "title": "Valuation tax map",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_tax_gl_entries",
+   "statement": "Only for nonopening noninternal documents collect Valuation or Valuation and Total rows with nonzero base by tax row name. Store capitalized amount or zero. Perpetual inventory additionally requires a tax cost center.",
+   "conditions": [
+    "Only for nonopening noninternal documents collect Valuation or Valuation and Total rows with nonzero base by tax row name."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing center in perpetual accounting identifies the valuation row and category requiring one."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.make_tax_gl_entries",
+     "start": 1837,
+     "end": 1850,
+     "anchors": [
+      "auto_accounting_for_stock",
+      "capitalized_valuation_tax"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_debit_note_reverses_only_the_valuation_charge_it_carried"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-112",
+   "package": "E-ACC-PINV-JE",
+   "title": "Apply depreciation",
+   "kind": "state",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "Only a Depreciation Entry debit on an Expense root with a named Asset reference qualifies. For calculated assets link the schedule, reduce finance book value and synchronize asset value. Otherwise directly subtract the debit from asset value. Refresh status and booked depreciation totals.",
+   "conditions": [
+    "Only a Depreciation Entry debit on an Expense root with a named Asset reference qualifies.",
+    "Otherwise directly subtract the debit from asset value."
+   ],
+   "steps": [
+    "Only a Depreciation Entry debit on an Expense root with a named Asset reference qualifies.",
+    "For calculated assets link the schedule, reduce finance book value and synchronize asset value.",
+    "Otherwise directly subtract the debit from asset value.",
+    "Refresh status and booked depreciation totals."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.update_asset_value",
+     "start": 414,
+     "end": 416,
+     "anchors": [
+      "update_asset_on_depreciation",
+      "update_asset_on_disposal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.update_asset_on_depreciation",
+     "start": 418,
+     "end": 439,
+     "anchors": [
+      "update_journal_entry_link_on_depr_schedule",
+      "update_value_after_depreciation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-388",
+   "package": "E-ACC-PINV-JE",
+   "title": "Exchange Rate Revaluation \u00b7 posting date",
+   "kind": "data-model",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "client",
+   "statement": "The Exchange Rate Revaluation form defines `posting_date` (Date, required, default Today).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "ExchangeRateRevaluation",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 34,
+     "anchors": [
+      "posting_date",
+      "in_list_view"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-233",
+   "package": "E-ACC-PINV-JE",
+   "title": "Retire provisional rows",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_gl_entries",
+   "statement": "Collect distinct linked receipts and their invoice item names. If any, mark receipt general ledger rows cancelled where voucher is in the receipt set and detail is in the invoice row set. No account restriction is used.",
+   "conditions": [
+    "If any, mark receipt general ledger rows cancelled where voucher is in the receipt set and detail is in the invoice row set."
+   ],
+   "steps": [
+    "Collect distinct linked receipts and their invoice item names.",
+    "If any, mark receipt general ledger rows cancelled where voucher is in the receipt set and detail is in the invoice row set.",
+    "No account restriction is used."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.cancel_provisional_entries",
+     "start": 1069,
+     "end": 1089,
+     "anchors": [
+      "cancel_provisional_entries",
+      "purchase_receipts"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_provisional_accounting_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-542",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice \u00b7 last scanned warehouse",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice form defines `last_scanned_warehouse` (Data, virtual). Display this field when `last_scanned_warehouse` is set.",
+   "conditions": [
+    "Display this field when `last_scanned_warehouse` is set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 86,
+     "anchors": [
+      "BuyingController",
+      "PurchaseInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json",
+     "symbol": "<module>",
+     "start": 1617,
+     "end": 1623,
+     "anchors": [
+      "last_scanned_warehouse",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-486",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice \u00b7 is return",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice form defines `is_return` (Check, excluded from copying, default 0).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 86,
+     "anchors": [
+      "BuyingController",
+      "PurchaseInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json",
+     "symbol": "<module>",
+     "start": 276,
+     "end": 283,
+     "anchors": [
+      "print_hide",
+      "fieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-097",
+   "package": "E-ACC-PINV-JE",
+   "title": "Posting account ownership",
+   "kind": "validation",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "validate",
+   "statement": "With a company, validate each populated account against cached company and group status. Blank accounts or missing company bypass this routine.",
+   "conditions": [
+    "With a company, validate each populated account against cached company and group status.",
+    "Blank accounts or missing company bypass this routine."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Another company's account requires a same-company account on the row.",
+    "Group selection requires a single posting account."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+     "symbol": "JournalEntry.validate_account_company",
+     "start": 171,
+     "end": 177,
+     "anchors": [
+      "validate_account_company",
+      "validate_account_head"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "validate_account_head",
+     "start": 4000,
+     "end": 4016,
+     "anchors": [
+      "validate_account_head",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/journal_entry/test_journal_entry.py",
+     "symbol": "TestJournalEntry.test_validate_account_company_mismatch_on_save"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-003",
+   "package": "E-ACC-PINV-JE",
+   "title": "Contact loading",
+   "kind": "integration",
+   "applies_to": [
+    "Shareholder"
+   ],
+   "trigger": "onload",
+   "statement": "Loading a shareholder requests the framework's linked address and contact information for the form.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/shareholder/shareholder.py",
+     "symbol": "Shareholder.onload",
+     "start": 34,
+     "end": 36,
+     "anchors": [
+      "load_address_and_contact",
+      "contacts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-227",
+   "package": "E-ACC-PINV-JE",
+   "title": "Duplicate stock receipt",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Stock update requires every item to lack a purchase receipt. Without stock update this restriction is inactive.",
+   "conditions": [
+    "Without stock update this restriction is inactive."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Any linked receipt identifies both documents and requires disabling stock update."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.validate_purchase_receipt_if_update_stock",
+     "start": 960,
+     "end": 969,
+     "anchors": [
+      "validate_purchase_receipt_if_update_stock",
+      "purchase_receipt"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-288",
+   "package": "E-ACC-PINV-JE",
+   "title": "Submitted precedence",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:set_status",
+   "statement": "Without explicit status on submitted documents prioritize Internal Transfer then Overdue. Next use Partly Paid for positive rounded outstanding below party total, then Unpaid for positive balance due today or later. Next a nonreturn with submitted linked return becomes Debit Note Issued, then a return becomes Return. Otherwise nonpositive balance becomes Paid and remaining cases Submitted.",
+   "conditions": [
+    "Without explicit status on submitted documents prioritize Internal Transfer then Overdue.",
+    "Next use Partly Paid for positive rounded outstanding below party total, then Unpaid for positive balance due today or later.",
+    "Next a nonreturn with submitted linked return becomes Debit Note Issued, then a return becomes Return.",
+    "Otherwise nonpositive balance becomes Paid and remaining cases Submitted."
+   ],
+   "steps": [
+    "Without explicit status on submitted documents prioritize Internal Transfer then Overdue.",
+    "Next use Partly Paid for positive rounded outstanding below party total, then Unpaid for positive balance due today or later.",
+    "Next a nonreturn with submitted linked return becomes Debit Note Issued, then a return becomes Return.",
+    "Otherwise nonpositive balance becomes Paid and remaining cases Submitted."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.set_status",
+     "start": 2324,
+     "end": 2349,
+     "anchors": [
+      "get_total_in_party_account_currency",
+      "is_internal_transfer"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 2896,
+     "end": 2927,
+     "anchors": [
+      "get_total_in_party_account_currency",
+      "party_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_standalone_return_updates_paid_invoice_status"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_debit_note"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_is_paid_default_paid_amount_is_in_invoice_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-595",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice Item \u00b7 stock uom rate",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice Item"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice Item form defines `stock_uom_rate` (Currency, currency from currency, read-only, excluded from copying). Display this field when uom differs from `stock_uom`.",
+   "conditions": [
+    "Display this field when uom differs from `stock_uom`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PurchaseInvoiceItem",
+      "Document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json",
+     "symbol": "<module>",
+     "start": 839,
+     "end": 848,
+     "anchors": [
+      "stock_uom_rate",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-291",
+   "package": "E-ACC-PINV-JE",
+   "title": "Linked rate maps",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_item_gl_entries",
+   "statement": "On purchase invoices collect populated receipt and receipt detail links. Otherwise collect purchase invoice and invoice item links. Return two bulk mappings from parent names to conversion rates and item names to net rates.",
+   "conditions": [
+    "On purchase invoices collect populated receipt and receipt detail links.",
+    "Otherwise collect purchase invoice and invoice item links."
+   ],
+   "steps": [
+    "On purchase invoices collect populated receipt and receipt detail links.",
+    "Otherwise collect purchase invoice and invoice item links.",
+    "Return two bulk mappings from parent names to conversion rates and item names to net rates."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "get_purchase_document_details",
+     "start": 2358,
+     "end": 2392,
+     "anchors": [
+      "get_purchase_document_details",
+      "purchase_receipts_or_invoices"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/test_purchase_invoice.py",
+     "symbol": "TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PINV-JE-546",
+   "package": "E-ACC-PINV-JE",
+   "title": "Purchase Invoice \u00b7 override tax withholding entries",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Invoice form defines `override_tax_withholding_entries` (Check, default 0).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 86,
+     "anchors": [
+      "BuyingController",
+      "PurchaseInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json",
+     "symbol": "<module>",
+     "start": 1669,
+     "end": 1674,
+     "anchors": [
+      "override_tax_withholding_entries",
+      "Withholding"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+   "symbol": "PurchaseInvoice.validate",
+   "start": 296,
+   "end": 359,
+   "rule_ids": [
+    "E-ACC-PINV-JE-194",
+    "E-ACC-PINV-JE-195",
+    "E-ACC-PINV-JE-196",
+    "E-ACC-PINV-JE-202",
+    "E-ACC-PINV-JE-205",
+    "E-ACC-PINV-JE-218",
+    "E-ACC-PINV-JE-219",
+    "E-ACC-PINV-JE-274",
+    "E-ACC-PINV-JE-277",
+    "E-ACC-PINV-JE-280",
+    "E-ACC-PINV-JE-281",
+    "E-ACC-PINV-JE-294",
+    "E-ACC-PINV-JE-295",
+    "E-ACC-PINV-JE-325",
+    "E-ACC-PINV-JE-326",
+    "E-ACC-PINV-JE-327",
+    "E-ACC-PINV-JE-328",
+    "E-ACC-PINV-JE-329",
+    "E-ACC-PINV-JE-330",
+    "E-ACC-PINV-JE-332",
+    "E-ACC-PINV-JE-333",
+    "E-ACC-PINV-JE-334",
+    "E-ACC-PINV-JE-335",
+    "E-ACC-PINV-JE-336",
+    "E-ACC-PINV-JE-337",
+    "E-ACC-PINV-JE-338",
+    "E-ACC-PINV-JE-339",
+    "E-ACC-PINV-JE-340",
+    "E-ACC-PINV-JE-343"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py",
+   "symbol": "OpeningInvoiceCreationTool.get_invoice_dict",
+   "start": 224,
+   "end": 297,
+   "rule_ids": [
+    "E-ACC-PINV-JE-041",
+    "E-ACC-PINV-JE-042",
+    "E-ACC-PINV-JE-043"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+   "symbol": "PurchaseInvoice.make_write_off_gl_entry",
+   "start": 1998,
+   "end": 2041,
+   "rule_ids": [
+    "E-ACC-PINV-JE-268"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+   "symbol": "PurchaseInvoice.validate_supplier_invoice",
+   "start": 2159,
+   "end": 2188,
+   "rule_ids": [
+    "E-ACC-PINV-JE-274"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/journal_entry/journal_entry.py",
+   "symbol": "JournalEntry.validate_orders",
+   "start": 883,
+   "end": 918,
+   "rule_ids": [
+    "E-ACC-PINV-JE-136",
+    "E-ACC-PINV-JE-137"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py",
+   "symbol": "OpeningInvoiceCreationTool.validate_mandatory_invoice_fields",
+   "start": 133,
+   "end": 159,
+   "rule_ids": [
+    "E-ACC-PINV-JE-037",
+    "E-ACC-PINV-JE-038"
+   ]
+  }
+ ]
+}

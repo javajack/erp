@@ -1,0 +1,39 @@
+{
+ "package": "E-ACC-BANK",
+ "source": "erpnext",
+ "rules": 387,
+ "by_kind": {
+  "data-model": 74,
+  "permission": 34,
+  "defaulting": 51,
+  "state": 53,
+  "integration": 25,
+  "naming": 1,
+  "validation": 49,
+  "calculation": 66,
+  "automation": 19,
+  "posting": 15
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 380,
+  "medium": 7
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 175,
+ "defs_cited_by_rules": 175,
+ "defs_uncovered": 0,
+ "throw_sites": 83,
+ "throws_uncovered": 0,
+ "doctypes": 22,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 700,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

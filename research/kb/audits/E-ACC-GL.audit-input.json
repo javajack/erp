@@ -1,0 +1,4092 @@
+{
+ "package": "E-ACC-GL",
+ "round": 1,
+ "population": {
+  "rules": 326,
+  "money_rules": 60,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-GL-052",
+   "package": "E-ACC-GL",
+   "title": "Forward posting order",
+   "kind": "posting",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:make_gl_entries",
+   "statement": "For a new posting, append dimension offsets, check the period and disabled accounts, then normalize the batch. An empty result needs no postings. With multiple rows create payment ledger entries before saving GL entries, except that Period Closing Voucher skips payment creation.",
+   "conditions": [
+    "Cancellation is false. Saving requires more than one processed row. Payment creation also requires a nonclosing voucher."
+   ],
+   "steps": [
+    "Pass merging and repost choices to normalization.",
+    "Forward advance, outstanding and repost choices to both posting stages."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A single remaining row stops posting and asks the user to check account selection."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "processed debit accounts",
+     "credit": "processed credit accounts",
+     "amount": "processed voucher amounts in each currency",
+     "reversal": "Reverse the supplied rows."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_gl_entries",
+     "start": 47,
+     "end": 68,
+     "anchors": [
+      "make_acc_dimensions_offsetting_entry",
+      "gl_map"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_payment_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_partial_payment_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_cr_note_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_je_against_inv_and_note"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-225",
+   "package": "E-ACC-GL",
+   "title": "Currency zero cutoff",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:get_zero_cutoff",
+   "statement": "Read `fraction_units` from Currency and replace null with 100. Cache the cutoff by currency at site scope. A zero denominator uses one unit, so an explicit zero differs from missing data.",
+   "conditions": [
+    "A null value invokes the hundred-unit default. A falsy resulting denominator becomes one."
+   ],
+   "steps": [],
+   "formula": "Cutoff = 0.5 / (`fraction_units` or 1).",
+   "settings": [
+    "Currency `fraction_units` sets the measurement scale."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_fraction_units",
+     "start": 1337,
+     "end": 1344,
+     "anchors": [
+      "fraction_units",
+      "get_fraction_units"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_zero_cutoff",
+     "start": 1347,
+     "end": 1357,
+     "anchors": [
+      "fraction_units",
+      "site_cache"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-216",
+   "package": "E-ACC-GL",
+   "title": "Cancel removed advance postings",
+   "kind": "posting",
+   "applies_to": [
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:unlink_ref_doc_from_payment_entries",
+   "statement": "Reload each payment and recalculate amounts after clearing allocations. Temporarily restore each removed child amount in memory to invoke advance GL cancellation for that reference only, then zero it again. Clear unallocated rows and validate payment type against outstanding amounts.",
+   "conditions": [
+    "Only children in the removed amount map receive cancellation calls."
+   ],
+   "steps": [
+    "Load the payment and recompute amounts.",
+    "Restore removed allocations one at a time for cancellation and immediately clear each one.",
+    "Clean unused rows before validating payment direction."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An exception during recalculation, cancellation or cleanup stops unlinking and asks the user to cancel the payment manually."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "original advance credit side",
+     "credit": "original advance debit side",
+     "amount": "original removed reference allocation via payment controller",
+     "reversal": "Cancel only the affected advance posting."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "remove_ref_doc_link_from_pe",
+     "start": 1237,
+     "end": 1255,
+     "anchors": [
+      "linked_pe",
+      "pe_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_multi_payment_unlink_on_invoice_cancellation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_advance_payment_unlink_on_order_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-271",
+   "package": "E-ACC-GL",
+   "title": "Schedule synchronization target",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Fees",
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "Load the target unless already supplied. Skip nonsubmitted records, returns and empty schedules. Use conversion rate or one. If party account and document currencies differ, divide invoice outstanding by the rate to express it in schedule currency. Round the sum of current term outstandings less that target at invoice outstanding precision.",
+   "conditions": [
+    "The target has docstatus equal to 1, `is_return` is false and `payment_schedule` is nonempty."
+   ],
+   "steps": [],
+   "formula": "Amount to apply = round(sum of term balances \u2212 converted invoice outstanding, invoice outstanding precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "sync_payment_schedule_outstanding",
+     "start": 2375,
+     "end": 2395,
+     "anchors": [
+      "sync_payment_schedule_outstanding",
+      "voucher_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-253",
+   "package": "E-ACC-GL",
+   "title": "Stock and GL comparison",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:get_stock_and_account_balance",
+   "statement": "Default date to today and fetch company-currency account balance with account permission bypass and no company argument to that lookup. Only if the company has more than one leaf Stock account select nongroup warehouses mapped to this account. Sum uncancelled stock value differences through the date for the company, restricting warehouses only for a nonempty selection. Round each total at journal account debit-in-account-currency precision and return both with the warehouse list.",
+   "conditions": [
+    "Warehouse selection requires more than one stock leaf. An empty list leaves stock unrestricted by warehouse."
+   ],
+   "steps": [],
+   "formula": "Stock value = rounded sum of `stock_value_difference`, default zero. Ledger value = rounded company balance.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_stock_and_account_balance",
+     "start": 2045,
+     "end": 2079,
+     "anchors": [
+      "get_stock_and_account_balance",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "get_stock_value_on",
+     "start": 63,
+     "end": 96,
+     "anchors": [
+      "get_stock_value_on",
+      "posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-071",
+   "package": "E-ACC-GL",
+   "title": "Measure batch imbalances",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:save_entries",
+   "statement": "Resolve company precision from the first company's default currency and GL debit field. Round and overwrite each company side at that precision and each transaction side at that row's transaction debit precision, falling back to company precision. Sum debit less credit separately and round company total at company precision and transaction total at the maximum transaction precision encountered, starting at zero. Account amounts are untouched.",
+   "conditions": [],
+   "steps": [],
+   "formula": "Each difference = round(sum of individually rounded debits \u2212 sum of individually rounded credits, corresponding aggregate precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "process_debit_credit_difference",
+     "start": 510,
+     "end": 520,
+     "anchors": [
+      "process_debit_credit_difference",
+      "gl_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_debit_credit_difference",
+     "start": 543,
+     "end": 564,
+     "anchors": [
+      "get_debit_credit_difference",
+      "gl_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_transaction_currency_precision",
+     "start": 248,
+     "end": 254,
+     "anchors": [
+      "get_transaction_currency_precision",
+      "default_precision"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_round_off_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_existing_round_off_entry_is_kept_for_one_cent_imbalance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-261",
+   "package": "E-ACC-GL",
+   "title": "Settlement signs",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Ledger Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:create_payment_ledger_entry",
+   "statement": "For a Receivable take debit less credit. For a Payable take credit less debit. Apply the calculation independently in company and account currencies without rounding here. Negate both on cancellation and initialize the exclusion flag from the cancellation argument.",
+   "conditions": [
+    "The row is eligible for the payment ledger. Cancellation reverses both signs."
+   ],
+   "steps": [],
+   "formula": "Receivable amount = debit \u2212 credit. Payable amount = credit \u2212 debit. Cancellation multiplies each result by \u22121.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "payment",
+     "debit": "receivable debit increases exposure and payable debit reduces it",
+     "credit": "payable credit increases exposure and receivable credit reduces it",
+     "amount": "signed net per currency",
+     "reversal": "Negate both amounts."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_payment_ledger_entries",
+     "start": 2189,
+     "end": 2201,
+     "anchors": [
+      "gl_entries",
+      "receivable_or_payable_accounts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_payment_ledger_entries",
+     "start": 2225,
+     "end": 2229,
+     "anchors": [
+      "account_currency",
+      "dr_or_cr"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_payment_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_partial_payment_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_cr_note_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_je_against_inv_and_note"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_reverse_entries_on_cancel_for_immutable_ledger"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-186",
+   "package": "E-ACC-GL",
+   "title": "Balance sum",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:get_balance_on",
+   "statement": "Run the aggregate only for a selected account, complete party pair or account classification. Default to account currency, otherwise use company sides. Round each row's debit and credit separately in the database at currency precision before summing. An empty aggregate converts to zero. Without a qualifying selector the routine returns no value.",
+   "conditions": [
+    "At least one account selector or both party selectors are supplied. The `in_account_currency` choice controls the selected fields."
+   ],
+   "steps": [],
+   "formula": "Balance = sum of rounded debits \u2212 sum of rounded credits.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_balance_on",
+     "start": 200,
+     "end": 214,
+     "anchors": [
+      "get_balance_on",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_balance_on",
+     "start": 325,
+     "end": 343,
+     "anchors": [
+      "party_type",
+      "account_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-273",
+   "package": "E-ACC-GL",
+   "title": "Persist term movements",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Fees",
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "For each nonzero change decrease term outstanding and increase the selected paid or discounted field by that signed amount. Decrease base outstanding by the converted rounded change. Increase base paid by that base change only for paid amount movements. Save directly without changing modification time and round the remaining difference again.",
+   "conditions": [
+    "The change is nonzero. Updating `base_paid_amount` requires the selected field to be `paid_amount`."
+   ],
+   "steps": [
+    "Convert and round the signed movement.",
+    "Persist term balances without changing the modification timestamp.",
+    "Round the remaining difference before processing another term."
+   ],
+   "formula": "Base change = round(change \u00d7 rate, term `base_outstanding` precision). Remaining difference = round(previous difference \u2212 change, invoice precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "There is no error here if term capacities leave a residual."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "sync_payment_schedule_outstanding",
+     "start": 2408,
+     "end": 2421,
+     "anchors": [
+      "base_change",
+      "base_outstanding"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-199",
+   "package": "E-ACC-GL",
+   "title": "Journal split",
+   "kind": "calculation",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "called-by:reconcile_against_document",
+   "statement": "Compare unadjusted less allocated in account currency without precision rounding. For a partial split leave that difference on the original row, and subtract the rounded converted allocation from its original company amount at company field precision. For an exact match remove the old row and reuse its entire company amount. Append the replacement at position \u22121 for a split or old index minus one for full replacement.",
+   "conditions": [
+    "A nonzero raw difference selects partial splitting. Zero selects replacement."
+   ],
+   "steps": [],
+   "formula": "Partial allocated base = round(allocated \u00d7 exchange rate, company side precision). Remaining base = round(original base \u2212 allocated base, same precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_reference_in_journal_entry",
+     "start": 681,
+     "end": 702,
+     "anchors": [
+      "insert_position",
+      "company_currency_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-061",
+   "package": "E-ACC-GL",
+   "title": "Cumulative center allocation",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:distribute_gl_based_on_cost_center_allocation",
+   "statement": "Process children in order, deep-copying the row and substituting each child center. Allocate debit and credit separately in company, account and transaction currencies. Use the supplied precision for company and account amounts and the resolved transaction precision for transaction amounts. Track each field's rounded cumulative total starting at zero.",
+   "conditions": [
+    "A child center and percentage are available."
+   ],
+   "steps": [
+    "Add the next percentage to the running percentage.",
+    "Assign the incremental amount and remember the new target."
+   ],
+   "formula": "Target = round(original \u00d7 cumulative percentage / 100, field precision). Child share = round(target \u2212 previous target, field precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The last child receives no special correction if percentages do not total 100."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "split_gl_entry_by_cost_center_allocation",
+     "start": 257,
+     "end": 280,
+     "anchors": [
+      "split_gl_entry_by_cost_center_allocation",
+      "gl_entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-105",
+   "package": "E-ACC-GL",
+   "title": "Daily recognition",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:book_deferred_income_or_expense",
+   "statement": "Unless the basis equals Months, allocate nonfinal periods in proportion to inclusive days. Use original service end in the denominator. Round base and invoice amounts at their respective item net field precisions. When account and company currencies agree use the rounded base amount for both.",
+   "conditions": [
+    "Both dates exist, `book_deferred_entries_based_on` differs from Months and `last_gl_entry` is false."
+   ],
+   "steps": [],
+   "formula": "Period amount = round(net \u00d7 (end \u2212 start + 1) / (service end \u2212 service start + 1), corresponding net precision).",
+   "settings": [
+    "Accounts Settings `book_deferred_entries_based_on` selects the date basis."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense._book_deferred_revenue_or_expense",
+     "start": 463,
+     "end": 480,
+     "anchors": [
+      "total_days",
+      "date_diff"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense",
+     "start": 541,
+     "end": 543,
+     "anchors": [
+      "book_deferred_entries_based_on",
+      "get_singles_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "calculate_amount",
+     "start": 253,
+     "end": 262,
+     "anchors": [
+      "calculate_amount",
+      "last_gl_entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-320",
+   "package": "E-ACC-GL",
+   "title": "Separate advance account directions",
+   "kind": "posting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:reconcile_against_document",
+   "statement": "Credit the reference account for a sale and debit it for a purchase. For a journal credit that account only for Customer and Receive together, otherwise debit it. For another payment use the party account, credit only for a Receivable reference marked Pay, otherwise debit. Post the opposite side on the party account against the payment itself. Both rows carry the same party, detail, cost center, effective date and advance reference.",
+   "conditions": [
+    "A qualifying separately booked advance is being applied. The target type, party and payment directions determine the first side."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "party account for a first credit or the selected reference side otherwise",
+     "credit": "party account for a first debit or the selected reference side otherwise",
+     "amount": "base and account allocation with transaction conversion per E-ACC-GL-319",
+     "reversal": "Partial reversal for the removed child."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "The reused arguments zero the original base and account sides but do not explicitly zero its transaction currency side before adding the opposite one."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "reconcile_against_document",
+     "start": 559,
+     "end": 561,
+     "anchors": [
+      "voucher_type",
+      "book_advance_payments_in_separate_party_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "remove_ref_doc_link_from_pe",
+     "start": 1242,
+     "end": 1247,
+     "anchors": [
+      "pe_doc",
+      "reference_amounts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.get_dr_and_account_for_advances",
+     "start": 1702,
+     "end": 1720,
+     "anchors": [
+      "get_dr_and_account_for_advances",
+      "reference_doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.add_advance_gl_for_reference",
+     "start": 1722,
+     "end": 1791,
+     "anchors": [
+      "add_advance_gl_for_reference",
+      "gl_entries"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-254",
+   "package": "E-ACC-GL",
+   "title": "Stock adjustment proposal",
+   "kind": "posting",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:get_journal_entry",
+   "statement": "Return two account currency journal lines without saving. For a negative amount credit the warehouse account and debit the adjustment account. Otherwise debit the warehouse and credit the adjustment account, including for zero. Both lines use absolute magnitude.",
+   "conditions": [
+    "The sign selects both sides. Zero follows the nonnegative path."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "warehouse for nonnegative amount or adjustment for negative",
+     "credit": "adjustment for nonnegative amount or warehouse for negative",
+     "amount": "absolute amount in account currency",
+     "reversal": "This helper only prepares lines."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_journal_entry",
+     "start": 2082,
+     "end": 2093,
+     "anchors": [
+      "get_journal_entry",
+      "stock_adjustment_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-278",
+   "package": "E-ACC-GL",
+   "title": "Voucher amount aggregate",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Ledger Entry"
+   ],
+   "trigger": "called-by:QueryPaymentLedger.get_voucher_outstandings",
+   "statement": "Sum linked company and account amounts grouped by originating type and number and both party fields. Apply source number and type predicates, common filters, dimension filters and voucher posting criteria. Select account, dates, currency, center and remarks alongside totals.",
+   "conditions": [
+    "The row has delinked equal to 0 and all four filter families pass."
+   ],
+   "steps": [],
+   "formula": "Invoice amounts = sums of amount and `amount_in_account_currency` per originating voucher and party.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Account and descriptive columns are not grouping keys."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "QueryPaymentLedger.query_for_outstanding",
+     "start": 2577,
+     "end": 2600,
+     "anchors": [
+      "query_voucher_amount",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_payment_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_partial_payment_against_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_je_against_inv_and_note"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-300",
+   "package": "E-ACC-GL",
+   "title": "Legacy rounding ties",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry",
+    "all transactions"
+   ],
+   "trigger": "called-by:flt",
+   "statement": "For legacy banker's rounding scale by ten to the requested precision and round that intermediate value to eight decimals. At exact halves use ties to even when precision is zero, otherwise choose the floor plus one even for negative numbers. Round other values to nearest integer and undo scaling.",
+   "conditions": [
+    "Legacy banker's rounding was selected."
+   ],
+   "steps": [],
+   "formula": "Scale = 10^precision. Result = selected integer / scale.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_debit_credit_difference",
+     "start": 549,
+     "end": 551,
+     "anchors": [
+      "debit_credit_diff",
+      "precision"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "_bankers_rounding_legacy",
+     "start": 1263,
+     "end": 1279,
+     "anchors": [
+      "_bankers_rounding_legacy",
+      "floor_num"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-301",
+   "package": "E-ACC-GL",
+   "title": "Banker's rounding ties",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry",
+    "all transactions"
+   ],
+   "trigger": "called-by:flt",
+   "statement": "For standard banker's rounding return zero for a zero input or scaled magnitude. Round scaled absolute magnitude to 12 decimals. If epsilon is below half and distance of the fractional part from half is strictly below epsilon, choose the even adjacent integer. Otherwise round to nearest integer. Restore sign and scale.",
+   "conditions": [
+    "Standard banker's rounding was selected and the scaled magnitude is nonzero."
+   ],
+   "steps": [],
+   "formula": "Magnitude = round(abs(input) \u00d7 10^precision, 12). Epsilon = 2^(log base 2 of magnitude \u2212 52).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_debit_credit_difference",
+     "start": 549,
+     "end": 551,
+     "anchors": [
+      "debit_credit_diff",
+      "entry"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "_bankers_rounding",
+     "start": 1316,
+     "end": 1337,
+     "anchors": [
+      "_bankers_rounding",
+      "floor_num"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-188",
+   "package": "E-ACC-GL",
+   "title": "Open-item counts",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:get_count_on",
+   "statement": "Ordinary fields count every selected row. For `invoiced_amount` use debit as primary, for payables use credit. Consider only missing opposing numbers, Sales Order or Purchase Order targets, or self-references with positive primary side. Subtract net payments from primary less opposite and count only absolute residuals strictly above the threshold. Payment rows must be other records for the same party against that number, through the evaluation date, with status below 2.",
+   "conditions": [
+    "Special fields require a qualifying reference and a residual above tolerance."
+   ],
+   "steps": [],
+   "formula": "Payment = sum of opposite minus primary, default zero. Threshold = 0.1 / 10^(currency precision or 2).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "One payment query runs per candidate without company, account, party type or cancellation flag predicates. No account leaves the final counter undefined."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_count_on",
+     "start": 409,
+     "end": 441,
+     "anchors": [
+      "invoiced_amount",
+      "dr_or_cr"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-228",
+   "package": "E-ACC-GL",
+   "title": "Outstanding invoice output",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Payment Ledger Entry"
+   ],
+   "trigger": "called-by:get_outstanding_invoices",
+   "statement": "Keep account currency outstanding strictly above half a unit at Sales Invoice outstanding precision, falling back to two places. If both bounds are truthy recheck their inclusive range. Omit held Purchase Invoices. Return number, type, posting date, invoice amount, payment amount, outstanding, due date, currency and account in ascending due date order, substituting today only for sorting missing dates.",
+   "conditions": [
+    "The amount exceeds the cutoff and any paired bounds pass. Purchase invoices must not be held."
+   ],
+   "steps": [],
+   "formula": "Payment amount = `invoice_amount_in_account_currency` \u2212 `outstanding_in_account_currency`. Cutoff = 0.5 / 10^precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "For a nonsupplier the held set is null, so a purchase row would make membership testing unsafe."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_outstanding_invoices",
+     "start": 1393,
+     "end": 1393,
+     "anchors": [
+      "get_precision",
+      "outstanding_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_outstanding_invoices",
+     "start": 1425,
+     "end": 1454,
+     "anchors": [
+      "invoice_list",
+      "payment_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-234",
+   "package": "E-ACC-GL",
+   "title": "Chart currency aggregates",
+   "kind": "calculation",
+   "applies_to": [
+    "Account"
+   ],
+   "trigger": "api:erpnext.accounts.utils.get_account_balances_coa",
+   "statement": "Initialize both balances to zero for accessible company accounts ordered by tree left boundary. Aggregate permission-filtered, uncancelled GL rows for the company by account, including null and empty finance books plus the company default only when requested. Calculate both currency pairs using database rounding per side at currency precision. No date cutoff is added.",
+   "conditions": [
+    "The company matches and `is_cancelled` equals 0. Default-book addition requires `include_default_fb_balances` and a populated book."
+   ],
+   "steps": [],
+   "formula": "Balance in each currency = sum of individually rounded debits \u2212 sum of individually rounded credits.",
+   "settings": [
+    "Company `default_finance_book` is optional."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_account_balances_coa",
+     "start": 1555,
+     "end": 1603,
+     "anchors": [
+      "get_account_balances_coa",
+      "include_default_fb_balances"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-100",
+   "package": "E-ACC-GL",
+   "title": "Journal reservations",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:get_already_booked_amounts",
+   "statement": "Also sum Journal Entry Account rows whose parent belongs to the company and has status below 2, including draft journals. Match invoice type, number and item through reference fields and require that item's deferred account. Add sales debits or purchase credits to the corresponding GL totals for the item, returning a company and account pair.",
+   "conditions": [
+    "The journal is not cancelled and company, invoice, detail and account match."
+   ],
+   "steps": [],
+   "formula": "Booked pair = GL pair + journal pair. Use company side for both when invoice and company currencies coincide, otherwise use account amounts for the second component.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "get_already_booked_amounts",
+     "start": 283,
+     "end": 295,
+     "anchors": [
+      "get_already_booked_amounts",
+      "total_credit_debit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "get_already_booked_amounts",
+     "start": 317,
+     "end": 356,
+     "anchors": [
+      "journal_entry_details",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-046",
+   "package": "E-ACC-GL",
+   "title": "GL reference balance",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:GLEntry.on_update",
+   "statement": "Sum account currency debit less credit for the exact opposing voucher type and number, excluding Invoice Discounting. Restrict to both party fields only when both exist. Match the given account, also accepting the invoice's `debit_to` for Sales Invoice. Treat no sum as zero and negate the result for Purchase Invoice.",
+   "conditions": [
+    "Both party inputs are needed for party filtering. Sales and purchase adjustments depend on the target type."
+   ],
+   "steps": [],
+   "formula": "Raw balance = sum of `debit_in_account_currency` \u2212 sum of `credit_in_account_currency`. Purchase balance = \u2212raw balance.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "There is no cancellation filter here."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "update_outstanding_amt",
+     "start": 346,
+     "end": 377,
+     "anchors": [
+      "debit_to",
+      "update_outstanding_amt"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "start": 100,
+     "end": 125,
+     "symbol": "GLEntry.on_update",
+     "anchors": [
+      "update_outstanding_amt",
+      "update_outstanding"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-054",
+   "package": "E-ACC-GL",
+   "title": "Offset across dimensions",
+   "kind": "posting",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:make_gl_entries",
+   "statement": "For each original row make a copy per selected dimension and use its offsetting account and currency. Swap both company and transaction sides and divide by the number of selected dimensions without explicit rounding. Account currency amounts equal the new company figures. Clear party and opposing voucher pairs, replace remarks with a dimension reference and append all copies after the originals.",
+   "conditions": [
+    "The number of selected dimensions is positive."
+   ],
+   "steps": [
+    "Resolve dimensions for the first company and exit if none need balancing.",
+    "Generate one offset for every original row and selected dimension combination.",
+    "Extend the batch only after every copy is ready."
+   ],
+   "formula": "For each currency pair the new debit is original credit divided by dimension count and new credit is original debit divided by that count. Account amounts follow company amounts.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "dimension offset for a credit",
+     "credit": "dimension offset for a debit",
+     "amount": "equal shares of opposite sides in company and transaction currency",
+     "reversal": "Reverse along with voucher rows."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_acc_dimensions_offsetting_entry",
+     "start": 73,
+     "end": 110,
+     "anchors": [
+      "make_acc_dimensions_offsetting_entry",
+      "gl_map"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-299",
+   "package": "E-ACC-GL",
+   "title": "Float conversion and rounding mode",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry",
+    "all transactions"
+   ],
+   "trigger": "called-by:flt",
+   "statement": "Treat null as zero and remove commas from text before converting to floating point. Only a non-null precision triggers rounding, including precision zero. Prefer an explicit rounding method, then the system setting and finally legacy banker's rounding. Conversion exceptions otherwise yield zero, except for an invalid method which propagates.",
+   "conditions": [
+    "A precision is supplied for rounding. Legacy mode applies without a method or configured preference."
+   ],
+   "steps": [],
+   "formula": "Converted value = float of cleaned input, rounded at the requested precision when supplied.",
+   "settings": [
+    "System Settings `rounding_method` selects legacy banker's, banker's or commercial rounding."
+   ],
+   "errors": [
+    "An unrecognized method stops conversion with the unknown method identified."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_debit_credit_difference",
+     "start": 549,
+     "end": 551,
+     "anchors": [
+      "debit_credit_diff",
+      "precision"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1162,
+     "anchors": [
+      "rounding_method",
+      "float"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "rounded",
+     "start": 1242,
+     "end": 1260,
+     "anchors": [
+      "rounding_method",
+      "get_system_settings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-GL-218",
+   "package": "E-ACC-GL",
+   "title": "Clear GL references",
+   "kind": "state",
+   "applies_to": [
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:unlink_ref_doc_from_payment_entries",
+   "statement": "For GL rows pointing to the target voucher type and number, null both opposing fields and stamp user and time. Optionally limit by originating voucher number. Cancelled rows are included.",
+   "conditions": [
+    "The opposing pair matches and the source number matches any named payment."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_accounting_ledgers_after_reference_removal",
+     "start": 989,
+     "end": 1005,
+     "anchors": [
+      "update_accounting_ledgers_after_reference_removal",
+      "ref_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_multi_je_unlink_on_invoice_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-094",
+   "package": "E-ACC-GL",
+   "title": "Monthly processing",
+   "kind": "automation",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "scheduler:monthly_long",
+   "statement": "When automatic processing is enabled, enumerate all companies and create a Process Deferred Accounting document for Income then Expense per company. Default posting date to today. Use today minus one month through yesterday even if an explicit posting date differs. Insert and submit each document.",
+   "conditions": [
+    "The integer value of `automatically_process_deferred_accounting_entry` is nonzero."
+   ],
+   "steps": [
+    "Resolve the posting date and check the automatic processing flag.",
+    "Derive the service search interval from the current day.",
+    "Insert and submit income and expense runs for each company, in that order."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `automatically_process_deferred_accounting_entry` enables the job."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "process_deferred_accounting",
+     "start": 561,
+     "end": 593,
+     "anchors": [
+      "process_deferred_accounting",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 604,
+     "end": 606,
+     "anchors": [
+      "monthly_long",
+      "deferred_revenue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-285",
+   "package": "E-ACC-GL",
+   "title": "Eligible party types",
+   "kind": "report",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "called-by:get_party_types_from_account_type",
+   "statement": "Return the names of all Party Type records whose configured account classification equals the argument. The lookup adds no company or activity filter.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_party_types_from_account_type",
+     "start": 2804,
+     "end": 2805,
+     "anchors": [
+      "get_party_types_from_account_type",
+      "account_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-209",
+   "package": "E-ACC-GL",
+   "title": "Unlink sequence",
+   "kind": "state",
+   "applies_to": [
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:unlink_ref_doc_from_payment_entries",
+   "statement": "Remove journal links before payment links, then repair accounting ledgers and finally clean the invoice advance section. Pass the same document identity and optional payment name through the sequence.",
+   "conditions": [],
+   "steps": [
+    "Remove journal references and then payment references.",
+    "Update ledger links before deleting matching invoice advances."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "unlink_ref_doc_from_payment_entries",
+     "start": 1060,
+     "end": 1064,
+     "anchors": [
+      "unlink_ref_doc_from_payment_entries",
+      "ref_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_multi_payment_unlink_on_invoice_cancellation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_multi_je_unlink_on_invoice_cancellation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_advance_payment_unlink_on_order_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-239",
+   "package": "E-ACC-GL",
+   "title": "Number uniqueness",
+   "kind": "validation",
+   "applies_to": [
+    "Cost Center",
+    "Account"
+   ],
+   "trigger": "called-by:update_cost_center",
+   "statement": "For a truthy proposed number find another record of the specified type with that field value, excluding the current name. Constrain by company only if provided. Empty values skip lookup.",
+   "conditions": [
+    "A number is supplied and another matching record exists in scope."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A duplicate number blocks the operation and identifies the record already using it."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "validate_field_number",
+     "start": 1703,
+     "end": 1717,
+     "anchors": [
+      "validate_field_number",
+      "doctype_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-122",
+   "package": "E-ACC-GL",
+   "title": "Party billing address",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:_get_party_details",
+   "statement": "Use the supplied address or the party's default address. Lead and Prospect use `customer_address`, others use the lowercased type with an address suffix. Apply fetched fields if a transaction type is available, then render `address_display` with permission checks unless internally bypassed. Use the older display renderer only if the newer import is unavailable.",
+   "conditions": [
+    "No address was supplied for defaulting. Fetches require a document type and rendering checks require false `ignore_permissions`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_address_details",
+     "start": 254,
+     "end": 267,
+     "anchors": [
+      "customer_address",
+      "_address"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "<module>",
+     "start": 32,
+     "end": 36,
+     "anchors": [
+      "render_address",
+      "_render_address"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "render_address",
+     "start": 1239,
+     "end": 1241,
+     "anchors": [
+      "render_address",
+      "check_permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-207",
+   "package": "E-ACC-GL",
+   "title": "Delete exchange journals",
+   "kind": "state",
+   "applies_to": [
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Payment Entry"
+   ],
+   "trigger": "on_trash",
+   "statement": "For Sales Invoice, Purchase Invoice, Payment Entry or Journal Entry consider only linked cancelled exchange journals. Delete every match unless both extra reference fields are provided. Then delete only journals with exactly two account references containing both requested pairs. Other parents are ignored.",
+   "conditions": [
+    "The parent type qualifies and requested status is 2. Complete extra references require both pairs and exactly two rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "delete_exchange_gain_loss_journal",
+     "start": 897,
+     "end": 919,
+     "anchors": [
+      "delete_exchange_gain_loss_journal",
+      "parent_doc"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-147",
+   "package": "E-ACC-GL",
+   "title": "Historical posting identity",
+   "kind": "defaulting",
+   "applies_to": [
+    "Party Type",
+    "Party Account"
+   ],
+   "trigger": "called-by:find_party_account",
+   "statement": "For each of currency and account independently take one submitted, uncancelled GL row matching company and both party fields. Return null on a miss. Cache locally by party type, name and company, regenerating null results.",
+   "conditions": [
+    "A match requires docstatus equal to 1 and `is_cancelled` equal to 0."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Neither query orders rows. With mixed history there is no guarantee that the results originate on the same row."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_party_gle_currency",
+     "start": 621,
+     "end": 642,
+     "anchors": [
+      "get_party_gle_currency",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_party_gle_currency.generator",
+     "start": 622,
+     "end": 638,
+     "anchors": [
+      "existing_gle_currency",
+      "from_"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_party_gle_account",
+     "start": 645,
+     "end": 666,
+     "anchors": [
+      "get_party_gle_account",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_party_gle_account.generator",
+     "start": 646,
+     "end": 662,
+     "anchors": [
+      "existing_gle_account",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-169",
+   "package": "E-ACC-GL",
+   "title": "Registered party types",
+   "kind": "validation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "validate",
+   "statement": "For a live entry validate every populated party type against the Party Type registry even without a party name. Cancelled entries and reversals bypass this registry test.",
+   "conditions": [
+    "The entry is not cancelled or marked `from_reversal`, `party_type` is present and the registry lacks that name."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An unknown type stops validation and identifies the unregistered value."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "validate_account_party_type",
+     "start": 974,
+     "end": 983,
+     "anchors": [
+      "validate_account_party_type",
+      "is_cancelled"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_unregistered_party_type_is_rejected_without_a_party"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_unregistered_party_type_on_untyped_account_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_immutable_ledger_can_reverse_historical_unregistered_party"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-134",
+   "package": "E-ACC-GL",
+   "title": "Applicable price list permissions",
+   "kind": "permission",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:set_price_list",
+   "statement": "Sort Price List user permissions with defaults first. Keep records with no applicability restriction or matching the transaction type. With no transaction type, permissions scoped to another type do not apply.",
+   "conditions": [
+    "Only unscoped or matching permissions participate."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_permitted_price_lists",
+     "start": 431,
+     "end": 437,
+     "anchors": [
+      "get_permitted_price_lists",
+      "get_user_permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/permissions.py",
+     "symbol": "get_allowed_docs_for_doctype",
+     "start": 809,
+     "end": 811,
+     "anchors": [
+      "get_allowed_docs_for_doctype",
+      "user_permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/permissions.py",
+     "symbol": "filter_allowed_docs_for_doctype",
+     "start": 814,
+     "end": 825,
+     "anchors": [
+      "filter_allowed_docs_for_doctype",
+      "user_permissions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_fallback_should_not_pick_an_unpermitted_price_list"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_permission_for_another_doctype_should_not_apply"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_permission_for_another_doctype_should_not_apply_without_a_doctype"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-206",
+   "package": "E-ACC-GL",
+   "title": "Cancel exchange journals",
+   "kind": "state",
+   "applies_to": [
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Payment Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "For Sales Invoice, Purchase Invoice, Payment Entry or Journal Entry load each linked submitted exchange journal. When both extra reference fields are supplied cancel only journals with exactly two account reference pairs containing both parent and extra target. Otherwise cancel all matches. Unsupported parents do nothing.",
+   "conditions": [
+    "The parent type qualifies and the requested journal status is 1. Complete extra references require both pairs and exactly two rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "cancel_exchange_gain_loss_journal",
+     "start": 872,
+     "end": 894,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "parent_doc"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-085",
+   "package": "E-ACC-GL",
+   "title": "Inclusive company freeze",
+   "kind": "permission",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:check_freezing_date",
+   "statement": "Unless this is an advance adjustment, compare calendar posting date to the company's freeze cutoff. On or before it the user needs the configured role and must not be Administrator. Later dates and an absent cutoff pass.",
+   "conditions": [
+    "The advance flag is false, a cutoff exists, the posting date is at or before it and the user is Administrator or lacks the role."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `accounts_frozen_till_date` sets the inclusive boundary and `role_allowed_for_frozen_entries` allows exceptions."
+   ],
+   "errors": [
+    "An unauthorized attempt to add or change an entry is refused with the cutoff date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "check_freezing_date",
+     "start": 849,
+     "end": 870,
+     "anchors": [
+      "check_freezing_date",
+      "posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-324",
+   "package": "E-ACC-GL",
+   "title": "Select dunnings for refresh",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "Only a changed nonreturn Sales Invoice balance triggers dunning review. Find submitted overdue rows for the invoice and include dunnings sharing their submitted payment schedules. On a balance reduction recheck only submitted unresolved dunnings. On an increase recheck only submitted resolved dunnings. No links stop the review.",
+   "conditions": [
+    "The voucher is Sales Invoice, `is_return` is false and outstanding differs from the previous amount. Linked submitted rows and the direction-specific status must exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_voucher_outstanding",
+     "start": 2370,
+     "end": 2372,
+     "anchors": [
+      "update_linked_dunnings",
+      "ref_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.py",
+     "symbol": "update_linked_dunnings",
+     "start": 535,
+     "end": 562,
+     "anchors": [
+      "update_linked_dunnings",
+      "previous_outstanding_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.py",
+     "symbol": "get_related_dunnings",
+     "start": 724,
+     "end": 736,
+     "anchors": [
+      "get_related_dunnings",
+      "payment_schedules"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-129",
+   "package": "E-ACC-GL",
+   "title": "Indian template selection",
+   "kind": "integration",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:get_regional_address_details",
+   "statement": "For transactions still eligible, choose the sales template family for sales, subcontracting and custom-address types, otherwise purchase. Prefer a company category match and return its template and tax rows. Failing that, require place of supply and company GST identity before seeking a default using interstate status and reverse charge. No match leaves existing detail results alone.",
+   "conditions": [
+    "India Compliance is the selected India override for the transaction.",
+    "No earlier exclusion applies. The secondary choice needs no category match, place of supply and a company GST identity."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "get_gst_details",
+     "start": 943,
+     "end": 972,
+     "anchors": [
+      "master_doctype",
+      "is_sales_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_regional_address_details",
+     "start": 352,
+     "end": 354,
+     "anchors": [
+      "get_regional_address_details",
+      "allow_regional"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 378,
+     "end": 379,
+     "anchors": [
+      "regional_overrides",
+      "India"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 404,
+     "end": 406,
+     "anchors": [
+      "get_regional_address_details",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "update_party_details",
+     "start": 812,
+     "end": 813,
+     "anchors": [
+      "update_party_details",
+      "party_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "start": 345,
+     "end": 349,
+     "symbol": "set_address_details",
+     "anchors": [
+      "TRANSACTION_TYPES",
+      "temporary_flag"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "get_gst_details",
+     "start": 844,
+     "end": 904,
+     "anchors": [
+      "company_gstin",
+      "get_gst_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "The tax template and interstate helpers determine the exact regional matches."
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-310",
+   "package": "E-ACC-GL",
+   "title": "Direct recognition currency",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_gl_entries",
+   "statement": "Resolve a missing account currency from the account. Sales invoices check it against company and populated invoice currencies, while purchase invoices skip that particular validation. Both require a conversion rate for foreign accounts. Keep supplied nonzero account sides. For a nonzero base side missing its account amount, copy base in company currency or divide by the rate and round to two decimal places. Neither invoice type obtains transaction currency fields in this shared builder branch.",
+   "conditions": [
+    "An account is present. Foreign conversion requires a truthy rate and fallback calculation requires a nonzero base side and falsy corresponding account side."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A sales account currency outside the permitted set is rejected with the account and allowed currencies.",
+    "A foreign account without a conversion rate is refused with its identity and currency."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "make_gl_entries.post",
+     "start": 633,
+     "end": 666,
+     "anchors": [
+      "gl_entries",
+      "get_gl_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.get_gl_dict",
+     "start": 1743,
+     "end": 1790,
+     "anchors": [
+      "account_currency",
+      "get_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.validate_account_currency",
+     "start": 1862,
+     "end": 1872,
+     "anchors": [
+      "validate_account_currency",
+      "account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "set_balance_in_account_currency",
+     "start": 4096,
+     "end": 4117,
+     "anchors": [
+      "set_balance_in_account_currency",
+      "gl_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-130",
+   "package": "E-ACC-GL",
+   "title": "Contact preference",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:_get_party_details",
+   "statement": "Prefer explicit contact. Otherwise choose one linked contact matching both party type and name and flagged primary or billing. Sort primary descending then billing descending. No candidate yields null.",
+   "conditions": [
+    "No explicit contact is supplied for the default search."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_contact_details",
+     "start": 394,
+     "end": 396,
+     "anchors": [
+      "set_contact_details",
+      "party_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_default_contact",
+     "start": 1196,
+     "end": 1221,
+     "anchors": [
+      "get_default_contact",
+      "get_all"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-267",
+   "package": "E-ACC-GL",
+   "title": "Advance document registry",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Fees",
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "When given a payment side return its advance hook list or an empty list. Otherwise concatenate receivable then payable registrations without deduplication. ERPNext supplies Sales Order and Purchase Order respectively. Installed HRMS adds Leave Encashment, Gratuity and Employee Advance on the payable side.",
+   "conditions": [
+    "A truthy `payment_type` limits the lookup to the corresponding side."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The `advance_payment_receivable_doctypes` and `advance_payment_payable_doctypes` hooks define recognized advance targets."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_advance_payment_doctypes",
+     "start": 2808,
+     "end": 2818,
+     "anchors": [
+      "get_advance_payment_doctypes",
+      "payment_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 633,
+     "end": 634,
+     "anchors": [
+      "advance_payment_receivable_doctypes",
+      "advance_payment_payable_doctypes"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hooks.py",
+     "symbol": "<module>",
+     "start": 288,
+     "end": 288,
+     "anchors": [
+      "advance_payment_payable_doctypes",
+      "Leave"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-036",
+   "package": "E-ACC-GL",
+   "title": "Group account exclusion",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Ledger Entry"
+   ],
+   "trigger": "on_update",
+   "statement": "The controller looks up the cached account before accepting the row. An account with `is_group` equal to 1 cannot receive postings.",
+   "conditions": [
+    "The update is neither a repost nor delinked."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A group account stops the update and the voucher error identifies the group used."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+     "symbol": "PaymentLedgerEntry.validate_account_details",
+     "start": 66,
+     "end": 72,
+     "anchors": [
+      "is_group",
+      "validate_account_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+     "symbol": "PaymentLedgerEntry.validate_account_details",
+     "start": 73,
+     "end": 78,
+     "anchors": [
+      "is_group",
+      "voucher_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+     "symbol": "PaymentLedgerEntry.on_update",
+     "start": 160,
+     "end": 168,
+     "anchors": [
+      "on_update",
+      "adv_adj"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-034",
+   "package": "E-ACC-GL",
+   "title": "Allowed dimension membership",
+   "kind": "validation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:save_entries",
+   "statement": "In Allow mode a supplied dimension must belong to the enabled filter's value list for this account. An empty list rules out every populated value. Empty fields bypass membership testing.",
+   "conditions": [
+    "The batch is being saved and the account matches a filter.",
+    "The mode is Allow and the field has a value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An unlisted value blocks posting and identifies the account, dimension and offending value."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "validate_allowed_dimensions",
+     "start": 914,
+     "end": 921,
+     "anchors": [
+      "validate_allowed_dimensions",
+      "gl_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "validate_allowed_dimensions",
+     "start": 930,
+     "end": 939,
+     "anchors": [
+      "allow_or_restrict",
+      "gl_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "save_entries",
+     "start": 444,
+     "end": 459,
+     "anchors": [
+      "save_entries",
+      "gl_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py",
+     "symbol": "get_dimension_filter_map",
+     "start": 71,
+     "end": 99,
+     "anchors": [
+      "get_dimension_filter_map",
+      "applicable_on_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py",
+     "symbol": "get_dimension_label",
+     "start": 102,
+     "end": 106,
+     "anchors": [
+      "get_dimension_label",
+      "has_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py",
+     "symbol": "build_map",
+     "start": 109,
+     "end": 115,
+     "anchors": [
+      "build_map",
+      "map_object"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-296",
+   "package": "E-ACC-GL",
+   "title": "Query permission criteria",
+   "kind": "permission",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:build_qb_match_conditions",
+   "statement": "Request structured match filters for the type and user. For each linked type and allowed list, start with name membership if it is the queried type. Replace that condition for every mapped field with field membership, allowing null or blank as well only outside strict mode. Append only the final condition for each option. Missing filters yield an empty list.",
+   "conditions": [
+    "Each option needs a same-type name or at least one qualifying link field. Blank acceptance requires strict permissions off."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "System Settings `apply_strict_user_permissions` disables the blank link exception."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A later field overwrites earlier fields and any same-type name condition."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "build_qb_match_conditions",
+     "start": 2914,
+     "end": 2941,
+     "anchors": [
+      "build_qb_match_conditions",
+      "match_filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-155",
+   "package": "E-ACC-GL",
+   "title": "Merge currency compatibility",
+   "kind": "validation",
+   "applies_to": [
+    "Party Type",
+    "Party Account"
+   ],
+   "trigger": "called-by:validate_party_currency_before_merging",
+   "statement": "Compare the two parties' historical currencies separately for every company. Missing history on either side or equal currencies pass. A difference in any one company prevents the merge.",
+   "conditions": [
+    "Both parties have a populated historical currency in the same company and the currencies differ."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Merging is refused with both party names and the company whose posting currencies conflict."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "validate_party_currency_before_merging",
+     "start": 1252,
+     "end": 1267,
+     "anchors": [
+      "validate_party_currency_before_merging",
+      "party_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-032",
+   "package": "E-ACC-GL",
+   "title": "Required balance sheet dimensions",
+   "kind": "validation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "on_update",
+   "statement": "For a Balance Sheet account, the validator reads enabled dimensions and requires each field mandated for that company. It does not fill in missing values. Cancelled rows are exempt.",
+   "conditions": [
+    "The update is neither a repost nor a Period Closing Voucher.",
+    "The report type is Balance Sheet, companies match and `mandatory_for_bs` is set on an uncancelled row."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounting Dimension Detail `mandatory_for_bs` makes the value compulsory."
+   ],
+   "errors": [
+    "A missing mandatory value blocks the update with the balance sheet account and dimension."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.validate_dimensions_for_pl_and_bs",
+     "start": 183,
+     "end": 186,
+     "anchors": [
+      "validate_dimensions_for_pl_and_bs",
+      "account_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.validate_dimensions_for_pl_and_bs",
+     "start": 200,
+     "end": 211,
+     "anchors": [
+      "account_type",
+      "mandatory_for_bs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py",
+     "symbol": "get_checks_for_pl_and_bs_accounts",
+     "start": 318,
+     "end": 332,
+     "anchors": [
+      "get_checks_for_pl_and_bs_accounts",
+      "value_cache"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.on_update",
+     "start": 92,
+     "end": 98,
+     "anchors": [
+      "on_update",
+      "adv_adj"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-093",
+   "package": "E-ACC-GL",
+   "title": "Find deferred sales",
+   "kind": "automation",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "on_submit",
+   "statement": "Select distinct Sales Invoice parents joined to submitted items with `enable_deferred_revenue` equal to 1 and positive amount after null becomes zero. Require service start no later than the end bound and service end no earlier than the start bound, plus caller predicates. Default the lower bound to today minus one month and upper to yesterday. Process the entire invoice through the upper bound. Notify after iteration if the error flag is set.",
+   "conditions": [
+    "An item meets all amount, status, deferral, overlap and optional filter requirements. Notification requires `deferred_accounting_error`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "convert_deferred_revenue_to_income",
+     "start": 106,
+     "end": 132,
+     "anchors": [
+      "enable_deferred_revenue",
+      "convert_deferred_revenue_to_income"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-211",
+   "package": "E-ACC-GL",
+   "title": "Find payment references",
+   "kind": "report",
+   "applies_to": [
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:unlink_ref_doc_from_payment_entries",
+   "statement": "Select all reference rows matching target type and number with status below 2 and Payment Entry parent type, optionally restricting the parent name. Return immediately when there are no matches.",
+   "conditions": [
+    "Rows must have the requested reference, eligible status and parent type and pass any payment filter."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "remove_ref_doc_link_from_pe",
+     "start": 1109,
+     "end": 1132,
+     "anchors": [
+      "remove_ref_doc_link_from_pe",
+      "ref_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_multi_payment_unlink_on_invoice_cancellation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_advance_payment_unlink_on_order_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-053",
+   "package": "E-ACC-GL",
+   "title": "Find dimensions to balance",
+   "kind": "defaulting",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:make_gl_entries",
+   "statement": "Join enabled accounting dimensions to details for the first company with automatic balancing set to 1. Read each offset account's cached currency. Retain only dimensions having more than one distinct field value across the batch, counting a missing value too. With none, leave the batch alone.",
+   "conditions": [
+    "The dimension is enabled, the company matches, `automatically_post_balancing_accounting_entry` is set and the value set has multiple members."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounting Dimension Detail supplies the balancing flag and `offsetting_account`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_acc_dimensions_offsetting_entry",
+     "start": 73,
+     "end": 79,
+     "anchors": [
+      "make_acc_dimensions_offsetting_entry",
+      "gl_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_accounting_dimensions_for_offsetting_entry",
+     "start": 113,
+     "end": 138,
+     "anchors": [
+      "get_accounting_dimensions_for_offsetting_entry",
+      "gl_map"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-138",
+   "package": "E-ACC-GL",
+   "title": "Assign price list and currency",
+   "kind": "state",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:_get_party_details",
+   "statement": "Clear a disabled final choice without trying another. For a surviving choice also set `price_list_currency` from the cached list. Always write `selling_price_list` for Customer or `buying_price_list` otherwise, including a null choice. A cleared choice does not clear an existing currency here.",
+   "conditions": [
+    "The candidate must exist and be enabled for currency assignment."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_price_list",
+     "start": 473,
+     "end": 481,
+     "anchors": [
+      "price_list",
+      "price_list_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_disabled_given_price_list_should_not_be_set"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_a_single_permitted_price_list_should_fit_the_transaction"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_pos_price_list_should_be_kept"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_disabled_permitted_price_lists_should_clear_the_price_list"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-316",
+   "package": "E-ACC-GL",
+   "title": "Normalize tree input",
+   "kind": "defaulting",
+   "applies_to": [
+    "Account",
+    "Cost Center"
+   ],
+   "trigger": "called-by:make_tree_args",
+   "statement": "Discard the command attribute. Convert the literal lowercase true and false strings on the root flag to booleans. Derive the type-specific parent field from the normalized document type and prefer the generic parent to that field. Assign the result to the type-specific field unless the parent equals the document type itself.",
+   "conditions": [
+    "Only the two recognized strings change `is_root`. The type name acts as the root sentinel."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "add_ac",
+     "start": 449,
+     "end": 455,
+     "anchors": [
+      "form_dict",
+      "ignore_permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "add_cc",
+     "start": 478,
+     "end": 484,
+     "anchors": [
+      "form_dict",
+      "make_tree_args"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/treeview.py",
+     "symbol": "make_tree_args",
+     "start": 83,
+     "end": 98,
+     "anchors": [
+      "make_tree_args",
+      "parent_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-274",
+   "package": "E-ACC-GL",
+   "title": "Outstanding query state",
+   "kind": "state",
+   "applies_to": [
+    "Payment Ledger Entry"
+   ],
+   "trigger": "called-by:QueryPaymentLedger.get_voucher_outstandings",
+   "statement": "Initialize empty voucher, common filter, date and result lists with null limits, bounds and search number. Before each call clear previous vouchers, common filters and results in place and null the bounds and limit. Assign the supplied voucher list directly, default missing common, dimension and date criteria to empty lists, set bounds, invoice and payment modes, limit and number, run and return the stored results.",
+   "conditions": [
+    "A query call resets the preceding state before accepting new filters."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Reusing the object can clear caller lists or previous results. After a null voucher assignment the next reset can attempt to clear null."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "QueryPaymentLedger.__init__",
+     "start": 2476,
+     "end": 2488,
+     "anchors": [
+      "__init__",
+      "voucher_outstandings"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "QueryPaymentLedger.reset",
+     "start": 2490,
+     "end": 2497,
+     "anchors": [
+      "common_filter",
+      "min_outstanding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "QueryPaymentLedger.get_voucher_outstandings",
+     "start": 2684,
+     "end": 2721,
+     "anchors": [
+      "get_voucher_outstandings",
+      "common_filter"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-256",
+   "package": "E-ACC-GL",
+   "title": "Daily revaluation queue",
+   "kind": "automation",
+   "applies_to": [
+    "Exchange Rate Revaluation"
+   ],
+   "trigger": "scheduler:daily_maintenance",
+   "statement": "During daily maintenance enqueue one long-queue revaluation task for each company with automatic revaluation enabled and frequency Daily. Pass company name and journal submission preference. Empty selections enqueue nothing.",
+   "conditions": [
+    "Company `auto_exchange_rate_revaluation` equals 1 and `auto_err_frequency` is Daily."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `auto_exchange_rate_revaluation` and `auto_err_frequency` select the run."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "_auto_create_exchange_rate_revaluation_for",
+     "start": 2122,
+     "end": 2139,
+     "anchors": [
+      "_auto_create_exchange_rate_revaluation_for",
+      "get_all"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "auto_create_exchange_rate_revaluation_daily",
+     "start": 2142,
+     "end": 2146,
+     "anchors": [
+      "auto_create_exchange_rate_revaluation_daily",
+      "_auto_create_exchange_rate_revaluation_for"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 569,
+     "end": 569,
+     "anchors": [
+      "daily_maintenance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 590,
+     "end": 590,
+     "anchors": [
+      "auto_create_exchange_rate_revaluation_daily",
+      "erpnext"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-022",
+   "package": "E-ACC-GL",
+   "title": "Individual cancellation",
+   "kind": "validation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Direct cancellation of a single GL Entry always fails. The user must cancel the transaction that generated it.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Every individual cancellation is refused with directions to cancel the parent transaction."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.on_cancel",
+     "start": 322,
+     "end": 325,
+     "anchors": [
+      "on_cancel",
+      "Entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-215",
+   "package": "E-ACC-GL",
+   "title": "Release obsolete allocations",
+   "kind": "state",
+   "applies_to": [
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:unlink_ref_doc_from_payment_entries",
+   "statement": "Collect distinct parent payments, original amounts keyed by child name and distinct complete advance voucher pairs. Request cancellation adjustments to payment requests only for rows not transferred back to advances. Set all selected payment reference allocations to zero in bulk and stamp time and user.",
+   "conditions": [
+    "Only nontransferred rows affect payment requests. The bulk update covers every selected Payment Entry child."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "remove_ref_doc_link_from_pe",
+     "start": 1207,
+     "end": 1235,
+     "anchors": [
+      "linked_pe",
+      "reference_amounts"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_multi_payment_unlink_on_invoice_cancellation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_advance_payment_unlink_on_order_cancellation"
+    }
+   ],
+   "confidence": "medium",
+   "open_questions": [
+    "The request balance calculation runs in the Payment Request controller."
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-074",
+   "package": "E-ACC-GL",
+   "title": "Round-off account",
+   "kind": "defaulting",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:make_round_off_gle",
+   "statement": "Use the company rounding account or fall back to the default expense account. This ordinary account must resolve even when an opening account may ultimately be used.",
+   "conditions": [
+    "The default expense account is consulted only if the ordinary rounding account is absent."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `round_off_account` overrides `default_expense_account`."
+   ],
+   "errors": [
+    "When neither resolves the user must configure a company rounding account."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_round_off_account_and_cost_center",
+     "start": 694,
+     "end": 716,
+     "anchors": [
+      "get_round_off_account_and_cost_center",
+      "voucher_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_round_off_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/test_gl_entry.py",
+     "symbol": "TestGLEntry.test_existing_round_off_entry_is_kept_for_one_cent_imbalance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-322",
+   "package": "E-ACC-GL",
+   "title": "Invoice status precedence",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "New invoices return immediately, assigning Draft only for an amendment. For a submitted invoice choose the first applicable status in order. An internal party representing the billing company gives Internal Transfer, overdue gives Overdue, positive rounded outstanding below total gives Partly Paid and a remaining positive balance due today or later gives Unpaid. Then a nonreturn with a submitted linked return gets Credit Note Issued for sales or Debit Note Issued for purchases. Next use Return for a return, Paid for nonpositive outstanding, otherwise Submitted. Persist the selected document status field on update.",
+   "conditions": [
+    "The refresh requests an update without a status override. Submitted records use the ordered tests. Other existing noncancelled records become Draft."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "For document status 2 the branch assigns Cancelled to a local variable but writes the existing record status attribute."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_voucher_outstanding",
+     "start": 2367,
+     "end": 2372,
+     "anchors": [
+      "update_payment_schedule",
+      "sync_payment_schedule_outstanding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "update_outstanding_amt",
+     "start": 408,
+     "end": 415,
+     "anchors": [
+      "against_voucher_type",
+      "OUTSTANDING_DOCTYPES"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.set_status",
+     "start": 2838,
+     "end": 2870,
+     "anchors": [
+      "set_status",
+      "update_modified"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.set_status",
+     "start": 2878,
+     "end": 2882,
+     "anchors": [
+      "db_set",
+      "update_modified"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.set_status",
+     "start": 2318,
+     "end": 2354,
+     "anchors": [
+      "set_status",
+      "update_modified"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.is_internal_transfer",
+     "start": 3435,
+     "end": 3450,
+     "anchors": [
+      "is_internal_transfer",
+      "internal_party_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-286",
+   "package": "E-ACC-GL",
+   "title": "Imbalance monitor",
+   "kind": "automation",
+   "applies_to": [
+    "Ledger Health Monitor",
+    "Ledger Health"
+   ],
+   "trigger": "scheduler:daily_maintenance",
+   "statement": "Exit if monitoring is disabled. Otherwise take today's date as the end, subtract the absolute configured number of days for the start and collect configured company names and a shared run timestamp. When debit-credit checks are enabled run Voucher-wise Balance with `from_date` and `to_date` and update health for that check.",
+   "conditions": [
+    "Ledger Health Monitor `enable_health_monitor` and `debit_credit_mismatch` are both enabled for this report."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Ledger Health Monitor `monitor_for_last_x_days` controls the window and companies controls scope."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "run_ledger_health_checks",
+     "start": 2821,
+     "end": 2836,
+     "anchors": [
+      "from_date",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 569,
+     "end": 569,
+     "anchors": [
+      "daily_maintenance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 591,
+     "end": 591,
+     "anchors": [
+      "run_ledger_health_checks",
+      "erpnext"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-308",
+   "package": "E-ACC-GL",
+   "title": "Provider and exchange cache",
+   "kind": "integration",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Look up the date and directed currency pair in cache. On a falsy miss require a system user and request the configured endpoint using peg bases where present, configured parameters, result-key traversal and timeout defaulting to 10. Reject boolean provider data and require a positive finite float before caching for 21600 seconds. Validate the cached or fetched value again. When pegging applies multiply by destination ratio and divide by source ratio. Permission failures propagate. Other failures log, request manual entry and yield zero.",
+   "conditions": [
+    "The company has a reporting currency.",
+    "Stored and peg lookups have not returned a rate. Only a cache miss invokes the external provider."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Currency Exchange Settings defines the endpoint, parameter list and response path."
+   ],
+   "errors": [
+    "A nonsystem user on a cache miss receives an access refusal to retrieve an external rate.",
+    "A boolean provider value fails validation and leads to a manual rate request.",
+    "A nonpositive or nonfinite fetched value fails before caching and leads to a manual rate request.",
+    "An invalid cached or retrieved float fails the final check and results in a manual rate request."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_exchange_rate",
+     "start": 146,
+     "end": 210,
+     "anchors": [
+      "currency_exchange_rate_",
+      "transaction_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.set_amount_in_reporting_currency",
+     "start": 296,
+     "end": 306,
+     "anchors": [
+      "set_amount_in_reporting_currency",
+      "default_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "The provider response and precision are external inputs."
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-203",
+   "package": "E-ACC-GL",
+   "title": "Recalculate reconciled payment",
+   "kind": "state",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:reconcile_against_document",
+   "statement": "Bypass post-submit validation, remove unallocated references, initialize the party account field and fill defaults. Unless reference refresh is suppressed, refresh only this target and pass a supplied truthy rate for Journal Entry. Recalculate amounts and request an exchange journal using difference date, account, new reference index and dimensions. Suppress reconciliation reposting, optionally save without permissions and return the reference.",
+   "conditions": [
+    "Refresh requires false `skip_ref_details_update_for_pe`. Rate override requires Journal Entry and a truthy rate. Save requires false `do_not_save`."
+   ],
+   "steps": [
+    "Remove unallocated rows and restore defaults.",
+    "Refresh the target unless skipped and then recalculate amounts.",
+    "Run exchange processing and set the repost bypass before any requested save."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_reference_in_payment_entry",
+     "start": 793,
+     "end": 829,
+     "anchors": [
+      "payment_entry",
+      "ignore_validate_update_after_submit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Detailed payment recalculation and journal deduplication are delegated to the payment controller."
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-136",
+   "package": "E-ACC-GL",
+   "title": "Point of sale pricing",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:_get_party_details",
+   "statement": "With a customer and POS profile, unless there is exactly one permitted list, choose an enabled customer default first. Otherwise take the profile's selling list or the supplied list. This branch does not apply the multiple-permission replacement test.",
+   "conditions": [
+    "The permitted count differs from one, pos is supplied and `party_type` is Customer."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "POS Profile `selling_price_list` precedes the caller's list."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_price_list",
+     "start": 451,
+     "end": 465,
+     "anchors": [
+      "set_price_list",
+      "party_details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_pos_price_list_should_be_kept"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-222",
+   "package": "E-ACC-GL",
+   "title": "Company defaults",
+   "kind": "permission",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "api:erpnext.accounts.utils.get_company_default",
+   "statement": "Require read access to the specified company and fetch the requested field from cache. Return the value unchanged. Unless `ignore_validation` is true reject all falsy values, including numeric zero. The bypass does not grant company access.",
+   "conditions": [
+    "Read is always required. The value must be truthy unless validation is explicitly skipped."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing company read permission denies the lookup.",
+    "A falsy required default triggers a request to set the labeled field for the company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_company_default",
+     "start": 1286,
+     "end": 1289,
+     "anchors": [
+      "ignore_validation",
+      "get_company_default"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "_get_company_default",
+     "start": 1292,
+     "end": 1302,
+     "anchors": [
+      "ignore_validation",
+      "_get_company_default"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-114",
+   "package": "E-ACC-GL",
+   "title": "Atomic posting attempt",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:post_deferred_entry",
+   "statement": "Capture pending side effects and establish a savepoint before invoking the callback. On exception roll back to the savepoint, discard newer pending effects, log against the invoice, set `deferred_accounting_error` and return false. On success commit outside tests and return true.",
+   "conditions": [
+    "Rollback requires a callback exception. Commit requires success and a non-test context."
+   ],
+   "steps": [
+    "Record the pending effects and savepoint.",
+    "Run one callback and roll back only this attempt if it fails.",
+    "Commit successful work outside tests and return the outcome."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "A successful item can survive failure of a later item."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "post_deferred_entry",
+     "start": 746,
+     "end": 761,
+     "anchors": [
+      "deferred_accounting_error",
+      "post_deferred_entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-025",
+   "package": "E-ACC-GL",
+   "title": "Settlement classification",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Ledger Entry"
+   ],
+   "trigger": "validate",
+   "statement": "The account type recorded on a payment ledger row must equal the cached type of its account. Validation does not infer or replace a missing type.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An unequal type stops validation and reports that the account cannot be used as the specified type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+     "symbol": "PaymentLedgerEntry.validate_account",
+     "start": 55,
+     "end": 59,
+     "anchors": [
+      "validate_account",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+     "symbol": "PaymentLedgerEntry.validate_account",
+     "start": 63,
+     "end": 64,
+     "anchors": [
+      "account_type",
+      "account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+     "symbol": "PaymentLedgerEntry.validate",
+     "start": 157,
+     "end": 158,
+     "anchors": [
+      "validate_account",
+      "validate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-270",
+   "package": "E-ACC-GL",
+   "title": "Propagate payment residual",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Fees",
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "Only after a nonempty outstanding result, synchronize terms if requested, update linked dunnings using the prior balance, persist a status recalculation and notify listeners. This sequence does not check whether the amount changed.",
+   "conditions": [
+    "The query returned a row. Schedule synchronization additionally needs `update_payment_schedule`."
+   ],
+   "steps": [
+    "Synchronize the optional schedule before dunning changes.",
+    "Recalculate status before notifying listeners."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_voucher_outstanding",
+     "start": 2346,
+     "end": 2355,
+     "anchors": [
+      "voucher_outstanding",
+      "ple_query"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_voucher_outstanding",
+     "start": 2367,
+     "end": 2372,
+     "anchors": [
+      "update_payment_schedule",
+      "sync_payment_schedule_outstanding"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "How do Fees and any extension-defined outstanding documents update their own status?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-230",
+   "package": "E-ACC-GL",
+   "title": "Accessible companies",
+   "kind": "permission",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "api:erpnext.accounts.utils.get_companies",
+   "statement": "Return only the names produced by the permission-aware Company list query, ordered by name. No visible records yield an empty list.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_companies",
+     "start": 1472,
+     "end": 1475,
+     "anchors": [
+      "get_companies",
+      "get_list"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-163",
+   "package": "E-ACC-GL",
+   "title": "Tax rule arguments",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "api:erpnext.accounts.party.set_taxes",
+   "statement": "Start with party under its normalized type key and company. Include populated tax category and group inputs. Fetch the supplier group for a named Supplier if omitted. Customer, Lead, Prospect and CRM Deal select sales rules. For the latter three remove their specific key and set customer to null. All other types select purchase rules. Add the integer shopping cart flag only when its input is truthy and return the template selected for posting date.",
+   "conditions": [
+    "Supplier lookup requires a named supplier without a group. Optional filters require populated inputs."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_taxes",
+     "start": 872,
+     "end": 901,
+     "anchors": [
+      "set_taxes",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_taxes",
+     "start": 911,
+     "end": 923,
+     "anchors": [
+      "party_type",
+      "tax_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-109",
+   "package": "E-ACC-GL",
+   "title": "Frozen or negligible periods",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:book_deferred_income_or_expense",
+   "statement": "Skip posting when account amount is falsy or base rounds to zero at GL debit precision for company currency. Otherwise normally post at period end. For an end on or before the company freeze date post on the last day of the month containing the day after the freeze. Skipped or shifted periods retain their original end as the next cursor. Normal postings clear that cursor.",
+   "conditions": [
+    "Skipping requires zero account amount or rounded base. Shifting requires a nonzero posting and a freeze date at least as late as the end."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `accounts_frozen_till_date` shifts recognition even when the adjusted date exceeds the requested cutoff."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense",
+     "start": 437,
+     "end": 440,
+     "anchors": [
+      "accounts_frozen_upto",
+      "get_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense._book_deferred_revenue_or_expense",
+     "start": 482,
+     "end": 492,
+     "anchors": [
+      "base_amount",
+      "gl_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-140",
+   "package": "E-ACC-GL",
+   "title": "Account lookup inputs",
+   "kind": "validation",
+   "applies_to": [
+    "Party Type",
+    "Party Account"
+   ],
+   "trigger": "called-by:get_party_account",
+   "statement": "Party type and company must be supplied before account resolution. Missing type takes precedence over missing company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing party type stops lookup and requests a type.",
+    "Missing company stops lookup and asks the user to select a company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "find_party_account",
+     "start": 527,
+     "end": 532,
+     "anchors": [
+      "find_party_account",
+      "party_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-GL-128",
+   "package": "E-ACC-GL",
+   "title": "Indian tax suppression",
+   "kind": "integration",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:get_regional_address_details",
+   "statement": "Payment Entry exits before template selection. Clear the template and tax rows for a manually marked out-of-scope transaction whose reason is outside the extension's automatic set, a populated matching GST identity when matching is disallowed, a sale qualifying as export without tax payment, or a purchase from a composition party, or a purchase with neither reverse charge nor a party GST identity. The manual exclusion also calls the GST payment clearing helper.",
+   "conditions": [
+    "India Compliance is the selected India override for the transaction.",
+    "The GST routine passed its registration gate and the document is not Payment Entry. Any listed exclusion ends tax selection."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "get_gst_details",
+     "start": 905,
+     "end": 941,
+     "anchors": [
+      "gst_details",
+      "is_marked_out_of_scope"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_regional_address_details",
+     "start": 352,
+     "end": 354,
+     "anchors": [
+      "get_regional_address_details",
+      "allow_regional"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 378,
+     "end": 379,
+     "anchors": [
+      "regional_overrides",
+      "India"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 404,
+     "end": 406,
+     "anchors": [
+      "get_regional_address_details",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "update_party_details",
+     "start": 812,
+     "end": 813,
+     "anchors": [
+      "update_party_details",
+      "party_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "start": 345,
+     "end": 349,
+     "symbol": "set_address_details",
+     "anchors": [
+      "TRANSACTION_TYPES",
+      "temporary_flag"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "The automatic exclusion reason set, matching exceptions and export classification depend on India Compliance."
+   ],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/utils.py",
+   "symbol": "add_ac",
+   "start": 445,
+   "end": 471,
+   "rule_ids": [
+    "E-ACC-GL-189",
+    "E-ACC-GL-316"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/deferred_revenue.py",
+   "symbol": "book_deferred_income_or_expense",
+   "start": 434,
+   "end": 558,
+   "rule_ids": [
+    "E-ACC-GL-103",
+    "E-ACC-GL-105",
+    "E-ACC-GL-106",
+    "E-ACC-GL-109",
+    "E-ACC-GL-110",
+    "E-ACC-GL-113"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/general_ledger.py",
+   "symbol": "toggle_debit_credit_if_negative",
+   "start": 401,
+   "end": 441,
+   "rule_ids": [
+    "E-ACC-GL-065",
+    "E-ACC-GL-066"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/utils.py",
+   "symbol": "get_stock_accounts",
+   "start": 2008,
+   "end": 2042,
+   "rule_ids": [
+    "E-ACC-GL-252"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/utils.py",
+   "symbol": "get_voucherwise_gl_entries",
+   "start": 1954,
+   "end": 1979,
+   "rule_ids": [
+    "E-ACC-GL-249"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/deferred_revenue.py",
+   "symbol": "make_gl_entries.post",
+   "start": 633,
+   "end": 668,
+   "rule_ids": [
+    "E-ACC-GL-111",
+    "E-ACC-GL-309",
+    "E-ACC-GL-310"
+   ]
+  }
+ ]
+}

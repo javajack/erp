@@ -1,0 +1,1144 @@
+{
+ "package": "E-CTL-ACC",
+ "round": 2,
+ "population": {
+  "rules": 464,
+  "money_rules": 140,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-CTL-ACC-092",
+   "package": "E-CTL-ACC",
+   "title": "Shipping charge application",
+   "kind": "integration",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "api:erpnext.controllers.accounts_controller.AccountsController.apply_shipping_rule",
+   "statement": "When `shipping_rule` is selected, load and apply that rule to the document then recalculate taxes and totals. Otherwise leave values untouched.",
+   "conditions": [
+    "When `shipping_rule` is selected, load and apply that rule to the document then recalculate taxes and totals.",
+    "Otherwise leave values untouched."
+   ],
+   "steps": [
+    "When `shipping_rule` is selected, load and apply that rule to the document then recalculate taxes and totals.",
+    "Otherwise leave values untouched."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Otherwise leave values untouched."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.apply_shipping_rule",
+     "start": 1885,
+     "end": 1889,
+     "anchors": [
+      "apply_shipping_rule",
+      "calculate_taxes_and_totals",
+      "shipping_rule"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-047",
+   "package": "E-CTL-ACC",
+   "title": "Paid invoice amount",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Only act if `is_pos` or `is_paid` exists. If neither is true zero both paid fields. Otherwise require `cash_bank_account`. On a return with `grand_total` greater than `paid_amount`, replace payment with that total at payment precision. Otherwise default a zero payment against nonzero outstanding. Convert the result at base payment precision.",
+   "conditions": [
+    "Only act if `is_pos` or `is_paid` exists.",
+    "If neither is true zero both paid fields.",
+    "Otherwise require `cash_bank_account`.",
+    "On a return with `grand_total` greater than `paid_amount`, replace payment with that total at payment precision.",
+    "Otherwise default a zero payment against nonzero outstanding.",
+    "The paid branch requires a cash or bank account."
+   ],
+   "steps": [
+    "Only act if `is_pos` or `is_paid` exists.",
+    "If neither is true zero both paid fields.",
+    "Otherwise require `cash_bank_account`.",
+    "On a return with `grand_total` greater than `paid_amount`, replace payment with that total at payment precision.",
+    "Otherwise default a zero payment against nonzero outstanding.",
+    "Convert the result at base payment precision."
+   ],
+   "formula": "`base_paid_amount` = round(`paid_amount` \u00d7 `conversion_rate`, `base_paid_amount` precision).",
+   "settings": [],
+   "errors": [
+    "When a paid transaction lacks a cash or bank account, stop and explain why no payment can be made."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "If neither is true zero both paid fields.",
+    "Otherwise require `cash_bank_account`.",
+    "On a return with `grand_total` greater than `paid_amount`, replace payment with that total at payment precision.",
+    "Otherwise default a zero payment against nonzero outstanding."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.calculate_paid_amount",
+     "start": 952,
+     "end": 976,
+     "anchors": [
+      "calculate_paid_amount",
+      "set_default_paid_amount",
+      "outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-094",
+   "package": "E-CTL-ACC",
+   "title": "Advance access",
+   "kind": "permission",
+   "applies_to": [
+    "Accounts transactions requesting advances"
+   ],
+   "trigger": "api:erpnext.controllers.accounts_controller.AccountsController.set_advances",
+   "statement": "When fetching advances through the public method require read rights to both Payment Entry and Journal Entry unless `ignore_permissions` is active. Then invoke internal allocation.",
+   "conditions": [
+    "When fetching advances through the public method require read rights to both Payment Entry and Journal Entry unless `ignore_permissions` is active."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Deny access if either right is missing and name both required document types."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.set_advances",
+     "start": 1906,
+     "end": 1921,
+     "anchors": [
+      "set_advances",
+      "ignore_permissions",
+      "has_permission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-117",
+   "package": "E-CTL-ACC",
+   "title": "Rebuild ordered quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "on_cancel",
+   "statement": "On Sales Order cancellation, only after finding and detaching linked draft or submitted purchase rows, refresh the affected sales items. For affected sales rows sum `stock_qty` on submitted purchase rows still linked to each. Use zero for missing groups and write `ordered_qty` in batches grouped by resulting quantity.",
+   "conditions": [
+    "On Sales Order cancellation, only after finding and detaching linked draft or submitted purchase rows, refresh the affected sales items.",
+    "For affected sales rows sum `stock_qty` on submitted purchase rows still linked to each.",
+    "Use zero for missing groups and write `ordered_qty` in batches grouped by resulting quantity."
+   ],
+   "steps": [
+    "On Sales Order cancellation, only after finding and detaching linked draft or submitted purchase rows, refresh the affected sales items.",
+    "For affected sales rows sum `stock_qty` on submitted purchase rows still linked to each.",
+    "Use zero for missing groups and write `ordered_qty` in batches grouped by resulting quantity."
+   ],
+   "formula": "`ordered_qty` = sum of submitted linked `stock_qty`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.update_ordered_qty_in_items",
+     "start": 2460,
+     "end": 2478,
+     "anchors": [
+      "update_ordered_qty_in_items",
+      "items_by_ordered_qty",
+      "purchase_order_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "start": 2436,
+     "end": 2438,
+     "symbol": "AccountsController.on_cancel",
+     "anchors": [
+      "unlink_ref_doc_from_po"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "start": 2440,
+     "end": 2458,
+     "symbol": "AccountsController.unlink_ref_doc_from_po",
+     "anchors": [
+      "update_ordered_qty_in_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-029",
+   "package": "E-CTL-ACC",
+   "title": "Batch cleanup",
+   "kind": "state",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "called-by:AccountsController.remove_bundle_for_non_stock_invoices",
+   "statement": "Delete serial and batch bundles for this voucher type and number unless submitted. Delete every Batch referencing the same document regardless of status.",
+   "conditions": [
+    "Delete serial and batch bundles for this voucher type and number unless submitted."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.remove_serial_and_batch_bundle",
+     "start": 643,
+     "end": 656,
+     "anchors": [
+      "remove_serial_and_batch_bundle",
+      "reference_doctype",
+      "reference_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-056",
+   "package": "E-CTL-ACC",
+   "title": "Internal item origin",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "validate",
+   "statement": "For each nonreturn internal Purchase Receipt item require a Delivery Note Item link. For Purchase Invoice require a Sales Invoice Item link. Either accepts `delivery_note_packed_item` instead.",
+   "conditions": [
+    "For each nonreturn internal Purchase Receipt item require a Delivery Note Item link.",
+    "For Purchase Invoice require a Sales Invoice Item link."
+   ],
+   "steps": [
+    "For each nonreturn internal Purchase Receipt item require a Delivery Note Item link.",
+    "For Purchase Invoice require a Sales Invoice Item link.",
+    "Either accepts `delivery_note_packed_item` instead."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a row missing both alternatives and identify its required source."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Either accepts `delivery_note_packed_item` instead."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.validate_inter_company_reference",
+     "start": 1098,
+     "end": 1105,
+     "anchors": [
+      "validate_inter_company_reference",
+      "is_internal_transfer",
+      "is_return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.validate_inter_company_reference",
+     "start": 1115,
+     "end": 1122,
+     "anchors": [
+      "delivery_note_packed_item",
+      "doctype",
+      "frappe"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-271",
+   "package": "E-CTL-ACC",
+   "title": "Update company details",
+   "kind": "permission",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "api:erpnext.controllers.accounts_controller.update_company_master_and_address",
+   "statement": "Accept POST with write access on both the named document and supplied company. Parse textual details, validate any email and directly update only truthy `company_logo`, website, `phone_no` and email. Empty inputs cannot clear values.",
+   "conditions": [
+    "Accept POST with write access on both the named document and supplied company.",
+    "Parse textual details, validate any email and directly update only truthy `company_logo`, website, `phone_no` and email.",
+    "Empty inputs cannot clear values."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Deny missing document write rights and direct the caller to administration.",
+    "Deny missing company write rights with the same referral.",
+    "Invalid nonempty email fails address validation."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Empty inputs cannot clear values."
+   ],
+   "porting_notes": [
+    "Both identities come from the caller. These checks do not compare the supplied company with the document company."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "update_company_master_and_address",
+     "start": 5648,
+     "end": 5674,
+     "anchors": [
+      "update_company_master_and_address",
+      "company_fields_to_update",
+      "validate_email_address"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-303",
+   "package": "E-CTL-ACC",
+   "title": "Inclusive fixed coefficients",
+   "kind": "calculation",
+   "applies_to": [
+    "Transactions with items and taxes"
+   ],
+   "trigger": "called-by:calculate_taxes_and_totals.determine_exclusive_rate",
+   "statement": "Use the account override rounded at tax rate precision when present, otherwise the row rate. Skip inapplicable rates as in E-CTL-ACC-304. For applicable included On Item Quantity use zero slope and tax rate as unit intercept. For other custom charges use zero slope and allocate the percentage of resolved taxable base over quantity defaulting to unity. Negate for Deduct.",
+   "conditions": [
+    "Use the account override rounded at tax rate precision when present, otherwise the row rate.",
+    "Skip inapplicable rates as in E-CTL-ACC-304.",
+    "For applicable included On Item Quantity use zero slope and tax rate as unit intercept.",
+    "For other custom charges use zero slope and allocate the percentage of resolved taxable base over quantity defaulting to unity.",
+    "Negate for Deduct."
+   ],
+   "steps": [
+    "Use the account override rounded at tax rate precision when present, otherwise the row rate.",
+    "Skip inapplicable rates as in E-CTL-ACC-304.",
+    "For applicable included On Item Quantity use zero slope and tax rate as unit intercept.",
+    "For other custom charges use zero slope and allocate the percentage of resolved taxable base over quantity defaulting to unity.",
+    "Negate for Deduct."
+   ],
+   "formula": "Custom intercept = tax rate \u00d7 resolved base / (100 \u00d7 (`qty` or 1)).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.get_current_tax_fraction",
+     "start": 490,
+     "end": 495,
+     "anchors": [
+      "included_in_print_rate",
+      "NOT_APPLICABLE_TAX",
+      "_get_tax_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.get_current_tax_fraction",
+     "start": 509,
+     "end": 523,
+     "anchors": [
+      "get_item_taxable_base",
+      "add_deduct_tax",
+      "tax_intercept"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals._get_tax_rate",
+     "start": 525,
+     "end": 532,
+     "anchors": [
+      "_get_tax_rate",
+      "NOT_APPLICABLE_TAX",
+      "item_tax_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/get_item_details.py",
+     "symbol": "<module>",
+     "start": 50,
+     "end": 50,
+     "anchors": [
+      "NOT_APPLICABLE_TAX"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "start": 755,
+     "end": 764,
+     "symbol": "calculate_taxes_and_totals.get_current_tax_and_net_amount",
+     "anchors": [
+      "get_current_tax_and_net_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-150",
+   "package": "E-CTL-ACC",
+   "title": "Term balances",
+   "kind": "calculation",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "called-by:AccountsController.set_payment_schedule",
+   "statement": "When `keep_settled` is true subtract paid and discounted amounts in transaction currency and base paid plus converted discount in company currency. Otherwise retain full scheduled amounts. Round each result at its own outstanding precision.",
+   "conditions": [
+    "When `keep_settled` is true subtract paid and discounted amounts in transaction currency and base paid plus converted discount in company currency.",
+    "Otherwise retain full scheduled amounts."
+   ],
+   "steps": [
+    "When `keep_settled` is true subtract paid and discounted amounts in transaction currency and base paid plus converted discount in company currency.",
+    "Otherwise retain full scheduled amounts.",
+    "Round each result at its own outstanding precision."
+   ],
+   "formula": "outstanding = `payment_amount` \u2212 settled. `base_outstanding` = `base_payment_amount` \u2212 `base_settled`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Otherwise retain full scheduled amounts."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.set_term_outstanding",
+     "start": 3190,
+     "end": 3201,
+     "anchors": [
+      "set_term_outstanding",
+      "base_payment_amount",
+      "discounted_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-024",
+   "package": "E-CTL-ACC",
+   "title": "Cancelled repost dependency",
+   "kind": "validation",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "on_trash",
+   "statement": "Before cleaning each of the payment and accounting repost item tables, check cancelled rows by voucher type and name.",
+   "conditions": [
+    "Before cleaning each of the payment and accounting repost item tables, check cancelled rows by voucher type and name."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If any exist, block deletion and link the parents that must be removed first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController._remove_references_in_repost_doctypes",
+     "start": 547,
+     "end": 568,
+     "anchors": [
+      "_remove_references_in_repost_doctypes",
+      "cancelled_entries",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-292",
+   "package": "E-CTL-ACC",
+   "title": "Item preparation",
+   "kind": "defaulting",
+   "applies_to": [
+    "Transactions with items and taxes"
+   ],
+   "trigger": "called-by:calculate_taxes_and_totals._calculate",
+   "statement": "Skip item valuation on consolidated documents and after applying discounts. Otherwise round each document row except `valuation_rate`, `incoming_rate`, `sales_incoming_rate` and `conversion_factor`. Reset the inclusive mapped discount accumulator, price the row and initialize net rate from rate.",
+   "conditions": [
+    "Skip item valuation on consolidated documents and after applying discounts.",
+    "Otherwise round each document row except `valuation_rate`, `incoming_rate`, `sales_incoming_rate` and `conversion_factor`."
+   ],
+   "steps": [
+    "Skip item valuation on consolidated documents and after applying discounts.",
+    "Otherwise round each document row except `valuation_rate`, `incoming_rate`, `sales_incoming_rate` and `conversion_factor`.",
+    "Reset the inclusive mapped discount accumulator, price the row and initialize net rate from rate."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Skip item valuation on consolidated documents and after applying discounts.",
+    "Otherwise round each document row except `valuation_rate`, `incoming_rate`, `sales_incoming_rate` and `conversion_factor`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.calculate_item_values",
+     "start": 275,
+     "end": 290,
+     "anchors": [
+      "calculate_item_values",
+      "_mapped_discount_inclusive_amount",
+      "discount_amount_applied"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-264",
+   "package": "E-CTL-ACC",
+   "title": "Remap tax details",
+   "kind": "state",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "called-by:make_purchase_receipt.set_missing_values",
+   "statement": "Index target items by populated `_old_name`. Append source details with mapped item and tax objects, amount, rate and taxable amount to existing temporary details or an empty list. Skip unresolved pairs.",
+   "conditions": [
+    "Append source details with mapped item and tax objects, amount, rate and taxable amount to existing temporary details or an empty list.",
+    "Skip unresolved pairs."
+   ],
+   "steps": [
+    "Index target items by populated `_old_name`.",
+    "Append source details with mapped item and tax objects, amount, rate and taxable amount to existing temporary details or an empty list.",
+    "Skip unresolved pairs."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Append source details with mapped item and tax objects, amount, rate and taxable amount to existing temporary details or an empty list.",
+    "Skip unresolved pairs."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "merge_taxes",
+     "start": 5529,
+     "end": 5548,
+     "anchors": [
+      "_item_wise_tax_details",
+      "item_wise_tax_details",
+      "item_tax_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-241",
+   "package": "E-CTL-ACC",
+   "title": "Fulfillment minimum",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order",
+    "Quotation",
+    "Supplier Quotation"
+   ],
+   "trigger": "api:erpnext.controllers.accounts_controller.update_child_qty_rate",
+   "statement": "For sales use `delivered_qty` and for purchases `received_qty`. Compare proposed stock using proposed factor or stored factor with fulfilled stock using stored factor defaulting to unity. Equality passes.",
+   "conditions": [
+    "For sales use `delivered_qty` and for purchases `received_qty`.",
+    "Compare proposed stock using proposed factor or stored factor with fulfilled stock using stored factor defaulting to unity."
+   ],
+   "steps": [
+    "For sales use `delivered_qty` and for purchases `received_qty`.",
+    "Compare proposed stock using proposed factor or stored factor with fulfilled stock using stored factor defaulting to unity.",
+    "Equality passes."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a smaller stock quantity and explain the delivery or receipt floor."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "update_child_qty_rate.validate_quantity_and_rate",
+     "start": 5063,
+     "end": 5079,
+     "anchors": [
+      "old_conversion_factor",
+      "new_conversion_factor",
+      "conversion_factor"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/test_sales_order.py",
+     "symbol": "TestSalesOrder.test_update_child_qty_with_conversion_factor_after_delivery"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-306",
+   "package": "E-CTL-ACC",
+   "title": "Shipping recalculation",
+   "kind": "automation",
+   "applies_to": [
+    "Transactions with items and taxes"
+   ],
+   "trigger": "called-by:calculate_taxes_and_totals.calculate",
+   "statement": "Skip point-of-sale transactions and absent shipping rules. Otherwise apply the selected Shipping Rule then repeat discounted totals without recursively applying shipping.",
+   "conditions": [
+    "Skip point-of-sale transactions and absent shipping rules.",
+    "Otherwise apply the selected Shipping Rule then repeat discounted totals without recursively applying shipping."
+   ],
+   "steps": [
+    "Skip point-of-sale transactions and absent shipping rules.",
+    "Otherwise apply the selected Shipping Rule then repeat discounted totals without recursively applying shipping."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Skip point-of-sale transactions and absent shipping rules.",
+    "Otherwise apply the selected Shipping Rule then repeat discounted totals without recursively applying shipping."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.calculate_shipping_charges",
+     "start": 548,
+     "end": 557,
+     "anchors": [
+      "calculate_shipping_charges",
+      "calculate_discounted_totals",
+      "shipping_rule"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-228",
+   "package": "E-CTL-ACC",
+   "title": "Cross-order deletion",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order",
+    "Quotation",
+    "Supplier Quotation"
+   ],
+   "trigger": "called-by:validate_and_delete_children",
+   "statement": "For deletion candidates find opposite order child links with normalized parent type and item fields matching both header and row and status below cancelled.",
+   "conditions": [
+    "For deletion candidates find opposite order child links with normalized parent type and item fields matching both header and row and status below cancelled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Block deletion when linked and point to the conflicting order and row."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "validate_no_linked_order",
+     "start": 4802,
+     "end": 4826,
+     "anchors": [
+      "validate_no_linked_order",
+      "get_link_to_form",
+      "linked_doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-238",
+   "package": "E-CTL-ACC",
+   "title": "New item eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order",
+    "Quotation",
+    "Supplier Quotation"
+   ],
+   "trigger": "api:erpnext.controllers.accounts_controller.update_child_qty_rate",
+   "statement": "Only for rows without docname check nonblank item codes. Sales Order and Quotation require `is_sales_item`, others `is_purchase_item`. Look up existing items with the relevant flag zero.",
+   "conditions": [
+    "Only for rows without docname check nonblank item codes.",
+    "Sales Order and Quotation require `is_sales_item`, others `is_purchase_item`.",
+    "Look up existing items with the relevant flag zero."
+   ],
+   "steps": [
+    "Only for rows without docname check nonblank item codes.",
+    "Sales Order and Quotation require `is_sales_item`, others `is_purchase_item`.",
+    "Look up existing items with the relevant flag zero."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject all flagged codes together and request enabling the appropriate use on their masters."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only for rows without docname check nonblank item codes.",
+    "Look up existing items with the relevant flag zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "update_child_qty_rate.validate_new_item_types",
+     "start": 5009,
+     "end": 5019,
+     "anchors": [
+      "validate_new_item_types",
+      "validate_item_type",
+      "buying_controller"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "validate_item_type",
+     "start": 2157,
+     "end": 2195,
+     "anchors": [
+      "validate_item_type",
+      "invalid_items",
+      "error_message"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-421",
+   "package": "E-CTL-ACC",
+   "title": "Legacy banker rounding",
+   "kind": "calculation",
+   "applies_to": [
+    "Accounts transactions"
+   ],
+   "trigger": "called-by:calculate_taxes_and_totals._set_in_company_currency",
+   "statement": "Round the source before conversion and the product at base precision. Use this algorithm only for legacy banker rounding, also the fallback under System Settings.`rounding_method`. Other supported choices dispatch separately under E-CTL-ACC-420. Scale the signed amount by the precision multiplier and round to eight decimal places before examining the fractional part over the floor. Use nearest even for zero-precision ties. For other exact halves choose floor plus unity including negative inputs. Otherwise choose nearest integer and undo scaling.",
+   "conditions": [
+    "Round the source before conversion and the product at base precision.",
+    "Use this algorithm only for legacy banker rounding, also the fallback under System Settings.`rounding_method`.",
+    "Other supported choices dispatch separately under E-CTL-ACC-420.",
+    "Scale the signed amount by the precision multiplier and round to eight decimal places before examining the fractional part over the floor.",
+    "Use nearest even for zero-precision ties.",
+    "For other exact halves choose floor plus unity including negative inputs.",
+    "Otherwise choose nearest integer and undo scaling."
+   ],
+   "steps": [
+    "Round the source before conversion and the product at base precision.",
+    "Use this algorithm only for legacy banker rounding, also the fallback under System Settings.`rounding_method`.",
+    "Other supported choices dispatch separately under E-CTL-ACC-420.",
+    "Scale the signed amount by the precision multiplier and round to eight decimal places before examining the fractional part over the floor.",
+    "Use nearest even for zero-precision ties.",
+    "For other exact halves choose floor plus unity including negative inputs.",
+    "Otherwise choose nearest integer and undo scaling."
+   ],
+   "formula": "Multiplier = 10 raised to precision.",
+   "settings": [
+    "System Settings.`rounding_method` selects legacy banker, banker or commercial rounding."
+   ],
+   "errors": [
+    "Reject unknown methods and identify the invalid rounding choice."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals._set_in_company_currency",
+     "start": 359,
+     "end": 365,
+     "anchors": [
+      "_set_in_company_currency",
+      "conversion_rate",
+      "base_"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "_bankers_rounding_legacy",
+     "start": 1263,
+     "end": 1279,
+     "anchors": [
+      "_bankers_rounding_legacy",
+      "decimal_part",
+      "floor_num"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1163,
+     "anchors": [
+      "rounding_method",
+      "precision",
+      "frappe"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "rounded",
+     "start": 1242,
+     "end": 1260,
+     "anchors": [
+      "_bankers_rounding_legacy",
+      "_round_away_from_zero",
+      "get_system_settings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-336",
+   "package": "E-CTL-ACC",
+   "title": "Suppress outstanding",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:calculate_taxes_and_totals.calculate_total_advance",
+   "statement": "Calculate sales payments first. Set outstanding to zero and stop for internal sales or purchase invoices or linked non-point-of-sale returns without `update_outstanding_for_self`. Other invoices proceed.",
+   "conditions": [
+    "Set outstanding to zero and stop for internal sales or purchase invoices or linked non-point-of-sale returns without `update_outstanding_for_self`."
+   ],
+   "steps": [
+    "Calculate sales payments first.",
+    "Set outstanding to zero and stop for internal sales or purchase invoices or linked non-point-of-sale returns without `update_outstanding_for_self`.",
+    "Other invoices proceed."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Set outstanding to zero and stop for internal sales or purchase invoices or linked non-point-of-sale returns without `update_outstanding_for_self`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.calculate_outstanding_amount",
+     "start": 1252,
+     "end": 1268,
+     "anchors": [
+      "calculate_outstanding_amount",
+      "update_outstanding_for_self",
+      "calculate_paid_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.is_internal_invoice",
+     "start": 1241,
+     "end": 1250,
+     "anchors": [
+      "is_internal_invoice",
+      "is_internal_transfer",
+      "doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-143",
+   "package": "E-CTL-ACC",
+   "title": "Initial invoice currency",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Skip types other than sales and purchase invoices and opening entries marked Yes. If no prior party ledger currency exists and multicurrency is disabled compare `debit_to` on sales or `credit_to` on purchases with invoice currency.",
+   "conditions": [
+    "Skip types other than sales and purchase invoices and opening entries marked Yes.",
+    "If no prior party ledger currency exists and multicurrency is disabled compare `debit_to` on sales or `credit_to` on purchases with invoice currency."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings.`allow_multi_currency_invoices_against_single_party_account` bypasses this comparison."
+   ],
+   "errors": [
+    "Reject different account and invoice currencies and display both."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Skip types other than sales and purchase invoices and opening entries marked Yes."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.validate_party_account_currency",
+     "start": 3017,
+     "end": 3041,
+     "anchors": [
+      "validate_party_account_currency",
+      "allow_multi_currency_invoices_against_single_party_account",
+      "get_party_gle_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-CTL-ACC-457",
+   "package": "E-CTL-ACC",
+   "title": "Clear both tax buckets",
+   "kind": "state",
+   "applies_to": [
+    "Transactions with items and taxes"
+   ],
+   "trigger": "called-by:calculate_taxes_and_totals.calculate_totals",
+   "statement": "Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, initialize added and deducted charges to zero before scanning taxes. Both stay zero without Total or Valuation and Total rows.",
+   "conditions": [
+    "Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, initialize added and deducted charges to zero before scanning taxes.",
+    "Both stay zero without Total or Valuation and Total rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "start": 956,
+     "end": 975,
+     "symbol": "calculate_taxes_and_totals.calculate_totals",
+     "anchors": [
+      "taxes_and_charges_added",
+      "taxes_and_charges_deducted"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/controllers/accounts_controller.py",
+   "symbol": "AccountsController.before_print",
+   "start": 888,
+   "end": 913,
+   "rule_ids": [
+    "E-CTL-ACC-044",
+    "E-CTL-ACC-046",
+    "E-CTL-ACC-145"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/accounts_controller.py",
+   "symbol": "AccountsController.create_advance_and_reconcile",
+   "start": 3471,
+   "end": 3567,
+   "rule_ids": [
+    "E-CTL-ACC-162",
+    "E-CTL-ACC-163"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/accounts_controller.py",
+   "symbol": "AccountsController._set_advances",
+   "start": 1923,
+   "end": 1954,
+   "rule_ids": [
+    "E-CTL-ACC-051",
+    "E-CTL-ACC-095"
+   ]
+  }
+ ]
+}

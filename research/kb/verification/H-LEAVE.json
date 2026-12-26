@@ -1,0 +1,40 @@
+{
+ "package": "H-LEAVE",
+ "source": "hrms",
+ "rules": 398,
+ "by_kind": {
+  "calculation": 57,
+  "validation": 78,
+  "posting": 19,
+  "state": 37,
+  "defaulting": 30,
+  "integration": 40,
+  "permission": 29,
+  "automation": 21,
+  "data-model": 64,
+  "report": 12,
+  "naming": 11
+ },
+ "india_specific": 7,
+ "confidence": {
+  "high": 395,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 246,
+ "defs_cited_by_rules": 246,
+ "defs_uncovered": 0,
+ "throw_sites": 107,
+ "throws_uncovered": 0,
+ "doctypes": 17,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 893,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

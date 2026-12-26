@@ -1,0 +1,42 @@
+{
+ "package": "I-REST",
+ "source": "india-compliance",
+ "rules": 252,
+ "by_kind": {
+  "permission": 9,
+  "state": 34,
+  "validation": 29,
+  "automation": 22,
+  "integration": 22,
+  "report": 17,
+  "defaulting": 81,
+  "naming": 1,
+  "data-model": 7,
+  "calculation": 28,
+  "posting": 2
+ },
+ "india_specific": 241,
+ "confidence": {
+  "high": 244,
+  "medium": 8
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 76,
+ "defs_cited_by_rules": 76,
+ "defs_uncovered": 0,
+ "throw_sites": 15,
+ "throws_uncovered": 0,
+ "doctypes": 2,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 831,
+ "verifier_version": 2,
+ "errors": 1,
+ "warnings": [],
+ "error_list": [
+  "I-REST: narrative file missing"
+ ],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

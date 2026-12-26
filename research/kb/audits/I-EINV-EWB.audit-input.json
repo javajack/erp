@@ -1,0 +1,4983 @@
+{
+ "package": "I-EINV-EWB",
+ "round": 1,
+ "population": {
+  "rules": 428,
+  "money_rules": 24,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "I-EINV-EWB-239",
+   "package": "I-EINV-EWB",
+   "title": "Taxable header election",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:EInvoiceData.update_transaction_details",
+   "statement": "Only Generate with Taxable Values in `nil_exempt_e_invoice_treatment` transfers the non-taxable header value to the taxable total and clears the former. Other choices preserve the split.",
+   "conditions": [
+    "Only Generate with Taxable Values in `nil_exempt_e_invoice_treatment` transfers the non-taxable header value to the taxable total and clears the former."
+   ],
+   "steps": [],
+   "formula": "New taxable total is the two-place rounded sum of both original totals.",
+   "settings": [
+    "GST Settings \u2014 Only Generate with Taxable Values in `nil_exempt_e_invoice_treatment` transfers the non-taxable header value to the taxable total and clears the former."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.update_transaction_details",
+     "start": 904,
+     "end": 909,
+     "anchors": [
+      "generate_nil_exempt_as_taxable",
+      "transaction_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.generate_nil_exempt_as_taxable",
+     "start": 1246,
+     "end": 1247,
+     "anchors": [
+      "generate_nil_exempt_as_taxable",
+      "nil_exempt_e_invoice_treatment"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 523,
+     "end": 526,
+     "anchors": [
+      "rounded",
+      "value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_for_nil_only_invoice_with_other_charges"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_for_nil_only_invoice_with_taxable_values"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_for_mixed_invoice_with_do_not_generate"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_with_nil_exempted_item_as_other_charges"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_with_nil_exempted_item_as_line_item"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-247",
+   "package": "I-EINV-EWB",
+   "title": "Invoice value blocks",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:EInvoiceData.get_invoice_data",
+   "statement": "`ValDtls` contains assessable, central, state and integrated amounts, combined cess, discount, rounding, other charges and base and foreign totals. `PayDtls` carries payee, mode, terms, paid, due and days. `RefDtls` holds preceding number and date. `EwbDtls` contains transporter ID and name, mode as text, distance, receipt number and date and vehicle number and type.",
+   "conditions": [],
+   "steps": [
+    "`ValDtls` contains assessable, central, state and integrated amounts, combined cess, discount, rounding, other charges and base and foreign totals.",
+    "`PayDtls` carries payee, mode, terms, paid, due and days.",
+    "`RefDtls` holds preceding number and date.",
+    "`EwbDtls` contains transporter ID and name, mode as text, distance, receipt number and date and vehicle number and type."
+   ],
+   "formula": "`CesVal` is the two-place rounded sum of cess and non-ad-valorem cess.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.get_invoice_data",
+     "start": 1094,
+     "end": 1135,
+     "anchors": [
+      "transaction_details",
+      "total_taxable_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 523,
+     "end": 526,
+     "anchors": [
+      "rounded",
+      "value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_generate_e_invoice_with_goods_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_refund_transaction_invoice_total"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-129",
+   "package": "I-EINV-EWB",
+   "title": "Registration checksum",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTIN"
+   ],
+   "trigger": "called-by:has_gstin_check_digit_failed",
+   "statement": "The helper indexes digits then uppercase letters starting at zero. From left to right excluding the last character it alternates multipliers one and two, adds quotient and remainder of each product divided by the alphabet length, then compares the alphabet character at the modular complement of the sum with the final character. A caught validation error returns true and success returns false.",
+   "conditions": [
+    "From left to right excluding the last character it alternates multipliers one and two, adds quotient and remainder of each product divided by the alphabet length, then compares the alphabet character at the modular complement of the sum with the final character."
+   ],
+   "steps": [
+    "The helper indexes digits then uppercase letters starting at zero.",
+    "From left to right excluding the last character it alternates multipliers one and two, adds quotient and remainder of each product divided by the alphabet length, then compares the alphabet character at the modular complement of the sum with the final character.",
+    "A caught validation error returns true and success returns false."
+   ],
+   "formula": "The expected index is the negative sum modulo the alphabet length.",
+   "settings": [],
+   "errors": [
+    "The underlying validator reports an incorrect check digit on mismatch, which this helper catches."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The helper indexes digits then uppercase letters starting at zero.",
+    "A caught validation error returns true and success returns false."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstin/gstin.py",
+     "symbol": "has_gstin_check_digit_failed",
+     "start": 311,
+     "end": 318,
+     "anchors": [
+      "has_gstin_check_digit_failed",
+      "validate_gstin_check_digit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 558,
+     "end": 577,
+     "anchors": [
+      "validate_gstin_check_digit",
+      "code_point_chars"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-140",
+   "package": "I-EINV-EWB",
+   "title": "Turnover reference period",
+   "kind": "calculation",
+   "applies_to": [
+    "Turnover Record"
+   ],
+   "trigger": "called-by:get_relevant_period",
+   "statement": "The helper resolves the fiscal year containing the posting date or today and moves both endpoints back one year. It reads a single amount for the company and state whose dates overlap that interval inclusively. Partial coverage qualifies without proration.",
+   "conditions": [
+    "It reads a single amount for the company and state whose dates overlap that interval inclusively.",
+    "Partial coverage qualifies without proration."
+   ],
+   "steps": [
+    "The helper resolves the fiscal year containing the posting date or today and moves both endpoints back one year.",
+    "It reads a single amount for the company and state whose dates overlap that interval inclusively.",
+    "Partial coverage qualifies without proration."
+   ],
+   "formula": "The start and end are each the corresponding fiscal boundary minus one calendar year.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/turnover_record/turnover_record.py",
+     "symbol": "get_relevant_period",
+     "start": 56,
+     "end": 75,
+     "anchors": [
+      "get_relevant_period",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/turnover_record/turnover_record.py",
+     "symbol": "get_turnover_amount",
+     "start": 65,
+     "end": 75,
+     "anchors": [
+      "get_turnover_amount",
+      "gst_state"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/turnover_record/test_turnover_record.py",
+     "symbol": "TestTurnoverRecord.test_relevant_period_is_the_preceding_financial_year"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/turnover_record/test_turnover_record.py",
+     "symbol": "TestTurnoverRecord.test_lookup_resolves_a_record_filed_for_part_of_the_relevant_period"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-064",
+   "package": "I-EINV-EWB",
+   "title": "Financial year label",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Credential"
+   ],
+   "trigger": "called-by:TaxpayerBaseAPI.get_fy",
+   "statement": "Before April the taxpayer client uses the preceding year as start. Otherwise it starts with the current year. It joins the full start year and the last two digits of the following year with a hyphen.",
+   "conditions": [
+    "Before April the taxpayer client uses the preceding year as start.",
+    "Otherwise it starts with the current year.",
+    "It joins the full start year and the last two digits of the following year with a hyphen."
+   ],
+   "steps": [
+    "Before April the taxpayer client uses the preceding year as start.",
+    "Otherwise it starts with the current year.",
+    "It joins the full start year and the last two digits of the following year with a hyphen."
+   ],
+   "formula": "Start year is current year minus one when month is below 4, otherwise current year.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Otherwise it starts with the current year."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.get_fy",
+     "start": 527,
+     "end": 535,
+     "anchors": [
+      "get_fy",
+      "staticmethod"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-331",
+   "package": "I-EINV-EWB",
+   "title": "Waybill charges",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.get_transaction_data",
+   "statement": "The header sends total line value, central, state and integrated tax, both cess totals and grand total independently. It computes `otherValue` without another rounding step.",
+   "conditions": [
+    "It computes `otherValue` without another rounding step."
+   ],
+   "steps": [],
+   "formula": "Other value is rounding adjustment plus other charges minus discount.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_transaction_data",
+     "start": 1889,
+     "end": 1900,
+     "anchors": [
+      "transaction_details",
+      "total_cgst_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_get_data"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_non_taxable_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-227",
+   "package": "I-EINV-EWB",
+   "title": "Permitted aggregate rates",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EInvoiceData.get_data",
+   "statement": "The builder rounds each central, state and integrated rate separately to three decimals before summing. It accepts only 0.000, 0.100, 0.250, 1.000, 1.500, 3.000, 5.000, 6.000, 7.500, 12.000, 18.000, 28.000 and 40.000 percent.",
+   "conditions": [
+    "The builder rounds each central, state and integrated rate separately to three decimals before summing.",
+    "It accepts only 0.000, 0.100, 0.250, 1.000, 1.500, 3.000, 5.000, 6.000, 7.500, 12.000, 18.000, 28.000 and 40.000 percent."
+   ],
+   "steps": [],
+   "formula": "GST rate is the sum of the three independently rounded component rates.",
+   "settings": [],
+   "errors": [
+    "Any other sum stops upload with the row, item, rejected rate and master reference."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.get_data",
+     "start": 831,
+     "end": 831,
+     "anchors": [
+      "set_item_list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_data",
+     "start": 1276,
+     "end": 1276,
+     "anchors": [
+      "set_item_list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 362,
+     "end": 379,
+     "anchors": [
+      "update_item_tax_details",
+      "item_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 639,
+     "end": 653,
+     "anchors": [
+      "validate_gst_tax_rate",
+      "tax_rate"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "GST_ACCOUNT_FIELDS",
+      "cgst_account"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1431,
+     "end": 1445,
+     "anchors": [
+      "GST_TAX_RATES"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_progressive_item_tax_amount"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-333",
+   "package": "I-EINV-EWB",
+   "title": "Waybill item value",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.get_item_data",
+   "statement": "The builder emits row number, blank product name, item description, classification, unit and quantity. It sends individual state, central, integrated and both cess rates and combines both value portions into the single `taxableAmount` slot.",
+   "conditions": [],
+   "steps": [],
+   "formula": "Reported line amount is `taxable_amount` plus `non_taxable_amount`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_item_data",
+     "start": 1941,
+     "end": 1957,
+     "anchors": [
+      "get_item_data",
+      "item_details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_non_taxable_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-225",
+   "package": "I-EINV-EWB",
+   "title": "Line value and unit",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EInvoiceData.get_data",
+   "statement": "The builder takes absolute quantity rounded to three places and absolute rounded line value. Taxable and Zero-Rated rows allocate the entire value to taxable amount and other rows to non-taxable amount, with the opposite component zero. Description uses filter three limited to 300 characters. It maps unit or stock unit using the first exact `gst_uom_map` match before the opening parenthesis trimmed, otherwise uppercase code, then first matching uppercase unit description, finally `OTH`.",
+   "conditions": [
+    "Taxable and Zero-Rated rows allocate the entire value to taxable amount and other rows to non-taxable amount, with the opposite component zero.",
+    "It maps unit or stock unit using the first exact `gst_uom_map` match before the opening parenthesis trimmed, otherwise uppercase code, then first matching uppercase unit description, finally `OTH`."
+   ],
+   "steps": [
+    "The builder takes absolute quantity rounded to three places and absolute rounded line value.",
+    "Taxable and Zero-Rated rows allocate the entire value to taxable amount and other rows to non-taxable amount, with the opposite component zero.",
+    "Description uses filter three limited to 300 characters.",
+    "It maps unit or stock unit using the first exact `gst_uom_map` match before the opening parenthesis trimmed, otherwise uppercase code, then first matching uppercase unit description, finally `OTH`."
+   ],
+   "formula": "Line value is the magnitude of rounded `taxable_value`.",
+   "settings": [
+    "GST Settings \u2014 It maps unit or stock unit using the first exact `gst_uom_map` match before the opening parenthesis trimmed, otherwise uppercase code, then first matching uppercase unit description, finally `OTH`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Taxable and Zero-Rated rows allocate the entire value to taxable amount and other rows to non-taxable amount, with the opposite component zero.",
+    "It maps unit or stock unit using the first exact `gst_uom_map` match before the opening parenthesis trimmed, otherwise uppercase code, then first matching uppercase unit description, finally `OTH`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.get_data",
+     "start": 831,
+     "end": 831,
+     "anchors": [
+      "set_item_list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_data",
+     "start": 1276,
+     "end": 1276,
+     "anchors": [
+      "set_item_list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 290,
+     "end": 322,
+     "anchors": [
+      "get_all_item_details",
+      "all_item_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 91,
+     "end": 91,
+     "anchors": [
+      "TAXABLE_GST_TREATMENTS",
+      "Taxable"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1025,
+     "end": 1037,
+     "anchors": [
+      "get_gst_uom",
+      "get_cached_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 153,
+     "end": 199,
+     "anchors": [
+      "UOM_MAP",
+      "BAGS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_generate_e_invoice_with_nil_exempted_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_with_nil_exempted_item_as_other_charges"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_with_nil_exempted_item_as_line_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_non_taxable_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-240",
+   "package": "I-EINV-EWB",
+   "title": "Credit and settlement",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:EInvoiceData.update_payment_details",
+   "statement": "Credit days are the positive difference between due and posting dates or zero. Paid amount is absolute rounded `base_paid_amount` only if nonzero and the invoice is POS, paid or has advances. Only a nonzero result includes a sanitized payee, the supplier party for self-invoices or company otherwise. It sanitizes payment terms and converts outstanding only when party account and invoice currencies match.",
+   "conditions": [
+    "Paid amount is absolute rounded `base_paid_amount` only if nonzero and the invoice is POS, paid or has advances.",
+    "Only a nonzero result includes a sanitized payee, the supplier party for self-invoices or company otherwise.",
+    "It sanitizes payment terms and converts outstanding only when party account and invoice currencies match."
+   ],
+   "steps": [
+    "Credit days are the positive difference between due and posting dates or zero.",
+    "Paid amount is absolute rounded `base_paid_amount` only if nonzero and the invoice is POS, paid or has advances.",
+    "Only a nonzero result includes a sanitized payee, the supplier party for self-invoices or company otherwise.",
+    "It sanitizes payment terms and converts outstanding only when party account and invoice currencies match."
+   ],
+   "formula": "Outstanding is the absolute two-place rounded product of `outstanding_amount` and `conversion_rate` when currencies match, otherwise the absolute rounded original.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Credit days are the positive difference between due and posting dates or zero.",
+    "Only a nonzero result includes a sanitized payee, the supplier party for self-invoices or company otherwise."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.update_payment_details",
+     "start": 923,
+     "end": 954,
+     "anchors": [
+      "update_payment_details",
+      "credit_days"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 523,
+     "end": 526,
+     "anchors": [
+      "rounded",
+      "value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-EINV-EWB-245",
+   "package": "I-EINV-EWB",
+   "title": "Additional invoice addresses",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:EInvoiceData.set_party_address_details",
+   "statement": "A foreign sale uses `port_address` if available, otherwise `shipping_address_name`. Only a destination different from `customer_address` produces shipping details. Sandbox or an Indian date on or after 2099-12-31 suppresses equal buyer and shipping GSTIN unless shipping is `URP`. A populated `dispatch_address_name` different from `company_address` independently adds dispatch details.",
+   "conditions": [
+    "A foreign sale uses `port_address` if available, otherwise `shipping_address_name`.",
+    "Only a destination different from `customer_address` produces shipping details.",
+    "Sandbox or an Indian date on or after 2099-12-31 suppresses equal buyer and shipping GSTIN unless shipping is `URP`."
+   ],
+   "steps": [
+    "A foreign sale uses `port_address` if available, otherwise `shipping_address_name`.",
+    "Only a destination different from `customer_address` produces shipping details.",
+    "Sandbox or an Indian date on or after 2099-12-31 suppresses equal buyer and shipping GSTIN unless shipping is `URP`.",
+    "A populated `dispatch_address_name` different from `company_address` independently adds dispatch details."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A foreign sale uses `port_address` if available, otherwise `shipping_address_name`.",
+    "Sandbox or an Indian date on or after 2099-12-31 suppresses equal buyer and shipping GSTIN unless shipping is `URP`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.set_party_address_details",
+     "start": 1028,
+     "end": 1046,
+     "anchors": [
+      "ship_to_address",
+      "port_address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 594,
+     "end": 609,
+     "anchors": [
+      "is_ship_to_gstin_applicable",
+      "get_cached_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 11,
+     "anchors": [
+      "SHIP_TO_GSTIN_APPLICABLE_DATE",
+      "getdate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_request_data_for_different_shipping_dispatch_address"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_e_invoice_ship_to_gstin_outside_sandbox"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_e_invoice_for_same_buyer_and_ship_to_gstin"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_e_invoice_ship_to_gstin_in_sandbox"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestUtils.test_is_ship_to_gstin_applicable_rolls_over_in_ist"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-237",
+   "package": "I-EINV-EWB",
+   "title": "Batch and barcode",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:EInvoiceData.batch_expiry_dates",
+   "statement": "Barcode and batch numbers must meet the default three-character minimum. Barcode above 30 and batch above 20 characters are dropped without truncation. For accepted batch numbers the builder obtains expiry by original batch number using a cached bulk lookup of distinct nonempty numbers and formats it as day/month/year. No batch numbers produce an empty lookup.",
+   "conditions": [
+    "Barcode and batch numbers must meet the default three-character minimum.",
+    "Barcode above 30 and batch above 20 characters are dropped without truncation.",
+    "For accepted batch numbers the builder obtains expiry by original batch number using a cached bulk lookup of distinct nonempty numbers and formats it as day/month/year."
+   ],
+   "steps": [
+    "Barcode and batch numbers must meet the default three-character minimum.",
+    "Barcode above 30 and batch above 20 characters are dropped without truncation.",
+    "For accepted batch numbers the builder obtains expiry by original batch number using a cached bulk lookup of distinct nonempty numbers and formats it as day/month/year.",
+    "No batch numbers produce an empty lookup."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "No batch numbers produce an empty lookup."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.batch_expiry_dates",
+     "start": 813,
+     "end": 826,
+     "anchors": [
+      "cached_property",
+      "batch_expiry_dates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.update_item_details",
+     "start": 867,
+     "end": 879,
+     "anchors": [
+      "sanitize_value",
+      "max_length"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 37,
+     "end": 37,
+     "anchors": [
+      "DATE_FORMAT",
+      "yyyy"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 529,
+     "end": 534,
+     "anchors": [
+      "sanitize_value",
+      "min_length"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 581,
+     "end": 585,
+     "anchors": [
+      "min_length",
+      "_throw"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 601,
+     "end": 604,
+     "anchors": [
+      "max_length",
+      "truncate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_batch_details_in_item_list"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-232",
+   "package": "I-EINV-EWB",
+   "title": "Compact portal data",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EInvoiceData.get_data",
+   "statement": "The builder recursively cleans dictionaries and lists from the leaves upward. It drops falsy values and empty containers except values equal to zero, so numeric zero and false survive.",
+   "conditions": [
+    "It drops falsy values and empty containers except values equal to zero, so numeric zero and false survive."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "It drops falsy values and empty containers except values equal to zero, so numeric zero and false survive."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.get_data",
+     "start": 834,
+     "end": 834,
+     "anchors": [
+      "sanitize_data",
+      "get_invoice_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_transaction_data",
+     "start": 1937,
+     "end": 1939,
+     "anchors": [
+      "sanitize_data",
+      "data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 503,
+     "end": 520,
+     "anchors": [
+      "sanitize_data",
+      "_is_truthy"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_generate_e_invoice_with_goods_item"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-273",
+   "package": "I-EINV-EWB",
+   "title": "Cancelled waybill state",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:log_and_process_e_waybill_cancellation",
+   "statement": "The log receives the old number, cancellation marker, mapped reason code and remark falling back to reason. Code 312 uses now, otherwise `cancelDate` parses day first except for Manually Cancelled. The transaction clears `ewaybill`, Sales Invoice additionally takes the provided status or Cancelled, and the service saves a version.",
+   "conditions": [
+    "Code 312 uses now, otherwise `cancelDate` parses day first except for Manually Cancelled."
+   ],
+   "steps": [
+    "The log receives the old number, cancellation marker, mapped reason code and remark falling back to reason.",
+    "Code 312 uses now, otherwise `cancelDate` parses day first except for Manually Cancelled.",
+    "The transaction clears `ewaybill`, Sales Invoice additionally takes the provided status or Cancelled, and the service saves a version."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Code 312 uses now, otherwise `cancelDate` parses day first except for Manually Cancelled."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "log_and_process_e_waybill_cancellation",
+     "start": 414,
+     "end": 439,
+     "anchors": [
+      "log_and_process_e_waybill_cancellation",
+      "log_and_process_e_waybill"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_waybill.py",
+     "symbol": "<module>",
+     "start": 63,
+     "end": 68,
+     "anchors": [
+      "CANCEL_REASON_CODES",
+      "Duplicate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_cancel_e_waybill"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_mark_e_waybill_as_cancelled"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-082",
+   "package": "I-EINV-EWB",
+   "title": "Classification length",
+   "kind": "validation",
+   "applies_to": [
+    "GST HSN Code"
+   ],
+   "trigger": "validate",
+   "statement": "When `validate_hsn_code` is off, validation skips both checks. Otherwise it requires a value whose character count is one of 4, 6 or 8 and at least the integer `min_hsn_digits`. This check does not inspect digit content.",
+   "conditions": [
+    "When `validate_hsn_code` is off, validation skips both checks.",
+    "Otherwise it requires a value whose character count is one of 4, 6 or 8 and at least the integer `min_hsn_digits`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 When `validate_hsn_code` is off, validation skips both checks.",
+    "GST Settings \u2014 Otherwise it requires a value whose character count is one of 4, 6 or 8 and at least the integer `min_hsn_digits`."
+   ],
+   "errors": [
+    "An empty code prompts for a classification.",
+    "A length outside the filtered set produces the permitted lengths."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "When `validate_hsn_code` is off, validation skips both checks.",
+    "Otherwise it requires a value whose character count is one of 4, 6 or 8 and at least the integer `min_hsn_digits`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py",
+     "symbol": "GSTHSNCode.validate",
+     "start": 16,
+     "end": 17,
+     "anchors": [
+      "validate_hsn_code",
+      "hsn_code"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py",
+     "symbol": "validate_hsn_code",
+     "start": 115,
+     "end": 133,
+     "anchors": [
+      "validate_hsn_code",
+      "hsn_code"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 632,
+     "end": 643,
+     "anchors": [
+      "get_hsn_settings",
+      "validate_hsn_code"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1529,
+     "end": 1529,
+     "anchors": [
+      "VALID_HSN_LENGTHS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_hsn_code/test_gst_hsn_code.py",
+     "symbol": "TestGSTHSNCode.test_validate_hsn_when_validate_hsn_code_disabled"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_hsn_code/test_gst_hsn_code.py",
+     "symbol": "TestGSTHSNCode.test_validate_hsn_with_invalid_hsn_length"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_hsn_code/test_gst_hsn_code.py",
+     "symbol": "TestGSTHSNCode.test_validate_hsn_with_8_digit_setting"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-094",
+   "package": "I-EINV-EWB",
+   "title": "Purchase start date",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST Settings"
+   ],
+   "trigger": "validate",
+   "statement": "With `enable_e_invoice` on and `e_invoice_from_pi_applicable_from` empty, the purchase start defaults to the later of 2026-12-15 and `e_invoice_applicable_from`, using the former if both inputs are missing. An existing purchase date survives.",
+   "conditions": [
+    "With `enable_e_invoice` on and `e_invoice_from_pi_applicable_from` empty, the purchase start defaults to the later of 2026-12-15 and `e_invoice_applicable_from`, using the former if both inputs are missing."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 With `enable_e_invoice` on and `e_invoice_from_pi_applicable_from` empty, the purchase start defaults to the later of 2026-12-15 and `e_invoice_applicable_from`, using the former if both inputs are missing."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "With `enable_e_invoice` on and `e_invoice_from_pi_applicable_from` empty, the purchase start defaults to the later of 2026-12-15 and `e_invoice_applicable_from`, using the former if both inputs are missing."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "GSTSettings.update_dependant_fields",
+     "start": 141,
+     "end": 145,
+     "anchors": [
+      "enable_e_invoice",
+      "e_invoice_from_pi_applicable_from"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_invoice.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 19,
+     "anchors": [
+      "E_INVOICE_FROM_PI_START_DATE"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestPurchaseInvoiceEInvoice.test_applicable_from_date_is_filled_when_enabled"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-357",
+   "package": "I-EINV-EWB",
+   "title": "GST Settings fields from enable_e_waybill_from_pi",
+   "kind": "data-model",
+   "applies_to": [
+    "GST Settings"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "These GST Settings fields are optional unless marked required. `enable_e_waybill_from_pi` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `sandbox_mode` has type Check. It defaults to `0`. It is visible when API access is active. `apply_e_invoice_only_for_selected_companies` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on. `e_invoice_applicable_companies` has type Table (e-Invoice Applicable Company). It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is on.",
+   "conditions": [
+    "`enable_e_waybill_from_pi` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.",
+    "`sandbox_mode` has type Check. It defaults to `0`. It is visible when API access is active.",
+    "`apply_e_invoice_only_for_selected_companies` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on.",
+    "`e_invoice_applicable_companies` has type Table (e-Invoice Applicable Company). It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is on."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`enable_e_waybill_from_pi` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.",
+    "`sandbox_mode` has type Check. It defaults to `0`. It is visible when API access is active.",
+    "`apply_e_invoice_only_for_selected_companies` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on.",
+    "`e_invoice_applicable_companies` has type Table (e-Invoice Applicable Company). It is visible when `enable_e_invoice` is on and `apply_e_invoice_only_for_selected_companies` is on."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "GSTSettings",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 299,
+     "end": 343,
+     "anchors": [
+      "depends_on",
+      "enable_e_waybill"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-085",
+   "package": "I-EINV-EWB",
+   "title": "Tax row replication",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST HSN Code"
+   ],
+   "trigger": "called-by:_bulk_insert_item_taxes",
+   "statement": "For each item and tax in input order the worker builds an Item Tax child under taxes with a random 10-character name, template, category and effective date. Missing lower and upper rates default to zero and a missing index defaults to the one-based position. It bulk-inserts a nonempty batch.",
+   "conditions": [
+    "For each item and tax in input order the worker builds an Item Tax child under taxes with a random 10-character name, template, category and effective date.",
+    "Missing lower and upper rates default to zero and a missing index defaults to the one-based position."
+   ],
+   "steps": [
+    "For each item and tax in input order the worker builds an Item Tax child under taxes with a random 10-character name, template, category and effective date.",
+    "Missing lower and upper rates default to zero and a missing index defaults to the one-based position.",
+    "It bulk-inserts a nonempty batch."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Missing lower and upper rates default to zero and a missing index defaults to the one-based position."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py",
+     "symbol": "_bulk_insert_item_taxes",
+     "start": 46,
+     "end": 69,
+     "anchors": [
+      "_bulk_insert_item_taxes",
+      "item_names"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-255",
+   "package": "I-EINV-EWB",
+   "title": "Bulk transport access",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.e_waybill.bulk_update_transporter_in_docs",
+   "statement": "The caller needs submit access to the selected type. The endpoint parses bracket-led input as a list or wraps one name, parses transport values and delegates to local bulk updating.",
+   "conditions": [
+    "Missing type-level submit permission prevents updates."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing type-level submit permission prevents updates."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "bulk_update_transporter_in_docs",
+     "start": 113,
+     "end": 120,
+     "anchors": [
+      "bulk_update_transporter_in_docs",
+      "_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-173",
+   "package": "I-EINV-EWB",
+   "title": "Annual log keys",
+   "kind": "naming",
+   "applies_to": [
+    "GSTIN"
+   ],
+   "trigger": "called-by:get_logs_for_year",
+   "statement": "The generator chooses the year before the period year for January through March, otherwise the period year. For `GSTR1` then `GSTR3B` it iterates January through December, assigning the next year to the first three months. It joins type, two-digit month plus full year and GSTIN with hyphens.",
+   "conditions": [
+    "The generator chooses the year before the period year for January through March, otherwise the period year.",
+    "For `GSTR1` then `GSTR3B` it iterates January through December, assigning the next year to the first three months.",
+    "It joins type, two-digit month plus full year and GSTIN with hyphens."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The generator chooses the year before the period year for January through March, otherwise the period year."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "get_logs_for_year",
+     "start": 522,
+     "end": 535,
+     "anchors": [
+      "get_logs_for_year",
+      "return_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-306",
+   "package": "I-EINV-EWB",
+   "title": "Vehicle request",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.get_update_vehicle_data",
+   "statement": "The builder checks linkage, validity and mode, then prepares transport. It sends number, vehicle, place filtered to 50 characters, numeric state and reason, sanitized remark, receipt number and date, mode and vehicle type. Breakdown, transshipment, other and first entry use integer codes one through four respectively.",
+   "conditions": [
+    "A linked waybill, passing validity check and valid transport mode are required."
+   ],
+   "steps": [
+    "The builder checks linkage, validity and mode, then prepares transport.",
+    "It sends number, vehicle, place filtered to 50 characters, numeric state and reason, sanitized remark, receipt number and date, mode and vehicle type.",
+    "Breakdown, transshipment, other and first entry use integer codes one through four respectively."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_update_vehicle_data",
+     "start": 1312,
+     "end": 1329,
+     "anchors": [
+      "get_update_vehicle_data",
+      "validate_if_e_waybill_is_set"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_waybill.py",
+     "symbol": "<module>",
+     "start": 70,
+     "end": 75,
+     "anchors": [
+      "UPDATE_VEHICLE_REASON_CODES",
+      "Break"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_get_update_vehicle_data"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-188",
+   "package": "I-EINV-EWB",
+   "title": "Link invoice and log",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:log_and_process_e_invoice_generation",
+   "statement": "The processor writes Irn and the supplied `einvoice_status` or Generated and saves a version. It decodes any signed invoice without checking the signature and formats the embedded JSON with indentation 4. The log receives the IRN, source type and name, acknowledgement number and parsed time, signed invoice, signed QR, decoded content and sandbox marker.",
+   "conditions": [
+    "It decodes any signed invoice without checking the signature and formats the embedded JSON with indentation 4."
+   ],
+   "steps": [
+    "The processor writes Irn and the supplied `einvoice_status` or Generated and saves a version.",
+    "It decodes any signed invoice without checking the signature and formats the embedded JSON with indentation 4.",
+    "The log receives the IRN, source type and name, acknowledgement number and parsed time, signed invoice, signed QR, decoded content and sandbox marker."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The log receives the IRN, source type and name, acknowledgement number and parsed time, signed invoice, signed QR, decoded content and sandbox marker."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "log_and_process_e_invoice_generation",
+     "start": 379,
+     "end": 412,
+     "anchors": [
+      "log_and_process_e_invoice_generation",
+      "sandbox_mode"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_generate_e_invoice_with_goods_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_generate_e_invoice_with_service_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_credit_note_e_invoice_with_goods_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_debit_note_e_invoice_with_goods_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestPurchaseInvoiceEInvoice.test_rcm_domestic_e_invoice_workflow"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-375",
+   "package": "I-EINV-EWB",
+   "title": "GSTR Action identity",
+   "kind": "data-model",
+   "applies_to": [
+    "GSTR Action"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "GSTR Action is a child table without submission. The schema specifies no explicit name generator. The schema permits renaming.",
+   "conditions": [
+    "GSTR Action is a child table without submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_action/gstr_action.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "GSTRAction",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_action/gstr_action.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "allow_rename",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_action/gstr_action.json",
+     "symbol": "<module>",
+     "start": 52,
+     "end": 68,
+     "anchors": [
+      "index_web_pages_for_search",
+      "modified_by"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-322",
+   "package": "I-EINV-EWB",
+   "title": "Challan movement direction",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.update_transaction_details",
+   "statement": "Delivery Note and Stock Entry use `CHL`, O normally and I for returns. Asset Movement uses `CHL` and I only for Receipt, O otherwise. Subcontracting Receipt uses `CHL` and I normally and O for returns. All use supplied transient subtype or blank. Delivery Note, Asset Movement and non-return Stock Entry also use the supplied transient description or blank.",
+   "conditions": [
+    "Delivery Note and Stock Entry use `CHL`, O normally and I for returns.",
+    "Asset Movement uses `CHL` and I only for Receipt, O otherwise.",
+    "Subcontracting Receipt uses `CHL` and I normally and O for returns."
+   ],
+   "steps": [
+    "Delivery Note and Stock Entry use `CHL`, O normally and I for returns.",
+    "Asset Movement uses `CHL` and I only for Receipt, O otherwise.",
+    "Subcontracting Receipt uses `CHL` and I normally and O for returns.",
+    "All use supplied transient subtype or blank.",
+    "Delivery Note, Asset Movement and non-return Stock Entry also use the supplied transient description or blank."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Delivery Note and Stock Entry use `CHL`, O normally and I for returns.",
+    "Asset Movement uses `CHL` and I only for Receipt, O otherwise.",
+    "Subcontracting Receipt uses `CHL` and I normally and O for returns."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.update_transaction_details",
+     "start": 1614,
+     "end": 1625,
+     "anchors": [
+      "supply_type",
+      "sub_supply_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.update_transaction_details",
+     "start": 1648,
+     "end": 1686,
+     "anchors": [
+      "supply_type",
+      "sub_supply_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1546,
+     "end": 1555,
+     "anchors": [
+      "is_inward_transaction",
+      "is_return"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_asset_movement"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_stock_entry"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestSubcontractingInwardEWaybill.test_e_waybill_data_for_subcontracting_delivery"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestSubcontractingInwardEWaybill.test_e_waybill_data_for_return_raw_material"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-368",
+   "package": "I-EINV-EWB",
+   "title": "GST Settings fields from e_invoice_reporting_time_limit_days",
+   "kind": "data-model",
+   "applies_to": [
+    "GST Settings"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "These GST Settings fields are optional unless marked required. `e_invoice_reporting_time_limit_days` has type Int. It defaults to `30`. It is visible when `enable_e_invoice` is on. `use_fallback_for_nic` has type Check. It defaults to `1`. It is visible when API access is active. `section_break_qtlk` has type Section Break. It is visible when API access is active and `enable_e_waybill` is on. `e_waybill_threshold_for_intrastate` has type Table (State-wise e-Waybill Threshold).",
+   "conditions": [
+    "`e_invoice_reporting_time_limit_days` has type Int. It defaults to `30`. It is visible when `enable_e_invoice` is on.",
+    "`use_fallback_for_nic` has type Check. It defaults to `1`. It is visible when API access is active.",
+    "`section_break_qtlk` has type Section Break. It is visible when API access is active and `enable_e_waybill` is on."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`e_invoice_reporting_time_limit_days` has type Int. It defaults to `30`. It is visible when `enable_e_invoice` is on.",
+    "`use_fallback_for_nic` has type Check. It defaults to `1`. It is visible when API access is active.",
+    "`section_break_qtlk` has type Section Break. It is visible when API access is active and `enable_e_waybill` is on.",
+    "`e_waybill_threshold_for_intrastate` has type Table (State-wise e-Waybill Threshold)."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "GSTSettings",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 660,
+     "end": 686,
+     "anchors": [
+      "depends_on",
+      "enable_e_invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-121",
+   "package": "I-EINV-EWB",
+   "title": "Store status reply",
+   "kind": "state",
+   "applies_to": [
+    "GSTIN"
+   ],
+   "trigger": "called-by:create_or_update_gstin_status",
+   "statement": "Imports skip the operation. A supplied response takes precedence, otherwise the transporter flag chooses dispatcher and `throw` controls error propagation. With no response nothing changes. The service loads an existing registration by the removed response GSTIN or builds a new record, applies the response and saves without permission checks. An optional callback receives the saved record and transaction date falling back to posting date before the record is returned.",
+   "conditions": [
+    "Imports skip the operation.",
+    "A supplied response takes precedence, otherwise the transporter flag chooses dispatcher and `throw` controls error propagation.",
+    "With no response nothing changes.",
+    "The service loads an existing registration by the removed response GSTIN or builds a new record, applies the response and saves without permission checks.",
+    "An optional callback receives the saved record and transaction date falling back to posting date before the record is returned."
+   ],
+   "steps": [
+    "Imports skip the operation.",
+    "A supplied response takes precedence, otherwise the transporter flag chooses dispatcher and `throw` controls error propagation.",
+    "With no response nothing changes.",
+    "The service loads an existing registration by the removed response GSTIN or builds a new record, applies the response and saves without permission checks.",
+    "An optional callback receives the saved record and transaction date falling back to posting date before the record is returned."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A supplied response takes precedence, otherwise the transporter flag chooses dispatcher and `throw` controls error propagation."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstin/gstin.py",
+     "symbol": "create_or_update_gstin_status",
+     "start": 76,
+     "end": 114,
+     "anchors": [
+      "create_or_update_gstin_status",
+      "is_transporter_id"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-176",
+   "package": "I-EINV-EWB",
+   "title": "Invoice type gate",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:validate_e_invoice_doctype",
+   "statement": "Only Sales Invoice and Purchase Invoice can enter electronic invoice actions. Type validation precedes document loading.",
+   "conditions": [
+    "Only Sales Invoice and Purchase Invoice can enter electronic invoice actions."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Other types raise an inapplicability error naming the unsupported type."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "validate_e_invoice_doctype",
+     "start": 533,
+     "end": 540,
+     "anchors": [
+      "validate_e_invoice_doctype",
+      "E_INVOICE_DOCTYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_invoice.py",
+     "symbol": "<module>",
+     "start": 10,
+     "end": 10,
+     "anchors": [
+      "E_INVOICE_DOCTYPES",
+      "Sales"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-262",
+   "package": "I-EINV-EWB",
+   "title": "Dispatch waybill request",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:_generate_e_waybill",
+   "statement": "After payload validation the service checks the chosen API's outage flag. A pending web request facing a slow portal or slow in-flight call defers the public endpoint after commit by type and name without input values. Otherwise it creates the chosen client and generates synchronously.",
+   "conditions": [
+    "After payload validation the service checks the chosen API's outage flag.",
+    "A pending web request facing a slow portal or slow in-flight call defers the public endpoint after commit by type and name without input values.",
+    "Otherwise it creates the chosen client and generates synchronously."
+   ],
+   "steps": [
+    "After payload validation the service checks the chosen API's outage flag.",
+    "A pending web request facing a slow portal or slow in-flight call defers the public endpoint after commit by type and name without input values.",
+    "Otherwise it creates the chosen client and generates synchronously."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A marked outage of the selected service raises the server-down signal."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Otherwise it creates the chosen client and generates synchronously."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "_generate_e_waybill",
+     "start": 203,
+     "end": 217,
+     "anchors": [
+      "is_server_down",
+      "API_NAME"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 109,
+     "end": 140,
+     "anchors": [
+      "is_response_pending",
+      "in_after_response"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_generate_e_waybill_with_irn_ignores_e_waybill_outage"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-427",
+   "package": "I-EINV-EWB",
+   "title": "Ordinary transport edit restrictions",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "before_update_after_submit",
+   "statement": "For submitted documents covered by the waybill fields and subject to GST validation, the edit hook checks changes to transporter, GST transporter ID, receipt number and date, vehicle number, distance, mode and vehicle type. Without changes it stops. With changes but no existing number it validates the transporter identifier.",
+   "conditions": [
+    "For submitted documents covered by the waybill fields and subject to GST validation, the edit hook checks changes to transporter, GST transporter ID, receipt number and date, vehicle number, distance, mode and vehicle type.",
+    "Without changes it stops.",
+    "With changes but no existing number it validates the transporter identifier.",
+    "If a waybill already exists, ordinary transport changes are blocked and the user is directed to the portal-aware vehicle or transporter action."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If a waybill already exists, ordinary transport changes are blocked and the user is directed to the portal-aware vehicle or transporter action."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_vehicle_info",
+     "start": 443,
+     "end": 472,
+     "anchors": [
+      "update_vehicle_info",
+      "_dict"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_transporter",
+     "start": 568,
+     "end": 576,
+     "anchors": [
+      "update_transporter",
+      "_dict"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 2135,
+     "end": 2157,
+     "anchors": [
+      "validate_transporter_fields_after_submit",
+      "ignore_gst_validations"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 52,
+     "anchors": [
+      "TRANSPORTER_FIELDS",
+      "gst_transporter_id"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-330",
+   "package": "I-EINV-EWB",
+   "title": "Waybill header",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.get_transaction_data",
+   "statement": "Returns and SEZ recipients use the billing destination state, otherwise the integer place-of-supply code. The header carries user GSTIN, classification, number, date and type. Names, registrations and origin state use billing, while address lines, cities, postal codes and actual states use shipping. The builder sends transport details, items and main HSN. Only active ship-to rules with type 2 or 4 add `shipToGSTIN` and `shipToTradeName`.",
+   "conditions": [
+    "Returns and SEZ recipients use the billing destination state, otherwise the integer place-of-supply code.",
+    "Only active ship-to rules with type 2 or 4 add `shipToGSTIN` and `shipToTradeName`."
+   ],
+   "steps": [
+    "Returns and SEZ recipients use the billing destination state, otherwise the integer place-of-supply code.",
+    "The header carries user GSTIN, classification, number, date and type.",
+    "Names, registrations and origin state use billing, while address lines, cities, postal codes and actual states use shipping.",
+    "The builder sends transport details, items and main HSN.",
+    "Only active ship-to rules with type 2 or 4 add `shipToGSTIN` and `shipToTradeName`."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Returns and SEZ recipients use the billing destination state, otherwise the integer place-of-supply code."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_transaction_data",
+     "start": 1859,
+     "end": 1888,
+     "anchors": [
+      "is_return",
+      "bill_to"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_transaction_data",
+     "start": 1901,
+     "end": 1922,
+     "anchors": [
+      "transaction_details",
+      "mode_of_transport"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_waybill.py",
+     "symbol": "<module>",
+     "start": 122,
+     "end": 123,
+     "anchors": [
+      "SHIP_TO_TRANSACTION_TYPES"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_ship_to_gstin_for_transaction_type_4"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_ship_to_gstin_gated_by_rollout_date"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_inter_state_sales_return"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_sez_outward_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-361",
+   "package": "I-EINV-EWB",
+   "title": "GST Settings fields from nic_public_key",
+   "kind": "data-model",
+   "applies_to": [
+    "GST Settings"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "These GST Settings fields are optional unless marked required. `nic_public_key` has type Code and is hidden. `enable_e_waybill_from_pr` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `enable_auto_reconciliation` has type Check. It defaults to `0`. `purchase_reconciliation_tab` has type Tab Break. It is visible when API access is active.",
+   "conditions": [
+    "`enable_e_waybill_from_pr` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.",
+    "`purchase_reconciliation_tab` has type Tab Break. It is visible when API access is active."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`nic_public_key` has type Code and is hidden.",
+    "`enable_e_waybill_from_pr` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.",
+    "`enable_auto_reconciliation` has type Check. It defaults to `0`.",
+    "`purchase_reconciliation_tab` has type Tab Break. It is visible when API access is active."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "GSTSettings",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 432,
+     "end": 464,
+     "anchors": [
+      "nic_public_key",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-206",
+   "package": "I-EINV-EWB",
+   "title": "Defer portal cancellation",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "before_cancel",
+   "statement": "When API access is active and either automatic invoice or waybill cancellation qualifies, the handler dispatches one combined task by document type and name after response or through the queue. Otherwise no portal action is scheduled.",
+   "conditions": [
+    "When API access is active and either automatic invoice or waybill cancellation qualifies, the handler dispatches one combined task by document type and name after response or through the queue.",
+    "Otherwise no portal action is scheduled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Otherwise no portal action is scheduled."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "cancel_e_waybill_e_invoice",
+     "start": 734,
+     "end": 747,
+     "anchors": [
+      "cancel_e_waybill_e_invoice",
+      "gst_settings"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_auto_cancel_e_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-426",
+   "package": "I-EINV-EWB",
+   "title": "Address edit gate before reassessment",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "before_update_after_submit",
+   "statement": "For submitted invoices subject to GST validation, a changed customer or supplier address supplies the corresponding billing or supplier registration and category where those fields exist. Missing values become an empty registration and Unregistered category. The scope comparison runs even without an address change. If neither address nor place changes, processing stops after that comparison. Otherwise a sales change also goes through the filed-period check.",
+   "conditions": [
+    "For submitted invoices subject to GST validation, a changed customer or supplier address supplies the corresponding billing or supplier registration and category where those fields exist.",
+    "Missing values become an empty registration and Unregistered category.",
+    "The scope comparison runs even without an address change.",
+    "If neither address nor place changes, processing stops after that comparison.",
+    "Otherwise a sales change also goes through the filed-period check."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Moving into or out of GST scope requires cancellation and amendment.",
+    "With an IRN or waybill already present the user must cancel it before changing party address or supply place."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Missing values become an empty registration and Unregistered category.",
+    "Otherwise a sales change also goes through the filed-period check."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "set_e_invoice_status_after_submit",
+     "start": 671,
+     "end": 684,
+     "anchors": [
+      "set_e_invoice_status_after_submit",
+      "ignore_gst_validations"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 228,
+     "end": 231,
+     "anchors": [
+      "before_update_after_submit",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 271,
+     "end": 275,
+     "anchors": [
+      "before_update_after_submit",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 104,
+     "end": 105,
+     "anchors": [
+      "before_update_after_submit",
+      "sync_address_dependent_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 2129,
+     "end": 2132,
+     "anchors": [
+      "ADDRESS_DEPENDENT_FIELDS",
+      "customer_address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 2160,
+     "end": 2194,
+     "anchors": [
+      "sync_address_dependent_fields_after_submit",
+      "ignore_gst_validations"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 2211,
+     "end": 2225,
+     "anchors": [
+      "sync_gst_details_from_address",
+      "changed_address_fields"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_invoice_update_after_submit"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-277",
+   "package": "I-EINV-EWB",
+   "title": "Carrier change history",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.e_waybill.update_transporter",
+   "statement": "The comment names the current user and escaped old and new transporter identifiers with empty placeholders. It marks the log stale, optionally fetches according to `update_e_waybill_data` and sends a green alert.",
+   "conditions": [
+    "The comment names the current user and escaped old and new transporter identifiers with empty placeholders."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The comment names the current user and escaped old and new transporter identifiers with empty placeholders."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_transporter",
+     "start": 592,
+     "end": 611,
+     "anchors": [
+      "old_transporter_id",
+      "new_transporter_id"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_update_transporter"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-311",
+   "package": "I-EINV-EWB",
+   "title": "Goods and transport gate",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.validate_applicability",
+   "statement": "At least one HSN outside service prefix 99 is required without testing quantity here. With no `gst_transporter_id` the builder checks transport mode. It then checks registration equality unless the document qualifies for an exception.",
+   "conditions": [
+    "At least one HSN outside service prefix 99 is required without testing quantity here.",
+    "With no `gst_transporter_id` the builder checks transport mode.",
+    "It then checks registration equality unless the document qualifies for an exception."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An empty or service-only item list is rejected for lack of goods."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.validate_applicability",
+     "start": 1424,
+     "end": 1440,
+     "anchors": [
+      "has_atleast_one_goods_item",
+      "gst_hsn_code"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1530,
+     "end": 1530,
+     "anchors": [
+      "SERVICE_HSN_PREFIX"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_validate_applicability"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-195",
+   "package": "I-EINV-EWB",
+   "title": "Invoice log upsert",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:log_e_invoice",
+   "statement": "The logger consumes explicit name or defaults to the IRN. If the log is missing, the logger creates a new record and clears the lookup message. It applies the remaining fields, saves without permission checks and updates the document's `e_invoice_info` load metadata.",
+   "conditions": [
+    "A missing log clears the lookup message and creates a new record.",
+    "It applies the remaining fields, saves without permission checks and updates the document's `e_invoice_info` load metadata."
+   ],
+   "steps": [
+    "The logger consumes explicit name or defaults to the IRN.",
+    "A missing log clears the lookup message and creates a new record.",
+    "It applies the remaining fields, saves without permission checks and updates the document's `e_invoice_info` load metadata."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A missing log clears the lookup message and creates a new record."
+   ],
+   "porting_notes": [
+    "The lookup and creation are separate operations."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "log_e_invoice",
+     "start": 518,
+     "end": 530,
+     "anchors": [
+      "log_e_invoice",
+      "log_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_generate_e_invoice_with_goods_item"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_cancel_e_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_mark_e_invoice_as_cancelled"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_mark_e_invoice_as_generated"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-179",
+   "package": "I-EINV-EWB",
+   "title": "Generation dispatch",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.e_invoice.generate_e_invoice",
+   "statement": "The endpoint builds validated invoice data before checking outages. A pending web response plus a slow portal flag or a site call aged at least 5 seconds reroutes generation after commit with `throw` disabled. Calls aged at least 60 seconds are removed first and cache errors count as no slow call. The queue is gst when configured or short otherwise and AJAX callers receive notice. Otherwise the client generates the IRN directly.",
+   "conditions": [
+    "The endpoint builds validated invoice data before checking outages.",
+    "A pending web response plus a slow portal flag or a site call aged at least 5 seconds reroutes generation after commit with `throw` disabled.",
+    "The queue is gst when configured or short otherwise and AJAX callers receive notice.",
+    "Otherwise the client generates the IRN directly."
+   ],
+   "steps": [
+    "The endpoint builds validated invoice data before checking outages.",
+    "A pending web response plus a slow portal flag or a site call aged at least 5 seconds reroutes generation after commit with `throw` disabled.",
+    "Calls aged at least 60 seconds are removed first and cache errors count as no slow call.",
+    "The queue is gst when configured or short otherwise and AJAX callers receive notice.",
+    "Otherwise the client generates the IRN directly."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A marked invoice outage raises the server-down signal before dispatch."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The queue is gst when configured or short otherwise and AJAX callers receive notice.",
+    "Otherwise the client generates the IRN directly."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "generate_e_invoice",
+     "start": 169,
+     "end": 186,
+     "anchors": [
+      "get_data",
+      "is_server_down"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 109,
+     "end": 140,
+     "anchors": [
+      "is_response_pending",
+      "in_after_response"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1380,
+     "end": 1394,
+     "anchors": [
+      "SLOW_RESPONSE_SECONDS",
+      "get_inflight_key"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1293,
+     "end": 1299,
+     "anchors": [
+      "INFLIGHT_CACHE_KEY",
+      "gst_inflight"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestPortalBusy.test_slow_inflight_call_is_busy"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestPortalBusy.test_worker_is_never_busy"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestPortalBusy.test_not_busy_once_the_response_is_out"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestPortalRouting.test_dedicated_queue_when_the_bench_has_one"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/test_base.py",
+     "symbol": "TestRequestTimeout.test_slow_inflight_call_is_seen_before_it_returns"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/test_base.py",
+     "symbol": "TestRequestTimeout.test_stale_inflight_entries_are_not_counted"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestPortalBusy.test_healthy_portal_is_not_busy"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestPortalBusy.test_slow_portal_is_busy"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-259",
+   "package": "I-EINV-EWB",
+   "title": "Independent bulk waybills",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:generate_e_waybills",
+   "statement": "The worker sets `in_bulk_generation` and loads each name with submit access inside a separate generation attempt. Escaped errors are logged against that reference with a red alert. It commits each attempt outside tests and continues through the list.",
+   "conditions": [
+    "The worker sets `in_bulk_generation` and loads each name with submit access inside a separate generation attempt.",
+    "Escaped errors are logged against that reference with a red alert.",
+    "It commits each attempt outside tests and continues through the list."
+   ],
+   "steps": [
+    "The worker sets `in_bulk_generation` and loads each name with submit access inside a separate generation attempt.",
+    "Escaped errors are logged against that reference with a red alert.",
+    "It commits each attempt outside tests and continues through the list."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An unauthorized document fails its individual attempt with a permission error."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "generate_e_waybills",
+     "start": 146,
+     "end": 158,
+     "anchors": [
+      "generate_e_waybills",
+      "in_bulk_generation"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 166,
+     "end": 192,
+     "anchors": [
+      "run_or_report_failure",
+      "reference_doctype"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice_e_waybill_workflow.py",
+     "symbol": "TestBulkGeneration.test_ewaybill_bulk_all_succeed"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice_e_waybill_workflow.py",
+     "symbol": "TestBulkGeneration.test_ewaybill_bulk_first_fails_second_succeeds"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice_e_waybill_workflow.py",
+     "symbol": "TestBulkGeneration.test_ewaybill_bulk_all_fail"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice_e_waybill_workflow.py",
+     "symbol": "TestBulkGeneration.test_ewaybill_bulk_gsp_error_continues"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice_e_waybill_workflow.py",
+     "symbol": "TestBulkGeneration.test_ewaybill_bulk_runtime_error_continues"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-055",
+   "package": "I-EINV-EWB",
+   "title": "Conditional token reset",
+   "kind": "state",
+   "applies_to": [
+    "GST Credential"
+   ],
+   "trigger": "called-by:TaxpayerAuthenticate.reset_auth_token",
+   "statement": "After a failed job the client clears token and session IP only for the matching Returns registration, username and old token. It clears the settings cache and commits outside tests. A replacement login with another token survives.",
+   "conditions": [
+    "After a failed job the client clears token and session IP only for the matching Returns registration, username and old token.",
+    "It clears the settings cache and commits outside tests.",
+    "A replacement login with another token survives."
+   ],
+   "steps": [
+    "After a failed job the client clears token and session IP only for the matching Returns registration, username and old token.",
+    "It clears the settings cache and commits outside tests.",
+    "A replacement login with another token survives."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "After a failed job the client clears token and session IP only for the matching Returns registration, username and old token."
+   ],
+   "porting_notes": [
+    "Authentication state is shared by registration across requests."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerAuthenticate.reset_auth_token",
+     "start": 294,
+     "end": 312,
+     "anchors": [
+      "reset_auth_token",
+      "set_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/test_taxpayer_base.py",
+     "symbol": "TestReturnsLogin.test_failed_renew_keeps_a_new_login"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-344",
+   "package": "I-EINV-EWB",
+   "title": "GST Credential fields from password",
+   "kind": "data-model",
+   "applies_to": [
+    "GST Credential"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "These GST Credential fields are optional unless marked required. `password` has type Password. `session_key` has type Data and is read-only, hidden. `auth_token` has type Data and is read-only, hidden. `app_key` has type Data and is hidden.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_credential/gst_credential.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "GSTCredential",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_credential/gst_credential.json",
+     "symbol": "<module>",
+     "start": 52,
+     "end": 78,
+     "anchors": [
+      "in_list_view",
+      "session_key"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-191",
+   "package": "I-EINV-EWB",
+   "title": "Portal cancellation order",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:_cancel_e_invoice",
+   "statement": "After checking cancellability the service cancels an attached waybill first, commits outside tests and reloads the prior document image. It sends the IRN, reason code and remark defaulting to the reason, then processes the reply. Duplicate, data entry mistake, order cancellation and other reasons use string codes one through four respectively.",
+   "conditions": [
+    "After checking cancellability the service cancels an attached waybill first, commits outside tests and reloads the prior document image."
+   ],
+   "steps": [
+    "After checking cancellability the service cancels an attached waybill first, commits outside tests and reloads the prior document image.",
+    "It sends the IRN, reason code and remark defaulting to the reason, then processes the reply.",
+    "Duplicate, data entry mistake, order cancellation and other reasons use string codes one through four respectively."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The intermediate commit preserves a successful waybill cancellation if IRN cancellation fails."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "_cancel_e_invoice",
+     "start": 432,
+     "end": 449,
+     "anchors": [
+      "_cancel_e_invoice",
+      "validate_if_e_invoice_can_be_cancelled"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_invoice.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 6,
+     "anchors": [
+      "CANCEL_REASON_CODES",
+      "Duplicate"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 189,
+     "end": 192,
+     "anchors": [
+      "in_test",
+      "commit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_cancel_e_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_irn_cancel_failure_after_e_waybill_cancel_is_retryable"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-336",
+   "package": "I-EINV-EWB",
+   "title": "Automatic waybill gate",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:auto_cancel_e_waybill",
+   "statement": "Automatic cancellation requires `ewaybill`, `enable_e_waybill` and `auto_cancel_e_waybill`. It uses supplied information or loaded metadata and requires a creation time no more than one day ago including equality. On success it invokes cancellation with `reason_for_e_waybill_cancellation` and an empty remark and returns true. Ineligible records remain untouched.",
+   "conditions": [
+    "Automatic cancellation requires `ewaybill`, `enable_e_waybill` and `auto_cancel_e_waybill`.",
+    "It uses supplied information or loaded metadata and requires a creation time no more than one day ago including equality.",
+    "On success it invokes cancellation with `reason_for_e_waybill_cancellation` and an empty remark and returns true."
+   ],
+   "steps": [
+    "Automatic cancellation requires `ewaybill`, `enable_e_waybill` and `auto_cancel_e_waybill`.",
+    "It uses supplied information or loaded metadata and requires a creation time no more than one day ago including equality.",
+    "On success it invokes cancellation with `reason_for_e_waybill_cancellation` and an empty remark and returns true.",
+    "Ineligible records remain untouched."
+   ],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 Automatic cancellation requires `ewaybill`, `enable_e_waybill` and `auto_cancel_e_waybill`.",
+    "GST Settings \u2014 On success it invokes cancellation with `reason_for_e_waybill_cancellation` and an empty remark and returns true."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "On success it invokes cancellation with `reason_for_e_waybill_cancellation` and an empty remark and returns true."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "can_auto_cancel_e_waybill",
+     "start": 1993,
+     "end": 2020,
+     "anchors": [
+      "can_auto_cancel_e_waybill",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "auto_cancel_e_waybill",
+     "start": 2005,
+     "end": 2020,
+     "anchors": [
+      "auto_cancel_e_waybill",
+      "gst_settings"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_auto_cancel_e_waybill_on_si_cancel"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_no_auto_cancel_when_setting_disabled"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_auto_cancel_e_waybill_on_pi_cancel"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-062",
+   "package": "I-EINV-EWB",
+   "title": "Retrieve taxpayer files",
+   "kind": "integration",
+   "applies_to": [
+    "GST Credential"
+   ],
+   "trigger": "called-by:TaxpayerBaseAPI.get_files",
+   "statement": "The client sends action, period and token with optional OTP to the specified endpoint. It passes through queued and `no_docs_found` outcomes and downloads the full set for any other response.",
+   "conditions": [
+    "The client sends action, period and token with optional OTP to the specified endpoint.",
+    "It passes through queued and `no_docs_found` outcomes and downloads the full set for any other response."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.get_files",
+     "start": 489,
+     "end": 501,
+     "anchors": [
+      "get_files",
+      "return_period"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-308",
+   "package": "I-EINV-EWB",
+   "title": "Extension request",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.get_extend_validity_data",
+   "statement": "The builder checks linkage, extension eligibility, mode, transit type and distance in order. It sends integer number, postal code and remaining distance, prepared vehicle, receipt and mode, sanitized current place limited to 50 characters, mapped state, status M or T, optional transit R for road, W for warehouse or O for other and sanitized remark defaulting to reason. Calamity, law and order, transshipment, accident and other reasons use 1, 2, 4, 5 and 99 respectively. In Transit adds three sanitized address lines and replaces the mode with In Transit.",
+   "conditions": [
+    "It sends integer number, postal code and remaining distance, prepared vehicle, receipt and mode, sanitized current place limited to 50 characters, mapped state, status M or T, optional transit R for road, W for warehouse or O for other and sanitized remark defaulting to reason.",
+    "In Transit adds three sanitized address lines and replaces the mode with In Transit."
+   ],
+   "steps": [
+    "The builder checks linkage, extension eligibility, mode, transit type and distance in order.",
+    "It sends integer number, postal code and remaining distance, prepared vehicle, receipt and mode, sanitized current place limited to 50 characters, mapped state, status M or T, optional transit R for road, W for warehouse or O for other and sanitized remark defaulting to reason.",
+    "Calamity, law and order, transshipment, accident and other reasons use 1, 2, 4, 5 and 99 respectively.",
+    "In Transit adds three sanitized address lines and replaces the mode with In Transit."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_extend_validity_data",
+     "start": 1340,
+     "end": 1374,
+     "anchors": [
+      "get_extend_validity_data",
+      "validate_if_e_waybill_is_set"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_waybill.py",
+     "symbol": "<module>",
+     "start": 77,
+     "end": 83,
+     "anchors": [
+      "EXTEND_VALIDITY_REASON_CODES",
+      "Natural"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/e_waybill.py",
+     "symbol": "<module>",
+     "start": 126,
+     "end": 127,
+     "anchors": [
+      "TRANSIT_TYPES",
+      "CONSIGNMENT_STATUS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_get_extend_validity_data"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-163",
+   "package": "I-EINV-EWB",
+   "title": "Status provider selection",
+   "kind": "integration",
+   "applies_to": [
+    "GSTIN"
+   ],
+   "trigger": "called-by:fetch_gstin_status",
+   "statement": "After registration validation, a cached server error skips non-strict calls. Strict requests or absent invoice credentials use public status, names defaulting empty and day-first registration and cancellation dates. Otherwise the context receives the credential GSTIN and invoice lookup supplies Status, `BlkStatus` and dates `DtReg` and `DtDReg`. Both tolerate unparseable dates.",
+   "conditions": [
+    "After registration validation, a cached server error skips non-strict calls.",
+    "Strict requests or absent invoice credentials use public status, names defaulting empty and day-first registration and cancellation dates.",
+    "Otherwise the context receives the credential GSTIN and invoice lookup supplies Status, `BlkStatus` and dates `DtReg` and `DtDReg`."
+   ],
+   "steps": [
+    "After registration validation, a cached server error skips non-strict calls.",
+    "Strict requests or absent invoice credentials use public status, names defaulting empty and day-first registration and cancellation dates.",
+    "Otherwise the context receives the credential GSTIN and invoice lookup supplies Status, `BlkStatus` and dates `DtReg` and `DtDReg`.",
+    "Both tolerate unparseable dates."
+   ],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 Strict requests or absent invoice credentials use public status, names defaulting empty and day-first registration and cancellation dates."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "After registration validation, a cached server error skips non-strict calls.",
+    "Strict requests or absent invoice credentials use public status, names defaulting empty and day-first registration and cancellation dates.",
+    "Otherwise the context receives the credential GSTIN and invoice lookup supplies Status, `BlkStatus` and dates `DtReg` and `DtDReg`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "fetch_gstin_status",
+     "start": 217,
+     "end": 250,
+     "anchors": [
+      "fetch_gstin_status",
+      "validate_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "get_formatted_response_for_status",
+     "start": 266,
+     "end": 279,
+     "anchors": [
+      "get_formatted_response_for_status",
+      "_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-296",
+   "package": "I-EINV-EWB",
+   "title": "Record completed extension",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:update_e_waybill_log_for_extention",
+   "statement": "Outside scheduling, missing document, values or result skips logging. The service parses validity and update timestamps day first, sets `updated_on` and `valid_upto` and clears freshness and scheduling. It comments with the user and truthy details, substituting stored receipt fields and adding vehicle type and validity before forwarding the fetch choice.",
+   "conditions": [
+    "Outside scheduling, missing document, values or result skips logging.",
+    "It comments with the user and truthy details, substituting stored receipt fields and adding vehicle type and validity before forwarding the fetch choice."
+   ],
+   "steps": [
+    "Outside scheduling, missing document, values or result skips logging.",
+    "The service parses validity and update timestamps day first, sets `updated_on` and `valid_upto` and clears freshness and scheduling.",
+    "It comments with the user and truthy details, substituting stored receipt fields and adding vehicle type and validity before forwarding the fetch choice."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Outside scheduling, missing document, values or result skips logging."
+   ],
+   "porting_notes": [
+    "The log schema does not declare updated_on."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_e_waybill_log_for_extention",
+     "start": 1077,
+     "end": 1098,
+     "anchors": [
+      "update_e_waybill_log_for_extention",
+      "scheduled_time"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_e_waybill_log_for_extention",
+     "start": 1112,
+     "end": 1147,
+     "anchors": [
+      "comment_prefix",
+      "extended_validity_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_get_extend_validity_data"
+    }
+   ],
+   "confidence": "medium",
+   "open_questions": [
+    "Does the deployed document schema persist the additional update timestamp that is absent from the log definition?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-130",
+   "package": "I-EINV-EWB",
+   "title": "Record return operation",
+   "kind": "state",
+   "applies_to": [
+    "GSTR Action"
+   ],
+   "trigger": "called-by:set_gstr_actions",
+   "statement": "Without a token the parent stays unchanged. Otherwise the helper appends request type, request ID, token, current time and any truthy status to actions and saves the parent with link validation suppressed.",
+   "conditions": [
+    "Without a token the parent stays unchanged.",
+    "Otherwise the helper appends request type, request ID, token, current time and any truthy status to actions and saves the parent with link validation suppressed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Without a token the parent stays unchanged.",
+    "Otherwise the helper appends request type, request ID, token, current time and any truthy status to actions and saves the parent with link validation suppressed."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_action/gstr_action.py",
+     "symbol": "set_gstr_actions",
+     "start": 12,
+     "end": 29,
+     "anchors": [
+      "set_gstr_actions",
+      "request_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-155",
+   "package": "I-EINV-EWB",
+   "title": "Desk access to autofill",
+   "kind": "permission",
+   "applies_to": [
+    "GSTIN"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.gstin_info.get_gstin_info",
+   "statement": "The endpoint parses a serialized document context before checking the session user. Only users with Desk access can request GSTIN information, with error propagation enabled by default.",
+   "conditions": [
+    "The endpoint parses a serialized document context before checking the session user.",
+    "Only users with Desk access can request GSTIN information, with error propagation enabled by default."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A user without Desk access receives a permission denial."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "get_gstin_info",
+     "start": 51,
+     "end": 59,
+     "anchors": [
+      "get_gstin_info",
+      "throw_error"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-197",
+   "package": "I-EINV-EWB",
+   "title": "Initial applicability",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:validate_e_invoice_applicability",
+   "statement": "An existing IRN ends evaluation first. Otherwise an out-of-scope transaction ends it next. With `throw` disabled either returns no affirmative result.",
+   "conditions": [
+    "Otherwise an out-of-scope transaction ends it next.",
+    "With `throw` disabled either returns no affirmative result.",
+    "Strict mode identifies the already registered document.",
+    "Strict mode reports the GST scope reason for exclusion."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Strict mode identifies the already registered document.",
+    "Strict mode reports the GST scope reason for exclusion."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Otherwise an out-of-scope transaction ends it next.",
+    "With `throw` disabled either returns no affirmative result."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "validate_e_invoice_applicability",
+     "start": 559,
+     "end": 577,
+     "anchors": [
+      "validate_e_invoice_applicability",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "validate_e_invoice_applicability._throw",
+     "start": 560,
+     "end": 562,
+     "anchors": [
+      "_throw",
+      "error"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_validate_e_invoice_applicability"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-229",
+   "package": "I-EINV-EWB",
+   "title": "Address prerequisites",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EInvoiceData.set_party_address_details",
+   "statement": "The builder checks title, first line, city, postal code, GST state number and any required address registration in that order. For India the postal code must have six digits starting above zero. If a state mapping exists its first three digits must fall within an inclusive mapped interval. Output uses integer postal code, title filter two, line and city filter three, first line minimum one and city maximum 50.",
+   "conditions": [
+    "For India the postal code must have six digits starting above zero.",
+    "If a state mapping exists its first three digits must fall within an inclusive mapped interval."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The first missing required field identifies the address and field.",
+    "Invalid postal format identifies the address and six-digit requirement.",
+    "An unmatched mapped prefix reports state and postal inconsistency."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "For India the postal code must have six digits starting above zero."
+   ],
+   "porting_notes": [
+    "The projected address includes the GST state number but omits the state name. A missing state key can therefore bypass the prefix check."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.set_party_address_details",
+     "start": 1012,
+     "end": 1019,
+     "anchors": [
+      "buyer_address",
+      "get_address_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.get_address_details",
+     "start": 1765,
+     "end": 1769,
+     "anchors": [
+      "get_address_details",
+      "address_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 442,
+     "end": 493,
+     "anchors": [
+      "address_title",
+      "sanitize_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 465,
+     "end": 510,
+     "anchors": [
+      "validate_pincode",
+      "PINCODE_FORMAT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1479,
+     "end": 1479,
+     "anchors": [
+      "PINCODE_FORMAT",
+      "compile"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 202,
+     "end": 239,
+     "anchors": [
+      "STATE_PINCODE_MAPPING",
+      "Jammu"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestUtils.test_validate_pincode"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-045",
+   "package": "I-EINV-EWB",
+   "title": "GSTN certificate replacement",
+   "kind": "state",
+   "applies_to": [
+    "GST Credential"
+   ],
+   "trigger": "called-by:StaticResourcesAPI.get_gstn_public_certificate",
+   "statement": "The static client retrieves `gstn_public_certificate` and persists the message in settings only on change, returning the new value.",
+   "conditions": [
+    "The static client retrieves `gstn_public_certificate` and persists the message in settings only on change, returning the new value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 The static client retrieves `gstn_public_certificate` and persists the message in settings only on change, returning the new value."
+   ],
+   "errors": [
+    "An unchanged certificate raises the supplied error or reports that the stored certificate is current."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "StaticResourcesAPI.get_gstn_public_certificate",
+     "start": 51,
+     "end": 62,
+     "anchors": [
+      "BASE_PATH",
+      "get_gstn_public_certificate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-241",
+   "package": "I-EINV-EWB",
+   "title": "Payment mode output",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:EInvoiceData.get_mode_of_payment",
+   "statement": "The builder deduplicates payment row modes and includes the invoice mode only for a paid invoice with a populated mode. No modes produce no value. Otherwise it joins the set with comma and space and sanitizes to at most 18 characters.",
+   "conditions": [
+    "The builder deduplicates payment row modes and includes the invoice mode only for a paid invoice with a populated mode.",
+    "Otherwise it joins the set with comma and space and sanitizes to at most 18 characters."
+   ],
+   "steps": [
+    "The builder deduplicates payment row modes and includes the invoice mode only for a paid invoice with a populated mode.",
+    "No modes produce no value.",
+    "Otherwise it joins the set with comma and space and sanitizes to at most 18 characters."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Otherwise it joins the set with comma and space and sanitizes to at most 18 characters."
+   ],
+   "porting_notes": [
+    "Set traversal gives no stable ordering."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "EInvoiceData.get_mode_of_payment",
+     "start": 956,
+     "end": 967,
+     "anchors": [
+      "get_mode_of_payment",
+      "modes_of_payment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-406",
+   "package": "I-EINV-EWB",
+   "title": "Login diagnostics",
+   "kind": "integration",
+   "applies_to": [
+    "e-Waybill API"
+   ],
+   "trigger": "called-by:StandardEWaybillAPI._format_error_codes",
+   "statement": "The waybill formatter associates codes 100 through 114 with malformed JSON, username, password, two client identifier cases, token rejection, token expiry, authentication service failure, bad credentials, decryption, client secret pair, provider registration, device ownership, missing operating system and unsupported operating system respectively. Code 117 concerns a disabled option and 118 requests a five-minute wait.",
+   "conditions": [
+    "The formatter receives a trimmed service code covered by this part of the waybill catalog."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 The waybill formatter associates codes 100 through 114 with malformed JSON, username, password, two client identifier cases, token rejection, token expiry, authentication service failure, bad credentials, decryption, client secret pair, provider registration, device ownership, missing operating system and unsupported operating system respectively."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "StandardEWaybillAPI._format_error_codes",
+     "start": 259,
+     "end": 267,
+     "anchors": [
+      "_format_error_codes",
+      "error_codes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill_errors.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "ERRORS_MAP",
+      "Invalid"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-037",
+   "package": "I-EINV-EWB",
+   "title": "Waybill queries",
+   "kind": "integration",
+   "applies_to": [
+    "e-Waybill API"
+   ],
+   "trigger": "called-by:EWaybillAPI.get_transporter_details",
+   "statement": "Transporter lookup sends `trn_no` to `GetTransporterDetails` under ewb/Master for enriched access or standard/ewb/master otherwise. Number lookup uses `ewbNo` with getewaybill in sandbox and `GetEwayBill` otherwise. `GetEwayBillsByDate` takes date and converts error 418 to an empty list.",
+   "conditions": [
+    "Transporter lookup sends `trn_no` to `GetTransporterDetails` under ewb/Master for enriched access or standard/ewb/master otherwise.",
+    "Number lookup uses `ewbNo` with getewaybill in sandbox and `GetEwayBill` otherwise."
+   ],
+   "steps": [
+    "Transporter lookup sends `trn_no` to `GetTransporterDetails` under ewb/Master for enriched access or standard/ewb/master otherwise.",
+    "Number lookup uses `ewbNo` with getewaybill in sandbox and `GetEwayBill` otherwise.",
+    "`GetEwayBillsByDate` takes date and converts error 418 to an empty list."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Transporter lookup sends `trn_no` to `GetTransporterDetails` under ewb/Master for enriched access or standard/ewb/master otherwise.",
+    "Number lookup uses `ewbNo` with getewaybill in sandbox and `GetEwayBill` otherwise.",
+    "`GetEwayBillsByDate` takes date and converts error 418 to an empty list."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "EWaybillAPI.get_transporter_details",
+     "start": 91,
+     "end": 92,
+     "anchors": [
+      "get_transporter_details",
+      "transporter_id"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "EnrichedEWaybillAPI.get_transporter_details",
+     "start": 156,
+     "end": 158,
+     "anchors": [
+      "change_base_path",
+      "get_transporter_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "StandardEWaybillAPI.get_transporter_details",
+     "start": 202,
+     "end": 204,
+     "anchors": [
+      "change_base_path",
+      "get_transporter_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "EWaybillAPI.get_e_waybill",
+     "start": 105,
+     "end": 111,
+     "anchors": [
+      "get_e_waybill",
+      "ewaybill_number"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "EWaybillAPI.get_e_waybills_by_date",
+     "start": 109,
+     "end": 111,
+     "anchors": [
+      "get_e_waybills_by_date",
+      "error_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_empty_day_is_an_empty_list"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_empty_day_on_standard_api"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-283",
+   "package": "I-EINV-EWB",
+   "title": "Fetch or attach",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.e_waybill.fetch_e_waybill_data",
+   "statement": "The endpoint requires write access to attach and print access otherwise. It fetches only if the log is stale or force is set. Without attach it then returns. With attach it saves the PDF and shows success.",
+   "conditions": [
+    "The endpoint requires write access to attach and print access otherwise.",
+    "It fetches only if the log is stale or force is set.",
+    "Without attach it then returns.",
+    "With attach it saves the PDF and shows success.",
+    "Missing waybill number identifies the unlinked document.",
+    "A missing log reports the missing waybill record."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Insufficient document permission denies retrieval or attachment.",
+    "Missing waybill number identifies the unlinked document.",
+    "A missing log reports the missing waybill record."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The endpoint requires write access to attach and print access otherwise.",
+    "Without attach it then returns."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "fetch_e_waybill_data",
+     "start": 780,
+     "end": 809,
+     "anchors": [
+      "fetch_e_waybill_data",
+      "load_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_fetch_e_waybill_data"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-287",
+   "package": "I-EINV-EWB",
+   "title": "Match active document",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:link_matching_e_waybill",
+   "statement": "The direct client lists waybills for the supplied day in day/month/year format. The first row with matching `docNo` and status `ACT` wins. A miss returns false. A match maps `ewbNo` and `ewbDate` to `ewayBillNo` and `ewayBillDate` and runs direct generation persistence before returning true.",
+   "conditions": [
+    "The direct client lists waybills for the supplied day in day/month/year format.",
+    "The first row with matching `docNo` and status `ACT` wins.",
+    "A match maps `ewbNo` and `ewbDate` to `ewayBillNo` and `ewayBillDate` and runs direct generation persistence before returning true."
+   ],
+   "steps": [
+    "The direct client lists waybills for the supplied day in day/month/year format.",
+    "The first row with matching `docNo` and status `ACT` wins.",
+    "A miss returns false.",
+    "A match maps `ewbNo` and `ewbDate` to `ewayBillNo` and `ewayBillDate` and runs direct generation persistence before returning true."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A miss returns false."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "link_matching_e_waybill",
+     "start": 854,
+     "end": 873,
+     "anchors": [
+      "link_matching_e_waybill",
+      "e_waybill_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_links_the_row_for_this_doc"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_ignores_a_cancelled_e_waybill"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_ignores_another_docs_e_waybill"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_nothing_on_the_portal_that_day"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_purchase_invoice_matches_on_bill_no"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybillLookup.test_purchase_return_matches_on_our_name"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-270",
+   "package": "I-EINV-EWB",
+   "title": "Waybill generation log",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:log_and_process_e_waybill_generation",
+   "statement": "The log records number, creation, validity, reference, current `sandbox_mode` and cancellation zero. Invoice generation reads `EwbDt` and `EwbValidTill`, direct generation `ewayBillDate` and `validUpto`. Only direct non-manual dates parse day first. Only non-manual generation with `fetch_e_waybill_data` requests follow-up retrieval.",
+   "conditions": [
+    "Only direct non-manual dates parse day first.",
+    "Only non-manual generation with `fetch_e_waybill_data` requests follow-up retrieval."
+   ],
+   "steps": [
+    "The log records number, creation, validity, reference, current `sandbox_mode` and cancellation zero.",
+    "Invoice generation reads `EwbDt` and `EwbValidTill`, direct generation `ewayBillDate` and `validUpto`.",
+    "Only direct non-manual dates parse day first.",
+    "Only non-manual generation with `fetch_e_waybill_data` requests follow-up retrieval."
+   ],
+   "formula": null,
+   "settings": [
+    "GST Settings \u2014 The log records number, creation, validity, reference, current `sandbox_mode` and cancellation zero.",
+    "GST Settings \u2014 Only non-manual generation with `fetch_e_waybill_data` requests follow-up retrieval."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The log records number, creation, validity, reference, current `sandbox_mode` and cancellation zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "log_and_process_e_waybill_generation",
+     "start": 353,
+     "end": 377,
+     "anchors": [
+      "day_first",
+      "with_irn"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_generate_e_waybill"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_mark_e_waybill_as_generated"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-002",
+   "package": "I-EINV-EWB",
+   "title": "Credential selection",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST API clients"
+   ],
+   "trigger": "called-by:BaseAPI.fetch_credentials",
+   "statement": "The client takes the first credential matching both GSTIN and service. It loads company and username, obtains or creates the application key, reads the password as required unless explicitly optional, decodes the session key from Base64 with an empty fallback and retains expiry, token and IP.",
+   "conditions": [
+    "It loads company and username, obtains or creates the application key, reads the password as required unless explicitly optional, decodes the session key from Base64 with an empty fallback and retains expiry, token and IP.",
+    "If no row matches, the client reports missing credentials for this registration and service."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If no row matches, the client reports missing credentials for this registration and service."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "It loads company and username, obtains or creates the application key, reads the password as required unless explicitly optional, decodes the session key from Base64 with an empty fallback and retains expiry, token and IP."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/base.py",
+     "symbol": "BaseAPI.fetch_credentials",
+     "start": 89,
+     "end": 112,
+     "anchors": [
+      "fetch_credentials",
+      "require_password"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/base.py",
+     "symbol": "BaseAPI._fetch_credentials",
+     "start": 107,
+     "end": 112,
+     "anchors": [
+      "_fetch_credentials",
+      "require_password"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-134",
+   "package": "I-EINV-EWB",
+   "title": "Dormant status mapping",
+   "kind": "state",
+   "applies_to": [
+    "PAN"
+   ],
+   "trigger": "called-by:fetch_and_update_pan_status",
+   "statement": "The inactive fetch path currently yields no data and prevents writes. If supplied a result, `EF40077` would cause one retry unless already repeated. `EF40124`, `EF40026` and `EF40119` map to Valid, `EF40089` to Invalid and `EF40024` to Not Linked. Unknown or blank status causes no write. A recognized status updates or creates the PAN with current time ignoring permissions.",
+   "conditions": [
+    "If supplied a result, `EF40077` would cause one retry unless already repeated.",
+    "A recognized status updates or creates the PAN with current time ignoring permissions."
+   ],
+   "steps": [
+    "The inactive fetch path currently yields no data and prevents writes.",
+    "If supplied a result, `EF40077` would cause one retry unless already repeated.",
+    "`EF40124`, `EF40026` and `EF40119` map to Valid, `EF40089` to Invalid and `EF40024` to Not Linked.",
+    "Unknown or blank status causes no write.",
+    "A recognized status updates or creates the PAN with current time ignoring permissions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/pan/pan.py",
+     "symbol": "fetch_and_update_pan_status",
+     "start": 69,
+     "end": 110,
+     "anchors": [
+      "fetch_and_update_pan_status",
+      "pan_check_result"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/pan/pan.py",
+     "symbol": "fetch_pan_status",
+     "start": 119,
+     "end": 120,
+     "anchors": [
+      "Feature"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-349",
+   "package": "I-EINV-EWB",
+   "title": "GST Settings identity",
+   "kind": "data-model",
+   "applies_to": [
+    "GST Settings"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "GST Settings is a singleton without submission. It stores a single settings record. It tracks changes.",
+   "conditions": [
+    "GST Settings is a singleton without submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "GSTSettings",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "editable_grid",
+      "field_order"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 699,
+     "end": 739,
+     "anchors": [
+      "grid_page_length",
+      "index_web_pages_for_search"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-187",
+   "package": "I-EINV-EWB",
+   "title": "Duplicate identity comparison",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:verify_e_invoice_details",
+   "statement": "The verifier decodes signed invoice data without signature verification. It compares buyer GSTIN and total invoice amount exactly, accumulating discrepancies with the document-specific billing field label and previous amount formatted in default currency. Matching data passes.",
+   "conditions": [
+    "The verifier decodes signed invoice data without signature verification.",
+    "It compares buyer GSTIN and total invoice amount exactly, accumulating discrepancies with the document-specific billing field label and previous amount formatted in default currency."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Any mismatch blocks linking, lists differences and suggests replacement plus portal cancellation or return correction."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "verify_e_invoice_details",
+     "start": 341,
+     "end": 376,
+     "anchors": [
+      "verify_e_invoice_details",
+      "current_gstin"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_e_invoice_for_duplicate_irn"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-410",
+   "package": "I-EINV-EWB",
+   "title": "Rejection and inspection diagnostics",
+   "kind": "integration",
+   "applies_to": [
+    "e-Waybill API"
+   ],
+   "trigger": "called-by:StandardEWaybillAPI._format_error_codes",
+   "statement": "Codes 341 through 348 report rejection by the issuer, unrelated party, cancellation, wrong number, expiry, a 72-hour deadline, verification failure and missing Part B respectively. Codes 350 through 357 concern consolidation, state, RFID date, location, RFID identifier, vehicle, bridge weight and retrieval. Codes 358 through 365 concern header and body conflict, outward or inward registration mismatch, vehicle type, transport predating invoice, disabled intrastate movement and ordinary or consolidated verification. Codes 366 through 372 address same-day retrieval, officer login, reassignment, carrier mismatch, carrier equal to a party and the two shipping states.",
+   "conditions": [
+    "The formatter receives a trimmed service code covered by this part of the waybill catalog."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "StandardEWaybillAPI._format_error_codes",
+     "start": 259,
+     "end": 267,
+     "anchors": [
+      "_format_error_codes",
+      "error_codes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill_errors.py",
+     "symbol": "<module>",
+     "start": 109,
+     "end": 139,
+     "anchors": [
+      "This",
+      "bill"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-416",
+   "package": "I-EINV-EWB",
+   "title": "Officer workflow diagnostics",
+   "kind": "integration",
+   "applies_to": [
+    "e-Waybill API"
+   ],
+   "trigger": "called-by:StandardEWaybillAPI._format_error_codes",
+   "statement": "Codes 670 through 673 cover month, year, missing user and officer dashboard. Codes 675 through 683 identify acknowledgement date retrieval, unavailable lists by entry and closure, unique number, acknowledgement, closure reason, closure failure, empty closure and watchlist lookup respectively. Code 685 concerns dashboard retrieval.",
+   "conditions": [
+    "The formatter receives a trimmed service code covered by this part of the waybill catalog."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill.py",
+     "symbol": "StandardEWaybillAPI._format_error_codes",
+     "start": 259,
+     "end": 267,
+     "anchors": [
+      "_format_error_codes",
+      "error_codes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/nic/e_waybill_errors.py",
+     "symbol": "<module>",
+     "start": 272,
+     "end": 285,
+     "anchors": [
+      "Invalid",
+      "Month"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-275",
+   "package": "I-EINV-EWB",
+   "title": "Vehicle update audit",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.e_waybill.update_vehicle_info",
+   "statement": "The change comment compares the snapshot and supplied vehicle, receipt, mode, type, place and state values with date formatting for `lr_date`. The log becomes stale, takes day-first `validUpto` and requests fetching according to `update_e_waybill_data`. Success produces a green alert.",
+   "conditions": [
+    "The change comment compares the snapshot and supplied vehicle, receipt, mode, type, place and state values with date formatting for `lr_date`."
+   ],
+   "steps": [
+    "The change comment compares the snapshot and supplied vehicle, receipt, mode, type, place and state values with date formatting for `lr_date`.",
+    "The log becomes stale, takes day-first `validUpto` and requests fetching according to `update_e_waybill_data`.",
+    "Success produces a green alert."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_vehicle_info",
+     "start": 474,
+     "end": 506,
+     "anchors": [
+      "VEHICLE_INFO_LABEL_MAP",
+      "vehicle_no"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_update_vehicle_info"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-320",
+   "package": "I-EINV-EWB",
+   "title": "Reverse-charge components",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.update_item_details",
+   "statement": "For reverse charge the waybill builder zeros amounts and rates for central, state, integrated and both cess components. It leaves them untouched for other transactions.",
+   "conditions": [
+    "For reverse charge the waybill builder zeros amounts and rates for central, state, integrated and both cess components.",
+    "It leaves them untouched for other transactions."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.update_item_details",
+     "start": 1583,
+     "end": 1588,
+     "anchors": [
+      "update_item_details",
+      "item_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "GST_ACCOUNT_FIELDS",
+      "cgst_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_registered_purchase"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-325",
+   "package": "I-EINV-EWB",
+   "title": "Transaction type",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:EWaybillData.set_party_address_details",
+   "statement": "A distinct shipping destination loads its own address. In sandbox or from Indian date 2099-12-31 it counts as distinct only for different GSTINs or `URP`. An actual distinct dispatch address counts independently. Neither difference gives type 1, destination only 2, dispatch only 3 and both 4. Suppression of the destination difference does not replace the already loaded address.",
+   "conditions": [
+    "In sandbox or from Indian date 2099-12-31 it counts as distinct only for different GSTINs or `URP`.",
+    "Neither difference gives type 1, destination only 2, dispatch only 3 and both 4."
+   ],
+   "steps": [
+    "A distinct shipping destination loads its own address.",
+    "In sandbox or from Indian date 2099-12-31 it counts as distinct only for different GSTINs or `URP`.",
+    "An actual distinct dispatch address counts independently.",
+    "Neither difference gives type 1, destination only 2, dispatch only 3 and both 4.",
+    "Suppression of the destination difference does not replace the already loaded address."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "In sandbox or from Indian date 2099-12-31 it counts as distinct only for different GSTINs or `URP`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.set_party_address_details",
+     "start": 1725,
+     "end": 1745,
+     "anchors": [
+      "has_different_to_address",
+      "ship_to"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "EWaybillData.set_party_address_details",
+     "start": 1705,
+     "end": 1709,
+     "anchors": [
+      "transaction_type",
+      "get_billing_shipping_address_map"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 594,
+     "end": 601,
+     "anchors": [
+      "is_ship_to_gstin_applicable",
+      "get_cached_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 11,
+     "anchors": [
+      "SHIP_TO_GSTIN_APPLICABLE_DATE",
+      "getdate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_ship_to_gstin_for_transaction_type_4"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_same_bill_to_and_ship_to_gstin"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_for_same_bill_to_and_ship_to_gstin_with_dispatch_from"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_e_waybill_ship_to_gstin_for_unregistered_bill_to_and_ship_to"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_ship_to_gstin_gated_by_rollout_date"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_same_bill_to_and_ship_to_gstin_gated_by_rollout_date"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestUtils.test_is_ship_to_gstin_applicable_rolls_over_in_ist"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-377",
+   "package": "I-EINV-EWB",
+   "title": "GSTR Action fields from request_type",
+   "kind": "data-model",
+   "applies_to": [
+    "GSTR Action"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "These GSTR Action fields are optional unless marked required. `request_type` has type Data. `token` has type Data and is hidden. `status` has type Data. `creation_time` has type Datetime.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_action/gstr_action.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "GSTRAction",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_action/gstr_action.json",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 40,
+     "anchors": [
+      "request_type",
+      "in_list_view"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-253",
+   "package": "I-EINV-EWB",
+   "title": "Amendment isolation",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "before_insert",
+   "statement": "Before inserting an amendment the hook clears `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status` wherever those fields exist. New records without `amended_from` keep their identifiers. This prevents the new reference from resolving the cancelled document's portal information.",
+   "conditions": [
+    "Before inserting an amendment the hook clears `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status` wherever those fields exist.",
+    "New records without `amended_from` keep their identifiers."
+   ],
+   "steps": [
+    "Before inserting an amendment the hook clears `ewaybill`, `e_waybill_status`, `irn` and `einvoice_status` wherever those fields exist.",
+    "New records without `amended_from` keep their identifiers.",
+    "This prevents the new reference from resolving the cancelled document's portal information."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "get_e_waybill_info",
+     "start": 1179,
+     "end": 1190,
+     "anchors": [
+      "get_e_waybill_info",
+      "get_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "get_e_invoice_info",
+     "start": 798,
+     "end": 804,
+     "anchors": [
+      "get_e_invoice_info",
+      "get_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 1745,
+     "end": 1756,
+     "anchors": [
+      "clear_e_invoice_e_waybill_on_amend",
+      "amended_from"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 174,
+     "end": 175,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 196,
+     "end": 197,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 232,
+     "end": 232,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 262,
+     "end": 263,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 280,
+     "end": 281,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 299,
+     "end": 300,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 316,
+     "end": 317,
+     "anchors": [
+      "before_insert",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-280",
+   "package": "I-EINV-EWB",
+   "title": "Consume scheduled extensions",
+   "kind": "automation",
+   "applies_to": [
+    "e-Waybill Log"
+   ],
+   "trigger": "scheduler:daily at 01:00",
+   "statement": "An empty batch does nothing. For each candidate the worker clears `extension_scheduled` before decoding `extension_data` and calling extension in scheduled mode. A decode or execution exception logs the traceback against the waybill number and continues without restoring the flag.",
+   "conditions": [
+    "For each candidate the worker clears `extension_scheduled` before decoding `extension_data` and calling extension in scheduled mode.",
+    "A decode or execution exception logs the traceback against the waybill number and continues without restoring the flag."
+   ],
+   "steps": [
+    "An empty batch does nothing.",
+    "For each candidate the worker clears `extension_scheduled` before decoding `extension_data` and calling extension in scheduled mode.",
+    "A decode or execution exception logs the traceback against the waybill number and continues without restoring the flag."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "An empty batch does nothing."
+   ],
+   "porting_notes": [
+    "Selection and clearing are separate and the clear precedes the exception handler."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "extend_scheduled_e_waybills",
+     "start": 678,
+     "end": 703,
+     "anchors": [
+      "extend_scheduled_e_waybills",
+      "e_waybills_to_extend"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 519,
+     "end": 519,
+     "anchors": [
+      "india_compliance",
+      "gst_india"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "How should an operator recover a missed or failed scheduled extension after the scheduling flag has been cleared?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "I-EINV-EWB-356",
+   "package": "I-EINV-EWB",
+   "title": "GST Settings fields from enable_e_waybill_from_dn",
+   "kind": "data-model",
+   "applies_to": [
+    "GST Settings"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "These GST Settings fields are optional unless marked required. `enable_e_waybill_from_dn` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `enable_overseas_transactions` has type Check. It defaults to `0`. `other_apis_section` has type Section Break. It is visible when API access is active. `autofill_party_info` has type Check. It defaults to `1`.",
+   "conditions": [
+    "`enable_e_waybill_from_dn` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.",
+    "`other_apis_section` has type Section Break. It is visible when API access is active."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`enable_e_waybill_from_dn` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on.",
+    "`enable_overseas_transactions` has type Check. It defaults to `0`.",
+    "`other_apis_section` has type Section Break. It is visible when API access is active.",
+    "`autofill_party_info` has type Check. It defaults to `1`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "GSTSettings",
+      "Document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 272,
+     "end": 298,
+     "anchors": [
+      "depends_on",
+      "enable_e_waybill"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/utils/e_waybill.py",
+   "symbol": "EWaybillData.get_extend_validity_data",
+   "start": 1340,
+   "end": 1374,
+   "rule_ids": [
+    "I-EINV-EWB-308"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/e_invoice.py",
+   "symbol": "log_and_process_e_invoice_generation",
+   "start": 379,
+   "end": 420,
+   "rule_ids": [
+    "I-EINV-EWB-188",
+    "I-EINV-EWB-189",
+    "I-EINV-EWB-271",
+    "I-EINV-EWB-401"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/api_classes/nic/auth.py",
+   "symbol": "StandardAuth._decrypt_session_key",
+   "start": 117,
+   "end": 147,
+   "rule_ids": [
+    "I-EINV-EWB-022"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/e_waybill.py",
+   "symbol": "update_e_waybill_log_for_extention",
+   "start": 1077,
+   "end": 1147,
+   "rule_ids": [
+    "I-EINV-EWB-295",
+    "I-EINV-EWB-296"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+   "symbol": "TaxpayerAuthenticate.autheticate_with_otp",
+   "start": 147,
+   "end": 190,
+   "rule_ids": [
+    "I-EINV-EWB-050",
+    "I-EINV-EWB-051"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gstin/gstin.py",
+   "symbol": "get_and_validate_gstin_status",
+   "start": 120,
+   "end": 153,
+   "rule_ids": [
+    "I-EINV-EWB-122"
+   ]
+  }
+ ]
+}

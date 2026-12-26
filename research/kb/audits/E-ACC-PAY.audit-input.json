@@ -1,0 +1,4248 @@
+{
+ "package": "E-ACC-PAY",
+ "round": 1,
+ "population": {
+  "rules": 493,
+  "money_rules": 121,
+  "dispositions": 1
+ },
+ "rules": [
+  {
+   "id": "E-ACC-PAY-129",
+   "package": "E-ACC-PAY",
+   "title": "Edited difference",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_reconciliation.payment_reconciliation.PaymentReconciliation.calculate_difference_on_allocation_change",
+   "statement": "Look up rates for supplied lists, set the first target rate and replace the first payment rate only for sales or purchase invoices. Compute the difference for the first pair and edited allocation.",
+   "conditions": [
+    "Look up rates for supplied lists, set the first target rate and replace the first payment rate only for sales or purchase invoices."
+   ],
+   "steps": [],
+   "formula": "Result = `get_difference_amount` for the first pair.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.calculate_difference_on_allocation_change",
+     "start": 480,
+     "end": 489,
+     "anchors": [
+      "calculate_difference_on_allocation_change",
+      "get_invoice_exchange_map"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_difference_amount_via_payment_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-491",
+   "package": "E-ACC-PAY",
+   "title": "Cumulative allocation rounding",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:distribute_gl_based_on_cost_center_allocation",
+   "statement": "For each payment row with cost center percentages outside the round-off account, copy the row to each child center in sequence. Accumulate percentages from zero and calculate each of the debit and credit fields independently. Use supplied precision or the company currency debit precision for both base and account amounts. For transaction amounts prefer the transaction currency debit precision when currency is present. The difference between consecutive rounded cumulative amounts determines each child share.",
+   "conditions": [
+    "The input payment map is nonempty.",
+    "For each payment row with cost center percentages outside the round-off account, copy the row to each child center in sequence.",
+    "For transaction amounts prefer the transaction currency debit precision when currency is present."
+   ],
+   "steps": [
+    "For each payment row with cost center percentages outside the round-off account, copy the row to each child center in sequence.",
+    "Accumulate percentages from zero and calculate each of the debit and credit fields independently.",
+    "Use supplied precision or the company currency debit precision for both base and account amounts.",
+    "For transaction amounts prefer the transaction currency debit precision when currency is present.",
+    "The difference between consecutive rounded cumulative amounts determines each child share."
+   ],
+   "formula": "For each field, cumulative amount = round(original amount \u00d7 running percentage / 100, field precision). Child amount = round(cumulative amount \u2212 preceding cumulative amount, field precision), starting with zero allocated.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.make_gl_entries",
+     "start": 1532,
+     "end": 1544,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_exchange_gain_loss_journal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "process_gl_map",
+     "start": 195,
+     "end": 207,
+     "anchors": [
+      "distribute_gl_based_on_cost_center_allocation",
+      "toggle_debit_credit_if_negative"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "distribute_gl_based_on_cost_center_allocation",
+     "start": 210,
+     "end": 245,
+     "anchors": [
+      "distribute_gl_based_on_cost_center_allocation",
+      "split_gl_entry_by_cost_center_allocation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "<module>",
+     "start": 248,
+     "end": 255,
+     "anchors": [
+      "get_transaction_currency_precision",
+      "debit_in_transaction_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "split_gl_entry_by_cost_center_allocation",
+     "start": 257,
+     "end": 280,
+     "anchors": [
+      "split_gl_entry_by_cost_center_allocation",
+      "get_transaction_currency_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-387",
+   "package": "E-ACC-PAY",
+   "title": "Bank conversion",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:get_payment_entry",
+   "statement": "Use absolute outstanding for both sides when currencies match. Otherwise use it for party and use truthy bank override for bank. Without override divide by bank-to-party rate for foreign bank or multiply by document-to-company rate for domestic bank. Start with party paid and bank received then swap for Pay.",
+   "conditions": [
+    "Use absolute outstanding for both sides when currencies match.",
+    "Otherwise use it for party and use truthy bank override for bank.",
+    "Without override divide by bank-to-party rate for foreign bank or multiply by document-to-company rate for domestic bank.",
+    "Start with party paid and bank received then swap for Pay."
+   ],
+   "steps": [
+    "Use absolute outstanding for both sides when currencies match.",
+    "Otherwise use it for party and use truthy bank override for bank.",
+    "Without override divide by bank-to-party rate for foreign bank or multiply by document-to-company rate for domestic bank.",
+    "Start with party paid and bank received then swap for Pay."
+   ],
+   "formula": "Foreign bank amount = absolute outstanding \u00f7 bank-to-party rate.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "set_paid_amount_and_received_amount",
+     "start": 3627,
+     "end": 3652,
+     "anchors": [
+      "set_paid_amount_and_received_amount",
+      "party_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_against_sales_order_usd_to_inr"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_si_usd_to_usd"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-426",
+   "package": "E-ACC-PAY",
+   "title": "Client allocated totals",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "Await server allocation with numeric funds, change flag and global choice default false. Sum nonzero signed allocations and separately each allocation converted at source rate for Receive, target for Pay or one otherwise rounded at base paid precision. Take absolute sums then recompute unallocated.",
+   "conditions": [
+    "Await server allocation with numeric funds, change flag and global choice default false.",
+    "Sum nonzero signed allocations and separately each allocation converted at source rate for Receive, target for Pay or one otherwise rounded at base paid precision."
+   ],
+   "steps": [
+    "Await server allocation with numeric funds, change flag and global choice default false.",
+    "Sum nonzero signed allocations and separately each allocation converted at source rate for Receive, target for Pay or one otherwise rounded at base paid precision.",
+    "Take absolute sums then recompute unallocated."
+   ],
+   "formula": "Base total = absolute sum of individually rounded products.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 1133,
+     "end": 1165,
+     "anchors": [
+      "allocate_party_amount_against_ref_docs",
+      "allocate_amount_to_references"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-299",
+   "package": "E-ACC-PAY",
+   "title": "Reference valuation",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.add_advance_gl_for_reference,PaymentEntry.add_party_gl_entries,PaymentEntry.set_total_allocated_amount",
+   "statement": "For every allocation use source rate for Receive, target for Pay or one otherwise, rounded after multiplication at base paid precision. For nonadvance types only, default a null row rate to one and subtract a separately rounded product at row rate to set exchange gain or loss.",
+   "conditions": [
+    "For every allocation use source rate for Receive, target for Pay or one otherwise, rounded after multiplication at base paid precision.",
+    "For nonadvance types only, default a null row rate to one and subtract a separately rounded product at row rate to set exchange gain or loss."
+   ],
+   "steps": [],
+   "formula": "Row difference = round(allocation \u00d7 payment rate) \u2212 round(allocation \u00d7 row rate).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.calculate_base_allocated_amount_for_reference",
+     "start": 1237,
+     "end": 1276,
+     "anchors": [
+      "calculate_base_allocated_amount_for_reference",
+      "allocated_amount_in_ref_exchange_rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_exchange_gain_loss"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-343",
+   "package": "E-ACC-PAY",
+   "title": "Negative reallocation and leftovers",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_entry.payment_entry.PaymentEntry.allocate_amount_to_references",
+   "statement": "For linked negative references with nonzero negative pool negate the minimum of that pool, absolute original balance and request outstanding. Decrement pool and request with rounding and add magnitude to remaining reference without rounding. Then process complete unlinked rows using those remainders and ordinary signed pool allocation.",
+   "conditions": [
+    "For linked negative references with nonzero negative pool negate the minimum of that pool, absolute original balance and request outstanding.",
+    "Decrement pool and request with rounding and add magnitude to remaining reference without rounding."
+   ],
+   "steps": [
+    "For linked negative references with nonzero negative pool negate the minimum of that pool, absolute original balance and request outstanding.",
+    "Decrement pool and request with rounding and add magnitude to remaining reference without rounding.",
+    "Then process complete unlinked rows using those remainders and ordinary signed pool allocation."
+   ],
+   "formula": "Allocation = negative minimum of pool, reference magnitude and request.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.allocate_amount_to_references",
+     "start": 2260,
+     "end": 2292,
+     "anchors": [
+      "remaining_references_allocated_amounts",
+      "payment_request_outstanding_amounts"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_multiple_payment_if_partially_paid_for_multi_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-386",
+   "package": "E-ACC-PAY",
+   "title": "Initial balances",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:get_payment_entry",
+   "statement": "A truthy party override sets both amounts. Otherwise prefer rounded over grand totals, using base fields for company-currency party. Sales and purchase invoices use stored outstanding even if zero, other ordinary documents use truthy outstanding or total less advances. For Dunning use sum of unpaid overdue account amounts plus unpaid charge in matching currency or base otherwise for both values.",
+   "conditions": [
+    "Otherwise prefer rounded over grand totals, using base fields for company-currency party.",
+    "Sales and purchase invoices use stored outstanding even if zero, other ordinary documents use truthy outstanding or total less advances.",
+    "For Dunning use sum of unpaid overdue account amounts plus unpaid charge in matching currency or base otherwise for both values."
+   ],
+   "steps": [
+    "A truthy party override sets both amounts.",
+    "Otherwise prefer rounded over grand totals, using base fields for company-currency party.",
+    "Sales and purchase invoices use stored outstanding even if zero, other ordinary documents use truthy outstanding or total less advances.",
+    "For Dunning use sum of unpaid overdue account amounts plus unpaid charge in matching currency or base otherwise for both values."
+   ],
+   "formula": "Ordinary fallback outstanding = preferred total \u2212 advance paid.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "set_grand_total_and_outstanding_amount",
+     "start": 3597,
+     "end": 3624,
+     "anchors": [
+      "set_grand_total_and_outstanding_amount",
+      "get_unpaid_base_dunning_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_order"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_pi"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-290",
+   "package": "E-ACC-PAY",
+   "title": "Consume actual deductions",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.update_payment_schedule",
+   "statement": "Limit discount to remaining term benefit and transaction allocation. Walk eligible deductions on Company `default_discount_account`, `round_off_account` or document tax heads. Consume the lesser of remaining base deduction and nonnegative unfilled benefit times conversion rate, accumulating the consumed amount divided by that rate. Round to term discounted precision, reduce term budget, persist per row and flag discounts calculated.",
+   "conditions": [
+    "The schedule update calculates discounts only outside cancellation."
+   ],
+   "steps": [
+    "Limit discount to remaining term benefit and transaction allocation.",
+    "Walk eligible deductions on Company `default_discount_account`, `round_off_account` or document tax heads.",
+    "Consume the lesser of remaining base deduction and nonnegative unfilled benefit times conversion rate, accumulating the consumed amount divided by that rate.",
+    "Round to term discounted precision, reduce term budget, persist per row and flag discounts calculated."
+   ],
+   "formula": "Consumed base = minimum of unused deduction and positive remaining discount \u00d7 conversion rate.",
+   "settings": [
+    "Company `default_discount_account` and `round_off_account` qualify alongside tax heads."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.set_payment_term_discounts",
+     "start": 1102,
+     "end": 1123,
+     "anchors": [
+      "get_allocated_amount_in_transaction_currency",
+      "payment_term_discounts_calculated"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.update_payment_schedule",
+     "start": 928,
+     "end": 930,
+     "anchors": [
+      "set_payment_term_discounts",
+      "update_payment_schedule"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_schedule_records_only_applied_discounts"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_rounding"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-390",
+   "package": "E-ACC-PAY",
+   "title": "Pending loss",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:get_payment_entry",
+   "statement": "Convert foreign party discount at document rate default one, subtract split base losses and round to document grand total precision. Skip zero. Use Company `round_off_account` with `book_tax_discount_loss` or `default_discount_account` otherwise. If splitting and round-off ledger missing stop and request company setup. Append residual negated for Pay with payment or company cost center.",
+   "conditions": [
+    "Skip zero.",
+    "Use Company `round_off_account` with `book_tax_discount_loss` or `default_discount_account` otherwise.",
+    "If splitting and round-off ledger missing stop and request company setup.",
+    "Append residual negated for Pay with payment or company cost center."
+   ],
+   "steps": [
+    "Convert foreign party discount at document rate default one, subtract split base losses and round to document grand total precision.",
+    "Skip zero.",
+    "Use Company `round_off_account` with `book_tax_discount_loss` or `default_discount_account` otherwise.",
+    "If splitting and round-off ledger missing stop and request company setup.",
+    "Append residual negated for Pay with payment or company cost center."
+   ],
+   "formula": "Residual = round(base discount \u2212 total split loss).",
+   "settings": [
+    "Accounts Settings `book_tax_discount_loss` selects the residual ledger."
+   ],
+   "errors": [
+    "If splitting and round-off ledger missing stop and request company setup."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "set_pending_discount_loss",
+     "start": 3709,
+     "end": 3743,
+     "anchors": [
+      "set_pending_discount_loss",
+      "base_total_discount_loss"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_rounding"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_negative_rounding"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_missing_round_off_account"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-466",
+   "package": "E-ACC-PAY",
+   "title": "Synchronize schedule to balance",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.on_cancel",
+   "statement": "Only for submitted nonreturn documents with schedules, divide outstanding by conversion rate default one if party currency differs from transaction currency. Round schedule outstanding sum less converted balance at document outstanding precision. Positive gaps consume earliest due then lowest index outstanding into paid. Negative gaps reverse latest due and highest index first, exhausting paid across all terms before discounted. Cap each move by remaining gap and available field, round gap after each and stop at zero. Decrease term outstanding by signed move, increase selected field, decrease base outstanding by converted move rounded at term base outstanding precision and increase base paid only for paid moves, preserving modification time.",
+   "conditions": [
+    "Only for submitted nonreturn documents with schedules, divide outstanding by conversion rate default one if party currency differs from transaction currency.",
+    "Negative gaps reverse latest due and highest index first, exhausting paid across all terms before discounted.",
+    "Cap each move by remaining gap and available field, round gap after each and stop at zero.",
+    "Decrease term outstanding by signed move, increase selected field, decrease base outstanding by converted move rounded at term base outstanding precision and increase base paid only for paid moves, preserving modification time."
+   ],
+   "steps": [
+    "Only for submitted nonreturn documents with schedules, divide outstanding by conversion rate default one if party currency differs from transaction currency.",
+    "Round schedule outstanding sum less converted balance at document outstanding precision.",
+    "Positive gaps consume earliest due then lowest index outstanding into paid.",
+    "Negative gaps reverse latest due and highest index first, exhausting paid across all terms before discounted.",
+    "Cap each move by remaining gap and available field, round gap after each and stop at zero.",
+    "Decrease term outstanding by signed move, increase selected field, decrease base outstanding by converted move rounded at term base outstanding precision and increase base paid only for paid moves, preserving modification time."
+   ],
+   "formula": "Gap = round(sum of term balances \u2212 converted document balance).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.sync_payment_schedules",
+     "start": 594,
+     "end": 598,
+     "anchors": [
+      "sync_payment_schedule_outstanding",
+      "sync_payment_schedules"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "sync_payment_schedule_outstanding",
+     "start": 2375,
+     "end": 2421,
+     "anchors": [
+      "sync_payment_schedule_outstanding",
+      "party_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_journal_reconciliation_updates_payment_schedule"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_cancelling_journal_then_term_payment_keeps_schedule_rows_valid"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_unreconciling_discounted_payment_restores_payment_schedule"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_cancelling_journal_then_discounted_term_payment_keeps_schedule_rows_valid"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_foreign_currency_reconciliation_keeps_base_amounts_of_payment_schedule"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-472",
+   "package": "E-ACC-PAY",
+   "title": "Advance event rows",
+   "kind": "posting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.make_gl_entries",
+   "statement": "Before the ordinary payment row, for a named advance emit its account-currency net targeting the advance with company, source and detail identity. Use Submit when effective target type and name both equal source, otherwise Adjustment. Only Employee Advance also receives base amount and transaction rate. Carry cancellation into delinked.",
+   "conditions": [
+    "Before the ordinary payment row, for a named advance emit its account-currency net targeting the advance with company, source and detail identity.",
+    "Use Submit when effective target type and name both equal source, otherwise Adjustment.",
+    "Only Employee Advance also receives base amount and transaction rate."
+   ],
+   "steps": [
+    "Before the ordinary payment row, for a named advance emit its account-currency net targeting the advance with company, source and detail identity.",
+    "Use Submit when effective target type and name both equal source, otherwise Adjustment.",
+    "Only Employee Advance also receives base amount and transaction rate.",
+    "Carry cancellation into delinked."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "debit": "Inherits payment debit sign",
+     "credit": "Inherits payment credit sign",
+     "amount": "Directional account currency amount",
+     "reversal": "Cancellation carries delinked flag",
+     "ledger": "payment"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.make_gl_entries",
+     "start": 1532,
+     "end": 1544,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_exchange_gain_loss_journal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "<module>",
+     "start": 2237,
+     "end": 2287,
+     "anchors": [
+      "transaction_exchange_rate",
+      "dr_or_cr_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/advance_payment_ledger_entry/test_advance_payment_ledger_entry.py",
+     "symbol": "TestAdvancePaymentLedgerEntry.test_so_advance_paid_and_currency_with_payment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/advance_payment_ledger_entry/test_advance_payment_ledger_entry.py",
+     "symbol": "TestAdvancePaymentLedgerEntry.test_po_advance_paid_and_currency_with_payment"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-405",
+   "package": "E-ACC-PAY",
+   "title": "Withholding basis",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Add unallocated party amount and allocations on advance types. Multiply by source rate for Receive or target otherwise with fallback one and round at withholding amount precision. Tax row rate is one. Treat threshold as crossed with zero unused and supply one current over-withheld entry with blank taxable document identity and date. Reapply payment taxes when recalculating totals.",
+   "conditions": [
+    "Multiply by source rate for Receive or target otherwise with fallback one and round at withholding amount precision.",
+    "Treat threshold as crossed with zero unused and supply one current over-withheld entry with blank taxable document identity and date.",
+    "Reapply payment taxes when recalculating totals."
+   ],
+   "steps": [
+    "Add unallocated party amount and allocations on advance types.",
+    "Multiply by source rate for Receive or target otherwise with fallback one and round at withholding amount precision.",
+    "Tax row rate is one.",
+    "Treat threshold as crossed with zero unused and supply one current over-withheld entry with blank taxable document identity and date.",
+    "Reapply payment taxes when recalculating totals."
+   ],
+   "formula": "Taxable base = round((unallocated + advance allocations) \u00d7 party rate).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.validate",
+     "start": 204,
+     "end": 204,
+     "anchors": [
+      "on_validate",
+      "PaymentTaxWithholding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py",
+     "symbol": "TaxWithholdingController.__init__",
+     "start": 354,
+     "end": 354,
+     "anchors": [
+      "tax_withholding_entries",
+      "withholding_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py",
+     "symbol": "PaymentTaxWithholding",
+     "start": 1231,
+     "end": 1283,
+     "anchors": [
+      "_is_threshold_crossed_for_category",
+      "taxable_amount_in_party_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-147",
+   "package": "E-ACC-PAY",
+   "title": "Return exchange journal",
+   "kind": "posting",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "called-by:PaymentReconciliation.reconcile_allocations",
+   "statement": "Skip zero differences. For Customer debit the party for positive difference and credit for negative, reversing for other parties. Post the opposite side to the difference account against the new journal and the party side against the note. Save and submit a system multi-currency journal on difference date or today with supplied or default cost center and dimensions, zero account amounts and party and difference rates zero and one respectively. Reject a missing difference account and request company configuration. Reject a difference account outside company currency and name the required currency.",
+   "conditions": [
+    "Skip zero differences.",
+    "Save and submit a system multi-currency journal on difference date or today with supplied or default cost center and dimensions, zero account amounts and party and difference rates zero and one respectively.",
+    "Reject a missing difference account and request company configuration.",
+    "Reject a difference account outside company currency and name the required currency."
+   ],
+   "steps": [
+    "Skip zero differences.",
+    "For Customer debit the party for positive difference and credit for negative, reversing for other parties.",
+    "Post the opposite side to the difference account against the new journal and the party side against the note.",
+    "Save and submit a system multi-currency journal on difference date or today with supplied or default cost center and dimensions, zero account amounts and party and difference rates zero and one respectively.",
+    "Reject a missing difference account and request company configuration.",
+    "Reject a difference account outside company currency and name the required currency."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a missing difference account and request company configuration.",
+    "Reject a difference account outside company currency and name the required currency."
+   ],
+   "ledger_effects": [
+    {
+     "debit": "Party for positive customer or negative other, otherwise difference account",
+     "credit": "Opposite account",
+     "amount": "Absolute base difference",
+     "reversal": "Linked exchange journal cancellation",
+     "ledger": "general"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "reconcile_dr_cr_note",
+     "start": 935,
+     "end": 962,
+     "anchors": [
+      "create_gain_loss_journal",
+      "difference_posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "create_gain_loss_journal",
+     "start": 2724,
+     "end": 2801,
+     "anchors": [
+      "gain_loss_account_currency",
+      "create_gain_loss_journal"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-380",
+   "package": "E-ACC-PAY",
+   "title": "First request assignment",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.allocate_amount_to_references,get_payment_entry",
+   "statement": "Skip without references or matches. Default false precision to first row allocation precision. Renumber in sequence and take the first request for each matching pair. For exact coverage remove the request, for smaller allocations reduce its balance without rounding. For larger allocations cap the row to request balance, remove that request and round remaining allocation.",
+   "conditions": [
+    "Skip without references or matches.",
+    "For exact coverage remove the request, for smaller allocations reduce its balance without rounding."
+   ],
+   "steps": [
+    "Skip without references or matches.",
+    "Default false precision to first row allocation precision.",
+    "Renumber in sequence and take the first request for each matching pair.",
+    "For exact coverage remove the request, for smaller allocations reduce its balance without rounding.",
+    "For larger allocations cap the row to request balance, remove that request and round remaining allocation."
+   ],
+   "formula": "Excess = round(allocation \u2212 request outstanding).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "allocate_open_payment_requests_to_references",
+     "start": 3435,
+     "end": 3486,
+     "anchors": [
+      "get_open_payment_requests_for_references",
+      "references_open_payment_requests"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_partial_paid_invoice_with_payment_request"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_partial_paid_invoice_with_more_payment_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-471",
+   "package": "E-ACC-PAY",
+   "title": "Payment ledger signs",
+   "kind": "posting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.make_gl_entries",
+   "statement": "Select only Receivable and Payable accounts in batch companies. In base and account currency use debit less credit for Receivable and credit less debit for Payable. Negate both on cancellation and set delinked from cancellation. Default absent target type and name independently to voucher identity. Carry party, posting and due dates, ledger, voucher detail, project, center, book, remarks and dimensions.",
+   "conditions": [
+    "Select only Receivable and Payable accounts in batch companies."
+   ],
+   "steps": [
+    "Select only Receivable and Payable accounts in batch companies.",
+    "In base and account currency use debit less credit for Receivable and credit less debit for Payable.",
+    "Negate both on cancellation and set delinked from cancellation.",
+    "Default absent target type and name independently to voucher identity.",
+    "Carry party, posting and due dates, ledger, voucher detail, project, center, book, remarks and dimensions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "debit": "Receivable debit increases outstanding",
+     "credit": "Payable credit increases outstanding",
+     "amount": "Directional net in base and account currency",
+     "reversal": "Cancellation negates both amounts",
+     "ledger": "payment"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.make_gl_entries",
+     "start": 1532,
+     "end": 1544,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_exchange_gain_loss_journal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_gl_entries",
+     "start": 51,
+     "end": 61,
+     "anchors": [
+      "create_payment_ledger_entry",
+      "update_outstanding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_payment_ledger_entries",
+     "start": 2163,
+     "end": 2236,
+     "anchors": [
+      "receivable_or_payable_accounts",
+      "get_payment_ledger_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_ledger_entries_for_advance_as_liability"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_advance_reverse_payment_reconciliation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-439",
+   "package": "E-ACC-PAY",
+   "title": "Browser tax totals",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "Start totals at zero. Track rounded Actual remainder by index and add it back on a final Actual row. Store computed base tax before Deduct negation. Accumulate signed running totals rounded per total field starting from paid after tax. Accumulate signed party taxes for Pay and Receive divided by target and source rates respectively when currencies differ. Base tax total adds pre-sign amounts and calculated charges are not written back to `tax_amount` here.",
+   "conditions": [
+    "Store computed base tax before Deduct negation.",
+    "Accumulate signed running totals rounded per total field starting from paid after tax.",
+    "Accumulate signed party taxes for Pay and Receive divided by target and source rates respectively when currencies differ."
+   ],
+   "steps": [
+    "Start totals at zero.",
+    "Track rounded Actual remainder by index and add it back on a final Actual row.",
+    "Store computed base tax before Deduct negation.",
+    "Accumulate signed running totals rounded per total field starting from paid after tax.",
+    "Accumulate signed party taxes for Pay and Receive divided by target and source rates respectively when currencies differ.",
+    "Base tax total adds pre-sign amounts and calculated charges are not written back to `tax_amount` here."
+   ],
+   "formula": "Base tax total = sum of pre-sign base taxes.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 1682,
+     "end": 1744,
+     "anchors": [
+      "base_total_taxes_and_charges",
+      "paid_from_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-155",
+   "package": "E-ACC-PAY",
+   "title": "Edited payment balances",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "client",
+   "statement": "Match invoices and payments by name. Walk allocations sharing the payment name from the first matching payment amount. While remaining is nonzero update the preallocation balance only for allocations within it and subtract them. Recompute the edited difference remotely and replace only on a truthy response, leaving stale differences on zero.",
+   "conditions": [
+    "While remaining is nonzero update the preallocation balance only for allocations within it and subtract them.",
+    "Recompute the edited difference remotely and replace only on a truthy response, leaving stale differences on zero."
+   ],
+   "steps": [
+    "Match invoices and payments by name.",
+    "Walk allocations sharing the payment name from the first matching payment amount.",
+    "While remaining is nonzero update the preallocation balance only for allocations within it and subtract them.",
+    "Recompute the edited difference remotely and replace only on a truthy response, leaving stale differences on zero."
+   ],
+   "formula": "Remaining = previous amount \u2212 accepted allocation.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js",
+     "symbol": "<module>",
+     "start": 412,
+     "end": 446,
+     "anchors": [
+      "calculate_difference_on_allocation_change",
+      "difference_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-316",
+   "package": "E-ACC-PAY",
+   "title": "Party posting identity",
+   "kind": "posting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.build_gl_map",
+   "statement": "Post signed allocation in party currency and calculated base value. Use allocation in matching transaction currency or base divided by transaction rate, but record target exchange rate on the row. Carry advance identity from the reference. For advance types use the payment itself as target and reference as advance. Other separate advances also target self, ordinary rows target the reference.",
+   "conditions": [
+    "The payment has a party ledger. Without one the posting routine returns immediately."
+   ],
+   "steps": [
+    "Post signed allocation in party currency and calculated base value.",
+    "Use allocation in matching transaction currency or base divided by transaction rate, but record target exchange rate on the row.",
+    "Carry advance identity from the reference.",
+    "For advance types use the payment itself as target and reference as advance.",
+    "Other separate advances also target self, ordinary rows target the reference."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Party for outgoing payments except when the negative invoice rule switches sides.",
+     "credit": "Party for receipts except when the negative invoice rule switches sides.",
+     "amount": "Signed allocation in party currency and its base and transaction equivalents, normalized after map construction.",
+     "reversal": "Swap debit and credit in all currencies."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.add_party_gl_entries",
+     "start": 1592,
+     "end": 1636,
+     "anchors": [
+      "book_advance_payments_in_separate_party_account",
+      "allocated_amount_in_company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 728,
+     "end": 846,
+     "anchors": [
+      "credit_in_transaction_currency",
+      "debit_in_transaction_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "toggle_debit_credit_if_negative",
+     "start": 401,
+     "end": 441,
+     "anchors": [
+      "toggle_debit_credit_if_negative",
+      "credit_in_transaction_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.add_party_gl_entries",
+     "start": 1546,
+     "end": 1590,
+     "anchors": [
+      "calculate_base_allocated_amount_for_reference",
+      "allocated_amount_in_company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.add_party_gl_entries",
+     "start": 1546,
+     "end": 1548,
+     "anchors": [
+      "add_party_gl_entries",
+      "party_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_ledger_entries_for_advance_as_liability"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_advance_as_liability_against_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-448",
+   "package": "E-ACC-PAY",
+   "title": "Term dates",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Term"
+   ],
+   "trigger": "called-by:get_payment_term_details",
+   "statement": "Take bill date before posting date. Without either skip dates. For due date use integer credit days added to the date or its month end according to basis, or the last day of the month reached by adding integer credit months. Clamp a due date earlier than the starting date to the start. Only for a nonzero discount calculate a deadline by the same three methods with integer discount validity and its own basis, without clamping. Unknown bases yield no date.",
+   "conditions": [
+    "Take bill date before posting date.",
+    "Without either skip dates.",
+    "Only for a nonzero discount calculate a deadline by the same three methods with integer discount validity and its own basis, without clamping."
+   ],
+   "steps": [
+    "Take bill date before posting date.",
+    "Without either skip dates.",
+    "For due date use integer credit days added to the date or its month end according to basis, or the last day of the month reached by adding integer credit months.",
+    "Clamp a due date earlier than the starting date to the start.",
+    "Only for a nonzero discount calculate a deadline by the same three methods with integer discount validity and its own basis, without clamping.",
+    "Unknown bases yield no date."
+   ],
+   "formula": "Month-based date = month end of start plus specified months.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_term/payment_term.py",
+     "symbol": "PaymentTerm",
+     "start": 17,
+     "end": 35,
+     "anchors": [
+      "discount_validity_based_on",
+      "discount_validity"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "<module>",
+     "start": 4467,
+     "end": 4500,
+     "anchors": [
+      "discount_validity_based_on",
+      "get_discount_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_terms_template/test_payment_terms_template.py",
+     "symbol": "TestPaymentTermsTemplate.test_no_discount_date_without_discount"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_terms_template/test_payment_terms_template.py",
+     "symbol": "TestPaymentTermsTemplate.test_discount_date_generated_with_discount"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_terms_template/test_payment_terms_template.py",
+     "symbol": "TestPaymentTermsTemplate.test_payment_term_details_accept_date_objects"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_terms_template/test_payment_terms_template.py",
+     "symbol": "TestPaymentTermsTemplate.test_payment_terms_accept_date_objects"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-444",
+   "package": "E-ACC-PAY",
+   "title": "Withholding edits",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "On taxable amount or rate changes compute for draft rows immediately using cached category rounding. With category fetch `round_off_tax_amount` and repeat if changed. Round to zero places when enabled or withholding field precision otherwise.",
+   "conditions": [
+    "With category fetch `round_off_tax_amount` and repeat if changed.",
+    "Round to zero places when enabled or withholding field precision otherwise."
+   ],
+   "steps": [
+    "On taxable amount or rate changes compute for draft rows immediately using cached category rounding.",
+    "With category fetch `round_off_tax_amount` and repeat if changed.",
+    "Round to zero places when enabled or withholding field precision otherwise."
+   ],
+   "formula": "Withheld = round(taxable amount \u00d7 rate \u00f7 100).",
+   "settings": [
+    "Tax Withholding Category `round_off_tax_amount` selects whole units."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 1913,
+     "end": 1921,
+     "anchors": [
+      "set_withholding_amount",
+      "taxable_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 596,
+     "end": 627,
+     "anchors": [
+      "tax_withholding_round_off",
+      "tax_withholding_category"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-332",
+   "package": "E-ACC-PAY",
+   "title": "Extract inclusive tax",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.apply_taxes",
+   "statement": "Skip if no included row. Compute each row fraction and running grand fraction starting at one plus first fraction. Divide base paid by one plus all fractions without field rounding.",
+   "conditions": [
+    "Skip if no included row.",
+    "Divide base paid by one plus all fractions without field rounding."
+   ],
+   "steps": [
+    "Skip if no included row.",
+    "Compute each row fraction and running grand fraction starting at one plus first fraction.",
+    "Divide base paid by one plus all fractions without field rounding."
+   ],
+   "formula": "Exclusive = base paid \u00f7 (1 + sum of fractions).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.determine_exclusive_rate",
+     "start": 1978,
+     "end": 1995,
+     "anchors": [
+      "grand_total_fraction_for_current_item",
+      "tax_fraction_for_current_item"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_with_inclusive_tax"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-493",
+   "package": "E-ACC-PAY",
+   "title": "Signed ledger normalization",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:process_gl_map",
+   "statement": "After any merging, process debit and credit independently for each base, account and transaction currency pair in every payment row. When both sides are equal and negative make both positive first. Move a negative debit to credit by subtracting it from credit and setting debit to zero. Then move any remaining negative credit in the opposite direction. Only when `post_net_value` is set and both sides remain nonzero, offset them and keep the difference on the larger side, clearing both for a tie.",
+   "conditions": [
+    "The input payment map is nonempty.",
+    "After any merging, process debit and credit independently for each base, account and transaction currency pair in every payment row.",
+    "When both sides are equal and negative make both positive first.",
+    "Only when `post_net_value` is set and both sides remain nonzero, offset them and keep the difference on the larger side, clearing both for a tie."
+   ],
+   "steps": [
+    "After any merging, process debit and credit independently for each base, account and transaction currency pair in every payment row.",
+    "When both sides are equal and negative make both positive first.",
+    "Move a negative debit to credit by subtracting it from credit and setting debit to zero.",
+    "Then move any remaining negative credit in the opposite direction.",
+    "Only when `post_net_value` is set and both sides remain nonzero, offset them and keep the difference on the larger side, clearing both for a tie."
+   ],
+   "formula": "For net posting after sign correction, debit = max(corrected debit \u2212 corrected credit, 0) and credit = max(corrected credit \u2212 corrected debit, 0).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.make_gl_entries",
+     "start": 1532,
+     "end": 1544,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_exchange_gain_loss_journal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "process_gl_map",
+     "start": 195,
+     "end": 207,
+     "anchors": [
+      "distribute_gl_based_on_cost_center_allocation",
+      "toggle_debit_credit_if_negative"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "toggle_debit_credit_if_negative",
+     "start": 401,
+     "end": 441,
+     "anchors": [
+      "toggle_debit_credit_if_negative",
+      "credit_in_transaction_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_against_negative_sales_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-210",
+   "package": "E-ACC-PAY",
+   "title": "Invoice and fee availability",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "called-by:PaymentRequest.set_payment_references_within_requestable_amount,PaymentRequest.validate_payment_request_amount,make_payment_request",
+   "statement": "For POS sales invoices with matching Phone rows sum those amounts for the payment account. Otherwise take sales or purchase outstanding divided by conversion rate if party and transaction currency differ. For POS Invoice take the first matching Phone amount only, default zero. Fees uses outstanding. Round positive results to currency precision and return zero otherwise.",
+   "conditions": [
+    "For POS sales invoices with matching Phone rows sum those amounts for the payment account.",
+    "Otherwise take sales or purchase outstanding divided by conversion rate if party and transaction currency differ.",
+    "For POS Invoice take the first matching Phone amount only, default zero.",
+    "Round positive results to currency precision and return zero otherwise."
+   ],
+   "steps": [
+    "For POS sales invoices with matching Phone rows sum those amounts for the payment account.",
+    "Otherwise take sales or purchase outstanding divided by conversion rate if party and transaction currency differ.",
+    "For POS Invoice take the first matching Phone amount only, default zero.",
+    "Fees uses outstanding.",
+    "Round positive results to currency precision and return zero otherwise."
+   ],
+   "formula": "Available = currency-rounded positive amount or zero.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "get_amount",
+     "start": 1067,
+     "end": 1099,
+     "anchors": [
+      "party_account_currency",
+      "get_currency_precision"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_payment_channels"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_payment_entry_against_purchase_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-419",
+   "package": "E-ACC-PAY",
+   "title": "Current rates",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "On currency changes with company and currency, query conversion into company currency at posting date. Posting date changes rerun both lookups. Round response at the applicable rate field precision.",
+   "conditions": [
+    "On currency changes with company and currency, query conversion into company currency at posting date."
+   ],
+   "steps": [
+    "On currency changes with company and currency, query conversion into company currency at posting date.",
+    "Posting date changes rerun both lookups.",
+    "Round response at the applicable rate field precision."
+   ],
+   "formula": "Displayed rate = rounded lookup result.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 728,
+     "end": 771,
+     "anchors": [
+      "paid_from_account_currency",
+      "set_current_exchange_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-420",
+   "package": "E-ACC-PAY",
+   "title": "Exchange edits",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "With a nonzero edited rate and corresponding amount set both base values to their product. For identical currencies mirror rate and amount, otherwise divide by opposite rate using one for missing domestic rate and skipping absent foreign rate. Recompute allocations. Source rate editing suppresses reciprocal resets. Lock each rate unless boot `allow_stale` converts to true.",
+   "conditions": [
+    "With a nonzero edited rate and corresponding amount set both base values to their product.",
+    "For identical currencies mirror rate and amount, otherwise divide by opposite rate using one for missing domestic rate and skipping absent foreign rate.",
+    "Lock each rate unless boot `allow_stale` converts to true."
+   ],
+   "steps": [
+    "With a nonzero edited rate and corresponding amount set both base values to their product.",
+    "For identical currencies mirror rate and amount, otherwise divide by opposite rate using one for missing domestic rate and skipping absent foreign rate.",
+    "Recompute allocations.",
+    "Source rate editing suppresses reciprocal resets.",
+    "Lock each rate unless boot `allow_stale` converts to true."
+   ],
+   "formula": "Opposite amount = edited side amount \u00d7 rate \u00f7 opposite rate.",
+   "settings": [
+    "Boot `allow_stale` enables manual rates."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 773,
+     "end": 833,
+     "anchors": [
+      "set_paid_amount_based_on_received_amount",
+      "paid_from_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 144,
+     "end": 146,
+     "anchors": [
+      "stale_rate_allowed",
+      "allow_stale"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-108",
+   "package": "E-ACC-PAY",
+   "title": "Legacy amount proof",
+   "kind": "calculation",
+   "applies_to": [
+    "Unreconcile Payment"
+   ],
+   "trigger": "called-by:UnreconcilePayment.on_submit",
+   "statement": "Use return account currency debit less credit and the exchange journal\u2019s total debit precision. Subtract the rounded reconciliation-rate product from the separately rounded return conversion-rate product. Reject an earlier-created exchange journal or a nonzero rounded residual of its net base debits on that account less this difference and identify the mismatched pair. Otherwise cancel the exchange journal.",
+   "conditions": [
+    "Reject an earlier-created exchange journal or a nonzero rounded residual of its net base debits on that account less this difference and identify the mismatched pair.",
+    "Otherwise cancel the exchange journal."
+   ],
+   "steps": [
+    "Use return account currency debit less credit and the exchange journal\u2019s total debit precision.",
+    "Subtract the rounded reconciliation-rate product from the separately rounded return conversion-rate product.",
+    "Reject an earlier-created exchange journal or a nonzero rounded residual of its net base debits on that account less this difference and identify the mismatched pair.",
+    "Otherwise cancel the exchange journal."
+   ],
+   "formula": "Difference = round(net \u00d7 return rate) \u2212 round(net \u00d7 row rate).",
+   "settings": [],
+   "errors": [
+    "Reject an earlier-created exchange journal or a nonzero rounded residual of its net base debits on that account less this difference and identify the mismatched pair."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py",
+     "symbol": "UnreconcilePayment.cancel_legacy_return_exchange_journal",
+     "start": 154,
+     "end": 173,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-366",
+   "package": "E-ACC-PAY",
+   "title": "Journal totals",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:get_reference_details",
+   "statement": "Sum linked payment ledger account amounts for party type and party against the journal number for outstanding and separately from that number for total. No voucher type filter applies. A missing result list defaults to zero.",
+   "conditions": [],
+   "steps": [
+    "Sum linked payment ledger account amounts for party type and party against the journal number for outstanding and separately from that number for total.",
+    "No voucher type filter applies.",
+    "A missing result list defaults to zero."
+   ],
+   "formula": "Outstanding = target sum. Total = source sum.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "get_outstanding_on_journal_entry",
+     "start": 3043,
+     "end": 3072,
+     "anchors": [
+      "get_outstanding_on_journal_entry",
+      "amount_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_payment_against_journal"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-358",
+   "package": "E-ACC-PAY",
+   "title": "Outstanding terms",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:split_refdocs_based_on_payment_terms",
+   "statement": "Without template allocation return original row. Otherwise read schedules by parent name ordered by due date and skip outstanding at or below 0.1. When both transaction and party currencies differ from company retain schedule outstanding, otherwise multiply by conversion rate. Keep original voucher dates including due date, identity, currency, invoice amount and whole outstanding. Include schedule amount, term and converted balance, falling back to whole outstanding for the displayed balance if converted value is false.",
+   "conditions": [
+    "Without template allocation return original row.",
+    "Otherwise read schedules by parent name ordered by due date and skip outstanding at or below 0.1.",
+    "When both transaction and party currencies differ from company retain schedule outstanding, otherwise multiply by conversion rate.",
+    "Include schedule amount, term and converted balance, falling back to whole outstanding for the displayed balance if converted value is false."
+   ],
+   "steps": [
+    "Without template allocation return original row.",
+    "Otherwise read schedules by parent name ordered by due date and skip outstanding at or below 0.1.",
+    "When both transaction and party currencies differ from company retain schedule outstanding, otherwise multiply by conversion rate.",
+    "Keep original voucher dates including due date, identity, currency, invoice amount and whole outstanding.",
+    "Include schedule amount, term and converted balance, falling back to whole outstanding for the displayed balance if converted value is false."
+   ],
+   "formula": "Term outstanding = schedule outstanding \u00d7 applicable multiplier.",
+   "settings": [
+    "Payment Terms Template `allocate_payment_based_on_payment_terms` enables splitting."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "get_split_invoice_rows",
+     "start": 2760,
+     "end": 2805,
+     "anchors": [
+      "allocate_payment_based_on_payment_terms",
+      "invoice_outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_outstanding_orders_split_by_payment_terms"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_outstanding_orders_no_split_when_allocate_disabled"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_outstanding_multicurrency_sales_order_split"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-447",
+   "package": "E-ACC-PAY",
+   "title": "Term principal",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Term"
+   ],
+   "trigger": "api:erpnext.controllers.accounts_controller.get_payment_term_details",
+   "statement": "For a string term deny blank names or missing select rights. For an object deny missing `payment_term` attribute. Load a named term or copy the object\u2019s term link. Copy description, portion, discount type and value, payment mode, date bases, credit intervals and discount validity. Multiply each numeric grand total by invoice portion divided by 100 and initialize each outstanding to the matching payment amount.",
+   "conditions": [],
+   "steps": [
+    "For a string term deny blank names or missing select rights.",
+    "For an object deny missing `payment_term` attribute.",
+    "Load a named term or copy the object\u2019s term link.",
+    "Copy description, portion, discount type and value, payment mode, date bases, credit intervals and discount validity.",
+    "Multiply each numeric grand total by invoice portion divided by 100 and initialize each outstanding to the matching payment amount."
+   ],
+   "formula": "Scheduled amount = numeric invoice portion \u00d7 corresponding total \u00f7 100.",
+   "settings": [],
+   "errors": [
+    "For a string term deny blank names or missing select rights.",
+    "For an object deny missing `payment_term` attribute."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_term/payment_term.py",
+     "symbol": "PaymentTerm",
+     "start": 17,
+     "end": 35,
+     "anchors": [
+      "discount_validity_based_on",
+      "discount_validity"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "get_payment_term_details",
+     "start": 4429,
+     "end": 4465,
+     "anchors": [
+      "discount_validity_based_on",
+      "get_payment_term_details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_terms_template/test_payment_terms_template.py",
+     "symbol": "TestPaymentTermsTemplate.test_payment_term_details_accept_date_objects"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_terms_template/test_payment_terms_template.py",
+     "symbol": "TestPaymentTermsTemplate.test_payment_terms_accept_date_objects"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-430",
+   "package": "E-ACC-PAY",
+   "title": "Browser exchange deduction",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "On validation or base amount change wait for pending requests. Round base paid less base received at deduction precision. If zero clear and remove first exchange row if present. Otherwise reuse first or create flagged row with company exchange account or company-filtered prompt and default cost center. Set amount and recompute unallocated.",
+   "conditions": [
+    "If zero clear and remove first exchange row if present.",
+    "Otherwise reuse first or create flagged row with company exchange account or company-filtered prompt and default cost center."
+   ],
+   "steps": [
+    "On validation or base amount change wait for pending requests.",
+    "Round base paid less base received at deduction precision.",
+    "If zero clear and remove first exchange row if present.",
+    "Otherwise reuse first or create flagged row with company exchange account or company-filtered prompt and default cost center.",
+    "Set amount and recompute unallocated."
+   ],
+   "formula": "Exchange amount = round(base paid \u2212 base received).",
+   "settings": [
+    "Company `exchange_gain_loss_account` supplies the ledger."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 1292,
+     "end": 1343,
+     "anchors": [
+      "allocate_party_amount_against_ref_docs",
+      "set_exchange_gain_loss_deduction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 270,
+     "end": 272,
+     "anchors": [
+      "set_exchange_gain_loss_deduction",
+      "validate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 1978,
+     "end": 2000,
+     "anchors": [
+      "get_deduction_amount_precision",
+      "prompt_for_missing_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-PAY-313",
+   "package": "E-ACC-PAY",
+   "title": "Post or reverse",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.on_submit,PaymentEntry.on_cancel",
+   "statement": "Build the map and pass Accounts Settings `merge_similar_account_heads` to both processing and posting along with cancellation and advance adjustment flags for posting. On cancellation cancel linked exchange journals, otherwise create exchange journals. Finally process separate advance entries in the same cancellation mode.",
+   "conditions": [
+    "Build the map and pass Accounts Settings `merge_similar_account_heads` to both processing and posting along with cancellation and advance adjustment flags for posting.",
+    "On cancellation cancel linked exchange journals, otherwise create exchange journals."
+   ],
+   "steps": [
+    "Build the map and pass Accounts Settings `merge_similar_account_heads` to both processing and posting along with cancellation and advance adjustment flags for posting.",
+    "On cancellation cancel linked exchange journals, otherwise create exchange journals.",
+    "Finally process separate advance entries in the same cancellation mode."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `merge_similar_account_heads` controls ledger merging."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.make_gl_entries",
+     "start": 1532,
+     "end": 1544,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_exchange_gain_loss_journal"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_merges_gl_entries_with_same_account_head"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_does_not_merge_gl_entries_when_setting_disabled"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_delete_linked_exchange_gain_loss_journal"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-222",
+   "package": "E-ACC-PAY",
+   "title": "Request to order",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_request.payment_request.make_payment_order",
+   "statement": "Map to a Payment Request type order, retaining existing target company or falling back to source company. Append the underlying reference with outstanding as amount, party as supplier, request link, payment mode, bank account and account.",
+   "conditions": [
+    "Append the underlying reference with outstanding as amount, party as supplier, request link, payment mode, bank account and account."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "make_payment_order",
+     "start": 1366,
+     "end": 1401,
+     "anchors": [
+      "make_payment_order",
+      "set_missing_values"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "make_payment_order.set_missing_values",
+     "start": 1369,
+     "end": 1385,
+     "anchors": [
+      "set_missing_values",
+      "payment_order_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_order/test_payment_order.py",
+     "symbol": "TestPaymentOrder.test_payment_order_keeps_payment_request_status"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-136",
+   "package": "E-ACC-PAY",
+   "title": "Reconciliation payload",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "called-by:PaymentReconciliation.reconcile_allocations",
+   "statement": "Carry both voucher identities, source row, main ledger, exchange rate, party identity, advance flag and side. Convert initial, remaining, allocated and difference amounts to numbers and include difference account, exchange and note dates, cost center and populated dimensions. Currency is not copied here.",
+   "conditions": [],
+   "steps": [
+    "Carry both voucher identities, source row, main ledger, exchange rate, party identity, advance flag and side.",
+    "Convert initial, remaining, allocated and difference amounts to numbers and include difference account, exchange and note dates, cost center and populated dimensions.",
+    "Currency is not copied here."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.get_payment_details",
+     "start": 625,
+     "end": 654,
+     "anchors": [
+      "debit_or_credit_note_posting_date",
+      "receivable_payable_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-168",
+   "package": "E-ACC-PAY",
+   "title": "Zero request",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "called-by:PaymentRequest.validate",
+   "statement": "A request whose grand total equals zero fails validation. The error asks for a nonzero total. This comparison alone does not exclude a negative total.",
+   "conditions": [
+    "The error asks for a nonzero total."
+   ],
+   "steps": [
+    "A request whose grand total equals zero fails validation.",
+    "The error asks for a nonzero total.",
+    "This comparison alone does not exclude a negative total."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a grand total equal to zero and tell the user the amount must be nonzero."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.validate_payment_request_amount",
+     "start": 261,
+     "end": 266,
+     "anchors": [
+      "validate_payment_request_amount",
+      "get_label_from_fieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-255",
+   "package": "E-ACC-PAY",
+   "title": "Fresh balance index",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.validate_allocated_amount",
+   "statement": "Skip empty references. Query unique voucher pairs for both invoices and orders in validation mode with date, company, party identity, direction, separate advance flag and source account for Receive or target otherwise. Index results by voucher pair then term with later duplicates replacing earlier ones.",
+   "conditions": [
+    "The payment is for a Customer or Supplier and is not an internal transfer.",
+    "Skip empty references.",
+    "Query unique voucher pairs for both invoices and orders in validation mode with date, company, party identity, direction, separate advance flag and source account for Receive or target otherwise.",
+    "Index results by voucher pair then term with later duplicates replacing earlier ones."
+   ],
+   "steps": [
+    "Skip empty references.",
+    "Query unique voucher pairs for both invoices and orders in validation mode with date, company, party identity, direction, separate advance flag and source account for Receive or target otherwise.",
+    "Index results by voucher pair then term with later duplicates replacing earlier ones."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.validate_allocated_amount_with_latest_data",
+     "start": 495,
+     "end": 526,
+     "anchors": [
+      "book_advance_payments_in_separate_party_account",
+      "validate_allocated_amount_with_latest_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.validate_allocated_amount",
+     "start": 437,
+     "end": 445,
+     "anchors": [
+      "validate_allocated_amount_as_per_payment_request",
+      "validate_allocated_amount_with_latest_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_allocation_validation_for_sales_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-280",
+   "package": "E-ACC-PAY",
+   "title": "Submitted target",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.validate",
+   "statement": "Reject a loaded target with document status other than submitted and name the document requiring submission.",
+   "conditions": [
+    "The party has a restricted set of reference types, the allocation is nonzero and the reference has an allowed type and a name.",
+    "Reject a loaded target with document status other than submitted and name the document requiring submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a loaded target with document status other than submitted and name the document requiring submission."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.validate_reference_documents",
+     "start": 853,
+     "end": 856,
+     "anchors": [
+      "reference_doctype",
+      "reference_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.validate_reference_documents",
+     "start": 791,
+     "end": 800,
+     "anchors": [
+      "validate_reference_documents",
+      "get_valid_reference_doctypes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.validate_reference_documents",
+     "start": 807,
+     "end": 807,
+     "anchors": [
+      "reference_name",
+      "elif"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-470",
+   "package": "E-ACC-PAY",
+   "title": "Ledger dispatch",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.make_gl_entries",
+   "statement": "For a nonempty payment map outside cancellation run budget validation unless using legacy controller. Add dimension offsets, validate period and enabled accounts and process map. For more than one remaining row create payment ledger entries before saving general entries. Empty results do nothing. Reject exactly one surviving row and advise checking account choice. Cancellation routes directly to reversal.",
+   "conditions": [
+    "For a nonempty payment map outside cancellation run budget validation unless using legacy controller.",
+    "For more than one remaining row create payment ledger entries before saving general entries.",
+    "Reject exactly one surviving row and advise checking account choice."
+   ],
+   "steps": [
+    "For a nonempty payment map outside cancellation run budget validation unless using legacy controller.",
+    "Add dimension offsets, validate period and enabled accounts and process map.",
+    "For more than one remaining row create payment ledger entries before saving general entries.",
+    "Empty results do nothing.",
+    "Reject exactly one surviving row and advise checking account choice.",
+    "Cancellation routes directly to reversal."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `use_legacy_budget_controller` bypasses this budget validator."
+   ],
+   "errors": [
+    "Reject exactly one surviving row and advise checking account choice."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.make_gl_entries",
+     "start": 1532,
+     "end": 1544,
+     "anchors": [
+      "cancel_exchange_gain_loss_journal",
+      "make_exchange_gain_loss_journal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_gl_entries",
+     "start": 30,
+     "end": 70,
+     "anchors": [
+      "make_acc_dimensions_offsetting_entry",
+      "use_legacy_budget_controller"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_merges_gl_entries_with_same_account_head"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_does_not_merge_gl_entries_when_setting_disabled"
+    }
+   ],
+   "confidence": "medium",
+   "open_questions": [
+    "Which additional budget policies and site-specific validators affect the generated ledger rows?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-052",
+   "package": "E-ACC-PAY",
+   "title": "Bank availability",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Order"
+   ],
+   "trigger": "called-by:PaymentOrder.validate",
+   "statement": "Skip a blank company bank link here. If the cached bank account is absent or disabled, refuse and identify the unavailable bank account.",
+   "conditions": [
+    "Skip a blank company bank link here.",
+    "If the cached bank account is absent or disabled, refuse and identify the unavailable bank account."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If the cached bank account is absent or disabled, refuse and identify the unavailable bank account."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_order/payment_order.py",
+     "symbol": "PaymentOrder.validate_company_bank_account",
+     "start": 134,
+     "end": 145,
+     "anchors": [
+      "validate_company_bank_account",
+      "company_bank_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-351",
+   "package": "E-ACC-PAY",
+   "title": "Outstanding eligibility",
+   "kind": "permission",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.validate_allocated_amount_with_latest_data,get_outstanding_reference_documents",
+   "statement": "Member returns nothing. When type and party exist require party read access or deny, checking type alone for ignored fields. Default to invoice search when neither search mode is selected. Return an empty list for suppliers blocked for payments.",
+   "conditions": [
+    "When type and party exist require party read access or deny, checking type alone for ignored fields.",
+    "Default to invoice search when neither search mode is selected."
+   ],
+   "steps": [
+    "Member returns nothing.",
+    "When type and party exist require party read access or deny, checking type alone for ignored fields.",
+    "Default to invoice search when neither search mode is selected.",
+    "Return an empty list for suppliers blocked for payments."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "When type and party exist require party read access or deny, checking type alone for ignored fields."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "_get_outstanding_reference_documents",
+     "start": 2542,
+     "end": 2561,
+     "anchors": [
+      "_get_outstanding_reference_documents",
+      "accounting_dimensions_filter"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_for_blocked_supplier_payments"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_outstanding_invoices_listed_after_supplier_release_date"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-263",
+   "package": "E-ACC-PAY",
+   "title": "Transfer cleanup",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:PaymentEntry.validate,get_payment_entry",
+   "statement": "Internal transfers null party, allocated totals and unallocated balance and clear references. For other payments reject a missing party type and request it. Then reject a missing party and request it.",
+   "conditions": [
+    "For other payments reject a missing party type and request it.",
+    "Then reject a missing party and request it."
+   ],
+   "steps": [
+    "Internal transfers null party, allocated totals and unallocated balance and clear references.",
+    "For other payments reject a missing party type and request it.",
+    "Then reject a missing party and request it."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "For other payments reject a missing party type and request it.",
+    "Then reject a missing party and request it."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.set_missing_values",
+     "start": 622,
+     "end": 637,
+     "anchors": [
+      "base_total_allocated_amount",
+      "total_allocated_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-060",
+   "package": "E-ACC-PAY",
+   "title": "Claim unpaid rows",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Order"
+   ],
+   "trigger": "called-by:make_journal_entry",
+   "statement": "Select matching supplier rows with no payment reference and matching mode if supplied. Lock their database records and drop rows now carrying a payment reference. Missing keys survive the second check. If none remain, stop and report that journals already exist for that supplier.",
+   "conditions": [
+    "Select matching supplier rows with no payment reference and matching mode if supplied.",
+    "If none remain, stop and report that journals already exist for that supplier."
+   ],
+   "steps": [
+    "Select matching supplier rows with no payment reference and matching mode if supplied.",
+    "Lock their database records and drop rows now carrying a payment reference.",
+    "Missing keys survive the second check.",
+    "If none remain, stop and report that journals already exist for that supplier."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If none remain, stop and report that journals already exist for that supplier."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_order/payment_order.py",
+     "symbol": "get_unpaid_rows",
+     "start": 294,
+     "end": 316,
+     "anchors": [
+      "payment_references",
+      "payment_reference"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_order/test_payment_order.py",
+     "symbol": "TestPaymentOrder.test_journal_entry_skips_rows_claimed_after_payment_order_was_loaded"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-030",
+   "package": "E-ACC-PAY",
+   "title": "Allowed ledgers",
+   "kind": "validation",
+   "applies_to": [
+    "Mode of Payment"
+   ],
+   "trigger": "called-by:ModeofPayment.validate",
+   "statement": "Each default account for a mode of payment must be a leaf ledger of type Bank, Cash or Receivable. The validator rejects group accounts and all other types and identifies the row requiring a different account.",
+   "conditions": [
+    "Each default account for a mode of payment must be a leaf ledger of type Bank, Cash or Receivable.",
+    "The validator rejects group accounts and all other types and identifies the row requiring a different account."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a group or any type outside Bank, Cash and Receivable and tell the user which row needs an eligible ledger."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py",
+     "symbol": "ModeofPayment.validate_accounts",
+     "start": 58,
+     "end": 63,
+     "anchors": [
+      "default_account",
+      "account_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/mode_of_payment/test_mode_of_payment.py",
+     "symbol": "TestModeofPayment.test_invalid_default_accounts_are_rejected"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-229",
+   "package": "E-ACC-PAY",
+   "title": "Request buttons",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "client",
+   "statement": "Show failure reason in red for Failed. For saved submitted Inward non-Phone requests outside Initiated and Paid offer resend, suppress overlapping clicks and show response outcome. For Outward Initiated or Partially Paid open the generated payment draft.",
+   "conditions": [],
+   "steps": [
+    "Show failure reason in red for Failed.",
+    "For saved submitted Inward non-Phone requests outside Initiated and Paid offer resend, suppress overlapping clicks and show response outcome.",
+    "For Outward Initiated or Partially Paid open the generated payment draft."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.js",
+     "symbol": "<module>",
+     "start": 47,
+     "end": 100,
+     "anchors": [
+      "payment_request_type",
+      "resend_payment_email"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-455",
+   "package": "E-ACC-PAY",
+   "title": "Concurrent changes",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "called-by:PaymentReconciliation.reconcile_allocations",
+   "statement": "Use unadjusted as fallback for false unreconciled amount. For journals require the submitted parent and selected line for this account and party with blank, absent or order reference. For payments require submitted matching party. A selected child must match identity, blank or order or Employee Advance type and exact initial allocation, otherwise compare header unallocated and original balance rounded at unallocated precision. If lookup fails stop and request fresh payment data.",
+   "conditions": [
+    "For journals require the submitted parent and selected line for this account and party with blank, absent or order reference.",
+    "For payments require submitted matching party.",
+    "A selected child must match identity, blank or order or Employee Advance type and exact initial allocation, otherwise compare header unallocated and original balance rounded at unallocated precision.",
+    "If lookup fails stop and request fresh payment data."
+   ],
+   "steps": [
+    "Use unadjusted as fallback for false unreconciled amount.",
+    "For journals require the submitted parent and selected line for this account and party with blank, absent or order reference.",
+    "For payments require submitted matching party.",
+    "A selected child must match identity, blank or order or Employee Advance type and exact initial allocation, otherwise compare header unallocated and original balance rounded at unallocated precision.",
+    "If lookup fails stop and request fresh payment data."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If lookup fails stop and request fresh payment data."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.reconcile_allocations",
+     "start": 593,
+     "end": 594,
+     "anchors": [
+      "skip_ref_details_update_for_pe",
+      "reconcile_against_document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "reconcile_against_document",
+     "start": 531,
+     "end": 533,
+     "anchors": [
+      "check_if_advance_entry_modified",
+      "validate_allocated_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "check_if_advance_entry_modified",
+     "start": 585,
+     "end": 654,
+     "anchors": [
+      "check_if_advance_entry_modified",
+      "unreconciled_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_split_order_advance_with_fractional_amounts"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-027",
+   "package": "E-ACC-PAY",
+   "title": "Advance indexes",
+   "kind": "integration",
+   "applies_to": [
+    "Advance Payment Ledger Entry"
+   ],
+   "trigger": "on_doctype_update",
+   "statement": "Schema updates index both voucher identities separately. Each index pairs type with number.",
+   "conditions": [
+    "Each index pairs type with number."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py",
+     "symbol": "on_doctype_update",
+     "start": 41,
+     "end": 50,
+     "anchors": [
+      "against_voucher_type",
+      "against_voucher_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-370",
+   "package": "E-ACC-PAY",
+   "title": "Reference response",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_entry.payment_entry.get_reference_details",
+   "statement": "For the remaining journal case look up rate at posting date. Return due date, numeric total, outstanding and rate, bill number and reversal account type and direction. Include account only when available.",
+   "conditions": [
+    "Include account only when available."
+   ],
+   "steps": [
+    "For the remaining journal case look up rate at posting date.",
+    "Return due date, numeric total, outstanding and rate, bill number and reversal account type and direction.",
+    "Include account only when available."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "get_reference_details",
+     "start": 3153,
+     "end": 3170,
+     "anchors": [
+      "party_account_currency",
+      "outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-180",
+   "package": "E-ACC-PAY",
+   "title": "Gateway approval",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "called-by:PaymentRequest.set_payment_request_url",
+   "statement": "Only set the URL when payment account and gateway exist and controller approval succeeds. Call the submission callback if implemented, otherwise accept. Treat any approval exception as false and leave the URL untouched.",
+   "conditions": [
+    "During submission the request must be inward and the channel must differ from Phone for the URL path to run.",
+    "Only set the URL when payment account and gateway exist and controller approval succeeds.",
+    "Call the submission callback if implemented, otherwise accept."
+   ],
+   "steps": [
+    "Only set the URL when payment account and gateway exist and controller approval succeeds.",
+    "Call the submission callback if implemented, otherwise accept.",
+    "Treat any approval exception as false and leave the URL untouched."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.payment_gateway_validation",
+     "start": 404,
+     "end": 412,
+     "anchors": [
+      "_get_payment_gateway_controller",
+      "on_payment_request_submission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.set_payment_request_url",
+     "start": 414,
+     "end": 416,
+     "anchors": [
+      "payment_gateway_validation",
+      "set_payment_request_url"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.before_submit",
+     "start": 341,
+     "end": 348,
+     "anchors": [
+      "set_payment_request_url",
+      "request_phone_payment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-034",
+   "package": "E-ACC-PAY",
+   "title": "Live request balance",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry Reference"
+   ],
+   "trigger": "called-by:PaymentEntryReference.payment_request_outstanding",
+   "statement": "If there is a linked payment request, return its stored outstanding amount each time the property is read. Otherwise return no value.",
+   "conditions": [
+    "If there is a linked payment request, return its stored outstanding amount each time the property is read.",
+    "Otherwise return no value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.py",
+     "symbol": "PaymentEntryReference.payment_request_outstanding",
+     "start": 42,
+     "end": 46,
+     "anchors": [
+      "payment_request_outstanding",
+      "outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-143",
+   "package": "E-ACC-PAY",
+   "title": "Ledger dimensions",
+   "kind": "permission",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "called-by:PaymentReconciliation.build_qb_filter_conditions",
+   "statement": "Only filter dimensions that have payment ledger columns. Validate explicit values and require equality, otherwise apply allowed-value conditions when restrictions exist.",
+   "conditions": [
+    "Only filter dimensions that have payment ledger columns.",
+    "Validate explicit values and require equality, otherwise apply allowed-value conditions when restrictions exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.build_dimensions_filter_conditions",
+     "start": 794,
+     "end": 806,
+     "anchors": [
+      "get_user_permission_dimension_condition",
+      "accounting_dimension_filter_conditions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/test_payment_reconciliation.py",
+     "symbol": "TestPaymentReconciliation.test_user_permission_on_accounting_dimension_filters_vouchers"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-214",
+   "package": "E-ACC-PAY",
+   "title": "Permitted prints",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_request.payment_request.get_print_format_list",
+   "statement": "Return Standard first followed by visible print format names matching the reference type.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "get_print_format_list",
+     "start": 1187,
+     "end": 1192,
+     "anchors": [
+      "get_print_format_list",
+      "print_format_list"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_print_format_list_follows_print_format_permissions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-232",
+   "package": "E-ACC-PAY",
+   "title": "Request indicators",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "client",
+   "statement": "Use orange for partial, red for cancelled, draft or failed, green for initiated or requested and blue for paid. Supply a status filter only for mapped values.",
+   "conditions": [
+    "Supply a status filter only for mapped values."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request_list.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "listview_settings",
+      "get_indicator"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-195",
+   "package": "E-ACC-PAY",
+   "title": "Prior schedule claims",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_request.payment_request.make_payment_request",
+   "statement": "For selected schedules intersect their names with existing payment reference schedule IDs. Refuse overlaps listing each duplicated term, due date, payment amount and first matching request. Otherwise map the selections.",
+   "conditions": [
+    "For selected schedules intersect their names with existing payment reference schedule IDs.",
+    "Otherwise map the selections."
+   ],
+   "steps": [
+    "For selected schedules intersect their names with existing payment reference schedule IDs.",
+    "Refuse overlaps listing each duplicated term, due date, payment amount and first matching request.",
+    "Otherwise map the selections."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refuse overlaps listing each duplicated term, due date, payment amount and first matching request."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "make_payment_request",
+     "start": 745,
+     "end": 776,
+     "anchors": [
+      "get_existing_payment_references",
+      "existing_payment_references"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_draft_pr_reuse_merges_payment_references"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-461",
+   "package": "E-ACC-PAY",
+   "title": "Clear journal references",
+   "kind": "state",
+   "applies_to": [
+    "Unreconcile Payment"
+   ],
+   "trigger": "on_submit",
+   "statement": "On unlink start with journal children matching reference type and number below cancelled status, limited to selected payment name if present. When any exist clear both reference and advance pairs on matching rows and stamp current user and time. The update itself has no status predicate.",
+   "conditions": [
+    "On unlink start with journal children matching reference type and number below cancelled status, limited to selected payment name if present.",
+    "When any exist clear both reference and advance pairs on matching rows and stamp current user and time."
+   ],
+   "steps": [
+    "On unlink start with journal children matching reference type and number below cancelled status, limited to selected payment name if present.",
+    "When any exist clear both reference and advance pairs on matching rows and stamp current user and time.",
+    "The update itself has no status predicate."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py",
+     "symbol": "UnreconcilePayment.on_submit",
+     "start": 96,
+     "end": 114,
+     "anchors": [
+      "cancel_legacy_return_exchange_journal",
+      "unlink_ref_doc_from_payment_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "<module>",
+     "start": 1060,
+     "end": 1099,
+     "anchors": [
+      "update_accounting_ledgers_after_reference_removal",
+      "unlink_ref_doc_from_payment_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/unreconcile_payment/test_unreconcile_payment.py",
+     "symbol": "TestUnreconcilePayment.test_unreconcile_advance_from_journal_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-188",
+   "package": "E-ACC-PAY",
+   "title": "Mail job",
+   "kind": "automation",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "called-by:PaymentRequest.before_submit,PaymentRequest.resend_payment_email",
+   "statement": "Enqueue immediate-mode mail after commit asynchronously on the short queue with timeout 300 and deduplication by request-specific job ID. Use request recipient, default sender, subject and rendered message with a reference print named after the source in the selected format.",
+   "conditions": [
+    "During submission, mail requires an inward request outside the phone channel and neither the document nor its flags may mute mail. The resend method can invoke delivery separately.",
+    "Enqueue immediate-mode mail after commit asynchronously on the short queue with timeout 300 and deduplication by request-specific job ID.",
+    "Use request recipient, default sender, subject and rendered message with a reference print named after the source in the selected format."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.send_email",
+     "start": 561,
+     "end": 588,
+     "anchors": [
+      "enqueue_after_commit",
+      "send_payment_email"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.before_submit",
+     "start": 344,
+     "end": 351,
+     "anchors": [
+      "make_communication_entry",
+      "set_payment_request_url"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_resend_payment_email_uses_saved_values"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-230",
+   "package": "E-ACC-PAY",
+   "title": "Subscription toggle",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "client",
+   "statement": "Require gateway and plans only with the subscription flag. When enabled with complete reference, replace plan rows on successful fetch with returned plan and quantity pairs.",
+   "conditions": [
+    "Require gateway and plans only with the subscription flag.",
+    "When enabled with complete reference, replace plan rows on successful fetch with returned plan and quantity pairs."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.js",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 129,
+     "anchors": [
+      "get_subscription_details",
+      "payment_gateway_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-067",
+   "package": "E-ACC-PAY",
+   "title": "Supplier dialog",
+   "kind": "integration",
+   "applies_to": [
+    "Payment Order"
+   ],
+   "trigger": "client",
+   "statement": "Only submitted request orders offer journal creation. Query supplier and mode by order, require supplier alone and call the payment records action with both selections and order name. Hide the dialog and refresh on callback.",
+   "conditions": [
+    "Only submitted request orders offer journal creation.",
+    "Query supplier and mode by order, require supplier alone and call the payment records action with both selections and order name."
+   ],
+   "steps": [
+    "Only submitted request orders offer journal creation.",
+    "Query supplier and mode by order, require supplier alone and call the payment records action with both selections and order name.",
+    "Hide the dialog and refresh on callback."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_order/payment_order.js",
+     "symbol": "<module>",
+     "start": 47,
+     "end": 52,
+     "anchors": [
+      "make_payment_records",
+      "payment_order_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_order/payment_order.js",
+     "symbol": "<module>",
+     "start": 117,
+     "end": 168,
+     "anchors": [
+      "make_payment_records",
+      "get_supplier_query"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-036",
+   "package": "E-ACC-PAY",
+   "title": "Company gateway default",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Gateway Account"
+   ],
+   "trigger": "validate",
+   "statement": "Refresh currency from the cached payment account. When marked default, clear all other defaults in that company. If no other default exists there, force this record to be default even when the user tried to clear it.",
+   "conditions": [
+    "When marked default, clear all other defaults in that company.",
+    "If no other default exists there, force this record to be default even when the user tried to clear it."
+   ],
+   "steps": [
+    "Refresh currency from the cached payment account.",
+    "When marked default, clear all other defaults in that company.",
+    "If no other default exists there, force this record to be default even when the user tried to clear it."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Concurrent saves can both observe no other default."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py",
+     "symbol": "PaymentGatewayAccount.validate",
+     "start": 31,
+     "end": 35,
+     "anchors": [
+      "update_default_payment_gateway",
+      "set_as_default_if_not_set"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py",
+     "symbol": "PaymentGatewayAccount.update_default_payment_gateway",
+     "start": 37,
+     "end": 44,
+     "anchors": [
+      "update_default_payment_gateway",
+      "is_default"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py",
+     "symbol": "PaymentGatewayAccount.set_as_default_if_not_set",
+     "start": 46,
+     "end": 50,
+     "anchors": [
+      "set_as_default_if_not_set",
+      "is_default"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-172",
+   "package": "E-ACC-PAY",
+   "title": "Subscription comparison",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "called-by:PaymentRequest.validate",
+   "statement": "Only for subscriptions compare each plan gateway to the request gateway account. Block a mismatch and identify the incompatible plan. Sum plan rates queried with each quantity and warn without blocking when that total differs from the request amount.",
+   "conditions": [
+    "Only for subscriptions compare each plan gateway to the request gateway account.",
+    "Sum plan rates queried with each quantity and warn without blocking when that total differs from the request amount."
+   ],
+   "steps": [
+    "Only for subscriptions compare each plan gateway to the request gateway account.",
+    "Block a mismatch and identify the incompatible plan.",
+    "Sum plan rates queried with each quantity and warn without blocking when that total differs from the request amount."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a subscription plan whose gateway differs from the request gateway account and identify that plan."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.validate_subscription_details",
+     "start": 311,
+     "end": 334,
+     "anchors": [
+      "validate_subscription_details",
+      "payment_gateway_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "How does the subscription provider price quantities?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-200",
+   "package": "E-ACC-PAY",
+   "title": "Request metadata",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_request.payment_request.make_payment_request",
+   "statement": "Copy gateway account, gateway, payment account and channel, source currency, company, identity, party name, cost center, project and dimensions. Use supplied recipient or owner, source-based subject and gateway message or fallback template, mode and optional phone. Apply selected references and set subscription flag from available plans, copying plan and quantity.",
+   "conditions": [],
+   "steps": [
+    "Copy gateway account, gateway, payment account and channel, source currency, company, identity, party name, cost center, project and dimensions.",
+    "Use supplied recipient or owner, source-based subject and gateway message or fallback template, mode and optional phone.",
+    "Apply selected references and set subscription flag from available plans, copying plan and quantity."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "make_payment_request",
+     "start": 846,
+     "end": 867,
+     "anchors": [
+      "payment_gateway_account",
+      "get_subscription_plans"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "make_payment_request",
+     "start": 878,
+     "end": 906,
+     "anchors": [
+      "selected_payment_schedules",
+      "get_accounting_dimensions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_payment_request_linkings"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-250",
+   "package": "E-ACC-PAY",
+   "title": "Company bank defaults",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:get_payment_entry",
+   "statement": "Without a bank account do nothing. Otherwise copy bank and account number and fill a missing `paid_from` for Pay or `paid_to` for other directions from the bank ledger.",
+   "conditions": [
+    "Without a bank account do nothing.",
+    "Otherwise copy bank and account number and fill a missing `paid_from` for Pay or `paid_to` for other directions from the bank ledger."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.set_bank_account_data",
+     "start": 415,
+     "end": 427,
+     "anchors": [
+      "get_bank_account_details",
+      "set_bank_account_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-243",
+   "package": "E-ACC-PAY",
+   "title": "Submit payment",
+   "kind": "state",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "Reject a nonzero difference and require a balanced entry. Run withholding submission, update requests from references, update schedules and post ledgers. Force reference refresh, update linked dunnings, set status and refresh subscriptions.",
+   "conditions": [
+    "Reject a nonzero difference and require a balanced entry."
+   ],
+   "steps": [
+    "Reject a nonzero difference and require a balanced entry.",
+    "Run withholding submission, update requests from references, update schedules and post ledgers.",
+    "Force reference refresh, update linked dunnings, set status and refresh subscriptions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a nonzero difference and require a balanced entry."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.on_submit",
+     "start": 266,
+     "end": 276,
+     "anchors": [
+      "trigger_invoice_update_for_subscriptions",
+      "update_outstanding_amounts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.update_linked_dunnings",
+     "start": 278,
+     "end": 281,
+     "anchors": [
+      "update_dunnings_linked_to_payment",
+      "update_linked_dunnings"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.update_payment_requests",
+     "start": 392,
+     "end": 397,
+     "anchors": [
+      "update_payment_requests_as_per_pe_references",
+      "update_payment_requests"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.update_outstanding_amounts",
+     "start": 399,
+     "end": 400,
+     "anchors": [
+      "update_outstanding_amounts",
+      "set_missing_ref_details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_against_sales_invoice_to_check_status"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_payment_terms"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-008",
+   "package": "E-ACC-PAY",
+   "title": "Payment Gateway Account schema",
+   "kind": "data-model",
+   "applies_to": [
+    "Payment Gateway Account"
+   ],
+   "trigger": "validate",
+   "statement": "Payment Gateway Account is a document without submission. The schema grants these operations by role. Accounts Manager can create, delete, email, export, print, read, report, share, write.",
+   "conditions": [
+    "The Section Break field `payment_request_message` is optional by default. Display this field when `payment_channel` = 'Email' or (absent `payment_channel`)."
+   ],
+   "steps": [
+    "The Link field `payment_gateway` is required. Its schema option is `Payment Gateway`.",
+    "The Select field `payment_channel` is optional by default and allows a blank or `Email / Phone / Other`. It defaults to `Email`.",
+    "The Link field `company` is required. Its schema option is `Company`.",
+    "The Check field `is_default` is optional by default. It defaults to `0`.",
+    "The Link field `payment_account` is required. Its schema option is `Account`.",
+    "The Read Only field `currency` is optional by default. It fetches from `payment_account.account_currency`.",
+    "The Section Break field `payment_request_message` is optional by default. Display this field when `payment_channel` = 'Email' or (absent `payment_channel`).",
+    "The Small Text field `message` is optional by default. It defaults to a prompt to follow the payment link.",
+    "The HTML field `message_examples` is optional by default."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 26,
+     "anchors": [
+      "payment_account",
+      "payment_channel"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 113,
+     "anchors": [
+      "remember_last_selected_value",
+      "index_web_pages_for_search"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-096",
+   "package": "E-ACC-PAY",
+   "title": "Process party reset",
+   "kind": "defaulting",
+   "applies_to": [
+    "Process Payment Reconciliation"
+   ],
+   "trigger": "client",
+   "statement": "Company changes clear party and both party ledgers. Type changes clear party. Party changes clear both accounts and when party and type exist without a main account request both ledgers. A string fills only the main ledger, a pair fills main then advance.",
+   "conditions": [
+    "Party changes clear both accounts and when party and type exist without a main account request both ledgers.",
+    "A string fills only the main ledger, a pair fills main then advance."
+   ],
+   "steps": [
+    "Company changes clear party and both party ledgers.",
+    "Type changes clear party.",
+    "Party changes clear both accounts and when party and type exist without a main account request both ledgers.",
+    "A string fills only the main ledger, a pair fills main then advance."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.js",
+     "symbol": "<module>",
+     "start": 113,
+     "end": 149,
+     "anchors": [
+      "receivable_payable_account",
+      "default_advance_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-116",
+   "package": "E-ACC-PAY",
+   "title": "Transient reconciliation",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "called-by:PaymentReconciliation.load_from_db",
+   "statement": "Initialize empty common, dimension and date filters and load dimensions including cost center and project. Loading creates blank party, company, accounts, dates, names, cost center and amount bounds with both limits 50. Save, insert, update and delete do nothing.",
+   "conditions": [
+    "Loading creates blank party, company, accounts, dates, names, cost center and amount bounds with both limits 50."
+   ],
+   "steps": [
+    "Initialize empty common, dimension and date filters and load dimensions including cost center and project.",
+    "Loading creates blank party, company, accounts, dates, names, cost center and amount bounds with both limits 50.",
+    "Save, insert, update and delete do nothing."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.__init__",
+     "start": 72,
+     "end": 77,
+     "anchors": [
+      "accounting_dimension_filter_conditions",
+      "with_cost_center_and_project"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.load_from_db",
+     "start": 83,
+     "end": 109,
+     "anchors": [
+      "receivable_payable_account",
+      "default_advance_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.save",
+     "start": 111,
+     "end": 112,
+     "anchors": [
+      "return",
+      "save"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.db_insert",
+     "start": 126,
+     "end": 127,
+     "anchors": [
+      "db_insert",
+      "kwargs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.db_update",
+     "start": 129,
+     "end": 130,
+     "anchors": [
+      "db_update",
+      "kwargs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "PaymentReconciliation.delete",
+     "start": 132,
+     "end": 133,
+     "anchors": [
+      "delete",
+      "self"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-434",
+   "package": "E-ACC-PAY",
+   "title": "Tax templates",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "For Supplier choose purchase template and Customer sales template. Without selection stop. On successful retrieval translate On Net Total to On Paid Amount, replace taxes then recompute tax and unallocated balance.",
+   "conditions": [
+    "Without selection stop."
+   ],
+   "steps": [
+    "For Supplier choose purchase template and Customer sales template.",
+    "Without selection stop.",
+    "On successful retrieval translate On Net Total to On Paid Amount, replace taxes then recompute tax and unallocated balance."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.js",
+     "symbol": "<module>",
+     "start": 1476,
+     "end": 1522,
+     "anchors": [
+      "purchase_taxes_and_charges_template",
+      "sales_taxes_and_charges_template"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-011",
+   "package": "E-ACC-PAY",
+   "title": "Payment Reconciliation schema",
+   "kind": "data-model",
+   "applies_to": [
+    "Payment Reconciliation"
+   ],
+   "trigger": "validate",
+   "statement": "Payment Reconciliation is a singleton. The schema grants these operations by role. Accounts Manager can create, delete, read, share, write. Accounts User can create, delete, read, share, write. The document is virtual.",
+   "conditions": [
+    "The Dynamic Link field `party` is required. Its schema option is `party_type`. Display this field when `party_type`.",
+    "The Link field `receivable_payable_account` is required. Its schema option is `Account`. Display this field when `company` and `party`.",
+    "The Link field `default_advance_account` is optional by default. Its schema option is `Account`. Display this field when `party`. The field becomes required when `party_type`.",
+    "The Section Break field `col_break1` is optional by default. Display this field when `receivable_payable_account`.",
+    "The Section Break field `accounting_dimensions_section` is optional by default. Display this field when `receivable_payable_account`.",
+    "The Section Break field `sec_break1` is optional by default. Display this field when (`payments`) count or (`invoices`) count.",
+    "The Section Break field `sec_break2` is optional by default. Display this field when `allocation`."
+   ],
+   "steps": [
+    "The Link field `company` is required. Its schema option is `Company`.",
+    "The Link field `party_type` is required. Its schema option is `DocType`.",
+    "The Dynamic Link field `party` is required. Its schema option is `party_type`. Display this field when `party_type`.",
+    "The Link field `receivable_payable_account` is required. Its schema option is `Account`. Display this field when `company` and `party`.",
+    "The Link field `default_advance_account` is optional by default. Its schema option is `Account`. Display this field when `party`. The field becomes required when `party_type`.",
+    "The Section Break field `col_break1` is optional by default. Display this field when `receivable_payable_account`.",
+    "The Date field `from_invoice_date` is optional by default.",
+    "The Date field `from_payment_date` is optional by default.",
+    "The Currency field `minimum_invoice_amount` is optional by default.",
+    "The Currency field `minimum_payment_amount` is optional by default.",
+    "The Date field `to_invoice_date` is optional by default.",
+    "The Date field `to_payment_date` is optional by default.",
+    "The Currency field `maximum_invoice_amount` is optional by default.",
+    "The Currency field `maximum_payment_amount` is optional by default.",
+    "The Int field `invoice_limit` is optional by default. It defaults to `50`.",
+    "The Int field `payment_limit` is optional by default. It defaults to `50`.",
+    "The Link field `bank_cash_account` is optional by default. Its schema option is `Account`.",
+    "The Section Break field `accounting_dimensions_section` is optional by default. Display this field when `receivable_payable_account`.",
+    "The Link field `cost_center` is optional by default. Its schema option is `Cost Center`.",
+    "The Link field `project` is optional by default. Its schema option is `Project`.",
+    "The Section Break field `sec_break1` is optional by default. Display this field when (`payments`) count or (`invoices`) count.",
+    "The Data field `invoice_name` is optional by default.",
+    "The Table field `invoices` is optional by default. Its schema option is `Payment Reconciliation Invoice`.",
+    "The Data field `payment_name` is optional by default.",
+    "The Table field `payments` is optional by default. Its schema option is `Payment Reconciliation Payment`.",
+    "The Section Break field `sec_break2` is optional by default. Display this field when `allocation`.",
+    "The Table field `allocation` is optional by default. Its schema option is `Payment Reconciliation Allocation`."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 71,
+     "anchors": [
+      "get_advance_payment_entries_for_regional",
+      "payment_reconciliation_allocation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 140,
+     "anchors": [
+      "accounting_dimensions_section",
+      "receivable_payable_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json",
+     "symbol": "<module>",
+     "start": 141,
+     "end": 264,
+     "anchors": [
+      "accounting_dimensions_section",
+      "receivable_payable_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-378",
+   "package": "E-ACC-PAY",
+   "title": "Finish draft",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry",
+   "statement": "Bind party, fill defaults and reference details and copy all configured dimensions. With party ledger and bank, split any discount when `book_tax_discount_loss` is active, append pending loss for discounts then set rates and amounts. Unless `created_from_payment_request` assign open requests at paid precision. Return the draft.",
+   "conditions": [
+    "With party ledger and bank, split any discount when `book_tax_discount_loss` is active, append pending loss for discounts then set rates and amounts.",
+    "Unless `created_from_payment_request` assign open requests at paid precision."
+   ],
+   "steps": [
+    "Bind party, fill defaults and reference details and copy all configured dimensions.",
+    "With party ledger and bank, split any discount when `book_tax_discount_loss` is active, append pending loss for discounts then set rates and amounts.",
+    "Unless `created_from_payment_request` assign open requests at paid precision.",
+    "Return the draft."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `book_tax_discount_loss` separates discount components."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "get_payment_entry",
+     "start": 3333,
+     "end": 3356,
+     "anchors": [
+      "allocate_open_payment_requests_to_references",
+      "split_early_payment_discount_loss"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "update_accounting_dimensions",
+     "start": 3526,
+     "end": 3535,
+     "anchors": [
+      "update_accounting_dimensions",
+      "get_accounting_dimensions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/test_payment_entry.py",
+     "symbol": "TestPaymentEntry.test_payment_entry_against_discount_amount_with_tax_loss_rounding"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_payment_entry_reference_details_fetched_from_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-165",
+   "package": "E-ACC-PAY",
+   "title": "Request source",
+   "kind": "validation",
+   "applies_to": [
+    "Payment Request"
+   ],
+   "trigger": "called-by:PaymentRequest.validate",
+   "statement": "Reject a missing type or name and ask for a source document. Reject any type outside sales and purchase orders and invoices, POS Invoice and Fees and identify the unsupported type.",
+   "conditions": [
+    "Reject a missing type or name and ask for a source document.",
+    "Reject any type outside sales and purchase orders and invoices, POS Invoice and Fees and identify the unsupported type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a missing type or name and ask for a source document.",
+    "Reject any type outside sales and purchase orders and invoices, POS Invoice and Fees and identify the unsupported type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "PaymentRequest.validate_reference_document",
+     "start": 226,
+     "end": 235,
+     "anchors": [
+      "ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST",
+      "validate_reference_document"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 33,
+     "anchors": [
+      "ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST",
+      "Purchase"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_request/test_payment_request.py",
+     "symbol": "TestPaymentRequest.test_payment_request_reference_doctype_must_be_allowed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-042",
+   "package": "E-ACC-PAY",
+   "title": "List party filter",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "client",
+   "statement": "When the party type filter exists, restrict it on load to keys of the boot party account type map.",
+   "conditions": [
+    "When the party type filter exists, restrict it on load to keys of the boot party account type map."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry_list.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 13,
+     "anchors": [
+      "party_account_types",
+      "listview_settings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-PAY-017",
+   "package": "E-ACC-PAY",
+   "title": "Payment Schedule schema",
+   "kind": "data-model",
+   "applies_to": [
+    "Payment Schedule"
+   ],
+   "trigger": "validate",
+   "statement": "Payment Schedule is a child table. The schema grants no separate role permissions. The document tracks changes.",
+   "conditions": [
+    "The Int field `credit_days` is optional by default. It must be nonnegative. It is read-only. Display this field when `due_date_based_on` is one of ('Day(s) after invoice date', 'Day(s) after the end of the invoice month').",
+    "The Int field `credit_months` is optional by default. It must be nonnegative. It is read-only. Display this field when `due_date_based_on`='Month(s) after the end of the invoice month'.",
+    "The Date field `discount_date` is optional by default. Display this field when `discount`. The field becomes required when `discount`.",
+    "The Select field `discount_validity_based_on` is optional by default and allows a blank or `Day(s) after invoice date / Day(s) after the end of the invoice month / Month(s) after the end of the invoice month`. It is read-only. Display this field when `discount`.",
+    "The Int field `discount_validity` is optional by default. It is read-only. Display this field when `discount_validity_based_on`.",
+    "The Currency field `paid_amount` is optional by default. Its schema option is `currency`. Display this field when `paid_amount`.",
+    "The Currency field `discounted_amount` is optional by default. It is read-only. It defaults to `0`. Display this field when `discounted_amount`.",
+    "The Currency field `base_paid_amount` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when `base_paid_amount`."
+   ],
+   "steps": [
+    "The Link field `payment_term` is optional by default. Its schema option is `Payment Term`.",
+    "The Small Text field `description` is optional by default. It fetches from `payment_term.description`.",
+    "The Date field `due_date` is required.",
+    "The Percent field `invoice_portion` is optional by default.",
+    "The Link field `mode_of_payment` is optional by default. Its schema option is `Mode of Payment`.",
+    "The Select field `due_date_based_on` is optional by default and allows a blank or `Day(s) after invoice date / Day(s) after the end of the invoice month / Month(s) after the end of the invoice month`. It is read-only.",
+    "The Int field `credit_days` is optional by default. It must be nonnegative. It is read-only. Display this field when `due_date_based_on` is one of ('Day(s) after invoice date', 'Day(s) after the end of the invoice month').",
+    "The Int field `credit_months` is optional by default. It must be nonnegative. It is read-only. Display this field when `due_date_based_on`='Month(s) after the end of the invoice month'.",
+    "The Date field `discount_date` is optional by default. Display this field when `discount`. The field becomes required when `discount`.",
+    "The Float field `discount` is optional by default. It fetches from `payment_term.discount`.",
+    "The Select field `discount_type` is optional by default and allows `Percentage / Amount`. It defaults to `Percentage`. It fetches from `payment_term.discount_type`.",
+    "The Select field `discount_validity_based_on` is optional by default and allows a blank or `Day(s) after invoice date / Day(s) after the end of the invoice month / Month(s) after the end of the invoice month`. It is read-only. Display this field when `discount`.",
+    "The Int field `discount_validity` is optional by default. It is read-only. Display this field when `discount_validity_based_on`.",
+    "The Currency field `payment_amount` is required. Its schema option is `currency`.",
+    "The Currency field `outstanding` is optional by default. Its schema option is `currency`. It is read-only. It fetches from `payment_amount`.",
+    "The Currency field `paid_amount` is optional by default. Its schema option is `currency`. Display this field when `paid_amount`.",
+    "The Currency field `discounted_amount` is optional by default. It is read-only. It defaults to `0`. Display this field when `discounted_amount`.",
+    "The Currency field `base_payment_amount` is optional by default. Its schema option is `Company:company:default_currency`.",
+    "The Currency field `base_outstanding` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only.",
+    "The Currency field `base_paid_amount` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when `base_paid_amount`."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_schedule/payment_schedule.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 52,
+     "anchors": [
+      "discount_validity_based_on",
+      "base_payment_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_schedule/payment_schedule.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 140,
+     "anchors": [
+      "discount_validity_based_on",
+      "mandatory_depends_on"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_schedule/payment_schedule.json",
+     "symbol": "<module>",
+     "start": 141,
+     "end": 235,
+     "anchors": [
+      "discount_validity_based_on",
+      "index_web_pages_for_search"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [
+  {
+   "package": "E-ACC-PAY",
+   "source": "erpnext",
+   "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+   "symbol": "_get_payment_gateway_controller",
+   "start": 54,
+   "end": 58,
+   "category": "external-io-wrapper",
+   "rule": null,
+   "reason": "The adapter guards an optional payments import and forwards the supplied arguments unchanged to its gateway resolver."
+  }
+ ],
+ "functions": [
+  {
+   "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+   "symbol": "set_pending_discount_loss",
+   "start": 3709,
+   "end": 3743,
+   "rule_ids": [
+    "E-ACC-PAY-390"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+   "symbol": "get_bank_account_query",
+   "start": 1419,
+   "end": 1446,
+   "rule_ids": [
+    "E-ACC-PAY-224"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/payment_request/payment_request.py",
+   "symbol": "make_payment_request",
+   "start": 702,
+   "end": 926,
+   "rule_ids": [
+    "E-ACC-PAY-193",
+    "E-ACC-PAY-194",
+    "E-ACC-PAY-195",
+    "E-ACC-PAY-196",
+    "E-ACC-PAY-197",
+    "E-ACC-PAY-198",
+    "E-ACC-PAY-199",
+    "E-ACC-PAY-200",
+    "E-ACC-PAY-201",
+    "E-ACC-PAY-202"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py",
+   "symbol": "create_unreconcile_doc_for_selection",
+   "start": 387,
+   "end": 415,
+   "rule_ids": [
+    "E-ACC-PAY-113",
+    "E-ACC-PAY-114"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/payment_order/payment_order.py",
+   "symbol": "make_journal_entry",
+   "start": 260,
+   "end": 291,
+   "rule_ids": [
+    "E-ACC-PAY-061",
+    "E-ACC-PAY-062"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+   "symbol": "PaymentEntry.set_exchange_gain_loss",
+   "start": 1330,
+   "end": 1376,
+   "rule_ids": [
+    "E-ACC-PAY-303",
+    "E-ACC-PAY-304"
+   ]
+  }
+ ]
+}

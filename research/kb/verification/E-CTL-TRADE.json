@@ -1,0 +1,37 @@
+{
+ "package": "E-CTL-TRADE",
+ "source": "erpnext",
+ "rules": 499,
+ "by_kind": {
+  "permission": 11,
+  "validation": 97,
+  "defaulting": 116,
+  "integration": 36,
+  "calculation": 133,
+  "state": 75,
+  "posting": 11,
+  "automation": 17,
+  "data-model": 3
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 499
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 233,
+ "defs_cited_by_rules": 233,
+ "defs_uncovered": 0,
+ "throw_sites": 74,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1588,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

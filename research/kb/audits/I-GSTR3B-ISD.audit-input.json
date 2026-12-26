@@ -1,0 +1,5194 @@
+{
+ "package": "I-GSTR3B-ISD",
+ "round": 1,
+ "population": {
+  "rules": 369,
+  "money_rules": 83,
+  "dispositions": 2
+ },
+ "rules": [
+  {
+   "id": "I-GSTR3B-ISD-178",
+   "package": "I-GSTR3B-ISD",
+   "title": "Preview turnover and credit direction",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Turnover changes update the displayed ratio on both forms and recalculate only distributions. Turning off credit mode clears an existing original reference. Distributors recalculate with a negative fraction on notes. A false total gives zero in the preview.",
+   "conditions": [
+    "The user changes a turnover or credit-note flag."
+   ],
+   "steps": [],
+   "formula": "Displayed percentage = branch \u00f7 total \u00d7 100 for nonzero total.",
+   "settings": [],
+   "errors": [
+    "Either negative turnover reports that turnover cannot be negative.",
+    "A computed percentage above 100 reports an excessive share."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js",
+     "symbol": "<module>",
+     "start": 97,
+     "end": 110,
+     "anchors": [
+      "calculate_distribution_ratio",
+      "clear_credit_note_against"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 71,
+     "end": 82,
+     "anchors": [
+      "calculate_distribution_ratio",
+      "clear_credit_note_against"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 435,
+     "end": 439,
+     "anchors": [
+      "clear_credit_note_against",
+      "credit_note_against"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 603,
+     "end": 623,
+     "anchors": [
+      "calculate_distribution_ratio",
+      "distribution_ratio"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-119",
+   "package": "I-GSTR3B-ISD",
+   "title": "Show available purchase credit",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.isd.get_purchase_invoice_distribution_summary",
+   "statement": "Sum each invoice GST component across purchase lines with null sums treated as zero. Separately sum distributed components from source rows joined by parent name to submitted distributions for that purchase. Return purchase, posting date, supplier, both totals and the signed difference across eligibility classes.",
+   "conditions": [
+    "The caller can read the purchase."
+   ],
+   "steps": [],
+   "formula": "`available_tax` = `total_tax` \u2212 `distributed_tax`.",
+   "settings": [],
+   "errors": [
+    "Without purchase read permission the summary is denied."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_purchase_invoice_distribution_summary",
+     "start": 440,
+     "end": 484,
+     "anchors": [
+      "get_purchase_invoice_distribution_summary",
+      "purchase_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-003",
+   "package": "I-GSTR3B-ISD",
+   "title": "Refresh taxes before validation",
+   "kind": "calculation",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "before_validate",
+   "statement": "The bill validates templates before creating the tax controller. It sets item rates, recomputes customs and taxable totals, then refreshes tax amounts. Only customs duty and taxes are payable.",
+   "conditions": [
+    "The bill enters its pre-validation phase."
+   ],
+   "steps": [
+    "Check item templates and populate item rates.",
+    "Sum duties and taxable values before recalculating taxes and payable."
+   ],
+   "formula": "`total_amount_payable` = `total_customs_duty` + `total_taxes`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.before_validate",
+     "start": 67,
+     "end": 68,
+     "anchors": [
+      "set_taxes_and_totals",
+      "before_validate"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.set_taxes_and_totals",
+     "start": 131,
+     "end": 136,
+     "anchors": [
+      "validate_item_tax_template",
+      "set_item_wise_tax_rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.calculate_totals",
+     "start": 138,
+     "end": 141,
+     "anchors": [
+      "set_total_customs_and_taxable_values",
+      "total_amount_payable"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_create_bill_of_entry"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_charge_type_actual_preserves_item_wise_tax_rates"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_get_items_keeps_existing_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-264",
+   "package": "I-GSTR3B-ISD",
+   "title": "Read dispatch JSON and sum tax rates",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "report:ITC-04",
+   "statement": "Map `chnum`, `chdt` and `itms` to original number, date and items, with worker and location from `ctin` and `jw_stcd`. Translate `uqc`, `qty`, `desc`, `txval`, `goods_ty`, `tx_i`, `tx_c`, `tx_s` and `tx_cs` into unit, quantity, description, value, goods type, three rates and cess. Default missing monetary and rate fields to zero. Store by string challan number with the latest duplicate winning.",
+   "conditions": [
+    "The `m2jw` category contains invoices."
+   ],
+   "steps": [],
+   "formula": "Each corresponding header total is the sum of item taxable values, respective rates or cess amounts. Rates are summed without weighting.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "RMSent.__init__",
+     "start": 172,
+     "end": 185,
+     "anchors": [
+      "value_formatters_for_internal",
+      "format_item_for_internal"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "RMSent.convert_to_internal_data_format",
+     "start": 187,
+     "end": 201,
+     "anchors": [
+      "convert_to_internal_data_format",
+      "original_challan_number"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "RMSent.format_item_for_internal",
+     "start": 203,
+     "end": 210,
+     "anchors": [
+      "format_item_for_internal",
+      "DEFAULT_ITEM_AMOUNTS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 32,
+     "anchors": [
+      "DEFAULT_ITEM_AMOUNTS",
+      "ITC04_ItemField"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/itc04.py",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 76,
+     "anchors": [
+      "ORIGINAL_CHALLAN_NUMBER",
+      "JOB_WORK_CHALLAN_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_mapper_utils.py",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 104,
+     "anchors": [
+      "DEFAULT_ITEM_AMOUNTS",
+      "set_total_defaults"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_json_map.py",
+     "symbol": "TestRMSent.test_convert_to_internal_data_format"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_json_map.py",
+     "symbol": "TestRMSent.test_convert_to_gov_data_format"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-225",
+   "package": "I-GSTR3B-ISD",
+   "title": "Read reversal and reclaim journals",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "report:GSTR-3B",
+   "statement": "Join account rows by parent and group by journal name. Select tax rows by matching GST type, combining both cesses. For reversals take account-currency credit minus debit. For reclaims take debit minus credit. Unmatched rows contribute zero and null reason becomes empty.",
+   "conditions": [
+    "The journal meets common filters, opening is No and type is Reversal Of ITC or Reclaim of ITC Reversal."
+   ],
+   "steps": [],
+   "formula": "Total tax and total amount both equal the sum of signed account-currency movements across the five tax types.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardQuery.get_base_je_query",
+     "start": 337,
+     "end": 383,
+     "anchors": [
+      "get_query_with_common_filters",
+      "credit_in_account_currency"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_itc_reversal_journal_entry_is_included_in_gstr_3b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_itc_reversal_journal_entry_with_others_is_included_in_gstr_3b"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-054",
+   "package": "I-GSTR3B-ISD",
+   "title": "Propagate customs edits",
+   "kind": "calculation",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "client",
+   "statement": "Editing either base field updates taxable value and its document sum. Duty edits additionally total duties. A taxable total change updates taxes and changes to duty or tax totals update payable. Removal directly refreshes only the taxable sum.",
+   "conditions": [
+    "The user edits assessable value, duty or header totals, or removes an item."
+   ],
+   "steps": [],
+   "formula": "Row taxable value = assessable value + duty. Payable = sum of duties + total taxes.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.js",
+     "symbol": "<module>",
+     "start": 121,
+     "end": 143,
+     "anchors": [
+      "update_total_amount_payable",
+      "update_item_taxable_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.js",
+     "symbol": "<module>",
+     "start": 152,
+     "end": 154,
+     "anchors": [
+      "update_total_taxable_value",
+      "bill_of_entry_controller"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.js",
+     "symbol": "<module>",
+     "start": 214,
+     "end": 243,
+     "anchors": [
+      "update_total_amount_payable",
+      "update_total_taxable_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-131",
+   "package": "I-GSTR3B-ISD",
+   "title": "Publish distribution progress across eligibility groups",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "called-by:sync_distribution_percentage",
+   "statement": "Sum all other submitted distributed credit regardless of eligibility and add current distributed credit only when requested, by default on submission. Divide by total original tax over every purchase item and round at purchase percentage precision, defaulting to 100 for a zero base. If this displays 100 while numerator and denominator differ, reduce it by one last-place unit. Write directly to the purchase.",
+   "conditions": [
+    "A distribution submits or cancels."
+   ],
+   "steps": [
+    "Combine prior submitted credit across eligibility groups and include current credit only when requested.",
+    "Calculate and round progress against all original purchase tax, using the full percentage for a zero base.",
+    "Compare the unrounded totals before accepting displayed completion and persist the corrected percentage."
+   ],
+   "formula": "Percentage = rounded(100 \u00d7 net credit \u00f7 original credit). False completion = rounded(100 \u2212 10 raised to negative field precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The raw inequality check also applies after the zero-base fallback."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.sync_distribution_percentage",
+     "start": 74,
+     "end": 103,
+     "anchors": [
+      "_get_source_items_from_purchase_invoice",
+      "get_distributed_for_purchase_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.on_submit",
+     "start": 53,
+     "end": 53,
+     "anchors": [
+      "sync_distribution_percentage"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.on_cancel",
+     "start": 72,
+     "end": 72,
+     "anchors": [
+      "sync_distribution_percentage",
+      "include_current"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_distribution_percentage_covers_every_eligibility_group"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-226",
+   "package": "I-GSTR3B-ISD",
+   "title": "Read received distributor credit",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "report:GSTR-3B",
+   "statement": "Carry receipt eligibility, GSTIN, item code and HSN. Use distributed expense as taxable value and distributed components as signed tax, combining both cesses. Preserve negative credit notes.",
+   "conditions": [
+    "The receipt meets common filters and its source item matches both parent name and recipient parent type."
+   ],
+   "steps": [],
+   "formula": "Total tax = sum of the five distributed taxes. Total amount = distributed expense + total tax.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardQuery.get_base_isd_query",
+     "start": 385,
+     "end": 426,
+     "anchors": [
+      "get_query_with_common_filters",
+      "distributed_cess_non_advol"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_isd_recipient_invoice_in_itc_available"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_ineligible_isd_recipient_invoice_nets_to_zero"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_credit_note_only_period_nets_negative"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-092",
+   "package": "I-GSTR3B-ISD",
+   "title": "Expense unregistered receipt tax",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_submit",
+   "statement": "The recipient uses the GST expense default for the entire numeric header tax and offsets it against provisional. This path ignores the expense distribution switch and does not post individual input accounts.",
+   "conditions": [
+    "The receiving side is unregistered."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "GST expense",
+     "credit": "Provisional or party account",
+     "amount": "Total tax",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_tax_gl_entries",
+     "start": 549,
+     "end": 564,
+     "anchors": [
+      "is_recipient_side_and_unregistered",
+      "add_provisional_gl_entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.get_gl_entries",
+     "start": 480,
+     "end": 481,
+     "anchors": [
+      "is_distribution_side",
+      "provisional_side"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_unregistered_recipient_books_taxes_to_gst_expense"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_unregistered_recipient_expenses_tax_when_expense_not_distributed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-072",
+   "package": "I-GSTR3B-ISD",
+   "title": "Separate the displayed ratio from the signed fraction",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "validate",
+   "statement": "The displayed percentage uses field precision and stays unsigned. Allocation uses the unrounded fraction with negative sign for a credit note. A zero denominator returns zero from the fraction helper.",
+   "conditions": [
+    "The distributor calculates shares."
+   ],
+   "steps": [],
+   "formula": "Display = rounded(100 \u00d7 branch turnover \u00f7 total turnover). Allocation = sign \u00d7 branch turnover \u00f7 total turnover.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.validate_turnover_and_ratio",
+     "start": 208,
+     "end": 211,
+     "anchors": [
+      "distribution_ratio",
+      "branch_turnover"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_distribution_ratio",
+     "start": 95,
+     "end": 104,
+     "anchors": [
+      "get_distribution_ratio",
+      "branch_turnover"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_turnover_and_ratio_validations"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_return_purchase_invoice_is_distributed_as_a_credit_note"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-002",
+   "package": "I-GSTR3B-ISD",
+   "title": "Calculate remaining customs liability",
+   "kind": "calculation",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "onload",
+   "statement": "The bill subtracts net journal debits in account currency from the payable rounded to its field precision. It treats an absent aggregate as zero, rounds the difference at the same precision and floors it at zero.",
+   "conditions": [
+    "Only submitted journal rows matching bill type, name and customs payable account count."
+   ],
+   "steps": [],
+   "formula": "Paid = sum of debits minus sum of credits. Outstanding = max(0, rounded(rounded(payable) \u2212 paid)).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Credits can restore an unpaid amount. Overpayments never produce a negative displayed balance."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.outstanding_amount",
+     "start": 50,
+     "end": 65,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_pay_bill_of_entry_in_parts"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_rounding_leaves_nothing_to_pay"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_nothing_payable"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_cancel_and_amend_paid_bill_of_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-364",
+   "package": "I-GSTR3B-ISD",
+   "title": "Resolve ISD posting dimensions and currencies",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "on_submit",
+   "statement": "The framework selects the fiscal year for the company and posting date. It takes scalar accounting dimensions from the invoice, preferring populated row dimensions, then applies explicit entry values. The supplied account must use company currency or the explicit invoice currency. The transaction currency defaults to company currency.",
+   "conditions": [
+    "A rounded nonzero ISD entry needs a ledger row."
+   ],
+   "steps": [],
+   "formula": "Transaction amount = account amount when account currency equals the document currency field, otherwise company amount divided by conversion rate with a missing rate default of 1.",
+   "settings": [],
+   "errors": [
+    "Multiple fiscal years on the date require the company assignment to be disambiguated.",
+    "An incompatible account is rejected with the allowed currencies."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Requested debit role",
+     "credit": "Requested credit role",
+     "amount": "Signed rounded invoice amount in company and account currency",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "<module>",
+     "start": 33,
+     "end": 38,
+     "anchors": [
+      "_remove_references_in_repost_doctypes",
+      "get_value_in_transaction_currency"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_gl_entry",
+     "start": 503,
+     "end": 522,
+     "anchors": [
+      "_in_account_currency",
+      "voucher_detail_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "<module>",
+     "start": 1688,
+     "end": 1745,
+     "anchors": [
+      "update_gl_dict_with_app_based_fields",
+      "update_gl_dict_with_regional_fields"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "<module>",
+     "start": 1746,
+     "end": 1782,
+     "anchors": [
+      "get_value_in_transaction_currency",
+      "set_balance_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "<module>",
+     "start": 1821,
+     "end": 1825,
+     "anchors": [
+      "get_value_in_transaction_currency",
+      "_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "<module>",
+     "start": 1862,
+     "end": 1872,
+     "anchors": [
+      "validate_account_currency",
+      "account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_eligible_distribution_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_credit_note_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_manual_recipient_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-089",
+   "package": "I-GSTR3B-ISD",
+   "title": "Build an unmerged ISD posting",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_submit",
+   "statement": "The controller refreshes precision and expense mode, then appends tax, distributed expense and ineligible credit adjustments in order. The distributor credits the distributed accounts and debits the provisional account. The recipient uses opposite sides. Empty batches skip posting and other batches disable merging.",
+   "conditions": [
+    "An invoice calls the posting routine."
+   ],
+   "steps": [
+    "Initialize precision and the expense sharing mode.",
+    "Construct tax rows first, then distributed expenses and then ineligible credit adjustments.",
+    "Submit a nonempty batch with merging disabled."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Distributor provisional or recipient components",
+     "credit": "Distributor components or recipient provisional",
+     "amount": "Signed invoice components",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.make_gl_entries",
+     "start": 467,
+     "end": 472,
+     "anchors": [
+      "_make_gl_entries",
+      "make_gl_entries"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.get_gl_entries",
+     "start": 474,
+     "end": 488,
+     "anchors": [
+      "_distribute_expense_with_isd_credit",
+      "distribute_expense_with_isd_credit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_eligible_distribution_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_credit_note_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_manual_recipient_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-151",
+   "package": "I-GSTR3B-ISD",
+   "title": "Spread each cut over contributing rows",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "called-by:clamp_itc_surplus",
+   "statement": "For the chosen distributed field, visit nonzero rows in source order. Weight each except the last by its absolute amount over the absolute signed sum. The last takes the remaining cut. Round shares, updated values and running remainder at source precision. Skip a zero cut or cancelling total.",
+   "conditions": [
+    "The signed reduction and the absolute sum of nonzero field values are both nonzero."
+   ],
+   "steps": [
+    "Collect contributing rows for the field and check that both the signed sum and requested cut are nonzero.",
+    "Apply rounded proportional cuts in source order while tracking the remaining reduction.",
+    "Give the last contributing row the remaining cut."
+   ],
+   "formula": "Share = rounded(surplus \u00d7 abs(row) \u00f7 abs(sum of rows)). New value = rounded(old value \u2212 share).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.reduce_distributed_amount",
+     "start": 392,
+     "end": 413,
+     "anchors": [
+      "reduce_distributed_amount",
+      "_source_item_precision"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_expense_clamp_spreads_across_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-094",
+   "package": "I-GSTR3B-ISD",
+   "title": "Move the distributed expense",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_submit",
+   "statement": "Each source expense head receives the signed distributed expense opposite a separate provisional posting. The expense side uses the source row while the provisional side takes header project and center. Disabled mode produces no expense pair.",
+   "conditions": [
+    "GST Settings enables `distribute_expense_with_isd_credit`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `distribute_expense_with_isd_credit` enables these pairs."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Distribution provisional or receipt expense",
+     "credit": "Distribution expense or receipt provisional",
+     "amount": "Signed distributed expense per row",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_distributed_expense_gl_entries",
+     "start": 583,
+     "end": 604,
+     "anchors": [
+      "_distribute_expense_with_isd_credit",
+      "add_distributed_expense_gl_entries"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.get_gl_entries",
+     "start": 480,
+     "end": 481,
+     "anchors": [
+      "is_distribution_side",
+      "provisional_side"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "distribute_expense_with_isd_credit",
+     "start": 107,
+     "end": 108,
+     "anchors": [
+      "distribute_expense_with_isd_credit",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_eligible_distribution_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_against_party_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_expense_not_distributed_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-186",
+   "package": "I-GSTR3B-ISD",
+   "title": "Display bulk availability",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Show supplier and total, available and distributed tax in company currency. Display the distributed percentage to two decimals, using zero if the tax base is false.",
+   "conditions": [
+    "The purchase summary arrives."
+   ],
+   "steps": [],
+   "formula": "Displayed percent = 100 \u00d7 distributed tax \u00f7 total tax for a nonzero base.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_purchase_invoice_distribution_summary",
+     "start": 477,
+     "end": 484,
+     "anchors": [
+      "purchase_invoice",
+      "distributed_tax"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 259,
+     "end": 282,
+     "anchors": [
+      "purchase_invoice_summary",
+      "purchase_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 305,
+     "end": 310,
+     "anchors": [
+      "get_purchase_invoice_distribution_summary",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-097",
+   "package": "I-GSTR3B-ISD",
+   "title": "Transfer the reversal to expense",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_submit",
+   "statement": "Offset each row reversal on GST expense on the credit side for distributions or debit side for receipts. Post that same side to the row expense head and the opposite side back to GST expense. The two GST expense movements net to zero.",
+   "conditions": [
+    "The invoice is ineligible, has rows, is not an unregistered receipt and shares expense."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `distribute_expense_with_isd_credit` enables the transfer."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Distributor input and GST expense or recipient GST expense and item expense",
+     "credit": "Distributor GST expense and item expense or recipient input and GST expense",
+     "amount": "Signed row reversal total",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_ineligible_itc_gl_entries",
+     "start": 606,
+     "end": 619,
+     "anchors": [
+      "_distribute_expense_with_isd_credit",
+      "is_recipient_side_and_unregistered"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_ineligible_itc_gl_entries",
+     "start": 641,
+     "end": 680,
+     "anchors": [
+      "_distribute_expense_with_isd_credit",
+      "add_provisional_gl_entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.get_gl_entries",
+     "start": 480,
+     "end": 481,
+     "anchors": [
+      "is_distribution_side",
+      "provisional_side"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "distribute_expense_with_isd_credit",
+     "start": 107,
+     "end": 108,
+     "anchors": [
+      "distribute_expense_with_isd_credit",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_ineligible_distribution_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_recipient_ineligible_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-211",
+   "package": "I-GSTR3B-ISD",
+   "title": "Update gross, reversed and net credit",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "report:GSTR-3B",
+   "statement": "Goods imports, service imports, reverse charge, distributor and other credit enter `itc_avl` as IMPG, IMPS, ISRC, ISD and OTH. Statutory and other reversals enter `itc_rev` as RUL and OTH. Reclaims and place restrictions enter `itc_inelg` as RUL and OTH. For each integrated, central, state and cess amount add its signed value or zero to that row. Missing mappings or entries do nothing.",
+   "conditions": [
+    "The subcategory maps to an existing typed row."
+   ],
+   "steps": [],
+   "formula": "Net component increases by available amount minus reversal amount. Disclosure-only amounts carry multiplier zero.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "GSTR3BReport.update_inward_json",
+     "start": 218,
+     "end": 224,
+     "anchors": [
+      "update_inward_json",
+      "report_dict"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "GSTR3BReport._update_eligible_itc_section",
+     "start": 233,
+     "end": 246,
+     "anchors": [
+      "_update_eligible_itc_section",
+      "INWARD_ITC_SECTION_MAP"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 33,
+     "anchors": [
+      "INWARD_ITC_SECTION_MAP",
+      "ITC_AMOUNT_KEYS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_bill_of_entry_impg_itc_in_gstr3b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_itc_reversal_journal_entry_is_included_in_gstr_3b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_itc_reversal_journal_entry_with_others_is_included_in_gstr_3b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_isd_recipient_invoice_in_itc_available"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_ineligible_isd_recipient_invoice_nets_to_zero"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_credit_note_only_period_nets_negative"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-086",
+   "package": "I-GSTR3B-ISD",
+   "title": "Set the provisional balance",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "called-by:set_taxes_and_totals",
+   "statement": "Keep a supplied provisional account. If absent use the resolved party account in party mode or the company default otherwise. Validate the selected account as a company leaf, then round the combined header amounts to tax precision.",
+   "conditions": [
+    "The controller finishes totals."
+   ],
+   "steps": [],
+   "formula": "`isd_provisional_amount` = rounded(`total_tax` + `total_expense`).",
+   "settings": [
+    "Company `default_isd_provisional_account` supplies the company-only fallback."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.set_provisional_values",
+     "start": 440,
+     "end": 449,
+     "anchors": [
+      "default_isd_provisional_account",
+      "isd_provisional_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_grand_total_is_served_by_the_controller"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_against_party_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-249",
+   "package": "I-GSTR3B-ISD",
+   "title": "Value dispatched items",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "report:ITC-04",
+   "statement": "Join items by parent and left join Item by code. Classify fixed assets as Capital Goods and everything else as Inputs. Preserve supplier, invoice, posting, return, place, base grand total, quantity, HSN, description, treatment and component rates and amounts. Missing code takes name, missing description and location take empty strings and absent treatment becomes Not Defined. Sort document names descending.",
+   "conditions": [
+    "Submitted movements have detail rows and satisfy the shared filters."
+   ],
+   "steps": [],
+   "formula": "Rate = CGST + SGST + IGST rates. Combined cess = both cess amounts. Total tax = three GST amounts + combined cess. Total amount = taxable value + total tax.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_data.py",
+     "symbol": "ITC04Query.get_base_query_table_4",
+     "start": 25,
+     "end": 80,
+     "anchors": [
+      "get_query_with_common_filters",
+      "get_base_query_table_4"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_export.py",
+     "symbol": "TestITC04Export.test_itc_04_export"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-305",
+   "package": "I-GSTR3B-ISD",
+   "title": "Partition periods by April fiscal year",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "Sort periods by year then month. All groups everything together even across fiscal years. Otherwise identify the fiscal year by full start year and two-digit following year, subtracting one from calendar year before April. Within each fiscal year partition April-based months into monthly, quarterly, half-yearly or yearly buckets and return sorted buckets.",
+   "conditions": [
+    "The caller supplies a recognized grouping."
+   ],
+   "steps": [],
+   "formula": "Bucket = floor(((month \u2212 4) modulo 12) \u00f7 width), with widths 1, 3, 6 or 12.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "<module>",
+     "start": 25,
+     "end": 27,
+     "anchors": [
+      "DEFAULT_GROUP_BY",
+      "GROUP_BY_MONTHS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "financial_year",
+     "start": 138,
+     "end": 141,
+     "anchors": [
+      "financial_year",
+      "period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "group_periods",
+     "start": 147,
+     "end": 158,
+     "anchors": [
+      "GROUP_BY_MONTHS",
+      "financial_year"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_monthly_gives_one_group_per_period"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_quarterly_splits_on_fiscal_quarters"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_half_yearly_and_yearly_keep_the_range_together"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_groups_never_straddle_a_financial_year"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_yearly_splits_across_financial_years"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_groups_come_back_in_chronological_order"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestPeriodGrouping.test_all_clubs_every_period_into_one_group"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-060",
+   "package": "I-GSTR3B-ISD",
+   "title": "Establish ISD precision and virtual value",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "validate",
+   "statement": "Both invoices use tax row `tax_amount` precision and source `distributed_igst` precision for their respective calculations. The virtual grand total adds numeric tax and expense without another rounding step. Only ISD Distribution Invoice takes the distributor role.",
+   "conditions": [
+    "An ISD invoice initializes its precision or exposes its virtual total."
+   ],
+   "steps": [],
+   "formula": "`grand_total` = `total_tax` + `total_expense`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.grand_total",
+     "start": 42,
+     "end": 44,
+     "anchors": [
+      "set_grand_total",
+      "total_expense"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.is_distribution_side",
+     "start": 46,
+     "end": 47,
+     "anchors": [
+      "is_distribution_side",
+      "Distribution"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.setup_precision",
+     "start": 62,
+     "end": 64,
+     "anchors": [
+      "_source_item_precision",
+      "distributed_igst"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_grand_total_is_served_by_the_controller"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-210",
+   "package": "I-GSTR3B-ISD",
+   "title": "Populate inward value disclosures",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "report:GSTR-3B",
+   "statement": "Index list rows by type. Resolve the subcategory to GST for the combined composition group or NONGST otherwise and add interstate and intrastate values separately. Skip missing mappings or template entries. All other categories enter the credit routine.",
+   "conditions": [
+    "The category is composition, exempt or nil, or non-GST."
+   ],
+   "steps": [],
+   "formula": "`inter` and `intra` each accumulate their corresponding amount or zero.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "GSTR3BReport.update_inward_json",
+     "start": 218,
+     "end": 231,
+     "anchors": [
+      "_update_inward_nil_exempt_section",
+      "INWARD_NIL_EXEMPT_SECTION_MAP"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "GSTR3BReport._update_inward_nil_exempt_section",
+     "start": 248,
+     "end": 258,
+     "anchors": [
+      "_update_inward_nil_exempt_section",
+      "INWARD_NIL_EXEMPT_SECTION_MAP"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "<module>",
+     "start": 35,
+     "end": 38,
+     "anchors": [
+      "INWARD_NIL_EXEMPT_SECTION_MAP",
+      "Composition"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_gstr_3b_report"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-096",
+   "package": "I-GSTR3B-ISD",
+   "title": "Reverse ineligible input entries",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_submit",
+   "statement": "For each ineligible source row the distributor debits the input tax accounts and the recipient credits them. Only nonzero adjusted components contribute. When expense sharing is disabled, the controller offsets their sum on the provisional account using source dimensions. Otherwise it routes the offset through GST expense.",
+   "conditions": [
+    "An ineligible invoice has rows and is not an unregistered receipt."
+   ],
+   "steps": [
+    "Ignore unregistered receipts and invoices without ineligible source rows.",
+    "Resolve tax accounts by component and book each nonzero signed amount using its source row.",
+    "Accumulate each row's offset separately, retaining distinct counterpart accounts in first-seen order."
+   ],
+   "formula": null,
+   "settings": [
+    "GST Settings `distribute_expense_with_isd_credit` chooses the offset."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Distributor input tax accounts or recipient clearing account",
+     "credit": "Recipient input tax accounts or distributor clearing account",
+     "amount": "Signed component amount per row. Clearing uses provisional when sharing is disabled and GST expense otherwise.",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_ineligible_itc_gl_entries",
+     "start": 606,
+     "end": 632,
+     "anchors": [
+      "_distribute_expense_with_isd_credit",
+      "is_recipient_side_and_unregistered"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.add_ineligible_itc_gl_entries",
+     "start": 633,
+     "end": 652,
+     "anchors": [
+      "_distribute_expense_with_isd_credit",
+      "add_provisional_gl_entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.get_gl_entries",
+     "start": 480,
+     "end": 481,
+     "anchors": [
+      "is_distribution_side",
+      "provisional_side"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "distribute_expense_with_isd_credit",
+     "start": 107,
+     "end": 108,
+     "anchors": [
+      "distribute_expense_with_isd_credit",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_ineligible_distribution_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_expense_off_ineligible_routes_to_provisional"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-184",
+   "package": "I-GSTR3B-ISD",
+   "title": "Maintain bulk percentages",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Apply returned state, GSTIN, category and turnover only while the selected address still matches. Address results, row turnover edits, deletion and explicit recalculation sum numeric turnovers with zero fallback. Direct total edits recompute percentages without replacing that total.",
+   "conditions": [
+    "A branch address, turnover, row set or total changes."
+   ],
+   "steps": [],
+   "formula": "Branch percentage = 100 \u00d7 numeric branch amount \u00f7 numeric total, or zero for zero total.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_distribution_addresses",
+     "start": 391,
+     "end": 396,
+     "anchors": [
+      "get_distribution_addresses",
+      "pi_posting_date"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 94,
+     "end": 122,
+     "anchors": [
+      "calculate_distribution_ratios",
+      "get_distribution_addresses"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 141,
+     "end": 187,
+     "anchors": [
+      "calculate_distribution_ratios",
+      "recalculate_total_turnover"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 289,
+     "end": 303,
+     "anchors": [
+      "calculate_distribution_ratios",
+      "fill_total_turnover"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 343,
+     "end": 357,
+     "anchors": [
+      "calculate_distribution_ratios",
+      "fill_total_turnover"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-145",
+   "package": "I-GSTR3B-ISD",
+   "title": "Sum earlier allocations",
+   "kind": "calculation",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "called-by:get_distribution_surplus",
+   "statement": "Join source rows by parent name and sum the five distributed taxes and expense separately with nulls contributing zero. By default limit results to matching integer eligibility. Suppressing that flag combines both pools.",
+   "conditions": [
+    "The distribution belongs to the same purchase, is submitted and has another name."
+   ],
+   "steps": [],
+   "formula": "Prior ITC = sum of component amounts across matching rows. Prior expense = sum of their distributed expenses.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "There is no explicit row lock or child parent-type filter in this aggregation."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.get_distributed_for_purchase_invoice",
+     "start": 415,
+     "end": 448,
+     "anchors": [
+      "get_distributed_for_purchase_invoice",
+      "is_ineligible_for_itc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_over_distribution_is_rejected"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_distribution_percentage_covers_every_eligibility_group"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-309",
+   "package": "I-GSTR3B-ISD",
+   "title": "Continue oversized exports on copied tabs",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "The workbook uses a maximum row number of `1_048_576`. Divide rows into successive chunks before any writes. Keep the original sheet for the first and copy its unfilled layout for each additional chunk. Suffix copies with Part and a number starting at 2 and trim the complete name to 31 characters.",
+   "conditions": [
+    "The rendered rows exceed the available sheet capacity."
+   ],
+   "steps": [
+    "Calculate the number of rows that fit below the headers.",
+    "Create each required copy from the unpopulated layout before writing any data.",
+    "Write consecutive chunks to the original and then the numbered copies."
+   ],
+   "formula": "Capacity = `EXCEL_MAX_ROW` \u2212 data start row + 1.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 23,
+     "anchors": [
+      "EXCEL_MAX_ROW",
+      "1_048_576"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "GovReturnExporter.render",
+     "start": 265,
+     "end": 269,
+     "anchors": [
+      "EXCEL_MAX_ROW",
+      "_sheets_for"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "GovReturnExporter._sheets_for",
+     "start": 279,
+     "end": 286,
+     "anchors": [
+      "copy_worksheet",
+      "_sheets_for"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestSheetRowSpill.test_overflow_continues_on_a_part_sheet"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestSheetRowSpill.test_no_part_sheet_when_everything_fits"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-217",
+   "package": "I-GSTR3B-ISD",
+   "title": "Set utility header and tax year",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "called-by:generate_excel",
+   "statement": "Write GSTIN to C5, fiscal year to G5 and calendar month name to G6. The fiscal year starts in April. Format the full start year, a hyphen and last two digits of the next year. Missing, short or nonnumeric periods leave all header cells untouched.",
+   "conditions": [
+    "The return period has at least six characters and its first two and next four parse as integers."
+   ],
+   "steps": [],
+   "formula": "Start year = calendar year for months at least 4, otherwise calendar year minus one.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The month-name lookup is outside numeric conversion handling."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "<module>",
+     "start": 341,
+     "end": 345,
+     "anchors": [
+      "ClassVar",
+      "Header"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "<module>",
+     "start": 370,
+     "end": 374,
+     "anchors": [
+      "HEADER_COLUMNS",
+      "ClassVar"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "GSTR3BExcelExporter._set_header_info",
+     "start": 459,
+     "end": 476,
+     "anchors": [
+      "_set_header_info",
+      "_get_fiscal_year"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "GSTR3BExcelExporter._get_fiscal_year",
+     "start": 478,
+     "end": 486,
+     "anchors": [
+      "fiscal_year_start",
+      "_get_fiscal_year"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-163",
+   "package": "I-GSTR3B-ISD",
+   "title": "Post the recipient on submission",
+   "kind": "posting",
+   "applies_to": [
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "on_submit",
+   "statement": "Submission sends the recipient rows to the ledger service without merging. An empty set produces no posting.",
+   "conditions": [
+    "The recipient submits and the shared builder returns ledger rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Receipt components",
+     "credit": "Receipt offset",
+     "amount": "Signed amounts from the shared ledger builder",
+     "reversal": "Cancellation reverses the voucher entries."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.py",
+     "symbol": "ISDRecipientInvoice.on_submit",
+     "start": 53,
+     "end": 54,
+     "anchors": [
+      "make_gl_entries",
+      "on_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.make_gl_entries",
+     "start": 467,
+     "end": 472,
+     "anchors": [
+      "_make_gl_entries",
+      "make_gl_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_manual_recipient_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_recipient_cancel_reverses_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-326",
+   "package": "I-GSTR3B-ISD",
+   "title": "Project deduction and collection fields",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "TDS uses `gstin_deductor`, `deductor_name`, raw `month` and `amt_ded`. TCS uses operator `etin`, resolved name, source month, gross `sup_val` and net `tx_val`. Both take integrated, central and state amounts from `iamt`, `camt` and `samt`.",
+   "conditions": [
+    "A TDS or TCS record is exported."
+   ],
+   "steps": [],
+   "formula": "Returned supplies = round(numeric gross \u2212 numeric net, 2).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "supplies_returned",
+     "start": 336,
+     "end": 337,
+     "anchors": [
+      "supplies_returned",
+      "TCS_TAXABLE_VALUE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 455,
+     "end": 474,
+     "anchors": [
+      "supplies_returned",
+      "TCS_TAXABLE_VALUE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 46,
+     "end": 46,
+     "anchors": [
+      "SOURCE_PERIOD",
+      "_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 143,
+     "end": 161,
+     "anchors": [
+      "TCS_TAXABLE_VALUE",
+      "DEDUCTION_MONTH"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_tcs_computed_and_group_fields"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_tcs_period_follows_the_month_the_record_came_from"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR3B-ISD-174",
+   "package": "I-GSTR3B-ISD",
+   "title": "Constrain ISD pickers",
+   "kind": "permission",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Limit parties to internal customers or suppliers and tax accounts to populated input choices. Clearing, expense and cost center links use company leaves. Original-note pickers require submitted ordinary company invoices. Distributor purchase choices require submitted company purchases with ISD applicability and no place restriction. Recipient references require submitted distributions with inverted GSTINs.",
+   "conditions": [
+    "The browser sets link queries."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 10,
+     "anchors": [
+      "india_compliance",
+      "get_user_default"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 14,
+     "anchors": [
+      "india_compliance",
+      "get_user_default"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 455,
+     "end": 506,
+     "anchors": [
+      "isd_distribution_invoice_reference",
+      "isd_provisional_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-118",
+   "package": "I-GSTR3B-ISD",
+   "title": "List address turnover candidates",
+   "kind": "report",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.isd.get_distribution_addresses",
+   "statement": "The query optionally restricts address by name. It left joins company turnover by GST state with null states treated as empty and inclusive overlap with the previous fiscal year of the given date. It returns address name, GSTIN, state, category, amount defaulting to zero and both period bounds.",
+   "conditions": [
+    "The dynamic link matches party type and name and the address category is not ISD."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "No disabled-address filter or distinct projection appears here."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_distribution_addresses",
+     "start": 403,
+     "end": 437,
+     "anchors": [
+      "get_relevant_period",
+      "ISD_GST_CATEGORY"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/turnover_record/turnover_record.py",
+     "symbol": "<module>",
+     "start": 56,
+     "end": 62,
+     "anchors": [
+      "get_relevant_period",
+      "get_fiscal_year"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-346",
+   "package": "I-GSTR3B-ISD",
+   "title": "Resolve configured input and output accounts",
+   "kind": "defaulting",
+   "applies_to": [
+    "Bill of Entry",
+    "GSTR 3B Report",
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "called-by:get_gst_accounts_by_type",
+   "statement": "The service searches cached GST Settings in stored order by company and account type. It returns the first matching row's central, state, integrated, cess and quantity cess account values, including empty fields. These lookups require a matching row.",
+   "conditions": [
+    "The bill or distributor controllers require Input accounts or the outward advance calculation requests Output accounts."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `gst_accounts` supplies the ordered account rows."
+   ],
+   "errors": [
+    "A missing company causes a request to select one.",
+    "The ISD account lookup denies callers without company permission.",
+    "A missing matching configuration identifies the company and required account type."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.validate_taxes",
+     "start": 208,
+     "end": 208,
+     "anchors": [
+      "get_gst_accounts_by_type",
+      "input_accounts"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.validate_gst_tax_rows",
+     "start": 337,
+     "end": 338,
+     "anchors": [
+      "get_input_gst_accounts",
+      "valid_accounts"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_input_gst_accounts",
+     "start": 252,
+     "end": 255,
+     "anchors": [
+      "get_gst_accounts_by_type",
+      "get_input_gst_accounts"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_outward_data.py",
+     "symbol": "GSTR3BOutwardInvoices.get_advance_adjustment_invoices",
+     "start": 160,
+     "end": 162,
+     "anchors": [
+      "get_advance_adjustment_invoices",
+      "get_gst_accounts_by_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 785,
+     "end": 815,
+     "anchors": [
+      "enable_reverse_charge_in_sales",
+      "get_gst_accounts_by_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-077",
+   "package": "I-GSTR3B-ISD",
+   "title": "Collect invalid expense heads",
+   "kind": "validation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "validate",
+   "statement": "Every source row must have a valid company leaf expense account. Validation collects account errors before stopping. When disabled this check is skipped.",
+   "conditions": [
+    "GST Settings enables `distribute_expense_with_isd_credit`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `distribute_expense_with_isd_credit` gates expense validation."
+   ],
+   "errors": [
+    "Any invalid expense heads stop the document with row indices and accounts."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.validate_expense_heads",
+     "start": 245,
+     "end": 261,
+     "anchors": [
+      "distribute_expense_with_isd_credit",
+      "validate_expense_heads"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "distribute_expense_with_isd_credit",
+     "start": 107,
+     "end": 108,
+     "anchors": [
+      "distribute_expense_with_isd_credit",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_expense_head_validations"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_expense_not_distributed_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-338",
+   "package": "I-GSTR3B-ISD",
+   "title": "Append a formatted report sheet",
+   "kind": "report",
+   "applies_to": [
+    "GST Return Export",
+    "GSTR 3B Report"
+   ],
+   "trigger": "called-by:generate_excel",
+   "statement": "Start row and column counters at one. Apply any default style overrides and create the sheet, then emit filters, merged headings, headers and data in that order. Skip empty blocks. Remember the first data row and advance after each parsed row. Nonempty data enables totals by default and comparison formatting whether or not totals are requested.",
+   "conditions": [
+    "A caller supplies headers, rows and optional presentation choices."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The style defaults are mutable class attributes and can persist across sheets."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/exporter.py",
+     "symbol": "ExcelExporter.create_sheet",
+     "start": 50,
+     "end": 63,
+     "anchors": [
+      "merged_headers",
+      "create_sheet"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/exporter.py",
+     "symbol": "Worksheet.__init__",
+     "start": 148,
+     "end": 150,
+     "anchors": [
+      "column_dimension",
+      "row_dimension"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/exporter.py",
+     "symbol": "Worksheet.create",
+     "start": 152,
+     "end": 183,
+     "anchors": [
+      "apply_conditional_formatting",
+      "default_header_format"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/exporter.py",
+     "symbol": "Worksheet.add_data",
+     "start": 206,
+     "end": 219,
+     "anchors": [
+      "row_dimension",
+      "apply_format"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-013",
+   "package": "I-GSTR3B-ISD",
+   "title": "Require a purchase line reference",
+   "kind": "validation",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "validate",
+   "statement": "Every item must carry the purchase detail key `pi_detail`. The presence of a purchase header alone does not satisfy this check.",
+   "conditions": [
+    "The bill contains item rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A blank detail stops validation and identifies the row needing a Purchase Invoice Item."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.validate_purchase_invoice",
+     "start": 155,
+     "end": 156,
+     "anchors": [
+      "validate_purchase_invoice",
+      "purchase_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.validate_purchase_invoice",
+     "start": 188,
+     "end": 197,
+     "anchors": [
+      "pi_item_names",
+      "pi_detail"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-222",
+   "package": "I-GSTR3B-ISD",
+   "title": "Select the inward population",
+   "kind": "report",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "report:GSTR-3B",
+   "statement": "Prepare purchase, customs, journal and ISD parent and child sources with cached GST Settings. The ITC Claim Period filter uses all months in the inclusive range for purchases, customs and ISD receipts, swapping reversed bounds. Null claim periods compare as empty. Journals and other modes use the posting date interval.",
+   "conditions": [
+    "The document is submitted, belongs to the requested company and matches any supplied company GSTIN."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The report `filter_by` selects claim period instead of posting date for supported types."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardQuery.__init__",
+     "start": 225,
+     "end": 234,
+     "anchors": [
+      "JE_ACCOUNT",
+      "__init__"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardQuery.apply_itc_period_filter",
+     "start": 236,
+     "end": 243,
+     "anchors": [
+      "_apply_itc_period_filter",
+      "apply_itc_period_filter"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardQuery.get_query_with_common_filters",
+     "start": 428,
+     "end": 439,
+     "anchors": [
+      "get_query_with_common_filters",
+      "apply_itc_period_filter"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.__init__",
+     "start": 443,
+     "end": 445,
+     "anchors": [
+      "get_cached_doc",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "<module>",
+     "start": 32,
+     "end": 33,
+     "anchors": [
+      "SUPPORTED_TABLE_NAMES",
+      "SUPPORTED_DOCTYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "<module>",
+     "start": 179,
+     "end": 187,
+     "anchors": [
+      "get_periods_between_dates",
+      "SUPPORTED_TABLE_NAMES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1467,
+     "end": 1479,
+     "anchors": [
+      "get_periods_between_dates",
+      "get_first_day"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_apply_period_filter_uses_full_itc_period_range"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_get_periods_between_date"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-080",
+   "package": "I-GSTR3B-ISD",
+   "title": "Clear tax rows for an unregistered recipient",
+   "kind": "state",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "validate",
+   "statement": "The controller empties taxes, sets totals and provisional values and returns before checking missing accounts, building tax rows or checking interstate types. Distributors always follow the regular path. With GSTIN present and address absent the recipient also follows that path.",
+   "conditions": [
+    "This is a receipt with no company GSTIN or a company address categorized Unregistered."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.is_recipient_side_and_unregistered",
+     "start": 49,
+     "end": 60,
+     "anchors": [
+      "is_recipient_side_and_unregistered",
+      "is_distribution_side"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.set_taxes_and_totals",
+     "start": 315,
+     "end": 325,
+     "anchors": [
+      "is_recipient_side_and_unregistered",
+      "validate_missing_gst_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_unregistered_recipient_books_taxes_to_gst_expense"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_unregistered_recipient_expenses_tax_when_expense_not_distributed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-087",
+   "package": "I-GSTR3B-ISD",
+   "title": "Reverse both ISD voucher types",
+   "kind": "state",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_cancel",
+   "statement": "The controller exempts GL Entry and Payment Ledger Entry links, then requests reversal by document type and name. Other linked types remain subject to framework controls.",
+   "conditions": [
+    "An invoice reaches cancellation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_cancel_reverses_gl_entries"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_recipient_cancel_reverses_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-111",
+   "package": "I-GSTR3B-ISD",
+   "title": "Supply input account choices",
+   "kind": "permission",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.isd.get_input_gst_accounts",
+   "statement": "After a company document permission check the endpoint returns that company\u2019s Input GST account mapping.",
+   "conditions": [
+    "The user may access the named company."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An inaccessible company prevents return of the account list."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_input_gst_accounts",
+     "start": 252,
+     "end": 255,
+     "anchors": [
+      "get_gst_accounts_by_type",
+      "get_input_gst_accounts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-261",
+   "package": "I-GSTR3B-ISD",
+   "title": "Format each mapped record",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "report:ITC-04",
+   "statement": "Iterate the declared mapping, reversing it for portal output and applying direction-specific formatters. Preserve zero and omit other empty values. Ignore incoming flag. Round to two decimals only when the destination key is `txval`, `tx_i`, `tx_c`, `tx_s`, `tx_cs` or `qty`. Unmapped fields do not pass through.",
+   "conditions": [
+    "The mapper converts a list of invoices or items."
+   ],
+   "steps": [
+    "Use the declared direction of the map for incoming data and invert it for outgoing data.",
+    "Apply the formatter for each mapped field and retain zero while omitting other empty values.",
+    "Round only the designated destination fields."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "ITC04DataMapper.__init__",
+     "start": 26,
+     "end": 44,
+     "anchors": [
+      "DEFAULT_ITEM_AMOUNTS",
+      "ITC04_ItemField"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "ITC04DataMapper.convert_to_gov_data_format",
+     "start": 52,
+     "end": 58,
+     "anchors": [
+      "convert_to_gov_data_format",
+      "format_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_json_map.py",
+     "symbol": "ITC04DataMapper.format_item_for_gov",
+     "start": 60,
+     "end": 61,
+     "anchors": [
+      "format_item_for_gov",
+      "format_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/itc04.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 38,
+     "anchors": [
+      "ORIGINAL_CHALLAN_NUMBER",
+      "JOB_WORK_CHALLAN_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_mapper_utils.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 91,
+     "anchors": [
+      "value_formatters_for_internal",
+      "value_formatters_for_gov"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_json_map.py",
+     "symbol": "TestFGReceived.test_convert_to_gov_data_format"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_json_map.py",
+     "symbol": "TestRMSent.test_convert_to_gov_data_format"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-130",
+   "package": "I-GSTR3B-ISD",
+   "title": "Remove the distribution from purchase progress",
+   "kind": "state",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "on_cancel",
+   "statement": "The shared controller reverses the voucher. The distribution then updates purchase progress with the current invoice explicitly excluded.",
+   "conditions": [
+    "Distribution cancellation runs."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.on_cancel",
+     "start": 70,
+     "end": 72,
+     "anchors": [
+      "sync_distribution_percentage",
+      "include_current"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_cancel",
+     "start": 452,
+     "end": 454,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_cancel_reverses_gl_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-325",
+   "package": "I-GSTR3B-ISD",
+   "title": "Choose supplier ISD and customs columns",
+   "kind": "report",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "Only `isd_docty` equal to ISDCN fills credit-note number and date. Other types use invoice columns for `docnum` and `docdt`. Keep `itc_elg` and underlying `oinvnum` and `oinvdt` and use the dedicated `cess` key. Imports use `refdt`, `portcd`, `benum`, `bedt` and `amd` with taxable value, integrated tax and ordinary cess.",
+   "conditions": [
+    "A distributor or import document is rendered."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "isd_column",
+     "start": 340,
+     "end": 342,
+     "anchors": [
+      "credit_note",
+      "isd_column"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "isd_column.computed",
+     "start": 343,
+     "end": 345,
+     "anchors": [
+      "ISD_DOC_TYPE",
+      "credit_note"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "isd_column",
+     "start": 347,
+     "end": 348,
+     "anchors": [
+      "credit_note",
+      "__name__"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 410,
+     "end": 430,
+     "anchors": [
+      "ORIGINAL_INVOICE_NUMBER",
+      "ORIGINAL_INVOICE_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 125,
+     "end": 141,
+     "anchors": [
+      "ORIGINAL_INVOICE_NUMBER",
+      "ORIGINAL_INVOICE_DATE"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_isd_document_routing"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_impgsez_supplier_from_sgstin"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-099",
+   "package": "I-GSTR3B-ISD",
+   "title": "Report component discrepancies together",
+   "kind": "validation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item"
+   ],
+   "trigger": "called-by:throw_row_table",
+   "statement": "The validator converts the heading row and every data cell to text and raises one table-form validation error. Empty input returns silently.",
+   "conditions": [
+    "A caller supplies a nonempty list of failing rows."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A populated discrepancy table stops processing with the caller\u2019s title, columns and all reported rows."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "throw_row_table",
+     "start": 61,
+     "end": 66,
+     "anchors": [
+      "throw_row_table",
+      "raise_exception"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_reference_mismatch_rejected"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-183",
+   "package": "I-GSTR3B-ISD",
+   "title": "Prefill bulk branches",
+   "kind": "defaulting",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Default posting to today and party mode off. Party mode shows type and party, defaulted to Company and the purchase company with internal filters for other types. Require a linked address. Fetch company branches for the selected date and replace the grid only on a new period with results, then refresh totals and shares.",
+   "conditions": [
+    "The bulk purchase dialog opens or posting date changes."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_distribution_addresses",
+     "start": 391,
+     "end": 396,
+     "anchors": [
+      "get_distribution_addresses",
+      "pi_posting_date"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 95,
+     "anchors": [
+      "show_isd_invoice_distribution_dialog",
+      "purchase_invoice_summary"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 314,
+     "end": 341,
+     "anchors": [
+      "calculate_distribution_ratios",
+      "get_distribution_addresses"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 359,
+     "end": 359,
+     "anchors": [
+      "fetch_and_prefill_grid"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-293",
+   "package": "I-GSTR3B-ISD",
+   "title": "Invalidate and rebuild the month cache",
+   "kind": "state",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_and_store_summary",
+   "statement": "Raw writes under a per-log file lock clear `section_summary`. Raw reads return null for a missing log and otherwise use the same lock. Store a computed summary as JSON only if its sections are nonempty, suppressing modification-time changes. Empty sections return null even with credit cards.",
+   "conditions": [
+    "A raw payload is replaced or a summary is requested."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The read and subsequent summary update do not share one continuous lock."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/return_adapters.py",
+     "symbol": "ReturnAdapter.build_and_store_summary",
+     "start": 141,
+     "end": 155,
+     "anchors": [
+      "build_and_store_summary",
+      "compute_summary"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "<module>",
+     "start": 347,
+     "end": 366,
+     "anchors": [
+      "store_raw_return_data",
+      "get_raw_return_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_returns_export.py",
+     "symbol": "TestComputeSummary2B.test_build_and_store_then_get_summaries_round_trip"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_returns_export.py",
+     "symbol": "TestRawReturnDataRoundTrip.test_store_get_and_overwrite"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_returns_export.py",
+     "symbol": "TestRawReturnDataRoundTrip.test_missing_period_returns_none"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_returns_export.py",
+     "symbol": "TestRawReturnDataRoundTrip.test_new_raw_clears_cached_summary"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-041",
+   "package": "I-GSTR3B-ISD",
+   "title": "Remove ledger history on deletion",
+   "kind": "state",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "on_trash",
+   "statement": "Deleting the bill directly deletes GL Entry records with matching voucher type and number only when the switch is enabled. Otherwise this hook leaves them intact.",
+   "conditions": [
+    "Accounts Settings enables `delete_linked_ledger_entries`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `delete_linked_ledger_entries` controls physical deletion."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.on_trash",
+     "start": 108,
+     "end": 112,
+     "anchors": [
+      "delete_linked_ledger_entries",
+      "get_single_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-105",
+   "package": "I-GSTR3B-ISD",
+   "title": "Populate distribution sources",
+   "kind": "defaulting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item"
+   ],
+   "trigger": "called-by:get_source_items_from_purchase_invoice",
+   "statement": "Read purchase lines in index order. Map name to purchase line key, expense account to expense head, base net amount to total expense and the five GST amounts to their respective totals. Carry item code, name, HSN, cost center and project. An omitted eligibility filter includes both groups.",
+   "conditions": [
+    "The parent purchase matches and any supplied eligibility value matches after integer conversion."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "_get_source_items_from_purchase_invoice",
+     "start": 167,
+     "end": 194,
+     "anchors": [
+      "_get_source_items_from_purchase_invoice",
+      "is_ineligible_for_itc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDBulkDistribution.test_one_draft_per_row_carrying_its_own_source_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-001",
+   "package": "I-GSTR3B-ISD",
+   "title": "Expose the unpaid amount",
+   "kind": "state",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "onload",
+   "statement": "The server adds `outstanding_amount` to the load response only for status 1. Draft and cancelled bills receive no balance from this hook.",
+   "conditions": [
+    "The bill has submitted status."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.onload",
+     "start": 43,
+     "end": 47,
+     "anchors": [
+      "outstanding_amount",
+      "set_onload"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_pay_bill_of_entry_in_parts"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_cancel_and_amend_paid_bill_of_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-231",
+   "package": "I-GSTR3B-ISD",
+   "title": "Disclose imports and ISD credit gross",
+   "kind": "report",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "report:GSTR-3B",
+   "statement": "Always classify it as available, using goods imports for customs and Input Service Distributor for receipts. When its ineligibility flag is true also reverse it. Reversal uses Others only for that exact reason and the rules 42 and 43 and section 17(5) group otherwise.",
+   "conditions": [
+    "The row is from a customs bill or distributor receipt."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 104,
+     "anchors": [
+      "set_for_itc_available_boe",
+      "is_itc_available_for_boe"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "<module>",
+     "start": 121,
+     "end": 130,
+     "anchors": [
+      "set_for_itc_available_isd",
+      "is_itc_available_for_isd"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BCategoryConditions.is_itc_available_for_boe",
+     "start": 172,
+     "end": 173,
+     "anchors": [
+      "is_itc_available_for_boe",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BCategoryConditions.is_itc_reversed_for_boe",
+     "start": 175,
+     "end": 176,
+     "anchors": [
+      "is_itc_reversed_for_boe",
+      "is_ineligible_for_itc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BCategoryConditions.is_itc_available_for_isd",
+     "start": 178,
+     "end": 179,
+     "anchors": [
+      "is_itc_available_for_isd",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BCategoryConditions.is_itc_reversed_for_isd",
+     "start": 181,
+     "end": 182,
+     "anchors": [
+      "is_itc_reversed_for_isd",
+      "is_ineligible_for_itc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BSubcategory.set_for_itc_available_boe",
+     "start": 211,
+     "end": 212,
+     "anchors": [
+      "set_for_itc_available_boe",
+      "invoice_sub_category"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BSubcategory.set_for_itc_reclaimed",
+     "start": 214,
+     "end": 215,
+     "anchors": [
+      "set_for_itc_reclaimed",
+      "invoice_sub_category"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BSubcategory.set_for_itc_available_isd",
+     "start": 217,
+     "end": 218,
+     "anchors": [
+      "set_for_itc_available_isd",
+      "invoice_sub_category"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BSubcategory.set_for_itc_reversed",
+     "start": 201,
+     "end": 206,
+     "anchors": [
+      "set_for_itc_reversed",
+      "invoice_sub_category"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_bill_of_entry_impg_itc_in_gstr3b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_isd_recipient_invoice_in_itc_available"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_ineligible_isd_recipient_invoice_nets_to_zero"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-168",
+   "package": "I-GSTR3B-ISD",
+   "title": "Check referenced distribution status",
+   "kind": "validation",
+   "applies_to": [
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Retrieve the source\u2019s status, company and party registrations and credit-note flag. A submitted distribution is mandatory for a linked receipt.",
+   "conditions": [
+    "A local distribution reference is present."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing distribution or status other than 1 reports an unsubmitted source."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.py",
+     "symbol": "ISDRecipientInvoice.validate_reference_distribution_invoice",
+     "start": 174,
+     "end": 183,
+     "anchors": [
+      "is_credit_note",
+      "company_gstin"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_reference_mismatch_rejected"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-324",
+   "package": "I-GSTR3B-ISD",
+   "title": "Map supplier invoice and note columns",
+   "kind": "report",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "Read filing status, date, period, return filing and cancellation from `cfs`, `fldtr1`, `flprdr1`, `cfs3b` and `dtcancel`. Documents use `inum`, `inv_typ`, `idt` and `val`. Notes use `ntty`, `nt_num` and `nt_dt` with `inv_typ` as supply type. Use `aspd` for related period, `atyp` for amendment, `rchrg` for reverse charge and `pos` for state. Originals use `oinum` and `oidt` including ECOA, or `ont_num` and `ont_dt` with the current note type. Rate, taxable value and taxes use `rt`, `txval`, `iamt`, `camt`, `samt` and `csamt`.",
+   "conditions": [
+    "An ordinary or amended supplier sheet is filled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 367,
+     "end": 410,
+     "anchors": [
+      "GSTR_1_FILING_STATUS",
+      "GSTR_1_FILING_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 431,
+     "end": 447,
+     "anchors": [
+      "ORIGINAL_NOTE_NUMBER",
+      "ORIGINAL_DOC_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 450,
+     "end": 454,
+     "anchors": [
+      "ORIGINAL_DOC_NUMBER",
+      "ORIGINAL_DOC_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 89,
+     "end": 124,
+     "anchors": [
+      "GSTR_1_FILING_STATUS",
+      "ORIGINAL_NOTE_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 152,
+     "end": 161,
+     "anchors": [
+      "TAXABLE_VALUE",
+      "ITEM_DETAILS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_item_rows_total_and_separator"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_b2ba_amendment_columns"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2AExport.test_cdnr_reads_the_gov_cdn_key"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-335",
+   "package": "I-GSTR3B-ISD",
+   "title": "Download when a build becomes available",
+   "kind": "integration",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "client",
+   "statement": "Show the file name and, when supplied, relative build time. POST the returned request parameters to `download_export_file`. An error suppresses the request.",
+   "conditions": [
+    "The browser receives an export event or a reusable result."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A failure event shows a red alert containing the server error."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.js",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 9,
+     "anchors": [
+      "gst_return_export_ready",
+      "gst_return_export"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.js",
+     "symbol": "<module>",
+     "start": 116,
+     "end": 131,
+     "anchors": [
+      "download_export_file",
+      "on_export_ready"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-043",
+   "package": "I-GSTR3B-ISD",
+   "title": "Group selected stock references",
+   "kind": "report",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "called-by:get_items_for_landed_cost_voucher",
+   "statement": "The bill retrieves stock-update flags by distinct purchase name and complete invoice rows by distinct detail key. It groups rows by actual parent, attaching that parent\u2019s flag and retaining retrieval order within each group.",
+   "conditions": [
+    "The mapper needs stock references for the bill items."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "get_purchase_invoice_details",
+     "start": 735,
+     "end": 763,
+     "anchors": [
+      "get_purchase_invoice_details",
+      "purchase_invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-214",
+   "package": "I-GSTR3B-ISD",
+   "title": "Download the populated workbook",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR 3B Report"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gstr_3b_report.gstr_3b_report.download_gstr3b_as_excel",
+   "statement": "Parse stored JSON, construct the spreadsheet exporter and generate the file with the common GSTIN, compact period and year basename.",
+   "conditions": [
+    "The report passes the shared access and output checks."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "get_file_name",
+     "start": 293,
+     "end": 294,
+     "anchors": [
+      "month_or_quarter",
+      "get_file_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/gstr_3b_report.py",
+     "symbol": "download_gstr3b_as_excel",
+     "start": 306,
+     "end": 312,
+     "anchors": [
+      "download_gstr3b_as_excel",
+      "generate_excel"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_3b_report/test_gstr_3b_report.py",
+     "symbol": "TestGSTR3BReport.test_excel_download_uses_shared_file_name"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-138",
+   "package": "I-GSTR3B-ISD",
+   "title": "Validate reversal link direction",
+   "kind": "validation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Only a credit note may link to an original and it cannot link to itself. If both conditions pass the controller checks for another credit note. An absent reference skips these checks.",
+   "conditions": [
+    "Either invoice supplies `credit_note_against`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An ordinary distribution with a reference is rejected because the link requires a credit note.",
+    "A distribution referencing itself is rejected as its own reversal.",
+    "A regular receipt with an original reference is rejected because the link requires a credit note.",
+    "A receipt referencing itself is rejected as its own reversal."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "ISDDistributionInvoice.validate_credit_note_against",
+     "start": 160,
+     "end": 170,
+     "anchors": [
+      "validate_credit_note_against",
+      "validate_single_credit_note"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.py",
+     "symbol": "ISDRecipientInvoice.validate_credit_note_against",
+     "start": 88,
+     "end": 98,
+     "anchors": [
+      "validate_credit_note_against",
+      "validate_single_credit_note"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_only_one_credit_note_per_distribution"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_credit_note_against_is_validated"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_only_one_credit_note_per_recipient_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-156",
+   "package": "I-GSTR3B-ISD",
+   "title": "Authorize receipt mapping",
+   "kind": "permission",
+   "applies_to": [
+    "ISD Distribution Invoice"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.isd_distribution_invoice.isd_distribution_invoice.create_isd_recipient_invoice",
+   "statement": "Check read access to the named distributor invoice and creation rights on the recipient type before returning a mapped document.",
+   "conditions": [
+    "The caller requests a recipient from a distribution."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A denied distribution read check blocks mapping.",
+    "Missing recipient creation rights block mapping."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py",
+     "symbol": "create_isd_recipient_invoice",
+     "start": 565,
+     "end": 570,
+     "anchors": [
+      "create_isd_recipient_invoice",
+      "_map_isd_recipient_invoice"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_against_party_recipient_invoice_is_created"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-257",
+   "package": "I-GSTR3B-ISD",
+   "title": "Combine job-work tables",
+   "kind": "report",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "For each table concatenate stock entries before subcontract receipts. Convert incoming rows into FG Received and dispatches into RM Sent. Set `has_invalid_data` if any incoming row lacks an original challan, even when those rows are omitted from converted results.",
+   "conditions": [
+    "The movement queries have run."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_export.py",
+     "symbol": "get_data",
+     "start": 80,
+     "end": 99,
+     "anchors": [
+      "get_query_table_5A_se",
+      "get_query_table_5A_sr"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/itc04.py",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 15,
+     "anchors": [
+      "FG_RECEIVED",
+      "RM_SENT"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_export.py",
+     "symbol": "TestITC04Export.test_itc_04_export"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_export.py",
+     "symbol": "TestITC04Export.test_table_5a_lists_raw_material_returned_by_job_worker"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-187",
+   "package": "I-GSTR3B-ISD",
+   "title": "Refresh recipient credit editing",
+   "kind": "state",
+   "applies_to": [
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Setup installs claim period search and posting date changes refresh the claim. Refresh uses the linked distribution for reconciliation or the external number otherwise. Eligibility changes relabel totals. Every boot-defined distributed component, expense, row removal or addition triggers receipt recalculation. Addition first applies default expense heads.",
+   "conditions": [
+    "The recipient form handles matching or source edits."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 7,
+     "anchors": [
+      "setup_itc_claim_period_query",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 22,
+     "anchors": [
+      "isd_distribution_invoice_reference",
+      "external_isd_invoice_number"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 36,
+     "anchors": [
+      "update_itc_claim_period",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 67,
+     "end": 69,
+     "anchors": [
+      "is_ineligible_for_itc",
+      "isd_controller"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 85,
+     "end": 106,
+     "anchors": [
+      "set_default_expense_head",
+      "distributed_expense"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-313",
+   "package": "I-GSTR3B-ISD",
+   "title": "Route credit documents to workbook tabs",
+   "kind": "report",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "Use `docdata` for ordinary B2B, amended B2BA, note CDNR and CDNRA, operator ECOM and ECOMA, ISD and ISDA and both import categories. Split IMPG and IMPGSEZ to their A-suffixed tabs only for `isamd` equal to Y. Nested `itcrev` feeds the two invoice reversal and DNR and DNRA note tabs. Top-level `docRejdata` feeds rejected variants for all nonimport categories. Render only populated sources with two-decimal numeric display.",
+   "conditions": [
+    "The credit template receives raw data."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 80,
+     "end": 82,
+     "anchors": [
+      "gstr2b_excel_template_v1",
+      "NUMBER_FORMAT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "<module>",
+     "start": 174,
+     "end": 200,
+     "anchors": [
+      "ITC_REVERSAL",
+      "DOC_REJECTED"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py",
+     "symbol": "GSTR2BExporter.fill",
+     "start": 256,
+     "end": 273,
+     "anchors": [
+      "as_section_dict",
+      "raw_sections"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 167,
+     "end": 171,
+     "anchors": [
+      "DOC_REJECTED",
+      "ITC_REVERSAL"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 225,
+     "end": 231,
+     "anchors": [
+      "ICEGATE_REF_DATE",
+      "BOE_NUMBER"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_export_coverage.py",
+     "symbol": "TestTemplateCoverage.test_every_sheet_is_listed"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2BExport.test_all_template_sheets_retained"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2BExport.test_matches_golden_workbook"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2BExport.test_import_amendment_split"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2BExport.test_impgsez_amendment_split"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2BExport.test_itc_reversal_sums_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-025",
+   "package": "I-GSTR3B-ISD",
+   "title": "Authorize item retrieval",
+   "kind": "permission",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.bill_of_entry.bill_of_entry.BillofEntry.get_items_from_purchase_invoice",
+   "statement": "The item endpoint checks draft status first. An empty purchase selection then produces a notice and no change. With purchases selected it requires write access to Bill of Entry and read access to Purchase Invoice.",
+   "conditions": [
+    "The caller requests purchase items for a bill."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A status other than 0 reports that fetching is limited to drafts.",
+    "An empty selection stops retrieval with a notice that no purchase invoices were chosen.",
+    "Missing bill write access denies the operation.",
+    "Missing purchase read access denies the operation."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.get_items_from_purchase_invoice",
+     "start": 405,
+     "end": 416,
+     "anchors": [
+      "get_items_from_purchase_invoice",
+      "purchase_invoices"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_get_items_keeps_existing_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-306",
+   "package": "I-GSTR3B-ISD",
+   "title": "Name a workbook",
+   "kind": "naming",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:build_export",
+   "statement": "Uppercase the internal type and add a hyphen after GSTR. Join this display label, GSTIN and period span with hyphens and append the xlsx extension. The span is one month or the first and last months joined by underscore.",
+   "conditions": [
+    "A workbook group has at least one period."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "return_label",
+     "start": 161,
+     "end": 162,
+     "anchors": [
+      "return_label",
+      "return_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "workbook_name",
+     "start": 165,
+     "end": 168,
+     "anchors": [
+      "workbook_name",
+      "return_label"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestGSTR2BExport.test_multi_period_merges_and_names_file"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestExportReuse.test_endpoint_name_matches_built_name"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-255",
+   "package": "I-GSTR3B-ISD",
+   "title": "Return a job-work JSON package",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.itc_04.itc_04_export.download_itc_04_json",
+   "statement": "Parse filters and derive the period before gathering data. Remove the invalid-data marker, normalize grouped dictionaries to ordered value lists and convert sections to portal format. Return data containing `gstin` and `fp`, a separate invalid-data flag and a JSON filename joining ITC-04-Gov, GSTIN and period with hyphens.",
+   "conditions": [
+    "The caller has export rights on GST Job Work Stock Movement."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing export access prevents generation."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_export.py",
+     "symbol": "download_itc_04_json",
+     "start": 20,
+     "end": 43,
+     "anchors": [
+      "convert_to_gov_data_format",
+      "download_itc_04_json"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "<module>",
+     "start": 789,
+     "end": 812,
+     "anchors": [
+      "subcategory_data",
+      "normalize_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_export.py",
+     "symbol": "TestITC04Export.test_itc_04_export"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/test_itc_04_export.py",
+     "symbol": "TestITC04Export.test_table_5a_lists_raw_material_returned_by_job_worker"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-088",
+   "package": "I-GSTR3B-ISD",
+   "title": "Clean up ISD ledger references",
+   "kind": "state",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "on_trash",
+   "statement": "Remove repost and unreconcile references first. Only when linked-ledger deletion is enabled does the controller delete both general and payment ledger entries matching voucher type and number.",
+   "conditions": [
+    "An ISD invoice is deleted."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `delete_linked_ledger_entries` enables physical deletion."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.on_trash",
+     "start": 457,
+     "end": 465,
+     "anchors": [
+      "_remove_references_in_repost_doctypes",
+      "_remove_references_in_unreconcile"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-021",
+   "package": "I-GSTR3B-ISD",
+   "title": "Require an IGST row",
+   "kind": "validation",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "validate",
+   "statement": "The set of charge account heads must include the configured input IGST account. This membership check imposes no minimum tax amount.",
+   "conditions": [
+    "The bill has completed its charge checks."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If absent, the user is told which integrated tax account must be present."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.validate_taxes",
+     "start": 276,
+     "end": 279,
+     "anchors": [
+      "input_accounts",
+      "igst_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_non_input_gst_account_in_boe"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-079",
+   "package": "I-GSTR3B-ISD",
+   "title": "Classify and check existing tax accounts",
+   "kind": "validation",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "validate",
+   "statement": "After precision setup, existing rows take their type from the account map. The controller computes component balances and checks every existing account against the company input accounts excluding nulls, even before unregistered handling.",
+   "conditions": [
+    "The server prepares tax totals on either invoice."
+   ],
+   "steps": [
+    "Initialize precision, identify the tax types of existing accounts and derive component balances.",
+    "Check every supplied account against the populated company input set before any unregistered handling."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Accounts outside the input set stop validation with a list of rows and accounts.",
+    "Denied company permission prevents input account retrieval."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.set_taxes_and_totals",
+     "start": 309,
+     "end": 314,
+     "anchors": [
+      "validate_gst_tax_rows",
+      "set_taxes_and_totals"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.set_gst_tax_type",
+     "start": 327,
+     "end": 333,
+     "anchors": [
+      "get_gst_account_gst_tax_type_map",
+      "gst_tax_account_map"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.validate_gst_tax_rows",
+     "start": 335,
+     "end": 343,
+     "anchors": [
+      "get_input_gst_accounts",
+      "validate_gst_tax_rows"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_input_gst_accounts",
+     "start": 252,
+     "end": 255,
+     "anchors": [
+      "get_gst_accounts_by_type",
+      "get_input_gst_accounts"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/test_isd_distribution_invoice.py",
+     "symbol": "IntegrationTestISDDistributionInvoice.test_tax_row_validations"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/test_isd_recipient_invoice.py",
+     "symbol": "IntegrationTestISDRecipientInvoice.test_gst_account_type_validations"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-359",
+   "package": "I-GSTR3B-ISD",
+   "title": "Gate the portal sync button",
+   "kind": "validation",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "client",
+   "statement": "The browser checks API availability before testing the selection. After both checks it requests status and opens the dialog, defaulting to an empty month list if necessary.",
+   "conditions": [
+    "The user requests synchronization from the export form."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `enable_api` must be on with either `api_secret` or the boot indication `ic_api_enabled_from_conf`."
+   ],
+   "errors": [
+    "An unavailable API prompts the user to enable portal access.",
+    "Missing filters require company, registration, return and interval selection."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.js",
+     "symbol": "<module>",
+     "start": 226,
+     "end": 236,
+     "anchors": [
+      "fetch_sync_status",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 378,
+     "end": 385,
+     "anchors": [
+      "ic_api_enabled_from_conf",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-069",
+   "package": "I-GSTR3B-ISD",
+   "title": "Refresh locations and formatted addresses",
+   "kind": "defaulting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice",
+    "ISD Source Item",
+    "ISD Tax Item"
+   ],
+   "trigger": "validate",
+   "statement": "The server overwrites both supply locations from their respective addresses and regenerates both displays. A location joins GST state number and state with a hyphen. A missing address or missing state yields null.",
+   "conditions": [
+    "The address checks have passed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.set_pos_from_address",
+     "start": 185,
+     "end": 187,
+     "anchors": [
+      "get_place_of_supply_for_address",
+      "set_pos_from_address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd_controller.py",
+     "symbol": "ISDController.set_address_display",
+     "start": 189,
+     "end": 191,
+     "anchors": [
+      "company_address_display",
+      "party_address_display"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_place_of_supply_for_address",
+     "start": 237,
+     "end": 243,
+     "anchors": [
+      "get_place_of_supply_for_address",
+      "gst_state_number"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-285",
+   "package": "I-GSTR3B-ISD",
+   "title": "Key the job and stored attachment",
+   "kind": "naming",
+   "applies_to": [
+    "GST Return Export"
+   ],
+   "trigger": "called-by:export_file",
+   "statement": "For one group use its workbook name. For multiple groups join display return, GSTIN, first and last periods separated by underscore, and grouping with hyphens and use a zip extension. The attachment field joins `gst_return_export`, grouping, first and last period with double underscores.",
+   "conditions": [
+    "The request has chronologically ordered periods."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The attachment tag omits GSTIN and type because the log names provide those dimensions."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py",
+     "symbol": "export_file_name",
+     "start": 333,
+     "end": 341,
+     "anchors": [
+      "normalize_return_type",
+      "export_file_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py",
+     "symbol": "export_key",
+     "start": 344,
+     "end": 346,
+     "anchors": [
+      "EXPORT_MARKER",
+      "export_key"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py",
+     "symbol": "<module>",
+     "start": 53,
+     "end": 53,
+     "anchors": [
+      "gst_return_export",
+      "EXPORT_MARKER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "return_label",
+     "start": 161,
+     "end": 162,
+     "anchors": [
+      "return_label",
+      "return_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/template_exporter.py",
+     "symbol": "workbook_name",
+     "start": 165,
+     "end": 168,
+     "anchors": [
+      "workbook_name",
+      "return_label"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestExportReuse.test_endpoint_name_matches_built_name"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_export/test_gstr_2_export.py",
+     "symbol": "TestExportReuse.test_grouping_variants_do_not_share_a_zip"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR3B-ISD-348",
+   "package": "I-GSTR3B-ISD",
+   "title": "Assign customs item treatment",
+   "kind": "defaulting",
+   "applies_to": [
+    "Bill of Entry",
+    "Bill of Entry Item"
+   ],
+   "trigger": "validate",
+   "statement": "An out-of-scope flag puts every item outside GST. The bill is outside the purchase types that automatically mark imports taxable. Without any ordinary, reverse-charge or refund GST type, take template treatment then existing treatment, retaining only Exempted or Non-GST and otherwise assigning Nil-Rated. With GST, prefer the template treatment and default to Taxable unless the first ordinary GST row excluding Actual and On Item Quantity has zero rate, in which case default to Nil-Rated.",
+   "conditions": [
+    "Validation has reached the item treatment update."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "BillofEntry.validate",
+     "start": 78,
+     "end": 78,
+     "anchors": [
+      "update_gst_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/taxes_controller.py",
+     "symbol": "<module>",
+     "start": 85,
+     "end": 88,
+     "anchors": [
+      "update_gst_details",
+      "CustomItemGSTDetails"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 1539,
+     "end": 1569,
+     "anchors": [
+      "set_for_import_transactions",
+      "update_gst_treatment_map"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 1579,
+     "end": 1626,
+     "anchors": [
+      "update_gst_treatment_map",
+      "set_default_treatment"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1778,
+     "end": 1779,
+     "anchors": [
+      "has_gst_taxes",
+      "gst_tax_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 628,
+     "end": 629,
+     "anchors": [
+      "is_import_transaction",
+      "is_import_of_services"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/get_item_details.py",
+     "symbol": "<module>",
+     "start": 42,
+     "end": 48,
+     "anchors": [
+      "purchase_doctypes",
+      "Quotation"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 29,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_REFUND_TAX_TYPES"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/test_bill_of_entry.py",
+     "symbol": "TestBillofEntry.test_gst_details_in_boe"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [
+  {
+   "package": "I-GSTR3B-ISD",
+   "source": "india-compliance",
+   "path": "india_compliance/gst_india/utils/exporter.py",
+   "symbol": "Worksheet.apply_format",
+   "start": 263,
+   "end": 288,
+   "category": "report-layout",
+   "rule": null,
+   "reason": "Combines default and per-column styles and substitutes data alignment and height on totals. It never computes the total."
+  },
+  {
+   "package": "I-GSTR3B-ISD",
+   "source": "india-compliance",
+   "path": "india_compliance/gst_india/utils/exporter.py",
+   "symbol": "Worksheet.apply_style",
+   "start": 290,
+   "end": 308,
+   "category": "report-layout",
+   "rule": null,
+   "reason": "Applies the chosen typeface, alignment, display format, fill and cell dimensions without changing stored data."
+  }
+ ],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+   "symbol": "make_landed_cost_voucher.set_missing_values",
+   "start": 612,
+   "end": 654,
+   "rule_ids": [
+    "I-GSTR3B-ISD-046",
+    "I-GSTR3B-ISD-047",
+    "I-GSTR3B-ISD-048"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/itc_04/itc_04_data.py",
+   "symbol": "ITC04Query.get_base_query_table_5A",
+   "start": 129,
+   "end": 158,
+   "rule_ids": [
+    "I-GSTR3B-ISD-252"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/itc_04/itc_04_export.py",
+   "symbol": "get_return_period",
+   "start": 46,
+   "end": 77,
+   "rule_ids": [
+    "I-GSTR3B-ISD-256"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/isd_controller.py",
+   "symbol": "ISDController.add_gl_entry",
+   "start": 490,
+   "end": 523,
+   "rule_ids": [
+    "I-GSTR3B-ISD-090",
+    "I-GSTR3B-ISD-360",
+    "I-GSTR3B-ISD-361",
+    "I-GSTR3B-ISD-362",
+    "I-GSTR3B-ISD-363",
+    "I-GSTR3B-ISD-364"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_return_export/return_adapters.py",
+   "symbol": "ReturnAdapter.get_range_summary",
+   "start": 86,
+   "end": 115,
+   "rule_ids": [
+    "I-GSTR3B-ISD-290",
+    "I-GSTR3B-ISD-291"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py",
+   "symbol": "generate_file",
+   "start": 229,
+   "end": 259,
+   "rule_ids": [
+    "I-GSTR3B-ISD-280",
+    "I-GSTR3B-ISD-281"
+   ]
+  }
+ ]
+}

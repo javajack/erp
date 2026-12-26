@@ -1,0 +1,56 @@
+[
+  {
+    "name": "erpnext",
+    "repo": "frappe/erpnext",
+    "branch": "version-16",
+    "commit": "3eb2a9435466b6b12667f37d0ef8318ba4f0ca35",
+    "committed": "2026-12-24",
+    "license": "GPL-3.0",
+    "role": "Accounts, stock, buying, selling, manufacturing, assets, projects and the shared transaction controllers"
+  },
+  {
+    "name": "hrms",
+    "repo": "frappe/hrms",
+    "branch": "version-16",
+    "commit": "e1cfb4c16c6370ef857a32c7898effe4c5387c2d",
+    "committed": "2026-12-23",
+    "license": "GPL-3.0",
+    "role": "HR and payroll, including India payroll"
+  },
+  {
+    "name": "india-compliance",
+    "repo": "resilient-tech/india-compliance",
+    "branch": "version-16",
+    "commit": "e5fa881547471e1e668e6c1298310ec408e62948",
+    "committed": "2026-12-23",
+    "license": "GPL-3.0",
+    "role": "GST, e-invoice, e-way bill, GST returns, purchase reconciliation, TDS and audit trail for India"
+  },
+  {
+    "name": "frappe",
+    "repo": "frappe/frappe",
+    "branch": "version-16",
+    "commit": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
+    "committed": "2026-12-22",
+    "license": "MIT",
+    "role": "Framework semantics the business logic relies on: document lifecycle, naming, permissions, workflow"
+  },
+  {
+    "name": "lending",
+    "repo": "frappe/lending",
+    "branch": "develop",
+    "commit": "f81a4491e1cbfc97c16063011382226bf232a452",
+    "committed": "2026-12-25",
+    "license": "GPL-3.0",
+    "role": "Loan management"
+  },
+  {
+    "name": "payments",
+    "repo": "frappe/payments",
+    "branch": "version-16",
+    "commit": "ab836837e5dd2ed41ddf09d9eb9d2155648f0798",
+    "committed": "2026-12-25",
+    "license": "MIT",
+    "role": "Payment gateway integrations"
+  }
+]

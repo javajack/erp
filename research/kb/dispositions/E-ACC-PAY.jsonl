@@ -1,0 +1,1 @@
+{"package": "E-ACC-PAY", "source": "erpnext", "path": "erpnext/accounts/doctype/payment_request/payment_request.py", "symbol": "_get_payment_gateway_controller", "start": 54, "end": 58, "category": "external-io-wrapper", "rule": null, "reason": "The adapter guards an optional payments import and forwards the supplied arguments unchanged to its gateway resolver."}

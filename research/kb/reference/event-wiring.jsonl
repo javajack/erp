@@ -1,0 +1,403 @@
+{"source":"erpnext","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"erpnext.manufacturing.doctype.bom_update_log.bom_update_log.resume_bom_cost_update_jobs","package":"E-MFG-BOM-PLAN"}
+{"source":"erpnext","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.run_parallel_reposting","package":"E-STK-LEDGER"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.support.doctype.issue.issue.auto_close_tickets","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.crm.doctype.opportunity.opportunity.auto_close_opportunity","package":"E-CRM"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.controllers.accounts_controller.update_invoice_status","package":"E-CTL-ACC"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.accounts.doctype.fiscal_year.fiscal_year.auto_create_fiscal_year","package":"E-ACC-STRUCT"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.projects.doctype.task.task.set_tasks_as_overdue","package":"E-PROJECTS"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.stock.doctype.serial_no.serial_no.update_maintenance_status","package":"E-STK-SERIAL"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.buying.doctype.supplier_scorecard.supplier_scorecard.refresh_scorecards","package":"E-BUY"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.setup.doctype.company.company.cache_companies_monthly_sales_history","package":"E-SETUP"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.assets.doctype.asset.asset.update_maintenance_status","package":"E-ASSETS"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.assets.doctype.asset.asset.make_post_gl_entry","package":"E-ASSETS"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.crm.doctype.contract.contract.update_status_for_contracts","package":"E-CRM"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.projects.doctype.project.project.update_project_sales_billing","package":"E-PROJECTS"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.projects.doctype.project.project.send_project_status_email_to_users","package":"E-PROJECTS"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.quality_management.doctype.quality_review.quality_review.review","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.support.doctype.service_level_agreement.service_level_agreement.check_agreement_status","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.crm.doctype.email_campaign.email_campaign.send_email_to_leads_or_contacts","package":"E-CRM"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.crm.doctype.email_campaign.email_campaign.set_email_campaign_status","package":"E-CRM"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.selling.doctype.quotation.quotation.set_expired_status","package":"E-SELL-ORDER"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.buying.doctype.supplier_quotation.supplier_quotation.set_expired_status","package":"E-BUY"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.send_auto_email","package":"E-ACC-BUDGET"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_daily","package":"E-ACC-GL"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.accounts.utils.run_ledger_health_checks","package":"E-ACC-GL"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.assets.doctype.asset_maintenance_log.asset_maintenance_log.update_asset_maintenance_log_status","package":"E-ASSETS"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.stock.reorder_item.reorder_item","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.accounts.doctype.process_subscription.process_subscription.create_subscription_process","package":"E-ACC-REST"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.setup.doctype.email_digest.email_digest.send","package":"E-SETUP"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool.auto_update_latest_price_in_all_boms","package":"E-MFG-BOM-PLAN"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.crm.utils.open_leads_opportunities_based_on_todays_event","package":"E-CRM"}
+{"source":"erpnext","kind":"schedule","schedule":"daily_maintenance","handler":"erpnext.assets.doctype.asset.depreciation.post_depreciation_entries","package":"E-ASSETS"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly","handler":"erpnext.projects.doctype.project.project.hourly_reminder","package":"E-PROJECTS"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly","handler":"erpnext.support.doctype.service_level_agreement.service_level_agreement.fail_overdue_agreements","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.crm.doctype.appointment.appointment.handle_expired_unverified_appointments","package":"E-CRM"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.repost_entries","package":"E-STK-LEDGER"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.utilities.bulk_transaction.retry","package":"E-MISC"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.projects.doctype.project.project.collect_project_status","package":"E-PROJECTS"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.projects.doctype.project.project.project_status_update_reminder","package":"E-PROJECTS"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.automatic_synchronization","package":"E-MISC"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.utilities.doctype.video.video.update_youtube_data","package":"E-MISC"}
+{"source":"erpnext","kind":"schedule","schedule":"hourly_maintenance","handler":"erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule.scheduler_run_rule_evaluation","package":"E-ACC-BANK"}
+{"source":"erpnext","kind":"schedule","schedule":"monthly_long","handler":"erpnext.accounts.deferred_revenue.process_deferred_accounting","package":"E-ACC-GL"}
+{"source":"erpnext","kind":"schedule","schedule":"monthly_long","handler":"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_monthly","package":"E-ACC-GL"}
+{"source":"erpnext","kind":"schedule","schedule":"weekly","handler":"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly","package":"E-ACC-GL"}
+{"source":"erpnext","kind":"schedule","schedule":"weekly","handler":"erpnext.stock.stock_ledger_audit.audit_stock_ledger_entries","package":"E-STK-LEDGER"}
+{"source":"erpnext","kind":"extend_doctype_class","target":"Address","handler":"erpnext.accounts.custom.address.ERPNextAddress","package":"E-ACC-REST"}
+{"source":"erpnext","kind":"override_whitelisted_methods","target":"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions","handler":"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user","package":"E-ACC-STRUCT"}
+{"source":"erpnext","kind":"override_whitelisted_methods","target":"frappe.www.contact.send_message","handler":"erpnext.templates.utils.send_message","package":"E-MISC"}
+{"source":"erpnext","kind":"regional_overrides","target":"France: erpnext.tests.test_regional.test_method","handler":"erpnext.regional.france.utils.test_method","package":"E-MISC"}
+{"source":"erpnext","kind":"regional_overrides","target":"Italy: erpnext.controllers.accounts_controller.validate_regional","handler":"erpnext.regional.italy.utils.sales_invoice_validate","package":"E-MISC"}
+{"source":"erpnext","kind":"regional_overrides","target":"Italy: erpnext.controllers.taxes_and_totals.update_itemised_tax_data","handler":"erpnext.regional.italy.utils.update_itemised_tax_data","package":"E-MISC"}
+{"source":"erpnext","kind":"regional_overrides","target":"Saudi Arabia: erpnext.controllers.taxes_and_totals.update_itemised_tax_data","handler":"erpnext.regional.united_arab_emirates.utils.update_itemised_tax_data","package":"E-MISC"}
+{"source":"erpnext","kind":"regional_overrides","target":"United Arab Emirates: erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_regional_gl_entries","handler":"erpnext.regional.united_arab_emirates.utils.make_regional_gl_entries","package":"E-MISC"}
+{"source":"erpnext","kind":"regional_overrides","target":"United Arab Emirates: erpnext.controllers.taxes_and_totals.update_itemised_tax_data","handler":"erpnext.regional.united_arab_emirates.utils.update_itemised_tax_data","package":"E-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"*","handler":"erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"has_permission","target":"Activity Cost","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Asset Activity","handler":"erpnext.assets.doctype.asset_activity.asset_activity.has_permission","package":"E-ASSETS"}
+{"source":"erpnext","kind":"has_permission","target":"Asset Maintenance Log","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Asset Shift Allocation","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Bank Guarantee","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Call Log","handler":"erpnext.telephony.doctype.call_log.call_log.has_permission","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"has_permission","target":"Contract","handler":"erpnext.crm.doctype.contract.contract.has_permission","package":"E-CRM"}
+{"source":"erpnext","kind":"has_permission","target":"Customer","handler":"erpnext.stock.doctype.company_restriction.company_restriction.has_permission","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"has_permission","target":"Delivery Schedule Item","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Item","handler":"erpnext.stock.doctype.company_restriction.company_restriction.has_permission","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"has_permission","target":"Packing Slip","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Process Payment Reconciliation Log","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Process Period Closing Voucher","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Process Subscription","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Project Update","handler":"erpnext.controllers.linked_company_permission.has_permission","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"has_permission","target":"Supplier","handler":"erpnext.stock.doctype.company_restriction.company_restriction.has_permission","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"has_permission","target":"Voice Call Settings","handler":"erpnext.telephony.doctype.voice_call_settings.voice_call_settings.has_permission","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"*","handler":"erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Activity Cost","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Asset Activity","handler":"erpnext.assets.doctype.asset_activity.asset_activity.get_permission_query_conditions","package":"E-ASSETS"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Asset Maintenance Log","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Asset Shift Allocation","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Bank Guarantee","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Call Log","handler":"erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions","package":"E-SUPPORT-ETC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Contract","handler":"erpnext.crm.doctype.contract.contract.get_permission_query_conditions","package":"E-CRM"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Customer","handler":"erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Delivery Schedule Item","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Item","handler":"erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Packing Slip","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Process Payment Reconciliation Log","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Process Period Closing Voucher","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Process Subscription","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Project Update","handler":"erpnext.controllers.linked_company_permission.get_permission_query_conditions","package":"E-CTL-MISC"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Supplier","handler":"erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions","package":"E-STK-ITEM"}
+{"source":"erpnext","kind":"permission_query_conditions","target":"Voice Call Settings","handler":"erpnext.telephony.doctype.voice_call_settings.voice_call_settings.get_permission_query_conditions","package":"E-SUPPORT-ETC"}
+{"source":"hrms","kind":"doc_event","document":"Appraisal","event":"on_submit","handler":"hrms.telemetry.on_appraisal_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Appraisal Cycle","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Attendance Request","event":"on_submit","handler":"hrms.telemetry.on_attendance_request_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Company","event":"on_trash","handler":"hrms.overrides.company.handle_linked_docs","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Company","event":"on_update","handler":"hrms.overrides.company.make_company_fixtures","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Company","event":"on_update","handler":"hrms.overrides.company.set_default_hr_accounts","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Company","event":"on_update","handler":"hrms.overrides.company.set_expense_claim_type_accounts","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Company","event":"validate","handler":"hrms.overrides.company.validate_default_accounts","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"after_delete","handler":"hrms.overrides.employee_master.publish_update","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"after_insert","handler":"hrms.overrides.employee_master.update_job_applicant_and_offer","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"after_insert","handler":"hrms.telemetry.on_employee_from_job_offer","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"on_trash","handler":"hrms.overrides.employee_master.update_employee_transfer","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"on_update","handler":"hrms.overrides.employee_master.update_approver_role","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"on_update","handler":"hrms.overrides.employee_master.publish_update","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee","event":"validate","handler":"hrms.overrides.employee_master.validate_onboarding_process","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Employee Checkin","event":"after_insert","handler":"hrms.telemetry.on_employee_checkin","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Employee Onboarding","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Expense Claim","event":"on_submit","handler":"hrms.telemetry.on_expense_claim_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Holiday List","event":"on_trash","handler":"hrms.utils.holiday_list.invalidate_cache","package":"H-LEAVE"}
+{"source":"hrms","kind":"doc_event","document":"Holiday List","event":"on_update","handler":"hrms.utils.holiday_list.invalidate_cache","package":"H-LEAVE"}
+{"source":"hrms","kind":"doc_event","document":"Interview","event":"on_submit","handler":"hrms.telemetry.on_interview_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Job Offer","event":"on_change","handler":"hrms.telemetry.on_job_offer_change","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Job Offer","event":"on_submit","handler":"hrms.telemetry.on_job_offer_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Job Opening","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_cancel","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_cancel","handler":"hrms.payroll.doctype.salary_slip.salary_slip.unlink_ref_doc_from_salary_slip","package":"H-PAY-SLIP"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_cancel","handler":"hrms.hr.doctype.full_and_final_statement.full_and_final_statement.update_full_and_final_statement_status","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_cancel","handler":"hrms.payroll.doctype.salary_withholding.salary_withholding.update_salary_withholding_payment_status","package":"H-PAY-SLIP"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_submit","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_submit","handler":"hrms.hr.doctype.full_and_final_statement.full_and_final_statement.update_full_and_final_statement_status","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_submit","handler":"hrms.payroll.doctype.salary_withholding.salary_withholding.update_salary_withholding_payment_status","package":"H-PAY-SLIP"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"on_update_after_submit","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Journal Entry","event":"validate","handler":"hrms.hr.doctype.expense_claim.expense_claim.validate_expense_claim_in_jv","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Leave Application","event":"on_submit","handler":"hrms.telemetry.on_leave_application_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Leave Type","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Loan","event":"validate","handler":"hrms.hr.utils.validate_loan_repay_from_salary","package":"H-LEAVE"}
+{"source":"hrms","kind":"doc_event","document":"Payment Entry","event":"on_cancel","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Payment Entry","event":"on_submit","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Payment Entry","event":"on_update_after_submit","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Payroll Entry","event":"on_submit","handler":"hrms.telemetry.on_payroll_entry_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Project","event":"validate","handler":"hrms.controllers.employee_boarding_controller.update_employee_boarding_status","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Salary Slip","event":"on_submit","handler":"hrms.telemetry.on_milestone_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Salary Structure","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Shift Request","event":"on_submit","handler":"hrms.telemetry.on_shift_request_submit","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Shift Type","event":"after_insert","handler":"hrms.telemetry.on_milestone_insert","package":"H-REST"}
+{"source":"hrms","kind":"doc_event","document":"Task","event":"on_update","handler":"hrms.controllers.employee_boarding_controller.update_task","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"Timesheet","event":"validate","handler":"hrms.hr.utils.validate_active_employee","package":"H-LEAVE"}
+{"source":"hrms","kind":"doc_event","document":"Unreconcile Payment","event":"on_submit","handler":"hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"doc_event","document":"User","event":"validate","handler":"hrms.overrides.employee_master.update_approver_user_roles","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"schedule","schedule":"all","handler":"hrms.hr.doctype.interview.interview.send_interview_reminder","package":"H-RECRUIT-PERF"}
+{"source":"hrms","kind":"schedule","schedule":"daily","handler":"hrms.controllers.employee_reminders.send_birthday_reminders","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"schedule","schedule":"daily","handler":"hrms.controllers.employee_reminders.send_work_anniversary_reminders","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"schedule","schedule":"daily","handler":"hrms.hr.doctype.interview.interview.send_daily_feedback_reminder","package":"H-RECRUIT-PERF"}
+{"source":"hrms","kind":"schedule","schedule":"daily","handler":"hrms.hr.doctype.shift_assignment.shift_assignment.mark_expired_shift_assignments_as_inactive","package":"H-ATTEND"}
+{"source":"hrms","kind":"schedule","schedule":"daily","handler":"hrms.hr.doctype.job_opening.job_opening.close_expired_job_openings","package":"H-RECRUIT-PERF"}
+{"source":"hrms","kind":"schedule","schedule":"daily","handler":"hrms.telemetry.capture_daily_attendance_pulse","package":"H-REST"}
+{"source":"hrms","kind":"schedule","schedule":"daily_long","handler":"hrms.hr.doctype.leave_ledger_entry.leave_ledger_entry.process_expired_allocation","package":"H-LEAVE"}
+{"source":"hrms","kind":"schedule","schedule":"daily_long","handler":"hrms.hr.utils.generate_leave_encashment","package":"H-LEAVE"}
+{"source":"hrms","kind":"schedule","schedule":"daily_long","handler":"hrms.hr.utils.allocate_earned_leaves","package":"H-LEAVE"}
+{"source":"hrms","kind":"schedule","schedule":"hourly_long","handler":"hrms.hr.doctype.shift_type.shift_type.update_last_sync_of_checkin","package":"H-ATTEND"}
+{"source":"hrms","kind":"schedule","schedule":"hourly_long","handler":"hrms.hr.doctype.shift_type.shift_type.process_auto_attendance_for_all_shifts","package":"H-ATTEND"}
+{"source":"hrms","kind":"schedule","schedule":"hourly_long","handler":"hrms.hr.doctype.shift_schedule_assignment.shift_schedule_assignment.process_auto_shift_creation","package":"H-ATTEND"}
+{"source":"hrms","kind":"schedule","schedule":"monthly","handler":"hrms.controllers.employee_reminders.send_reminders_in_advance_monthly","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"schedule","schedule":"weekly","handler":"hrms.controllers.employee_reminders.send_reminders_in_advance_weekly","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"override_doctype_class","target":"Employee","handler":"hrms.overrides.employee_master.EmployeeMaster","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"override_doctype_class","target":"Payment Entry","handler":"hrms.overrides.employee_payment_entry.EmployeePaymentEntry","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"override_doctype_class","target":"Project","handler":"hrms.overrides.employee_project.EmployeeProject","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"override_doctype_class","target":"Timesheet","handler":"hrms.overrides.employee_timesheet.EmployeeTimesheet","package":"H-CLAIMS-LIFECYCLE"}
+{"source":"hrms","kind":"regional_overrides","target":"India: hrms.hr.utils.calculate_annual_eligible_hra_exemption","handler":"hrms.regional.india.utils.calculate_annual_eligible_hra_exemption","package":"H-REST"}
+{"source":"hrms","kind":"regional_overrides","target":"India: hrms.hr.utils.calculate_hra_exemption_for_period","handler":"hrms.regional.india.utils.calculate_hra_exemption_for_period","package":"H-REST"}
+{"source":"hrms","kind":"regional_overrides","target":"India: hrms.hr.utils.calculate_tax_with_marginal_relief","handler":"hrms.regional.india.utils.calculate_tax_with_marginal_relief","package":"H-REST"}
+{"source":"hrms","kind":"has_permission","target":"PWA Notification","handler":"hrms.hr.doctype.pwa_notification.pwa_notification.has_permission","package":"H-RECRUIT-PERF"}
+{"source":"hrms","kind":"permission_query_conditions","target":"PWA Notification","handler":"hrms.hr.doctype.pwa_notification.pwa_notification.get_permission_query_conditions","package":"H-RECRUIT-PERF"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron */10 * * * *","handler":"india_compliance.gst_india.utils.gstr_utils.auto_refresh_authtoken","package":"I-GSTR1"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron */5 * * * *","handler":"india_compliance.gst_india.utils.e_invoice.retry_e_invoice_e_waybill_generation","package":"I-EINV-EWB"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron */5 * * * *","handler":"india_compliance.gst_india.utils.gstr_utils.download_queued_request","package":"I-GSTR1"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron 0 1 * * *","handler":"india_compliance.gst_india.utils.e_waybill.extend_scheduled_e_waybills","package":"I-EINV-EWB"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron 0 2 * * *","handler":"india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.auto_download_gstr","package":"I-GSTR2-RECO"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron 0 3 * * *","handler":"india_compliance.gst_india.doctype.gst_return_export.gst_return_export.delete_export_files","package":"I-GSTR3B-ISD"}
+{"source":"india-compliance","kind":"schedule","schedule":"cron 0 4 * * *","handler":"india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.auto_reconcile","package":"I-GSTR2-RECO"}
+{"source":"india-compliance","kind":"override_doctype_class","target":"Customize Form","handler":"india_compliance.audit_trail.overrides.customize_form.CustomizeForm","package":"I-REST"}
+{"source":"india-compliance","kind":"override_whitelisted_methods","target":"erpnext.accounts.doctype.payment_entry.payment_entry.get_outstanding_reference_documents","handler":"india_compliance.gst_india.overrides.payment_entry.get_outstanding_reference_documents","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.accounts.doctype.payment_entry.payment_entry.add_regional_gl_entries","handler":"india_compliance.gst_india.overrides.payment_entry.update_gl_for_advance_gst_reversal","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.accounts.doctype.payment_reconciliation.payment_reconciliation.adjust_allocations_for_taxes","handler":"india_compliance.gst_india.overrides.payment_entry.adjust_allocations_for_taxes_in_payment_reconciliation","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_regional_gl_entries","handler":"india_compliance.gst_india.overrides.ineligible_itc.update_regional_gl_entries","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.accounts.doctype.tax_withholding_category.tax_withholding_category.get_tax_id_for_party","handler":"india_compliance.income_tax_india.overrides.tax_withholding_category.get_tax_id_for_party","package":"I-REST"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.accounts.party.get_regional_address_details","handler":"india_compliance.gst_india.overrides.transaction.update_party_details","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.assets.doctype.asset.depreciation.cancel_depreciation_entries","handler":"india_compliance.income_tax_india.overrides.asset_depreciation_schedule.cancel_depreciation_entries","package":"I-REST"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.assets.doctype.asset_depreciation_schedule.depreciation_methods.get_wdv_or_dd_depr_amount","handler":"india_compliance.income_tax_india.overrides.asset_depreciation_schedule.get_wdv_or_dd_depr_amount","package":"I-REST"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.controllers.accounts_controller.get_advance_payment_entries_for_regional","handler":"india_compliance.gst_india.overrides.payment_entry.get_advance_payment_entries_for_regional","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.controllers.accounts_controller.update_gl_dict_with_regional_fields","handler":"india_compliance.gst_india.overrides.gl_entry.update_gl_dict_with_regional_fields","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.controllers.buying_controller.update_regional_item_valuation_rate","handler":"india_compliance.gst_india.overrides.ineligible_itc.update_valuation_rate","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.controllers.taxes_and_totals.get_regional_round_off_accounts","handler":"india_compliance.gst_india.overrides.transaction.get_regional_round_off_accounts","package":"I-TXN"}
+{"source":"india-compliance","kind":"regional_overrides","target":"India: erpnext.stock.doctype.purchase_receipt.purchase_receipt.update_regional_gl_entries","handler":"india_compliance.gst_india.overrides.ineligible_itc.update_regional_gl_entries","package":"I-TXN"}
+{"source":"lending","kind":"doc_event","document":"Bulk Repayment Log","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Collection Case","event":"after_insert","handler":"lending.telemetry.on_collection_case_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Company","event":"validate","handler":"lending.overrides.company.validate_loan_tables","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Credit Bureau Report","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Custom Field","event":"before_insert","handler":"lending.overrides.custom_field.update_dimensions","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Days Past Due Log","event":"after_insert","handler":"lending.loan_management.collections.on_dpd_log_upsert","package":"L-LOAN"}
+{"source":"lending","kind":"doc_event","document":"Days Past Due Log","event":"on_update","handler":"lending.loan_management.collections.on_dpd_log_upsert","package":"L-LOAN"}
+{"source":"lending","kind":"doc_event","document":"Decision Strategy","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Dunning Rule","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Journal Entry","event":"on_cancel","handler":"lending.overrides.journal_entry.add_ignore_linked_doctypes_for_jv","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Loan","event":"on_submit","handler":"lending.telemetry.on_loan_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Adjustment","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Application","event":"on_submit","handler":"lending.telemetry.on_loan_application_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Balance Adjustment","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Category","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Classification","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Decision","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Disbursement","event":"on_submit","handler":"lending.telemetry.on_loan_disbursement_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Document Type","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Freeze Log","event":"after_insert","handler":"lending.telemetry.on_loan_freeze_log_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Lead","event":"on_submit","handler":"lending.telemetry.on_loan_lead_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan NPA Log","event":"after_insert","handler":"lending.telemetry.on_loan_npa_log_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Partner","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Product","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Purpose","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Refund","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Repayment","event":"on_submit","handler":"lending.telemetry.on_loan_repayment_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Restructure","event":"on_submit","handler":"lending.telemetry.on_loan_restructure_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Security Assignment","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Security Deposit","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Security Release","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Security Type","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Transfer","event":"on_submit","handler":"lending.telemetry.on_submit_event","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Loan Write Off","event":"on_submit","handler":"lending.telemetry.on_loan_write_off_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Process Collection Dunning","event":"on_submit","handler":"lending.telemetry.on_process_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Process Loan Accounting","event":"on_submit","handler":"lending.telemetry.on_process_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Process Loan Classification","event":"on_submit","handler":"lending.telemetry.on_process_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Process Loan Demand","event":"on_submit","handler":"lending.telemetry.on_process_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Process Loan Interest Accrual","event":"on_submit","handler":"lending.telemetry.on_process_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Process Loan Security Shortfall","event":"on_submit","handler":"lending.telemetry.on_process_submit","package":"L-REST-1"}
+{"source":"lending","kind":"doc_event","document":"Sales Invoice","event":"on_cancel","handler":"lending.overrides.sales_invoice.cancel_demand","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Sales Invoice","event":"on_submit","handler":"lending.overrides.sales_invoice.generate_demand","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Sales Invoice","event":"on_submit","handler":"lending.overrides.sales_invoice.update_waived_amount_in_demand","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Sales Invoice","event":"on_submit","handler":"lending.overrides.sales_invoice.make_partner_charge_gl_entries","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Sales Invoice","event":"on_submit","handler":"lending.overrides.sales_invoice.make_suspense_gl_entry_for_charges","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Sales Invoice","event":"validate","handler":"lending.overrides.sales_invoice.validate","package":"L-REST-2"}
+{"source":"lending","kind":"doc_event","document":"Scorecard","event":"after_insert","handler":"lending.telemetry.on_milestone_insert","package":"L-REST-1"}
+{"source":"lending","kind":"schedule","schedule":"daily","handler":"lending.telemetry.capture_daily_portfolio_pulse","package":"L-REST-1"}
+{"source":"lending","kind":"schedule","schedule":"daily","handler":"lending.collateral.mutual_fund.nav_job.update_navs","package":"L-REST-1"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_loan_interest_accrual.process_loan_interest_accrual.schedule_accrual","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_loan_demand.process_loan_demand.process_daily_loan_demands","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_loan_security_shortfall.process_loan_security_shortfall.run_shortfall_check_job","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_loan_classification.process_loan_classification.create_process_loan_classification","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_collection_dunning.process_collection_dunning.create_process_collection_dunning","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.loan.loan.auto_close_loc_loans","package":"L-LOAN"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_loan_accounting.process_loan_accounting.process_loan_accounting","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"daily_long","handler":"lending.loan_management.doctype.process_loan_statement_of_accounts.process_loan_statement_of_accounts.send_auto_email","package":"L-ACCRUAL"}
+{"source":"lending","kind":"schedule","schedule":"hourly_long","handler":"lending.loan_management.doctype.loan_repayment.loan_repayment.process_pending_credit_notes","package":"L-REPAY"}
+{"source":"lending","kind":"schedule","schedule":"hourly_long","handler":"lending.loan_management.utils.process_cancelled_gl_entries","package":"L-LOAN"}
+{"source":"lending","kind":"schedule","schedule":"monthly_long","handler":"lending.loan_management.doctype.process_loan_restructure_limit.process_loan_restructure_limit.calculate_monthly_restructure_limit","package":"L-ACCRUAL"}
+{"source":"payments","kind":"schedule","schedule":"all","handler":"payments.payment_gateways.doctype.razorpay_settings.razorpay_settings.capture_payment","package":"P-GATEWAYS"}
+{"source":"payments","kind":"extend_doctype_class","target":"Web Form","handler":"payments.overrides.payment_webform.PaymentWebForm","package":"P-GATEWAYS"}
+{"source":"payments","kind":"override_whitelisted_methods","target":"frappe.website.doctype.web_form.web_form.accept","handler":"payments.overrides.payment_webform.accept","package":"P-GATEWAYS"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"after_delete","handler":"frappe.core.doctype.permission_log.permission_log.make_perm_log","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"after_insert","handler":"frappe.flow.triggers.dispatch","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"after_rename","handler":"frappe.desk.notifications.clear_doctype_notifications","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_cancel","handler":"frappe.desk.notifications.clear_doctype_notifications","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_cancel","handler":"frappe.workflow.doctype.workflow_action.workflow_action.process_workflow_actions","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_cancel","handler":"frappe.automation.doctype.assignment_rule.assignment_rule.apply","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_cancel","handler":"frappe.flow.triggers.dispatch","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_change","handler":"frappe.automation.doctype.milestone_tracker.milestone_tracker.evaluate_milestone","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_submit","handler":"frappe.flow.triggers.dispatch","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_trash","handler":"frappe.desk.notifications.clear_doctype_notifications","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_trash","handler":"frappe.workflow.doctype.workflow_action.workflow_action.process_workflow_actions","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_trash","handler":"frappe.search.sqlite_search.delete_doc_index","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_trash","handler":"frappe.core.doctype.attachment_queue.attachment_queue.unlink_deleted_document","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_trash","handler":"frappe.flow.triggers.dispatch","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.desk.notifications.clear_doctype_notifications","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.workflow.doctype.workflow_action.workflow_action.process_workflow_actions","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.core.doctype.file.utils.attach_files_to_document","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.automation.doctype.assignment_rule.assignment_rule.apply","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.automation.doctype.assignment_rule.assignment_rule.update_due_date","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.core.doctype.user_type.user_type.apply_permissions_for_non_standard_user_type","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.core.doctype.permission_log.permission_log.make_perm_log","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.search.sqlite_search.update_doc_index","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update","handler":"frappe.flow.triggers.dispatch","package":""}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update_after_submit","handler":"frappe.workflow.doctype.workflow_action.workflow_action.process_workflow_actions","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update_after_submit","handler":"frappe.automation.doctype.assignment_rule.assignment_rule.apply","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update_after_submit","handler":"frappe.automation.doctype.assignment_rule.assignment_rule.update_due_date","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"doc_event","document":"*","event":"on_update_after_submit","handler":"frappe.core.doctype.file.utils.attach_files_to_document","package":""}
+{"source":"frappe","kind":"doc_event","document":"Contact","event":"after_insert","handler":"frappe.integrations.doctype.google_contacts.google_contacts.insert_contacts_to_google_contacts","package":""}
+{"source":"frappe","kind":"doc_event","document":"Contact","event":"on_update","handler":"frappe.integrations.doctype.google_contacts.google_contacts.update_contacts_to_google_contacts","package":""}
+{"source":"frappe","kind":"doc_event","document":"DocShare","event":"on_trash","handler":"frappe.flow.doctype.flow_session.flow_session.on_share_removed","package":""}
+{"source":"frappe","kind":"doc_event","document":"DocType","event":"on_update","handler":"frappe.cache_manager.build_domain_restricted_doctype_cache","package":""}
+{"source":"frappe","kind":"doc_event","document":"Event","event":"after_insert","handler":"frappe.integrations.doctype.google_calendar.google_calendar.insert_event_in_google_calendar","package":""}
+{"source":"frappe","kind":"doc_event","document":"Event","event":"on_trash","handler":"frappe.integrations.doctype.google_calendar.google_calendar.delete_event_from_google_calendar","package":""}
+{"source":"frappe","kind":"doc_event","document":"Event","event":"on_update","handler":"frappe.integrations.doctype.google_calendar.google_calendar.update_event_in_google_calendar","package":""}
+{"source":"frappe","kind":"doc_event","document":"Page","event":"on_update","handler":"frappe.cache_manager.build_domain_restricted_page_cache","package":""}
+{"source":"frappe","kind":"schedule","schedule":"all","handler":"frappe.email.queue.flush","package":""}
+{"source":"frappe","kind":"schedule","schedule":"all","handler":"frappe.email.queue.retry_sending_emails","package":""}
+{"source":"frappe","kind":"schedule","schedule":"all","handler":"frappe.monitor.flush","package":""}
+{"source":"frappe","kind":"schedule","schedule":"all","handler":"frappe.integrations.doctype.google_calendar.google_calendar.sync","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0 */3 * * *","handler":"frappe.search.sqlite_search.build_index_if_not_exists","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0 6 * * *","handler":"frappe.core.doctype.security_settings.security_settings_alert.check_security_txt_expiry","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/10 * * * *","handler":"frappe.email.doctype.email_account.email_account.pull","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"frappe.email.doctype.email_account.email_account.notify_unreplied","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"frappe.utils.global_search.sync_global_search","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"frappe.deferred_insert.save_to_db","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"frappe.automation.doctype.reminder.reminder.send_reminders","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"frappe.model.utils.link_count.update_link_count","package":"F-MODEL"}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/15 * * * *","handler":"frappe.utils.telemetry.pulse.client.send_queued_events","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/5 * * * *","handler":"frappe.email.doctype.notification.notification.trigger_offset_alerts","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/5 * * * *","handler":"frappe.automation_engine.scheduler.process_cron","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/5 * * * *","handler":"frappe.automation_engine.drainer.drain_due","package":""}
+{"source":"frappe","kind":"schedule","schedule":"cron 0/5 * * * *","handler":"frappe.flow.triggers.dispatch_scheduled","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily","handler":"frappe.desk.doctype.event.event.send_event_digest","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily","handler":"frappe.email.doctype.notification.notification.trigger_daily_alerts","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily","handler":"frappe.desk.form.document_follow.send_daily_updates","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily","handler":"frappe.flow.knowledge.ingest.sync_due_sources","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.email.doctype.auto_email_report.auto_email_report.send_daily","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.desk.notifications.clear_notifications","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.sessions.clear_expired_sessions","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.remove_unverified_record","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.automation.doctype.auto_repeat.auto_repeat.make_auto_repeat_entry","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.core.doctype.log_settings.log_settings.run_log_clean_up","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.automation_engine.drainer.purge_queue","package":""}
+{"source":"frappe","kind":"schedule","schedule":"daily_maintenance","handler":"frappe.core.doctype.user_invitation.user_invitation.mark_expired_invitations","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly","handler":"frappe.automation_engine.scheduler.process_date_based","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly","handler":"frappe.integrations.frappe_providers.trial_feedback.retry_pending_feedback","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.model.utils.user_settings.sync_user_settings","package":"F-MODEL"}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.desk.page.backups.backups.delete_downloadable_backups","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.desk.form.document_follow.send_hourly_updates","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.website.doctype.personal_data_deletion_request.personal_data_deletion_request.process_data_deletion_request","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.core.doctype.prepared_report.prepared_report.expire_stalled_report","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.twofactor.delete_all_barcodes_for_users","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.oauth.delete_oauth2_data","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.website.doctype.web_page.web_page.check_publish_status","package":""}
+{"source":"frappe","kind":"schedule","schedule":"hourly_maintenance","handler":"frappe.desk.utils.delete_old_exported_report_files","package":""}
+{"source":"frappe","kind":"schedule","schedule":"monthly","handler":"frappe.email.doctype.auto_email_report.auto_email_report.send_monthly","package":""}
+{"source":"frappe","kind":"schedule","schedule":"weekly_long","handler":"frappe.desk.form.document_follow.send_weekly_updates","package":""}
+{"source":"frappe","kind":"schedule","schedule":"weekly_long","handler":"frappe.utils.change_log.check_for_update","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.create_new_folder","handler":"frappe.core.api.file.create_new_folder","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.download_file","handler":"download_file","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.get_attached_images","handler":"frappe.core.api.file.get_attached_images","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.get_files_by_search_text","handler":"frappe.core.api.file.get_files_by_search_text","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.get_files_in_folder","handler":"frappe.core.api.file.get_files_in_folder","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.get_max_file_size","handler":"frappe.core.api.file.get_max_file_size","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.move_file","handler":"frappe.core.api.file.move_file","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.unzip_file","handler":"frappe.core.api.file.unzip_file","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.core.doctype.file.file.zip_files","handler":"frappe.core.api.file.zip_files","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.utils.file_manager.download_file","handler":"download_file","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_facebook","handler":"frappe.integrations.oauth2_logins.login_via_facebook","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_fairlogin","handler":"frappe.integrations.oauth2_logins.login_via_fairlogin","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_frappe","handler":"frappe.integrations.oauth2_logins.login_via_frappe","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_github","handler":"frappe.integrations.oauth2_logins.login_via_github","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_google","handler":"frappe.integrations.oauth2_logins.login_via_google","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_office365","handler":"frappe.integrations.oauth2_logins.login_via_office365","package":""}
+{"source":"frappe","kind":"override_whitelisted_methods","target":"frappe.www.login.login_via_salesforce","handler":"frappe.integrations.oauth2_logins.login_via_salesforce","package":""}
+{"source":"frappe","kind":"has_permission","target":"Address","handler":"frappe.contacts.address_and_contact.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Attachment Queue","handler":"frappe.core.doctype.attachment_queue.attachment_queue.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Comment","handler":"frappe.core.doctype.comment.comment.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Communication","handler":"frappe.core.doctype.communication.communication.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Contact","handler":"frappe.contacts.address_and_contact.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Custom Sidebar","handler":"frappe.desk.doctype.custom_sidebar.custom_sidebar.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Dashboard Chart","handler":"frappe.desk.doctype.dashboard_chart.dashboard_chart.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Dashboard Settings","handler":"frappe.desk.doctype.dashboard_settings.dashboard_settings.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Dock","handler":"frappe.desk.doctype.dock.dock.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Document Follow","handler":"frappe.email.doctype.document_follow.document_follow.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Event","handler":"frappe.desk.doctype.event.event.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"File","handler":"frappe.core.doctype.file.file.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Flow Agent","handler":"frappe.flow.permissions.has_role_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Flow Agent Memory","handler":"frappe.flow.permissions.has_memory_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Flow Model","handler":"frappe.flow.permissions.has_role_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Flow Run","handler":"frappe.flow.permissions.has_session_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Flow Session","handler":"frappe.flow.permissions.has_session_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Flow Skill","handler":"frappe.flow.permissions.has_skill_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Kanban Board","handler":"frappe.desk.doctype.kanban_board.kanban_board.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Note","handler":"frappe.desk.doctype.note.note.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Notification Log","handler":"frappe.desk.doctype.notification_log.notification_log.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Notification Settings","handler":"frappe.desk.doctype.notification_settings.notification_settings.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Number Card","handler":"frappe.desk.doctype.number_card.number_card.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Prepared Report","handler":"frappe.core.doctype.prepared_report.prepared_report.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"ToDo","handler":"frappe.desk.doctype.todo.todo.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"User","handler":"frappe.core.doctype.user.user.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"User Invitation","handler":"frappe.core.doctype.user_invitation.user_invitation.has_permission","package":""}
+{"source":"frappe","kind":"has_permission","target":"Workflow Action","handler":"frappe.workflow.doctype.workflow_action.workflow_action.has_permission","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"has_permission","target":"Workspace","handler":"frappe.desk.doctype.workspace.workspace.has_permission","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Address","handler":"frappe.contacts.address_and_contact.get_permission_query_conditions_for_address","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Attachment Queue","handler":"frappe.core.doctype.attachment_queue.attachment_queue.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Comment","handler":"frappe.core.doctype.comment.comment.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Communication","handler":"frappe.core.doctype.communication.communication.get_permission_query_conditions_for_communication","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Contact","handler":"frappe.contacts.address_and_contact.get_permission_query_conditions_for_contact","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Custom Sidebar","handler":"frappe.desk.doctype.custom_sidebar.custom_sidebar.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Dashboard","handler":"frappe.desk.doctype.dashboard.dashboard.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Dashboard Chart","handler":"frappe.desk.doctype.dashboard_chart.dashboard_chart.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Dashboard Settings","handler":"frappe.desk.doctype.dashboard_settings.dashboard_settings.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Dock","handler":"frappe.desk.doctype.dock.dock.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Document Follow","handler":"frappe.email.doctype.document_follow.document_follow.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Event","handler":"frappe.desk.doctype.event.event.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"File","handler":"frappe.core.doctype.file.file.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Flow Agent","handler":"frappe.flow.permissions.role_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Flow Agent Memory","handler":"frappe.flow.permissions.memory_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Flow Model","handler":"frappe.flow.permissions.role_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Flow Run","handler":"frappe.flow.permissions.session_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Flow Session","handler":"frappe.flow.permissions.session_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Flow Skill","handler":"frappe.flow.permissions.skill_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Kanban Board","handler":"frappe.desk.doctype.kanban_board.kanban_board.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Note","handler":"frappe.desk.doctype.note.note.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Notification Log","handler":"frappe.desk.doctype.notification_log.notification_log.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Notification Settings","handler":"frappe.desk.doctype.notification_settings.notification_settings.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Number Card","handler":"frappe.desk.doctype.number_card.number_card.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Prepared Report","handler":"frappe.core.doctype.prepared_report.prepared_report.get_permission_query_condition","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Tag Link","handler":"frappe.desk.doctype.tag_link.tag_link.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"ToDo","handler":"frappe.desk.doctype.todo.todo.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"User","handler":"frappe.core.doctype.user.user.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"User Invitation","handler":"frappe.core.doctype.user_invitation.user_invitation.get_permission_query_conditions","package":""}
+{"source":"frappe","kind":"permission_query_conditions","target":"Workflow Action","handler":"frappe.workflow.doctype.workflow_action.workflow_action.get_permission_query_conditions","package":"F-PERM-FLOW"}
+{"source":"frappe","kind":"permission_query_conditions","target":"Workspace","handler":"frappe.desk.doctype.workspace.workspace.get_permission_query_conditions","package":""}

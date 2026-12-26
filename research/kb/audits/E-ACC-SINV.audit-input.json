@@ -1,0 +1,4388 @@
+{
+ "package": "E-ACC-SINV",
+ "round": 1,
+ "population": {
+  "rules": 724,
+  "money_rules": 108,
+  "dispositions": 1
+ },
+ "rules": [
+  {
+   "id": "E-ACC-SINV-285",
+   "package": "E-ACC-SINV",
+   "title": "Revenue line dimensions",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.get_gl_entries",
+   "statement": "Credit each selected account against customer. Mark the item detail only on deferred returns and use row center and row project or header project. Round base at base net precision and transaction at net precision, choosing the corresponding rounded amount for company or foreign account currency.",
+   "conditions": [
+    "Mark the item detail only on deferred returns and use row center and row project or header project."
+   ],
+   "steps": [
+    "Credit each selected account against customer.",
+    "Mark the item detail only on deferred returns and use row center and row project or header project.",
+    "Round base at base net precision and transaction at net precision, choosing the corresponding rounded amount for company or foreign account currency."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Customer principal counterpart",
+     "credit": "Selected item revenue account",
+     "amount": "Signed calculated base and document net components.",
+     "reversal": "Reverse with invoice."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.make_item_gl_entries",
+     "start": 2169,
+     "end": 2194,
+     "anchors": [
+      "base_amount",
+      "account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_sales_invoice_gl_entry_without_perpetual_inventory"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_multi_currency_gle"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_deferred_revenue"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-674",
+   "package": "E-ACC-SINV",
+   "title": "Compute average discount for authorization",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_submit",
+   "statement": "Skip authorization when no Authorization Rule exists. For each row having either base list price or base rate, add quantity times the nonzero base list price or fallback base rate to the comparison value. Separately add quantity times base rate to the charged value and then subtract the invoice's base discount amount if present. Keep average discount zero if the comparison value is zero.",
+   "conditions": [
+    "Authorization rules exist.",
+    "Rows enter the discount calculation only with a base list price or a base rate."
+   ],
+   "steps": [
+    "Skip authorization when no Authorization Rule exists.",
+    "For each row having either base list price or base rate, add quantity times the nonzero base list price or fallback base rate to the comparison value.",
+    "Separately add quantity times base rate to the charged value and then subtract the invoice's base discount amount if present.",
+    "Keep average discount zero if the comparison value is zero."
+   ],
+   "formula": "Average discount equals 100 minus 100 times the adjusted charged value divided by the comparison value.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.on_submit",
+     "start": 566,
+     "end": 568,
+     "anchors": [
+      "get_cached_doc",
+      "validate_approving_authority"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/authorization_control/authorization_control.py",
+     "symbol": "AuthorizationControl.validate_approving_authority",
+     "start": 163,
+     "end": 185,
+     "anchors": [
+      "validate_approving_authority",
+      "doctype_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-291",
+   "package": "E-ACC-SINV",
+   "title": "Asset accounting inputs",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.make_item_gl_entries",
+   "statement": "Use cached asset, item base net selling amount, finance book, invoice type, number, posting date and stored disposal values or current values. Use category and company depreciation accounts, company disposal account and asset cost center or depreciation center. Mark all rows against customer.",
+   "conditions": [],
+   "steps": [
+    "Use cached asset, item base net selling amount, finance book, invoice type, number, posting date and stored disposal values or current values.",
+    "Use category and company depreciation accounts, company disposal account and asset cost center or depreciation center.",
+    "Mark all rows against customer."
+   ],
+   "formula": "Accumulated depreciation equals gross asset value minus depreciated value rounded to asset net purchase precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.get_gl_entries_for_fixed_asset",
+     "start": 2304,
+     "end": 2331,
+     "anchors": [
+      "get_gl_entries_for_fixed_asset",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "get_asset_details",
+     "start": 740,
+     "end": 763,
+     "anchors": [
+      "get_asset_details",
+      "finance_book"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_gle_made_when_asset_is_returned"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-202",
+   "package": "E-ACC-SINV",
+   "title": "Reverse stock and books",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_cancel",
+   "statement": "When updating stock invoke stock ledger processing first. Process depreciation then cancel general ledger entries. Only with stock update refresh reservations, repost future ledgers, update pick lists and project consumption. Store Cancelled.",
+   "conditions": [
+    "When updating stock invoke stock ledger processing first.",
+    "Only with stock update refresh reservations, repost future ledgers, update pick lists and project consumption."
+   ],
+   "steps": [
+    "When updating stock invoke stock ledger processing first.",
+    "Process depreciation then cancel general ledger entries.",
+    "Only with stock update refresh reservations, repost future ledgers, update pick lists and project consumption.",
+    "Store Cancelled."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Original credits",
+     "credit": "Original debits",
+     "amount": "Invoice entries through the cancellation service.",
+     "reversal": "This operation initiates reversal."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.on_cancel",
+     "start": 754,
+     "end": 767,
+     "anchors": [
+      "update_stock",
+      "update_stock_ledger"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_serialized_cancel"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_gle_made_when_asset_is_returned"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-315",
+   "package": "E-ACC-SINV",
+   "title": "Spend points by expiry",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice",
+    "POS Invoice"
+   ],
+   "trigger": "on_submit",
+   "statement": "Select positive customer points for program and company expiring on or after posting, earliest expiry first. Skip entries from this invoice name. For each save a permission-bypassed negative entry referencing the award with its tier and expiry and current invoice type, name, grand total and date. Reduce remaining demand until below one or entries run out.",
+   "conditions": [
+    "Select positive customer points for program and company expiring on or after posting, earliest expiry first.",
+    "Skip entries from this invoice name.",
+    "For each save a permission-bypassed negative entry referencing the award with its tier and expiry and current invoice type, name, grand total and date."
+   ],
+   "steps": [
+    "Select positive customer points for program and company expiring on or after posting, earliest expiry first.",
+    "Skip entries from this invoice name.",
+    "For each save a permission-bypassed negative entry referencing the award with its tier and expiry and current invoice type, name, grand total and date.",
+    "Reduce remaining demand until below one or entries run out."
+   ],
+   "formula": "Redeemed per award equals the lesser of remaining demand and award points minus the signed sum of negative redemptions referencing that award.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "other",
+     "debit": "Customer points balance",
+     "credit": "Redemption against source award",
+     "amount": "Negative of the calculated points used.",
+     "reversal": "Invoice deletion removes matching entries."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "Subtracting a negative sum increases computed availability. No positive floor is applied here."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.apply_loyalty_points",
+     "start": 2763,
+     "end": 2803,
+     "anchors": [
+      "apply_loyalty_points",
+      "loyalty_point_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.py",
+     "symbol": "get_loyalty_point_entries",
+     "start": 38,
+     "end": 52,
+     "anchors": [
+      "get_loyalty_point_entries",
+      "loyalty_program"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.py",
+     "symbol": "get_redemption_details",
+     "start": 55,
+     "end": 66,
+     "anchors": [
+      "get_redemption_details",
+      "loyalty_program"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_loyalty_points_redeemption"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_cross_doctype_loyalty_points_redemption"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_loyalty_points_redemption_with_shopping_cart"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-297",
+   "package": "E-ACC-SINV",
+   "title": "Additional discount debit",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.make_gl_entries",
+   "statement": "With a discount amount and additional account, debit that account when either discount accounting or cash or nontrade treatment is enabled. Use invoice cost center or company default.",
+   "conditions": [
+    "With a discount amount and additional account, debit that account when either discount accounting or cash or nontrade treatment is enabled."
+   ],
+   "steps": [
+    "With a discount amount and additional account, debit that account when either discount accounting or cash or nontrade treatment is enabled.",
+    "Use invoice cost center or company default."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Additional discount account",
+     "credit": "Restored sales and tax bases",
+     "amount": "Base discount amount against customer.",
+     "reversal": "Reverse with invoice."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.get_gl_entries",
+     "start": 2022,
+     "end": 2022,
+     "anchors": [
+      "make_discount_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.make_discount_gl_entries",
+     "start": 2529,
+     "end": 2532,
+     "anchors": [
+      "make_discount_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.make_discount_gl_entries",
+     "start": 2588,
+     "end": 2603,
+     "anchors": [
+      "enable_discount_accounting",
+      "is_cash_or_non_trade_discount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_discount_amount_gl_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_additional_discount_for_sales_invoice_with_discount_accounting_enabled"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-278",
+   "package": "E-ACC-SINV",
+   "title": "Cancellation ledger mechanics",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Unless reposting cancel exchange journals. If voucher ledger entries exist invoke invoice accounting. Reversal locks active entries and sends payment ledger cancellation before period, freeze and closing checks. Mutable ledgers mark originals and reversals cancelled on the original date. Immutable ledgers retain active originals and post active reversals today. Swap debit and credit in base, account and transaction currency, writing only if a base or account side is nonzero.",
+   "conditions": [
+    "Unless reposting cancel exchange journals.",
+    "If voucher ledger entries exist invoke invoice accounting.",
+    "Reversal locks active entries and sends payment ledger cancellation before period, freeze and closing checks.",
+    "Swap debit and credit in base, account and transaction currency, writing only if a base or account side is nonzero."
+   ],
+   "steps": [
+    "Unless reposting cancel exchange journals.",
+    "If voucher ledger entries exist invoke invoice accounting.",
+    "Reversal locks active entries and sends payment ledger cancellation before period, freeze and closing checks.",
+    "Mutable ledgers mark originals and reversals cancelled on the original date.",
+    "Immutable ledgers retain active originals and post active reversals today.",
+    "Swap debit and credit in base, account and transaction currency, writing only if a base or account side is nonzero."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Original credits",
+     "credit": "Original debits",
+     "amount": "Exact swapped values in all three currencies.",
+     "reversal": "This is full voucher cancellation."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Lock the original entry set for update."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.on_cancel",
+     "start": 759,
+     "end": 759,
+     "anchors": [
+      "make_gl_entries_on_cancel"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_gl_entries_on_cancel",
+     "start": 1988,
+     "end": 1996,
+     "anchors": [
+      "make_gl_entries_on_cancel",
+      "from_repost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.make_gl_entries",
+     "start": 1992,
+     "end": 1993,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "voucher_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 728,
+     "end": 775,
+     "anchors": [
+      "make_reverse_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 803,
+     "end": 846,
+     "anchors": [
+      "immutable_ledger_enabled",
+      "gle_names"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_serialized_cancel"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_system_generated_exchange_gain_or_loss_je_after_repost"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-215",
+   "package": "E-ACC-SINV",
+   "title": "Accumulate subcontract billing",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_submit/on_cancel",
+   "statement": "Group numeric stock quantities by nonempty inward order detail. Update only matching submitted received rows in one conditional database update, adding on submit and subtracting for any other action. Empty input does nothing.",
+   "conditions": [
+    "Update only matching submitted received rows in one conditional database update, adding on submit and subtracting for any other action."
+   ],
+   "steps": [
+    "Group numeric stock quantities by nonempty inward order detail.",
+    "Update only matching submitted received rows in one conditional database update, adding on submit and subtracting for any other action.",
+    "Empty input does nothing."
+   ],
+   "formula": "New `billed_qty` equals previous `billed_qty` plus the signed sum of `stock_qty` by `scio_detail`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.update_billed_qty_in_scio",
+     "start": 984,
+     "end": 995,
+     "anchors": [
+      "update_billed_qty_in_scio",
+      "_action"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.get_scio_self_rm_stock_qty",
+     "start": 997,
+     "end": 1002,
+     "anchors": [
+      "get_scio_self_rm_stock_qty",
+      "stock_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-290",
+   "package": "E-ACC-SINV",
+   "title": "Recognition test for other credits",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.get_gl_entries",
+   "statement": "For remaining lines require a deferred original with identical deferred account and no booked value in either currency. Sum matching company, invoice, detail and account debits from active GL and journal rows whose parent status is below 2, including drafts. Count only each detail\u2019s own deferred account.",
+   "conditions": [
+    "For remaining lines require a deferred original with identical deferred account and no booked value in either currency.",
+    "Count only each detail\u2019s own deferred account."
+   ],
+   "steps": [
+    "For remaining lines require a deferred original with identical deferred account and no booked value in either currency.",
+    "Sum matching company, invoice, detail and account debits from active GL and journal rows whose parent status is below 2, including drafts.",
+    "Count only each detail\u2019s own deferred account."
+   ],
+   "formula": "Booked pair equals summed debits and summed account-currency debits, substituting ordinary debits for the latter when document and company currencies agree.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.get_deferred_return_items",
+     "start": 2284,
+     "end": 2302,
+     "anchors": [
+      "get_cached_doc",
+      "return_against"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "get_already_booked_amounts",
+     "start": 283,
+     "end": 356,
+     "anchors": [
+      "get_already_booked_amounts",
+      "total_credit_debit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_credit_note_for_unrecognized_deferred_revenue"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_credit_note_after_deferred_revenue_recognition"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_deferred_return_account_queries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-662",
+   "package": "E-ACC-SINV",
+   "title": "Payment balance display",
+   "kind": "calculation",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "client",
+   "statement": "Use grand total when system rounding is disabled and rounded total otherwise. Only a visible panel updates. Label an excess payment as change and all other cases as remaining. Format in document currency.",
+   "conditions": [
+    "Use grand total when system rounding is disabled and rounded total otherwise.",
+    "Only a visible panel updates."
+   ],
+   "steps": [
+    "Use grand total when system rounding is disabled and rounded total otherwise.",
+    "Only a visible panel updates.",
+    "Label an excess payment as change and all other cases as remaining.",
+    "Format in document currency."
+   ],
+   "formula": "Remaining equals selected total less paid. Display its negative when stored change is truthy or remaining is nonpositive, falling back to remaining for a false result.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_payment.js",
+     "symbol": "<module>",
+     "start": 681,
+     "end": 715,
+     "anchors": [
+      "update_totals_section",
+      "get_frm"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-322",
+   "package": "E-ACC-SINV",
+   "title": "Overdue installments",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.set_status",
+   "statement": "Nonpositive outstanding rounded at field precision is never overdue. For POS or absent schedule require due date strictly before today. Otherwise sum payments due strictly before today, using base payment when party and document currencies differ. Round the sum and settled amount separately at outstanding precision.",
+   "conditions": [
+    "For POS or absent schedule require due date strictly before today.",
+    "Otherwise sum payments due strictly before today, using base payment when party and document currencies differ."
+   ],
+   "steps": [
+    "Nonpositive outstanding rounded at field precision is never overdue.",
+    "For POS or absent schedule require due date strictly before today.",
+    "Otherwise sum payments due strictly before today, using base payment when party and document currencies differ.",
+    "Round the sum and settled amount separately at outstanding precision."
+   ],
+   "formula": "Overdue holds when rounded total less rounded outstanding, rounded again, is strictly below rounded past-due installments.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "is_overdue",
+     "start": 2904,
+     "end": 2927,
+     "anchors": [
+      "is_overdue",
+      "outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_payment_statuses"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_update_invoice_status"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-622",
+   "package": "E-ACC-SINV",
+   "title": "Split tracked cart rows",
+   "kind": "calculation",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "client",
+   "statement": "On customer update reload catalog and loyalty controls. For each supplied batch clone the selected row, replace batch and newline-separated serials and refresh matching item displays.",
+   "conditions": [
+    "For each supplied batch clone the selected row, replace batch and newline-separated serials and refresh matching item displays."
+   ],
+   "steps": [
+    "On customer update reload catalog and loyalty controls.",
+    "For each supplied batch clone the selected row, replace batch and newline-separated serials and refresh matching item displays."
+   ],
+   "formula": "Clone quantity equals the count of serials in that batch.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_controller.js",
+     "symbol": "<module>",
+     "start": 373,
+     "end": 379,
+     "anchors": [
+      "customer_details_updated",
+      "item_selector"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_controller.js",
+     "symbol": "<module>",
+     "start": 424,
+     "end": 439,
+     "anchors": [
+      "clone_new_batch_item_in_frm",
+      "batch_serial_map"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-050",
+   "package": "E-ACC-SINV",
+   "title": "Taxes by account",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Closing Entry"
+   ],
+   "trigger": "called-by:get_invoices",
+   "statement": "Return no taxes for empty input. Otherwise select tax rows with either invoice parent type and a supplied name. Sum the post-discount tax in document currency by account without conversion.",
+   "conditions": [
+    "Otherwise select tax rows with either invoice parent type and a supplied name.",
+    "Sum the post-discount tax in document currency by account without conversion."
+   ],
+   "steps": [
+    "Return no taxes for empty input.",
+    "Otherwise select tax rows with either invoice parent type and a supplied name.",
+    "Sum the post-discount tax in document currency by account without conversion."
+   ],
+   "formula": "For each account `tax_amount` equals the sum of `tax_amount_after_discount_amount`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py",
+     "symbol": "get_taxes",
+     "start": 403,
+     "end": 424,
+     "anchors": [
+      "get_taxes",
+      "invoices_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-684",
+   "package": "E-ACC-SINV",
+   "title": "Compute the overdue portion by invoice",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:check_overdue_billing_threshold",
+   "statement": "Sum linked customer payment ledger amounts for this company by referenced Sales Invoice, retaining only positive sums. For each such invoice total schedule base amounts due strictly before today. If no past-due schedule amount exists include the entire outstanding sum only when the invoice due date exists and precedes today. Otherwise subtract payments already made from the past-due total and clamp between zero and outstanding. Sum these portions or return zero without invoices.",
+   "conditions": [
+    "Sum linked customer payment ledger amounts for this company by referenced Sales Invoice, retaining only positive sums.",
+    "For each such invoice total schedule base amounts due strictly before today.",
+    "If no past-due schedule amount exists include the entire outstanding sum only when the invoice due date exists and precedes today.",
+    "Otherwise subtract payments already made from the past-due total and clamp between zero and outstanding.",
+    "Sum these portions or return zero without invoices."
+   ],
+   "steps": [
+    "Sum linked customer payment ledger amounts for this company by referenced Sales Invoice, retaining only positive sums.",
+    "For each such invoice total schedule base amounts due strictly before today.",
+    "If no past-due schedule amount exists include the entire outstanding sum only when the invoice due date exists and precedes today.",
+    "Otherwise subtract payments already made from the past-due total and clamp between zero and outstanding.",
+    "Sum these portions or return zero without invoices."
+   ],
+   "formula": "Paid equals base grand total less payment ledger outstanding. Scheduled overdue equals the lesser of outstanding and the positive part of past-due base installment totals less paid.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.check_overdue_billing_threshold",
+     "start": 921,
+     "end": 924,
+     "anchors": [
+      "check_overdue_billing_threshold",
+      "erpnext"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "get_customer_overdue_amount",
+     "start": 848,
+     "end": 859,
+     "anchors": [
+      "get_customer_overdue_amount",
+      "outstanding_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "get_outstanding_invoices_for_customer",
+     "start": 862,
+     "end": 889,
+     "anchors": [
+      "get_outstanding_invoices_for_customer",
+      "_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "get_past_due_payable_amounts",
+     "start": 892,
+     "end": 906,
+     "anchors": [
+      "get_past_due_payable_amounts",
+      "query_builder"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "get_overdue_portion",
+     "start": 909,
+     "end": 918,
+     "anchors": [
+      "get_overdue_portion",
+      "_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-574",
+   "package": "E-ACC-SINV",
+   "title": "Cashier variance",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Closing Entry Detail",
+    "POS Closing Entry"
+   ],
+   "trigger": "client",
+   "statement": "Add received amount to the first matching mode\u2019s expected amount, copy that to closing and zero the difference. For unmatched modes append zero opening and set expected and closing to received. Recalculate variance when closing amount is edited.",
+   "conditions": [
+    "Recalculate variance when closing amount is edited."
+   ],
+   "steps": [
+    "Add received amount to the first matching mode\u2019s expected amount, copy that to closing and zero the difference.",
+    "For unmatched modes append zero opening and set expected and closing to received.",
+    "Recalculate variance when closing amount is edited."
+   ],
+   "formula": "Difference equals numeric `closing_amount` less `expected_amount`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.js",
+     "symbol": "<module>",
+     "start": 120,
+     "end": 125,
+     "anchors": [
+      "closing_amount",
+      "set_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.js",
+     "symbol": "<module>",
+     "start": 150,
+     "end": 168,
+     "anchors": [
+      "refresh_payments",
+      "payment_reconciliation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-078",
+   "package": "E-ACC-SINV",
+   "title": "Partition customer sales",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Invoice Merge Log"
+   ],
+   "trigger": "called-by:consolidate_pos_invoices",
+   "statement": "Group first by customer then by a digest of the database values of all configured accounting dimensions, cost center and project for each receipt. Preserve receipt order within each bucket.",
+   "conditions": [
+    "Group first by customer then by a digest of the database values of all configured accounting dimensions, cost center and project for each receipt."
+   ],
+   "steps": [
+    "Group first by customer then by a digest of the database values of all configured accounting dimensions, cost center and project for each receipt.",
+    "Preserve receipt order within each bucket."
+   ],
+   "formula": "The dimension key is the hexadecimal SHA-256 digest of the encoded JSON mapping.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Preserve key ordering and serialization. Each receipt causes a dimension lookup."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py",
+     "symbol": "get_invoice_customer_map",
+     "start": 533,
+     "end": 544,
+     "anchors": [
+      "get_invoice_customer_map",
+      "pos_invoices"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py",
+     "symbol": "split_invoices_by_accounting_dimension",
+     "start": 547,
+     "end": 566,
+     "anchors": [
+      "split_invoices_by_accounting_dimension",
+      "pos_invoices"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/test_pos_invoice_merge_log.py",
+     "symbol": "TestPOSInvoiceMergeLog.test_separate_consolidated_invoice_for_different_accounting_dimensions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-136",
+   "package": "E-ACC-SINV",
+   "title": "Stock lookup tuple",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.pos_invoice.pos_invoice.get_stock_availability",
+   "statement": "For stock items return free quantity, true and the negative-stock decision. For enabled product bundles among other items return bundle availability, true and false. Remaining items return zero and two false flags.",
+   "conditions": [],
+   "steps": [
+    "For stock items return free quantity, true and the negative-stock decision.",
+    "For enabled product bundles among other items return bundle availability, true and false.",
+    "Remaining items return zero and two false flags."
+   ],
+   "formula": "Free quantity equals `actual_qty` less `reserved_stock` less POS reserved quantity.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "get_stock_availability",
+     "start": 982,
+     "end": 1000,
+     "anchors": [
+      "get_value",
+      "item_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/test_pos_closing_entry.py",
+     "symbol": "TestPOSClosingEntry.test_pos_qty_for_item"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_pos_screen_checks_reserved_stock_for_item_allowing_negative_stock"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-281",
+   "package": "E-ACC-SINV",
+   "title": "Tax credits",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.get_gl_entries",
+   "statement": "Require nonzero numeric post-discount base tax. Use post-discount values unless discount accounting, discount amount, additional discount account and Grand Total basis all apply, then use original tax. Credit the head against customer at tax cost center. Round base credit at document post-discount tax precision, company account amount at base post-discount precision and foreign account and transaction amounts at document post-discount precision.",
+   "conditions": [
+    "Require nonzero numeric post-discount base tax.",
+    "Use post-discount values unless discount accounting, discount amount, additional discount account and Grand Total basis all apply, then use original tax."
+   ],
+   "steps": [
+    "Require nonzero numeric post-discount base tax.",
+    "Use post-discount values unless discount accounting, discount amount, additional discount account and Grand Total basis all apply, then use original tax.",
+    "Credit the head against customer at tax cost center.",
+    "Round base credit at document post-discount tax precision, company account amount at base post-discount precision and foreign account and transaction amounts at document post-discount precision."
+   ],
+   "formula": null,
+   "settings": [
+    "Selling Settings `enable_discount_accounting` permits gross tax posting."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Customer principal counterpart",
+     "credit": "Tax account head",
+     "amount": "Signed tax in the respective currencies at the specified precisions.",
+     "reversal": "Reverse with invoice."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.make_tax_gl_entries",
+     "start": 2080,
+     "end": 2109,
+     "anchors": [
+      "make_tax_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.get_tax_amounts",
+     "start": 2514,
+     "end": 2527,
+     "anchors": [
+      "get_tax_amounts",
+      "enable_discount_accounting"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_tax_calculation_with_multiple_items"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_sales_invoice_with_payable_tax_account"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-633",
+   "package": "E-ACC-SINV",
+   "title": "Basket discount",
+   "kind": "calculation",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "client",
+   "statement": "Only allow discount editing when permitted. Write the numeric percentage and revert to the add control at zero. Escape while the control is visible sets zero. No negative floor is enforced here.",
+   "conditions": [
+    "Only allow discount editing when permitted.",
+    "Escape while the control is visible sets zero."
+   ],
+   "steps": [
+    "Only allow discount editing when permitted.",
+    "Write the numeric percentage and revert to the add control at zero.",
+    "Escape while the control is visible sets zero.",
+    "No negative floor is enforced here."
+   ],
+   "formula": "The assigned percentage is the numeric input unless above 100, then zero.",
+   "settings": [
+    "POS Profile `allow_discount_change` gates editing."
+   ],
+   "errors": [
+    "An input above 100 produces a limit warning and resets to zero."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_item_cart.js",
+     "symbol": "<module>",
+     "start": 399,
+     "end": 457,
+     "anchors": [
+      "show_discount_control",
+      "allow_discount_change"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_item_cart.js",
+     "symbol": "<module>",
+     "start": 285,
+     "end": 291,
+     "anchors": [
+      "item_cart_visible",
+      "discount_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-720",
+   "package": "E-ACC-SINV",
+   "title": "Enable small consolidated write-offs",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:calculate_write_off_amount",
+   "statement": "Only for a payment-inclusive Sales Invoice with a profile and the consolidation runtime flag, enable automatic write-off when a nonzero profile limit covers the absolute outstanding amount, including equality. Outside that condition this check leaves the flag unchanged. When automatic write-off is active take signed outstanding at write-off precision, convert the result at base write-off precision and recalculate outstanding. Otherwise skip this last pass.",
+   "conditions": [
+    "Only for a payment-inclusive Sales Invoice with a profile and the consolidation runtime flag, enable automatic write-off when a nonzero profile limit covers the absolute outstanding amount, including equality.",
+    "When automatic write-off is active take signed outstanding at write-off precision, convert the result at base write-off precision and recalculate outstanding.",
+    "Otherwise skip this last pass."
+   ],
+   "steps": [
+    "Only for a payment-inclusive Sales Invoice with a profile and the consolidation runtime flag, enable automatic write-off when a nonzero profile limit covers the absolute outstanding amount, including equality.",
+    "Outside that condition this check leaves the flag unchanged.",
+    "When automatic write-off is active take signed outstanding at write-off precision, convert the result at base write-off precision and recalculate outstanding.",
+    "Otherwise skip this last pass."
+   ],
+   "formula": "Base write-off equals rounded write-off times conversion rate rounded at base write-off precision.",
+   "settings": [
+    "POS Profile `write_off_limit` sets the inclusive residual threshold."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py",
+     "symbol": "POSInvoiceMergeLog.merge_pos_invoice_into",
+     "start": 346,
+     "end": 349,
+     "anchors": [
+      "keep_change_amount",
+      "write_off_outstanding_amount_automatically"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 293,
+     "end": 295,
+     "anchors": [
+      "write_off_amount",
+      "write_off_cost_center"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.calculate_outstanding_amount",
+     "start": 1321,
+     "end": 1331,
+     "anchors": [
+      "is_pos",
+      "pos_profile"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "calculate_taxes_and_totals.calculate_write_off_amount",
+     "start": 1375,
+     "end": 1385,
+     "anchors": [
+      "calculate_write_off_amount",
+      "write_off_outstanding_amount_automatically"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/test_pos_invoice_merge_log.py",
+     "symbol": "TestPOSInvoiceMergeLog.test_consolidated_invoice_keeps_pos_invoice_write_off"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/test_pos_invoice_merge_log.py",
+     "symbol": "TestPOSInvoiceMergeLog.test_write_off_flag_of_last_pos_invoice_does_not_write_off_other_sales"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_auto_write_off_amount"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-143",
+   "package": "E-ACC-SINV",
+   "title": "Availability for validation",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "called-by:POSInvoice.validate_stock_availablility",
+   "statement": "Bulk fetch bins and POS reservations for required keys. Treat missing bins as empty and track keys with strictly positive bin reservations separately.",
+   "conditions": [],
+   "steps": [
+    "Bulk fetch bins and POS reservations for required keys.",
+    "Treat missing bins as empty and track keys with strictly positive bin reservations separately."
+   ],
+   "formula": "Available stock equals numeric `actual_qty` less numeric `reserved_stock` less POS reservations for that key.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "get_available_stock_qty",
+     "start": 1103,
+     "end": 1115,
+     "anchors": [
+      "get_available_stock_qty",
+      "required_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_stock_check_excludes_reserved_stock"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_reserved_stock_is_checked_for_item_allowing_negative_stock"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-302",
+   "package": "E-ACC-SINV",
+   "title": "POS write-off",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.get_gl_entries",
+   "statement": "Only with POS, write-off account and nonzero write-off at field precision credit customer against original on returns or self otherwise and debit write-off. Credit carries project and invoice center. Debit prefers invoice, write-off then company cost center. Round each currency to its field precision and select base for company-currency accounts and document value otherwise.",
+   "conditions": [
+    "Only with POS, write-off account and nonzero write-off at field precision credit customer against original on returns or self otherwise and debit write-off.",
+    "Round each currency to its field precision and select base for company-currency accounts and document value otherwise."
+   ],
+   "steps": [
+    "Only with POS, write-off account and nonzero write-off at field precision credit customer against original on returns or self otherwise and debit write-off.",
+    "Credit carries project and invoice center.",
+    "Debit prefers invoice, write-off then company cost center.",
+    "Round each currency to its field precision and select base for company-currency accounts and document value otherwise."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Write-off account",
+     "credit": "Customer receivable",
+     "amount": "Rounded base write-off and document write-off in transaction currency.",
+     "reversal": "Reverse with invoice."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.make_write_off_gl_entry",
+     "start": 2483,
+     "end": 2537,
+     "anchors": [
+      "make_write_off_gl_entry",
+      "gl_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_auto_write_off_amount"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/test_pos_invoice_merge_log.py",
+     "symbol": "TestPOSInvoiceMergeLog.test_consolidated_invoice_keeps_pos_invoice_write_off"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-140",
+   "package": "E-ACC-SINV",
+   "title": "Outstanding POS consumption",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "called-by:get_available_stock_qty",
+   "statement": "Join submitted child rows to POS Invoice parents by name and require null or blank consolidation link. Filter requested items and warehouses separately. Group signed stock quantities on invoice items and signed quantities on packed rows by item and warehouse and combine numeric sums. A missing key yields zero.",
+   "conditions": [
+    "Join submitted child rows to POS Invoice parents by name and require null or blank consolidation link."
+   ],
+   "steps": [
+    "Join submitted child rows to POS Invoice parents by name and require null or blank consolidation link.",
+    "Filter requested items and warehouses separately.",
+    "Group signed stock quantities on invoice items and signed quantities on packed rows by item and warehouse and combine numeric sums.",
+    "A missing key yields zero."
+   ],
+   "formula": "POS reservations equal summed `stock_qty` on regular lines plus summed packed quantities.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "No parent status or packed parent type filter is explicit."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "get_pos_reserved_qty",
+     "start": 1044,
+     "end": 1045,
+     "anchors": [
+      "get_pos_reserved_qty",
+      "item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "get_pos_reserved_qty_map",
+     "start": 1048,
+     "end": 1054,
+     "anchors": [
+      "get_pos_reserved_qty_map",
+      "item_codes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "get_pos_reserved_qty_from_table",
+     "start": 1057,
+     "end": 1073,
+     "anchors": [
+      "get_pos_reserved_qty_from_table",
+      "child_table"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/test_pos_closing_entry.py",
+     "symbol": "TestPOSClosingEntry.test_pos_qty_for_item"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_pos_batch_reservation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_pos_batch_reservation_with_return_qty"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_pos_batch_reservation_in_stock_uom"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-152",
+   "package": "E-ACC-SINV",
+   "title": "Convert scan availability",
+   "kind": "calculation",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "called-by:get_items",
+   "statement": "For a matching barcode with a unit select that unit and its first conversion factor, defaulting to one. Fetch availability for item and warehouse and floor-divide even for a factor of one.",
+   "conditions": [],
+   "steps": [
+    "For a matching barcode with a unit select that unit and its first conversion factor, defaulting to one.",
+    "Fetch availability for item and warehouse and floor-divide even for a factor of one."
+   ],
+   "formula": "Displayed quantity equals floor of available stock divided by the barcode factor.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/point_of_sale.py",
+     "symbol": "search_by_term",
+     "start": 48,
+     "end": 61,
+     "anchors": [
+      "barcode_info",
+      "item_doc"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-312",
+   "package": "E-ACC-SINV",
+   "title": "Store reward accrual",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice",
+    "POS Invoice"
+   ],
+   "trigger": "on_submit/on_cancel",
+   "statement": "For a program active on posting date save a permission-bypassed loyalty entry for company, program, tier, customer, invoice type and name, earned points, eligible amount and posting date. Expire after the configured duration in days or on 9999-12-31 if false. Refresh customer tier.",
+   "conditions": [
+    "Expire after the configured duration in days or on 9999-12-31 if false."
+   ],
+   "steps": [
+    "For a program active on posting date save a permission-bypassed loyalty entry for company, program, tier, customer, invoice type and name, earned points, eligible amount and posting date.",
+    "Expire after the configured duration in days or on 9999-12-31 if false.",
+    "Refresh customer tier."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "other",
+     "debit": "Program award",
+     "credit": "Customer points balance",
+     "amount": "Earned points with eligible purchase amount.",
+     "reversal": "Delete the invoice entries subject to redemption checks."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 95,
+     "anchors": [
+      "NO_EXPIRY_DATE"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.make_loyalty_point_entry",
+     "start": 2685,
+     "end": 2712,
+     "anchors": [
+      "lp_details",
+      "from_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_loyalty_points"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-150",
+   "package": "E-ACC-SINV",
+   "title": "Construct collection child",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "called-by:POSInvoice.update_payments",
+   "statement": "Build a payment with supplied index, mode and amount under the invoice payments table. Resolve the account by mode and company and return the unsubmitted child.",
+   "conditions": [],
+   "steps": [
+    "Build a payment with supplied index, mode and amount under the invoice payments table.",
+    "Resolve the account by mode and company and return the unsubmitted child."
+   ],
+   "formula": "Base amount equals entered amount times invoice `conversion_rate` without explicit rounding.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "create_payments_on_invoice",
+     "start": 1228,
+     "end": 1241,
+     "anchors": [
+      "create_payments_on_invoice",
+      "payment_details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_multi_payment_for_partly_paid_invoices"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-304",
+   "package": "E-ACC-SINV",
+   "title": "Rounding credit",
+   "kind": "posting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.get_gl_entries",
+   "statement": "Require a nonzero rounded document adjustment, truthy base adjustment and no internal transfer. For opening Yes replace ordinary account with the opening destination. Credit against customer with each adjustment rounded to its field precision. Use company center if forced, otherwise invoice center or returned center.",
+   "conditions": [
+    "Require a nonzero rounded document adjustment, truthy base adjustment and no internal transfer.",
+    "Use company center if forced, otherwise invoice center or returned center."
+   ],
+   "steps": [
+    "Require a nonzero rounded document adjustment, truthy base adjustment and no internal transfer.",
+    "For opening Yes replace ordinary account with the opening destination.",
+    "Credit against customer with each adjustment rounded to its field precision.",
+    "Use company center if forced, otherwise invoice center or returned center."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An opening adjustment without its special account requires configuring it or disabling rounded totals."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Customer principal counterpart",
+     "credit": "Selected rounding account",
+     "amount": "Signed base adjustment, using document adjustment for foreign account and transaction amounts.",
+     "reversal": "Reverse with invoice."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.make_gle_for_rounding_adjustment",
+     "start": 2539,
+     "end": 2590,
+     "anchors": [
+      "make_gle_for_rounding_adjustment",
+      "gl_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_rounding_adjustment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_rounding_adjustment_in_foreign_currency"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_validation_on_opening_invoice_with_rounding"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_opening_invoice_with_rounding_adjustment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_rounding_validation_for_opening_with_inclusive_tax"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-342",
+   "package": "E-ACC-SINV",
+   "title": "Pending intercompany quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:make_inter_company_transaction",
+   "statement": "When received stock is false retain numeric source quantity. Otherwise round stock less received at stock precision, clamp below at zero, divide by numeric conversion factor or one and round to quantity precision.",
+   "conditions": [
+    "When received stock is false retain numeric source quantity.",
+    "Otherwise round stock less received at stock precision, clamp below at zero, divide by numeric conversion factor or one and round to quantity precision."
+   ],
+   "steps": [
+    "When received stock is false retain numeric source quantity.",
+    "Otherwise round stock less received at stock precision, clamp below at zero, divide by numeric conversion factor or one and round to quantity precision."
+   ],
+   "formula": "Pending equals rounded nonnegative stock remainder divided by the effective factor, rounded at quantity precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "make_inter_company_transaction.get_pending_qty",
+     "start": 3379,
+     "end": 3385,
+     "anchors": [
+      "get_pending_qty",
+      "received_stock_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_returned_inter_company_pi_can_be_invoiced_again"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_repeat_inter_company_pi_converts_invoiced_qty_to_sales_invoice_uom"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-206",
+   "package": "E-ACC-SINV",
+   "title": "Pick list completion",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_submit/on_cancel",
+   "statement": "For stock updates combine invoice and delivery stock quantities by pick line against picked quantity. Maintain delivered quantity, parent delivery percentage and status using the pick list reference.",
+   "conditions": [],
+   "steps": [
+    "For stock updates combine invoice and delivery stock quantities by pick line against picked quantity.",
+    "Maintain delivered quantity, parent delivery percentage and status using the pick list reference."
+   ],
+   "formula": "Delivered basis equals `stock_qty` from both linked sources.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.update_status_updater_args",
+     "start": 817,
+     "end": 819,
+     "anchors": [
+      "update_status_updater_args",
+      "update_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.update_status_updater_args",
+     "start": 843,
+     "end": 862,
+     "anchors": [
+      "source_dt",
+      "target_dt"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-137",
+   "package": "E-ACC-SINV",
+   "title": "Bundle capacity",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "called-by:get_stock_availability",
+   "statement": "Start capacity at 1000000. Divide each component\u2019s available bin quantity by its component quantity and lower the limit only for a smaller result from a stock item. Subtract outstanding bundle reservations without flooring.",
+   "conditions": [
+    "Divide each component\u2019s available bin quantity by its component quantity and lower the limit only for a smaller result from a stock item.",
+    "Subtract outstanding bundle reservations without flooring."
+   ],
+   "steps": [
+    "Start capacity at 1000000.",
+    "Divide each component\u2019s available bin quantity by its component quantity and lower the limit only for a smaller result from a stock item.",
+    "Subtract outstanding bundle reservations without flooring."
+   ],
+   "formula": "Capacity equals the minimum of the initial cap and stock component ratios minus reserved bundles.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Division precedes the stock-item check and has no zero guard."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "get_bundle_availability",
+     "start": 1003,
+     "end": 1017,
+     "anchors": [
+      "get_bundle_availability",
+      "bundle_item_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_bundle_stock_availability_validation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-ACC-SINV-385",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice \u00b7 Show customer_name",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the POS Invoice form, show `customer_name`, `currency_and_price_list`, `more_information` when `customer` is true or populated. Otherwise the visibility condition is false.",
+   "conditions": [
+    "`customer` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 37,
+     "anchors": [
+      "POSInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 228,
+     "end": 239,
+     "anchors": [
+      "customer_name",
+      "bold"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 499,
+     "end": 506,
+     "anchors": [
+      "currency_and_price_list",
+      "collapsible"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 1302,
+     "end": 1308,
+     "anchors": [
+      "more_information",
+      "collapsible"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-513",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice \u00b7 Show loyalty_points",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the Sales Invoice form, show `loyalty_points`, `loyalty_amount`, `loyalty_redemption_account`, `loyalty_redemption_cost_center` when `redeem_loyalty_points` is true or populated. Otherwise the visibility condition is false.",
+   "conditions": [
+    "`redeem_loyalty_points` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 103,
+     "anchors": [
+      "SalesInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 1026,
+     "end": 1047,
+     "anchors": [
+      "loyalty_points",
+      "depends_on"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 1075,
+     "end": 1095,
+     "anchors": [
+      "loyalty_redemption_account",
+      "allow_on_submit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-176",
+   "package": "E-ACC-SINV",
+   "title": "Prepare sales validation",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Clear consolidation unless authorized by the runtime consolidation flag. Validate the posting clock, remove rate adjustment links, clear stale cash discount and set loyalty value before inherited validation. Determine subcontracting, enforce order and delivery requirements only outside POS and debit notes then invoke sales withholding validation.",
+   "conditions": [
+    "Clear consolidation unless authorized by the runtime consolidation flag.",
+    "Validate the posting clock, remove rate adjustment links, clear stale cash discount and set loyalty value before inherited validation.",
+    "Determine subcontracting, enforce order and delivery requirements only outside POS and debit notes then invoke sales withholding validation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The inherited advance, payment and totals passes are described in E-ACC-SINV-709 through E-ACC-SINV-721."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.validate",
+     "start": 346,
+     "end": 362,
+     "anchors": [
+      "is_consolidated",
+      "validate_auto_set_posting_time"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/test_pos_invoice_merge_log.py",
+     "symbol": "TestPOSInvoiceMergeLog.test_copy_of_consolidated_invoice_computes_its_own_change_amount"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_rate_adjustment_does_not_bill_order_or_delivery_note"
+    }
+   ],
+   "confidence": "medium",
+   "open_questions": [
+    "Which additional checks, tax rounding rules and withholding computations are applied within the inherited selling and tax services beyond E-ACC-SINV-709 through E-ACC-SINV-721?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-019",
+   "package": "E-ACC-SINV",
+   "title": "Rebuild checkout preferences",
+   "kind": "defaulting",
+   "applies_to": [
+    "POS Profile"
+   ],
+   "trigger": "on_update/on_trash",
+   "statement": "On update or deletion clear the `is_pos` default and read all default profile user rows. Set it to 1 for each named user and globally for a blank user. Deletion requests exclusion of the current profile.",
+   "conditions": [
+    "Set it to 1 for each named user and globally for a blank user."
+   ],
+   "steps": [
+    "On update or deletion clear the `is_pos` default and read all default profile user rows.",
+    "Set it to 1 for each named user and globally for a blank user.",
+    "Deletion requests exclusion of the current profile."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The deletion predicate compares the child name to the profile name. The query does not filter disabled profiles."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_profile/pos_profile.py",
+     "symbol": "POSProfile.on_update",
+     "start": 224,
+     "end": 225,
+     "anchors": [
+      "on_update",
+      "set_defaults"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_profile/pos_profile.py",
+     "symbol": "POSProfile.on_trash",
+     "start": 227,
+     "end": 228,
+     "anchors": [
+      "on_trash",
+      "set_defaults"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_profile/pos_profile.py",
+     "symbol": "POSProfile.set_defaults",
+     "start": 230,
+     "end": 246,
+     "anchors": [
+      "set_defaults",
+      "include_current_pos"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-441",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice Merge Log \u00b7 declared role grants",
+   "kind": "permission",
+   "applies_to": [
+    "POS Invoice Merge Log"
+   ],
+   "trigger": "permission",
+   "statement": "System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level. Sales Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level. Sales User has create, delete, email, export, print, read, report, share, write rights at the default level. Administrator has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.",
+   "conditions": [
+    "System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.",
+    "Sales Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.",
+    "Sales User has create, delete, email, export, print, read, report, share, write rights at the default level.",
+    "Administrator has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 25,
+     "anchors": [
+      "POSInvoiceMergeLog"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json",
+     "symbol": "<module>",
+     "start": 139,
+     "end": 194,
+     "anchors": [
+      "permissions",
+      "cancel"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-450",
+   "package": "E-ACC-SINV",
+   "title": "POS Opening Entry \u00b7 record structure",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Opening Entry"
+   ],
+   "trigger": "validate",
+   "statement": "POS Opening Entry is a submittable document. The schema always marks the following fields as required \u2014 `period_start_date`, `posting_date`, `company`, `pos_profile`, `user`, `balance_details`. Change tracking is enabled.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 13,
+     "anchors": [
+      "POSOpeningEntry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 3,
+     "anchors": [
+      "autoname",
+      "YYYY"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json",
+     "symbol": "<module>",
+     "start": 28,
+     "end": 134,
+     "anchors": [
+      "period_start_date",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json",
+     "symbol": "<module>",
+     "start": 139,
+     "end": 139,
+     "anchors": [
+      "name",
+      "Opening"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json",
+     "symbol": "<module>",
+     "start": 184,
+     "end": 187,
+     "anchors": [
+      "sort_field",
+      "creation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-188",
+   "package": "E-ACC-SINV",
+   "title": "Line cost center ownership",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice Item",
+    "POS Invoice Item"
+   ],
+   "trigger": "validate",
+   "statement": "Compare each line\u2019s cached cost center company to the supplied invoice company. There is no explicit empty-center exception. A mismatch prevents saving the invoice.",
+   "conditions": [
+    "Each item cost center must belong to the invoice company."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A mismatch identifies the row, center and required company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.validate_item_cost_centers",
+     "start": 543,
+     "end": 545,
+     "anchors": [
+      "validate_item_cost_centers",
+      "validate_cost_center"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.py",
+     "symbol": "SalesInvoiceItem.validate_cost_center",
+     "start": 113,
+     "end": 120,
+     "anchors": [
+      "validate_cost_center",
+      "cost_center_company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-508",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice \u00b7 Apply the section collapse condition to advances_section",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the Sales Invoice form, evaluate the collapse condition for `advances_section` when `advances` is true or populated. Otherwise the section condition is inactive.",
+   "conditions": [
+    "`advances` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 103,
+     "anchors": [
+      "SalesInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 1276,
+     "end": 1286,
+     "anchors": [
+      "advances_section",
+      "collapsible_depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-099",
+   "package": "E-ACC-SINV",
+   "title": "Remove empty tenders",
+   "kind": "state",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "on_submit",
+   "statement": "Retain payment children whose amount is neither zero, null nor empty text. Delete persisted zero-amount payment rows by parent name without filtering parent type.",
+   "conditions": [
+    "Delete persisted zero-amount payment rows by parent name without filtering parent type."
+   ],
+   "steps": [
+    "Retain payment children whose amount is neither zero, null nor empty text.",
+    "Delete persisted zero-amount payment rows by parent name without filtering parent type."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The database deletion condition is narrower for null values."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "POSInvoice.clear_unallocated_mode_of_payments",
+     "start": 325,
+     "end": 329,
+     "anchors": [
+      "clear_unallocated_mode_of_payments",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-560",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice Payment \u00b7 record structure",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice Payment"
+   ],
+   "trigger": "validate",
+   "statement": "Sales Invoice Payment is a child table. The schema always marks the following fields as required \u2014 `mode_of_payment`, `amount`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_payment/sales_invoice_payment.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 9,
+     "anchors": [
+      "SalesInvoicePayment"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_payment/sales_invoice_payment.json",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 86,
+     "anchors": [
+      "mode_of_payment",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_payment/sales_invoice_payment.json",
+     "symbol": "<module>",
+     "start": 91,
+     "end": 91,
+     "anchors": [
+      "name",
+      "Sales"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_payment/sales_invoice_payment.json",
+     "symbol": "<module>",
+     "start": 96,
+     "end": 97,
+     "anchors": [
+      "sort_field",
+      "creation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-467",
+   "package": "E-ACC-SINV",
+   "title": "POS Profile \u00b7 changes after submission",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Profile"
+   ],
+   "trigger": "validate",
+   "statement": "The POS Profile schema defines changes after submission. The schema permits post-submission updates to `letter_head`, `select_print_heading` subject to access and validation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_profile/pos_profile.py",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 18,
+     "anchors": [
+      "POSProfile"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+     "symbol": "<module>",
+     "start": 181,
+     "end": 190,
+     "anchors": [
+      "letter_head",
+      "allow_on_submit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_profile/pos_profile.json",
+     "symbol": "<module>",
+     "start": 204,
+     "end": 212,
+     "anchors": [
+      "select_print_heading",
+      "allow_on_submit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-003",
+   "package": "E-ACC-SINV",
+   "title": "Finish consolidation before switching",
+   "kind": "validation",
+   "applies_to": [
+    "POS Settings"
+   ],
+   "trigger": "validate",
+   "statement": "Before switching to Sales Invoice, find up to 10 submitted POS invoices without `consolidated_invoice`. An empty result permits the change.",
+   "conditions": [
+    "Before switching to Sales Invoice, find up to 10 submitted POS invoices without `consolidated_invoice`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If any remain, identify them and require consolidation through closing or a merge log first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_settings/pos_settings.py",
+     "symbol": "POSSettings.validate_invoice_type",
+     "start": 90,
+     "end": 91,
+     "anchors": [
+      "invoice_type",
+      "validate_unconsolidated_pos_invoices"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_settings/pos_settings.py",
+     "symbol": "POSSettings.validate_unconsolidated_pos_invoices",
+     "start": 93,
+     "end": 108,
+     "anchors": [
+      "validate_unconsolidated_pos_invoices",
+      "unconsolidated_pos_invoices"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/test_pos_closing_entry.py",
+     "symbol": "TestPOSClosingEntry.test_invoice_type_switch_requires_all_pos_invoices_to_be_consolidated"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_settings/test_pos_settings.py",
+     "symbol": "TestPOSSettings.test_invoice_type_cannot_switch_to_sales_invoice_with_unconsolidated_pos_invoices"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-650",
+   "package": "E-ACC-SINV",
+   "title": "Returned quantities and eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "client",
+   "statement": "For nondraft nonreturns request returned quantity per item by invoice type, name, customer and row. Show only nonzero quantities. Before launching a return ask the shared service whether this invoice is returnable.",
+   "conditions": [
+    "Show only nonzero quantities.",
+    "Before launching a return ask the shared service whether this invoice is returnable."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A negative decision keeps the summary open and reports that all goods have been returned."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "See E-ACC-SINV-698 for the eligibility query."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 101,
+     "end": 146,
+     "anchors": [
+      "get_item_html",
+      "item_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 197,
+     "end": 212,
+     "anchors": [
+      "bind_events",
+      "summary_container"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 479,
+     "end": 489,
+     "anchors": [
+      "is_invoice_returnable",
+      "sales_and_purchase_return"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-452",
+   "package": "E-ACC-SINV",
+   "title": "POS Opening Entry \u00b7 declared role grants",
+   "kind": "permission",
+   "applies_to": [
+    "POS Opening Entry"
+   ],
+   "trigger": "permission",
+   "statement": "System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level. Sales Manager has cancel, create, email, export, print, read, report, share, submit, write rights at the default level. Administrator has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.",
+   "conditions": [
+    "System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.",
+    "Sales Manager has cancel, create, email, export, print, read, report, share, submit, write rights at the default level.",
+    "Administrator has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 13,
+     "anchors": [
+      "POSOpeningEntry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json",
+     "symbol": "<module>",
+     "start": 141,
+     "end": 183,
+     "anchors": [
+      "permissions",
+      "cancel"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-653",
+   "package": "E-ACC-SINV",
+   "title": "Receipt summary values",
+   "kind": "report",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "client",
+   "statement": "Display net, all post-discount tax rows, any nonzero discount with percentage and unrounded grand total. Show nonzero tender amounts and add the stored loyalty amount as a separate tender only for active nonzero redemption. Format using invoice currency.",
+   "conditions": [
+    "Show nonzero tender amounts and add the stored loyalty amount as a separate tender only for active nonzero redemption."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 148,
+     "end": 195,
+     "anchors": [
+      "get_discount_html",
+      "discount_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 444,
+     "end": 472,
+     "anchors": [
+      "attach_payments_info",
+      "payment_container"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-181",
+   "package": "E-ACC-SINV",
+   "title": "Value rewards before totals",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "When redemption and points are truthy and consolidation is off, resolve the loyalty program and set the amount through its conversion service. Without a program or any prerequisite leave the amount unchanged.",
+   "conditions": [
+    "When redemption and points are truthy and consolidation is off, resolve the loyalty program and set the amount through its conversion service.",
+    "Without a program or any prerequisite leave the amount unchanged."
+   ],
+   "steps": [
+    "When redemption and points are truthy and consolidation is off, resolve the loyalty program and set the amount through its conversion service.",
+    "Without a program or any prerequisite leave the amount unchanged."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "E-ACC-SINV-268 gives the conversion formula."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.set_loyalty_amount",
+     "start": 454,
+     "end": 460,
+     "anchors": [
+      "set_loyalty_amount",
+      "redeem_loyalty_points"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_loyalty_points_redemption_with_shopping_cart"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-397",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice \u00b7 Show payments_section",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the POS Invoice form, show `payments_section` when `is_pos` strictly equals 1 or `advances` and `advances.length` exceeds 0. Otherwise the visibility condition is false.",
+   "conditions": [
+    "The form evaluates `is_pos` strictly equals 1 or `advances` and `advances.length` exceeds 0."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 37,
+     "anchors": [
+      "POSInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 1087,
+     "end": 1093,
+     "anchors": [
+      "payments_section",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-647",
+   "package": "E-ACC-SINV",
+   "title": "Select a scanned product",
+   "kind": "state",
+   "applies_to": [
+    "Point of Sale"
+   ],
+   "trigger": "client",
+   "statement": "Clicking adds one unit with row identifiers, units and rate, treating text undefined as absent and also null text for batch. Debounce input for 300 milliseconds. Enter on a visible nonempty search clicks and clears a sole match. Multiple results remain for selection.",
+   "conditions": [],
+   "steps": [
+    "Clicking adds one unit with row identifiers, units and rate, treating text undefined as absent and also null text for batch.",
+    "Debounce input for 300 milliseconds.",
+    "Enter on a visible nonempty search clicks and clears a sole match.",
+    "Multiple results remain for selection."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No result following a scan requests a rescan and clears input and scan flag."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_item_selector.js",
+     "symbol": "<module>",
+     "start": 360,
+     "end": 390,
+     "anchors": [
+      "item_code",
+      "batch_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_item_selector.js",
+     "symbol": "<module>",
+     "start": 420,
+     "end": 438,
+     "anchors": [
+      "selector_is_visible",
+      "search_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-361",
+   "package": "E-ACC-SINV",
+   "title": "Select overdue rows",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.sales_invoice.sales_invoice.create_dunning",
+   "statement": "Treat a Boolean argument payload as the permission bypass option, otherwise parse JSON or use an empty mapping. Map sale customer address and payment schedule parent and detail references to Dunning. Include only positive outstanding due strictly before today and restrict to selected children when the filter is nonempty. Forward `ignore_permissions` to mapping.",
+   "conditions": [
+    "Treat a Boolean argument payload as the permission bypass option, otherwise parse JSON or use an empty mapping.",
+    "Include only positive outstanding due strictly before today and restrict to selected children when the filter is nonempty."
+   ],
+   "steps": [
+    "Treat a Boolean argument payload as the permission bypass option, otherwise parse JSON or use an empty mapping.",
+    "Map sale customer address and payment schedule parent and detail references to Dunning.",
+    "Include only positive outstanding due strictly before today and restrict to selected children when the filter is nonempty.",
+    "Forward `ignore_permissions` to mapping."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The callable accepts a permission bypass argument."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "create_dunning",
+     "start": 3835,
+     "end": 3843,
+     "anchors": [
+      "create_dunning",
+      "source_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "create_dunning",
+     "start": 3886,
+     "end": 3907,
+     "anchors": [
+      "get_mapped_doc",
+      "from_doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-399",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice \u00b7 Show paid_amount",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the POS Invoice form, show `paid_amount` when `is_pos` is true or populated or `redeem_loyalty_points` is true or populated. Otherwise the visibility condition is false.",
+   "conditions": [
+    "`is_pos` is true or populated or `redeem_loyalty_points` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 37,
+     "anchors": [
+      "POSInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 1130,
+     "end": 1141,
+     "anchors": [
+      "paid_amount",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-333",
+   "package": "E-ACC-SINV",
+   "title": "Resolve multiple internal parties",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:get_inter_company_details",
+   "statement": "Use the sole candidate directly. With multiple candidates try the address dynamic link of the requested type using company address before shipping address. Use the first candidate when no address or result exists.",
+   "conditions": [
+    "With multiple candidates try the address dynamic link of the requested type using company address before shipping address.",
+    "Use the first candidate when no address or result exists."
+   ],
+   "steps": [
+    "Use the sole candidate directly.",
+    "With multiple candidates try the address dynamic link of the requested type using company address before shipping address.",
+    "Use the first candidate when no address or result exists."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The address result is not rechecked against the candidate list."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "get_internal_party",
+     "start": 3192,
+     "end": 3213,
+     "anchors": [
+      "get_internal_party",
+      "link_doctype"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_validate_inter_company_transaction_address_links"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-139",
+   "package": "E-ACC-SINV",
+   "title": "Negative sale permission",
+   "kind": "permission",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "called-by:get_stock_availability",
+   "statement": "Global negative stock permission returns true immediately. Otherwise require nonpositive bin reservations and a positive item-specific permission decision.",
+   "conditions": [
+    "Otherwise require nonpositive bin reservations and a positive item-specific permission decision."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings `allow_negative_stock` overrides the reservation check here."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "is_negative_stock_allowed_in_pos",
+     "start": 1037,
+     "end": 1041,
+     "anchors": [
+      "is_negative_stock_allowed_in_pos",
+      "item_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_pos_screen_checks_reserved_stock_for_item_allowing_negative_stock"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-506",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice \u00b7 Apply the section collapse condition to payments_section",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the Sales Invoice form, evaluate the collapse condition for `payments_section` when `is_pos` is false or empty. Otherwise the section condition is inactive.",
+   "conditions": [
+    "`is_pos` is false or empty."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 103,
+     "anchors": [
+      "SalesInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 1344,
+     "end": 1354,
+     "anchors": [
+      "payments_section",
+      "collapsible"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-340",
+   "package": "E-ACC-SINV",
+   "title": "Address inversion for purchase",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:make_inter_company_transaction",
+   "statement": "Require an Address dynamic link matching target type and name for each assignment. Map source company address to supplier address if linked to supplier. For addresses linked to target company map dispatch and shipping names to corresponding addresses and customer address to billing. Rebuild taxes using supplier and shipping addresses.",
+   "conditions": [
+    "Require an Address dynamic link matching target type and name for each assignment.",
+    "Map source company address to supplier address if linked to supplier."
+   ],
+   "steps": [
+    "Require an Address dynamic link matching target type and name for each assignment.",
+    "Map source company address to supplier address if linked to supplier.",
+    "For addresses linked to target company map dispatch and shipping names to corresponding addresses and customer address to billing.",
+    "Rebuild taxes using supplier and shipping addresses."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "make_inter_company_transaction.update_details._validate_address_link",
+     "start": 3284,
+     "end": 3294,
+     "anchors": [
+      "_validate_address_link",
+      "link_doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "make_inter_company_transaction.update_details",
+     "start": 3306,
+     "end": 3344,
+     "anchors": [
+      "source_doc",
+      "company_address"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_validate_inter_company_transaction_address_links"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-327",
+   "package": "E-ACC-SINV",
+   "title": "Authorize tender resolution",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.sales_invoice.sales_invoice.get_bank_cash_account",
+   "statement": "Check company select permission then require the mode in a permission-filtered exact name query. Resolve the account and require select permission on it before returning the result.",
+   "conditions": [
+    "Check company select permission then require the mode in a permission-filtered exact name query.",
+    "Resolve the account and require select permission on it before returning the result."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Company selection denial prevents lookup.",
+    "A missing or invisible method is reported as unavailable for selection.",
+    "An inaccessible resolved account cannot be returned."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "get_bank_cash_account",
+     "start": 3046,
+     "end": 3052,
+     "anchors": [
+      "get_bank_cash_account",
+      "mode_of_payment"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "check_mode_of_payment_permission",
+     "start": 3055,
+     "end": 3062,
+     "anchors": [
+      "check_mode_of_payment_permission",
+      "mode_of_payment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-722",
+   "package": "E-ACC-SINV",
+   "title": "Prepare Italian invoice identity",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:prepare_invoice",
+   "statement": "Load the company, customer and both addresses and load a shipping address if set. Supply the progressive number and original invoice number, dropping the final hyphen-delimited component on amendments with both naming and amendment attributes. Preserve an existing document type. Otherwise select TD04 for a linked return and supply the original sale's unamended name, or TD01 in all other cases. Use FPA12 for public administration customers and FPR12 for others.",
+   "conditions": [
+    "Load the company, customer and both addresses and load a shipping address if set.",
+    "Otherwise select TD04 for a linked return and supply the original sale's unamended name, or TD01 in all other cases."
+   ],
+   "steps": [
+    "Load the company, customer and both addresses and load a shipping address if set.",
+    "Supply the progressive number and original invoice number, dropping the final hyphen-delimited component on amendments with both naming and amendment attributes.",
+    "Preserve an existing document type.",
+    "Otherwise select TD04 for a linked return and supply the original sale's unamended name, or TD01 in all other cases.",
+    "Use FPA12 for public administration customers and FPR12 for others."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/regional/italy.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 23,
+     "anchors": [
+      "add_custom_button",
+      "generate_single_invoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "prepare_invoice",
+     "start": 49,
+     "end": 80,
+     "anchors": [
+      "prepare_invoice",
+      "progressive_number"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/italy/utils.py",
+     "symbol": "get_unamended_name",
+     "start": 451,
+     "end": 460,
+     "anchors": [
+      "get_unamended_name",
+      "naming_series"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-403",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice \u00b7 Apply the section collapse condition to column_break4",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the POS Invoice form, evaluate the collapse condition for `column_break4` when `write_off_amount` is true or populated. Otherwise the section condition is inactive.",
+   "conditions": [
+    "`write_off_amount` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 37,
+     "anchors": [
+      "POSInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 1179,
+     "end": 1187,
+     "anchors": [
+      "column_break4",
+      "collapsible"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-422",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice Item \u00b7 Show margin_type",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Invoice Item"
+   ],
+   "trigger": "client",
+   "statement": "On the POS Invoice Item form, show `margin_type`, `discount_percentage`, `discount_amount` when `price_list_rate` is true or populated. Otherwise the visibility condition is false.",
+   "conditions": [
+    "`price_list_rate` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 10,
+     "anchors": [
+      "POSInvoiceItem"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json",
+     "symbol": "<module>",
+     "start": 285,
+     "end": 292,
+     "anchors": [
+      "margin_type",
+      "depends_on"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json",
+     "symbol": "<module>",
+     "start": 313,
+     "end": 329,
+     "anchors": [
+      "discount_percentage",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-561",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice Payment \u00b7 Show amount",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice Payment"
+   ],
+   "trigger": "client",
+   "statement": "On the Sales Invoice Payment form, show `amount` when the parent is a POS Invoice or Sales Invoice. Otherwise the visibility condition is false.",
+   "conditions": [
+    "The form evaluates the parent is a POS Invoice or Sales Invoice."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_payment/sales_invoice_payment.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 9,
+     "anchors": [
+      "SalesInvoicePayment"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice_payment/sales_invoice_payment.json",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 36,
+     "anchors": [
+      "amount",
+      "default"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-428",
+   "package": "E-ACC-SINV",
+   "title": "POS Invoice Item \u00b7 Apply the section collapse condition to warehouse_and_reference",
+   "kind": "data-model",
+   "applies_to": [
+    "POS Invoice Item"
+   ],
+   "trigger": "client",
+   "statement": "On the POS Invoice Item form, evaluate the collapse condition for `warehouse_and_reference` when `serial_no` is true or populated or `batch_no` is true or populated. Otherwise the section condition is inactive.",
+   "conditions": [
+    "`serial_no` is true or populated or `batch_no` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 10,
+     "anchors": [
+      "POSInvoiceItem"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json",
+     "symbol": "<module>",
+     "start": 602,
+     "end": 608,
+     "anchors": [
+      "warehouse_and_reference",
+      "collapsible"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-173",
+   "package": "E-ACC-SINV",
+   "title": "Order billing accumulator",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_submit/on_cancel",
+   "statement": "Configure billing overflow checks and order billing status and percentage from invoice item amounts joined by order detail against ordered amount. Include ordinary invoices and only returns opting into order billing adjustment.",
+   "conditions": [
+    "Include ordinary invoices and only returns opting into order billing adjustment."
+   ],
+   "steps": [
+    "Configure billing overflow checks and order billing status and percentage from invoice item amounts joined by order detail against ordered amount.",
+    "Include ordinary invoices and only returns opting into order billing adjustment."
+   ],
+   "formula": null,
+   "settings": [
+    "The return flag `update_billed_amount_in_sales_order` controls inclusion."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.__init__",
+     "start": 298,
+     "end": 318,
+     "anchors": [
+      "__init__",
+      "status_updater"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_non_stock_item_over_billing_against_so_is_blocked"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_return_against_over_billed_so_is_not_blocked"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_return_without_update_billed_amount_skips_over_billing_check"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-692",
+   "package": "E-ACC-SINV",
+   "title": "Initialize the credit header and charges",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "POS Invoice"
+   ],
+   "trigger": "called-by:make_sales_return",
+   "statement": "Mark the target as a return against the source, suppress pricing rules, clear the rules and header warehouse, copy payment inclusion and fill a missing print heading from Credit Note. On Sales Invoice clear debit-note and closing indicators and copy the withholding group and threshold override. Clear advances, automatic allocation, consolidation reference and payments. Restore the source party account currency and enable delivery billing updates. Negate fixed Actual tax amounts, scheduled payment amounts and the source discount if the mapped discount is nonzero. Recalculate taxes and totals after mapping.",
+   "conditions": [
+    "The source is a Sales Invoice or POS Invoice mapped as a return.",
+    "Only fixed charges are sign-reversed here."
+   ],
+   "steps": [
+    "Mark the target as a return against the source, suppress pricing rules, clear the rules and header warehouse, copy payment inclusion and fill a missing print heading from Credit Note.",
+    "On Sales Invoice clear debit-note and closing indicators and copy the withholding group and threshold override.",
+    "Clear advances, automatic allocation, consolidation reference and payments.",
+    "Restore the source party account currency and enable delivery billing updates.",
+    "Negate fixed Actual tax amounts, scheduled payment amounts and the source discount if the mapped discount is nonzero.",
+    "Recalculate taxes and totals after mapping."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "make_sales_return",
+     "start": 3148,
+     "end": 3152,
+     "anchors": [
+      "make_sales_return",
+      "source_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "make_sales_return",
+     "start": 1131,
+     "end": 1135,
+     "anchors": [
+      "make_sales_return",
+      "source_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 846,
+     "end": 861,
+     "anchors": [
+      "set_missing_values",
+      "get_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 869,
+     "end": 890,
+     "anchors": [
+      "tax_withholding_group",
+      "ignore_tax_withholding_threshold"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 922,
+     "end": 929,
+     "anchors": [
+      "discount_amount",
+      "set_warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.update_terms",
+     "start": 1152,
+     "end": 1153,
+     "anchors": [
+      "update_terms",
+      "source_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_ledger_entries_of_return_pos_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-679",
+   "package": "E-ACC-SINV",
+   "title": "Resolve credit limit and order exemption",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:SalesInvoice.check_credit_limit",
+   "statement": "Read the customer credit row for the invoice company. Only for a false numeric limit check its customer group row for that company. Combine any consulted bypass flags by logical disjunction. If the limit is still false use the company limit. The bypass flag remains independent of the resulting limit.",
+   "conditions": [
+    "Only for a false numeric limit check its customer group row for that company.",
+    "If the limit is still false use the company limit."
+   ],
+   "steps": [
+    "Read the customer credit row for the invoice company.",
+    "Only for a false numeric limit check its customer group row for that company.",
+    "Combine any consulted bypass flags by logical disjunction.",
+    "If the limit is still false use the company limit.",
+    "The bypass flag remains independent of the resulting limit."
+   ],
+   "formula": null,
+   "settings": [
+    "Customer and group `credit_limit` and `bypass_credit_limit_check` supply the limit and order exemption. Company `credit_limit` is the last fallback."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.check_credit_limit",
+     "start": 884,
+     "end": 903,
+     "anchors": [
+      "check_credit_limit",
+      "is_sales_order_credit_check_bypassed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "get_credit_limit",
+     "start": 1064,
+     "end": 1065,
+     "anchors": [
+      "get_credit_limit",
+      "get_credit_limit_settings"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "is_sales_order_credit_check_bypassed",
+     "start": 1068,
+     "end": 1069,
+     "anchors": [
+      "is_sales_order_credit_check_bypassed",
+      "get_credit_limit_settings"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "get_credit_limit_settings",
+     "start": 1072,
+     "end": 1101,
+     "anchors": [
+      "get_credit_limit_settings",
+      "credit_limit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-343",
+   "package": "E-ACC-SINV",
+   "title": "Intercompany item references",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:make_inter_company_transaction",
+   "statement": "Set pending quantity. For purchase order to sales order preserve purchase parent and line and material request links. Copy populated purchase order and row to purchase invoice order and detail. Enable separate tracking fields if serial or batch exists without bundle. Clear a selected tax template belonging to a different company.",
+   "conditions": [
+    "Enable separate tracking fields if serial or batch exists without bundle."
+   ],
+   "steps": [
+    "Set pending quantity.",
+    "For purchase order to sales order preserve purchase parent and line and material request links.",
+    "Copy populated purchase order and row to purchase invoice order and detail.",
+    "Enable separate tracking fields if serial or batch exists without bundle.",
+    "Clear a selected tax template belonging to a different company."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "make_inter_company_transaction.update_item",
+     "start": 3387,
+     "end": 3406,
+     "anchors": [
+      "update_item",
+      "source_parent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "clear_item_tax_template_of_other_company",
+     "start": 3490,
+     "end": 3495,
+     "anchors": [
+      "clear_item_tax_template_of_other_company",
+      "item_tax_template"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/test_sales_invoice.py",
+     "symbol": "TestSalesInvoice.test_repeat_inter_company_pi_converts_invoiced_qty_to_sales_invoice_uom"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-365",
+   "package": "E-ACC-SINV",
+   "title": "Multi-invoice payment protection",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Only with automatic payment unlinking enabled find submitted payments with negative allocations against the original for linked returns or current name otherwise. No reference type constraint applies. Inspect all references on each payment and collect those having more than one. Block cancellation while any such payment has multiple references.",
+   "conditions": [
+    "Only with automatic payment unlinking enabled find submitted payments with negative allocations against the original for linked returns or current name otherwise."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `unlink_payment_on_cancellation_of_invoice` activates the guard."
+   ],
+   "errors": [
+    "Any such payment blocks cancellation and the user must cancel and amend the listed payments to release the allocation."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "check_if_return_invoice_linked_with_payment_entry",
+     "start": 3910,
+     "end": 3951,
+     "anchors": [
+      "check_if_return_invoice_linked_with_payment_entry",
+      "get_single_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-492",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice \u00b7 Show set_warehouse",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the Sales Invoice form, show `set_warehouse` when `update_stock` is true or populated. Otherwise the visibility condition is false.",
+   "conditions": [
+    "`update_stock` is true or populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 103,
+     "anchors": [
+      "SalesInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 702,
+     "end": 711,
+     "anchors": [
+      "set_warehouse",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-698",
+   "package": "E-ACC-SINV",
+   "title": "Determine whether checkout can offer another return",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "POS Invoice"
+   ],
+   "trigger": "called-by:is_invoice_returnable",
+   "statement": "Authorize only Sales Invoice or POS Invoice and check permission on the named invoice. A return or draft is ineligible. Otherwise compare every original quantity with the accumulated returned quantity using equality and allow another return if any row differs. An empty invoice is ineligible. The separate per-item lookup returns quantities only for a submitted nonreturn.",
+   "conditions": [
+    "Authorize only Sales Invoice or POS Invoice and check permission on the named invoice.",
+    "Otherwise compare every original quantity with the accumulated returned quantity using equality and allow another return if any row differs.",
+    "The separate per-item lookup returns quantities only for a submitted nonreturn."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a document type outside the allowed invoice pair as an unauthorized type.",
+    "Reject a lookup when the user lacks access to the named invoice."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "<module>",
+     "start": 1892,
+     "end": 1892,
+     "anchors": [
+      "RETURNABLE_INVOICE_DOCTYPES",
+      "Sales"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returnable_invoice",
+     "start": 1912,
+     "end": 1916,
+     "anchors": [
+      "validate_returnable_invoice",
+      "RETURNABLE_INVOICE_DOCTYPES"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "get_invoice_item_returned_qty",
+     "start": 1920,
+     "end": 1925,
+     "anchors": [
+      "get_invoice_item_returned_qty",
+      "item_row_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "is_invoice_returnable",
+     "start": 1929,
+     "end": 1946,
+     "anchors": [
+      "is_invoice_returnable",
+      "validate_returnable_invoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 101,
+     "end": 146,
+     "anchors": [
+      "get_item_html",
+      "item_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/page/point_of_sale/pos_past_order_summary.js",
+     "symbol": "<module>",
+     "start": 479,
+     "end": 489,
+     "anchors": [
+      "is_invoice_returnable",
+      "sales_and_purchase_return"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-510",
+   "package": "E-ACC-SINV",
+   "title": "Sales Invoice \u00b7 Show get_advances",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "client",
+   "statement": "On the Sales Invoice form, show `get_advances` when `allocate_advances_automatically` is false or empty. Otherwise the visibility condition is false.",
+   "conditions": [
+    "`allocate_advances_automatically` is false or empty."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 103,
+     "anchors": [
+      "SalesInvoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 1295,
+     "end": 1303,
+     "anchors": [
+      "get_advances",
+      "depends_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-091",
+   "package": "E-ACC-SINV",
+   "title": "Finish receipt checks",
+   "kind": "validation",
+   "applies_to": [
+    "POS Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "Derive status before checking POS constraints, tender signs, company and full payment. Refresh packing and validate the coupon against the customer only when present and counted. Before submission require mandatory checkout fields then derive outstanding.",
+   "conditions": [
+    "Derive status before checking POS constraints, tender signs, company and full payment.",
+    "Refresh packing and validate the coupon against the customer only when present and counted.",
+    "Before submission require mandatory checkout fields then derive outstanding."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "POSInvoice.validate",
+     "start": 234,
+     "end": 241,
+     "anchors": [
+      "set_status",
+      "validate_pos"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+     "symbol": "POSInvoice.before_submit",
+     "start": 243,
+     "end": 245,
+     "anchors": [
+      "before_submit",
+      "validate_mandatory_pos_fields"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_without_payment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_partial_payment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/test_pos_invoice.py",
+     "symbol": "TestPOSInvoice.test_split_payment_matching_total_is_full_payment"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-ACC-SINV-356",
+   "package": "E-ACC-SINV",
+   "title": "Available customer programs",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "api:erpnext.accounts.doctype.sales_invoice.sales_invoice.get_loyalty_programs",
+   "statement": "Require customer read access. Return a singleton list for an enrolled customer and otherwise request applicable programs from the customer service.",
+   "conditions": [
+    "Require customer read access.",
+    "Return a singleton list for an enrolled customer and otherwise request applicable programs from the customer service."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A denied customer read blocks the program list."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "get_loyalty_programs",
+     "start": 3702,
+     "end": 3712,
+     "anchors": [
+      "get_loyalty_programs",
+      "has_permission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [
+  {
+   "package": "E-ACC-SINV",
+   "source": "erpnext",
+   "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+   "symbol": "get_list_context",
+   "start": 3030,
+   "end": 3043,
+   "category": "ui-formatting",
+   "reason": "The contact list provider supplies the data. This wrapper sets the portal sidebar, search visibility, breadcrumb visibility, page title and rendering template."
+  }
+ ],
+ "functions": [
+  {
+   "path": "erpnext/selling/page/point_of_sale/point_of_sale.py",
+   "symbol": "get_past_order_list",
+   "start": 411,
+   "end": 478,
+   "rule_ids": [
+    "E-ACC-SINV-166"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.py",
+   "symbol": "make_merge_log",
+   "start": 1139,
+   "end": 1170,
+   "rule_ids": [
+    "E-ACC-SINV-146"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+   "symbol": "check_if_return_invoice_linked_with_payment_entry",
+   "start": 3910,
+   "end": 3951,
+   "rule_ids": [
+    "E-ACC-SINV-365"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+   "symbol": "create_dunning.postprocess_dunning",
+   "start": 3845,
+   "end": 3884,
+   "rule_ids": [
+    "E-ACC-SINV-362",
+    "E-ACC-SINV-363",
+    "E-ACC-SINV-364"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+   "symbol": "make_inter_company_transaction.update_details",
+   "start": 3283,
+   "end": 3377,
+   "rule_ids": [
+    "E-ACC-SINV-339",
+    "E-ACC-SINV-340",
+    "E-ACC-SINV-341"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py",
+   "symbol": "cancel_merge_logs",
+   "start": 669,
+   "end": 709,
+   "rule_ids": [
+    "E-ACC-SINV-084",
+    "E-ACC-SINV-085"
+   ]
+  }
+ ]
+}

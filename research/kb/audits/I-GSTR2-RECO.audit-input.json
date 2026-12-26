@@ -1,0 +1,4453 @@
+{
+ "package": "I-GSTR2-RECO",
+ "round": 1,
+ "population": {
+  "rules": 263,
+  "money_rules": 33,
+  "dispositions": 2
+ },
+ "rules": [
+  {
+   "id": "I-GSTR2-RECO-131",
+   "package": "I-GSTR2-RECO",
+   "title": "Sign inward comparison amounts",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:InwardSupply.get_fields",
+   "statement": "For Credit Note and ISD Credit Note negate stored CGST, SGST, IGST, cess and taxable value. Preserve all other signs and omit non-ad-valorem cess from this projection.",
+   "conditions": [
+    "Only those two document types reverse the sign."
+   ],
+   "steps": [],
+   "formula": "Comparison amount = negative stored amount for credits, stored amount otherwise.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "InwardSupply.get_tax_fields",
+     "start": 386,
+     "end": 394,
+     "anchors": [
+      "get_tax_fields",
+      "CREDIT_NOTE_DOC_TYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "<module>",
+     "start": 98,
+     "end": 100,
+     "anchors": [
+      "CREDIT_NOTE_DOC_TYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_cdnr_credit_note_is_signed_on_both_sides"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_credit_note_nets_off_the_invoice_in_books"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_isd_credit_note_matching"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-073",
+   "package": "I-GSTR2-RECO",
+   "title": "Value imported goods",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTR.get_all_transactions",
+   "statement": "Set Bill of Entry and read number, day-first date, amendment flag and port from `benum`, `bedt`, `amd`, `portcd` in 2A or `boenum`, `boedt`, `isamd`, `portcode` in 2B. Map Y and N to one and zero. Sum `txval` with IGST and cess from `iamt` and `csamt` in 2A or `igst` and `cess` in 2B. The 2A SEZ variant adds supplier `sgstin` and `tdname`. The 2B variant always sets ITC availability to Yes.",
+   "conditions": [
+    "SEZ supplier additions apply to the 2A SEZ handler.",
+    "The credit default applies only in 2B."
+   ],
+   "steps": [],
+   "formula": "Document value = taxable amount + IGST + cess, replacing each missing component with zero without explicit rounding.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/impg.py",
+     "symbol": "get_entry_details_2a",
+     "start": 10,
+     "end": 35,
+     "anchors": [
+      "get_entry_details_2a",
+      "SUPPLIER_GSTIN"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/impg.py",
+     "symbol": "get_sez_entry_details_2a",
+     "start": 38,
+     "end": 42,
+     "anchors": [
+      "get_sez_entry_details_2a",
+      "get_entry_details_2a"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/impg.py",
+     "symbol": "get_entry_details_2b",
+     "start": 56,
+     "end": 66,
+     "anchors": [
+      "get_entry_details_2b",
+      "ITC_AVAILABILITY"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 134,
+     "end": 161,
+     "anchors": [
+      "TCS_TAXABLE_VALUE",
+      "ICEGATE_REF_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 225,
+     "end": 253,
+     "anchors": [
+      "ITC_REDUCTION_REQUIRED",
+      "ICEGATE_REF_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/__init__.py",
+     "symbol": "<module>",
+     "start": 20,
+     "end": 38,
+     "anchors": [
+      "get_amended_document_details_2b",
+      "get_amended_invoice_details_2a"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_impg"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_impgsez"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v3_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_impg"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v3_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_impgsez"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_impg"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_impgsez"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-149",
+   "package": "I-GSTR2-RECO",
+   "title": "Clean fiscal markers from bill numbers",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:Reconciler.fuzzy_match",
+   "statement": "Split the fiscal year into start and end. Replace every occurrence of both full years together, then full start and short end, then both short years, each time trying a hyphen, slash and no separator in that order. Replace remaining slashes then hyphens with spaces. Collapse whitespace and strip leading zero characters only. Preserve case and trailing zeroes.",
+   "conditions": [
+    "The fuzzy comparison needs an uncached cleaned number and uses the fiscal-year label."
+   ],
+   "steps": [
+    "Replace full and shortened fiscal-year variants.",
+    "Remove separators and normalize spaces.",
+    "Strip leading zeroes."
+   ],
+   "formula": "Short year = characters after the first two digits of the full year.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Leading zeros are stripped after whitespace normalization, without another trim."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "BaseUtil.get_cleaner_bill_no",
+     "start": 1468,
+     "end": 1493,
+     "anchors": [
+      "get_cleaner_bill_no",
+      "replace_list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "Reconciler.fuzzy_match",
+     "start": 967,
+     "end": 977,
+     "anchors": [
+      "get_cleaner_bill_no",
+      "inward_supply"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-084",
+   "package": "I-GSTR2-RECO",
+   "title": "Convert signed amounts for portal submission",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:get_data_for_upload",
+   "statement": "Replace taxable value, CGST, SGST, IGST and cess in the input row with their absolute float values. Forward the document value unchanged along with supplier GSTIN, return form and period, and reverse-map supply type and previous action. Use the second hyphen-separated part of the supply place as state name to recover its code. Send the current action code only when the decision differs from No Action, then apply declaration rules.",
+   "conditions": [
+    "Only a nonreset decision emits the action key."
+   ],
+   "steps": [],
+   "formula": "Uploaded amount per taxable or tax field = absolute value of its floating representation.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A missing or unsplit place cannot supply the required state component."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.convert_data_to_gov_format",
+     "start": 142,
+     "end": 167,
+     "anchors": [
+      "convert_data_to_gov_format",
+      "REVERSE_GST_CATEGORY"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "<module>",
+     "start": 28,
+     "end": 29,
+     "anchors": [
+      "REVERSE_GST_CATEGORY",
+      "REVERSE_ACTION"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/ims.py",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 54,
+     "anchors": [
+      "PENDING_ACTION_BLOCKED",
+      "ORIGINAL_NOTE_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 69,
+     "end": 78,
+     "anchors": [
+      "GST_CATEGORY_MAP",
+      "ACTION_MAP"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_data_for_upload"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_credit_note_is_signed_on_screen_but_not_for_upload"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_full_reversal_on_a_signed_credit_note_omits_declared_values"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-243",
+   "package": "I-GSTR2-RECO",
+   "title": "Summarize suppliers and select a title",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "Group the filtered rows by supplier GSTIN. Count populated names per side and all actions except No Action, count every row and sum both signed differences with zero fallbacks. Choose the first row with both purchase name and supplier, then the first with a supplier, then the first title other than Unknown, then the first row. Use that identity in the registration-sorted list with download and email options.",
+   "conditions": [],
+   "steps": [],
+   "formula": "Supplier coverage percent = round(100 \u00d7 acted rows divided by all rows for the registration, 2).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 457,
+     "end": 502,
+     "anchors": [
+      "taxable_value_difference",
+      "get_supplier_name_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 504,
+     "end": 562,
+     "anchors": [
+      "taxable_value_difference",
+      "get_supplier_columns"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/tabs.js",
+     "symbol": "<module>",
+     "start": 221,
+     "end": 231,
+     "anchors": [
+      "sort_by_supplier_gstin",
+      "supplier_gstin"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-150",
+   "package": "I-GSTR2-RECO",
+   "title": "Score approximate bill matches",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:Reconciler.is_field_matching",
+   "statement": "Reject absent numbers or dates separated by more than 10 days. Cache each cleaned bill number when not already populated. Accept a RapidFuzz partial ratio of exactly 100. Otherwise compare the purchase string with the single inward candidate using the default `extractOne` scorer and accept a score of at least 90.0. There is no separate calendar-month equality test.",
+   "conditions": [
+    "Both numbers exist and absolute date distance is at most 10 days.",
+    "Only a nonperfect partial comparison needs the second score."
+   ],
+   "steps": [],
+   "formula": "Success = partial score equals 100 or fallback score is at least 90.0 after passing the guards.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "Reconciler.fuzzy_match",
+     "start": 960,
+     "end": 983,
+     "anchors": [
+      "fuzzy_match",
+      "get_cleaner_bill_no"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "rapidfuzz",
+      "process"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Which installed RapidFuzz version and default scorer must a replacement emulate for borderline inputs?"
+   ],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-225",
+   "package": "I-GSTR2-RECO",
+   "title": "Summarize IMS matching",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "client",
+   "statement": "Group filtered rows by displayed match status. Count populated inward and purchase names separately, sum each difference using zero for absent amounts and count decisions other than No Action, including Pending. Sort the groups by match order and show action coverage to two decimal places.",
+   "conditions": [
+    "No source rows gives an empty report."
+   ],
+   "steps": [],
+   "formula": "Coverage percent = round(100 \u00d7 rows with a decision divided by all rows in the group, 2).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 245,
+     "end": 317,
+     "anchors": [
+      "get_match_summary_columns",
+      "taxable_value_difference"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-030",
+   "package": "I-GSTR2-RECO",
+   "title": "Choose the later credit month",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "called-by:set_itc_claim_period_on_match",
+   "statement": "When filing protection and action priority have not settled the result, start with the posting month. Use the later month if the matched supply has a GSTR 2B period. Missing supply or period leaves the posting month, even if that candidate month has been filed.",
+   "conditions": [
+    "No earlier action or filing decision applies.",
+    "A matched `return_period_2b` is required to move the result later."
+   ],
+   "steps": [],
+   "formula": "Default credit month = chronological maximum of the posting month and any available statement month.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "_calculate_itc_claim_period",
+     "start": 278,
+     "end": 288,
+     "anchors": [
+      "ITC_CLAIM_PERIOD_DEFERRED",
+      "return_period_2b"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "format_period",
+     "start": 155,
+     "end": 156,
+     "anchors": [
+      "format_period",
+      "datetime"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "_max_period",
+     "start": 196,
+     "end": 197,
+     "anchors": [
+      "_max_period",
+      "period_sort_key"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_calc_2b_period_later_than_posting"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_calc_2b_period_earlier_than_posting"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_calc_unregistered_rcm"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_calc_no_inward_supply"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_calc_default_is_posting_period_even_if_filed"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_itc_claim_period_posting_period_when_2b_earlier"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-164",
+   "package": "I-GSTR2-RECO",
+   "title": "Calculate statement less books",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:ReconciledData.process_data",
+   "statement": "On each side add CGST, SGST, IGST, cess and non-ad-valorem cess, using zero for missing keys. Subtract the purchase from the inward amount separately for taxable value and total tax. Round each resulting difference to two places using system rounding. No conversion between currencies occurs.",
+   "conditions": [],
+   "steps": [],
+   "formula": "Taxable difference = round(inward taxable minus book taxable, 2). Tax difference = round(inward tax sum minus book tax sum, 2).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "ReconciledData.update_amount_difference",
+     "start": 1372,
+     "end": 1381,
+     "anchors": [
+      "update_amount_difference",
+      "taxable_value_difference"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "BaseUtil.get_total_tax",
+     "start": 1504,
+     "end": 1510,
+     "anchors": [
+      "get_total_tax",
+      "GST_TAX_TYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_purchase_reconciliation_tool"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_cdnr_credit_note_is_signed_on_both_sides"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_credit_note_nets_off_the_invoice_in_books"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-136",
+   "package": "I-GSTR2-RECO",
+   "title": "Consolidate an import across purchases",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "Bill of Entry"
+   ],
+   "trigger": "called-by:BillOfEntry.get_query",
+   "statement": "Use the entry number, date, header taxable total, posting date and company GSTIN. Take supplier, supplier name and reverse charge from the joined purchase and expose its GSTIN, GST category and supply place only for SEZ, otherwise null. Add requested attributes only if present on the entry table. Sum each item tax column including non-ad-valorem cess before taking its absolute value.",
+   "conditions": [
+    "Only SEZ exposes supplier registration and place.",
+    "Extra columns must exist."
+   ],
+   "steps": [],
+   "formula": "Tax per head = absolute value of the signed item sum for the entry.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "Several joined purchases can contribute different unaggregated supplier fields."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "BillOfEntry.get_fields",
+     "start": 559,
+     "end": 590,
+     "anchors": [
+      "get_fields",
+      "total_taxable_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "BillOfEntry.query_tax_amount",
+     "start": 592,
+     "end": 593,
+     "anchors": [
+      "query_tax_amount",
+      "BOE_ITEM"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "cess_non_advol_account",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_bill_of_entry_over_multiple_invoices_is_one_row"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-196",
+   "package": "I-GSTR2-RECO",
+   "title": "Choose automatic company and date scope",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:download_gst_returns",
+   "statement": "Read cached GST Settings and today. Start on the first day of the current month shifted back by the integer value of the configured month count less one. Use distinct companies with at least one Returns service credential, without checking session expiry in this step.",
+   "conditions": [
+    "Only Returns credentials contribute company names."
+   ],
+   "steps": [],
+   "formula": "Start month = current month minus integer conversion of (`inward_supply_period` minus one).",
+   "settings": [
+    "GST Settings `inward_supply_period` defaults to two months including this month. The `credentials` table supplies companies."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "AutoReconcile.__init__",
+     "start": 684,
+     "end": 692,
+     "anchors": [
+      "__init__",
+      "get_reconciliation_company_list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "AutoReconcile.get_reconciliation_company_list",
+     "start": 769,
+     "end": 776,
+     "anchors": [
+      "get_reconciliation_company_list",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 475,
+     "end": 482,
+     "anchors": [
+      "enable_auto_reconciliation",
+      "inward_supply_period"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_auto_reconcile_matches_without_storing_the_company"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_auto_download_downloads_2a_again_until_3b_is_filed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-166",
+   "package": "I-GSTR2-RECO",
+   "title": "Honor alternate rounding methods",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:ReconciledData.update_amount_difference",
+   "statement": "For banker\u2019s rounding scale the absolute value by ten to the precision, round to 12 places and return zero if zero. If epsilon is below 0.5 and the fractional part is strictly within epsilon of 0.5 choose the even neighbour, otherwise use nearest-even integer rounding, then restore scale and sign. Commercial rounding leaves zero alone and adds one signed unit of last place before rounding to precision. For finite inputs whose unit is at least a quarter rounding step it instead quantizes the exact floating value in decimal with half-up rounding.",
+   "conditions": [
+    "Only the corresponding selected rounding method runs."
+   ],
+   "steps": [],
+   "formula": "Banker\u2019s epsilon = two raised to the base-two logarithm of the scaled intermediate minus 52.0 in the exponent. Commercial step = ten raised to negative precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "ReconciledData.update_amount_difference",
+     "start": 1372,
+     "end": 1381,
+     "anchors": [
+      "update_amount_difference",
+      "taxable_value_difference"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "rounded",
+     "start": 1250,
+     "end": 1255,
+     "anchors": [
+      "_bankers_rounding_legacy",
+      "_round_away_from_zero"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "_bankers_rounding",
+     "start": 1316,
+     "end": 1337,
+     "anchors": [
+      "_bankers_rounding",
+      "decimal_part"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "_round_away_from_zero",
+     "start": 1282,
+     "end": 1313,
+     "anchors": [
+      "_round_away_from_zero",
+      "rounding_step"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-058",
+   "package": "I-GSTR2-RECO",
+   "title": "Replace totals with item sums",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTR.read_suppliers",
+   "statement": "When items are nonempty independently overwrite the invoice taxable value and each of IGST, CGST, SGST and cess with the sum of truthy corresponding item values. Empty sums become zero. With no items leave header amounts untouched. This step performs no rounding or currency conversion.",
+   "conditions": [
+    "The transaction has at least one item."
+   ],
+   "steps": [],
+   "formula": "Each header component equals the sum of all nonblank nonzero item components of the same kind.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 19,
+     "anchors": [
+      "TAXABLE_VALUE",
+      "TOTAL_FIELDS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr.py",
+     "symbol": "GSTR.get_transaction",
+     "start": 105,
+     "end": 118,
+     "anchors": [
+      "get_transaction",
+      "download_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/steps.py",
+     "symbol": "set_item_totals",
+     "start": 83,
+     "end": 88,
+     "anchors": [
+      "set_item_totals",
+      "replacing"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v3_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2b"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "I-GSTR2-RECO-116",
+   "package": "I-GSTR2-RECO",
+   "title": "Offer unfiled IMS months",
+   "kind": "report",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gst_invoice_management_system.gst_invoice_management_system.get_period_options",
+   "statement": "After registration access, use the latest Filed GSTR3B period by company and GSTIN sorted year first, or seven months before now when absent. If at least seven months old, refresh filing information without throwing when live registration lookup is available, but retain the original cutoff for this run. Begin this month if the cutoff is at least last month, otherwise last month. Return MMYYYY values descending while later than the cutoff and at least 201707 in year-first form.",
+   "conditions": [
+    "Lookup permission is required.",
+    "Only stale data and enabled nonsandbox access permit refresh."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Registration access failure denies the options."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "An old actual filing can yield more than six months."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py",
+     "symbol": "get_period_options",
+     "start": 374,
+     "end": 406,
+     "anchors": [
+      "get_period_options",
+      "get_latest_3b_filed_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "get_latest_3b_filed_period",
+     "start": 394,
+     "end": 414,
+     "anchors": [
+      "get_latest_3b_filed_period",
+      "company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/setup_wizard.py",
+     "symbol": "can_fetch_gstin_info",
+     "start": 123,
+     "end": 124,
+     "anchors": [
+      "can_fetch_gstin_info",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_get_period_options"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-126",
+   "package": "I-GSTR2-RECO",
+   "title": "Apply successful corrections and report skips",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:copy_details",
+   "statement": "Catch validation errors per change, clear their immediate messages and collect linked reasons. Group passing values by type then name, retaining the last values for repeated targets, and bulk write with the requesting tool as audit reference when supplied. Recheck metadata and access, skip missing records and type-equivalent values, update time and user, clear caches and insert versions for tracked differences. Show an orange list with skipped and total counts when needed. Return passing purchase and inward names or nothing if none passed.",
+   "conditions": [
+    "Only validation successes enter the update map.",
+    "Only existing, different values change storage.",
+    "Version records require change tracking and a recorded difference."
+   ],
+   "steps": [
+    "Validate each proposed change.",
+    "Write passing changes grouped by type.",
+    "Report skips and return the accepted pairs."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Invalid metadata fields abort and identify the fields and type.",
+    "Failed write checks abort the bulk update.",
+    "Validation failures are skipped and listed with their document links and reasons."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The returned list reflects validation successes even if the write found no difference."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "_apply_changes",
+     "start": 247,
+     "end": 281,
+     "anchors": [
+      "_apply_changes",
+      "_validate_purchase_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "copy_details",
+     "start": 169,
+     "end": 177,
+     "anchors": [
+      "_apply_changes",
+      "link_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/change_log_utils.py",
+     "symbol": "update_docs",
+     "start": 115,
+     "end": 173,
+     "anchors": [
+      "validate_update_access",
+      "clear_document_cache"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/change_log_utils.py",
+     "symbol": "add_versions_in_bulk",
+     "start": 31,
+     "end": 62,
+     "anchors": [
+      "updater_reference",
+      "ignore_duplicates"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_bulk"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_copy_details"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-257",
+   "package": "I-GSTR2-RECO",
+   "title": "Lock and replace the raw statement",
+   "kind": "state",
+   "applies_to": [
+    "GST Inward Supply",
+    "Purchase Reconciliation Tool",
+    "GST Return Log"
+   ],
+   "trigger": "called-by:store_raw_return_data",
+   "statement": "Within a file lock derived from the return type, period and registration log name, load or create the company\u2019s return log. Retain requested keys from existing data when available and overlay the received payload so new keys win. Compress compact JSON using gzip and insert a private attachment or overwrite the existing one. Save its URL in `raw_gov_data` and clear `section_summary`. A missing file while reading retained values clears its reference.",
+   "conditions": [
+    "Only a nonempty preservation list requests prior data.",
+    "Existing file content is otherwise replaced by default."
+   ],
+   "steps": [
+    "Lock the log key.",
+    "Resolve any preserved sections.",
+    "Write the compressed attachment and invalidate the summary."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The lock protects the raw snapshot, not the entire transaction matching process."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "save_gstr_2a",
+     "start": 386,
+     "end": 400,
+     "anchors": [
+      "store_raw_return_data",
+      "create_import_log"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "save_gstr_2b",
+     "start": 415,
+     "end": 418,
+     "anchors": [
+      "store_raw_return_data",
+      "create_import_log"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "store_raw_return_data",
+     "start": 347,
+     "end": 356,
+     "anchors": [
+      "store_raw_return_data",
+      "get_gst_return_log"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "get_gst_return_log",
+     "start": 383,
+     "end": 397,
+     "anchors": [
+      "get_gst_return_log",
+      "get_party_for_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "<module>",
+     "start": 33,
+     "end": 35,
+     "anchors": [
+      "raw_gov_data",
+      "RAW_FIELD"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "GSTReturnLog.get_json_for",
+     "start": 64,
+     "end": 72,
+     "anchors": [
+      "get_json_for",
+      "get_decompressed_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "GSTReturnLog.update_json_for",
+     "start": 74,
+     "end": 114,
+     "anchors": [
+      "update_json_for",
+      "ignore_existing_file_check"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "get_compressed_data",
+     "start": 337,
+     "end": 340,
+     "anchors": [
+      "get_compressed_data",
+      "json_handler"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_raw_stored_before_rename"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_queued_category_keeps_other_categories"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-096",
+   "package": "I-GSTR2-RECO",
+   "title": "Mark changed declarations for upload",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTInvoiceManagementSystem.update_action",
+   "statement": "Fetch the inward records named by the overrides and skip absent records or those with reduction blocked. Clean each override and use an empty string for missing remarks. Compare normalized remarks and floating reduction flag and declared amounts. Only on a difference write the cleaned values, remarks and a pending upload flag of one.",
+   "conditions": [
+    "The stored row exists and permits reduction.",
+    "A numeric or remarks change is needed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A remarks-only change suffices. The override lookup uses the override keys themselves."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/__init__.py",
+     "symbol": "_declaration_changed",
+     "start": 309,
+     "end": 335,
+     "anchors": [
+      "_declaration_changed",
+      "is_itc_reduction_blocked"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/__init__.py",
+     "symbol": "apply_declared_overrides",
+     "start": 338,
+     "end": 359,
+     "anchors": [
+      "apply_declared_overrides",
+      "is_declaration_pending_upload"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_update_action_with_declared_overrides"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_declaration_change_requeues_upload"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-133",
+   "package": "I-GSTR2-RECO",
+   "title": "Pick Purchase Invoice candidates",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:BaseReconciliation.get_unmatched_purchase",
+   "statement": "For B2B, CDNR, ISD and ECOM allow Registered Regular, Tax Deductor, Tax Collector and Input Service Distributor. For other categories allow SEZ, Overseas and UIN Holders. Require the requested return flag, default zero, an in-range posting date and status other than Reconciled or Match Found with null as blank. Determine fiscal year from bill date or posting date.",
+   "conditions": [
+    "The GST category, return flag, date and status predicates must all hold."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "PurchaseInvoice.get_unmatched",
+     "start": 407,
+     "end": 432,
+     "anchors": [
+      "get_unmatched",
+      "reconciliation_status"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_cdnr_debit_note_matches_regular_purchase_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_cdnr_credit_note_is_signed_on_both_sides"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_purchase_posted_after_period_is_not_matched"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_legacy_isd_credit_booked_as_a_purchase_invoice_still_matches"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_legacy_isd_credit_note_matches_the_return_invoice_only"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-047",
+   "package": "I-GSTR2-RECO",
+   "title": "Keep raw 2A keys intact",
+   "kind": "integration",
+   "applies_to": [
+    "GST Inward Supply",
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:download_gstr_2a",
+   "statement": "Take a shallow copy before normalizing the working payload. Translate excluded categories to lower-case action keys, falling back to lower-case category values. For each action key present create a category log and move its data to the lower-case category key. Store the original data with the exclusion keys preserved and process the normalized data with the same skipped categories.",
+   "conditions": [
+    "Only present action keys create successful import logs."
+   ],
+   "steps": [
+    "Snapshot the original keys.",
+    "Log and rename received sections.",
+    "Store the snapshot then import."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "save_gstr_2a",
+     "start": 386,
+     "end": 400,
+     "anchors": [
+      "store_raw_return_data",
+      "create_import_log"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "<module>",
+     "start": 32,
+     "end": 44,
+     "anchors": [
+      "GSTR_2A_ACTIONS",
+      "GSTRCategory"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_raw_stored_before_rename"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_queued_category_keeps_other_categories"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-258",
+   "package": "I-GSTR2-RECO",
+   "title": "Initialize the IMS action log",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Return Log"
+   ],
+   "trigger": "called-by:download_ims_invoices",
+   "statement": "After saving the received IMS collection resolve the company from the registration. If the IMS ALL return log already exists do nothing. Otherwise insert a GST Return Log with that company, GSTIN, period ALL and type IMS.",
+   "conditions": [
+    "Creation requires no existing IMS ALL log for that registration."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "download_ims_invoices",
+     "start": 346,
+     "end": 350,
+     "anchors": [
+      "create_ims_return_log",
+      "has_queued_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "create_ims_return_log",
+     "start": 369,
+     "end": 380,
+     "anchors": [
+      "create_ims_return_log",
+      "get_party_for_gstin"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-205",
+   "package": "I-GSTR2-RECO",
+   "title": "Lay out the paired invoice export",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:BuildExcel.set_headers",
+   "statement": "Show action, match, supplier name, PAN, classification, project, cost center and accounting dimensions, both record names, taxable and tax differences, field discrepancies, statement and claim periods, ITC availability and reason, filing flags and IRN source, number and generation date. Follow with grouped inward then purchase columns for bill number, date, supplier GSTIN, supply place, reverse charge, taxable amount, central, state and integrated GST and cess. Only for All insert company GSTIN after each supplier GSTIN. Pair corresponding columns for comparison and present amounts to two decimals.",
+   "conditions": [
+    "Both recipient columns are added only for All."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "BuildExcel.get_invoice_columns",
+     "start": 1089,
+     "end": 1238,
+     "anchors": [
+      "get_invoice_columns",
+      "inward_supply_is_reverse_charge"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "BuildExcel.get_invoice_columns",
+     "start": 1240,
+     "end": 1376,
+     "anchors": [
+      "inward_supply_is_reverse_charge",
+      "inward_supply_place_of_supply"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "BuildExcel.get_invoice_columns",
+     "start": 1378,
+     "end": 1517,
+     "anchors": [
+      "reason_itc_unavailability",
+      "taxable_value_difference"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "BuildExcel.get_invoice_columns",
+     "start": 1519,
+     "end": 1556,
+     "anchors": [
+      "inward_supply_company_gstin",
+      "purchase_company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "BuildExcel.get_merge_headers",
+     "start": 892,
+     "end": 899,
+     "anchors": [
+      "get_merge_headers",
+      "inward_supply_bill_no"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_purchase_reconciliation_tool"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-236",
+   "package": "I-GSTR2-RECO",
+   "title": "Export filtered IMS data",
+   "kind": "report",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "client",
+   "statement": "Generate the view first when filtered data is absent. Require at least one filtered row and post the filtered data plus company and GSTIN to the workbook endpoint. An existing empty array is not regenerated.",
+   "conditions": [
+    "The filtered collection must be nonempty."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An empty result stops export with an explanation that nothing can be exported."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 820,
+     "end": 839,
+     "anchors": [
+      "download_excel_report",
+      "reconciliation_tabs"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-083",
+   "package": "I-GSTR2-RECO",
+   "title": "Exchange note identity",
+   "kind": "integration",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:IMS.get_transaction",
+   "statement": "Both note types exchange bill number and date via `nt_num` and `nt_dt`, parsing day first and writing day-month-year with two-digit day and month and four-digit year. Amendments set the amendment flag and exchange original coordinates through `ont_num` and `ont_dt`. Their original type defaults to Debit Note and the credit subclass replaces it with Credit Note.",
+   "conditions": [
+    "Only amended handlers carry original coordinates and type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMSB2BDN.get_invoice_details",
+     "start": 300,
+     "end": 305,
+     "anchors": [
+      "get_invoice_details",
+      "parse_datetime"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMSB2BDN.get_category_details",
+     "start": 307,
+     "end": 311,
+     "anchors": [
+      "get_category_details",
+      "NOTE_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMSB2BDNA.get_invoice_details",
+     "start": 317,
+     "end": 327,
+     "anchors": [
+      "get_invoice_details",
+      "ORIGINAL_NOTE_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMSB2BDNA.get_category_details",
+     "start": 329,
+     "end": 337,
+     "anchors": [
+      "get_category_details",
+      "ORIGINAL_NOTE_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMSB2BCNA.get_invoice_details",
+     "start": 345,
+     "end": 352,
+     "anchors": [
+      "get_invoice_details",
+      "ORIGINAL_DOC_TYPE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/ims.py",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 40,
+     "anchors": [
+      "ORIGINAL_NOTE_NUMBER",
+      "ORIGINAL_NOTE_DATE"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_ims.py",
+     "symbol": "TestIMS.test_ims_dn"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_ims.py",
+     "symbol": "TestIMS.test_ims_dna"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_ims.py",
+     "symbol": "TestIMS.test_ims_cn"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_ims.py",
+     "symbol": "TestIMS.test_ims_cna"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-263",
+   "package": "I-GSTR2-RECO",
+   "title": "Read queued portal files",
+   "kind": "integration",
+   "applies_to": [
+    "GST Inward Supply",
+    "Purchase Reconciliation Tool",
+    "GST Return Log"
+   ],
+   "trigger": "called-by:_download_queued_request",
+   "statement": "Use FILEDET with token and period for returns, or GSTIN and token for IMS. Both pass a queued response back unchanged and the general returns path also passes through a no-documents response. Otherwise retrieve the listed files in order and verify each downloaded hash before extracting, decrypting, decoding and parsing JSON. Use the first populated result as the base and merge later results recursively.",
+   "conditions": [
+    "Outstanding queued responses bypass file retrieval.",
+    "An empty response by status also bypasses it on the general returns path."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A file hash mismatch stops processing and identifies a potentially damaged or altered file."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "_download_gstr_2a",
+     "start": 513,
+     "end": 518,
+     "anchors": [
+      "_download_gstr_2a",
+      "GSTR_2A_ACTIONS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_utils.py",
+     "symbol": "_download_queued_request",
+     "start": 152,
+     "end": 158,
+     "anchors": [
+      "download_files",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_returns.py",
+     "symbol": "ReturnsAPI.download_files",
+     "start": 36,
+     "end": 37,
+     "anchors": [
+      "download_files",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.get_files",
+     "start": 489,
+     "end": 501,
+     "anchors": [
+      "get_files",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_returns.py",
+     "symbol": "IMSAPI.download_files",
+     "start": 350,
+     "end": 351,
+     "anchors": [
+      "download_files",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_returns.py",
+     "symbol": "IMSAPI.get_files",
+     "start": 353,
+     "end": 364,
+     "anchors": [
+      "get_files",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "FilesAPI.get_all",
+     "start": 78,
+     "end": 92,
+     "anchors": [
+      "get_all",
+      "encryption_key"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "FilesAPI.process_response",
+     "start": 94,
+     "end": 105,
+     "anchors": [
+      "process_response",
+      "tar_gz_bytes_to_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "FilesAPI.decrypt_data",
+     "start": 107,
+     "end": 109,
+     "anchors": [
+      "decrypt_data",
+      "aes_decrypt_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-154",
+   "package": "I-GSTR2-RECO",
+   "title": "Build a single manual comparison",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:PurchaseReconciliationTool.get_invoice_details",
+   "statement": "Use names-only queries with singleton lists for supplied names and no names otherwise. Combine the first inward result and the named purchase into one comparison, using empty maps on missing sides. Process and return that single row with both documents retained.",
+   "conditions": [
+    "Either name may be absent."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "ReconciledData.get_manually_matched_data",
+     "start": 1070,
+     "end": 1090,
+     "anchors": [
+      "get_manually_matched_data",
+      "get_all_purchase_invoice_and_bill_of_entry"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_get_invoice_details_with_none_inward_supply_name"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_get_invoice_details_with_none_purchase_name"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-068",
+   "package": "I-GSTR2-RECO",
+   "title": "Map 2A business and marketplace invoices",
+   "kind": "integration",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTR.read_suppliers",
+   "statement": "For B2B and ECOM invoices read `inum`, `idt` and `val` as bill number, day-first date and document value and mark Invoice. Decode `inv_typ` as R regular, SEZWP paid SEZ, SEZWOP unpaid SEZ, DE deemed export or CBW intra-state IGST. Decode `pos` to the state label, `aspd` to the other period, `atyp` as R receiver change, N number change or D other change, and `rchrg` as Y or N to one or zero. Keep `diff_percent` of 1 or 0.65 and default null to 1. Capture `srctyp`, `irn` and day-first `irngendate`. Amendments add `oinum` and `oidt` as original coordinates.",
+   "conditions": [
+    "Only amended sections add original bill details."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/b2b.py",
+     "symbol": "get_invoice_details_2a",
+     "start": 21,
+     "end": 55,
+     "anchors": [
+      "get_invoice_details_2a",
+      "OTHER_RETURN_PERIOD"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/b2b.py",
+     "symbol": "get_amended_invoice_details_2a",
+     "start": 58,
+     "end": 59,
+     "anchors": [
+      "get_amended_invoice_details_2a",
+      "get_invoice_details_2a"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/__init__.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 24,
+     "anchors": [
+      "get_amended_invoice_details_2a",
+      "get_amended_note_details_2a"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 99,
+     "end": 116,
+     "anchors": [
+      "ORIGINAL_DOC_NUMBER",
+      "ORIGINAL_DOC_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 253,
+     "end": 265,
+     "anchors": [
+      "Y_N_TO_CHECK",
+      "DIFF_PERCENT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 69,
+     "end": 75,
+     "anchors": [
+      "GST_CATEGORY_MAP",
+      "Attracting"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_b2ba"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_ecom"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_ecoma"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-079",
+   "package": "I-GSTR2-RECO",
+   "title": "Replace an IMS category snapshot",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:save_gstr",
+   "statement": "At initialization retain names matching company GSTIN, classification and document type that came from IMS alone and have no filed supplier return. Before processing, blank the previous action and clear declaration upload flags for every row of that registration, class and type, without those source or filing restrictions. Convert and save each received invoice and remove its saved name from the snapshot. Delete every leftover document ignoring permissions, even when the incoming list is empty.",
+   "conditions": [
+    "Deletion requires an unseen, unfiled IMS-only row with both statement flags off.",
+    "Reset needs only the three identity predicates."
+   ],
+   "steps": [
+    "Snapshot deletable records.",
+    "Reset the baseline.",
+    "Upsert arrivals and delete leftovers."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "A partial category feed can reset a broader population than it replaces."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.__init__",
+     "start": 50,
+     "end": 53,
+     "anchors": [
+      "__init__",
+      "get_existing_transactions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.create_transactions",
+     "start": 55,
+     "end": 68,
+     "anchors": [
+      "create_transactions",
+      "handle_missing_transactions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.get_existing_transactions",
+     "start": 216,
+     "end": 233,
+     "anchors": [
+      "get_existing_transactions",
+      "is_supplier_return_filed"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.handle_missing_transactions",
+     "start": 235,
+     "end": 240,
+     "anchors": [
+      "handle_missing_transactions",
+      "existing_transactions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.reset_previous_ims_action",
+     "start": 242,
+     "end": 255,
+     "anchors": [
+      "reset_previous_ims_action",
+      "is_declaration_pending_upload"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_ims.py",
+     "symbol": "TestIMS.test_same_bill_number_of_another_financial_year_is_settled_on_its_own"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-163",
+   "package": "I-GSTR2-RECO",
+   "title": "Infer classification from a book",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:ReconciledData.update_fields",
+   "statement": "Map Registered Regular, UIN Holders, Tax Deductor, Tax Collector and Input Service Distributor to B2B, SEZ to IMPGSEZ and Overseas to IMPG. Change a B2B return to CDNR. For unresolved categories default Bill of Entry to IMPG and ISD Recipient Invoice to ISD. An Input Service Distributor ITC classification overrides every preceding choice with ISD. Other unresolved cases remain unset.",
+   "conditions": [
+    "The return adjustment applies only to B2B.",
+    "Type defaults require no existing classification.",
+    "The ITC override has final precedence."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "ReconciledData.guess_classification",
+     "start": 1410,
+     "end": 1434,
+     "anchors": [
+      "guess_classification",
+      "itc_classification"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_unmatched_isd_invoice_is_reported_as_missing_in_2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_legacy_isd_credit_booked_as_a_purchase_invoice_still_matches"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_legacy_isd_credit_note_matches_the_return_invoice_only"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-085",
+   "package": "I-GSTR2-RECO",
+   "title": "Attach permitted remarks independently",
+   "kind": "integration",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:IMS.convert_data_to_gov_format",
+   "statement": "For Accepted, Rejected or Pending attach nonempty remarks unless the remarks block is active. A reset or blank remark sends no text. This test precedes and is independent of the reduction restrictions.",
+   "conditions": [
+    "The action is Accepted, Rejected or Pending, remarks are populated and the remarks block is off."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.set_itc_reduction",
+     "start": 169,
+     "end": 185,
+     "anchors": [
+      "set_itc_reduction",
+      "IS_ITC_REDUCTION_BLOCKED"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_gov_format_itc_reduction"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-181",
+   "package": "I-GSTR2-RECO",
+   "title": "Copy portal fields to books",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.PurchaseReconciliationTool.copy_details",
+   "statement": "Check tool write permission and run the shared copy procedure with the selected rows, fields and tool type as audit source. Return no data if nothing passed, otherwise fetch comparisons using both returned name lists.",
+   "conditions": [
+    "The user can write the tool and only a nonempty result triggers a reload."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Without write permission copying is denied."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "PurchaseReconciliationTool.copy_details",
+     "start": 314,
+     "end": 325,
+     "anchors": [
+      "copy_details",
+      "inward_supplies"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_for_purchase_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_for_a_single_field"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_for_bill_of_entry"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_bulk"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_uses_the_stored_link_doctype"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_permission_checks"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-247",
+   "package": "I-GSTR2-RECO",
+   "title": "Choose detail actions by missing side",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "Book-only rows offer link to GST Inward Supply or Ignore. For portal-only rows default the missing book to Bill of Entry for IMPG or IMPGSEZ, ISD Recipient Invoice for ISD or ISDA and Purchase Invoice otherwise. Offer all three book types, link, Pending and Ignore, adding Create only when Purchase Invoice is the missing type. Complete pairs offer unlink, accept and pending plus copy except for distributor invoices. Copy does nothing without chosen fields.",
+   "conditions": [
+    "The visible choices depend on match status and missing or linked book type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 794,
+     "end": 842,
+     "anchors": [
+      "create_new_purchase_invoice",
+      "purchase_invoice_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-056",
+   "package": "I-GSTR2-RECO",
+   "title": "Run a category refresh",
+   "kind": "automation",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:save_gstr",
+   "statement": "Initialize category context and download metadata and snapshot existing names before importing. Use an empty list for missing rejections. With no suppliers run missing-record handling immediately and return zero. Otherwise materialize transactions, update supplier registrations, upsert each inward record and report progress to the session user, removing saved names from the snapshot. Settle leftovers and return the transaction count.",
+   "conditions": [
+    "Supplier absence takes the cleanup-only path.",
+    "Each saved transaction emits progress for its period."
+   ],
+   "steps": [
+    "Collect prior names.",
+    "Build rows and refresh registrations.",
+    "Save and report progress.",
+    "Resolve missing names."
+   ],
+   "formula": "Category completion percent = saved count \u00d7 100 divided by category transaction count.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr.py",
+     "symbol": "GSTR.__init__",
+     "start": 46,
+     "end": 52,
+     "anchors": [
+      "__init__",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr.py",
+     "symbol": "GSTR.setup",
+     "start": 54,
+     "end": 55,
+     "anchors": [
+      "setup",
+      "get_download_details"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr.py",
+     "symbol": "GSTR.create_transactions",
+     "start": 57,
+     "end": 87,
+     "anchors": [
+      "create_transactions",
+      "update_2a_2b_transactions_progress"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_download_gstr_2a"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestEmptyPeriodProgress.test_month_with_nothing_to_save_still_reports_done"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-108",
+   "package": "I-GSTR2-RECO",
+   "title": "Enqueue an IMS download",
+   "kind": "automation",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gst_invoice_management_system.gst_invoice_management_system.download_invoices",
+   "statement": "After GSTIN and IMS write checks, use a job key built from `gst_ims` and the registration. An existing job returns an in-progress notice without another enqueue. Otherwise validate the authentication token under OTP handling and enqueue a deduplicated long download for this GSTIN.",
+   "conditions": [
+    "Access passes, no matching job is queued and the token validates."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing registration or write access denies download.",
+    "A duplicate request returns a notice identifying the busy registration."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py",
+     "symbol": "download_invoices",
+     "start": 292,
+     "end": 313,
+     "anchors": [
+      "download_invoices",
+      "validate_gstin_permission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-081",
+   "package": "I-GSTR2-RECO",
+   "title": "Interpret declared reversals on download",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:IMS.convert_data_to_internal_format",
+   "statement": "Set reduction required, reduction blocked and remarks blocked independently only on Y in their respective indicators. For amended invoices, amended debit notes and both credit note classes, use the supplier tax for each absent or null declaration unless `itcRedReq` is N. Otherwise preserve the declared component as received, including zero.",
+   "conditions": [
+    "The handler must emit declarations, the component must be null and the request indicator must differ from N to default."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "An omitted indicator can default the amount while leaving the required switch off."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS.convert_data_to_internal_format",
+     "start": 120,
+     "end": 140,
+     "anchors": [
+      "IS_ITC_REDUCTION_BLOCKED",
+      "ITC_REDUCTION_REQUIRED"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMS._declared_reversal",
+     "start": 210,
+     "end": 214,
+     "anchors": [
+      "_declared_reversal",
+      "EMITS_ITC_REDUCTION"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "<module>",
+     "start": 46,
+     "end": 48,
+     "anchors": [
+      "EMITS_ITC_REDUCTION"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "<module>",
+     "start": 275,
+     "end": 276,
+     "anchors": [
+      "EMITS_ITC_REDUCTION",
+      "IMSB2BA"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "<module>",
+     "start": 314,
+     "end": 315,
+     "anchors": [
+      "EMITS_ITC_REDUCTION",
+      "IMSB2BDNA"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/ims.py",
+     "symbol": "IMSB2BCNA.get_invoice_details",
+     "start": 340,
+     "end": 345,
+     "anchors": [
+      "get_invoice_details",
+      "EMITS_ITC_REDUCTION"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/ims.py",
+     "symbol": "<module>",
+     "start": 56,
+     "end": 64,
+     "anchors": [
+      "ITC_REDUCTION_REQUIRED",
+      "ITC_REDUCTION_BLOCKED"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_download_declared_reversal"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-017",
+   "package": "I-GSTR2-RECO",
+   "title": "Move the purchase match to a replacement",
+   "kind": "state",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTInwardSupply.before_save",
+   "statement": "For a new amendment whose already amended predecessor points elsewhere, redirect that predecessor to the incoming record and continue with its former target. Stop if the resulting predecessor is already Amended. Otherwise set it to Amended with No Action and link it to the new inward record. Transfer its prior match, action and link fields to the replacement, fill only a missing other period from the supplier period and check receiver validity.",
+   "conditions": [
+    "A predecessor was found.",
+    "Redirection requires a new document and a nonempty different prior link.",
+    "Transfer requires a predecessor not already Amended."
+   ],
+   "steps": [
+    "Redirect an earlier pointer if applicable.",
+    "Retire the predecessor.",
+    "Transfer and validate the old match."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_inward_supply/gst_inward_supply.py",
+     "symbol": "update_docs_for_amendment",
+     "start": 172,
+     "end": 211,
+     "anchors": [
+      "match_status",
+      "link_doctype"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_ecom_runs_amendment_linking"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-197",
+   "package": "I-GSTR2-RECO",
+   "title": "Gate automatic work by day",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:download_gst_returns",
+   "statement": "Require enabled API access with a configured secret, sandbox off, automatic reconciliation enabled and the flag named by appending today\u2019s lower-case weekday to `reconcile_on_`. Otherwise skip automatic work. Enabling automatic reconciliation also sets login retention in the dependent-settings update.",
+   "conditions": [
+    "Every API, environment, feature and weekday condition passes."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `enable_api` requires `api_secret` or site `ic_api_secret`. GST Settings `sandbox_mode` disables automatic work.",
+    "GST Settings `enable_auto_reconciliation` defaults off and turns on `keep_gst_login_till_api_access_ends`. Only `reconcile_on_tuesday` and `reconcile_on_friday` default on among the seven weekday switches."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "AutoReconcile.is_reconciliation_enabled",
+     "start": 778,
+     "end": 788,
+     "anchors": [
+      "is_reconciliation_enabled",
+      "enable_auto_reconciliation"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "is_api_enabled",
+     "start": 999,
+     "end": 1008,
+     "anchors": [
+      "is_api_enabled",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "can_enable_api",
+     "start": 1016,
+     "end": 1017,
+     "anchors": [
+      "can_enable_api",
+      "ic_api_secret"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 449,
+     "end": 531,
+     "anchors": [
+      "auto_reconciliation_days_section",
+      "purchase_reconciliation_tab"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "GSTSettings.update_dependant_fields",
+     "start": 133,
+     "end": 139,
+     "anchors": [
+      "keep_gst_login_till_api_access_ends",
+      "enable_auto_reconciliation"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "GSTSettings.validate",
+     "start": 52,
+     "end": 53,
+     "anchors": [
+      "validate",
+      "update_dependant_fields"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-213",
+   "package": "I-GSTR2-RECO",
+   "title": "Restrict interactive copy",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "In paired details compare numbers at two-place float precision if either side is numeric, otherwise use browser equality. Permit selecting only marked differences with populated portal values when Copy is offered and enable submission only for a nonempty selection. Bulk copy keeps complete pairs and prompts for bill number and date, both checked initially, unless fields are supplied. Cancel or no server result leaves rows untouched. Replace rows by returned inward names and show the fields and returned count against selected pairs.",
+   "conditions": [
+    "Both names, copyable values and a field selection are needed for detail copy.",
+    "Bulk copy prompts only without supplied fields."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No complete pair prompts selection of matched documents.",
+    "An empty confirmed field list prompts selection of at least one value."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 879,
+     "end": 882,
+     "anchors": [
+      "copy_details",
+      "copy_fields"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 822,
+     "end": 824,
+     "anchors": [
+      "copy_details",
+      "copy_fields"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/tabs.js",
+     "symbol": "<module>",
+     "start": 601,
+     "end": 660,
+     "anchors": [
+      "purchase_invoice_name",
+      "inward_supply_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/actions.js",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 4,
+     "anchors": [
+      "COPYABLE_FIELDS",
+      "bill_date"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/actions.js",
+     "symbol": "<module>",
+     "start": 68,
+     "end": 145,
+     "anchors": [
+      "after_successful_action",
+      "purchase_invoice_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-237",
+   "package": "I-GSTR2-RECO",
+   "title": "Initialize the reconciliation form",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "Set the user default company before asynchronous setup and default a missing period to This Fiscal Year. Reset cached results and state on company, GSTIN, period, return or ignored-toggle changes. For a populated company fetch non-ISD registrations, prepend All and choose the first option. Refresh on tab changes, disabling normal save. A date change rechecks the period only for Custom.",
+   "conditions": [
+    "Only populated companies fetch options.",
+    "Only Custom reacts to date edits by recalculating."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 54,
+     "end": 122,
+     "anchors": [
+      "handle_regeneration_and_redownload",
+      "purchase_reconciliation_tool"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 1281,
+     "end": 1287,
+     "anchors": [
+      "patch_set_active_tab",
+      "set_active_tab"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 1381,
+     "end": 1386,
+     "anchors": [
+      "__reconciliation_data",
+      "render_empty_state"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/components/set_gstin_options.js",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 16,
+     "anchors": [
+      "set_gstin_options",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-069",
+   "package": "I-GSTR2-RECO",
+   "title": "Map 2B business and marketplace invoices",
+   "kind": "integration",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTR.read_suppliers",
+   "statement": "For B2B and ECOM set Invoice and take `inum`, day-first `dt`, `val`, `txval` and the four direct tax amounts. Decode `typ` using the supply map, `pos` using states, `rev` as Y or N to one or zero and `diffprcnt` as 1 or 0.65 with null becoming 1. Take `srctyp`, `irn` and day-first `irngendate`. Decode `itcavl` as Y Yes, N No or T Temporary and `rsn` as P for supplier and supply state coinciding outside the recipient state or C for filing beyond the annual cutoff. Amendments include original `oinum` and `oidt`.",
+   "conditions": [
+    "Only amended sections add original bill details."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/b2b.py",
+     "symbol": "get_invoice_details_2b",
+     "start": 62,
+     "end": 108,
+     "anchors": [
+      "get_invoice_details_2b",
+      "ORIGINAL_DOC_NUMBER"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/b2b.py",
+     "symbol": "get_amended_invoice_details_2b",
+     "start": 111,
+     "end": 112,
+     "anchors": [
+      "get_amended_invoice_details_2b",
+      "get_invoice_details_2b"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/__init__.py",
+     "symbol": "<module>",
+     "start": 28,
+     "end": 39,
+     "anchors": [
+      "get_amended_document_details_2b",
+      "get_amended_invoice_details_2b"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 187,
+     "end": 205,
+     "anchors": [
+      "ORIGINAL_DOC_NUMBER",
+      "ORIGINAL_DOC_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 241,
+     "end": 265,
+     "anchors": [
+      "TAXABLE_VALUE",
+      "Y_N_TO_CHECK"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 69,
+     "end": 75,
+     "anchors": [
+      "GST_CATEGORY_MAP",
+      "Attracting"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v3_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v3_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2ba"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2ba"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_ecom"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_ecoma"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-195",
+   "package": "I-GSTR2-RECO",
+   "title": "Schedule the daily download worker",
+   "kind": "automation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "scheduler:daily 02:00",
+   "statement": "At two in the morning daily enqueue the automatic download worker on the long queue. Use `auto_download_gstr` as a fixed deduplication key and a timeout of 1800 seconds. The worker initializes the automatic reconciliation service and invokes its download routine.",
+   "conditions": [
+    "The cron entry fires daily and duplicate jobs are suppressed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "auto_download_gstr",
+     "start": 791,
+     "end": 800,
+     "anchors": [
+      "auto_download_gstr",
+      "download_gst_returns"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "download_gst_returns",
+     "start": 803,
+     "end": 804,
+     "anchors": [
+      "download_gst_returns",
+      "AutoReconcile"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 504,
+     "end": 505,
+     "anchors": [
+      "scheduler_events",
+      "cron"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 513,
+     "end": 515,
+     "anchors": [
+      "purchase_reconciliation_tool",
+      "auto_download_gstr"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-170",
+   "package": "I-GSTR2-RECO",
+   "title": "Initialize reconciliation context",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:PurchaseReconciliationTool.onload",
+   "statement": "Construct the comparison service from company, registration, return choice, start date, end date and ignored toggle. On form load evaluate missing 2B documents for the stored dates, company and registration and expose the result as `has_missing_2b_documents`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "PurchaseReconciliationTool.__init__",
+     "start": 81,
+     "end": 83,
+     "anchors": [
+      "__init__",
+      "get_reco_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "PurchaseReconciliationTool.get_reco_doc",
+     "start": 85,
+     "end": 94,
+     "anchors": [
+      "get_reco_doc",
+      "include_ignored"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "PurchaseReconciliationTool.onload",
+     "start": 96,
+     "end": 102,
+     "anchors": [
+      "onload",
+      "has_missing_2b_documents"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_missing_2b_alert_follows_custom_dates"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-192",
+   "package": "I-GSTR2-RECO",
+   "title": "Detect missing 2B documents",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:get_date_range_and_check_missing_documents",
+   "statement": "Expand All to company registrations or use the single selected GSTIN. For each, obtain applicable periods in reverse order and skip an empty list. Return true on absent history or any missing, no-data or request-pending month. Return false if all applicable months for every registration pass, including when none apply.",
+   "conditions": [
+    "At least one applicable period with absent, empty or pending history is required for a warning."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "History is collapsed by period and registration before evaluation."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "has_missing_2b_documents",
+     "start": 612,
+     "end": 632,
+     "anchors": [
+      "has_missing_2b_documents",
+      "get_import_history"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_missing_2b_alert_follows_custom_dates"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-054",
+   "package": "I-GSTR2-RECO",
+   "title": "Poll regeneration by reference",
+   "kind": "integration",
+   "applies_to": [
+    "GST Inward Supply",
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.gstr_2.__init__.check_regenerate_status",
+   "statement": "Check registration access for inward supplies and permission for the supplied document type before inspecting the reference. Return nothing for a blank reference, otherwise return the portal generation status for that registration and reference.",
+   "conditions": [
+    "Both access checks must pass and a reference must exist to poll."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing access raises a permission error.",
+    "A portal validation error replaces the last message with its reason identified as regeneration failure."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/__init__.py",
+     "symbol": "check_regenerate_status",
+     "start": 592,
+     "end": 606,
+     "anchors": [
+      "check_regenerate_status",
+      "validate_gstin_permission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-229",
+   "package": "I-GSTR2-RECO",
+   "title": "Request review of material credit differences",
+   "kind": "validation",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "client",
+   "statement": "Only when accepting, review a linked credit note or any amended linked record with reduction enabled if at least one signed IGST, CGST, SGST or cess difference exceeds one in absolute value. Treat missing amounts as zero. If any such row exists defer the whole action for confirmation, otherwise submit without overrides.",
+   "conditions": [
+    "Acceptance, a purchase name, credit or amendment, no reduction block and a strict difference above one are all required."
+   ],
+   "steps": [],
+   "formula": "Review when any absolute book-minus-inward head exceeds 1.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 974,
+     "end": 987,
+     "anchors": [
+      "reconciliation_tabs",
+      "inward_supply_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 1019,
+     "end": 1037,
+     "anchors": [
+      "is_itc_reduction_blocked",
+      "purchase_invoice_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-107",
+   "package": "I-GSTR2-RECO",
+   "title": "Search for IMS link targets",
+   "kind": "report",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gst_invoice_management_system.gst_invoice_management_system.GSTInvoiceManagementSystem.get_link_options",
+   "statement": "Require IMS write permission. Search Purchase Invoices regardless of requested type, using the supplier GSTIN as a substring and adding GST category and return status. Apply a posting range only when both dates exist, with no fallback. Unless showing matched rows require Unreconciled. Return formatted options and the filters.",
+   "conditions": [
+    "Both dates must exist for date filtering.",
+    "The matched toggle removes only the status restriction."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Without IMS write access search is denied."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The query call supplies no company or recipient filter."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py",
+     "symbol": "GSTInvoiceManagementSystem.get_link_options",
+     "start": 268,
+     "end": 289,
+     "anchors": [
+      "get_link_options",
+      "reconciliation_status"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-120",
+   "package": "I-GSTR2-RECO",
+   "title": "Release both sides of matched rows",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:PurchaseReconciliationTool.unlink_documents",
+   "statement": "Parse the rows and exclusion option. Skip rows lacking either name and deduplicate remaining inward names and book names separately. Set Purchase Invoice, Bill of Entry and ISD Recipient Invoice groups to Unreconciled, then clear inward links using the exclusion option. Keep the claim period and return the union of book names and the inward set.",
+   "conditions": [
+    "Both names are present.",
+    "Only recognized purchase types receive a status write."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Unknown book types still contribute an inward name."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "unlink_documents",
+     "start": 61,
+     "end": 93,
+     "anchors": [
+      "unlink_documents",
+      "exclude_from_reconciliation"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "set_reconciliation_status",
+     "start": 310,
+     "end": 314,
+     "anchors": [
+      "set_reconciliation_status",
+      "reconciliation_status"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_unlink_documents"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_unlink_documents_skips_rows_with_nothing_to_unlink"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_isd_invoice_manual_link_and_unlink"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-143",
+   "package": "I-GSTR2-RECO",
+   "title": "Prioritize exact and suggested matches",
+   "kind": "automation",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:Reconciler.reconcile",
+   "statement": "With both populations present, within a supplier registration require identical fiscal year, supplier and company GSTINs, place of supply and reverse charge. Compare bill number, taxable value and the four heads CGST, SGST, IGST and cess. The first pass uses exact number and exact amounts for Exact Match. The following three passes produce Suggested Match by trying fuzzy number with exact amounts, exact number with rounding tolerance, then fuzzy number with rounding tolerance. Bill date is not a separate equality field.",
+   "conditions": [
+    "Both groups exist and the five common equality fields pass.",
+    "Each successive pass sees only remaining candidates."
+   ],
+   "steps": [
+    "Try complete equality.",
+    "Relax number only.",
+    "Relax amounts only.",
+    "Relax both."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "Reconciler.reconcile_for_rules",
+     "start": 866,
+     "end": 876,
+     "anchors": [
+      "reconcile_for_rules",
+      "reconcile_for_rule"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "Reconciler.reconcile_for_rule",
+     "start": 878,
+     "end": 904,
+     "anchors": [
+      "reconcile_for_rule",
+      "purchase_invoice_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 166,
+     "anchors": [
+      "ROUNDING_DIFFERENCE",
+      "PLACE_OF_SUPPLY"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 63,
+     "anchors": [
+      "ROUNDING_DIFFERENCE",
+      "is_reverse_charge"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/test_gst_invoice_management_system.py",
+     "symbol": "TestGSTInvoiceManagementSystem.test_auto_reconciliation"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_purchase_reconciliation_tool"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_one_2b_isd_row_against_an_eligible_and_an_ineligible_book_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-253",
+   "package": "I-GSTR2-RECO",
+   "title": "Dispatch downloads by registration",
+   "kind": "automation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "Download All disables the missing-only option. Download Missing stops when the dialog has no pending periods. Expand All through company GSTIN lookup with distributor exclusion off by default, otherwise use one registration. For each independently start progress and submit type, dates, registration, explicit period if any and the inverse of missing-only as force. Show any returned job notice.",
+   "conditions": [
+    "The missing-only option defaults true and the dialog checks the pending flag only in that mode."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An empty pending list on a missing-only request shows a notice and skips download."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The All expansion can include distributor registrations excluded from the picker."
+   ],
+   "porting_notes": [
+    "Asynchronous calls share form progress without awaiting one another."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 912,
+     "end": 920,
+     "anchors": [
+      "set_secondary_action_label",
+      "download_gstr_by_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 936,
+     "end": 949,
+     "anchors": [
+      "download_gstr_by_period",
+      "has_no_pending_download"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 1120,
+     "end": 1150,
+     "anchors": [
+      "get_gstin_options",
+      "taxpayer_api_call"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 150,
+     "end": 157,
+     "anchors": [
+      "get_gstin_options",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-016",
+   "package": "I-GSTR2-RECO",
+   "title": "Find the predecessor of an amendment",
+   "kind": "state",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTInwardSupply.before_save",
+   "statement": "For an amended document, look up a record by original bill number and exact date against the predecessor\u2019s current bill, supplier GSTIN and counterpart class. If missing, search another record of this amendment class sharing supplier and original bill coordinates, excluding the current name. Stop if neither exists.",
+   "conditions": [
+    "The incoming document is amended.",
+    "Only a failed original lookup permits the fallback."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_inward_supply/gst_inward_supply.py",
+     "symbol": "update_docs_for_amendment",
+     "start": 134,
+     "end": 170,
+     "anchors": [
+      "update_docs_for_amendment",
+      "get_other_classification"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2a.py",
+     "symbol": "TestGSTR2a.test_gstr2a_ecom_runs_amendment_linking"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-123",
+   "package": "I-GSTR2-RECO",
+   "title": "Derive corrections from persisted links",
+   "kind": "state",
+   "applies_to": [
+    "GST Invoice Management System",
+    "Purchase Reconciliation Tool",
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:copy_details",
+   "statement": "Keep distinct inward names from rows containing both names. Join each to its stored target name and type and read the booked company. For Purchase Invoice use the same bill fields, for Bill of Entry translate to `bill_of_entry_no` and `bill_of_entry_date`. Retain only populated reported values different from the booked value and omit unchanged pairs. Other target types are outside the mapping.",
+   "conditions": [
+    "Both names exist and the stored target joins a supported type.",
+    "Each reported field is populated and differs."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An empty matched selection gives a selection notice and stops.",
+    "No actual corrections gives a no-change notice and stops."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "copy_details",
+     "start": 143,
+     "end": 159,
+     "anchors": [
+      "purchase_invoice_name",
+      "_get_changes_to_copy"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "_get_changes_to_copy",
+     "start": 193,
+     "end": 221,
+     "anchors": [
+      "_get_changes_to_copy",
+      "PURCHASE_FIELDNAME_MAP"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "_get_linked_details",
+     "start": 224,
+     "end": 244,
+     "anchors": [
+      "_get_linked_details",
+      "inward_supply_names"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 19,
+     "anchors": [
+      "PURCHASE_FIELDNAME_MAP",
+      "bill_of_entry_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_for_purchase_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_for_a_single_field"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_for_bill_of_entry"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_copy_details_uses_the_stored_link_doctype"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-190",
+   "package": "I-GSTR2-RECO",
+   "title": "Read import log entries",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "called-by:PurchaseReconciliationTool.get_import_history",
+   "statement": "Wrap a single registration string in a list. Select GSTR Import Log rows by included GSTIN, exact return enum value and included periods. Allow a field selection or single-column extraction, defaulting to return period, classification, no-data flag, last update time, request ID and registration.",
+   "conditions": [
+    "All three query predicates must pass.",
+    "The default projection requires neither fields nor a requested single column."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "get_import_history",
+     "start": 551,
+     "end": 581,
+     "anchors": [
+      "get_import_history",
+      "last_updated_on"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_import_history_lists_only_generated_2b_months"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-023",
+   "package": "I-GSTR2-RECO",
+   "title": "Require a credit month or deferral",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "called-by:validate_itc_claim_period",
+   "statement": "Require `itc_claim_period` unless the mandatory check is bypassed by `ignore_mandatory`. Accept Deferred or a two-digit month from January through December followed immediately by four year digits. Empty values pass the format check itself. There is no year-range check. A single terminal newline is also tolerated by the end anchor of the pattern.",
+   "conditions": [
+    "Mandatory enforcement is active unless bypassed.",
+    "The pattern applies to nonempty values other than Deferred."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An empty mandatory claim period raises a required-field error naming the field.",
+    "An invalid nonempty value raises a format error identifying the value and requiring MMYYYY."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 34,
+     "anchors": [
+      "ITC_CLAIM_PERIOD_DEFERRED",
+      "Deferred"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "_validate_period_format",
+     "start": 200,
+     "end": 205,
+     "anchors": [
+      "_validate_period_format",
+      "ITC_CLAIM_PERIOD_DEFERRED"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "validate_itc_claim_period",
+     "start": 291,
+     "end": 293,
+     "anchors": [
+      "validate_itc_claim_period",
+      "validate_mandatory_fields"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "validate_mandatory_fields",
+     "start": 205,
+     "end": 226,
+     "anchors": [
+      "validate_mandatory_fields",
+      "ignore_mandatory"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_itc_claim.py",
+     "symbol": "TestITCClaim.test_validate_period_format"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-031",
+   "package": "I-GSTR2-RECO",
+   "title": "Recalculate on reconciliation",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "called-by:Reconciler.update_itc_claim_period",
+   "statement": "Require book names, a mapping from inward names to book names and a supported type, defaulting to Purchase Invoice. Load book data and filed periods once per populated GSTIN, then inward name, statement period, IMS action and target fields by inward keys without requiring links. For each mapped book found calculate with its matching inward row if any and filed set or empty set. Group nonempty results into sets of names per period for audited reconciliation updates.",
+   "conditions": [
+    "Both collections must be populated and the type supported.",
+    "Skip unknown book names and empty calculation results."
+   ],
+   "steps": [
+    "Index purchases, filings and supplies.",
+    "Calculate a period for each resolved pair.",
+    "Write each nonempty period group."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "Different mapped supplies can put one name in different period groups."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "<module>",
+     "start": 32,
+     "end": 33,
+     "anchors": [
+      "SUPPORTED_TABLE_NAMES",
+      "SUPPORTED_DOCTYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "set_itc_claim_period_on_match",
+     "start": 51,
+     "end": 78,
+     "anchors": [
+      "set_itc_claim_period_on_match",
+      "_calculate_itc_claim_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "_fetch_inward_supply_data",
+     "start": 393,
+     "end": 412,
+     "anchors": [
+      "_fetch_inward_supply_data",
+      "SUPPORTED_DOCTYPES"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_claim.py",
+     "symbol": "_fetch_document_data",
+     "start": 369,
+     "end": 390,
+     "anchors": [
+      "_fetch_document_data",
+      "ITC_CLAIM_PERIOD_DEFERRED"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_itc_claim_period_on_reconciliation_match"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_itc_claim_period_deferred_on_rejected_ims"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_itc_claim_period_deferred_on_pending_ims"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/test_purchase_reconciliation_tool.py",
+     "symbol": "TestPurchaseReconciliationTool.test_itc_claim_period_no_change_when_filed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-184",
+   "package": "I-GSTR2-RECO",
+   "title": "Resolve candidate search dates",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.PurchaseReconciliationTool.get_link_options",
+   "statement": "Require tool write access. Fill missing lower and upper dates independently from the unmatched purchase start and form end. Dispatch Purchase Invoice, GST Inward Supply, Bill of Entry or ISD Recipient Invoice to its own lookup. Return the effective filters with formatted options, empty for unsupported types.",
+   "conditions": [
+    "Only missing bounds receive defaults."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing tool write permission denies candidate search."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+     "symbol": "PurchaseReconciliationTool.get_link_options",
+     "start": 369,
+     "end": 394,
+     "anchors": [
+      "get_link_options",
+      "get_isd_recipient_invoice_options"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-006",
+   "package": "I-GSTR2-RECO",
+   "title": "Workspace display states",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST Invoice Management System",
+    "GST Inward Supply",
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "With no data state the workspace prompts for generation. The available state shows results and unavailable shows an empty result, with an initially hidden download link in IMS. The inward supply form script registers no active refresh behaviour.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.json",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 64,
+     "anchors": [
+      "invoice_empty_state",
+      "column_break_mrvm"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.json",
+     "symbol": "<module>",
+     "start": 68,
+     "end": 101,
+     "anchors": [
+      "no_reconciliation_data",
+      "reconciliation_html"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_inward_supply/gst_inward_supply.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 7,
+     "anchors": [
+      "function",
+      "refresh"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-064",
+   "package": "I-GSTR2-RECO",
+   "title": "Record 2B supplier and provenance",
+   "kind": "integration",
+   "applies_to": [
+    "GST Inward Supply"
+   ],
+   "trigger": "called-by:GSTR.read_suppliers",
+   "statement": "Use `ctin` and `trdnm` for supplier GSTIN and name and `supprd` unchanged for supplier period. Parse `supfildt` and the supplied generation date day first. Mark the record as downloaded from 2B and attach the requested statement period and parsed generation date.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr_2b.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 21,
+     "anchors": [
+      "GSTR_1_FILING_DATE",
+      "SUP_RETURN_PERIOD"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr_2b.py",
+     "symbol": "GSTR2b.get_supplier_details",
+     "start": 37,
+     "end": 41,
+     "anchors": [
+      "get_supplier_details",
+      "GSTR_1_FILING_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/gstr_2b.py",
+     "symbol": "GSTR2b.get_download_details",
+     "start": 87,
+     "end": 92,
+     "anchors": [
+      "get_download_details",
+      "is_downloaded_from_2b"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 181,
+     "end": 185,
+     "anchors": [
+      "GSTR_1_FILING_DATE",
+      "SUP_RETURN_PERIOD"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v3_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_gstr2b_b2b"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/test_gstr_2b_v4_0.py",
+     "symbol": "TestGSTR2b.test_impg_return_period_persists_on_redownload"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-240",
+   "package": "I-GSTR2-RECO",
+   "title": "Validate and display reconciliation",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "Require at least one of company or company GSTIN, a return selection and both dates. Report all missing filter groups together. On success request reconciliation, cache and render returned rows and set the state to available for a positive count or unavailable otherwise.",
+   "conditions": [
+    "Company or GSTIN, return and both date bounds must exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "With neither company nor GSTIN the missing-filter list requires one.",
+    "No return selection adds the return field to that list.",
+    "A missing date adds the period field to the refusal."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 685,
+     "end": 717,
+     "anchors": [
+      "get_reconciliation_data",
+      "setup_document_actions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 767,
+     "end": 777,
+     "anchors": [
+      "reconcile_and_generate_data",
+      "get_reconciliation_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-230",
+   "package": "I-GSTR2-RECO",
+   "title": "Initialize interactive reduction review",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST Invoice Management System"
+   ],
+   "trigger": "client",
+   "statement": "Display supplier and bill with the four editable declarations initialized from stored values or zero, showing book and supplier references with zero fallbacks and prior remarks or empty text. Set numeric input minimum zero and maximum to the supplied signed amount. Require trimmed nonblank remarks if any entered head falls below the corresponding supplier value. The table\u2019s custom validity loop runs only explicit validation callbacks.",
+   "conditions": [
+    "A declaration below the supplier amount triggers the remarks requirement."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The displayed signed cap for credits may be negative even though the minimum is zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 1047,
+     "end": 1136,
+     "anchors": [
+      "primary_action_label",
+      "_purchase_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/components/action_table.js",
+     "symbol": "<module>",
+     "start": 105,
+     "end": 120,
+     "anchors": [
+      "NUMERIC_FIELDTYPES",
+      "get_input_html"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/components/action_table.js",
+     "symbol": "<module>",
+     "start": 162,
+     "end": 180,
+     "anchors": [
+      "validate_row",
+      "row_values"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js",
+     "symbol": "<module>",
+     "start": 1019,
+     "end": 1020,
+     "anchors": [
+      "ITC_REVIEW_TOLERANCE",
+      "TAX_HEADS"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "How should different browsers present inconsistent numeric input limits on signed credit notes?"
+   ],
+   "stratum": "other"
+  },
+  {
+   "id": "I-GSTR2-RECO-238",
+   "package": "I-GSTR2-RECO",
+   "title": "Reject stale completeness responses",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Reconciliation Tool"
+   ],
+   "trigger": "client",
+   "statement": "On registration or period change, if a period exists increment a request counter and send company, registration, period and dates for the range and missing-data check. Ignore replies superseded by a later request. Store the returned missing flag but never replace Custom dates. For populated preset replies write both endpoints and describe the range in user date format. Blank and Custom periods have no description.",
+   "conditions": [
+    "Only the latest request can affect the form.",
+    "Noncustom dates are applied only on a response."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 98,
+     "end": 118,
+     "anchors": [
+      "set_date_range_description",
+      "render_empty_state"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js",
+     "symbol": "<module>",
+     "start": 1223,
+     "end": 1252,
+     "anchors": [
+      "get_date_range_and_check_missing_documents",
+      "set_date_range_description"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [
+  {
+   "package": "I-GSTR2-RECO",
+   "source": "india-compliance",
+   "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+   "symbol": "parse_params",
+   "start": 674,
+   "end": 680,
+   "category": "framework-plumbing",
+   "reason": "The decorator creates and returns the exporter input adapter without selecting any report data."
+  },
+  {
+   "package": "I-GSTR2-RECO",
+   "source": "india-compliance",
+   "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+   "symbol": "parse_params.wrapper",
+   "start": 675,
+   "end": 678,
+   "category": "framework-plumbing",
+   "reason": "The adapter only parses positional and named parameters as JSON and forwards them to the wrapped callable."
+  }
+ ],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+   "symbol": "get_import_history",
+   "start": 551,
+   "end": 581,
+   "rule_ids": [
+    "I-GSTR2-RECO-190"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py",
+   "symbol": "PurchaseReconciliationTool.download_gstr",
+   "start": 175,
+   "end": 208,
+   "rule_ids": [
+    "I-GSTR2-RECO-175",
+    "I-GSTR2-RECO-259"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py",
+   "symbol": "ISDInvoice.get_fields",
+   "start": 657,
+   "end": 689,
+   "rule_ids": [
+    "I-GSTR2-RECO-138"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py",
+   "symbol": "get_period_options",
+   "start": 376,
+   "end": 406,
+   "rule_ids": [
+    "I-GSTR2-RECO-116"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py",
+   "symbol": "GSTInvoiceManagementSystem.get_invoice_details",
+   "start": 204,
+   "end": 232,
+   "rule_ids": [
+    "I-GSTR2-RECO-103"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_invoice_management_system/__init__.py",
+   "symbol": "PurchaseInvoice.get_fields",
+   "start": 263,
+   "end": 298,
+   "rule_ids": [
+    "I-GSTR2-RECO-093"
+   ]
+  }
+ ]
+}

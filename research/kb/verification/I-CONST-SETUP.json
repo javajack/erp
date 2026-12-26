@@ -1,0 +1,41 @@
+{
+ "package": "I-CONST-SETUP",
+ "source": "india-compliance",
+ "rules": 552,
+ "by_kind": {
+  "defaulting": 49,
+  "data-model": 323,
+  "permission": 19,
+  "state": 39,
+  "automation": 25,
+  "calculation": 27,
+  "validation": 44,
+  "integration": 20,
+  "report": 4,
+  "naming": 2
+ },
+ "india_specific": 540,
+ "confidence": {
+  "high": 550,
+  "medium": 2
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 115,
+ "defs_cited_by_rules": 115,
+ "defs_uncovered": 0,
+ "throw_sites": 33,
+ "throws_uncovered": 0,
+ "doctypes": 7,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1533,
+ "verifier_version": 2,
+ "errors": 1,
+ "warnings": [],
+ "error_list": [
+  "I-CONST-SETUP: narrative file missing"
+ ],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

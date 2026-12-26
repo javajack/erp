@@ -1,0 +1,40 @@
+{
+ "package": "E-STK-PLAN",
+ "source": "erpnext",
+ "rules": 421,
+ "by_kind": {
+  "validation": 79,
+  "calculation": 108,
+  "permission": 20,
+  "automation": 20,
+  "state": 59,
+  "defaulting": 41,
+  "report": 7,
+  "integration": 42,
+  "posting": 12,
+  "data-model": 25,
+  "naming": 8
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 416,
+  "medium": 5
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 336,
+ "defs_cited_by_rules": 336,
+ "defs_uncovered": 0,
+ "throw_sites": 134,
+ "throws_uncovered": 0,
+ "doctypes": 8,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 980,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

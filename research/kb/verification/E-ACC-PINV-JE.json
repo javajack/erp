@@ -1,0 +1,40 @@
+{
+ "package": "E-ACC-PINV-JE",
+ "source": "erpnext",
+ "rules": 759,
+ "by_kind": {
+  "validation": 135,
+  "integration": 33,
+  "permission": 35,
+  "calculation": 92,
+  "defaulting": 74,
+  "naming": 1,
+  "state": 61,
+  "report": 1,
+  "automation": 19,
+  "posting": 51,
+  "data-model": 257
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 754,
+  "medium": 5
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 198,
+ "defs_cited_by_rules": 198,
+ "defs_uncovered": 0,
+ "throw_sites": 136,
+ "throws_uncovered": 0,
+ "doctypes": 18,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 2083,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

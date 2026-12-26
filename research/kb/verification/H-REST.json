@@ -1,0 +1,38 @@
+{
+ "package": "H-REST",
+ "source": "hrms",
+ "rules": 208,
+ "by_kind": {
+  "automation": 22,
+  "defaulting": 32,
+  "integration": 33,
+  "data-model": 10,
+  "permission": 22,
+  "validation": 19,
+  "calculation": 31,
+  "state": 13,
+  "report": 26
+ },
+ "india_specific": 25,
+ "confidence": {
+  "high": 205,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 101,
+ "defs_cited_by_rules": 101,
+ "defs_uncovered": 0,
+ "throw_sites": 13,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 505,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

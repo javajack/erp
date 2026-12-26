@@ -1,0 +1,1504 @@
+{
+ "package": "E-ACC-GL",
+ "round": 2,
+ "population": {
+  "rules": 381,
+  "money_rules": 80,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-GL-250",
+   "package": "E-ACC-GL",
+   "title": "Repost comparison",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:repost_gle_for_stock_vouchers",
+   "statement": "Unequal counts fail immediately. Every expected account must occur somewhere among the existing rows. Fail if any same-account pair with matching centers or either center blank has different rounded company debit or credit at the supplied precision. Different populated centers bypass amount comparison. No project or currency comparison occurs. Each compared side uses the numeric conversion and rounding rules in E-ACC-GL-299 through E-ACC-GL-302.",
+   "conditions": [
+    "Counts must agree, each account must exist and every center-compatible pair must agree after rounding."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A same-account row with a different populated center still satisfies existence. Matching is not one-to-one."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "compare_existing_and_expected_gle",
+     "start": 1982,
+     "end": 2005,
+     "anchors": [
+      "compare_existing_and_expected_gle",
+      "existing_gle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-001",
+   "package": "E-ACC-GL",
+   "title": "General ledger record",
+   "kind": "data-model",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:DocType",
+   "statement": "Each standalone, non-submittable row links an account and company to a posting date, transaction date, due date and fiscal year. The party, voucher and opposing voucher use their respective type links to resolve dynamic identifiers. Store opposing text, voucher subtype, read-only voucher detail, cost center, project, finance book and non-copying remarks. Opening and advance indicators offer No then Yes, and `is_cancelled` starts unchecked. There are no required fields or conditional display or requirement expressions in this schema. The controller sets `exclude_from_linked_with`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 145,
+     "anchors": [
+      "is_cancelled",
+      "document_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.json",
+     "symbol": "<module>",
+     "start": 146,
+     "end": 284,
+     "anchors": [
+      "is_cancelled",
+      "in_filter"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.json",
+     "symbol": "<module>",
+     "start": 285,
+     "end": 410,
+     "anchors": [
+      "credit_in_transaction_currency",
+      "transaction_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "<module>",
+     "start": 25,
+     "end": 25,
+     "anchors": [
+      "exclude_from_linked_with"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-023",
+   "package": "E-ACC-GL",
+   "title": "Update sequence",
+   "kind": "state",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "on_update",
+   "statement": "For ordinary updates the controller checks account details, mandatory dimensions, balance sign and account freeze in that order. Exchange gain or loss journals then exit. For accounts other than Receivable and Payable it recalculates the named opposing Journal Entry, Sales Invoice, Purchase Invoice or Fees only when outstanding updates are requested and depreciation is not being reversed.",
+   "conditions": [
+    "The voucher is not a Period Closing Voucher and `from_repost` is false.",
+    "Outstanding refresh also requires a nonexchange voucher, a nonsettlement account, a supported `against_voucher_type`, a populated `against_voucher`, `update_outstanding` equal to Yes and a false `is_reverse_depr_entry`."
+   ],
+   "steps": [
+    "Pass the advance adjustment flag through the account, balance and freeze checks.",
+    "Pass account and both party fields into the eligible outstanding calculation."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.on_update",
+     "start": 92,
+     "end": 125,
+     "anchors": [
+      "on_update",
+      "adv_adj"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-240",
+   "package": "E-ACC-GL",
+   "title": "Numbered master name",
+   "kind": "naming",
+   "applies_to": [
+    "Cost Center",
+    "Account"
+   ],
+   "trigger": "called-by:update_cost_center",
+   "statement": "Require the cached company abbreviation. Join trimmed document title and abbreviation with a hyphen surrounded by spaces. Prepend the trimmed string form of the number with the same separator when nonempty.",
+   "conditions": [
+    "The number prefix requires nonblank trimmed text. Every name requires an abbreviation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing company or abbreviation prevents naming and identifies the affected company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_autoname_with_number",
+     "start": 1720,
+     "end": 1731,
+     "anchors": [
+      "get_autoname_with_number",
+      "number_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-062",
+   "package": "E-ACC-GL",
+   "title": "Merge identity",
+   "kind": "data-model",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:process_gl_map",
+   "statement": "Build an ordered key from account, cost center, party, party type, voucher detail, opposing voucher number then type, project, finance book, voucher number, advance voucher type then number and any accounting dimensions. Missing fields contribute an empty string. Find the first accumulated row with equal key. A row marked `_skip_merge` is appended without generating or searching a key. Use enabled dimensions only. An explicit null in a present field stays null, distinct from an absent field.",
+   "conditions": [
+    "The caller requests merging. Only unmarked rows compute a key."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Each lookup scans the accumulated rows, making distinct keys expensive."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "merge_similar_entries",
+     "start": 311,
+     "end": 324,
+     "anchors": [
+      "_skip_merge",
+      "merge_similar_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_merge_properties",
+     "start": 367,
+     "end": 384,
+     "anchors": [
+      "get_merge_properties",
+      "merge_properties"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_merge_key",
+     "start": 387,
+     "end": 392,
+     "anchors": [
+      "get_merge_key",
+      "merge_properties"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "check_if_in_list",
+     "start": 395,
+     "end": 398,
+     "anchors": [
+      "check_if_in_list",
+      "gl_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py",
+     "start": 301,
+     "end": 315,
+     "symbol": "get_accounting_dimensions",
+     "anchors": [
+      "get_accounting_dimensions",
+      "disabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "start": 313,
+     "end": 314,
+     "symbol": "merge_similar_entries",
+     "anchors": [
+      "get_merge_properties"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-220",
+   "package": "E-ACC-GL",
+   "title": "Disconnect advance balances",
+   "kind": "state",
+   "applies_to": [
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:unlink_ref_doc_from_payment_entries",
+   "statement": "Mark active advance payment rows delinked when the target is either their originating or opposing voucher. Stamp modification time and user. A supplied payment name additionally restricts originating number even when the target matched the origin.",
+   "conditions": [
+    "The row is linked, one voucher pair matches and the optional payment number matches."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "payment",
+     "debit": "No new debit is posted.",
+     "credit": "No new credit is posted.",
+     "amount": "Exclude existing matched advance amounts.",
+     "reversal": "Mark the matched advance rows delinked."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_accounting_ledgers_after_reference_removal",
+     "start": 1024,
+     "end": 1040,
+     "anchors": [
+      "adv_ple",
+      "modified_by"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_advance_payment_unlink_on_order_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-185",
+   "package": "E-ACC-GL",
+   "title": "Balance visibility and books",
+   "kind": "permission",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:get_balance_on",
+   "statement": "Only a complete party pair triggers party read permission and exact filtering. A supplied company restricts rows and supplies the default book. Always include null and empty books. Include a requested book and optionally the company's default. If requested append framework GL visibility conditions, adapting either quoted table prefix to the query alias and grouping the expression. No expression adds no restriction.",
+   "conditions": [
+    "Party filtering requires both fields. Default book inclusion requires a resolved book and `include_default_fb_balances`. Row permissions require `apply_gl_entry_permissions`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `default_finance_book` supplies the optional additional book."
+   ],
+   "errors": [
+    "A complete party pair without read permission prevents balance lookup."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_balance_on",
+     "start": 303,
+     "end": 324,
+     "anchors": [
+      "party_type",
+      "has_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_gl_entry_match_conditions",
+     "start": 346,
+     "end": 355,
+     "anchors": [
+      "get_gl_entry_match_conditions",
+      "build_match_conditions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-337",
+   "package": "E-ACC-GL",
+   "title": "Adjust the capped monthly allocation",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:book_deferred_income_or_expense",
+   "statement": "When the Months calculator receives a nonfinal period missing either full month boundary, multiply both capped shares by the elapsed fraction rounded to one decimal under E-ACC-GL-299. Use date differences without adding a day. Do not round either product again here. A full month keeps its shares.",
+   "conditions": [
+    "The basis is Months, the period is nonfinal and start is not month start or end is not month end."
+   ],
+   "steps": [],
+   "formula": "Each adjusted share equals its capped share times round((end \u2212 start) / (last day of end month \u2212 first day of start month), 1).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense",
+     "start": 466,
+     "end": 476,
+     "anchors": [
+      "book_deferred_entries_based_on",
+      "calculate_monthly_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "calculate_monthly_amount",
+     "start": 203,
+     "end": 237,
+     "anchors": [
+      "already_booked_amount_in_account_currency",
+      "get_already_booked_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-004",
+   "package": "E-ACC-GL",
+   "title": "Contention-free names",
+   "kind": "naming",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "autoname",
+   "statement": "The default metadata requests hash naming. If metadata selects any other method, the controller explicitly assigns a hash name instead. This avoids serializing inserts on a shared series counter.",
+   "conditions": [
+    "The explicit assignment runs only when metadata differs from hash."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.autoname",
+     "start": 73,
+     "end": 76,
+     "anchors": [
+      "make_autoname",
+      "series"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "document_type",
+      "field_order"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-289",
+   "package": "E-ACC-GL",
+   "title": "Maintain health findings",
+   "kind": "state",
+   "applies_to": [
+    "Ledger Health Monitor",
+    "Ledger Health"
+   ],
+   "trigger": "called-by:run_ledger_health_checks",
+   "statement": "For each enabled check keep the first existing record in name order per still-reported pair. Treat other copies as stale only for reported pairs or pairs found in GL for scanned companies and inclusive dates, including cancelled GL rows. Delete stale copies, refresh timestamps on retained records and create a flagged finding per newly reported pair. Preserve unscanned records.",
+   "conditions": [
+    "The check is enabled. Stale removal requires current reporting or evidence in the scan. Without companies no extra pairs qualify."
+   ],
+   "steps": [
+    "Partition existing records for the check by voucher pair.",
+    "Delete stale records, update retained timestamps and save new findings."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "run_ledger_health_checks",
+     "start": 2832,
+     "end": 2844,
+     "anchors": [
+      "health_monitor_settings",
+      "debit_credit_mismatch"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/ledger_health/ledger_health.py",
+     "symbol": "update_ledger_health",
+     "start": 28,
+     "end": 43,
+     "anchors": [
+      "update_ledger_health",
+      "run_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/ledger_health/ledger_health.py",
+     "symbol": "get_kept_and_stale_ledger_health",
+     "start": 46,
+     "end": 59,
+     "anchors": [
+      "get_kept_and_stale_ledger_health",
+      "still_reported"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/ledger_health/ledger_health.py",
+     "symbol": "get_vouchers_in_scan",
+     "start": 62,
+     "end": 77,
+     "anchors": [
+      "get_vouchers_in_scan",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-179",
+   "package": "E-ACC-GL",
+   "title": "First fiscal match",
+   "kind": "defaulting",
+   "applies_to": [
+    "Fiscal Year"
+   ],
+   "trigger": "called-by:get_fiscal_year",
+   "statement": "Normalize a supplied transaction date. With no date or year selector return all available records regardless of requested result shape. Otherwise stop at the first matching year name or inclusive date range, even if the other selector disagrees. Return a singleton collection containing a mapping when requested or a name, start and end tuple otherwise.",
+   "conditions": [
+    "A selector exists and at least one of name equality or inclusive calendar membership holds."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_fiscal_years",
+     "start": 99,
+     "end": 130,
+     "anchors": [
+      "get_fiscal_years",
+      "transaction_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-020",
+   "package": "E-ACC-GL",
+   "title": "Account currency",
+   "kind": "defaulting",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "validate",
+   "statement": "For a live row, resolve the account currency from local cache, falling back to the account company's default. Fill a missing row currency with that result or the posting company's currency. Enforce equality with the resolved account currency. Only if both party fields are supplied does the validator then check historical party currency. A truthy live submitted GL currency for this company and party must agree with the selected currency. Use one match without ordering and retry null cache results.",
+   "conditions": [
+    "The entry is neither a repost nor a Period Closing Voucher.",
+    "The row is not cancelled. Historical validation also requires party and party type.",
+    "A historical comparison needs a populated historical currency."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A different currency stops posting and reports the permitted currency for this account and voucher.",
+    "A mismatch blocks use and asks for a receivable or payable account in the party's historical currency."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.validate_currency",
+     "start": 275,
+     "end": 294,
+     "anchors": [
+      "validate_currency",
+      "is_cancelled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/account/account.py",
+     "symbol": "get_account_currency",
+     "start": 595,
+     "end": 609,
+     "anchors": [
+      "get_account_currency",
+      "account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/gl_entry/gl_entry.py",
+     "symbol": "GLEntry.validate",
+     "start": 78,
+     "end": 88,
+     "anchors": [
+      "ignore_submit_comment",
+      "validate_and_set_fiscal_year"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_party_gle_currency",
+     "start": 621,
+     "end": 642,
+     "anchors": [
+      "get_party_gle_currency",
+      "existing_gle_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "validate_party_gle_currency",
+     "start": 669,
+     "end": 687,
+     "anchors": [
+      "validate_party_gle_currency",
+      "get_party_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-124",
+   "package": "E-ACC-GL",
+   "title": "Company and delivery address",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:_get_party_details",
+   "statement": "Keep an explicit company address or merge the company address lookup. For supported sales transactions with a company address fetch fields from it. For supported purchases with explicit shipping input, store the address, render it with permissions unless bypassed and merge its fetched fields. For rendering, empty inputs produce no display and mappings bypass the named Address permission check as in E-ACC-GL-122. Without an explicit company address, a supplied company resolves one enabled linked address ordered by primary flag descending and renders it without checking Address permission. No company yields an empty update.",
+   "conditions": [
+    "Company defaults require absent input. Sales fetches need a company address, and purchase shipping needs explicit input."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_address_details",
+     "start": 294,
+     "end": 312,
+     "anchors": [
+      "company_address",
+      "party_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "<module>",
+     "start": 38,
+     "end": 51,
+     "anchors": [
+      "PURCHASE_TRANSACTION_TYPES",
+      "SALES_TRANSACTION_TYPES"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "render_address",
+     "start": 168,
+     "end": 176,
+     "anchors": [
+      "check_permissions",
+      "address_template"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "get_company_address",
+     "start": 317,
+     "end": 324,
+     "anchors": [
+      "company_address_display",
+      "get_company_address"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "get_default_address",
+     "start": 143,
+     "end": 160,
+     "anchors": [
+      "get_default_address",
+      "is_shipping_address"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-379",
+   "package": "E-ACC-GL",
+   "title": "Gratuity settlement",
+   "kind": "state",
+   "applies_to": [
+    "Gratuity"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "Take the absolute sum of linked advance amounts for this company and opposing gratuity type and name, defaulting to zero. Write paid only after checking the limit. Submitted records become Paid only for positive paid value and equality of amount and paid after rounding each at paid precision. Otherwise they become Unpaid. Draft and cancelled records use their respective statuses. Persist a status change only when different.",
+   "conditions": [
+    "HRMS registers Gratuity and the reference is complete."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Payment exceeding the gratuity total stops the update and is reported as overpayment."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_voucher_outstanding",
+     "start": 2324,
+     "end": 2333,
+     "anchors": [
+      "get_advance_payment_doctypes",
+      "set_total_advance_paid"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_advance_payment_doctypes",
+     "start": 2808,
+     "end": 2818,
+     "anchors": [
+      "advance_payment_receivable_doctypes",
+      "advance_payment_payable_doctypes"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hooks.py",
+     "symbol": "<module>",
+     "start": 288,
+     "end": 288,
+     "anchors": [
+      "advance_payment_payable_doctypes",
+      "Encashment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/gratuity/gratuity.py",
+     "symbol": "Gratuity.set_status",
+     "start": 37,
+     "end": 50,
+     "anchors": [
+      "paid_amount",
+      "set_status"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/gratuity/gratuity.py",
+     "symbol": "Gratuity.set_total_advance_paid",
+     "start": 119,
+     "end": 136,
+     "anchors": [
+      "set_total_advance_paid",
+      "against_voucher_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-315",
+   "package": "E-ACC-GL",
+   "title": "Subscription propagation on payment",
+   "kind": "automation",
+   "applies_to": [
+    "Payment Entry",
+    "Subscription"
+   ],
+   "trigger": "called-by:PaymentEntry.trigger_invoice_update_for_subscriptions",
+   "statement": "After payment submission or cancellation status work, gather distinct referenced invoice names separately for sales and purchases. Fetch only invoices carrying a subscription. Each invoice with a link refreshes the subscription status and saves without permission checks. Log each invoice failure and continue to the next.",
+   "conditions": [
+    "Only referenced sales or purchase invoices with a subscription are processed. Missing references skip that type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The payment-to-invoice call sequence is recorded in E-ACC-GL-315 and the subscription decision order in E-ACC-GL-326."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "refresh_subscription_status",
+     "start": 2953,
+     "end": 2956,
+     "anchors": [
+      "refresh_subscription_status",
+      "get_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.on_submit",
+     "start": 270,
+     "end": 276,
+     "anchors": [
+      "update_payment_requests",
+      "update_payment_schedule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.on_cancel",
+     "start": 380,
+     "end": 390,
+     "anchors": [
+      "on_cancel",
+      "update_payment_requests"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "PaymentEntry.trigger_invoice_update_for_subscriptions",
+     "start": 606,
+     "end": 620,
+     "anchors": [
+      "trigger_invoice_update_for_subscriptions",
+      "reference_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.py",
+     "symbol": "SalesInvoice.refresh_subscription_status",
+     "start": 962,
+     "end": 964,
+     "anchors": [
+      "refresh_subscription_status",
+      "subscription"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "PurchaseInvoice.refresh_subscription_status",
+     "start": 1044,
+     "end": 1046,
+     "anchors": [
+      "refresh_subscription_status",
+      "subscription"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-172",
+   "package": "E-ACC-GL",
+   "title": "Loyalty on dashboard",
+   "kind": "report",
+   "applies_to": [
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "report:Party dashboard",
+   "statement": "For Customer only, sum loyalty points by company where expiry is today or later. Include a points field only if the aggregate map is nonempty. A company missing from a nonempty map receives null. There is no program filter. Only expose results after the invoice read check excluding shares, and only for companies returned by the permission-filtered distinct submitted invoice lookup.",
+   "conditions": [
+    "The party is Customer and the grouped lookup is nonempty for display.",
+    "Invoice read permission and a visible submitted invoice for the company are required."
+   ],
+   "steps": [],
+   "formula": "Company points = sum of unexpired `loyalty_points`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_dashboard_info",
+     "start": 1027,
+     "end": 1041,
+     "anchors": [
+      "loyalty_point_details",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_dashboard_info",
+     "start": 1073,
+     "end": 1074,
+     "anchors": [
+      "loyalty_point_details",
+      "loyalty_points"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_dashboard_info",
+     "start": 1082,
+     "end": 1083,
+     "anchors": [
+      "party_type",
+      "loyalty_point_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_dashboard_info",
+     "start": 995,
+     "end": 1007,
+     "anchors": [
+      "ignore_share_permissions",
+      "current_fiscal_year"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_dashboard_info",
+     "start": 1062,
+     "end": 1064,
+     "anchors": [
+      "get_party_account_currency",
+      "company_default_currency"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "get_list",
+     "start": 1384,
+     "end": 1404,
+     "anchors": [
+      "limit_page_length",
+      "limit_start"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-291",
+   "package": "E-ACC-GL",
+   "title": "Comparison report totals",
+   "kind": "report",
+   "applies_to": [
+    "Ledger Health Monitor",
+    "Ledger Health"
+   ],
+   "trigger": "report:General and Payment Ledger Comparison",
+   "statement": "Separate company Receivable and Payable accounts. Explicit account selection replaces both lists, classifying every selected nonreceivable as payable. Restrict live GL and linked payment rows by company and accounts plus optional source number, inclusive posting dates and party fields. Group by company, account, originating pair, party pair and opposing pair, defaulting blank GL opposing components to source. Sum debit less credit for receivables and the inverse for payables in both currencies. Compare with summed signed payment amounts. Reject a reversed period only when both dates exist. The account lookups bypass list permissions, with no leaf or disabled test and no company filter on the explicit name lookup.",
+   "conditions": [
+    "Each side is queried only with accounts. GL rows must be live and payment rows linked.",
+    "The period start may equal the end."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "When the start datetime exceeds the end the user must correct the range before comparison."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "run_ledger_health_checks",
+     "start": 2838,
+     "end": 2844,
+     "anchors": [
+      "health_monitor_settings",
+      "general_and_payment_ledger_mismatch"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.get_accounts",
+     "start": 25,
+     "end": 46,
+     "anchors": [
+      "get_accounts",
+      "receivable_accounts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.get_gle",
+     "start": 61,
+     "end": 128,
+     "anchors": [
+      "get_gle",
+      "acc_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.get_ple",
+     "start": 130,
+     "end": 182,
+     "anchors": [
+      "get_ple",
+      "acc_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "start": 48,
+     "end": 59,
+     "symbol": "General_Payment_Ledger_Comparison.generate_filters",
+     "anchors": [
+      "account_types",
+      "account_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "execute",
+     "start": 419,
+     "end": 427,
+     "anchors": [
+      "General_Payment_Ledger_Comparison",
+      "validate_date_range"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "validate_date_range",
+      "get_datetime"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "get_all",
+     "start": 1407,
+     "end": 1429,
+     "anchors": [
+      "ignore_permissions",
+      "limit_page_length"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/database.py",
+     "symbol": "Database.get_all",
+     "start": 846,
+     "end": 847,
+     "anchors": [
+      "get_all",
+      "kwargs"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-361",
+   "package": "E-ACC-GL",
+   "title": "Persist the ordered repost checkpoint",
+   "kind": "state",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "GL Entry"
+   ],
+   "trigger": "called-by:repost_gle_for_stock_vouchers",
+   "statement": "Merge the ordered voucher list into existing checkpoint data or a new mapping, assign a new checkpoint identifier and gzip the JSON. Find at most one spare File for this document type, name and repost field excluding the current URL when present, without explicit ordering. Overwrite a local spare, flushing and syncing it. Delete an S3 attachment spare and replace it, or create a new file if no spare exists. New files are private, attached to the repost field and saved with permissions bypassed. Store the resulting URL on the document and directly in storage.",
+   "conditions": [
+    "No saved list was reused, a repost document exists and the sorted list exceeds 100 entries."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_stock_vouchers_to_repost_gl",
+     "start": 1855,
+     "end": 1865,
+     "anchors": [
+      "sort_stock_vouchers_by_posting_date",
+      "get_stock_vouchers_to_repost_gl"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "<module>",
+     "start": 61,
+     "end": 61,
+     "anchors": [
+      "GL_REPOSTING_CHUNK"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "save_gl_reposting_vouchers",
+     "start": 820,
+     "end": 824,
+     "anchors": [
+      "save_gl_reposting_vouchers",
+      "write_reposting_data_file"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_spare_reposting_file_name",
+     "start": 657,
+     "end": 674,
+     "anchors": [
+      "get_spare_reposting_file_name",
+      "attached_to_doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "write_reposting_data_file",
+     "start": 677,
+     "end": 696,
+     "anchors": [
+      "get_spare_reposting_file_name",
+      "write_reposting_data_file"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "create_file",
+     "start": 699,
+     "end": 714,
+     "anchors": [
+      "attached_to_doctype",
+      "reposting_data_file"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-156",
+   "package": "E-ACC-GL",
+   "title": "Invoice maturity",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "api:erpnext.accounts.party.get_due_date",
+   "statement": "Return null unless a party and bill or posting date are available. Start with bill date in preference to posting date. Prefer an explicit template, otherwise look up party terms. If still absent for Supplier retry the supplier group's terms. Return the resulting template date as year-month-day text or leave the original base value unchanged without terms. The ordinary lookup checks Customer or Supplier, its named group and then company in that order. Other types can still use an explicit template or the base date.",
+   "conditions": [
+    "The party and at least one date exist. Supplier fallback needs no earlier template."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_due_date",
+     "start": 756,
+     "end": 775,
+     "anchors": [
+      "get_due_date",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_payment_terms_template",
+     "start": 926,
+     "end": 950,
+     "anchors": [
+      "get_payment_terms_template",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test_party.py",
+     "symbol": "PartyTestCase.test_zero_credit_days_template_should_limit_the_due_date"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  },
+  {
+   "id": "E-ACC-GL-268",
+   "package": "E-ACC-GL",
+   "title": "Route outstanding refresh",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Fees",
+    "Sales Order",
+    "Purchase Order",
+    "Leave Encashment",
+    "Gratuity",
+    "Employee Advance"
+   ],
+   "trigger": "called-by:update_voucher_outstanding",
+   "statement": "Stop if either target identifier is absent. For registered advance types load the target lazily, recompute its total advance paid and exit without requiring a party. An advance ledger update requests this only when outstanding updates equal Yes and depreciation is not being reversed. Other targets require Sales Invoice, Purchase Invoice or Fees with both party fields. The standard order calculations are in E-ACC-GL-369 and E-ACC-GL-370. The installed HRMS handlers follow E-ACC-GL-378 through E-ACC-GL-381.",
+   "conditions": [
+    "The target pair is populated. For advance ledger events the target must be registered, `update_outstanding` must be Yes and `is_reverse_depr_entry` false."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "update_voucher_outstanding",
+     "start": 2319,
+     "end": 2333,
+     "anchors": [
+      "update_voucher_outstanding",
+      "voucher_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "<module>",
+     "start": 62,
+     "end": 62,
+     "anchors": [
+      "OUTSTANDING_DOCTYPES",
+      "Sales"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py",
+     "symbol": "AdvancePaymentLedgerEntry.on_update",
+     "start": 32,
+     "end": 38,
+     "anchors": [
+      "on_update",
+      "against_voucher_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_advance_payment_doctypes",
+     "start": 2808,
+     "end": 2818,
+     "anchors": [
+      "advance_payment_receivable_doctypes",
+      "advance_payment_payable_doctypes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 633,
+     "end": 634,
+     "anchors": [
+      "advance_payment_receivable_doctypes",
+      "advance_payment_payable_doctypes"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hooks.py",
+     "symbol": "<module>",
+     "start": 288,
+     "end": 288,
+     "anchors": [
+      "advance_payment_payable_doctypes",
+      "Encashment"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_ledger_entry/test_payment_ledger_entry.py",
+     "symbol": "TestPaymentLedgerEntry.test_advance_payment_unlink_on_order_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round2"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py",
+   "symbol": "PaymentLedgerEntry.validate_dimensions_for_pl_and_bs",
+   "start": 129,
+   "end": 155,
+   "rule_ids": [
+    "E-ACC-GL-039",
+    "E-ACC-GL-040"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/utils.py",
+   "symbol": "get_fiscal_year",
+   "start": 66,
+   "end": 96,
+   "rule_ids": [
+    "E-ACC-GL-176"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/deferred_revenue.py",
+   "symbol": "book_deferred_income_or_expense._book_deferred_revenue_or_expense",
+   "start": 442,
+   "end": 535,
+   "rule_ids": [
+    "E-ACC-GL-104",
+    "E-ACC-GL-105",
+    "E-ACC-GL-106",
+    "E-ACC-GL-109",
+    "E-ACC-GL-110",
+    "E-ACC-GL-111",
+    "E-ACC-GL-112"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "package": "E-STK-SERIAL",
+ "source": "erpnext",
+ "rules": 328,
+ "by_kind": {
+  "data-model": 4,
+  "permission": 13,
+  "integration": 77,
+  "state": 57,
+  "naming": 13,
+  "validation": 54,
+  "defaulting": 26,
+  "calculation": 75,
+  "posting": 3,
+  "automation": 5,
+  "report": 1
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 327,
+  "medium": 1
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 299,
+ "defs_cited_by_rules": 299,
+ "defs_uncovered": 0,
+ "throw_sites": 50,
+ "throws_uncovered": 0,
+ "doctypes": 4,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 647,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

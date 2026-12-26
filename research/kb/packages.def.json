@@ -1,0 +1,483 @@
+{
+ "sources": {
+  "erpnext": {
+   "scope": "^erpnext/",
+   "exclude": "^erpnext/(patches|locale|translations|tests|demo)/|/test_|^erpnext/public/(dist|images|scss|sounds)|^erpnext/public/js/(help_links|lib)",
+   "packages": [
+    {
+     "id": "E-CTL-ACC",
+     "title": "Accounts controller and tax totals",
+     "include": [
+      "^erpnext/controllers/(accounts_controller|taxes_and_totals)\\.py$",
+      "^erpnext/public/js/controllers/(taxes_and_totals|accounts)\\.js$"
+     ]
+    },
+    {
+     "id": "E-CTL-TRADE",
+     "title": "Buying, selling, returns and status tracking controllers",
+     "include": [
+      "^erpnext/controllers/(buying_controller|selling_controller|sales_and_purchase_return|status_updater)\\.py$",
+      "^erpnext/public/js/controllers/(transaction|buying)\\.js$",
+      "^erpnext/public/js/utils/sales_common\\.js$"
+     ]
+    },
+    {
+     "id": "E-CTL-STOCK",
+     "title": "Stock and subcontracting controllers",
+     "include": [
+      "^erpnext/controllers/(stock_controller|subcontracting_controller|subcontracting_inward_controller)\\.py$"
+     ]
+    },
+    {
+     "id": "E-ACC-BUDGET",
+     "title": "Budgets, subscriptions, dunning, statements and report templates",
+     "include": [
+      "^erpnext/accounts/doctype/(subscription|dunning|budget|monthly_distribution|process_statement_of_accounts|financial_report|bisect_)[^/]*/",
+      "^erpnext/controllers/budget_controller\\.py$",
+      "^erpnext/accounts/financial_report_template/"
+     ]
+    },
+    {
+     "id": "E-CTL-MISC",
+     "title": "Link queries, trends, item variants and other shared controllers",
+     "include": [
+      "^erpnext/controllers/"
+     ]
+    },
+    {
+     "id": "E-ACC-GL",
+     "title": "General ledger, payment ledger, party and deferred accounting",
+     "include": [
+      "^erpnext/accounts/(general_ledger|utils|party|deferred_revenue)\\.py$",
+      "^erpnext/accounts/doctype/(gl_entry|payment_ledger_entry)/"
+     ]
+    },
+    {
+     "id": "E-ACC-STRUCT",
+     "title": "Accounts, periods, cost centres, dimensions, closing and reposting",
+     "include": [
+      "^erpnext/accounts/doctype/(account|account_category|fiscal_year[^/]*|accounting_period|closed_document|cost_center[^/]*|accounting_dimension[^/]*|allowed_dimension|accounts_settings|account_closing_balance|ledger_merge[^/]*|period_closing_voucher|process_period_closing_voucher[^/]*|repost_[^/]*|chart_of_accounts_importer|finance_book|ledger_health[^/]*)/"
+     ]
+    },
+    {
+     "id": "E-ACC-SINV",
+     "title": "Sales invoice and point of sale",
+     "include": [
+      "^erpnext/accounts/doctype/(sales_invoice|pos_)[^/]*/",
+      "^erpnext/selling/page/point_of_sale/"
+     ]
+    },
+    {
+     "id": "E-ACC-PINV-JE",
+     "title": "Purchase invoice, journal entry, revaluation and related",
+     "include": [
+      "^erpnext/accounts/doctype/(purchase_invoice|journal_entry|exchange_rate_revaluation|invoice_discounting|discounted_invoice|opening_invoice_creation_tool|share_|shareholder|advance_tax|landed_cost)[^/]*/"
+     ]
+    },
+    {
+     "id": "E-ACC-PAY",
+     "title": "Payments, reconciliation, payment requests and terms",
+     "include": [
+      "^erpnext/accounts/doctype/(payment_|process_payment_reconciliation|unreconcile_payment|mode_of_payment|overdue_payment|advance_payment)[^/]*/"
+     ]
+    },
+    {
+     "id": "E-ACC-BANK",
+     "title": "Banking, statement import and bank reconciliation",
+     "include": [
+      "^erpnext/accounts/doctype/(bank|bank_[^/]*|cheque_print_template|currency_exchange_settings[^/]*)/",
+      "^erpnext/public/js/bank_reconciliation_tool/"
+     ]
+    },
+    {
+     "id": "E-ACC-PRICE-TAX",
+     "title": "Pricing rules, promotions, tax rules, tax templates and tax withholding",
+     "include": [
+      "^erpnext/accounts/doctype/(pricing_rule|promotional_scheme|tax_rule|shipping_rule|loyalty_|coupon_code|item_tax_template|sales_taxes_and_charges|purchase_taxes_and_charges|tax_category|tax_withholding|tax_withheld|campaign_item|applicable_on|south_africa)[^/]*/"
+     ]
+    },
+    {
+     "id": "E-ACC-RPT-CORE",
+     "title": "Financial statements, ledgers and receivable or payable reports",
+     "include": [
+      "^erpnext/accounts/report/(accounts_receivable|accounts_payable|general_ledger|trial_balance|financial_statements|balance_sheet|profit_and_loss|cash_flow|consolidated_|customer_ledger|supplier_ledger|payment_ledger|general_and_payment|utils|financial_ratios|dimension_wise|profitability|budget_variance|deferred_revenue|bank_|voucher_wise|share_|account_balance)"
+     ]
+    },
+    {
+     "id": "E-ACC-RPT-OTHER",
+     "title": "Registers, margin, tax and other accounting reports",
+     "include": [
+      "^erpnext/accounts/report/"
+     ]
+    },
+    {
+     "id": "E-ACC-REST",
+     "title": "Remaining accounting documents and helpers",
+     "include": [
+      "^erpnext/accounts/"
+     ]
+    },
+    {
+     "id": "E-STK-LEDGER",
+     "title": "Stock ledger, valuation, bins, reposting and stock closing",
+     "include": [
+      "^erpnext/stock/(stock_ledger|valuation|valuation_adjustment|expected_valuation|stock_balance|utils|stock_ledger_audit|__init__)\\.py$",
+      "^erpnext/stock/doctype/(stock_ledger_entry|bin|repost_item_valuation|stock_reposting_settings|stock_closing_[^/]*)/"
+     ]
+    },
+    {
+     "id": "E-STK-SERIAL",
+     "title": "Serial numbers, batches and serial-batch bundles",
+     "include": [
+      "^erpnext/stock/(serial_batch_bundle|deprecated_serial_batch)\\.py$",
+      "^erpnext/stock/doctype/(serial_and_batch_[^/]*|batch|serial_no)/",
+      "^erpnext/public/js/utils/serial_no_batch_selector\\.js$"
+     ]
+    },
+    {
+     "id": "E-STK-ENTRY",
+     "title": "Stock entry",
+     "include": [
+      "^erpnext/stock/doctype/stock_entry[^/]*/"
+     ]
+    },
+    {
+     "id": "E-STK-RCPT-DLV",
+     "title": "Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection",
+     "include": [
+      "^erpnext/stock/doctype/(purchase_receipt|delivery_note|landed_cost|packed_item|packing_slip|delivery_trip|delivery_stop|delivery_settings|shipment|quality_inspection)[^/]*/"
+     ]
+    },
+    {
+     "id": "E-STK-ITEM",
+     "title": "Items, item details lookup, prices, warehouses and stock settings",
+     "include": [
+      "^erpnext/stock/(get_item_details|reorder_item)\\.py$",
+      "^erpnext/stock/doctype/(item|item_[^/]*|price_list[^/]*|warehouse[^/]*|stock_settings|inventory_dimension|uom[^/]*|variant_[^/]*|manufacturer|company_restriction|brand|customs_tariff_number)/"
+     ]
+    },
+    {
+     "id": "E-STK-PLAN",
+     "title": "Pick lists, reservation, reconciliation, material requests and putaway",
+     "include": [
+      "^erpnext/stock/doctype/(pick_list|stock_reservation|stock_reconciliation|material_request|putaway_rule)[^/]*/",
+      "^erpnext/public/js/stock_reservation\\.js$"
+     ]
+    },
+    {
+     "id": "E-STK-RPT",
+     "title": "Stock reports",
+     "include": [
+      "^erpnext/stock/report/"
+     ]
+    },
+    {
+     "id": "E-STK-REST",
+     "title": "Remaining stock documents, pages and helpers",
+     "include": [
+      "^erpnext/stock/"
+     ]
+    },
+    {
+     "id": "E-MFG-WO",
+     "title": "Work orders and job cards",
+     "include": [
+      "^erpnext/manufacturing/doctype/(work_order|job_card)[^/]*/"
+     ]
+    },
+    {
+     "id": "E-MFG-BOM-PLAN",
+     "title": "Bills of material, production planning and scheduling",
+     "include": [
+      "^erpnext/manufacturing/doctype/(production_plan|bom|bom_[^/]*|master_production[^/]*|sales_forecast[^/]*)/"
+     ]
+    },
+    {
+     "id": "E-MFG-REST",
+     "title": "Remaining manufacturing documents and reports",
+     "include": [
+      "^erpnext/manufacturing/"
+     ]
+    },
+    {
+     "id": "E-SUBCON",
+     "title": "Subcontracting",
+     "include": [
+      "^erpnext/subcontracting/"
+     ]
+    },
+    {
+     "id": "E-BUY",
+     "title": "Buying",
+     "include": [
+      "^erpnext/buying/"
+     ]
+    },
+    {
+     "id": "E-SELL-ORDER",
+     "title": "Sales orders, quotations and related selling documents",
+     "include": [
+      "^erpnext/selling/doctype/(sales_order|quotation|proforma|product_bundle|installation|customer)[^/]*/",
+      "^erpnext/public/js/sales_order_proforma\\.js$"
+     ]
+    },
+    {
+     "id": "E-SELL-REST",
+     "title": "Remaining selling documents and reports",
+     "include": [
+      "^erpnext/selling/"
+     ]
+    },
+    {
+     "id": "E-ASSETS",
+     "title": "Fixed assets",
+     "include": [
+      "^erpnext/assets/"
+     ]
+    },
+    {
+     "id": "E-PROJECTS",
+     "title": "Projects and timesheets",
+     "include": [
+      "^erpnext/projects/"
+     ]
+    },
+    {
+     "id": "E-SETUP",
+     "title": "Company, masters, authorisation and setup",
+     "include": [
+      "^erpnext/setup/"
+     ]
+    },
+    {
+     "id": "E-CRM",
+     "title": "CRM",
+     "include": [
+      "^erpnext/crm/"
+     ]
+    },
+    {
+     "id": "E-SUPPORT-ETC",
+     "title": "Support, maintenance, quality and telephony",
+     "include": [
+      "^erpnext/(support|maintenance|quality_management|telephony|communication)/"
+     ]
+    },
+    {
+     "id": "E-MISC",
+     "title": "Regional, utilities, integrations, portal and root modules",
+     "include": [
+      "^erpnext/"
+     ]
+    }
+   ]
+  },
+  "hrms": {
+   "scope": "^hrms/",
+   "exclude": "^hrms/(patches|locale|tests|public/(dist|images))/|/test_|^hrms/(telemetry|subscription_utils)\\.py$",
+   "packages": [
+    {
+     "id": "H-LEAVE",
+     "title": "Leave management and holidays",
+     "include": [
+      "^hrms/hr/doctype/(leave_[^/]*|compensatory_leave[^/]*|holiday_list_assign[^/]*|earned_leave[^/]*)/",
+      "^hrms/hr/utils\\.py$",
+      "^hrms/utils/holiday_list\\.py$"
+     ]
+    },
+    {
+     "id": "H-ATTEND",
+     "title": "Attendance, shifts, check-ins and overtime",
+     "include": [
+      "^hrms/hr/doctype/(attendance[^/]*|shift_[^/]*|employee_checkin|employee_attendance_tool|overtime[^/]*|upload_attendance)/",
+      "^hrms/api/roster\\.py$"
+     ]
+    },
+    {
+     "id": "H-CLAIMS-LIFECYCLE",
+     "title": "Expense claims, advances, full and final settlement and employee lifecycle",
+     "include": [
+      "^hrms/hr/doctype/(expense_[^/]*|employee_advance|full_and_final[^/]*|travel_[^/]*|vehicle_[^/]*|employee_onboarding[^/]*|employee_separation[^/]*|employee_promotion|employee_transfer|employee_boarding[^/]*|exit_interview|asset_request|bank_details[^/]*|employee_property[^/]*|employee_skill[^/]*)/",
+      "^hrms/overrides/",
+      "^hrms/controllers/"
+     ]
+    },
+    {
+     "id": "H-HR-RPT",
+     "title": "HR reports and pages",
+     "include": [
+      "^hrms/hr/(report|page|dashboard_chart_source|notification|web_form)/"
+     ]
+    },
+    {
+     "id": "H-RECRUIT-PERF",
+     "title": "Recruitment, appraisal, training and remaining HR documents",
+     "include": [
+      "^hrms/hr/"
+     ]
+    },
+    {
+     "id": "H-PAY-SLIP",
+     "title": "Salary structures, components and salary slip calculation",
+     "include": [
+      "^hrms/payroll/doctype/(salary_slip|salary_structure|salary_component|additional_salary|arrear|payroll_correction|salary_withholding|salary_detail)[^/]*/",
+      "^hrms/payroll/utils\\.py$"
+     ]
+    },
+    {
+     "id": "H-PAY-RUN-TAX",
+     "title": "Payroll runs, income tax, benefits, gratuity and payroll reports",
+     "include": [
+      "^hrms/payroll/"
+     ]
+    },
+    {
+     "id": "H-REST",
+     "title": "India payroll rules, APIs, setup and hooks",
+     "include": [
+      "^hrms/"
+     ]
+    }
+   ]
+  },
+  "india-compliance": {
+   "scope": "^india_compliance/",
+   "exclude": "^india_compliance/(patches|locale|tests|public/(dist|images))/|/test_|^india_compliance/gst_india/utils/tests\\.py$",
+   "packages": [
+    {
+     "id": "I-TXN",
+     "title": "GST on transactions: validation, tax determination, ineligible credit and overrides",
+     "include": [
+      "^india_compliance/gst_india/overrides/",
+      "^india_compliance/gst_india/utils/(taxes_controller|custom_transaction_controller|transaction_data)\\.py$"
+     ]
+    },
+    {
+     "id": "I-EINV-EWB",
+     "title": "E-invoice, e-way bill, GSTIN and PAN checks and the government API clients",
+     "include": [
+      "^india_compliance/gst_india/utils/(e_invoice|e_waybill|gstin_info|cryptography)\\.py$",
+      "^india_compliance/gst_india/api_classes/",
+      "^india_compliance/gst_india/doctype/(gstin|pan|e_invoice_log|e_waybill_log|gst_settings|gst_hsn_code|gst_credential|gstr_action|turnover_record)[^/]*/"
+     ]
+    },
+    {
+     "id": "I-GSTR1",
+     "title": "GSTR-1: data, sections, books mapping, filing and logs",
+     "include": [
+      "^india_compliance/gst_india/utils/gstr_1/",
+      "^india_compliance/gst_india/doctype/(gstr_1|gst_return_log)[^/]*/",
+      "^india_compliance/gst_india/utils/(gstr_utils|gstr_mapper_utils)\\.py$"
+     ]
+    },
+    {
+     "id": "I-GSTR2-RECO",
+     "title": "Inward supplies, GSTR-2A and 2B, purchase reconciliation and invoice management",
+     "include": [
+      "^india_compliance/gst_india/utils/gstr_2/",
+      "^india_compliance/gst_india/doctype/(purchase_reconciliation_tool|gst_invoice_management_system|gst_inward_supply)[^/]*/",
+      "^india_compliance/gst_india/utils/itc_claim\\.py$"
+     ]
+    },
+    {
+     "id": "I-GSTR3B-ISD",
+     "title": "GSTR-3B, input service distribution, ITC-04, bill of entry and return export",
+     "include": [
+      "^india_compliance/gst_india/utils/(gstr3b|itc_04)/",
+      "^india_compliance/gst_india/utils/(isd|isd_controller|exporter)\\.py$",
+      "^india_compliance/gst_india/doctype/(gstr_3b_report|isd_[^/]*|bill_of_entry[^/]*|gst_return_export)[^/]*/"
+     ]
+    },
+    {
+     "id": "I-RPT",
+     "title": "GST reports",
+     "include": [
+      "^india_compliance/gst_india/report/"
+     ]
+    },
+    {
+     "id": "I-CONST-SETUP",
+     "title": "GST constants, custom fields, setup and shared utilities",
+     "include": [
+      "^india_compliance/gst_india/"
+     ]
+    },
+    {
+     "id": "I-REST",
+     "title": "Income tax, audit trail, VAT and remaining India compliance modules",
+     "include": [
+      "^india_compliance/"
+     ]
+    }
+   ]
+  },
+  "frappe": {
+   "scope": "^frappe/(model/|permissions\\.py$|share\\.py$|defaults\\.py$|exceptions\\.py$|utils/(data|nestedset)\\.py$|workflow/|automation/doctype/(auto_repeat|assignment_rule)[^/]*/|core/doctype/(user_permission|docshare|version|role|custom_docperm|docperm|submission_queue|document_naming_settings|document_naming_rule[^/]*|deleted_document|amended_document_naming_settings)/)",
+   "exclude": "/test_|^frappe/model/(trace|virtual_doctype|sync)\\.py$",
+   "packages": [
+    {
+     "id": "F-MODEL",
+     "title": "Framework document model: lifecycle, naming, mapping, rename and delete",
+     "include": [
+      "^frappe/model/"
+     ]
+    },
+    {
+     "id": "F-PERM-FLOW",
+     "title": "Framework permissions, workflow, numeric helpers, trees and recurrence",
+     "include": [
+      "^frappe/"
+     ]
+    }
+   ]
+  },
+  "lending": {
+   "scope": "^lending/",
+   "exclude": "^lending/(patches|locale|tests|portal|public/(dist|images))/|/test_",
+   "packages": [
+    {
+     "id": "L-REPAY",
+     "title": "Loan repayment, schedules and repayment reposting",
+     "include": [
+      "^lending/loan_management/doctype/(loan_repayment[^/]*|loan_installment[^/]*|repayment_[^/]*)/"
+     ]
+    },
+    {
+     "id": "L-LOAN",
+     "title": "Loans, products, applications, disbursement and partners",
+     "include": [
+      "^lending/loan_management/doctype/(loan|loan_disbursement[^/]*|loan_application|loan_product[^/]*|loan_partner[^/]*|loan_transfer[^/]*|loan_refund|lending_settings|loan_category|loan_charges|loan_type)/",
+      "^lending/loan_management/(utils|collections|margin_call)\\.py$"
+     ]
+    },
+    {
+     "id": "L-ACCRUAL",
+     "title": "Interest accrual, demands, restructuring, write-off and classification",
+     "include": [
+      "^lending/loan_management/doctype/(loan_interest_accrual|loan_demand[^/]*|loan_restructure[^/]*|loan_write_off|loan_classification[^/]*|process_[^/]*|loan_accrual[^/]*|loan_balance_adjustment|loan_adjustment[^/]*|days_past_due[^/]*|loan_npa[^/]*)/"
+     ]
+    },
+    {
+     "id": "L-REST",
+     "title": "Loan security, collateral, origination, integrations and reports",
+     "include": [
+      "^lending/"
+     ]
+    }
+   ]
+  },
+  "payments": {
+   "scope": "^payments/",
+   "exclude": "/test_|^payments/(patches|locale|public/(dist|images))/",
+   "packages": [
+    {
+     "id": "P-GATEWAYS",
+     "title": "Payment gateway integrations",
+     "include": [
+      "^payments/"
+     ]
+    }
+   ]
+  }
+ }
+}

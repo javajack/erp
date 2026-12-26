@@ -1,0 +1,55 @@
+{
+ "package": "E-ASSETS",
+ "source": "erpnext",
+ "rules": 276,
+ "by_kind": {
+  "calculation": 53,
+  "validation": 68,
+  "defaulting": 21,
+  "integration": 21,
+  "automation": 26,
+  "state": 40,
+  "posting": 15,
+  "naming": 1,
+  "permission": 17,
+  "report": 13,
+  "data-model": 1
+ },
+ "india_specific": 3,
+ "confidence": {
+  "high": 271,
+  "medium": 5
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 407,
+ "defs_cited_by_rules": 407,
+ "defs_uncovered": 0,
+ "throw_sites": 175,
+ "throws_uncovered": 0,
+ "doctypes": 26,
+ "doctypes_unmentioned": [
+  "Asset Capitalization Asset Item",
+  "Asset Capitalization Service Item",
+  "Asset Capitalization Stock Item",
+  "Asset Category Account",
+  "Asset Finance Book",
+  "Asset Maintenance Task",
+  "Asset Movement Item",
+  "Asset Repair Consumed Item",
+  "Asset Repair Purchase Invoice",
+  "Depreciation Schedule",
+  "Linked Location",
+  "Maintenance Team Member"
+ ],
+ "disposition_share_pct": 0.0,
+ "citations": 562,
+ "verifier_version": 2,
+ "errors": 1,
+ "warnings": [],
+ "error_list": [
+  "E-ASSETS: narrative file missing"
+ ],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

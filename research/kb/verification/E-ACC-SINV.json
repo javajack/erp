@@ -1,0 +1,42 @@
+{
+ "package": "E-ACC-SINV",
+ "source": "erpnext",
+ "rules": 814,
+ "by_kind": {
+  "validation": 141,
+  "permission": 48,
+  "defaulting": 130,
+  "state": 88,
+  "automation": 32,
+  "report": 18,
+  "calculation": 114,
+  "integration": 44,
+  "posting": 31,
+  "data-model": 161,
+  "naming": 7
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 811,
+  "medium": 3
+ },
+ "dispositions": 1,
+ "by_disposition": {
+  "ui-formatting": 1
+ },
+ "must_cover_defs": 308,
+ "defs_cited_by_rules": 307,
+ "defs_uncovered": 0,
+ "throw_sites": 152,
+ "throws_uncovered": 0,
+ "doctypes": 23,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.3,
+ "citations": 2389,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

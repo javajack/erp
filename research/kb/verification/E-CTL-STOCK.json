@@ -1,0 +1,39 @@
+{
+ "package": "E-CTL-STOCK",
+ "source": "erpnext",
+ "rules": 435,
+ "by_kind": {
+  "validation": 104,
+  "automation": 30,
+  "defaulting": 45,
+  "data-model": 58,
+  "posting": 19,
+  "calculation": 94,
+  "state": 72,
+  "integration": 1,
+  "permission": 4,
+  "report": 8
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 430,
+  "medium": 5
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 271,
+ "defs_cited_by_rules": 271,
+ "defs_uncovered": 0,
+ "throw_sites": 88,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1142,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

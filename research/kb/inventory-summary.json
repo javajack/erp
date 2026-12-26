@@ -1,0 +1,1479 @@
+[
+ {
+  "by_module": {
+   "(root)": {
+    "defs_logic": 29,
+    "js_lines": 129,
+    "logic_files": 4,
+    "logic_lines": 1299
+   },
+   "accounts": {
+    "defs_logic": 3011,
+    "doctypes": 191,
+    "js_lines": 18804,
+    "logic_files": 603,
+    "logic_lines": 79768,
+    "test_files": 159,
+    "test_lines": 75002,
+    "throws": 956
+   },
+   "assets": {
+    "defs_logic": 486,
+    "doctypes": 26,
+    "js_lines": 2617,
+    "logic_files": 63,
+    "logic_lines": 8737,
+    "test_files": 17,
+    "test_lines": 8956,
+    "throws": 175
+   },
+   "bulk_transaction": {
+    "defs_logic": 13,
+    "doctypes": 2,
+    "js_lines": 45,
+    "logic_files": 6,
+    "logic_lines": 178,
+    "test_files": 2,
+    "test_lines": 254,
+    "throws": 2
+   },
+   "buying": {
+    "defs_logic": 335,
+    "defs_patch": 3,
+    "doctypes": 20,
+    "js_lines": 3113,
+    "logic_files": 85,
+    "logic_lines": 7878,
+    "patch_files": 2,
+    "patch_lines": 58,
+    "test_files": 21,
+    "test_lines": 7156,
+    "throws": 75
+   },
+   "commands": {
+    "defs_logic": 1,
+    "logic_files": 1,
+    "logic_lines": 12
+   },
+   "communication": {
+    "defs_logic": 2,
+    "doctypes": 2,
+    "logic_files": 6,
+    "logic_lines": 75,
+    "test_files": 1,
+    "test_lines": 77,
+    "throws": 1
+   },
+   "config": {
+    "defs_logic": 1,
+    "logic_files": 1,
+    "logic_lines": 101
+   },
+   "controllers": {
+    "defs_logic": 1018,
+    "logic_files": 18,
+    "logic_lines": 25643,
+    "test_files": 23,
+    "test_lines": 9983,
+    "throws": 313
+   },
+   "crm": {
+    "defs_logic": 354,
+    "doctypes": 28,
+    "js_lines": 1507,
+    "logic_files": 82,
+    "logic_lines": 5744,
+    "test_files": 23,
+    "test_lines": 4265,
+    "throws": 66
+   },
+   "domains": {
+    "logic_files": 5,
+    "logic_lines": 77
+   },
+   "edi": {
+    "defs_logic": 33,
+    "doctypes": 2,
+    "js_lines": 299,
+    "logic_files": 7,
+    "logic_lines": 591,
+    "test_files": 3,
+    "test_lines": 409,
+    "throws": 10
+   },
+   "erpnext_integrations": {
+    "defs_logic": 21,
+    "doctypes": 1,
+    "js_lines": 171,
+    "logic_files": 6,
+    "logic_lines": 529,
+    "test_files": 1,
+    "test_lines": 242,
+    "throws": 12
+   },
+   "gettext": {
+    "defs_logic": 3,
+    "logic_files": 5,
+    "logic_lines": 40
+   },
+   "maintenance": {
+    "defs_logic": 50,
+    "doctypes": 5,
+    "js_lines": 333,
+    "logic_files": 14,
+    "logic_lines": 1094,
+    "test_files": 2,
+    "test_lines": 839,
+    "throws": 33
+   },
+   "manufacturing": {
+    "defs_logic": 1266,
+    "doctypes": 50,
+    "js_lines": 9318,
+    "logic_files": 170,
+    "logic_lines": 26498,
+    "test_files": 45,
+    "test_lines": 39214,
+    "throws": 295
+   },
+   "patches": {
+    "defs_patch": 799,
+    "patch_files": 517,
+    "patch_lines": 18598,
+    "throws": 2
+   },
+   "portal": {
+    "defs_logic": 5,
+    "doctypes": 2,
+    "logic_files": 7,
+    "logic_lines": 149
+   },
+   "projects": {
+    "defs_logic": 408,
+    "doctypes": 15,
+    "js_lines": 2261,
+    "logic_files": 63,
+    "logic_lines": 6479,
+    "test_files": 17,
+    "test_lines": 5273,
+    "throws": 50
+   },
+   "public": {
+    "js_lines": 21662
+   },
+   "quality_management": {
+    "defs_logic": 31,
+    "doctypes": 16,
+    "js_lines": 159,
+    "logic_files": 37,
+    "logic_lines": 812,
+    "test_files": 10,
+    "test_lines": 507,
+    "throws": 4
+   },
+   "regional": {
+    "defs_logic": 154,
+    "doctypes": 5,
+    "js_lines": 271,
+    "logic_files": 42,
+    "logic_lines": 3721,
+    "test_files": 11,
+    "test_lines": 1698,
+    "throws": 45
+   },
+   "selling": {
+    "defs_logic": 561,
+    "doctypes": 20,
+    "js_lines": 9187,
+    "logic_files": 115,
+    "logic_lines": 12875,
+    "test_files": 39,
+    "test_lines": 14241,
+    "throws": 124
+   },
+   "setup": {
+    "defs_logic": 365,
+    "defs_setup": 49,
+    "doctypes": 40,
+    "js_lines": 1995,
+    "logic_files": 92,
+    "logic_lines": 8175,
+    "setup_files": 10,
+    "setup_lines": 1411,
+    "test_files": 29,
+    "test_lines": 6296,
+    "throws": 135
+   },
+   "shopping_cart": {
+    "logic_files": 3,
+    "logic_lines": 5
+   },
+   "src": {
+    "js_lines": 7642
+   },
+   "startup": {
+    "defs_logic": 8,
+    "logic_files": 4,
+    "logic_lines": 238,
+    "test_files": 1,
+    "test_lines": 31
+   },
+   "stock": {
+    "defs_logic": 3081,
+    "defs_patch": 3,
+    "doctypes": 77,
+    "js_lines": 15418,
+    "logic_files": 307,
+    "logic_lines": 71116,
+    "patch_files": 4,
+    "patch_lines": 40,
+    "test_files": 110,
+    "test_lines": 84212,
+    "throws": 722
+   },
+   "subcontracting": {
+    "defs_logic": 207,
+    "doctypes": 13,
+    "js_lines": 1705,
+    "logic_files": 39,
+    "logic_lines": 4653,
+    "test_files": 7,
+    "test_lines": 13633,
+    "throws": 51
+   },
+   "support": {
+    "defs_logic": 161,
+    "doctypes": 11,
+    "js_lines": 738,
+    "logic_files": 38,
+    "logic_lines": 3024,
+    "test_files": 10,
+    "test_lines": 2987,
+    "throws": 20
+   },
+   "telephony": {
+    "defs_logic": 35,
+    "doctypes": 5,
+    "js_lines": 143,
+    "logic_files": 12,
+    "logic_lines": 540,
+    "test_files": 4,
+    "test_lines": 551,
+    "throws": 3
+   },
+   "templates": {
+    "defs_logic": 34,
+    "js_lines": 274,
+    "logic_files": 18,
+    "logic_lines": 716,
+    "test_files": 5,
+    "test_lines": 747,
+    "throws": 7
+   },
+   "tests": {
+    "test_files": 17,
+    "test_lines": 4185
+   },
+   "utilities": {
+    "defs_logic": 115,
+    "doctypes": 4,
+    "js_lines": 164,
+    "logic_files": 25,
+    "logic_lines": 2487,
+    "test_files": 5,
+    "test_lines": 849,
+    "throws": 28
+   },
+   "www": {
+    "defs_logic": 30,
+    "js_lines": 263,
+    "logic_files": 14,
+    "logic_lines": 482,
+    "test_files": 1,
+    "test_lines": 25,
+    "throws": 7
+   }
+  },
+  "child_tables": 254,
+  "commit": "3eb2a9435466b6b12667f37d0ef8318ba4f0ca35",
+  "defs_logic": 11818,
+  "defs_patch": 805,
+  "defs_setup": 49,
+  "doctypes": 535,
+  "fields": 10641,
+  "files": 5440,
+  "hooks_keys": [
+   "accounting_dimension_doctypes",
+   "add_to_apps_screen",
+   "additional_print_settings",
+   "additional_timeline_content",
+   "advance_payment_payable_doctypes",
+   "advance_payment_receivable_doctypes",
+   "after_app_install",
+   "after_app_uninstall",
+   "after_install",
+   "after_migrate",
+   "app_color",
+   "app_description",
+   "app_email",
+   "app_home",
+   "app_icon",
+   "app_include_css",
+   "app_include_icons",
+   "app_include_js",
+   "app_license",
+   "app_logo_url",
+   "app_name",
+   "app_publisher",
+   "app_title",
+   "auto_cancel_exempted_doctypes",
+   "bank_reconciliation_doctypes",
+   "boot_session",
+   "bot_parsers",
+   "calendars",
+   "code_only_modules",
+   "communication_doctypes",
+   "data_import_providers",
+   "default_log_clearing_doctypes",
+   "default_mail_footer",
+   "demo_master_doctypes",
+   "develop_version",
+   "doc_events",
+   "doctype_js",
+   "doctype_list_js",
+   "email_brand_image",
+   "email_css",
+   "export_python_type_annotations",
+   "extend_bootinfo",
+   "extend_doctype_class",
+   "fields_for_group_similar_items",
+   "filters_config",
+   "financial_report_template_methods",
+   "get_amounts_not_reflected_in_system_for_bank_reconciliation_statement",
+   "get_entries_for_bank_clearance_summary",
+   "get_entries_for_bank_reconciliation_statement",
+   "get_help_messages",
+   "get_matching_queries",
+   "get_payment_entries_for_bank_clearance",
+   "get_site_info",
+   "get_translated_dict",
+   "global_search_doctypes",
+   "has_permission",
+   "has_upload_permission",
+   "has_website_permission",
+   "ignore_links_on_delete",
+   "ignore_translatable_strings_from",
+   "invoice_doctypes",
+   "jinja",
+   "naming_series_variables",
+   "naming_series_variables_list",
+   "never_skip_patches",
+   "notification_config",
+   "on_session_creation",
+   "override_whitelisted_methods",
+   "page_js",
+   "payment_gateway_enabled",
+   "period_closing_doctypes",
+   "permission_query_conditions",
+   "regional_overrides",
+   "repost_allowed_doctypes",
+   "scheduler_events",
+   "setup_wizard_requires",
+   "setup_wizard_stages",
+   "sounds",
+   "source_link",
+   "sqlite_search",
+   "standard_navbar_items",
+   "standard_portal_menu_items",
+   "subscription_doctypes",
+   "treeviews",
+   "user_data_fields",
+   "web_include_css",
+   "web_include_icons",
+   "webform_list_context",
+   "website_context",
+   "website_generators",
+   "website_route_rules",
+   "welcome_email"
+  ],
+  "js_lines": 98218,
+  "logic_lines": 273736,
+  "parse_errors": [],
+  "python_files": 2988,
+  "python_lines": 575475,
+  "reports": 194,
+  "singles": 31,
+  "source": "erpnext",
+  "submittable": 78,
+  "test_functions": 8624,
+  "test_lines": 281632,
+  "throw_sites": 3136,
+  "whitelisted": 848
+ },
+ {
+  "by_module": {
+   "(root)": {
+    "defs_logic": 82,
+    "js_lines": 311,
+    "logic_files": 8,
+    "logic_lines": 2270,
+    "throws": 2
+   },
+   "api": {
+    "defs_logic": 60,
+    "logic_files": 4,
+    "logic_lines": 1321,
+    "throws": 9
+   },
+   "config": {
+    "defs_logic": 2,
+    "logic_files": 3,
+    "logic_lines": 19
+   },
+   "controllers": {
+    "defs_logic": 25,
+    "logic_files": 2,
+    "logic_lines": 485,
+    "test_files": 1,
+    "test_lines": 265,
+    "throws": 2
+   },
+   "expenses": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "hr": {
+    "defs_logic": 1143,
+    "doctypes": 118,
+    "js_lines": 9861,
+    "logic_files": 324,
+    "logic_lines": 23129,
+    "test_files": 97,
+    "test_lines": 23602,
+    "throws": 381
+   },
+   "hr_setup": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "leaves": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "mixins": {
+    "defs_logic": 7,
+    "logic_files": 2,
+    "logic_lines": 96,
+    "throws": 1
+   },
+   "overrides": {
+    "defs_logic": 65,
+    "logic_files": 7,
+    "logic_lines": 1438,
+    "test_files": 1,
+    "test_lines": 52,
+    "throws": 13
+   },
+   "patches": {
+    "defs_patch": 97,
+    "patch_files": 80,
+    "patch_lines": 2144,
+    "throws": 1
+   },
+   "payroll": {
+    "defs_logic": 515,
+    "doctypes": 43,
+    "js_lines": 3410,
+    "logic_files": 118,
+    "logic_lines": 12109,
+    "test_files": 29,
+    "test_lines": 9930,
+    "throws": 155
+   },
+   "performance": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "public": {
+    "js_lines": 3045
+   },
+   "recruitment": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "regional": {
+    "defs_logic": 18,
+    "logic_files": 3,
+    "logic_lines": 563,
+    "throws": 5
+   },
+   "shift_and_attendance": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "src": {
+    "js_lines": 17745
+   },
+   "tax_and_benefits": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "templates": {
+    "logic_files": 2,
+    "logic_lines": 2
+   },
+   "tenure": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "tests": {
+    "js_lines": 45,
+    "test_files": 8,
+    "test_lines": 1888
+   },
+   "utils": {
+    "defs_logic": 23,
+    "logic_files": 3,
+    "logic_lines": 513,
+    "throws": 1
+   },
+   "www": {
+    "defs_logic": 10,
+    "js_lines": 139,
+    "logic_files": 5,
+    "logic_lines": 188,
+    "throws": 1
+   }
+  },
+  "child_tables": 55,
+  "commit": "e1cfb4c16c6370ef857a32c7898effe4c5387c2d",
+  "defs_logic": 1950,
+  "defs_patch": 97,
+  "defs_setup": 0,
+  "doctypes": 161,
+  "fields": 2242,
+  "files": 1561,
+  "hooks_keys": [
+   "accounting_dimension_doctypes",
+   "add_to_apps_screen",
+   "advance_payment_payable_doctypes",
+   "after_app_install",
+   "after_install",
+   "after_migrate",
+   "app_description",
+   "app_email",
+   "app_home",
+   "app_include_css",
+   "app_include_icons",
+   "app_include_js",
+   "app_license",
+   "app_logo_url",
+   "app_name",
+   "app_publisher",
+   "app_title",
+   "audit_trail_doctypes",
+   "bank_reconciliation_doctypes",
+   "before_app_uninstall",
+   "before_tests",
+   "before_uninstall",
+   "calendars",
+   "code_only_modules",
+   "company_data_to_be_ignored",
+   "doc_events",
+   "doctype_js",
+   "employee_holiday_list",
+   "export_python_type_annotations",
+   "extend_bootinfo",
+   "get_matching_queries",
+   "global_search_doctypes",
+   "has_permission",
+   "has_upload_permission",
+   "ignore_links_on_delete",
+   "ignore_translatable_strings_from",
+   "invoice_doctypes",
+   "jinja",
+   "override_doctype_class",
+   "override_doctype_dashboards",
+   "period_closing_doctypes",
+   "permission_query_conditions",
+   "regional_overrides",
+   "repost_allowed_doctypes",
+   "require_type_annotated_api_methods",
+   "required_apps",
+   "scheduler_events",
+   "setup_wizard_complete",
+   "setup_wizard_requires",
+   "setup_wizard_stages",
+   "source_link",
+   "website_generators",
+   "website_route_rules"
+  ],
+  "js_lines": 34556,
+  "logic_lines": 42141,
+  "parse_errors": [],
+  "python_files": 705,
+  "python_lines": 80022,
+  "reports": 25,
+  "singles": 6,
+  "source": "hrms",
+  "submittable": 55,
+  "test_functions": 971,
+  "test_lines": 35737,
+  "throw_sites": 571,
+  "whitelisted": 258
+ },
+ {
+  "by_module": {
+   "(root)": {
+    "defs_logic": 30,
+    "js_lines": 14,
+    "logic_files": 10,
+    "logic_lines": 1263,
+    "test_files": 1,
+    "test_lines": 118,
+    "throws": 2
+   },
+   "audit_trail": {
+    "defs_logic": 43,
+    "js_lines": 152,
+    "logic_files": 12,
+    "logic_lines": 695,
+    "test_files": 4,
+    "test_lines": 163,
+    "throws": 5
+   },
+   "config": {
+    "defs_logic": 2,
+    "logic_files": 3,
+    "logic_lines": 27
+   },
+   "gst_india": {
+    "defs_logic": 2143,
+    "doctypes": 30,
+    "js_lines": 12707,
+    "logic_files": 209,
+    "logic_lines": 49452,
+    "test_files": 72,
+    "test_lines": 38363,
+    "throws": 387
+   },
+   "gst_returns": {
+    "defs_logic": 15,
+    "logic_files": 10,
+    "logic_lines": 940,
+    "test_files": 2,
+    "test_lines": 125,
+    "throws": 1
+   },
+   "income_tax_india": {
+    "defs_logic": 19,
+    "js_lines": 16,
+    "logic_files": 16,
+    "logic_lines": 1106,
+    "test_files": 6,
+    "test_lines": 1087,
+    "throws": 1
+   },
+   "pages": {
+    "defs_logic": 47,
+    "logic_files": 6,
+    "logic_lines": 398
+   },
+   "patches": {
+    "defs_patch": 187,
+    "patch_files": 106,
+    "patch_lines": 4141,
+    "throws": 1
+   },
+   "public": {
+    "js_lines": 8258
+   },
+   "templates": {
+    "logic_files": 2,
+    "logic_lines": 2
+   },
+   "tests": {
+    "test_files": 23,
+    "test_lines": 1510
+   },
+   "utils": {
+    "defs_logic": 24,
+    "logic_files": 7,
+    "logic_lines": 564,
+    "test_files": 1,
+    "test_lines": 174,
+    "throws": 2
+   },
+   "vat_india": {
+    "defs_logic": 7,
+    "doctypes": 2,
+    "js_lines": 44,
+    "logic_files": 6,
+    "logic_lines": 117,
+    "test_files": 1,
+    "test_lines": 13,
+    "throws": 4
+   },
+   "www": {
+    "logic_files": 1,
+    "logic_lines": 1
+   }
+  },
+  "child_tables": 13,
+  "commit": "e5fa881547471e1e668e6c1298310ec408e62948",
+  "defs_logic": 2330,
+  "defs_patch": 187,
+  "defs_setup": 0,
+  "doctypes": 32,
+  "fields": 667,
+  "files": 738,
+  "hooks_keys": [
+   "_VIRTUAL_FIELD_RESOLVERS",
+   "accounting_dimension_doctypes",
+   "add_to_apps_screen",
+   "after_app_install",
+   "after_install",
+   "after_migrate",
+   "app_color",
+   "app_description",
+   "app_email",
+   "app_home",
+   "app_icon",
+   "app_include_js",
+   "app_license",
+   "app_name",
+   "app_publisher",
+   "app_title",
+   "audit_trail_doctypes",
+   "before_app_uninstall",
+   "before_install",
+   "before_migrate",
+   "before_tests",
+   "before_uninstall",
+   "boot_session",
+   "code_only_modules",
+   "company_data_to_be_ignored",
+   "doc_events",
+   "doctype_js",
+   "doctype_list_js",
+   "fields_for_group_similar_items",
+   "ic_virtual_field_resolvers",
+   "ignore_links_on_delete",
+   "jinja",
+   "override_doctype_class",
+   "override_doctype_dashboards",
+   "override_whitelisted_methods",
+   "regional_overrides",
+   "require_type_annotated_api_methods",
+   "required_apps",
+   "scheduler_events",
+   "setup_wizard_complete",
+   "setup_wizard_requires",
+   "setup_wizard_stages"
+  ],
+  "js_lines": 21191,
+  "logic_lines": 54565,
+  "parse_errors": [],
+  "python_files": 498,
+  "python_lines": 100259,
+  "reports": 19,
+  "singles": 5,
+  "source": "india-compliance",
+  "submittable": 4,
+  "test_functions": 1287,
+  "test_lines": 41553,
+  "throw_sites": 403,
+  "whitelisted": 146
+ },
+ {
+  "by_module": {
+   "(root)": {
+    "defs_logic": 883,
+    "js_lines": 2090,
+    "logic_files": 37,
+    "logic_lines": 17226,
+    "test_files": 1,
+    "test_lines": 42,
+    "throws": 98
+   },
+   "api": {
+    "defs_logic": 66,
+    "logic_files": 5,
+    "logic_lines": 1142,
+    "throws": 8
+   },
+   "automation": {
+    "defs_logic": 105,
+    "doctypes": 16,
+    "js_lines": 519,
+    "logic_files": 34,
+    "logic_lines": 1986,
+    "test_files": 8,
+    "test_lines": 1404,
+    "throws": 39
+   },
+   "automation_engine": {
+    "defs_logic": 267,
+    "logic_files": 16,
+    "logic_lines": 3732,
+    "test_files": 14,
+    "test_lines": 3713,
+    "throws": 71
+   },
+   "build": {
+    "logic_files": 2,
+    "logic_lines": 13
+   },
+   "change_log": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "commands": {
+    "defs_logic": 139,
+    "logic_files": 8,
+    "logic_lines": 4405,
+    "test_files": 1,
+    "test_lines": 1593,
+    "throws": 62
+   },
+   "contacts": {
+    "defs_logic": 80,
+    "doctypes": 7,
+    "js_lines": 333,
+    "logic_files": 20,
+    "logic_lines": 1443,
+    "test_files": 7,
+    "test_lines": 687,
+    "throws": 12
+   },
+   "core": {
+    "defs_logic": 1291,
+    "defs_patch": 6,
+    "doctypes": 108,
+    "js_lines": 13341,
+    "logic_files": 256,
+    "logic_lines": 24723,
+    "patch_files": 9,
+    "patch_lines": 94,
+    "test_files": 75,
+    "test_lines": 15711,
+    "throws": 354
+   },
+   "custom": {
+    "defs_logic": 73,
+    "defs_patch": 3,
+    "doctypes": 9,
+    "js_lines": 978,
+    "logic_files": 19,
+    "logic_lines": 1932,
+    "patch_files": 3,
+    "patch_lines": 47,
+    "test_files": 6,
+    "test_lines": 826,
+    "throws": 29
+   },
+   "data": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "database": {
+    "defs_logic": 682,
+    "logic_files": 26,
+    "logic_lines": 12057,
+    "throws": 120
+   },
+   "desk": {
+    "defs_logic": 1284,
+    "defs_patch": 2,
+    "doctypes": 70,
+    "js_lines": 5552,
+    "logic_files": 192,
+    "logic_lines": 28032,
+    "patch_files": 3,
+    "patch_lines": 41,
+    "test_files": 50,
+    "test_lines": 13453,
+    "throws": 269
+   },
+   "email": {
+    "defs_logic": 393,
+    "defs_patch": 1,
+    "doctypes": 17,
+    "js_lines": 1685,
+    "logic_files": 45,
+    "logic_lines": 7416,
+    "patch_files": 2,
+    "patch_lines": 13,
+    "test_files": 16,
+    "test_lines": 3897,
+    "throws": 75
+   },
+   "fixtures": {
+    "js_lines": 934
+   },
+   "flow": {
+    "defs_logic": 692,
+    "doctypes": 20,
+    "js_lines": 309,
+    "logic_files": 86,
+    "logic_lines": 11307,
+    "test_files": 36,
+    "test_lines": 13684,
+    "throws": 252
+   },
+   "frontend": {
+    "js_lines": 48431
+   },
+   "geo": {
+    "defs_logic": 11,
+    "doctypes": 2,
+    "js_lines": 18,
+    "logic_files": 8,
+    "logic_lines": 217,
+    "test_files": 2,
+    "test_lines": 66,
+    "throws": 2
+   },
+   "gettext": {
+    "defs_logic": 55,
+    "logic_files": 22,
+    "logic_lines": 1605,
+    "test_files": 4,
+    "test_lines": 349,
+    "throws": 1
+   },
+   "harness": {
+    "defs_logic": 1097,
+    "js_lines": 21161,
+    "logic_files": 118,
+    "logic_lines": 20444,
+    "test_files": 59,
+    "test_lines": 18259,
+    "throws": 294
+   },
+   "integrations": {
+    "defs_logic": 291,
+    "defs_patch": 2,
+    "doctypes": 24,
+    "js_lines": 514,
+    "logic_files": 67,
+    "logic_lines": 6387,
+    "patch_files": 4,
+    "patch_lines": 24,
+    "test_files": 20,
+    "test_lines": 2012,
+    "throws": 105
+   },
+   "island": {
+    "js_lines": 712
+   },
+   "mcp": {
+    "defs_logic": 84,
+    "logic_files": 11,
+    "logic_lines": 1358,
+    "test_files": 10,
+    "test_lines": 1976,
+    "throws": 52
+   },
+   "middlewares": {
+    "js_lines": 111
+   },
+   "model": {
+    "defs_logic": 545,
+    "logic_files": 24,
+    "logic_lines": 12076,
+    "throws": 116
+   },
+   "modules": {
+    "defs_logic": 60,
+    "logic_files": 5,
+    "logic_lines": 1234,
+    "throws": 15
+   },
+   "patches": {
+    "defs_patch": 305,
+    "patch_files": 216,
+    "patch_lines": 6286,
+    "throws": 2
+   },
+   "plugins": {
+    "js_lines": 18
+   },
+   "printing": {
+    "defs_logic": 106,
+    "defs_patch": 1,
+    "doctypes": 8,
+    "js_lines": 3616,
+    "logic_files": 35,
+    "logic_lines": 1968,
+    "patch_files": 2,
+    "patch_lines": 9,
+    "test_files": 8,
+    "test_lines": 1697,
+    "throws": 45
+   },
+   "public": {
+    "js_lines": 148549
+   },
+   "pulse": {
+    "logic_files": 2,
+    "logic_lines": 7
+   },
+   "query_builder": {
+    "defs_logic": 114,
+    "logic_files": 6,
+    "logic_lines": 1467,
+    "throws": 15
+   },
+   "realtime": {
+    "defs_logic": 153,
+    "logic_files": 12,
+    "logic_lines": 1902,
+    "throws": 5
+   },
+   "search": {
+    "defs_logic": 119,
+    "logic_files": 4,
+    "logic_lines": 2438,
+    "test_files": 1,
+    "test_lines": 133,
+    "throws": 11
+   },
+   "src": {
+    "js_lines": 107826
+   },
+   "studio": {
+    "defs_logic": 330,
+    "defs_patch": 132,
+    "doctypes": 7,
+    "js_lines": 74,
+    "logic_files": 29,
+    "logic_lines": 4682,
+    "patch_files": 21,
+    "patch_lines": 2217,
+    "test_files": 13,
+    "test_lines": 2909,
+    "throws": 106
+   },
+   "support": {
+    "js_lines": 1226
+   },
+   "system": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "templates": {
+    "defs_logic": 2,
+    "js_lines": 1004,
+    "logic_files": 8,
+    "logic_lines": 97,
+    "throws": 5
+   },
+   "test_module": {
+    "test_files": 1,
+    "test_lines": 1
+   },
+   "testing": {
+    "defs_logic": 105,
+    "logic_files": 9,
+    "logic_lines": 2201,
+    "throws": 26
+   },
+   "tests": {
+    "js_lines": 20134,
+    "test_files": 134,
+    "test_lines": 52633
+   },
+   "types": {
+    "defs_logic": 41,
+    "logic_files": 6,
+    "logic_lines": 665,
+    "throws": 14
+   },
+   "users": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "utils": {
+    "defs_logic": 1524,
+    "js_lines": 108,
+    "logic_files": 87,
+    "logic_lines": 33930,
+    "test_files": 5,
+    "test_lines": 3770,
+    "throws": 236
+   },
+   "vite": {
+    "js_lines": 1727
+   },
+   "website": {
+    "defs_logic": 399,
+    "doctypes": 39,
+    "js_lines": 2649,
+    "logic_files": 134,
+    "logic_lines": 7333,
+    "test_files": 25,
+    "test_lines": 3047,
+    "throws": 65
+   },
+   "workflow": {
+    "defs_logic": 38,
+    "doctypes": 9,
+    "js_lines": 507,
+    "logic_files": 22,
+    "logic_lines": 1059,
+    "test_files": 5,
+    "test_lines": 799,
+    "throws": 6
+   },
+   "www": {
+    "defs_logic": 99,
+    "js_lines": 50,
+    "logic_files": 36,
+    "logic_lines": 2524,
+    "throws": 29
+   }
+  },
+  "child_tables": 122,
+  "commit": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
+  "defs_logic": 11128,
+  "defs_patch": 452,
+  "defs_setup": 0,
+  "doctypes": 336,
+  "fields": 3817,
+  "files": 5490,
+  "hooks_keys": [
+   "HOOK_EVENTS",
+   "add_to_apps_screen",
+   "after_app_build",
+   "after_app_install",
+   "after_app_uninstall",
+   "after_install",
+   "after_job",
+   "after_migrate",
+   "after_request",
+   "app_description",
+   "app_email",
+   "app_home",
+   "app_include_css",
+   "app_include_icons",
+   "app_include_js",
+   "app_license",
+   "app_logo_url",
+   "app_name",
+   "app_publisher",
+   "app_title",
+   "base_template",
+   "before_app_uninstall",
+   "before_install",
+   "before_job",
+   "before_migrate",
+   "before_request",
+   "before_tests",
+   "calendars",
+   "code_only_modules",
+   "default_log_clearing_doctypes",
+   "develop_version",
+   "doc_events",
+   "doctype_js",
+   "email_append_to",
+   "email_css",
+   "export_python_type_annotations",
+   "expose_discovery_source",
+   "extend_bootinfo",
+   "global_search_doctypes",
+   "has_permission",
+   "has_website_permission",
+   "ignore_links_on_delete",
+   "jinja",
+   "notification_config",
+   "notification_self_notify_types",
+   "notification_skip_email_types",
+   "on_login",
+   "on_logout",
+   "on_session_creation",
+   "otp_methods",
+   "override_whitelisted_methods",
+   "page_js",
+   "page_renderer",
+   "pdf_body_html",
+   "pdf_footer_html",
+   "pdf_generator",
+   "pdf_header_html",
+   "permission_query_conditions",
+   "persistent_cache_keys",
+   "require_type_annotated_api_methods",
+   "scheduler_events",
+   "setup_wizard_exception",
+   "sounds",
+   "standard_help_items",
+   "standard_queries",
+   "user_data_fields",
+   "user_invitation",
+   "web_include_css",
+   "web_include_icons",
+   "web_include_js",
+   "website_redirects",
+   "website_route_rules",
+   "write_file_keys"
+  ],
+  "js_lines": 384176,
+  "logic_lines": 219012,
+  "parse_errors": [
+   {
+    "error": "syntax: multiple exception types must be parenthesized (<unknown>, line 158)",
+    "path": "frappe/model/delete_doc.py"
+   }
+  ],
+  "python_files": 2156,
+  "python_lines": 370404,
+  "reports": 11,
+  "singles": 35,
+  "source": "frappe",
+  "submittable": 1,
+  "test_functions": 6081,
+  "test_lines": 142661,
+  "throw_sites": 2539,
+  "whitelisted": 727
+ },
+ {
+  "by_module": {
+   "(root)": {
+    "defs_logic": 43,
+    "js_lines": 26,
+    "logic_files": 6,
+    "logic_lines": 1647
+   },
+   "borrower_portal": {
+    "js_lines": 1238
+   },
+   "collateral": {
+    "defs_logic": 89,
+    "doctypes": 2,
+    "js_lines": 9,
+    "logic_files": 12,
+    "logic_lines": 1405,
+    "test_files": 2,
+    "test_lines": 960,
+    "throws": 42
+   },
+   "config": {
+    "logic_files": 1,
+    "logic_lines": 1
+   },
+   "loan_integrations": {
+    "defs_logic": 67,
+    "logic_files": 8,
+    "logic_lines": 979,
+    "test_files": 2,
+    "test_lines": 532,
+    "throws": 31
+   },
+   "loan_management": {
+    "defs_logic": 899,
+    "doctypes": 84,
+    "js_lines": 3705,
+    "logic_files": 239,
+    "logic_lines": 26406,
+    "test_files": 65,
+    "test_lines": 17166,
+    "throws": 247
+   },
+   "loan_origination": {
+    "defs_logic": 128,
+    "doctypes": 15,
+    "js_lines": 283,
+    "logic_files": 34,
+    "logic_lines": 2311,
+    "test_files": 16,
+    "test_lines": 4288,
+    "throws": 42
+   },
+   "overrides": {
+    "defs_logic": 15,
+    "logic_files": 5,
+    "logic_lines": 330,
+    "throws": 5
+   },
+   "patches": {
+    "defs_patch": 91,
+    "patch_files": 64,
+    "patch_lines": 2027
+   },
+   "portal": {
+    "defs_logic": 638,
+    "logic_files": 37,
+    "logic_lines": 14375,
+    "throws": 82
+   },
+   "public": {
+    "js_lines": 382
+   },
+   "templates": {
+    "logic_files": 2,
+    "logic_lines": 2
+   },
+   "tests": {
+    "test_files": 6,
+    "test_lines": 5044
+   }
+  },
+  "child_tables": 40,
+  "commit": "f81a4491e1cbfc97c16063011382226bf232a452",
+  "defs_logic": 1879,
+  "defs_patch": 91,
+  "defs_setup": 0,
+  "doctypes": 101,
+  "fields": 1465,
+  "files": 816,
+  "hooks_keys": [
+   "accounting_dimension_doctypes",
+   "add_to_apps_screen",
+   "after_install",
+   "after_migrate",
+   "after_request",
+   "app_description",
+   "app_email",
+   "app_include_js",
+   "app_license",
+   "app_logo_url",
+   "app_name",
+   "app_publisher",
+   "app_title",
+   "audit_trail_doctypes",
+   "bank_reconciliation_doctypes",
+   "before_tests",
+   "before_uninstall",
+   "default_log_clearing_doctypes",
+   "doc_events",
+   "export_python_type_annotations",
+   "expose_discovery_source",
+   "get_amounts_not_reflected_in_system_for_bank_reconciliation_statement",
+   "get_entries_for_bank_clearance_summary",
+   "get_entries_for_bank_reconciliation_statement",
+   "get_matching_queries",
+   "get_payment_entries_for_bank_clearance",
+   "global_search_doctypes",
+   "ignore_links_on_delete",
+   "ignore_translatable_strings_from",
+   "page_renderer",
+   "persistent_cache_keys",
+   "portal_menu_items",
+   "repost_allowed_doctypes",
+   "require_type_annotated_api_methods",
+   "required_apps",
+   "scheduler_events",
+   "update_gl_dict_with_app_based_fields",
+   "voucher_subtypes",
+   "workflow_methods"
+  ],
+  "js_lines": 5643,
+  "logic_lines": 47456,
+  "parse_errors": [],
+  "python_files": 499,
+  "python_lines": 77473,
+  "reports": 14,
+  "singles": 2,
+  "source": "lending",
+  "submittable": 32,
+  "test_functions": 1093,
+  "test_lines": 27990,
+  "throw_sites": 449,
+  "whitelisted": 116
+ },
+ {
+  "by_module": {
+   "(root)": {
+    "js_lines": 26,
+    "logic_files": 2,
+    "logic_lines": 182
+   },
+   "config": {
+    "defs_logic": 2,
+    "logic_files": 3,
+    "logic_lines": 19
+   },
+   "overrides": {
+    "defs_logic": 5,
+    "logic_files": 2,
+    "logic_lines": 84,
+    "test_files": 1,
+    "test_lines": 138,
+    "throws": 2
+   },
+   "payment_gateways": {
+    "defs_logic": 145,
+    "doctypes": 9,
+    "js_lines": 137,
+    "logic_files": 30,
+    "logic_lines": 3695,
+    "test_files": 7,
+    "test_lines": 634,
+    "throws": 36
+   },
+   "payments": {
+    "doctypes": 1,
+    "js_lines": 7,
+    "logic_files": 3,
+    "logic_lines": 11,
+    "test_files": 1,
+    "test_lines": 10
+   },
+   "public": {
+    "js_lines": 164
+   },
+   "templates": {
+    "defs_logic": 18,
+    "js_lines": 247,
+    "logic_files": 10,
+    "logic_lines": 536,
+    "throws": 6
+   },
+   "tests": {
+    "test_files": 2,
+    "test_lines": 9
+   },
+   "utils": {
+    "defs_logic": 8,
+    "logic_files": 2,
+    "logic_lines": 227,
+    "throws": 5
+   }
+  },
+  "child_tables": 0,
+  "commit": "ab836837e5dd2ed41ddf09d9eb9d2155648f0798",
+  "defs_logic": 178,
+  "defs_patch": 0,
+  "defs_setup": 0,
+  "doctypes": 10,
+  "fields": 67,
+  "files": 107,
+  "hooks_keys": [
+   "after_install",
+   "app_description",
+   "app_email",
+   "app_license",
+   "app_name",
+   "app_publisher",
+   "app_title",
+   "before_install",
+   "before_uninstall",
+   "extend_doctype_class",
+   "override_whitelisted_methods",
+   "scheduler_events"
+  ],
+  "js_lines": 581,
+  "logic_lines": 4754,
+  "parse_errors": [],
+  "python_files": 63,
+  "python_lines": 5545,
+  "reports": 0,
+  "singles": 4,
+  "source": "payments",
+  "submittable": 0,
+  "test_functions": 14,
+  "test_lines": 791,
+  "throw_sites": 49,
+  "whitelisted": 25
+ }
+]

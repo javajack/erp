@@ -1,0 +1,3799 @@
+{
+ "package": "E-CTL-TRADE",
+ "round": 1,
+ "population": {
+  "rules": 404,
+  "money_rules": 116,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-CTL-TRADE-064",
+   "package": "E-CTL-TRADE",
+   "title": "Returnable transit quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.get_qty_left_to_return",
+   "statement": "The row references a purchase receipt detail. In the source warehouse count only active negative movements of the original and active positive movements of its other return rows excluding this document. Ignore opposite directions, including rejection kept there.",
+   "conditions": [
+    "The row references a purchase receipt detail."
+   ],
+   "steps": [],
+   "formula": "Remaining units equal minus the signed movement sum rounded at `stock_qty` precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_qty_left_to_return",
+     "start": 1469,
+     "end": 1496,
+     "anchors": [
+      "get_qty_left_to_return",
+      "purchase_receipt_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-040",
+   "package": "E-CTL-TRADE",
+   "title": "Rejected unit value",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.get_rejected_valuation_rate",
+   "statement": "A linked receipt or invoice detail with `from_warehouse` qualifies automatically. Otherwise rejection valuation must be enabled and an invoice must also bill rejection. Return zero when ineligible. For internal transfers or zero accepted quantity use the row valuation. Otherwise divide base net unit rate by the unit factor, substituting one for an absent or zero factor.",
+   "conditions": [
+    "A linked receipt or invoice detail with `from_warehouse` qualifies automatically. Otherwise rejection valuation must be enabled and an invoice must also bill rejection."
+   ],
+   "steps": [],
+   "formula": "External mixed-row rejection rate equals `base_net_rate` / (`conversion_factor` or one).",
+   "settings": [
+    "Buying Settings.`set_valuation_rate_for_rejected_materials` enables ordinary rejection value.",
+    "Buying Settings.`bill_for_rejected_quantity_in_purchase_invoice` is also required on ordinary invoices."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_rejected_valuation_rate",
+     "start": 1017,
+     "end": 1024,
+     "anchors": [
+      "get_rejected_valuation_rate",
+      "is_rejected_material_valued"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "is_rejected_material_valued",
+     "start": 77,
+     "end": 94,
+     "anchors": [
+      "is_rejected_material_valued"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "is_material_from_in_transit_warehouse",
+     "start": 96,
+     "end": 100,
+     "anchors": [
+      "is_material_from_in_transit_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-230",
+   "package": "E-CTL-TRADE",
+   "title": "Delivered tracking source",
+   "kind": "calculation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:get_delivered_serial_batch_for_reservation",
+   "statement": "Use a populated bundle in preference to direct fields. Collect each entry serial and sum absolute quantities per populated batch, allowing one entry to contribute both. Without a bundle parse direct serials and assign the absolute stock quantity or fallback row quantity to the direct batch. Missing fields yield empty collections.",
+   "conditions": [
+    "Use a populated bundle in preference to direct fields."
+   ],
+   "steps": [],
+   "formula": "Bundle batch consumption equals sum of absolute entry quantities.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "get_delivered_serial_batch_for_reservation",
+     "start": 1659,
+     "end": 1684,
+     "anchors": [
+      "get_delivered_serial_batch_for_reservation",
+      "serial_and_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-395",
+   "package": "E-CTL-TRADE",
+   "title": "Expense currency amounts",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Receipt",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:BuyingController.set_gl_entry_for_purchase_expense",
+   "statement": "Each expense or contra line has a nonzero company amount and no populated account amount. Use the account's currency and the transaction exchange rate or document `conversion_rate`. Prefer populated item dimensions over document dimensions, ignoring structured values. Copy base amounts for company currency. Divide by conversion rate and round to 2 places otherwise. For receipts use account amounts when account and transaction currencies agree, otherwise divide base by document rate without explicit rounding. This transaction-currency step excludes purchase invoices.",
+   "conditions": [
+    "Each expense or contra line has a nonzero company amount and no populated account amount. Use the account's currency and the transaction exchange rate or document `conversion_rate`."
+   ],
+   "steps": [],
+   "formula": "Foreign account amount equals round(base amount / `conversion_rate`, 2).",
+   "settings": [],
+   "errors": [
+    "When a foreign account lacks conversion, reject the account and identify its currency."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_gl_entry_for_purchase_expense",
+     "start": 855,
+     "end": 881,
+     "anchors": [
+      "purchase_expense_account",
+      "against_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.add_gl_entry",
+     "start": 2491,
+     "end": 2518,
+     "anchors": [
+      "gl_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.get_gl_dict",
+     "start": 1729,
+     "end": 1780,
+     "anchors": [
+      "account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.get_value_in_transaction_currency",
+     "start": 1821,
+     "end": 1825,
+     "anchors": [
+      "get_value_in_transaction_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "set_balance_in_account_currency",
+     "start": 4096,
+     "end": 4117,
+     "anchors": [
+      "set_balance_in_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-109",
+   "package": "E-CTL-TRADE",
+   "title": "Comparison unit and precision",
+   "kind": "calculation",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:validate_returned_items",
+   "statement": "A purchase or sales invoice without stock update is billed in its row unit. A Delivery Note checked at item key uses stock units. Use the row factor for a row-billed invoice, one for that delivery item key, otherwise the lesser of factor and one. Default an absent or zero factor to one. Obtain company-currency `stock_qty` precision only with `update_stock` and unit divisor one, otherwise quantity precision.",
+   "conditions": [
+    "A purchase or sales invoice without stock update is billed in its row unit. A Delivery Note checked at item key uses stock units."
+   ],
+   "steps": [],
+   "formula": "Unit divisor equals `conversion_factor` for row billing, one for delivery totals, or min(`conversion_factor`, 1).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_quantity",
+     "start": 413,
+     "end": 423,
+     "anchors": [
+      "update_stock",
+      "bills_in_row_uom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "get_return_check_uom_factor",
+     "start": 479,
+     "end": 490,
+     "anchors": [
+      "get_return_check_uom_factor",
+      "bills_in_row_uom"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-399",
+   "package": "E-CTL-TRADE",
+   "title": "Queue rate on untracked stock",
+   "kind": "calculation",
+   "applies_to": [
+    "selling transactions",
+    "standalone purchase debit notes"
+   ],
+   "trigger": "called-by:_get_incoming_rate",
+   "statement": "The valuation request reached the prior-entry path. Read prior stock without a serial restriction. For FIFO and LIFO with a nonempty queue, take the whole queue for nonnegative requested units, otherwise remove the absolute request by the specified method and value the removed bins. Moving Average takes the previous `valuation_rate`. Only a null result invokes the fallback lookup.",
+   "conditions": [
+    "The valuation request reached the prior-entry path. Read prior stock without a serial restriction."
+   ],
+   "steps": [],
+   "formula": "Queue rate equals selected total value / selected total quantity, or zero when quantity is zero.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.set_incoming_rate",
+     "start": 782,
+     "end": 800,
+     "anchors": [
+      "_get_incoming_rate",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_rate_for_standalone_debit_note",
+     "start": 511,
+     "end": 525,
+     "anchors": [
+      "valuation_rate",
+      "_get_incoming_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "_get_incoming_rate",
+     "start": 511,
+     "end": 540,
+     "anchors": [
+      "previous_sle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "_get_fifo_lifo_rate",
+     "start": 610,
+     "end": 621,
+     "anchors": [
+      "_get_fifo_lifo_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-176",
+   "package": "E-CTL-TRADE",
+   "title": "Team allocations",
+   "kind": "calculation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.calculate_contribution",
+   "statement": "A `sales_team` field exists. Only a nonempty team must total 100 percent. Validate the team and round each member's numeric fields. Allocate the eligible amount by `allocated_percentage` at `allocated_amount` precision. Apply each member rate to that rounded allocation and round at incentives precision. Sum percentages and round at team allocation precision.",
+   "conditions": [
+    "A `sales_team` field exists. Only a nonempty team must total 100 percent."
+   ],
+   "steps": [],
+   "formula": "Allocated amount equals round(eligible amount \u00d7 share / 100). Incentives equal round(allocation \u00d7 `commission_rate` / 100).",
+   "settings": [],
+   "errors": [
+    "If a nonempty team's rounded total differs from 100, stop and require full allocation."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.calculate_contribution",
+     "start": 297,
+     "end": 322,
+     "anchors": [
+      "calculate_contribution",
+      "allocated_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-047",
+   "package": "E-CTL-TRADE",
+   "title": "Fallback weight for rejection",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:BuyingController.update_valuation_rate",
+   "statement": "Only external purchase receipts with rejection valuation enabled substitute for zero accepted quantity. Other rows keep accepted quantities. For returns, find linked original rows that accepted quantity or had zero `item_tax_amount`. Leave these at zero. Otherwise use `rejected_qty` for a row accepting nothing.",
+   "conditions": [
+    "Only external purchase receipts with rejection valuation enabled substitute for zero accepted quantity. Other rows keep accepted quantities."
+   ],
+   "steps": [],
+   "formula": "Eligible zero-acceptance weight equals `rejected_qty`, otherwise qty.",
+   "settings": [
+    "Buying Settings.`set_valuation_rate_for_rejected_materials` enables substitution."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_chargeable_qty",
+     "start": 1149,
+     "end": 1165,
+     "anchors": [
+      "get_chargeable_qty",
+      "rejected_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_uncharged_receipt_rows",
+     "start": 1167,
+     "end": 1174,
+     "anchors": [
+      "get_uncharged_receipt_rows",
+      "item_tax_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-290",
+   "package": "E-CTL-TRADE",
+   "title": "Commission editor",
+   "kind": "calculation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "client",
+   "statement": "A percentage change requests commission calculation only when the field exists and docstatus differs from one. A total edit requires a nonzero rounded eligible amount to infer a rate. Clamp invalid percentages to the nearest endpoint and stop. For valid rates sum `base_net_amount` only on items granting commission and round commission at `total_commission` precision. For an edited total first round total and basis and solve for `commission_rate`.",
+   "conditions": [
+    "A percentage change requests commission calculation only when the field exists and docstatus differs from one. A total edit requires a nonzero rounded eligible amount to infer a rate."
+   ],
+   "steps": [],
+   "formula": "Commission equals round(eligible amount \u00d7 percentage / 100). Reverse percentage equals rounded total \u00d7 100 / rounded basis.",
+   "settings": [],
+   "errors": [
+    "A percentage below 0 or above 100 is corrected and an error identifies the permitted range."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/sales_common.js",
+     "symbol": "<module>",
+     "start": 250,
+     "end": 267,
+     "anchors": [
+      "commission_rate",
+      "total_commission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/sales_common.js",
+     "symbol": "<module>",
+     "start": 376,
+     "end": 403,
+     "anchors": [
+      "commission_rate",
+      "base_net_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-391",
+   "package": "E-CTL-TRADE",
+   "title": "Partial return share of freight",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.set_missing_values",
+   "statement": "A matched original charge is being apportioned. Restrict coded originals to stock and assets only when `allocate_full_amount_to_stock_items` is set. Group negative rounded conversions of accepted and rejected quantities by original detail. A flagged rejected-warehouse return contributes only its main quantity to rejection. Spread original `base_tax_amount` by E-CTL-TRADE-046. For originals with acceptance use valued stock units and returned acceptance plus returned rejection only if billed. For zero acceptance use rejected units and returned rejection alone. Skip zero denominators.",
+   "conditions": [
+    "A matched original charge is being apportioned. Restrict coded originals to stock and assets only when `allocate_full_amount_to_stock_items` is set."
+   ],
+   "steps": [
+    "Group negative rounded conversions of accepted and rejected quantities by original detail. A flagged rejected-warehouse return contributes only its main quantity to rejection.",
+    "Spread original `base_tax_amount` by E-CTL-TRADE-046. For originals with acceptance use valued stock units and returned acceptance plus returned rejection only if billed. For zero acceptance use rejected units and returned rejection alone. Skip zero denominators."
+   ],
+   "formula": "base share equals the sum of each original charge allocation \u00d7 returned units / carried units.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_missing_values",
+     "start": 596,
+     "end": 599,
+     "anchors": [
+      "return_charges",
+      "set_returned_valuation_charges"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_stock_qty",
+     "start": 2257,
+     "end": 2259,
+     "anchors": [
+      "get_stock_qty",
+      "conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/services/return_charges.py",
+     "symbol": "ReturnChargesService.get_returned_qty_by_original_row",
+     "start": 39,
+     "end": 52,
+     "anchors": [
+      "get_returned_qty_by_original_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/services/return_charges.py",
+     "symbol": "ReturnChargesService.get_returned_base_share",
+     "start": 55,
+     "end": 80,
+     "anchors": [
+      "get_returned_base_share"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-363",
+   "package": "E-CTL-TRADE",
+   "title": "Recurring end date",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "A `from_date` and recognized `recurring_type` exist. Use 1 month for Monthly, 3 for Quarterly, 6 for Half-yearly or 12 for Yearly. Set `to_date` to one day before the resulting date. Unknown types leave it unchanged.",
+   "conditions": [
+    "A `from_date` and recognized `recurring_type` exist."
+   ],
+   "steps": [],
+   "formula": "End equals start plus interval months minus one day.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 2938,
+     "end": 2950,
+     "anchors": [
+      "recurring_type",
+      "from_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-034",
+   "package": "E-CTL-TRADE",
+   "title": "Purchase expense pair",
+   "kind": "posting",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.set_gl_entry_for_purchase_expense",
+   "statement": "Accounts Settings enables `book_stock_expense_gl_entries` and a purchase invoice must update stock. Only stock items with account details and a nonzero computed amount post. Round valuation times stock quantity and the landed cost voucher amount separately at `base_amount` precision, subtracting the latter when present. Build opposing entries with the row cost center, reciprocal accounts, item and each account's currency. The shared builder forwards the amounts and item to `get_gl_dict` without directly inserting the account currency argument.",
+   "conditions": [
+    "Accounts Settings enables `book_stock_expense_gl_entries` and a purchase invoice must update stock. Only stock items with account details and a nonzero computed amount post."
+   ],
+   "steps": [
+    "Round valuation times stock quantity and the landed cost voucher amount separately at `base_amount` precision, subtracting the latter when present.",
+    "Build opposing entries with the row cost center, reciprocal accounts, item and each account's currency. The shared builder forwards the amounts and item to `get_gl_dict` without directly inserting the account currency argument."
+   ],
+   "formula": "Expense equals round(`valuation_rate` \u00d7 `stock_qty`) minus round(`landed_cost_voucher_amount`) at `base_amount` precision.",
+   "settings": [
+    "Accounts Settings.`book_stock_expense_gl_entries` enables this pair."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Purchase expense",
+     "credit": "Purchase expense contra",
+     "amount": "Signed base expense after landed cost exclusion.",
+     "reversal": "Voucher-wide cancellation swaps debit and credit under E-CTL-TRADE-396."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_gl_entry_for_purchase_expense",
+     "start": 828,
+     "end": 881,
+     "anchors": [
+      "set_gl_entry_for_purchase_expense",
+      "get_single_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.add_gl_entry",
+     "start": 2473,
+     "end": 2518,
+     "anchors": [
+      "add_gl_entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-121",
+   "package": "E-CTL-TRADE",
+   "title": "Reprice a stock-unit remap",
+   "kind": "calculation",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:map_in_stock_uom",
+   "statement": "When mapping to stock units include `margin_rate_or_amount` only for Amount margins. Divide rate, `price_list_rate`, `discount_amount` and `rate_with_margin` and any included margin by the original `conversion_factor`. Round each at its own precision before assigning `stock_uom` and a factor of one.",
+   "conditions": [
+    "When mapping to stock units include `margin_rate_or_amount` only for Amount margins."
+   ],
+   "steps": [],
+   "formula": "New unit amount equals round(old unit amount / `conversion_factor`, field precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "map_in_stock_uom",
+     "start": 815,
+     "end": 825,
+     "anchors": [
+      "map_in_stock_uom",
+      "conversion_factor"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-036",
+   "package": "E-CTL-TRADE",
+   "title": "Tax remainder in item valuation",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "validate",
+   "statement": "A row needs an item code and either accepted or rejected quantity. Precompute charge shares and net-total taxes. For the row whose zero-based position equals maximum item index minus one, take the net-tax balance. For every other qualifying row calculate its share and reduce that balance. Give non-stock, non-asset items zero valuation even though they consumed a share. For stock and asset rows combine the share with indexed charges and round to `item_tax_amount` precision.",
+   "conditions": [
+    "A row needs an item code and either accepted or rejected quantity."
+   ],
+   "steps": [
+    "Precompute charge shares and net-total taxes.",
+    "For the row whose zero-based position equals maximum item index minus one, take the net-tax balance. For every other qualifying row calculate its share and reduce that balance.",
+    "Give non-stock, non-asset items zero valuation even though they consumed a share. For stock and asset rows combine the share with indexed charges and round to `item_tax_amount` precision."
+   ],
+   "formula": "Item tax equals the rounded sum of the net-tax share and indexed charges, defaulting missing charges to zero.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A skipped final position receives no rounding remainder."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_valuation_rate",
+     "start": 902,
+     "end": 944,
+     "anchors": [
+      "update_valuation_rate",
+      "item_tax_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-265",
+   "package": "E-CTL-TRADE",
+   "title": "Billing for zero-value originals",
+   "kind": "calculation",
+   "applies_to": [
+    "status-tracked documents"
+   ],
+   "trigger": "called-by:StatusUpdater.update_billing_status_for_zero_amount_refdoc",
+   "statement": "Collect references from items using the normalized original type. Only submitted originals with `base_net_total` equal to zero qualify. Sum all original child quantities and all submitted billing child quantities linked to each original. Default missing sums to zero. Divide the smaller total by original quantity with zero on zero divisor, rounding the ratio to 2 places before multiplying by 100. Snap at 99.999999. Persist `per_billed` and, if supported, Not Billed below 0.001, Fully Billed at or above the completion threshold or Partly Billed otherwise. Then request a persisted status update.",
+   "conditions": [
+    "Collect references from items using the normalized original type. Only submitted originals with `base_net_total` equal to zero qualify."
+   ],
+   "steps": [
+    "Sum all original child quantities and all submitted billing child quantities linked to each original. Default missing sums to zero. Divide the smaller total by original quantity with zero on zero divisor, rounding the ratio to 2 places before multiplying by 100. Snap at 99.999999.",
+    "Persist `per_billed` and, if supported, Not Billed below 0.001, Fully Billed at or above the completion threshold or Partly Billed otherwise. Then request a persisted status update."
+   ],
+   "formula": "Percentage before snapping equals 100 \u00d7 round(min(`ref_doc_qty`, `billed_qty`) / `ref_doc_qty`, 2) with zero fallback.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.update_billing_status_for_zero_amount_refdoc",
+     "start": 841,
+     "end": 863,
+     "anchors": [
+      "update_billing_status_for_zero_amount_refdoc",
+      "zero_amount_refdocs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.update_billing_status",
+     "start": 865,
+     "end": 898,
+     "anchors": [
+      "update_billing_status",
+      "per_billed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.snap_full_percentage",
+     "start": 756,
+     "end": 758,
+     "anchors": [
+      "snap_full_percentage",
+      "COMPLETE_PERCENTAGE"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "COMPLETE_PERCENTAGE"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "safe_div",
+     "start": 1353,
+     "end": 1364,
+     "anchors": [
+      "safe_div"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-334",
+   "package": "E-CTL-TRADE",
+   "title": "Discount without a list price",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "An item discount edit encounters a row with no `price_list_rate`. Zero the edited input. Otherwise recalculate list pricing. Refresh gross profit either way. Changing `disable_rounded_total` separately requests totals.",
+   "conditions": [
+    "An item discount edit encounters a row with no `price_list_rate`."
+   ],
+   "steps": [],
+   "formula": "The edited discount is zero without a list rate.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 1658,
+     "end": 1670,
+     "anchors": [
+      "price_list_rate",
+      "disable_rounded_total"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-056",
+   "package": "E-CTL-TRADE",
+   "title": "Purchase unit conversion",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "validate",
+   "statement": "The row supports `stock_qty`. Received units are computed for purchase receipts supporting `received_stock_qty`. Multiply accepted quantity by the numeric factor. Multiply received quantity by the factor first rounded to its own precision. If editing stock quantities is enabled or the stock unit requires integers, round stock quantity and any populated supported received stock quantity at their own precisions. Otherwise retain products.",
+   "conditions": [
+    "The row supports `stock_qty`. Received units are computed for purchase receipts supporting `received_stock_qty`."
+   ],
+   "steps": [],
+   "formula": "`stock_qty` equals qty \u00d7 `conversion_factor`. `received_stock_qty` equals `received_qty` \u00d7 rounded `conversion_factor` before optional result rounding.",
+   "settings": [
+    "Stock Settings.`allow_to_edit_stock_uom_qty_for_purchase` enables result rounding."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_qty_as_per_stock_uom",
+     "start": 1337,
+     "end": 1344,
+     "anchors": [
+      "set_qty_as_per_stock_uom",
+      "allow_to_edit_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_qty_as_per_stock_uom",
+     "start": 1354,
+     "end": 1365,
+     "anchors": [
+      "received_stock_qty",
+      "stock_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-074",
+   "package": "E-CTL-TRADE",
+   "title": "Deferred source reversal",
+   "kind": "posting",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.update_stock_ledger",
+   "statement": "A stock row with source warehouse and nonzero source units has an accepted warehouse or zero accepted quantity. This is a normal cancellation or return submission. For internal cancellation fetch the active detail bundle from the source warehouse if rejection has a bundle, otherwise from acceptance. Resolve reversal tracking, request rate recalculation and use the return rate as incoming value for internal returns. Append only after rejection.",
+   "conditions": [
+    "A stock row with source warehouse and nonzero source units has an accepted warehouse or zero accepted quantity. This is a normal cancellation or return submission."
+   ],
+   "steps": [],
+   "formula": "Prepared units equal minus `source_qty`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Source warehouse on return",
+     "credit": "Transfer flow",
+     "amount": "Opposite signed source units with rate recalculation.",
+     "reversal": "Normal cancellation reverses the prepared negative movement."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_stock_ledger",
+     "start": 1683,
+     "end": 1694,
+     "anchors": [
+      "get_stock_items",
+      "source_reversal_sle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_stock_ledger",
+     "start": 1764,
+     "end": 1792,
+     "anchors": [
+      "from_warehouse",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_stock_ledger",
+     "start": 1810,
+     "end": 1811,
+     "anchors": [
+      "source_reversal_sle",
+      "sl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_submitted_package",
+     "start": 1596,
+     "end": 1601,
+     "anchors": [
+      "get_submitted_package",
+      "get_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 279,
+     "end": 306,
+     "anchors": [
+      "actual_qty",
+      "cancelled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-128",
+   "package": "E-CTL-TRADE",
+   "title": "Allocate change before refund",
+   "kind": "calculation",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:make_return_doc",
+   "statement": "The invoice supplies payment rows, change and the change account. Choose the first cash row on the change account, then any row there, then any cash row. Move that choice first preserving other order. Allocate by row index, reducing the remaining change each time. Without a choice retain input order.",
+   "conditions": [
+    "The invoice supplies payment rows, change and the change account."
+   ],
+   "steps": [],
+   "formula": "Each allocation equals min(`change_left`, row amount).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "get_change_by_payment_row",
+     "start": 1986,
+     "end": 1999,
+     "anchors": [
+      "get_change_by_payment_row",
+      "pos_closing_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py",
+     "symbol": "get_change_payment_row",
+     "start": 392,
+     "end": 400,
+     "anchors": [
+      "get_change_payment_row"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-400",
+   "package": "E-CTL-TRADE",
+   "title": "Missing valuation fallback",
+   "kind": "calculation",
+   "applies_to": [
+    "selling transactions",
+    "standalone purchase debit notes"
+   ],
+   "trigger": "called-by:_get_incoming_rate",
+   "statement": "The incoming-rate path needs a fallback. Ordinary sales permit fallback prices and standalone sales suppress them. Standalone debit notes suppress missing-rate errors. Take the latest active nonnegative valuation for item and warehouse, excluding the current voucher pair when named. Order descending by posting timestamp then creation. With a timestamp include earlier entries and ties only if creation was omitted or the candidate was created earlier. Without a result and with fallbacks try item valuation, standard rate then buying Item Price in company currency converted to stock units. If still absent and no refusal applies the caller converts the empty result to numeric zero.",
+   "conditions": [
+    "The incoming-rate path needs a fallback. Ordinary sales permit fallback prices and standalone sales suppress them. Standalone debit notes suppress missing-rate errors."
+   ],
+   "steps": [
+    "Take the latest active nonnegative valuation for item and warehouse, excluding the current voucher pair when named. Order descending by posting timestamp then creation. With a timestamp include earlier entries and ties only if creation was omitted or the candidate was created earlier.",
+    "Without a result and with fallbacks try item valuation, standard rate then buying Item Price in company currency converted to stock units. If still absent and no refusal applies the caller converts the empty result to numeric zero."
+   ],
+   "formula": "Buying fallback equals `price_list_rate` divided by the price unit `conversion_factor`.",
+   "settings": [],
+   "errors": [
+    "Without a rate, when zero is forbidden, failure requested and perpetual inventory enabled, require a valuation or incoming transaction or explicit zero authorization."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.set_incoming_rate",
+     "start": 782,
+     "end": 800,
+     "anchors": [
+      "_get_incoming_rate",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_rate_for_standalone_debit_note",
+     "start": 511,
+     "end": 525,
+     "anchors": [
+      "valuation_rate",
+      "_get_incoming_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "_get_incoming_rate",
+     "start": 524,
+     "end": 540,
+     "anchors": [
+      "get_valuation_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_prior_ledger_condition",
+     "start": 3041,
+     "end": 3047,
+     "anchors": [
+      "get_prior_ledger_condition"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_valuation_rate",
+     "start": 3115,
+     "end": 3190,
+     "anchors": [
+      "last_sle_query"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_buying_price_per_stock_uom",
+     "start": 3193,
+     "end": 3206,
+     "anchors": [
+      "get_buying_price_per_stock_uom"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-360",
+   "package": "E-CTL-TRADE",
+   "title": "Concurrent tax rate refresh",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "Refresh requests one mapping for each distinct item template including blank when present. Send company and tax accounts, rates and template-origin flags. Wait for all maps. Only the latest request updates rows by current template index. Recalculate totals even after an obsolete response or failure.",
+   "conditions": [
+    "Refresh requests one mapping for each distinct item template including blank when present."
+   ],
+   "steps": [],
+   "formula": "Each matched `item_tax_rate` equals the returned JSON map at its template index.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 2838,
+     "end": 2875,
+     "anchors": [
+      "refresh_item_tax_rates",
+      "item_tax_template"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-200",
+   "package": "E-CTL-TRADE",
+   "title": "Sales stock posting sequence",
+   "kind": "posting",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.update_stock_ledger",
+   "statement": "Refresh reservations then prepare missing packed bundles. Only stock items flagged one with nonzero expanded units post. Repair a zero conversion factor from item and unit or one. Append an existing source first on ordinary submission or return cancellation. Append the target whenever set. Append an existing source last on ordinary cancellation or return submission. Pass the ordered list to the ledger, allowing negative stock only when requested.",
+   "conditions": [
+    "Refresh reservations then prepare missing packed bundles. Only stock items flagged one with nonzero expanded units post."
+   ],
+   "steps": [
+    "Repair a zero conversion factor from item and unit or one. Append an existing source first on ordinary submission or return cancellation. Append the target whenever set. Append an existing source last on ordinary cancellation or return submission.",
+    "Pass the ordered list to the ledger, allowing negative stock only when requested."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Target when present",
+     "credit": "Delivery source",
+     "amount": "Expanded units subject to the source and target rules.",
+     "reversal": "The ledger negates prepared movements. Source positioning switches on cancellation."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.update_stock_ledger",
+     "start": 862,
+     "end": 893,
+     "anchors": [
+      "update_stock_ledger",
+      "allow_negative_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.posts_stock_ledger_entry",
+     "start": 895,
+     "end": 897,
+     "anchors": [
+      "posts_stock_ledger_entry",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 279,
+     "end": 306,
+     "anchors": [
+      "actual_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-041",
+   "package": "E-CTL-TRADE",
+   "title": "Billed stock denominator",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.update_valuation_rate",
+   "statement": "Include rejection only for nonzero rejected quantity on stock-updating purchase invoices outside same-company internal supply when both billing and rejection valuation are enabled. Convert accepted and eligible rejected quantities separately at `stock_qty` precision and add. Otherwise use converted accepted quantity alone.",
+   "conditions": [
+    "Include rejection only for nonzero rejected quantity on stock-updating purchase invoices outside same-company internal supply when both billing and rejection valuation are enabled."
+   ],
+   "steps": [],
+   "formula": "Valued units equal round(qty \u00d7 `conversion_factor`) plus eligible round(`rejected_qty` \u00d7 `conversion_factor`).",
+   "settings": [
+    "Buying Settings.`bill_for_rejected_quantity_in_purchase_invoice` and `set_valuation_rate_for_rejected_materials` jointly govern inclusion."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_valued_stock_qty",
+     "start": 1026,
+     "end": 1032,
+     "anchors": [
+      "get_valued_stock_qty",
+      "bills_rejected_quantity"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_stock_qty",
+     "start": 2257,
+     "end": 2259,
+     "anchors": [
+      "get_stock_qty",
+      "conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "bills_rejected_quantity",
+     "start": 103,
+     "end": 116,
+     "anchors": [
+      "bills_rejected_quantity"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "is_rejected_material_valued",
+     "start": 77,
+     "end": 94,
+     "anchors": [
+      "is_rejected_material_valued"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-046",
+   "package": "E-CTL-TRADE",
+   "title": "Allocate a single charge",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.update_valuation_rate",
+   "statement": "The charge and item set must be nonempty and either net amount or fallback quantity must have a nonzero sum. Use signed `base_net_amount` by index. Switch to chargeable quantities only if the total vanishes. Skip zero bases. Round each share at that row's `item_tax_amount` precision, subtract it from the remainder and give the final nonzero participant the rounded balance.",
+   "conditions": [
+    "The charge and item set must be nonempty and either net amount or fallback quantity must have a nonzero sum."
+   ],
+   "steps": [
+    "Use signed `base_net_amount` by index. Switch to chargeable quantities only if the total vanishes.",
+    "Skip zero bases. Round each share at that row's `item_tax_amount` precision, subtract it from the remainder and give the final nonzero participant the rounded balance."
+   ],
+   "formula": "Ordinary share equals round(`total_charge` \u00d7 row basis / `total_basis`). The final share equals round(`total_charge` minus prior rounded shares).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController._spread_charge_over_items",
+     "start": 1121,
+     "end": 1147,
+     "anchors": [
+      "_spread_charge_over_items",
+      "base_net_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-051",
+   "package": "E-CTL-TRADE",
+   "title": "Unlinked transit rate",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.set_incoming_rate",
+   "statement": "There is no applicable original return row, mapped packed component or direct sales reference. Query incoming value at `from_warehouse` with negative `stock_qty`, posting date or transaction date, posting time or current time, bundle, voucher, row, company and `allow_zero_valuation`. Do not demand a rate. Convert the result to the purchase unit.",
+   "conditions": [
+    "There is no applicable original return row, mapped packed component or direct sales reference."
+   ],
+   "steps": [],
+   "formula": "`sales_incoming_rate` equals `outgoing_rate` \u00d7 (`conversion_factor` or one).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.set_sales_incoming_rate_for_internal_transfer",
+     "start": 1265,
+     "end": 1299,
+     "anchors": [
+      "ref_doctype_map",
+      "returned_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-279",
+   "package": "E-CTL-TRADE",
+   "title": "Link pending material requests",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "client",
+   "statement": "Request pending records by all item codes. Match only positive demand and row quantity with equal item code and no `material_request_item`. Consume matches in returned order. Set request links, deduct assigned units from both balances and update quantity and `stock_qty`. Announce assignments. For a remainder append a copy of every row property, assign a new index, recompute remaining units and clear both request links. The live iteration can process appended rows. Refresh the item table.",
+   "conditions": [
+    "Request pending records by all item codes. Match only positive demand and row quantity with equal item code and no `material_request_item`."
+   ],
+   "steps": [
+    "Consume matches in returned order. Set request links, deduct assigned units from both balances and update quantity and `stock_qty`. Announce assignments.",
+    "For a remainder append a copy of every row property, assign a new index, recompute remaining units and clear both request links. The live iteration can process appended rows. Refresh the item table."
+   ],
+   "formula": "Assigned units equal min(row remainder, request remainder). Stock units equal assigned units \u00d7 `conversion_factor`.",
+   "settings": [],
+   "errors": [
+    "An empty response stops linking and reports that there are no pending requests."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The copy includes identity fields before index and request overrides."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/buying.js",
+     "symbol": "<module>",
+     "start": 547,
+     "end": 605,
+     "anchors": [
+      "material_request_item",
+      "stock_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-072",
+   "package": "E-CTL-TRADE",
+   "title": "Source issue before acceptance",
+   "kind": "posting",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.update_stock_ledger",
+   "statement": "After ordered and reserved updates, process stock items only. Source quantity must be nonzero and the row needs a warehouse unless accepted quantity is zero. A source warehouse is set on an ordinary submission or a return cancellation. For internal return cancellation start with the stock entry bundle for the detail and source warehouse, otherwise the row bundle. Resolve the source package and append a dependent source entry before acceptance with recalculation enabled and row rate as outgoing price.",
+   "conditions": [
+    "After ordered and reserved updates, process stock items only. Source quantity must be nonzero and the row needs a warehouse unless accepted quantity is zero.",
+    "A source warehouse is set on an ordinary submission or a return cancellation."
+   ],
+   "steps": [],
+   "formula": "Prepared `actual_qty` equals negative `source_qty`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Receiving flow",
+     "credit": "Source warehouse",
+     "amount": "Negative source units at row rate before recalculation.",
+     "reversal": "The ledger negates prepared units on cancellation."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_stock_ledger",
+     "start": 1679,
+     "end": 1721,
+     "anchors": [
+      "update_stock_ledger",
+      "allow_negative_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_sl_entries",
+     "start": 1567,
+     "end": 1602,
+     "anchors": [
+      "get_sl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 279,
+     "end": 306,
+     "anchors": [
+      "actual_qty",
+      "cancelled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-092",
+   "package": "E-CTL-TRADE",
+   "title": "Receipt and return progress rounding",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:get_received_stock_qty_status_args",
+   "statement": "Receipts and receipt returns aggregate unrounded converted quantities. The target determines whether the total rounds. Round receipts when stock quantity editing is allowed or the unit requires whole numbers. Round returned totals for either of those reasons or when the target item is stock or fixed asset. Otherwise leave totals unrounded.",
+   "conditions": [
+    "Receipts and receipt returns aggregate unrounded converted quantities. The target determines whether the total rounds."
+   ],
+   "steps": [],
+   "formula": "Receipt source equals qty \u00d7 `conversion_factor`. Returned source equals negative `received_qty` \u00d7 `conversion_factor`.",
+   "settings": [
+    "Stock Settings.`allow_to_edit_stock_uom_qty_for_purchase` and UOM.`must_be_whole_number` select target rounding."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_received_stock_qty_status_args",
+     "start": 2290,
+     "end": 2293,
+     "anchors": [
+      "get_received_stock_qty_status_args",
+      "rounds_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "rounds_stock_qty",
+     "start": 2296,
+     "end": 2301,
+     "anchors": [
+      "rounds_stock_qty",
+      "get_single_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_returned_stock_qty_status_args",
+     "start": 2304,
+     "end": 2310,
+     "anchors": [
+      "get_returned_stock_qty_status_args",
+      "rounds_received_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "rounds_received_stock_qty",
+     "start": 2313,
+     "end": 2318,
+     "anchors": [
+      "rounds_received_stock_qty",
+      "is_fixed_asset"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-065",
+   "package": "E-CTL-TRADE",
+   "title": "Partial receipt rounding allowance",
+   "kind": "calculation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.get_qty_left_in_transit",
+   "statement": "The delivered detail has an inward posting in the source warehouse. Otherwise no cap exists. Select submitted receipt rows for this delivery on other receipts and rows referencing those details. Sum unrounded accepted plus rejected conversions, adding this row's raw conversion. If the rounded quantity exceeds delivery, apply no cap. Otherwise add the other rows' signed active movements in transit to delivery and round at `stock_qty` precision. Empty prior sets contribute zero.",
+   "conditions": [
+    "The delivered detail has an inward posting in the source warehouse. Otherwise no cap exists."
+   ],
+   "steps": [
+    "Select submitted receipt rows for this delivery on other receipts and rows referencing those details. Sum unrounded accepted plus rejected conversions, adding this row's raw conversion.",
+    "If the rounded quantity exceeds delivery, apply no cap. Otherwise add the other rows' signed active movements in transit to delivery and round at `stock_qty` precision. Empty prior sets contribute zero."
+   ],
+   "formula": "Transit remainder equals round(`delivered_qty` + `taken_qty`) when rounded cumulative receipt does not exceed delivery.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_qty_left_in_transit",
+     "start": 1498,
+     "end": 1511,
+     "anchors": [
+      "get_qty_left_in_transit",
+      "get_posted_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_other_receipts_of_delivered_row",
+     "start": 1513,
+     "end": 1554,
+     "anchors": [
+      "get_other_receipts_of_delivered_row",
+      "other_receipt_rows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-223",
+   "package": "E-CTL-TRADE",
+   "title": "Remove delivered picks",
+   "kind": "calculation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:remove_delivered_entries",
+   "statement": "Read moved entries for the pick detail. Serial entries take priority over batches. Remove package serials already delivered. Pool absolute delivered batch quantities only from nonserial entries. Consume that balance across remaining entries in order and remove any rounded zero row.",
+   "conditions": [
+    "Read moved entries for the pick detail. Serial entries take priority over batches."
+   ],
+   "steps": [],
+   "formula": "New quantity equals round(abs(qty) minus min(remaining delivered batch, abs(qty)), row quantity precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "remove_delivered_entries",
+     "start": 1444,
+     "end": 1465,
+     "anchors": [
+      "remove_delivered_entries",
+      "pick_list_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-TRADE-311",
+   "package": "E-CTL-TRADE",
+   "title": "Default tax loading",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "After rendering a local document without taxes or mapping load, request defaults after outstanding calls. Otherwise for local non-POS records with company and items schedule totals. Enable multiple item entry when item codes exist. Skip default retrieval for linked returns, manually populated taxes without a template and missing template fields. Request defaults with template type, existing template or blank and company using 2000 millisecond debounce. Set a returned template silently and assign returned taxes, then refresh labels and totals.",
+   "conditions": [
+    "After rendering a local document without taxes or mapping load, request defaults after outstanding calls. Otherwise for local non-POS records with company and items schedule totals. Enable multiple item entry when item codes exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 640,
+     "end": 659,
+     "anchors": [
+      "onload_post_render",
+      "load_after_mapping"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 703,
+     "end": 749,
+     "anchors": [
+      "apply_default_taxes",
+      "taxes_and_charges_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-377",
+   "package": "E-CTL-TRADE",
+   "title": "Generic bundle selector",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "Sales invoices and delivery notes use outward for sales and inward for returns. All other types use inward normally and outward for returns. For non-return Stock Entry write the selected location to `s_warehouse` for Material Transfer, Send to Subcontractor, Material Issue, Material Consumption for Manufacture and Material Transfer for Manufacture, otherwise `t_warehouse`. All other cases use warehouse. On selection assign bundle, quantity reconstructed from absolute `total_qty` and any returned location.",
+   "conditions": [
+    "Sales invoices and delivery notes use outward for sales and inward for returns. All other types use inward normally and outward for returns."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The computed existing-stock or receiving-stock location filter and supplied close and caller callbacks are not passed into the selector."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 3517,
+     "end": 3584,
+     "anchors": [
+      "s_warehouse",
+      "total_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-178",
+   "package": "E-CTL-TRADE",
+   "title": "Unique salespeople",
+   "kind": "validation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.validate_sales_team",
+   "statement": "Only named team members enter the check. Remember names in row order. Blank members are left for mandatory validation.",
+   "conditions": [
+    "Only named team members enter the check."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject the second appearance of a salesperson and name the duplicate."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.validate_sales_team",
+     "start": 324,
+     "end": 330,
+     "anchors": [
+      "validate_sales_team",
+      "sales_persons"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.validate_sales_team",
+     "start": 348,
+     "end": 354,
+     "anchors": [
+      "sales_person",
+      "sales_team"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-078",
+   "package": "E-CTL-TRADE",
+   "title": "Ordered and subcontract reservations",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "called-by:BuyingController.update_stock_ledger",
+   "statement": "Purchase receipt rows need `purchase_order`. Invoice rows also need `po_detail`. Group receipt detail links or invoice order detail links by order. Load each order lazily. For eligible orders update ordered quantity for those rows, then refresh subcontract reservations only under `is_old_subcontracting_flow`.",
+   "conditions": [
+    "Purchase receipt rows need `purchase_order`. Invoice rows also need `po_detail`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a cancelled order even on return, or a closed order outside a return, identifying the unavailable order."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_ordered_and_reserved_qty",
+     "start": 1856,
+     "end": 1880,
+     "anchors": [
+      "update_ordered_and_reserved_qty",
+      "purchase_order"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-180",
+   "package": "E-CTL-TRADE",
+   "title": "Preserve historical salesperson rates",
+   "kind": "validation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.validate_sales_team",
+   "statement": "For named members the prior child must match both row name and salesperson to preserve its `commission_rate`. Original rates are available only for linked returns. Use that prior rate first, then the original return source's rate for this person, then the master rate. Validate both entered and resolved rates before overwriting the entered value.",
+   "conditions": [
+    "For named members the prior child must match both row name and salesperson to preserve its `commission_rate`. Original rates are available only for linked returns."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject the row if either rate lies outside 0 through 100 inclusive."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.validate_sales_team",
+     "start": 324,
+     "end": 330,
+     "anchors": [
+      "validate_sales_team",
+      "sales_persons"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.validate_sales_team",
+     "start": 358,
+     "end": 374,
+     "anchors": [
+      "commission_rate",
+      "get_doc_before_save"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-104",
+   "package": "E-CTL-TRADE",
+   "title": "Sales return price ceiling",
+   "kind": "validation",
+   "applies_to": [
+    "Delivery Note",
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:validate_return",
+   "statement": "A coded row with nonpositive quantity or `received_qty` matches an original with nonzero `stock_uom_rate`. The type is Delivery Note or Sales Invoice and valuation is not Moving Average. Compare the return rate with the original stock price converted to return units. Round both at row rate precision. Equality and lower prices pass.",
+   "conditions": [
+    "A coded row with nonpositive quantity or `received_qty` matches an original with nonzero `stock_uom_rate`. The type is Delivery Note or Sales Invoice and valuation is not Moving Average."
+   ],
+   "steps": [],
+   "formula": "Ceiling equals round(`stock_uom_rate` \u00d7 (`conversion_factor` or one), rate precision).",
+   "settings": [],
+   "errors": [
+    "If the rounded return price exceeds the ceiling, reject the row and identify the original price source."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 269,
+     "end": 270,
+     "anchors": [
+      "valid_items",
+      "item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 277,
+     "end": 278,
+     "anchors": [
+      "valid_items",
+      "_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 284,
+     "end": 297,
+     "anchors": [
+      "stock_uom_rate",
+      "rate_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-157",
+   "package": "E-CTL-TRADE",
+   "title": "Return query authorization",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Invoice",
+    "POS Invoice"
+   ],
+   "trigger": "called-by:validate_returnable_invoice",
+   "statement": "An invoice query supplies a document type and invoice name. Accept only Sales Invoice or POS Invoice and require permission for the specified document. This gate performs no status check.",
+   "conditions": [
+    "An invoice query supplies a document type and invoice name."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject an unsupported document type with a permission error.",
+    "Deny access if the permission check on the invoice fails."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returnable_invoice",
+     "start": 1912,
+     "end": 1916,
+     "anchors": [
+      "validate_returnable_invoice",
+      "RETURNABLE_INVOICE_DOCTYPES"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "<module>",
+     "start": 1892,
+     "end": 1892,
+     "anchors": [
+      "RETURNABLE_INVOICE_DOCTYPES"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-214",
+   "package": "E-CTL-TRADE",
+   "title": "Reservation row identity",
+   "kind": "state",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.update_stock_reservation_entries",
+   "statement": "Returns never update delivered reservations through this method. Exclude items whose names parent packed rows. Append paired components, inheriting the parent's sales order reference and using the order packed row name as `so_detail`. Sales invoices use `sales_order` and other deliveries `against_sales_order`.",
+   "conditions": [
+    "Returns never update delivered reservations through this method."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.update_stock_reservation_entries",
+     "start": 1222,
+     "end": 1244,
+     "anchors": [
+      "update_stock_reservation_entries",
+      "so_detail"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-296",
+   "package": "E-CTL-TRADE",
+   "title": "Sales project and cost center",
+   "kind": "defaulting",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "client",
+   "statement": "Project propagation requires a nonempty header or edited row project. Cost center retrieval requires a header project on a delivery, sales invoice or order. Copy the edited project only to rows without one, using the header when child context is incomplete. On a successful populated cost center response overwrite every item's `cost_center` and notify, even on rows with different projects.",
+   "conditions": [
+    "Project propagation requires a nonempty header or edited row project. Cost center retrieval requires a header project on a delivery, sales invoice or order."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/sales_common.js",
+     "symbol": "<module>",
+     "start": 549,
+     "end": 602,
+     "anchors": [
+      "other_item",
+      "set_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-068",
+   "package": "E-CTL-TRADE",
+   "title": "Accepted warehouse tracking",
+   "kind": "defaulting",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.update_stock_ledger",
+   "statement": "A non-return internal transfer outside cancellation requires a target package unless it has rejected stock. All other cases keep the row bundle. For landed-cost processing reuse a submitted active bundle matching detail and item warehouse if found. Otherwise return an empty link without a row bundle, or copy that bundle to the requested warehouse defaulting to the item warehouse with the supplied direction.",
+   "conditions": [
+    "A non-return internal transfer outside cancellation requires a target package unless it has rejected stock. All other cases keep the row bundle."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_accepted_warehouse_package",
+     "start": 1581,
+     "end": 1594,
+     "anchors": [
+      "get_accepted_warehouse_package",
+      "type_of_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_package_for_target_warehouse",
+     "start": 1822,
+     "end": 1846,
+     "anchors": [
+      "get_package_for_target_warehouse",
+      "type_of_transaction"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-378",
+   "package": "E-CTL-TRADE",
+   "title": "Apply putaway",
+   "kind": "automation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "Require company before testing whether items exist. Stop with an empty table. Request synchronized allocation by document type, items, company and optional purpose defaulting null. On successful returned data replace items with new children, discard returned names, trigger quantity handling per row and refresh. Failure leaves existing items.",
+   "conditions": [
+    "Require company before testing whether items exist. Stop with an empty table."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refuse the action without company and request company selection."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 3586,
+     "end": 3617,
+     "anchors": [
+      "apply_putaway_rule",
+      "script_manager"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-301",
+   "package": "E-CTL-TRADE",
+   "title": "Price-dependent tax lookup",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "A rate edit leaves both item code and rate populated. Request the item tax template using company, base net rate, category, current template and posting, bill and transaction dates. Set the returned template. A zero rate skips the request.",
+   "conditions": [
+    "A rate edit leaves both item code and rate populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 105,
+     "end": 127,
+     "anchors": [
+      "item_tax_template",
+      "transaction_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-029",
+   "package": "E-CTL-TRADE",
+   "title": "Asset capacity after return",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Receipt",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:BuyingController.validate_assets_left_after_return",
+   "statement": "Skip non-stock-updating invoices and rows without both a fixed asset flag and original detail. Stop if no details remain. Group absolute returned quantities by original receipt or invoice row, remembering the first reporting row. Subtract other submitted returns of the same document type and current returns from original quantity. Compare against grouped `asset_quantity` for assets with docstatus below 2. The grouping helper excludes a named asset only when supplied.",
+   "conditions": [
+    "Skip non-stock-updating invoices and rows without both a fixed asset flag and original detail. Stop if no details remain."
+   ],
+   "steps": [
+    "Group absolute returned quantities by original receipt or invoice row, remembering the first reporting row.",
+    "Subtract other submitted returns of the same document type and current returns from original quantity.",
+    "Compare against grouped `asset_quantity` for assets with docstatus below 2. The grouping helper excludes a named asset only when supplied."
+   ],
+   "formula": "Retained quantity equals original quantity minus summed absolute earlier and current returned quantities.",
+   "settings": [],
+   "errors": [
+    "If linked asset quantity exceeds retained quantity, identify the item and counts and require removal of surplus drafts or cancellation of surplus submitted assets."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The aggregate reads show no lock against simultaneous returns."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.validate_assets_left_after_return",
+     "start": 708,
+     "end": 733,
+     "anchors": [
+      "validate_assets_left_after_return",
+      "get_returned_asset_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_returned_asset_qty",
+     "start": 735,
+     "end": 742,
+     "anchors": [
+      "get_returned_asset_qty",
+      "is_fixed_asset"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_qty_kept_after_return",
+     "start": 744,
+     "end": 770,
+     "anchors": [
+      "get_qty_kept_after_return",
+      "earlier_returns"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_linked_asset_qty",
+     "start": 2203,
+     "end": 2213,
+     "anchors": [
+      "get_linked_asset_qty",
+      "asset_quantity"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-080",
+   "package": "E-CTL-TRADE",
+   "title": "Purchase cancellation",
+   "kind": "automation",
+   "applies_to": [
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Inherited cancellation runs even on returns. Further work excludes returns. For orders, receipts and invoices refresh last purchase price with `is_submit` zero. For receipts and invoices delete the referenced asset movement and request asset cleanup using the corresponding purchase link and `delete_asset` enabled.",
+   "conditions": [
+    "Inherited cancellation runs even on returns. Further work excludes returns."
+   ],
+   "steps": [
+    "For orders, receipts and invoices refresh last purchase price with `is_submit` zero.",
+    "For receipts and invoices delete the referenced asset movement and request asset cleanup using the corresponding purchase link and `delete_asset` enabled."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.on_cancel",
+     "start": 1892,
+     "end": 1905,
+     "anchors": [
+      "on_cancel",
+      "delete_asset"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-247",
+   "package": "E-CTL-TRADE",
+   "title": "Pick list progress",
+   "kind": "state",
+   "applies_to": [
+    "Pick List"
+   ],
+   "trigger": "called-by:StatusUpdater.get_status",
+   "statement": "Cancellation wins. Delivery purpose consults `delivery_status`. Other purposes need nonzero total `picked_qty` and positive total `transferred_qty` for transfer progress. For delivery use Completed on Fully Delivered and Partly Delivered on that delivery state. Otherwise for qualifying transfers choose Completed when every location transferred at least its picked units, Partially Transferred otherwise. Fall back to Open when submitted or Draft.",
+   "conditions": [
+    "Cancellation wins. Delivery purpose consults `delivery_status`. Other purposes need nonzero total `picked_qty` and positive total `transferred_qty` for transfer progress."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "<module>",
+     "start": 184,
+     "end": 195,
+     "anchors": [
+      "delivery_status",
+      "is_fully_transferred"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.get_status",
+     "start": 260,
+     "end": 281,
+     "anchors": [
+      "status_map",
+      "safe_eval"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/pick_list/pick_list.py",
+     "symbol": "PickList.get_transfer_status",
+     "start": 562,
+     "end": 582,
+     "anchors": [
+      "get_transfer_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/pick_list/pick_list.py",
+     "symbol": "PickList.is_fully_transferred",
+     "start": 584,
+     "end": 585,
+     "anchors": [
+      "is_fully_transferred"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/pick_list/pick_list.py",
+     "symbol": "PickList.is_partially_transferred",
+     "start": 587,
+     "end": 588,
+     "anchors": [
+      "is_partially_transferred"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-101",
+   "package": "E-CTL-TRADE",
+   "title": "Stock credit constraint",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:validate_return",
+   "statement": "Company and party match a submitted original Sales Invoice and the return requests `update_stock`. Allow stock updates only if the original also moved stock. A return may leave stock updating off.",
+   "conditions": [
+    "Company and party match a submitted original Sales Invoice and the return requests `update_stock`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If only the return updates stock, refuse it because delivery did not occur through that invoice."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_return_against",
+     "start": 179,
+     "end": 183,
+     "anchors": [
+      "is_submitted",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_return_against",
+     "start": 211,
+     "end": 217,
+     "anchors": [
+      "update_stock",
+      "return_against"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-256",
+   "package": "E-CTL-TRADE",
+   "title": "Percentage limit and bypass",
+   "kind": "permission",
+   "applies_to": [
+    "status-tracked documents"
+   ],
+   "trigger": "called-by:StatusUpdater.validate_qty",
+   "statement": "A nonzero reference reaches allowance checking. Quantity roles apply only for delivery or receipt. Amount checks use the billing role. Compute signed excess as a percentage of reference. Only if that exceeds allowance by more than 0.01 compute the allowed maximum and excess. A user with the configured role receives an orange alert showing field, excess, item and role. Others go to the limit error handler.",
+   "conditions": [
+    "A nonzero reference reaches allowance checking. Quantity roles apply only for delivery or receipt. Amount checks use the billing role."
+   ],
+   "steps": [],
+   "formula": "`overflow_percent` equals (target minus reference) / reference \u00d7 100. `max_allowed` equals reference \u00d7 (100 + allowance) / 100. `reduce_by` equals target minus `max_allowed`.",
+   "settings": [
+    "Stock Settings.`role_allowed_to_over_deliver_receive` permits a quantity bypass.",
+    "Accounts Settings.`role_allowed_to_over_bill` permits an amount bypass."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.check_overflow_with_allowance",
+     "start": 476,
+     "end": 483,
+     "anchors": [
+      "check_overflow_with_allowance",
+      "global_qty_allowance_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.check_overflow_with_allowance",
+     "start": 502,
+     "end": 520,
+     "anchors": [
+      "get_single_value",
+      "overflow_percent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.warn_about_bypassing_with_role",
+     "start": 617,
+     "end": 632,
+     "anchors": [
+      "warn_about_bypassing_with_role",
+      "qty_or_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-123",
+   "package": "E-CTL-TRADE",
+   "title": "Return mapping contract",
+   "kind": "defaulting",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:make_return_doc",
+   "statement": "The source must be submitted. Rejection-only mode includes only rows with `rejected_qty`. Normal mode includes rows with quantity or `rejected_qty`. Map into the same type and optional target. Preserve serial, batch, bill of material and zero valuation allowance. Initially negate item quantity and clear its pricing rules. Negate schedule `payment_amount` and map packed parent detail and original name to `return_against_packed_item`. Run item and document postprocessing.",
+   "conditions": [
+    "The source must be submitted. Rejection-only mode includes only rows with `rejected_qty`. Normal mode includes rows with quantity or `rejected_qty`."
+   ],
+   "steps": [
+    "Map into the same type and optional target. Preserve serial, batch, bill of material and zero valuation allowance. Initially negate item quantity and clear its pricing rules.",
+    "Negate schedule `payment_amount` and map packed parent detail and original name to `return_against_packed_item`. Run item and document postprocessing."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The mapping validation excludes a source whose docstatus differs from one."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc",
+     "start": 1161,
+     "end": 1193,
+     "anchors": [
+      "get_mapped_doc",
+      "item_condition"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.item_condition",
+     "start": 1155,
+     "end": 1159,
+     "anchors": [
+      "item_condition",
+      "rejected_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.update_terms",
+     "start": 1152,
+     "end": 1153,
+     "anchors": [
+      "update_terms",
+      "payment_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.update_item",
+     "start": 942,
+     "end": 944,
+     "anchors": [
+      "update_item",
+      "source_parent"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-143",
+   "package": "E-CTL-TRADE",
+   "title": "Original ledger filters",
+   "kind": "defaulting",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:get_filters",
+   "statement": "Always filter by voucher type, original number and item. Look up the reference detail from the supplied row or stored child and add it only if populated. On purchase receipts, invoices and subcontracting receipts with an item or warehouse, fetch both populated warehouses of a submitted referenced detail. Prefer the current row warehouse, using rejection instead for zero acceptance and nonzero rejection. Add the location restriction only for a warehouse in the original list.",
+   "conditions": [
+    "Always filter by voucher type, original number and item. Look up the reference detail from the supplied row or stored child and add it only if populated."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The base filter does not exclude cancelled movements."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "get_filters",
+     "start": 1378,
+     "end": 1416,
+     "anchors": [
+      "get_filters",
+      "voucher_detail_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "get_warehouses_for_return",
+     "start": 1453,
+     "end": 1467,
+     "anchors": [
+      "get_warehouses_for_return",
+      "warehouse_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-353",
+   "package": "E-CTL-TRADE",
+   "title": "Apply returned prices",
+   "kind": "state",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "Process returned children in order, remembering each existing pricing rule. Skip identity fields and `discount_amount` when a percentage exists. For list prices write silently then set rate. Write `pricing_rules` directly. Skip `free_item_data` in ordinary assignments and suppress those assignments when a nonempty cross-item list excludes this code. Round list and percentage. If rules vanished and pricing is active, reapply the list preserving conversion. Otherwise request removal for absent rules. Apply free data and queue cross-item updates. Apply cross-item changes after all rows and recompute totals.",
+   "conditions": [
+    "Process returned children in order, remembering each existing pricing rule. Skip identity fields and `discount_amount` when a percentage exists."
+   ],
+   "steps": [
+    "For list prices write silently then set rate. Write `pricing_rules` directly. Skip `free_item_data` in ordinary assignments and suppress those assignments when a nonempty cross-item list excludes this code.",
+    "Round list and percentage. If rules vanished and pricing is active, reapply the list preserving conversion. Otherwise request removal for absent rules. Apply free data and queue cross-item updates.",
+    "Apply cross-item changes after all rows and recompute totals."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 2439,
+     "end": 2498,
+     "anchors": [
+      "free_item_data",
+      "pricing_rules"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-251",
+   "package": "E-CTL-TRADE",
+   "title": "Candidates for overflow",
+   "kind": "validation",
+   "applies_to": [
+    "status-tracked documents"
+   ],
+   "trigger": "called-by:StatusUpdater.validate_qty",
+   "statement": "Only matching `source_dt` children with a populated `join_field` participate. Skip empty sets, explicit false `validate_overflow` and installation cancellation. For billing returns discard all candidates if a configured `billing_flag` is off on the document. Otherwise retain only rows with positive quantity times rate unless cancelling, when all linked rows remain. Use the live product instead of stored amount.",
+   "conditions": [
+    "Only matching `source_dt` children with a populated `join_field` participate. Skip empty sets, explicit false `validate_overflow` and installation cancellation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Sign checks occur separately from this filter."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.validate_qty",
+     "start": 332,
+     "end": 363,
+     "anchors": [
+      "items_to_validate",
+      "skip_on_cancel"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-348",
+   "package": "E-CTL-TRADE",
+   "title": "Batch price override",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "A batch is selected. Enable direct tracking and query batch pricing with row context, selected batch, unit and item. Set both list and actual rates to a successful truthy result. A zero or absent response leaves prices unchanged.",
+   "conditions": [
+    "A batch is selected."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 2183,
+     "end": 2212,
+     "anchors": [
+      "use_serial_batch_fields",
+      "price_list_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-027",
+   "package": "E-CTL-TRADE",
+   "title": "Inherited deduction accounts",
+   "kind": "validation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.get_deduct_with_valuation_source_names",
+   "statement": "The purchase document may inherit charges through item links, amendment, return or repetition. Collect distinct nonempty purchase order, receipt, invoice and supplier quotation references plus `amended_from`, `return_against` and the Auto Repeat `reference_document` if linked. With no names allow nothing. Otherwise allow distinct account heads on Purchase Taxes and Charges matching those parents, nonzero docstatus, Valuation category and Deduct direction.",
+   "conditions": [
+    "The purchase document may inherit charges through item links, amendment, return or repetition."
+   ],
+   "steps": [
+    "Collect distinct nonempty purchase order, receipt, invoice and supplier quotation references plus `amended_from`, `return_against` and the Auto Repeat `reference_document` if linked.",
+    "With no names allow nothing. Otherwise allow distinct account heads on Purchase Taxes and Charges matching those parents, nonzero docstatus, Valuation category and Deduct direction."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Cancelled rows qualify and the query omits a parent type constraint."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_deduct_with_valuation_source_names",
+     "start": 646,
+     "end": 652,
+     "anchors": [
+      "get_deduct_with_valuation_source_names",
+      "source_fields"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_deduct_with_valuation_heads_from_source",
+     "start": 654,
+     "end": 672,
+     "anchors": [
+      "get_deduct_with_valuation_heads_from_source",
+      "get_deduct_with_valuation_source_names"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-186",
+   "package": "E-CTL-TRADE",
+   "title": "Expand sale stock rows",
+   "kind": "data-model",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.update_stock_ledger",
+   "statement": "An enabled bundle replaces its parent with matching packed rows by parent detail and parent item. Other items contribute one row. Use packed quantity directly and packed warehouse falling back to parent warehouse. Use ordinary stock quantity, stock unit and conversion for nonbundles. Carry the physical row's unit, bundle, incoming rate, target and row object but use the parent name, project, zero valuation allowance and invoice or delivery references. Include direct serial and batch only on cancellation.",
+   "conditions": [
+    "An enabled bundle replaces its parent with matching packed rows by parent detail and parent item. Other items contribute one row."
+   ],
+   "steps": [
+    "Use packed quantity directly and packed warehouse falling back to parent warehouse. Use ordinary stock quantity, stock unit and conversion for nonbundles.",
+    "Carry the physical row's unit, bundle, incoming rate, target and row object but use the parent name, project, zero valuation allowance and invoice or delivery references. Include direct serial and batch only on cancellation."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A bundle without matching packed rows contributes nothing."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.get_item_list",
+     "start": 525,
+     "end": 582,
+     "anchors": [
+      "get_item_list",
+      "has_product_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-221",
+   "package": "E-CTL-TRADE",
+   "title": "Duplicate pick allocation",
+   "kind": "defaulting",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.set_serial_and_batch_bundle_from_pick_list",
+   "statement": "Direct fields are off, a pick list and its detail exist, `update_stock` is true or unsupported and the item lacks a bundle. Find a Pick List bundle by voucher, detail and item. If found duplicate outward at the row warehouse without initial saving. Remove prior delivery consumption, save and assign the new name. Otherwise leave the item unchanged.",
+   "conditions": [
+    "Direct fields are off, a pick list and its detail exist, `update_stock` is true or unsupported and the item lacks a bundle."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.set_serial_and_batch_bundle_from_pick_list",
+     "start": 1403,
+     "end": 1434,
+     "anchors": [
+      "set_serial_and_batch_bundle_from_pick_list",
+      "serial_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-087",
+   "package": "E-CTL-TRADE",
+   "title": "Delete automatic assets",
+   "kind": "state",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "on_cancel",
+   "statement": "For each fixed asset item match assets by purchase link and item code. The caller requests deletion and the item currently enables `auto_create_assets`. Force delete every movement joined through a movement item for the asset, then force delete the asset. Skip remaining state checks for this branch.",
+   "conditions": [
+    "For each fixed asset item match assets by purchase link and item code. The caller requests deletion and the item currently enables `auto_create_assets`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Selection is not restricted by asset state or individual purchase detail."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.update_fixed_asset",
+     "start": 2053,
+     "end": 2073,
+     "anchors": [
+      "update_fixed_asset",
+      "is_fixed_asset"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-005",
+   "package": "E-CTL-TRADE",
+   "title": "Load purchase controls",
+   "kind": "defaulting",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "onload",
+   "statement": "After inherited loading, all buying forms receive `backflush_based_on`. Expose the configured subcontract material basis. For submitted purchase receipts and invoices only, also expose `allow_to_make_qc_after_submission` from the stock inspection switch.",
+   "conditions": [
+    "After inherited loading, all buying forms receive `backflush_based_on`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Buying Settings.`backflush_raw_materials_of_subcontract_based_on` supplies the basis.",
+    "Stock Settings.`allow_to_make_quality_inspection_after_purchase_or_delivery` supplies the inspection flag."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.onload",
+     "start": 130,
+     "end": 143,
+     "anchors": [
+      "onload",
+      "get_single_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-177",
+   "package": "E-CTL-TRADE",
+   "title": "Inherited disabled salespeople",
+   "kind": "validation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.validate_sales_team",
+   "statement": "Only populated salesperson rows are checked. Look up inheritance only if a fetched master is disabled. Collect distinct same-type return references for returns or debit notes and amendment sources. Sales invoices also inherit from item delivery notes. Fetch all salespeople on those source teams without a status filter. Allow disabled names already in that union.",
+   "conditions": [
+    "Only populated salesperson rows are checked. Look up inheritance only if a fetched master is disabled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a disabled salesperson absent from every applicable source and identify the disabled name."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.validate_sales_team",
+     "start": 324,
+     "end": 346,
+     "anchors": [
+      "validate_sales_team",
+      "sales_person_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.get_inherited_sales_persons",
+     "start": 376,
+     "end": 389,
+     "anchors": [
+      "get_inherited_sales_persons",
+      "get_sales_team_sources"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.get_sales_team_sources",
+     "start": 391,
+     "end": 409,
+     "anchors": [
+      "get_sales_team_sources",
+      "setdefault"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.get_sales_team_sources.add",
+     "start": 395,
+     "end": 397,
+     "anchors": [
+      "setdefault",
+      "doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-031",
+   "package": "E-CTL-TRADE",
+   "title": "Subcontract source conflict",
+   "kind": "validation",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "validate",
+   "statement": "The buyer marks the document `is_subcontracted`. No item may also supply `from_warehouse`. An empty source passes.",
+   "conditions": [
+    "The buyer marks the document `is_subcontracted`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refuse a populated source on a subcontract and tell the user the supplier warehouse selection conflicts with supplying material."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.validate_from_warehouse",
+     "start": 789,
+     "end": 794,
+     "anchors": [
+      "format",
+      "item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-105",
+   "package": "E-CTL-TRADE",
+   "title": "Return location",
+   "kind": "validation",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:validate_return",
+   "statement": "A coded row with nonpositive quantity or `received_qty` matches the original and is a stock item. Purchase and sales invoices without `update_stock` are exempt. Require the row warehouse. This test does not demand a warehouse for service items.",
+   "conditions": [
+    "A coded row with nonpositive quantity or `received_qty` matches the original and is a stock item. Purchase and sales invoices without `update_stock` are exempt."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refuse an applicable stock row without its warehouse and request that field."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 251,
+     "end": 254,
+     "anchors": [
+      "update_stock",
+      "warehouse_mandatory"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 269,
+     "end": 270,
+     "anchors": [
+      "valid_items",
+      "item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 277,
+     "end": 278,
+     "anchors": [
+      "valid_items",
+      "_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_returned_items",
+     "start": 299,
+     "end": 304,
+     "anchors": [
+      "warehouse_mandatory",
+      "get_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-379",
+   "package": "E-CTL-TRADE",
+   "title": "Unit-price notice",
+   "kind": "state",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "The document is saved and `has_unit_price_items` is true. Remove an earlier unit-price note's container if present and display a yellow reminder for this document type. Other forms get no new notice.",
+   "conditions": [
+    "The document is saved and `has_unit_price_items` is true."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 3619,
+     "end": 3635,
+     "anchors": [
+      "has_unit_price_items",
+      "set_unit_price_items_note"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-239",
+   "package": "E-CTL-TRADE",
+   "title": "Sales order priorities",
+   "kind": "state",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "called-by:StatusUpdater.get_status",
+   "statement": "Preserve On Hold first and Closed unless cancelled. Then choose Cancelled for docstatus 2. Remaining non-submitted orders are Draft. For submitted orders count delivery complete at `per_delivered` at least 100 or with `skip_delivery_note`. Billing completes at `per_billed` at least 100. Choose Completed when both complete. Otherwise Requested `advance_payment_status` gives To Pay. Then choose To Deliver if only billing is complete, To Bill if only delivery is complete or To Deliver and Bill if neither.",
+   "conditions": [
+    "Preserve On Hold first and Closed unless cancelled. Then choose Cancelled for docstatus 2. Remaining non-submitted orders are Draft."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "<module>",
+     "start": 60,
+     "end": 85,
+     "anchors": [
+      "advance_payment_status",
+      "skip_delivery_note"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.get_status",
+     "start": 260,
+     "end": 281,
+     "anchors": [
+      "status_map",
+      "safe_eval"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-093",
+   "package": "E-CTL-TRADE",
+   "title": "Scope of return checks",
+   "kind": "validation",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:validate_return",
+   "statement": "The document exposes `is_return`, sets it and supplies `return_against`. Validate the original first, then returned items, then warehouse stock. Standalone returns skip all three through this entry point.",
+   "conditions": [
+    "The document exposes `is_return`, sets it and supplies `return_against`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_return",
+     "start": 39,
+     "end": 47,
+     "anchors": [
+      "validate_return",
+      "return_against"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-306",
+   "package": "E-CTL-TRADE",
+   "title": "Schedule startup and blanket lookup",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "With form status below 2, template and schedule fields, a selected template and empty schedule, trigger the template. Bind removal actions for existing item and tax tables. Show applied pricing rules in green and others in red. Query blanket orders by company, currency, item and quotation target. Use Selling with customer or `party_name` for orders on the sales side and quotations, otherwise Purchasing with supplier.",
+   "conditions": [
+    "With form status below 2, template and schedule fields, a selected template and empty schedule, trigger the template. Bind removal actions for existing item and tax tables."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 265,
+     "end": 281,
+     "anchors": [
+      "payment_terms_template",
+      "payment_schedule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 319,
+     "end": 341,
+     "anchors": [
+      "party_name",
+      "set_indicator_formatter"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-210",
+   "package": "E-CTL-TRADE",
+   "title": "Sales item eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "validate",
+   "statement": "The document contains populated item codes. Look up those codes for an `is_sales_item` flag equal to zero. An empty list bypasses this check.",
+   "conditions": [
+    "The document contains populated item codes."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "For any matches refuse the sale and list the items requiring sales eligibility."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.validate_items",
+     "start": 1125,
+     "end": 1129,
+     "anchors": [
+      "validate_items",
+      "buying_controller"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "validate_item_type",
+     "start": 2157,
+     "end": 2195,
+     "anchors": [
+      "validate_item_type",
+      "invalid_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-355",
+   "package": "E-CTL-TRADE",
+   "title": "Free product rows",
+   "kind": "defaulting",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "client",
+   "statement": "The browser matches each product discount in `free_item_data` against the free rows present at the start of processing. It appends an item if the item code and pricing rules have no match. Otherwise it reuses the first matching free row. It copies all supplied fields, applies the point-of-sale cost center when available and requests the first row's expense and income accounts. It clears the temporary discount data to an empty string and refreshes the items table without waiting for profile lookups.",
+   "conditions": [
+    "Only rows with `is_free_item` set enter the original candidate list. Both `item_code` and `pricing_rules` must match for reuse.",
+    "The document must have its own truthy `is_pos` field to request the POS Profile. Only a populated `cost_center` from that profile overrides the copied value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The existence check allows type coercion but the row lookup requires strict equality. If only a coerced match exists, the lookup can leave no row to update."
+   ],
+   "porting_notes": [
+    "Asynchronous per-row profile lookups can finish after the refresh. Newly appended rows are absent from the match snapshot."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 2526,
+     "end": 2570,
+     "anchors": [
+      "free_item_data",
+      "apply_product_discount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-069",
+   "package": "E-CTL-TRADE",
+   "title": "Combine source tracking",
+   "kind": "defaulting",
+   "applies_to": [
+    "buying transactions"
+   ],
+   "trigger": "called-by:BuyingController.update_stock_ledger",
+   "statement": "An internal receipt has a rejected bundle. Otherwise keep the supplied bundle. Prefer a submitted uncancelled source bundle matching voucher type, name, detail and `from_warehouse`. Otherwise create an outward source copy from rejection alone if no accepted bundle exists, or combine both with `total_qty` set to source quantity.",
+   "conditions": [
+    "An internal receipt has a rejected bundle. Otherwise keep the supplied bundle."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_source_warehouse_package",
+     "start": 1615,
+     "end": 1633,
+     "anchors": [
+      "get_source_warehouse_package",
+      "from_warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_package_of_source_warehouse",
+     "start": 1635,
+     "end": 1647,
+     "anchors": [
+      "get_package_of_source_warehouse",
+      "from_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-100",
+   "package": "E-CTL-TRADE",
+   "title": "Return exchange rate",
+   "kind": "validation",
+   "applies_to": [
+    "sales and purchase returns"
+   ],
+   "trigger": "called-by:validate_return",
+   "statement": "The original is submitted and company and party match. Compare `conversion_rate` directly without precision adjustment. No rate check occurs outside this branch.",
+   "conditions": [
+    "The original is submitted and company and party match."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If conversion rates differ, reject the return and show the original rate."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_return_against",
+     "start": 179,
+     "end": 183,
+     "anchors": [
+      "is_submitted",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "validate_return_against",
+     "start": 203,
+     "end": 209,
+     "anchors": [
+      "conversion_rate",
+      "return_against"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-129",
+   "package": "E-CTL-TRADE",
+   "title": "Debit note payments",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:make_return_doc",
+   "statement": "A Purchase Invoice is mapped as a return. Negate original `paid_amount` and `base_paid_amount`. Clear both the payment terms template and the schedule.",
+   "conditions": [
+    "A Purchase Invoice is mapped as a return."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 882,
+     "end": 883,
+     "anchors": [
+      "doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "make_return_doc.set_missing_values",
+     "start": 913,
+     "end": 917,
+     "anchors": [
+      "base_paid_amount",
+      "paid_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-TRADE-197",
+   "package": "E-CTL-TRADE",
+   "title": "Return cost selection",
+   "kind": "defaulting",
+   "applies_to": [
+    "selling transactions"
+   ],
+   "trigger": "called-by:SellingController.set_incoming_rate",
+   "statement": "Within current valuation a linked Moving Average return still has no incoming cost, or a standalone external return has no cost and forbids zero. Use the original return rate for the former and the entered selling rate for the latter. Linked rows outside current valuation take `get_rate_for_return` directly.",
+   "conditions": [
+    "Within current valuation a linked Moving Average return still has no incoming cost, or a standalone external return has no cost and forbids zero."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.set_incoming_rate",
+     "start": 757,
+     "end": 762,
+     "anchors": [
+      "get_valuation_method",
+      "has_serial_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.set_incoming_rate",
+     "start": 802,
+     "end": 819,
+     "anchors": [
+      "get_rate_for_return",
+      "get_valuation_method"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/selling_controller.py",
+     "symbol": "SellingController.set_incoming_rate",
+     "start": 845,
+     "end": 850,
+     "anchors": [
+      "get_rate_for_return",
+      "return_against"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/controllers/buying_controller.py",
+   "symbol": "BuyingController.create_package_for_transfer",
+   "start": 186,
+   "end": 224,
+   "rule_ids": [
+    "E-CTL-TRADE-008"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/sales_and_purchase_return.py",
+   "symbol": "get_returned_batches",
+   "start": 1520,
+   "end": 1560,
+   "rule_ids": [
+    "E-CTL-TRADE-146"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/buying_controller.py",
+   "symbol": "BuyingController._spread_charge_over_items",
+   "start": 1121,
+   "end": 1147,
+   "rule_ids": [
+    "E-CTL-TRADE-046"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/selling_controller.py",
+   "symbol": "give_back_stock_reservations",
+   "start": 1535,
+   "end": 1573,
+   "rule_ids": [
+    "E-CTL-TRADE-227"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/selling_controller.py",
+   "symbol": "SellingController.get_other_deliveries_of_order_rows",
+   "start": 1336,
+   "end": 1378,
+   "rule_ids": [
+    "E-CTL-TRADE-219"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/selling_controller.py",
+   "symbol": "SellingController.get_sle_for_source_warehouse",
+   "start": 899,
+   "end": 930,
+   "rule_ids": [
+    "E-CTL-TRADE-201"
+   ]
+  }
+ ]
+}

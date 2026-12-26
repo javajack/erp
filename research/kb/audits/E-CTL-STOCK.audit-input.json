@@ -1,0 +1,3538 @@
+{
+ "package": "E-CTL-STOCK",
+ "round": 1,
+ "population": {
+  "rules": 412,
+  "money_rules": 105,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-CTL-STOCK-291",
+   "package": "E-CTL-STOCK",
+   "title": "Supplied cost per output",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.get_supplied_items_cost",
+   "statement": "In the old flow with rate reset enabled by default and a stocked material, request the incoming rate for negative consumption at supplier warehouse and posting time with detail and tracking fields. Replace rate only for a positive result. Always recompute matching amounts at row amount precision and sum them. No matches return zero.",
+   "conditions": [
+    "Only supplied rows referencing the requested finished detail count.",
+    "Only the old flow with outgoing rate reset enabled and a stocked raw material attempts rate replacement. Only a positive result replaces the existing rate."
+   ],
+   "steps": [],
+   "formula": "Cost = sum of round(consumption \u00d7 effective rate, amount precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_supplied_items_cost",
+     "start": 1822,
+     "end": 1851,
+     "anchors": [
+      "is_old_subcontracting_flow",
+      "get_supplied_items_cost"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-374",
+   "package": "E-CTL-STOCK",
+   "title": "Adjust batched reservations",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "called-by:SubcontractingInwardController.adjust_inward_reservations",
+   "statement": "For each match read the absolute quantity of a single entry for this bundle and batch. Capacity is child quantity less delivered on release, delivered on restoration. Add the take to child delivery on release or subtract on restoration. Track consumption by batch within the item and adjust each parent by negative total takes for release or positive for restoration.",
+   "conditions": [
+    "The row has batches but no serials and matching reservation children."
+   ],
+   "steps": [],
+   "formula": "Take = min(capacity, absolute bundle batch quantity \u2212 already allocated for the batch).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "No explicit rounding or lower bound is applied."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.adjust_inward_reservations",
+     "start": 1271,
+     "end": 1273,
+     "anchors": [
+      "qty_to_deliver",
+      "consumed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.adjust_inward_reservations",
+     "start": 1279,
+     "end": 1299,
+     "anchors": [
+      "update_inward_reserved_qty",
+      "serial_and_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-028",
+   "package": "E-CTL-STOCK",
+   "title": "Collect prior batch usage",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.get_batches_used_in_rows",
+   "statement": "Prefer bundle entries with a batch. For unbundled rows use packed quantity for Packed Item and stock quantity elsewhere, rounded at Serial and Batch Entry quantity precision and negated. Combine both sources through the picked batch accumulator.",
+   "conditions": [
+    "An item or current packed row has a main bundle or explicit batch."
+   ],
+   "steps": [],
+   "formula": "Direct entry quantity = \u2212round(selected quantity, entry quantity precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_batches_used_in_rows",
+     "start": 606,
+     "end": 629,
+     "anchors": [
+      "get_batches_used_in_rows",
+      "get_current_packed_rows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-358",
+   "package": "E-CTL-STOCK",
+   "title": "Manufacturing consumption keys",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "called-by:SubcontractingInwardController.update_inward_order_received_items_for_manufacture",
+   "statement": "Aggregate by item and customer warehouse for customer materials or actual source warehouse otherwise. Select submitted received rows matching the order and Work Order finished detail with a participating material and a participating or null warehouse. Item and warehouse filters are independent.",
+   "conditions": [
+    "Exclude finished rows and rows carrying a secondary or valuation marker."
+   ],
+   "steps": [],
+   "formula": "Delta by pair = sum of transfer quantities on submission, negated otherwise.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Unpacking the key pairs assumes at least one input material."
+   ],
+   "porting_notes": [
+    "Unpacking an empty collection of material pairs into separate item and warehouse lists can fail before any row update."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.update_inward_order_received_items_for_manufacture",
+     "start": 890,
+     "end": 936,
+     "anchors": [
+      "update_inward_order_received_items_for_manufacture",
+      "subcontracting_inward_order_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-295",
+   "package": "E-CTL-STOCK",
+   "title": "Spread by cumulative weights",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.spread_additional_cost",
+   "statement": "Amount mode uses numeric item amount, otherwise add quantity, rejection and process loss. In row order round the cost times cumulative weight divided by total weight at total additional cost precision. Round the difference from the previous rounded cumulative amount at that precision, starting from zero.",
+   "conditions": [
+    "The caller requests a spread over finished rows. The sum of weights must be nonzero."
+   ],
+   "steps": [
+    "Build the weight vector and reject zero total weight.",
+    "Accumulate weights in finished row order.",
+    "Subtract the previous rounded allocation from the new rounded cumulative amount and round that difference."
+   ],
+   "formula": "Share = round(current rounded cumulative allocation \u2212 prior rounded cumulative allocation, total cost precision).",
+   "settings": [
+    "Document `distribute_additional_costs_based_on` selects Amount or the quantity fallback."
+   ],
+   "errors": [
+    "If total weight is zero, refuse to spread and identify the unusable distribution basis."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.spread_additional_cost",
+     "start": 1900,
+     "end": 1923,
+     "anchors": [
+      "distribute_additional_costs_based_on",
+      "spread_additional_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_amount_for_costing",
+     "start": 1925,
+     "end": 1927,
+     "anchors": [
+      "get_amount_for_costing",
+      "additional"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_qty_for_costing",
+     "start": 1929,
+     "end": 1931,
+     "anchors": [
+      "get_qty_for_costing",
+      "process_loss_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-073",
+   "package": "E-CTL-STOCK",
+   "title": "Reconstruct return balances",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.get_row_left_to_return",
+   "statement": "Normalize all posted quantities with positive sign for stock receipts and negative otherwise. Round their sum to row stock quantity precision and floor it at zero. Independently sum ordinary and rejected quantities times their respective row factor whenever the corresponding warehouse belongs to the selected set. A stock receipt here means Purchase Receipt or Purchase Invoice with stock updating enabled for the invoice.",
+   "conditions": [
+    "Posted quantities include the original detail. For the unrounded sum skip nonstock updates, defaulting the update flag on."
+   ],
+   "steps": [],
+   "formula": "Posted remainder = max(round(sign \u00d7 sum of posted quantities, stock quantity precision), zero).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_row_left_to_return",
+     "start": 1511,
+     "end": 1531,
+     "anchors": [
+      "get_posted_stock_qty_by_row",
+      "unrounded_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_stock_qty_sign",
+     "start": 1563,
+     "end": 1565,
+     "anchors": [
+      "get_stock_qty_sign",
+      "is_stock_receipt"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_posted_stock_qty_by_row",
+     "start": 2262,
+     "end": 2273,
+     "anchors": [
+      "get_posted_stock_qty_by_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.is_stock_receipt",
+     "start": 1839,
+     "end": 1843,
+     "anchors": [
+      "is_stock_receipt"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-395",
+   "package": "E-CTL-STOCK",
+   "title": "Receipt inventory and service split",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingReceipt.get_gl_entries",
+   "statement": "Debit inventory by the active stock value change for the receipt detail and warehouse. Credit service expense or the item's expense fallback for rounded service cost and credit item expense for the remainder. Use item project and cost center. For an accepted linked return with nonzero original accepted quantity use returned quantity times the original received to accepted ratio. Otherwise use accepted plus rejected plus process loss.",
+   "conditions": [
+    "Perpetual inventory is enabled and a receipt item has nonzero rate and accepted quantity and a resolved inventory account."
+   ],
+   "steps": [],
+   "formula": "Service cost = round(service cost per unit \u00d7 selected quantity, item amount precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Accepted inventory",
+     "credit": "Service expense and residual item expense",
+     "amount": "Signed stock value difference split by service cost, with no account currency amounts passed",
+     "reversal": "Voucher reversal under E-CTL-STOCK-385."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.add_gl_entry",
+     "start": 2473,
+     "end": 2518,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_qty_for_costing",
+     "start": 1929,
+     "end": 1931,
+     "anchors": [
+      "get_qty_for_costing",
+      "process_loss_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_gl_entries",
+     "start": 1544,
+     "end": 1554,
+     "anchors": [
+      "get_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1573,
+     "end": 1639,
+     "anchors": [
+      "service_cost_per_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_received_qty_ratios_for_return",
+     "start": 1360,
+     "end": 1380,
+     "anchors": [
+      "get_received_qty_ratios_for_return"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-371",
+   "package": "E-CTL-STOCK",
+   "title": "Release unused Work Order capacity",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "called-by:SubcontractingInwardController.release_unused_work_order_reservations",
+   "statement": "Read reserved quantities for this inward order. Pass only strictly positive differences to the Work Order release service, lowering voucher quantity only for Receive from Customer. No shortages means no release call. Work Order shares follow E-CTL-STOCK-402 and E-CTL-STOCK-404.",
+   "conditions": [
+    "At least one inward detail has transfer demand above its numeric reserved quantity."
+   ],
+   "steps": [],
+   "formula": "Shortage = grouped row quantity \u2212 reserved quantity.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.release_unused_work_order_reservations",
+     "start": 1226,
+     "end": 1242,
+     "anchors": [
+      "get_sre_reserved_qty_details_for_voucher",
+      "release_unused_work_order_reservations"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-247",
+   "package": "E-CTL-STOCK",
+   "title": "Read bill components",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController._get_materials_from_bom",
+   "statement": "Choose BOM Item by default or BOM Explosion Item for exploded mode. Read material code, bill detail, stock unit, source as reserve warehouse, description and name by index. Ordinary rows also supply phantom, child bill and operation links and convert base rate to stock units. Exploded rows use stored rate. Apply job card filtering only to ordinary rows with a card. Applicable items are the row item and its template when `variant_of` is populated.",
+   "conditions": [
+    "Select submitted children of the specified applicable BOM that are not supplier sourced."
+   ],
+   "steps": [],
+   "formula": "Consumption per unit = stock quantity / BOM quantity. Ordinary rate = base rate / conversion factor.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController._get_materials_from_bom",
+     "start": 1056,
+     "end": 1100,
+     "anchors": [
+      "get_applicable_bom_items",
+      "_get_materials_from_bom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "get_applicable_bom_items",
+     "start": 122,
+     "end": 125,
+     "anchors": [
+      "get_applicable_bom_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-230",
+   "package": "E-CTL-STOCK",
+   "title": "Pending finished receipts",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.__get_pending_qty_to_receive",
+   "statement": "For submitted linked order details accumulate pending quantities by item, parent order and BOM. Start with a zero-default map even when bypassed. Negative pending totals are not clamped.",
+   "conditions": [
+    "The document differs from the mapped order type, backflushing is not BOM based and linked orders exist."
+   ],
+   "steps": [],
+   "formula": "Pending = sum of ordered quantity less received quantity.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.__get_pending_qty_to_receive",
+     "start": 726,
+     "end": 741,
+     "anchors": [
+      "__get_pending_qty_to_receive",
+      "qty_to_be_received"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-356",
+   "package": "E-CTL-STOCK",
+   "title": "Reweight customer materials",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "called-by:SubcontractingInwardController.update_inward_order_received_items_for_raw_materials_receipt",
+   "statement": "Use received less returned less consumed as old balance. Add transfer quantity on submission and subtract otherwise, adjusting received quantity by the same delta. If new balance is positive round the weighted result at customer-provided item cost precision. Otherwise reset rate to zero.",
+   "conditions": [
+    "A submitted received row belongs to this order and has matching current detail data. Last input per detail wins."
+   ],
+   "steps": [
+    "Compute existing on-hand quantity and value.",
+    "Apply the signed receipt movement to both balance and total receipts.",
+    "Recalculate the weighted rate or reset it to zero."
+   ],
+   "formula": "New rate = round((old rate \u00d7 old balance + customer cost \u00d7 signed transfer) / new balance, customer cost precision) for positive balance.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.update_inward_order_received_items_for_raw_materials_receipt",
+     "start": 801,
+     "end": 807,
+     "anchors": [
+      "update_inward_order_received_items_for_raw_materials_receipt",
+      "customer_provided_item_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.update_inward_order_received_items_for_raw_materials_receipt",
+     "start": 838,
+     "end": 873,
+     "anchors": [
+      "customer_provided_item_cost",
+      "subcontracting_inward_order"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-248",
+   "package": "E-CTL-STOCK",
+   "title": "Expand phantom components",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController._get_materials_from_bom",
+   "statement": "Recursively read its bill with the same explosion choice but without passing the job card. Multiply each child requirement by the phantom's per-unit requirement, append the children and remove the phantom rows after traversal. Preserve other rows.",
+   "conditions": [
+    "A material is marked phantom."
+   ],
+   "steps": [],
+   "formula": "Effective child requirement = child requirement \u00d7 phantom requirement.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "No local cycle check protects recursive expansion."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController._get_materials_from_bom",
+     "start": 1102,
+     "end": 1117,
+     "anchors": [
+      "_get_materials_from_bom",
+      "qty_consumed_per_unit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-199",
+   "package": "E-CTL-STOCK",
+   "title": "Original material rate",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingController.get_consumed_rates_for_return",
+   "statement": "Group original supplied rows with nonzero consumption by finished detail reference and raw material. Compute their signed quantity-weighted rate in the database and convert the result to numeric. Without the return and reference return an empty map.",
+   "conditions": [
+    "A return identifies its original receipt."
+   ],
+   "steps": [],
+   "formula": "Rate = sum(rate \u00d7 consumed quantity) / sum(consumed quantity).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "There is no explicit guard against a zero sum of nonzero quantities."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_consumed_rates_for_return",
+     "start": 209,
+     "end": 228,
+     "anchors": [
+      "get_consumed_rates_for_return",
+      "return_against"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-089",
+   "package": "E-CTL-STOCK",
+   "title": "Submit movements before reservation checks",
+   "kind": "posting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.make_sl_entries",
+   "statement": "Send the movement list to stock posting with negative stock and landed cost options both defaulting off. Then refresh batch quantities with voucher identity, status and landed cost flag. Only then validate reserved batches.",
+   "conditions": [],
+   "steps": [
+    "Post the supplied movements.",
+    "Refresh the voucher's batch quantities.",
+    "Validate reserved batches."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Incoming movements",
+     "credit": "Outgoing movements",
+     "amount": "Quantities and rates in caller entries",
+     "reversal": "Pass the current document status to batch refresh."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "A later reservation refusal relies on transaction rollback."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_sl_entries",
+     "start": 1838,
+     "end": 1847,
+     "anchors": [
+      "validate_reserved_batches",
+      "via_landed_cost_voucher"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-186",
+   "package": "E-CTL-STOCK",
+   "title": "Minimum future batch balance",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:get_lowest_batch_qty_after",
+   "statement": "Fetch the batch balance at the start in this warehouse allowing negatives and disabling recursive future checks. Join uncancelled later movements to batch entries, grouping by posting time, voucher type and number. Apply each summed change in time order, breaking ties by earliest creation. Include the starting balance when taking the minimum.",
+   "conditions": [
+    "Include uncancelled movements strictly after the starting instant matching warehouse and batch."
+   ],
+   "steps": [],
+   "formula": "Lowest balance = minimum of starting balance and all cumulative balances after voucher groups.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "get_lowest_batch_qty_after",
+     "start": 3717,
+     "end": 3749,
+     "anchors": [
+      "do_not_check_future_batches",
+      "get_lowest_batch_qty_after"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-345",
+   "package": "E-CTL-STOCK",
+   "title": "Delivery allowance",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "validate",
+   "statement": "For primary goods start from produced quantity if below ordered quantity or overproduction delivery is permitted. Otherwise start from ordered quantity. Subtract delivered quantity. For secondary goods always subtract delivered from produced without an order ceiling.",
+   "conditions": [
+    "The delivery row references a detail. Use a submitted primary detail if found, otherwise query a submitted secondary detail."
+   ],
+   "steps": [],
+   "formula": "Primary allowance = (produced if enabled, otherwise min(produced, ordered)) \u2212 delivered. Secondary allowance = produced \u2212 delivered.",
+   "settings": [
+    "Selling Settings `allow_delivery_of_overproduced_qty` removes the ordered ceiling."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The fallback indexes the first secondary result without an empty check."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_delivery_on_save",
+     "start": 578,
+     "end": 609,
+     "anchors": [
+      "allow_delivery_of_overproduced_qty",
+      "max_allowed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_delivery_on_save",
+     "start": 562,
+     "end": 567,
+     "anchors": [
+      "allow_delivery_of_overproduced_qty",
+      "validate_delivery_on_save"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-410",
+   "package": "E-CTL-STOCK",
+   "title": "Pick return batches",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.make_bundle_for_sales_purchase_return",
+   "statement": "Negate available quantities for internal customers and skip nonpositive amounts. For Purchase Invoice, Purchase Receipt and Subcontracting Receipt cap each positive amount by warehouse batch stock at posting date and time, remembering the last batch made unavailable by that cap. Allocate until demand is met or the map ends. A partial selection alone does not trigger this refusal.",
+   "conditions": [
+    "There is no serial map and batch balances exist. Process in map order while absolute demand is positive."
+   ],
+   "steps": [],
+   "formula": "Take = min(remaining absolute demand, eligible batch quantity).",
+   "settings": [],
+   "errors": [
+    "If a warehouse cap made a batch unavailable and no batch could be picked, reject and identify the last unavailable batch and warehouse."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_bundle_for_rejected_qty",
+     "start": 717,
+     "end": 720,
+     "anchors": [
+      "make_serial_batch_bundle_for_return",
+      "filter_serial_batches"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_bundle_for_non_rejected_qty",
+     "start": 762,
+     "end": 765,
+     "anchors": [
+      "make_serial_batch_bundle_for_return",
+      "remove_picked_serial_batches"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "filter_serial_batches",
+     "start": 1742,
+     "end": 1744,
+     "anchors": [
+      "get_return_bundle_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "filter_serial_batches",
+     "start": 1754,
+     "end": 1755,
+     "anchors": [
+      "serial_nos"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "filter_serial_batches",
+     "start": 1769,
+     "end": 1801,
+     "anchors": [
+      "unavailable_batch"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/sales_and_purchase_return.py",
+     "symbol": "get_available_batch_qty",
+     "start": 1815,
+     "end": 1822,
+     "anchors": [
+      "get_available_batch_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-196",
+   "package": "E-CTL-STOCK",
+   "title": "Supplied rate precedence",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingController.get_supplied_item_rates",
+   "statement": "Prepare rejected references, original receipt links, weighted original rates and consumed identities. Load bundle details only if consumed identities exist. For nonstandard returns try identity rate by original receipt detail and raw material then aggregate rate only if absent. A rejected nonstandard reference overrides both with zero. Standard Cost and rows without a selected return rate use the incoming rate service. Preserve row order and accept an explicit zero rate. The incoming selection and fallback are detailed in E-CTL-STOCK-387 and E-CTL-STOCK-388.",
+   "conditions": [
+    "Original cost recovery requires a nonstandard return. A nonstandard rejected reference takes priority over all recovered rates."
+   ],
+   "steps": [],
+   "formula": "Selected rate = zero for nonstandard rejected references, otherwise first available eligible identity, aggregate or incoming rate.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_supplied_item_rates",
+     "start": 134,
+     "end": 161,
+     "anchors": [
+      "get_consumed_rates_for_return",
+      "get_serial_batch_return_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-090",
+   "package": "E-CTL-STOCK",
+   "title": "Outstanding third party reservations",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.validate_reserved_batches",
+   "statement": "For each matched batch and warehouse exclude own voucher numbers. Accumulate even negative outstanding quantities but retain only positive contributors for the conflict description. Other types or an empty outward set bypass checking.",
+   "conditions": [
+    "Reservations are enabled and outward batch pairs exist for Delivery Note, Sales Invoice, Stock Entry, Stock Reconciliation, Purchase Receipt or Purchase Invoice."
+   ],
+   "steps": [],
+   "formula": "Reserved amount per pair = sum of quantity less delivered quantity after exclusions.",
+   "settings": [
+    "Stock Settings `enable_stock_reservation` activates this protection."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_reserved_batches",
+     "start": 1849,
+     "end": 1882,
+     "anchors": [
+      "validate_reserved_batches",
+      "enable_stock_reservation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-382",
+   "package": "E-CTL-STOCK",
+   "title": "Ordinary billed percentage",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.update_billing_percentage",
+   "statement": "For child rows matching parent name and type, sum absolute reference amounts. For each use the smaller of absolute billed and absolute reference amounts as contribution. Return zero without a positive denominator. Round the percentage to 6 places then replace values at least 99.999999 with 100.",
+   "conditions": [
+    "No explicit billing percentage was supplied."
+   ],
+   "steps": [],
+   "formula": "Billed percentage before completion adjustment = round(100 \u00d7 sum of capped contributions / sum of absolute references, 6).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.update_billing_percentage",
+     "start": 2056,
+     "end": 2068,
+     "anchors": [
+      "_update_percent_field",
+      "target_parent_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater._calculate_target_parent_percentage",
+     "start": 729,
+     "end": 753,
+     "anchors": [
+      "_calculate_target_parent_percentage"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater.snap_full_percentage",
+     "start": 756,
+     "end": 758,
+     "anchors": [
+      "snap_full_percentage"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "COMPLETE_PERCENTAGE"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/status_updater.py",
+     "symbol": "StatusUpdater._update_percent_field",
+     "start": 796,
+     "end": 809,
+     "anchors": [
+      "snap_full_percentage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-039",
+   "package": "E-CTL-STOCK",
+   "title": "Rejected stock units",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.get_rejected_stock_qty",
+   "statement": "Convert rejected quantity using the numeric conversion factor, defaulting the absent factor to 1.0. Round the product at Serial and Batch Entry quantity precision.",
+   "conditions": [],
+   "steps": [],
+   "formula": "Rejected stock quantity = round(`rejected_qty` \u00d7 `conversion_factor`, entry quantity precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_rejected_stock_qty",
+     "start": 790,
+     "end": 795,
+     "anchors": [
+      "get_rejected_stock_qty",
+      "conversion_factor"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-289",
+   "package": "E-CTL-STOCK",
+   "title": "Accepted finished movement",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingController.update_stock_ledger",
+   "statement": "Update commitments and build supplier movements before finished movements. Request recalculation for accepted quantity. For nonreturns round incoming item rate to 6 places when rate precision is at most 6, otherwise 9. On returns set outgoing rate from the return helper only when serial-specific valuation is not disabled. Forward negative stock and landed cost options, default false, to posting. The outgoing override is suppressed only on serialized items without individual valuation. See E-CTL-STOCK-389 for the return rate.",
+   "conditions": [
+    "The finished item belongs to the stock item set, has an ordinary warehouse and has nonzero converted quantity.",
+    "Nonreturns set incoming rate. For returns, outgoing rate lookup requires serial-specific valuation not to be disabled."
+   ],
+   "steps": [],
+   "formula": "Actual movement = quantity \u00d7 conversion factor.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Ordinary warehouse for positive movement",
+     "credit": "Ordinary warehouse for negative movement",
+     "amount": "Converted quantity at receipt or delegated return rate",
+     "reversal": "The stock posting service negates the explicit movement on cancellation under E-CTL-STOCK-384."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.update_stock_ledger",
+     "start": 1779,
+     "end": 1801,
+     "anchors": [
+      "make_sl_entries_for_supplier_warehouse",
+      "is_serial_no_wise_valuation_disabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.update_stock_ledger",
+     "start": 1816,
+     "end": 1820,
+     "anchors": [
+      "via_landed_cost_voucher",
+      "allow_negative_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 279,
+     "end": 306,
+     "anchors": [
+      "get_incoming_outgoing_rate_for_cancel"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "is_serial_no_wise_valuation_disabled",
+     "start": 571,
+     "end": 576,
+     "anchors": [
+      "is_serial_no_wise_valuation_disabled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-176",
+   "package": "E-CTL-STOCK",
+   "title": "Accumulate replay tracking",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Reservation Entry"
+   ],
+   "trigger": "called-by:add_serial_batch_to_usage",
+   "statement": "Add each populated serial to a set. Independently accumulate absolute numeric quantities by populated batch. Missing identifiers add nothing.",
+   "conditions": [
+    "The serial and batch fields each contribute only when populated."
+   ],
+   "steps": [],
+   "formula": "Batch usage = sum of absolute quantities for the batch.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "add_serial_batch_to_usage",
+     "start": 3553,
+     "end": 3557,
+     "anchors": [
+      "add_serial_batch_to_usage",
+      "serial_nos"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-396",
+   "package": "E-CTL-STOCK",
+   "title": "Receipt value difference",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingReceipt.get_gl_entries",
+   "statement": "Debit the company stock adjustment account and credit item expense for the difference between receipt amount and ledger stock change. Carry the item project and cost center. When inventory does not resolve to an account the receipt collects the ordinary warehouse for a warning if either warehouse is missing from its list.",
+   "conditions": [
+    "Inventory accounting applies, accepted rate and quantity are nonzero, inventory resolves and the rounded difference is nonzero."
+   ],
+   "steps": [],
+   "formula": "Loss = round(item amount \u2212 stock value change, item amount precision).",
+   "settings": [
+    "Company `stock_adjustment_account` receives the loss."
+   ],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Stock adjustment",
+     "credit": "Item expense",
+     "amount": "Signed rounded difference in base amounts",
+     "reversal": "Voucher reversal under E-CTL-STOCK-385."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.add_gl_entry",
+     "start": 2473,
+     "end": 2518,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_gl_entries",
+     "start": 1544,
+     "end": 1554,
+     "anchors": [
+      "get_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1574,
+     "end": 1589,
+     "anchors": [
+      "get_inventory_account_dict",
+      "stock_value_difference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1641,
+     "end": 1675,
+     "anchors": [
+      "divisional_loss"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1712,
+     "end": 1717,
+     "anchors": [
+      "warehouse_with_no_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-076",
+   "package": "E-CTL-STOCK",
+   "title": "Construct stock ledger movement",
+   "kind": "posting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.get_sl_entries",
+   "statement": "Default item, warehouse, bundle and detail to row values. Include voucher identity, company, posting date and time, first company fiscal year result, row then parent project and cached stock unit for the override item or row item. Start incoming rate at zero. Set cancellation for cancelled status only. Apply caller overrides before inventory dimensions.",
+   "conditions": [
+    "The caller supplies a detail and overrides."
+   ],
+   "steps": [],
+   "formula": "Default actual quantity = numeric stock quantity \u00d7 (1 when submitted, \u22121 otherwise).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Receiving warehouse for positive quantity",
+     "credit": "Issuing warehouse for negative quantity",
+     "amount": "Signed stock units with rates subject to overrides",
+     "reversal": "Cancellation defaults to negated stock quantity and sets the cancellation flag."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_sl_entries",
+     "start": 1567,
+     "end": 1591,
+     "anchors": [
+      "update_inventory_dimensions",
+      "serial_and_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-397",
+   "package": "E-CTL-STOCK",
+   "title": "Supplier material accounting",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingReceipt.get_gl_entries",
+   "statement": "Credit supplier inventory and debit the material expense or finished expense fallback even without accepted output. Use material then finished cost center and finished project. No separate currency amounts are passed.",
+   "conditions": [
+    "Perpetual inventory applies and a supplied row for this finished detail has nonzero amount."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Material or finished expense",
+     "credit": "Supplier inventory",
+     "amount": "Signed supplied amount",
+     "reversal": "Voucher reversal under E-CTL-STOCK-385."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.add_gl_entry",
+     "start": 2473,
+     "end": 2518,
+     "anchors": [
+      "credit_in_account_currency",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_gl_entries",
+     "start": 1544,
+     "end": 1554,
+     "anchors": [
+      "get_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1560,
+     "end": 1571,
+     "anchors": [
+      "supplied_items_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1677,
+     "end": 1679,
+     "anchors": [
+      "_make_supplied_items_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt._make_supplied_items_gl_entries",
+     "start": 1719,
+     "end": 1753,
+     "anchors": [
+      "_make_supplied_items_gl_entries"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-071",
+   "package": "E-CTL-STOCK",
+   "title": "Consume remaining stock units",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.take_from_row_left_to_return",
+   "statement": "Add signed row quantity times conversion factor to the unrounded balance. If this result rounded at row stock quantity precision is nonpositive, take the entire remaining posted quantity with reversed sign. Otherwise take the greater of converted quantity and negative remaining posted quantity. Return that take and update the posted balance. Conversion multiplies numeric quantity by the row factor and rounds at stock quantity precision.",
+   "conditions": [
+    "The return has a remaining balance record."
+   ],
+   "steps": [
+    "Change the unrounded balance by the signed conversion.",
+    "Test its rounded value before deciding whether to take all remaining stock.",
+    "Apply the signed take to the posted balance and round the result."
+   ],
+   "formula": "New posted balance = round(previous posted balance + signed take, row stock quantity precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.take_from_row_left_to_return",
+     "start": 1464,
+     "end": 1477,
+     "anchors": [
+      "take_from_row_left_to_return",
+      "unrounded_stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "get_stock_qty",
+     "start": 2257,
+     "end": 2259,
+     "anchors": [
+      "get_stock_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-303",
+   "package": "E-CTL-STOCK",
+   "title": "Pending subcontractable quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:get_pending_subcontracted_quantity",
+   "statement": "Select details of the given parent without status filtering. Use transaction quantity for Purchase Order Item and stock quantity for other detail types. Return the difference from subcontracted quantity per row with no floor.",
+   "conditions": [
+    "The parent matches the requested order. Purchase Order Item uses transaction units and other detail types use stock units."
+   ],
+   "steps": [],
+   "formula": "Pending = selected quantity \u2212 `subcontracted_qty`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "get_pending_subcontracted_quantity",
+     "start": 2037,
+     "end": 2045,
+     "anchors": [
+      "get_pending_subcontracted_quantity",
+      "subcontracted_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-209",
+   "package": "E-CTL-STOCK",
+   "title": "Allocate return tracking",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingController.set_serial_batch_for_return",
+   "statement": "Walk available identities in order starting with absolute material consumption. Skip a take rounding nonpositive at consumption precision. Subtract each accepted unrounded take from both remaining demand and identity balance, grouping by batch and rate. Add the display number for identities with serials.",
+   "conditions": [
+    "Only allocations rounding strictly positive at consumption precision qualify."
+   ],
+   "steps": [],
+   "formula": "Take = min(unfilled absolute quantity, identity quantity).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.set_serial_batch_for_return",
+     "start": 441,
+     "end": 457,
+     "anchors": [
+      "set_serial_batch_for_return",
+      "serial_number"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-052",
+   "package": "E-CTL-STOCK",
+   "title": "Internal transfer residual",
+   "kind": "posting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.get_gl_entries",
+   "statement": "Select target inventory for an internal customer, otherwise ordinary inventory for an internal supplier. Debit company expense for the signed unrounded sum and credit the asset for the same amount. Use row cost center, row then header project and opening status defaulting to No. Pass inventory account currency on the expense leg. Equality produces no adjustment.",
+   "conditions": [
+    "An internal transfer row has an absolute sum of resolved stock value changes strictly above one unit of debit precision."
+   ],
+   "steps": [],
+   "formula": "Post when absolute row sum > 1 / 10^precision.",
+   "settings": [
+    "Company `default_expense_account` absorbs residuals."
+   ],
+   "errors": [
+    "Without the company expense default, refuse and request a cost of goods sold account for transfer rounding."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Company expense",
+     "credit": "Warehouse asset",
+     "amount": "Signed residual, inventory account currency supplied to expense",
+     "reversal": "Voucher reversal under E-CTL-STOCK-016."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_gl_entries",
+     "start": 1022,
+     "end": 1033,
+     "anchors": [
+      "get_inventory_account_dict",
+      "get_debit_field_precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_gl_entries",
+     "start": 1085,
+     "end": 1135,
+     "anchors": [
+      "get_inventory_account_dict",
+      "warehouse_asset_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "money"
+  },
+  {
+   "id": "E-CTL-STOCK-023",
+   "package": "E-CTL-STOCK",
+   "title": "Clean serial text",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "validate",
+   "statement": "Replace that text with the result of the serial string cleaner. Leave missing fields and empty values alone. Split text at commas and newlines, trim and discard empty tokens and rejoin with newlines. The parser accepts lists unchanged.",
+   "conditions": [
+    "An item or packed item has nonempty serial text."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.clean_serial_nos",
+     "start": 494,
+     "end": 505,
+     "anchors": [
+      "clean_serial_no_string",
+      "clean_serial_nos"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.py",
+     "symbol": "get_serial_nos",
+     "start": 163,
+     "end": 167,
+     "anchors": [
+      "get_serial_nos"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.py",
+     "symbol": "clean_serial_no_string",
+     "start": 181,
+     "end": 186,
+     "anchors": [
+      "clean_serial_no_string"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-328",
+   "package": "E-CTL-STOCK",
+   "title": "Finished returns within deliveries",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "validate",
+   "statement": "Compare cumulative transfer quantity by detail with delivered less already returned on the inward finished detail. Round both sides at row transfer precision. Equality passes.",
+   "conditions": [
+    "The purpose is Subcontracting Return."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If cumulative returns exceed the remainder, reject and identify the item and row with insufficient returnable quantity."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_returns",
+     "start": 173,
+     "end": 175,
+     "anchors": [
+      "transfer_qty",
+      "scio_detail"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_returns",
+     "start": 190,
+     "end": 204,
+     "anchors": [
+      "get_link_to_form",
+      "delivered_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_inward_order",
+     "start": 62,
+     "end": 63,
+     "anchors": [
+      "validate_returns"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-078",
+   "package": "E-CTL-STOCK",
+   "title": "Apply landed charges",
+   "kind": "state",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.set_landed_cost_voucher_amount",
+   "statement": "Assign each item's matched landed cost amount or zero without a match. Persist the matched cost center only if populated and the row has none.",
+   "conditions": [
+    "A cost center write requires both a blank row center and a nonempty matched center."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.set_landed_cost_voucher_amount",
+     "start": 1604,
+     "end": 1610,
+     "anchors": [
+      "set_landed_cost_voucher_amount",
+      "get_landed_cost_by_receipt_row"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-245",
+   "package": "E-CTL-STOCK",
+   "title": "Snapshot transfers before consumption",
+   "kind": "state",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.get_available_materials",
+   "statement": "Deep-copy availability before deducting receipt usage. In the old flow apply Purchase Receipt then Purchase Invoice usage, otherwise Subcontracting Receipt. Finally distribute remaining quantities to order rows.",
+   "conditions": [
+    "The old subcontracting flag selects purchase receipts and invoices. Otherwise use subcontracting receipts."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The `is_old_subcontracting_flow` flag selects the two-document path."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_available_materials",
+     "start": 1025,
+     "end": 1031,
+     "anchors": [
+      "__update_consumed_materials",
+      "is_old_subcontracting_flow"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-043",
+   "package": "E-CTL-STOCK",
+   "title": "Recognize older packed deliveries",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.is_legacy_packed_item",
+   "statement": "Classify it as legacy only if no source Packed Item with that parent detail and item code has a populated bundle. Without direct data return false.",
+   "conditions": [
+    "The packed row contains serial or batch data."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.is_legacy_packed_item",
+     "start": 848,
+     "end": 861,
+     "anchors": [
+      "make_bundle_using_old_serial_batch_fields",
+      "source_parent_detail_docname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-088",
+   "package": "E-CTL-STOCK",
+   "title": "Inherit missing dimensions",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.update_inventory_dimensions",
+   "statement": "Try the named parent value first. If empty, find the first parent field whose options match that configured name and use its populated value. Only on a submitted voucher persist a successful fallback into the row source field. Otherwise leave the stored row alone.",
+   "conditions": [
+    "The ledger dimension is empty after row resolution and `fetch_from_parent` is configured."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.update_inventory_dimensions",
+     "start": 1818,
+     "end": 1836,
+     "anchors": [
+      "fetch_from_parent",
+      "target_fieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-184",
+   "package": "E-CTL-STOCK",
+   "title": "Inventory account priority",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:get_item_wise_inventory_account_map",
+   "statement": "Prefer raw material code over ordinary item code. Skip empty codes and those already resolved. For each code take the first company-specific default inventory account and its associated currency from item, item group then brand. Leave unresolved codes absent.",
+   "conditions": [
+    "Only populated and still unresolved item codes are considered."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "get_item_wise_inventory_account_map",
+     "start": 3644,
+     "end": 3687,
+     "anchors": [
+      "get_item_wise_inventory_account_map",
+      "inventory_account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-335",
+   "package": "E-CTL-STOCK",
+   "title": "Manufacture from transferred materials",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "validate",
+   "statement": "Index submitted customer-provided Work Order lines by code, last match winning. Add cumulative row transfer quantities by item to existing consumption and compare with transferred quantity, rounding both at row transfer precision. Equality passes.",
+   "conditions": [
+    "The Work Order does not skip transfer. Only ordinary customer-provided components qualify."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Work Order `skip_transfer` disabled selects Work Order balances."
+   ],
+   "errors": [
+    "Reject consumption exceeding transfers and identify the row, item and Work Order.",
+    "Reject a customer component absent from the Work Order and identify it."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture",
+     "start": 351,
+     "end": 388,
+     "anchors": [
+      "is_customer_provided_item",
+      "work_order_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture",
+     "start": 277,
+     "end": 289,
+     "anchors": [
+      "subcontracting_inward_order",
+      "is_customer_provided_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-315",
+   "package": "E-CTL-STOCK",
+   "title": "Inward validation order",
+   "kind": "automation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "validate",
+   "statement": "Validate purpose-specific order requirements first and then set zero valuation permission. Check warehouses, tracking membership, returned batch quantity and delivery in order. Update customer material costs last.",
+   "conditions": [
+    "The Stock Entry validation handler reaches inward validation."
+   ],
+   "steps": [
+    "Run purpose checks and assign zero valuation permission.",
+    "Check warehouse, serial and batch membership and batch return quantities.",
+    "Validate delivery and calculate customer costs."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_subcontracting_inward",
+     "start": 20,
+     "end": 27,
+     "anchors": [
+      "validate_serial_batch_for_return_or_delivery",
+      "update_customer_provided_item_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate",
+     "start": 456,
+     "end": 461,
+     "anchors": [
+      "validate_subcontracting_inward"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-171",
+   "package": "E-CTL-STOCK",
+   "title": "Finalize transfer bundle",
+   "kind": "state",
+   "applies_to": [
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "called-by:make_bundle_for_material_transfer",
+   "statement": "Normalize child quantities and value changes to absolute values, negating both and setting outward only for Outward. Copy warehouse, posting timestamp, voucher identity and detail, direction and item onto children. Refresh incoming rate then totals, bypass permissions and validation, and save if `do_not_submit` is set. Otherwise submit and check future entries unless the caller voucher is cancelled. Return the bundle name.",
+   "conditions": [
+    "Only Outward flips signs. Suppression of submission saves a draft. Future checking requires submission and a noncancelled caller."
+   ],
+   "steps": [
+    "Apply direction and copy movement references onto each entry.",
+    "Refresh the rate and recalculate quantity and amount.",
+    "Set bypass flags and either save or submit, checking future entries after qualifying submissions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "make_bundle_for_material_transfer",
+     "start": 3445,
+     "end": 3473,
+     "anchors": [
+      "check_future_entries_exists",
+      "calculate_qty_and_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-349",
+   "package": "E-CTL-STOCK",
+   "title": "Cancel manufactured output",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Read the finished detail from the Work Order and compare its refreshed production with delivery. No rounding or deduction of returns occurs here.",
+   "conditions": [
+    "An inward order is linked and the purpose is Manufacture."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If production is below delivery, stop cancellation because the order would lack produced goods for existing deliveries."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 659,
+     "end": 672,
+     "anchors": [
+      "validate_manufacture_entry_cancel",
+      "subcontracting_inward_order_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-031",
+   "package": "E-CTL-STOCK",
+   "title": "Enable automatic outward selection",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.auto_picks_outward_serial_batch",
+   "statement": "Return the truth value of the outward bundle setting for eligible documents. Other documents and returns never qualify.",
+   "conditions": [
+    "The document is a nonreturn Delivery Note, Sales Invoice or POS Invoice."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings `auto_create_serial_and_batch_bundle_for_outward` enables automatic picking."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.auto_picks_outward_serial_batch",
+     "start": 659,
+     "end": 665,
+     "anchors": [
+      "auto_create_serial_and_batch_bundle_for_outward",
+      "auto_picks_outward_serial_batch"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-163",
+   "package": "E-CTL-STOCK",
+   "title": "Voucher movements for repost",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:get_sle_entries_against_voucher",
+   "statement": "Select item and warehouse for all stock ledger rows matching voucher type and number in ascending creation order. Keep cancelled rows and repeated pairs.",
+   "conditions": [
+    "Include every row for the requested voucher type and number."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "get_sle_entries_against_voucher",
+     "start": 3290,
+     "end": 3296,
+     "anchors": [
+      "get_sle_entries_against_voucher",
+      "voucher_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-032",
+   "package": "E-CTL-STOCK",
+   "title": "Packed parent index",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.get_parent_details_for_packed_items",
+   "statement": "Index every main item row by its name for packing lookups. Later occurrences of a name replace earlier ones.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_parent_details_for_packed_items",
+     "start": 667,
+     "end": 672,
+     "anchors": [
+      "get_parent_details_for_packed_items",
+      "parent_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-348",
+   "package": "E-CTL-STOCK",
+   "title": "Receipt cancellation capacity",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "on_cancel",
+   "statement": "For each linked received detail compare received less returned less the row transfer quantity against quantity committed to Work Orders. Equality passes and there is no explicit rounding.",
+   "conditions": [
+    "The purpose is Receive from Customer during cancellation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "When the remaining quantity is smaller, refuse and explain that a Work Order uses some or all of that item."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_receive_from_customer_cancel",
+     "start": 641,
+     "end": 657,
+     "anchors": [
+      "validate_receive_from_customer_cancel",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-122",
+   "package": "E-CTL-STOCK",
+   "title": "Stock update predicate",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.has_stock_update",
+   "statement": "Always exclude POS Invoice. Otherwise qualify if the schema lacks `update_stock` or its value is true. An existing false flag prevents qualification.",
+   "conditions": [
+    "POS Invoice never qualifies. Other types require a missing stock-update field or an enabled value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.has_stock_update",
+     "start": 2413,
+     "end": 2417,
+     "anchors": [
+      "has_stock_update",
+      "update_stock"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-026",
+   "package": "E-CTL-STOCK",
+   "title": "Create transfer or ordinary bundles",
+   "kind": "automation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.make_bundle_using_old_serial_batch_fields",
+   "statement": "For a nonreturn internal transfer with a source in `from_warehouse`, enrich details and force outward movement there for stock quantity or failing that row quantity. Create the bundle and stop processing that row. Otherwise create through the picking helper when any ordinary, consumed or stock quantity is nonzero, then separately create a rejected bundle for nonzero rejected stock quantity.",
+   "conditions": [
+    "Legacy fields are enabled and neither bundle exists."
+   ],
+   "steps": [
+    "Handle an internal source transfer first and finish that row immediately.",
+    "For remaining eligible rows create the ordinary bundle when an ordinary, consumed or stock quantity exists.",
+    "Independently create the rejected bundle for nonzero rejected stock."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_bundle_using_old_serial_batch_fields",
+     "start": 552,
+     "end": 582,
+     "anchors": [
+      "rejected_serial_and_batch_bundle",
+      "create_serial_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-265",
+   "package": "E-CTL-STOCK",
+   "title": "Use a single available batch",
+   "kind": "state",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.__set_batch_nos",
+   "statement": "When consumption is zero first set consumed quantity. Assign batch and quantities for the whole remaining demand, reduce the batch balance by that demand and return immediately. The single batch exception can leave a negative balance.",
+   "conditions": [
+    "The material, main item and order have batch data. A batch covers remaining quantity or consumption is zero under BOM backflushing with only one batch."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.__set_batch_nos",
+     "start": 1395,
+     "end": 1411,
+     "anchors": [
+      "__set_batch_no_as_per_qty",
+      "available_materials"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-297",
+   "package": "E-CTL-STOCK",
+   "title": "Cache subcontracted item names",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.sub_contracted_items",
+   "statement": "On first access deduplicate main item codes and fetch matching Item names flagged for subcontracting. Cache even an empty result on the document. Later changes do not invalidate this attribute here.",
+   "conditions": [
+    "The item query needs a missing controller cache and at least one item code."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.sub_contracted_items",
+     "start": 1949,
+     "end": 1959,
+     "anchors": [
+      "is_sub_contracted_item",
+      "_sub_contracted_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-380",
+   "package": "E-CTL-STOCK",
+   "title": "Direction for other bundle rows",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.update_bundle_details",
+   "statement": "Start with the row's direction. Stock Entry always uses Outward with a source warehouse and Inward otherwise. Missing directions default to Outward except Inward for Purchase Receipt and Purchase Invoice. Subcontracting Receipt forces Inward for finished receipt items and Outward for other children. Stock Reconciliation forces Inward. A non-Stock Entry return finally forces Inward except Outward for those two purchase types and Subcontracting Receipt Item.",
+   "conditions": [
+    "The row is outside the packed and supplied paths."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.update_bundle_details",
+     "start": 892,
+     "end": 893,
+     "anchors": [
+      "get_type_of_transaction",
+      "type_of_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py",
+     "symbol": "get_type_of_transaction",
+     "start": 2989,
+     "end": 3014,
+     "anchors": [
+      "get_type_of_transaction"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-154",
+   "package": "E-CTL-STOCK",
+   "title": "Inspection candidates",
+   "kind": "data-model",
+   "applies_to": [
+    "Quality Inspection",
+    "Stock transactions"
+   ],
+   "trigger": "api:erpnext.controllers.stock_controller.check_item_quality_inspection",
+   "statement": "Decode text input as JSON. Return every Stock Entry row, no rows for unsupported types and every mapped row for submitted documents allowing later inspection. Otherwise filter by Item purchase inspection for Purchase Receipt, Purchase Invoice and Subcontracting Receipt or delivery inspection for Sales Invoice and Delivery Note. Preserve row order and duplicates.",
+   "conditions": [
+    "Stock Entry always passes. Mapped documents bypass item flags only if submitted with later inspection enabled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings `allow_to_make_quality_inspection_after_purchase_or_delivery` bypasses item filtering on submitted mapped documents."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "check_item_quality_inspection",
+     "start": 3105,
+     "end": 3141,
+     "anchors": [
+      "inspection_fieldname_map",
+      "allow_to_make_quality_inspection_after_purchase_or_delivery",
+      "inspection_required_before_purchase"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-223",
+   "package": "E-CTL-STOCK",
+   "title": "Bill eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.validate_items",
+   "statement": "Read activity, document status and bill item. Require an active submitted bill and then require its item to belong to the applicable set for the row item. Applicable items are the row item and its template when `variant_of` is populated.",
+   "conditions": [
+    "A primary row specifies a BOM."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject an inactive or unsubmitted bill and request an active submitted one for the row.",
+    "Reject a bill for an inapplicable item and request a valid bill."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.validate_items",
+     "start": 598,
+     "end": 598,
+     "anchors": [
+      "item",
+      "secondary_item_type",
+      "valuation_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.validate_items",
+     "start": 631,
+     "end": 646,
+     "anchors": [
+      "get_applicable_bom_items",
+      "is_active"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "get_applicable_bom_items",
+     "start": 122,
+     "end": 125,
+     "anchors": [
+      "get_applicable_bom_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-018",
+   "package": "E-CTL-STOCK",
+   "title": "Serial batch membership",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "validate",
+   "statement": "Fetch Serial No records for the parsed serials. Compare the batch only on records with a warehouse. A missing serial record or warehouse does not trigger this comparison.",
+   "conditions": [
+    "An item or current packed row has both serial and batch values."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If a warehoused serial has a different batch, reject the row and identify the serial and requested batch."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_serialized_batch",
+     "start": 405,
+     "end": 428,
+     "anchors": [
+      "validate_serialized_batch",
+      "get_current_packed_rows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-225",
+   "package": "E-CTL-STOCK",
+   "title": "Before-save item snapshot",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.__get_data_before_save",
+   "statement": "Index previous item code and received quantity by detail name. Other cases return an empty map.",
+   "conditions": [
+    "The document is Purchase Receipt, Purchase Invoice or Subcontracting Receipt with a saved snapshot."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.__get_data_before_save",
+     "start": 655,
+     "end": 664,
+     "anchors": [
+      "__get_data_before_save",
+      "_doc_before_save"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-037",
+   "package": "E-CTL-STOCK",
+   "title": "Store ordinary return allocations",
+   "kind": "state",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.make_bundle_for_non_rejected_qty",
+   "statement": "Filter the picks, create the return bundle, deduct the picks and persist the main link with batch and serial text cleared. Also persist bundle average rate as incoming rate on Sales Invoice and Delivery Note. No other type gets this rate assignment here.",
+   "conditions": [
+    "A nonzero row outside the rejected warehouse path resolves to available data."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.make_bundle_for_non_rejected_qty",
+     "start": 752,
+     "end": 777,
+     "anchors": [
+      "make_serial_batch_bundle_for_return",
+      "return_qty_from_rejected_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-066",
+   "package": "E-CTL-STOCK",
+   "title": "Clear batch and cancel bundle",
+   "kind": "state",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.delete_auto_created_batches",
+   "statement": "Clear populated batch and main bundle links in storage. Mark the main bundle and its entries cancelled when present. This operation does not delete the batch record itself.",
+   "conditions": [
+    "The item, packed item or supplied item has a batch or main bundle."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.delete_auto_created_batches",
+     "start": 1362,
+     "end": 1383,
+     "anchors": [
+      "delete_auto_created_batches",
+      "serial_and_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-139",
+   "package": "E-CTL-STOCK",
+   "title": "Combine shared reservation histories",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock Reservation Entry",
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:StockController.get_reservation_usage",
+   "statement": "Merge receipt consumption followed by component returns and sort by submission time. Other vouchers use only the matching stock entry history.",
+   "conditions": [
+    "The voucher is a Subcontracting Receipt or a reserved component return."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_reservation_usage",
+     "start": 2760,
+     "end": 2767,
+     "anchors": [
+      "is_reserved_components_return",
+      "get_components_return_usage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-350",
+   "package": "E-CTL-STOCK",
+   "title": "Cancel secondary production",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Sum marked quantities by code and target across this entry. Find the secondary detail by item, target and Work Order finished reference. Compare delivery with production less the grouped amount, rounding both at transfer precision. Missing matches and equality pass.",
+   "conditions": [
+    "Linked Manufacture cancellation checks nonfinished secondary or valuation-marked items with a matching submitted secondary record."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If delivery exceeds the remainder, block cancellation and identify the affected secondary item and row."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 674,
+     "end": 678,
+     "anchors": [
+      "secondary_item_type",
+      "valuation_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 702,
+     "end": 724,
+     "anchors": [
+      "secondary_item_type",
+      "scio_secondary_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 659,
+     "end": 663,
+     "anchors": [
+      "validate_manufacture_entry_cancel",
+      "subcontracting_inward_order_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-308",
+   "package": "E-CTL-STOCK",
+   "title": "Map a submitted order to stock",
+   "kind": "automation",
+   "applies_to": [
+    "Purchase Order",
+    "Subcontracting Order",
+    "Stock Entry"
+   ],
+   "trigger": "api:erpnext.controllers.subcontracting_controller.make_rm_stock_entry",
+   "statement": "Map supplier, supplier name, address and `to_warehouse` into `supplier_warehouse` on Stock Entry, excluding the opposite order link. Ignore original child tables and invoke the dispatch postprocessor. Return the document with an existing target, otherwise its dictionary form.",
+   "conditions": [
+    "The selected source must be submitted."
+   ],
+   "steps": [
+    "Map the submitted header without its child tables.",
+    "Run the dispatch postprocessor and select the result representation based on the target argument."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The mapper requires submitted source status and rejects a source that fails that requirement."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "make_rm_stock_entry",
+     "start": 2143,
+     "end": 2169,
+     "anchors": [
+      "ignore_child_tables",
+      "supplier_warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "make_rm_stock_entry",
+     "start": 2069,
+     "end": 2071,
+     "anchors": [
+      "subcontracting_order",
+      "rm_detail_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-003",
+   "package": "E-CTL-STOCK",
+   "title": "Stock validation order",
+   "kind": "automation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "validate",
+   "statement": "The stock controller runs inherited validation before its own checks. It resets conversion before calculating the stock unit rate.",
+   "conditions": [
+    "The controller validates the document. Duplicate checks run only in draft and inspection runs only for nonreturns."
+   ],
+   "steps": [
+    "In draft, check bundles separately in items, packed items and supplied items.",
+    "Run inspection unless returning goods. Check bundle warehouses and serialized batches, then clean serial values.",
+    "Validate customer supplied goods, reset conversion and set stock unit rates. Validate internal transfer and finally required inventory dimensions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate",
+     "start": 141,
+     "end": 159,
+     "anchors": [
+      "validate_duplicate_serial_and_batch_bundle",
+      "validate_inventory_dimension_mandatory"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-210",
+   "package": "E-CTL-STOCK",
+   "title": "Replace return material by groups",
+   "kind": "state",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingController.set_serial_batch_for_return",
+   "statement": "Append a material copy without default fields per batch and rate group. Set negative group quantity rounded to consumption precision, rate rounded to row rate precision, direct tracking enabled, batch and newline-delimited serials. Remove the original row even when no group fills the request.",
+   "conditions": [
+    "Each allocated batch and rate group yields a row. The original is removed even for an empty group set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.set_serial_batch_for_return",
+     "start": 458,
+     "end": 471,
+     "anchors": [
+      "use_serial_batch_fields",
+      "raw_material_table"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.set_serial_batch_for_return",
+     "start": 443,
+     "end": 445,
+     "anchors": [
+      "consumed_qty",
+      "serial_nos"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-138",
+   "package": "E-CTL-STOCK",
+   "title": "Recover earlier cancellations",
+   "kind": "state",
+   "applies_to": [
+    "Stock Reservation Entry",
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:StockController.set_cancelled_serial_batch_usage",
+   "statement": "Index by row and read only cancelled outward Serial and Batch Entries for those details. Accumulate their serials, batches and quantities on the matching usage. Without candidates perform no query.",
+   "conditions": [
+    "Usage has a cancellation timestamp and belongs to another voucher."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.set_cancelled_serial_batch_usage",
+     "start": 2735,
+     "end": 2758,
+     "anchors": [
+      "set_cancelled_serial_batch_usage",
+      "add_serial_batch_to_usage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-135",
+   "package": "E-CTL-STOCK",
+   "title": "Persist reservation usage",
+   "kind": "state",
+   "applies_to": [
+    "Stock Reservation Entry",
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:StockController.update_stock_reservation_entries",
+   "statement": "For quantity reservations take the lesser of row remainder and open amount on submit or existing usage otherwise. For tracked reservations use the matched working total. Add on submit and subtract otherwise, rounding at the mapped field precision. Persist even zero changes, refresh voucher reserved quantity, status then bin reservation and reduce row remainder by the working total.",
+   "conditions": [
+    "A matching reservation is reached with positive row remainder."
+   ],
+   "steps": [],
+   "formula": "New usage = round(old usage \u00b1 working quantity, field precision).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.update_stock_reservation_entries",
+     "start": 2631,
+     "end": 2642,
+     "anchors": [
+      "get_delivered_serial_batch_for_reservation",
+      "reservation_based_on"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.update_stock_reservation_entries",
+     "start": 2675,
+     "end": 2696,
+     "anchors": [
+      "update_reserved_qty_in_voucher",
+      "update_reserved_stock_in_bin"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-048",
+   "package": "E-CTL-STOCK",
+   "title": "Compare direct fields to an existing bundle",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.validate_serial_nos_and_batches_with_bundle",
+   "statement": "Sort bundle serials as strings and compare their count to the parsed input. With equal counts and different lists, check membership of every stored serial in the input. Without serials, the distinct stored batch list must contain only the entered batch.",
+   "conditions": [
+    "Serial text takes priority over the batch field. With neither, the check passes."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "On unequal counts, a missing stored serial in the input or a batch mismatch, stop and ask for removal of direct values on the identified row and bundle."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Equal counts and membership need not enforce identical duplicate multiplicities."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_serial_nos_and_batches_with_bundle",
+     "start": 948,
+     "end": 987,
+     "anchors": [
+      "validate_serial_nos_and_batches_with_bundle",
+      "serial_and_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-084",
+   "package": "E-CTL-STOCK",
+   "title": "Exclude service rows",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.validate_mandatory_dimensions_in_table",
+   "statement": "For each dimension retrieve mandatory field conditions and validate every row except those with an item code whose cached Item is not stocked. Missing item codes do not grant this exemption. No dimensions means no row checks.",
+   "conditions": [
+    "The first row's child type has mandatory inventory dimensions."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_mandatory_dimensions_in_table",
+     "start": 1718,
+     "end": 1729,
+     "anchors": [
+      "validate_mandatory_dimensions_in_table",
+      "get_mandatory_inventory_dimensions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.is_service_item_row",
+     "start": 1731,
+     "end": 1733,
+     "anchors": [
+      "is_service_item_row",
+      "get_cached_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-390",
+   "package": "E-CTL-STOCK",
+   "title": "Subcontract order status priority",
+   "kind": "state",
+   "applies_to": [
+    "Subcontracting Order",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:SubcontractingController.set_subcontracting_order_status",
+   "statement": "When leaving Closed check the Purchase Order. For submitted orders choose Open first from Draft, then Completed for receipt percentage at least 100, Partially Received for a positive percentage below 100, otherwise evaluate transfer progress. Cancelled documents select Cancelled. Persist changed statuses, release reservations for Closed and update requested quantities. With bin updating enabled also refresh ordered, reserved and Work Order subcontracted quantities.",
+   "conditions": [
+    "An order status refresh is requested. An explicit status overrides automatic selection."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A Closed or On Hold Purchase Order blocks a refresh away from Closed and is identified with its status."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.set_subcontracting_order_status",
+     "start": 1853,
+     "end": 1864,
+     "anchors": [
+      "set_subcontracting_order_status",
+      "__get_subcontract_orders"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.update_status",
+     "start": 423,
+     "end": 450,
+     "anchors": [
+      "update_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/utils.py",
+     "symbol": "check_on_hold_or_closed_status",
+     "start": 127,
+     "end": 138,
+     "anchors": [
+      "check_on_hold_or_closed_status"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-113",
+   "package": "E-CTL-STOCK",
+   "title": "Packed internal sale",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.validate_packed_items",
+   "statement": "Only an empty packing table passes for this invoice. This guard does not apply to other transfer types.",
+   "conditions": [
+    "The document is an internal Sales Invoice."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If packed items exist, refuse the internal transfer and explain that packed goods are excluded."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_packed_items",
+     "start": 2233,
+     "end": 2235,
+     "anchors": [
+      "validate_packed_items",
+      "packed_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_internal_transfer",
+     "start": 2187,
+     "end": 2192,
+     "anchors": [
+      "validate_in_transit_warehouses",
+      "validate_internal_transfer"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-044",
+   "package": "E-CTL-STOCK",
+   "title": "Tracking eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "Stock transactions"
+   ],
+   "trigger": "called-by:StockController.is_serial_batch_item",
+   "statement": "Check that the Item exists, then qualify it if either serial or batch tracking is enabled. An existing item with neither flag returns false.",
+   "conditions": [
+    "Serial or batch tracking qualifies an existing Item."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An absent item stops processing with its unknown code."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The result is cached within the request."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.is_serial_batch_item",
+     "start": 863,
+     "end": 873,
+     "anchors": [
+      "is_serial_batch_item",
+      "has_serial_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-280",
+   "package": "E-CTL-STOCK",
+   "title": "Serial supplied against order",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting transactions"
+   ],
+   "trigger": "called-by:SubcontractingController.__validate_serial_no",
+   "statement": "Union populated bundle serial identifiers with stored identifiers for parsed direct serials. Remove all transferred serials from the set. Duplicate references have no effect.",
+   "conditions": [
+    "The caller has matched a transfer group."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Unknown serials stop consumption with their identifiers and the linked order."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.__validate_serial_no",
+     "start": 1636,
+     "end": 1647,
+     "anchors": [
+      "__validate_serial_no",
+      "__transferred_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  },
+  {
+   "id": "E-CTL-STOCK-170",
+   "package": "E-CTL-STOCK",
+   "title": "Select copied entries",
+   "kind": "state",
+   "applies_to": [
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "called-by:make_bundle_for_material_transfer",
+   "statement": "Append optional second bundle entries without default fields. Remove excluded serials then deduct excluded batch quantities. Only without serial tracking and with a nonzero limit, trim from the requested end. Renumber from one and, only without serial tracking and with a nonzero total, adjust entries to that total.",
+   "conditions": [
+    "Inclusion and exclusions require the corresponding input. Quantity trimming and total adjustment require nonzero requests and no serial tracking."
+   ],
+   "steps": [
+    "Combine bundles, then apply serial and batch exclusions.",
+    "Trim eligible quantities from the selected end.",
+    "Renumber rows and apply any eligible overall total."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "make_bundle_for_material_transfer",
+     "start": 3425,
+     "end": 3443,
+     "anchors": [
+      "keep_entries_up_to_qty",
+      "set_entries_total_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "other"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/controllers/stock_controller.py",
+   "symbol": "repost_required_for_queue",
+   "start": 3076,
+   "end": 3102,
+   "rule_ids": [
+    "E-CTL-STOCK-153"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/subcontracting_controller.py",
+   "symbol": "SubcontractingController.get_qty_taken_back_by_earlier_returns",
+   "start": 278,
+   "end": 311,
+   "rule_ids": [
+    "E-CTL-STOCK-201"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/stock_controller.py",
+   "symbol": "StockController.get_inventory_account_dict",
+   "start": 327,
+   "end": 368,
+   "rule_ids": [
+    "E-CTL-STOCK-013",
+    "E-CTL-STOCK-014"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/stock_controller.py",
+   "symbol": "StockController.update_inventory_dimensions",
+   "start": 1751,
+   "end": 1836,
+   "rule_ids": [
+    "E-CTL-STOCK-086",
+    "E-CTL-STOCK-087",
+    "E-CTL-STOCK-088"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/stock_controller.py",
+   "symbol": "get_stock_ledger_preview",
+   "start": 2964,
+   "end": 3008,
+   "rule_ids": [
+    "E-CTL-STOCK-148"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/subcontracting_inward_controller.py",
+   "symbol": "SubcontractingInwardController.validate_returns",
+   "start": 150,
+   "end": 204,
+   "rule_ids": [
+    "E-CTL-STOCK-326",
+    "E-CTL-STOCK-327",
+    "E-CTL-STOCK-328"
+   ]
+  }
+ ]
+}

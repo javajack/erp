@@ -1,0 +1,42 @@
+{
+ "package": "I-GSTR3B-ISD",
+ "source": "india-compliance",
+ "rules": 369,
+ "by_kind": {
+  "state": 28,
+  "calculation": 66,
+  "defaulting": 45,
+  "validation": 76,
+  "permission": 20,
+  "integration": 26,
+  "report": 64,
+  "posting": 17,
+  "automation": 12,
+  "naming": 4,
+  "data-model": 11
+ },
+ "india_specific": 369,
+ "confidence": {
+  "high": 366,
+  "medium": 3
+ },
+ "dispositions": 2,
+ "by_disposition": {
+  "report-layout": 2
+ },
+ "must_cover_defs": 264,
+ "defs_cited_by_rules": 262,
+ "defs_uncovered": 0,
+ "throw_sites": 90,
+ "throws_uncovered": 0,
+ "doctypes": 8,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.8,
+ "citations": 1052,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}
