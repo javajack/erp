@@ -13,7 +13,7 @@ They extend the specification beyond the finance core. The finance core (ledger,
 
 ## The pages
 
-There are 50 pages with 2363 numbered requirements and gap rows.
+There are 51 pages with 2363 numbered requirements and gap rows.
 
 | Specification | Parts | Size | Built from |
 |---|---:|---|---|
@@ -28,6 +28,7 @@ There are 50 pages with 2363 numbered requirements and gap rows.
 | [Fixed assets and projects](/domain-specs/assets-projects/) | 5 | 157 requirements | Fixed assets; Projects and timesheets |
 | [Gap analysis: ledger, structure, periods, banking](/domain-specs/finance-gap-ledger/) | 1 | 187 gap rows | Finance core pages compared with the accounting packages |
 | [Gap analysis: invoices, journals, payments, pricing](/domain-specs/finance-gap-documents/) | 1 | 116 gap rows | Finance core pages compared with the accounting packages |
+| [Open decisions from the gap analysis](/domain-specs/open-decisions/) | 1 | 14 decisions | Review of the finance core pages after the gap rows were applied |
 
 ## How the pages were made and checked
 

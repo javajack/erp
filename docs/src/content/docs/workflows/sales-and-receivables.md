@@ -23,6 +23,8 @@ Scope: billing a customer and collecting the money. Quotations, orders and deliv
 | Write-off | Bad debt | Dr bad debts, Cr customer; tax relief only where law permits |
 | Recurring invoice template | Subscriptions, rent, retainers | Creates invoices on schedule |
 
+A sales document to another entity of the group is one side of a [mirrored pair](/multi-entity/inter-branch-and-inter-company/#mirrored-documents-1): the customer must be the party that stands for the buying entity, and cancelling either side clears the other side's link and returns the pair to unmatched. [gap GD-A-014]
+
 ## Flow
 
 ~~~mermaid
@@ -73,7 +75,7 @@ flowchart LR
 
 | Capability | Detail |
 |---|---|
-| Credit limit and credit days | Per party and party group; checked at invoice posting; action is warn, require approval or block |
+| Credit limit and credit days | Per party and party group, with an entity fallback for the limit; checked at invoice posting; action is warn, require approval or block. The check covers every invoice except returns and opening invoices, including one raised from an order or delivery [gap GD-B-002]. It measures [credit exposure and overdue amount](#credit-exposure-and-overdue-amount) |
 | Ageing | By due date or bill date, by branch, salesperson or any dimension |
 | Reminders | Schedules before and after due date by e-mail, SMS or WhatsApp with statement and pay link |
 | Promise to pay and disputes | Recorded on the open item; suppress reminders; feed the forecast |
@@ -94,6 +96,8 @@ flowchart LR
 | Gift vouchers and loyalty points | Liability on sale, revenue on redemption or expiry |
 
 Schedules are documents with their own lifecycle, so a change of plan mid-term is an amendment with a visible trail.
+
+Loyalty points stay a liability from sale until redemption or expiry. Booking them as an expense at redemption is allowed only as a documented accounting policy choice of the entity [gap GD-B-008].
 
 ## Sector variations
 
@@ -117,6 +121,162 @@ Schedules are documents with their own lifecycle, so a change of plan mid-term i
 | Chase overdue invoices | Sends scheduled reminders, drafts personal follow-ups, logs promises | Sends templates automatically; drafts custom messages for approval |
 | Flag risky customers | Watches payment drift and registration status | Alerts |
 | Explain a customer's balance | Walks open items and settlements | Read-only |
+
+## Detailed rules
+
+Unless a rule says otherwise, the settings and limits below are changed by an accountant with configuration rights, and each change is dated and audited.
+
+### Pricing and charges
+
+- Price-list lookup, typed discounts and free items are applied on the platform. Automatic pricing rules and promotional schemes are decided by the operational or commerce system that sends the sale. Every invoice line must record the price list, rule or scheme that set its price, with its version [gap GD-A-049]
+- Where a price list has quantity tiers, both bounds of a tier are inclusive. Quantity and bounds, scaled to the line's unit, are rounded to nine decimal places before the test. A blank or zero upper bound means no upper limit [gap GD-C-019]
+- The platform does not calculate freight or shipping charges. They arrive as charge lines, typed or sent by the operational system, and are taxed as stated under [additional charges](#invoice-rules-that-the-platform-must-handle) [gap GD-A-046]
+
+### Price and exchange rate from the order or delivery
+
+An invoice line made from an order or delivery takes its price from that source. The exchange rate is not inherited: the invoice takes the rate for its own date [gap GD-C-015]
+
+An entity setting, off by default, holds the price to the source. When on, each line's rate, less the source rate, is rounded to the rate precision; a difference of a set amount or more either way (default 0.01) is a mismatch. The setting's action is **warn** or **stop**. Stop lists every mismatched line and its source in one refusal, unless the user holds the named override permission. Source rates are shown only to a user who may read the source document. Returns and internal transfers are not checked [gap GD-C-015]
+
+An invoice against an order or delivery is also subject to the [billing ceiling](/workflows/purchases-and-payables/#billing-ceiling-against-orders-and-receipts) [gap GL-C-035]
+
+### Rounding
+
+The rounding method is fixed for each class of amount. It is never taken from a programming library's default, and each class has tests for exact halves [gap GD-B-022] [gap GD-C-001]
+
+| Class of amount | Method |
+|---|---|
+| Line amounts | Half away from zero, to the currency's precision [gap GD-C-001] |
+| Tax components | Half away from zero, at the level (line or document) set by the [tax engine](/core/tax-engine/#rounding-level-and-functional-currency-amounts); a statutory method or unit named by the rule pack takes precedence [gap GD-B-022] |
+| Document total | Half away from zero, to the rounding unit below [gap GD-C-001] |
+| Converted ledger amounts | Half away from zero, to the currency's precision [gap GD-C-001] |
+| Statutory sums in returns and payments | The method and unit in the rule pack in force on the date [gap GD-B-022] |
+
+An exact half rounds away from zero so that a note reverses its invoice exactly [gap GD-B-022]
+
+- The entity sets the rounding unit of the total for each currency and document kind. Where one is set, the rounded total is the amount due, and the basis of the open item; otherwise the grand total is [gap GD-C-002]
+- The difference between the two posts as its own line to the round-off account and cost centre. It is never part of the taxable value or of any tax. Posting is refused if the account or cost centre is not set; an opening invoice needs a separate opening round-off account [gap GD-C-002]
+
+### Payment terms and due dates
+
+- The invoice portions of a terms template must total exactly 100 after the sum is rounded to two decimals. A template with no rows is refused [gap GD-A-027]
+- Two rows with the same payment term, credit days, credit months and due-date basis are refused as duplicates, even if their portions differ. The refusal names the later row [gap GD-A-027]
+- A due date beyond the terms is a permissioned action under the [due date limit](/core/documents/#due-date-limit). The user must record a reason and may attach evidence; both stay in the audit trail of the invoice [gap GL-A-066]
+
+### Credit exposure and overdue amount
+
+The credit limit is taken from the customer, else the customer group, else the entity. A blank or zero limit means no limit. It is tested on every posting of an invoice except a return or an opening invoice [gap GD-C-013]
+
+Exposure is measured in functional currency, including the invoice being posted, and counts nothing twice [gap GD-A-009]
+
+| Part | Amount |
+|---|---|
+| Ledger | The customer's debits less credits on receivable and advance control accounts [gap GD-A-009] |
+| Unbilled orders | For each approved order that is not closed and not fully billed: unbilled percentage × order grand total [gap GD-A-009] |
+| Unbilled deliveries | For each delivery line linked to neither an order nor an invoice: line net × unbilled share of its quantity, after billed and returned quantities, × the delivery's grand total ÷ net total [gap GD-A-009] |
+
+- A customer or group setting may leave open orders out. Orders then count only the delivered, unbilled part: the positive part of (delivered quantity ÷ ordered quantity − billed amount ÷ line amount) × line net × order grand total ÷ net total [gap GD-A-009]
+- Closed or stopped deliveries are left out. Order and delivery data come from the platform or the operational feed [gap GD-A-009]
+- Exposure is rounded to the limit's precision. The limit action applies only when exposure is strictly above the limit; equal passes [gap GD-C-013]
+
+A separate **overdue-amount limit** may be set per customer or customer group. It is off by default. When on, an invoice is refused if the customer's overdue amount, as defined for [instalments](/core/open-items/#instalments-and-overdue), is strictly above the limit. A zero limit is no limit. Only a user with its own override permission may proceed. Returns and opening invoices are not checked. The refusal shows the customer, the overdue amount and the limit [gap GD-A-010]
+
+### Overdue charges
+
+- Each overdue charge must record the instalments and the days it covers, what has been collected and which later notice superseded it (see [reminder notices](/core/open-items/#reminder-notices)). The same instalment and days must never be charged twice [gap GD-A-012]
+- Overdue interest and fees are raised as a debit note, with their tax, and not booked only when collected; `J169` is used only for a fee approved and collected together, with no earlier accrual [gap GD-B-011]
+
+### Bulk write-off
+
+- The user selects posted receivables (or payables) with an open balance, optionally up to an amount; a balance equal to the ceiling is included. The preview lists party, bill, balance and account, and marks disputed or held items [gap GD-A-056]
+- The run needs approval by a person other than its preparer. It posts one line per bill, with party and bill reference, against the write-off account and cost centre. A foreign-currency bill is written off at the rate it is carried at, with both currency amounts. An empty selection is refused [gap GD-A-056]
+
+### Payment requests and links
+
+A payment request is a record against an order or invoice, behind a payment link or QR code [gap GD-A-023]
+
+| Aspect | Rule |
+|---|---|
+| Ceiling | Outstanding of the other live requests on the same reference plus the new amount, rounded to currency precision, must not exceed what is still payable. Equal passes; nothing payable is refused [gap GD-A-023] |
+| States | Draft, requested, initiated, partly paid, paid, expired, cancelled, failed. A draft for the same reference is reused, not duplicated [gap GD-A-023] |
+| Expiry | Each request has an expiry date (configurable default) after which it can no longer be paid [gap GD-A-023] |
+| Partial payment | The request stays open for the rest and only the rest may be collected [gap GD-A-023] |
+| Resend | Refused once initiated or paid [gap GD-A-023] |
+| Callback | Only a success status creates a receipt, once. A repeated callback does nothing [gap GD-A-023] |
+| Late callback | For a cancelled or expired request it must not settle the request. Money actually received is recorded as an on-account receipt with a task to review it [gap GD-A-023] |
+
+### Tax and charge lines on receipts and payments
+
+A receipt or payment may carry ordered tax and charge rows, for example bank charges, tax on an advance or an amount deducted at source. Statutory rates come from the tax engine, never typed [gap GD-A-019]
+
+- Each row names an account, **add** or **deduct**, and a basis: a percentage of the payment amount, of an earlier row's amount or of an earlier row's running total, or a fixed amount. The first row cannot refer to an earlier one, and a missing or later reference is refused. Each running total is the previous one plus the signed row, rounded to currency precision [gap GD-A-019]
+- Each row states whether it is **inside** the amount paid [gap GD-A-019]
+
+| Row | Bank or cash movement | Party settled for |
+|---|---|---|
+| Outside | Payment amount plus additions, less deductions [gap GD-A-019] | Payment amount [gap GD-A-019] |
+| Inside | Payment amount [gap GD-A-019] | Payment amount less additions, plus deductions [gap GD-A-019] |
+
+- For inside percentage rows the base is the payment amount ÷ (1 + the sum of the rows' signed fractions of the base). An inside fixed amount is not part of that division. Base and rows must add back to the amount exactly; any residue is an explicit round-off line [gap GD-A-019]
+- On money paid out, an addition debits the row's account and a deduction credits it; on money received the sides are reversed. The account must be in functional currency, or the posting is refused, naming the account [gap GD-A-019]
+
+### Bulk allocation runs
+
+Automatic allocation of many receipts or payments runs as described under [scheduled matching](/core/open-items/#scheduled-matching), and also: [gap GD-A-022]
+
+- The run has a record with its filters and each batch's result. A batch commits or rolls back as a whole. A failure leaves earlier batches posted and marks the run partly done, or failed if none succeeded, with the error [gap GD-A-022]
+- Each batch re-reads current balances and is refused if an allocation now exceeds one [gap GD-A-022]
+- Resume processes only batches not done. Cancel stops the run before its next batch, and a later step never overwrites the cancelled status [gap GD-A-022]
+- While a run is queued, running or paused for a party and control account, manual allocation for them is refused, with a link to the run [gap GD-A-022]
+
+### Advance balance on an order
+
+For each sales order or contract the platform must keep a derived advance balance: advances linked to it, less those since applied to invoices, refunded or released. It is recalculated from settlement records after every change and never typed [gap GD-A-025]
+
+### Billable time
+
+Time to be billed arrives as an external feed of approved, billable entries: project, customer (may be blank), start and end, hours, amount and currency [gap GD-A-013]
+
+- Each entry can be billed once. The same entry twice on an invoice, or one already linked to another invoice, is refused, naming the invoice [gap GD-A-013]
+- An entry for a different customer, or not approved, is refused [gap GD-A-013]
+- An amount in another currency is converted at the rate for the invoice date; with no rate the invoice is refused [gap GD-A-013]
+- Cancelling the invoice frees its entries. A linked credit note returns the link to the original invoice [gap GD-A-013]
+
+### Returns and credit notes
+
+These also apply to supplier debit notes.
+
+- Each original line keeps a returnable quantity and value: the original less all posted returns and credits against it, in the stock unit. A note for more is refused. Cancelling a note restores what it used [gap GD-A-042]
+- A note is built from the original lines with only the remaining quantity. A consolidated counter sale that includes its payments is not credited directly [gap GD-A-042]
+- A note takes rate, place of supply and tax components from the original lines. Pricing rules are not applied again and no advance is carried over. Fixed charges and the document discount carry over with the sign reversed. Tax reversed is capped at the original tax less earlier notes [gap GD-C-023]
+
+### Refunds
+
+- A refund must not exceed the unrefunded, unapplied balance of the credit it pays back, counting every earlier refund [gap GD-A-044]
+- On a return, money refunded plus any write-off must not exceed the return's total (rounded total where used), beyond one tenth of the smallest currency unit [gap GD-A-044]
+- Each refund records its tender and the original receipt. It is proposed in the original tender, net of change already given, taking change from cash first [gap GD-A-044]
+
+### Deferred revenue after returns
+
+Before each release, the amount left to recognise on a line is its net less returns (not below zero), less what is already recognised. Recognised includes posted entries and pending recognition journals that are not cancelled. This is computed in both document and functional currency, with the original invoice locked while returns are read [gap GL-A-087]
+
+A credit note line reduces deferred revenue only while nothing has been recognised on the original line. After that it posts against revenue, and the schedule's remaining amount falls by the returned net [gap GL-A-087]
+
+### Coupons
+
+Redemptions are an append-only ledger of uses, each tied to its document. The [posting engine](/core/posting-engine/) enforces the use limit [gap GD-A-050]
+
+- A coupon is valid from its start to its end date, both inclusive, tested against the day of use, not the posting date. A blank or zero use limit is no limit. A gift-card coupon is issued to one customer and is refused for any other [gap GD-A-050]
+- One use is counted when the order or invoice posts and given back when it is cancelled. Returns, debit notes, consolidated invoices and invoices drawn wholly from an order that already used the same coupon for the same customer count nothing [gap GD-A-050]
+
+### Loyalty points
+
+Points are kept in an append-only ledger per customer and programme: earn, redeem, expire and reverse [gap GD-A-051]
+
+- A posted sale that is not a return earns points while the programme is in force (both dates inclusive). Points = (grand total less value redeemed less linked returns) ÷ the tier's amount per point, truncated to a whole number. The entry records its tier and expiry date; no duration means no expiry [gap GD-A-051]
+- Redemption draws on unexpired points, earliest expiry first, and is refused if they are not enough. It posts the value against the customer receivable and the redemption account: the loyalty liability account, or an expense account only under the [documented policy choice](#revenue-timing) [gap GD-A-051]
+- A linked return or its cancellation reverses the original earning and records it afresh. Cancelling a sale is refused once its points are redeemed [gap GD-A-051]
+- A redemption is tested as of its date and against every later use. One that would leave a later redemption uncovered, such as a back-dated one, is refused. The same guard applies to every expiring balance, such as vouchers [gap GD-C-024]
 
 ## Scenario catalogue
 

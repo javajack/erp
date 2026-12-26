@@ -191,21 +191,14 @@ Merging is a setting, on by default. With it off, step 3 is skipped. A reversal 
 
 ### Exchange rates
 
-When a rate is needed and the document does not fix one, the engine must take it from the rate table for the required rate type, using the document date, or the posting date if there is none [gap GL-A-012]
-
-1. Same currency: the rate is 1.
-2. The latest rate for the pair dated on or before that date.
-3. Otherwise the reciprocal of the latest rate for the reverse pair, on the same terms.
-4. Otherwise refuse, naming both currencies and the date and asking for a rate.
-
-A zero or negative rate is refused. A setting may limit the age of a rate to a number of days: the rate date must then be later than the document date minus that number. By default there is no limit. External rate feeds only load the table and are never called during posting. Group reporting amounts are not converted at posting. [gap GL-A-012]
+When a rate is needed and the document does not fix one, the engine must find it for the required rate type, using the document date, or the posting date if there is none. Between equal currencies the rate is 1. Otherwise the lookup order, rate side, maximum age and fallbacks are those of [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate). If nothing answers, the engine must refuse, naming both currencies and the date and asking for a rate. A zero or negative rate is refused. Group reporting amounts are not converted at posting. [gap GL-A-012]
 
 ### Reverse-and-repost
 
 - Reverse-and-repost must obey every current control (period locks, disabled accounts, dimension rules and budget checks), testing each document separately when requested and again when run. The reversal and the new journal both carry the original posting date [gap GL-A-022]
 - It must be refused for a document with a deferred revenue or expense schedule, or any other recognition schedule, unless the schedule's recognition journals are reversed with it [gap GD-A-006]
 - Document lines must keep a stable identifier across versions, and changes are detected by that identifier, never by row position, so added, removed and moved lines are all seen [gap GD-C-026]
-- A bulk run must take from 1 to a configured maximum of documents (default 50), each posted, listed once and of a type allowed by a setting (default: sales invoices, purchase bills, payments and journals). Only a user holding the repost permission may start it [gap GL-A-021]
+- A bulk run must take from 1 to a configured maximum of documents (default 50), each posted, listed once and of a type that [may be reposted](/core/documents/#correcting-the-coding-of-a-posted-document) (an entity setting). Only a user holding the repost permission may start it [gap GL-A-021]
 
 | Item outcome | Meaning |
 |---|---|

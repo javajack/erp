@@ -34,6 +34,10 @@ These are decision tables in the rules engine, so they are effective-dated and e
 
 A dimension value on a line must be a leaf value available to the posting entity. A group value, or a value belonging to another entity, is refused, naming the value. A reversal repeats the original values and is not tested again. [gap GL-A-002]
 
+Required-by-account has two separate switches per dimension and entity: mandatory on profit and loss accounts, and mandatory on balance sheet accounts. [gap GL-A-052]
+
+An account may also carry an allow list or a deny list of values for a dimension. A blank mandatory value is refused before the list is tested. The refusals are in [dimension checks](/core/ledger-kernel/#dimension-checks-k8). [gap GL-A-008]
+
 ### Cost allocation
 
 Shared costs are spread by **allocation rules**: source (accounts and dimensions), basis (fixed percentages, revenue, headcount, floor area, a statistical account), targets, and frequency. A run produces a journal in the management layer or the statutory layer as chosen, and can be reversed and rerun.
@@ -77,7 +81,7 @@ The ledger is accrual. A **cash-basis view** is derived for entities that report
 | Functional currency | The entity's books |
 | Group reporting currency | Computed at consolidation from functional amounts and translation rates |
 
-Rates come from a rate table with types (bank, customs-notified, month-end, custom) and dates. Realised differences post when an open item settles; unrealised differences post at period end by a revaluation run and can reverse on the first day of the next period by configured policy. Whether to reverse is an entity setting: when on, a linked reversal journal is dated the first day of the next period; when off, the next run measures from the revalued amount. The setting is changed by an accountant with configuration rights, and the change is dated and audited. [gap GL-B-016]
+Rates come from a rate table with types (bank, customs-notified, month-end, custom) and dates. Realised differences post when an open item settles; unrealised differences post at period end by a revaluation run. Whether that run's journal reverses on the first day of the next period is an entity setting: when on, a linked reversal journal is dated the first day of the next period; when off, the next run measures from the revalued amount. The setting is changed by an accountant with configuration rights, and the change is dated and audited. [gap GL-B-016]
 
 A rate must be greater than zero. It is exactly 1 when the transaction currency is the functional currency; in any other case a missing, zero or negative rate refuses the posting. [gap GL-C-030]
 
@@ -127,14 +131,14 @@ The first posted receivable or payable line of a party in an entity fixes the pa
 
 ### Period-end revaluation
 
-**What is revalued.** Posting accounts of type asset, liability or equity, other than inventory, whose currency is not the functional currency, grouped by account and party, from statutory-layer lines up to and including the run date. For each, the current rate is the functional balance ÷ the foreign balance, and the gain or loss is (foreign balance × rate on the run date, rounded) less (functional balance, rounded). Rows with no gain or loss are left out; with none left, no journal is made. [gap GL-A-080]
+**What is revalued.** Posting accounts of type asset, liability or equity, other than inventory, whose currency is not the functional currency, grouped by account and party, from statutory-layer lines up to and including the run date. For each, the carrying rate is the functional balance ÷ the foreign balance, and the gain or loss is (foreign balance × rate on the run date, rounded) less (functional balance, rounded). Rows with no gain or loss are left out; with none left, no journal is made. [gap GL-A-080]
 
 - A rounding allowance from 0 up to but below 1 (default 0) treats balances at or below it as zero.
-- **One side zero.** Where only one of the two balances is zero, the other is cleared in a separate journal: a leftover functional amount goes to gain or loss; leftover foreign units are removed with no functional amount.
-- Each line keeps its party and is offset against the unrealised exchange difference account. The run is refused if that account is not set.
+- **One side zero.** Where only one of the two balances is zero, the other is cleared in a separate journal: a leftover functional amount is a realised difference, cleared to the realised exchange difference account and never auto-reversed; leftover foreign units are removed with no functional amount.
+- Each line keeps its party. Apart from that realised clearance, it is offset against the unrealised exchange difference account, and the run is refused if that account is not set.
 - The posting engine must have a revaluation event for a gain as well as for a loss.
 
-**Running it.** An entity may run revaluation by hand or on a daily or monthly schedule (schedule off by default). A scheduled run uses the day it runs. Its journals stay drafts for approval unless automatic posting is on (off by default). There is one run per entity and date: a repeat returns the existing one. A failure is reported as a task and leaves no half-posted journal. These settings are changed by an accountant with configuration rights, and changes are dated and audited. [gap GL-A-081]
+**Running it.** An entity may run revaluation by hand or on a daily or monthly schedule (schedule off by default). A scheduled run uses the day it runs. Its journals stay drafts for approval unless automatic posting is on (off by default). There is one live run per entity and date: a repeat returns the existing one, and a redo follows [revaluation runs](/workflows/journals-and-adjustments/#revaluation-runs). A failure is reported as a task and leaves no half-posted journal. These settings are changed by an accountant with configuration rights, and changes are dated and audited. [gap GL-A-081]
 
 ## Requirements
 

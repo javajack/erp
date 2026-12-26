@@ -40,7 +40,7 @@ flowchart TD
 | Thresholds differ in kind | Per-transaction, per-year aggregate, "exceeds" versus "at least", and rules that tax only the excess over a limit. Each row declares its own test; there is no universal comparison |
 | Crossing mid-year | When an aggregate threshold is crossed, the rule states whether tax applies to the whole year-to-date amount or only going forward; the engine computes catch-up deduction on the crossing transaction |
 | Overlapping categories | Apply each overlap rule. For covered tours, collection is excluded if the buyer is liable to deduct and has deducted (`02-083`) |
-| Lower or nil deduction certificates | Stored with validity dates, rate and amount limit (`02-109`, `02-112`, `02-289`); the limit is consumed per payment under concurrency control |
+| Lower or nil deduction certificates | Stored with validity dates, rate and amount limit (`02-109`, `02-112`, `02-289`); the limit is consumed per payment |
 | Invalid or missing tax identity | Check PAN at the deduction event, including earlier credit. Apply higher rates subject to exceptions (`02-020`, `02-113`, `02-114`) |
 | Non-residents | Treaty rate needs residency evidence on file; otherwise domestic rate; gross-up when the contract is net of tax |
 | Goods purchases and specified sales | Qualifying buyers withhold on excess purchases. General seller collection ended from April 2025. Test specified §394 sales separately (`02-043`, `02-147`, `02-263`) |
@@ -51,9 +51,6 @@ flowchart TD
 Where inputs conflict or a rule cannot be decided, the result is **unresolved** and routed to a person. The engine never guesses a category.
 
 An advance must pass the same threshold test as a bill, using the party's history. It must not be withheld merely because it is an advance. [gap GD-B-014]
-
-Certificate capacity must stay under concurrency control, so two documents cannot use the same capacity. Overlapping certificates are refused (see [Detailed rules](#detailed-rules)), so at most one certificate applies. If imported data shows more than one, the result is **unresolved**. [gap GD-B-015]
-
 ## Ledgers and lifecycle
 
 ~~~mermaid
@@ -147,6 +144,7 @@ The withholding ledger is append-only. Each record links the document that bore 
 - The platform must refuse a certificate that shares any day with another for the same deductor, payee (by tax identity) and category.
 - Once a posted deduction refers to a certificate, its deductor, payee, tax identity, category, rate and dates are frozen. The limit may change, as a new dated and audited version. A used certificate cannot be deleted.
 - Unused capacity = limit less taxable amounts already covered by the certificate. With none left, the normal rate applies. An amount above the capacity is split: the covered part at the certificate rate, the rest at the normal rate. [gap GD-A-053]
+- Certificate capacity must stay under concurrency control, so two documents cannot use the same capacity. Because overlapping certificates are refused, at most one certificate applies; if imported data shows more than one, the result is **unresolved**. [gap GD-B-015]
 
 ## Worked scenarios
 

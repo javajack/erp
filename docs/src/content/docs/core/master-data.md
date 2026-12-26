@@ -123,15 +123,17 @@ A supplier may be put on hold with a scope and an optional release date. A user 
 
 A hold with no release date stays until removed. A hold with one stops applying on that date. Returns are exempt. A journal counts as a supplier payment when at least one line is a net credit to a bank or cash account; every supplier with a net debit line in it is then tested. The refusal names the supplier. [gap GL-A-050]
 
+A hold that refuses payments must carry a reason. It applies on every outgoing payment path (proposals, payments, batches, bank release, paid-at-entry bills and journals) and never refuses money received from the supplier. [gap GD-A-003]
+
 ### Control accounts per party and party merge
 
-- A control or advance account set on a party or party group must be an active leaf account of that entity, with the sub-type the party role requires. If the party already has ledger lines in the entity, the account's currency must equal theirs. A posting in any other currency is refused, naming the party, entity and currency. [gap GL-A-037]
+- A control or advance account set on a party or party group must be an active leaf account of that entity, with the sub-type the party role requires. If the party already has ledger lines in the entity, the account's currency must equal theirs. A posting in any other currency is refused, naming the party, entity and currency. Both currency tests give way where the entity allows [several currencies per party](/core/dimensions-and-books/#one-currency-per-party). [gap GL-A-037]
 - Merging two parties must be refused if, in any entity, both have ledger history and the currencies differ. The refusal names both parties and the entity. [gap GL-A-037]
 
 ### Account currency and account merge
 
 - An account's currency must not change once it has any posted line. [gap GL-A-044]
-- Two accounts may be merged only if all of these match: chart, type, currency, group or leaf, and, for leaf accounts, sub-type. The user needs write permission on both. Where the surviving account is restricted to one balance side, the combined balance must be zero or on that side. An account must not be merged into its own descendant; a parent group merged into a descendant first moves the descendant up. The merge is refused if the ledger has taken a posting within a configurable quiet period (default five minutes). Posted lines must not be rewritten: the source account is closed with a link to the survivor, balances and reports roll up to the survivor, and later entries, including reversals, post to the survivor. [gap GL-A-048]
+- Two accounts may be merged only if all of these match: chart, type, currency, group or leaf, and, for leaf accounts, sub-type. The user needs write permission on both. Where the surviving account is restricted to one balance side, the combined balance must be zero or on that side. Merging an account into its own descendant is refused, except that when the merged account is a group above the survivor, the survivor first moves up to that group's parent. The merge is refused if the ledger has taken a posting within a configurable quiet period (default five minutes). Posted lines must not be rewritten: the source account is closed with a link to the survivor, balances and reports roll up to the survivor, and later entries, including reversals, post to the survivor. [gap GL-A-048]
 
 ### Payment terms and due dates
 
@@ -145,6 +147,7 @@ Each term row holds an invoice portion, a due-date basis and, optionally, a disc
 
 - A computed due date earlier than the base date must be raised to the base date. [gap GL-A-065]
 - A discount deadline uses the same three bases. A row with no discount has no deadline. A deadline later than the instalment's due date is refused. Due dates must not repeat within one schedule. [gap GL-A-067]
+- A terms template is refused if it has no rows, if its invoice portions do not total exactly 100 after the sum is rounded to two decimals, or if two rows have the same payment term, credit days, credit months and due-date basis, even with different portions; the refusal names the later row. [gap GD-A-027]
 - Instalment amounts must add up exactly, in both document and functional currency, to the amount the terms cover: the amount payable less write-off and less advances applied on the document. A schedule that does not is refused, however small the difference. [gap GL-A-064] [gap GL-C-041]
 - Each instalment is its portion of that amount, rounded to the currency's precision; the last takes the rounding residue. [gap GL-C-040]
 - Each instalment date is computed on its own from the base date; offsets of successive rows are not added together. Where payment terms apply, the latest allowed due date for a hand-entered date is the latest of those instalment dates. A date before the base date is refused. A later date than the latest allowed is refused unless the user holds the credit controller role, who sees the number of days in excess. [gap GL-C-039]

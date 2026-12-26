@@ -67,7 +67,7 @@ When an entire Act is replaced and every section renumbered, transactions, maste
 
 ## The rules engine
 
-One engine evaluates all decision tables. Here PAN turnover must exceed ₹5 crore in any preceding financial year from 2017–18. Covered exports pass the buyer test (`01-076`, `01-084`).
+One engine evaluates all decision tables. Here PAN turnover must exceed the threshold held as `in.gst.einvoice_threshold` in any preceding financial year from 2017–18. Covered exports pass the buyer test (`01-076`, `01-084`).
 
 ~~~yaml
 table: in.gst.einvoice_applicability
@@ -141,6 +141,13 @@ flowchart LR
 | Overrides | At extension points; tested against pack tests on every pack update |
 | Interpretation choices | Where the law allows options (for example, rounding, a valuation method), the pack exposes a setting with the default most businesses use |
 | Pinning | A tenant may not stay on an expired statutory version; pinning is limited to the notice window |
+
+## Detailed rules
+
+### Whole-rupee GST amounts
+
+- The India pack must offer whole-rupee rounding of GST as an entity setting, changed by the entity's finance administrator, dated and audited. The pack names the default and the tie rule as dated parameters. [gap GL-C-032]
+- When on, the amount on each GST tax account is rounded to whole rupees, on the document and again after conversion to functional currency. It applies only to documents in rupees (no exchange rate, or a rate of 1) of an entity in India; other documents use currency precision. [gap GL-C-032]
 
 ## Requirements
 

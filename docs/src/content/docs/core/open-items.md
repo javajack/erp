@@ -51,8 +51,7 @@ A settlement produces a journal only when matching itself has an accounting effe
 
 Settlements can be undone (un-allocated) while the period is open; the undo is itself recorded.
 
-- A settlement and its undo must be separate appended records that never rewrite each other or a posted line. [gap GL-B-015]
-- An undo must reverse any journal the settlement posted, and must never clear or redirect links on posted rows. [gap GD-B-007]
+- A settlement and its undo must be separate appended records that never rewrite each other or a posted line, and links on posted rows are never cleared or redirected. An undo must reverse any journal the settlement posted. [gap GL-B-015] [gap GD-B-007]
 - Every settlement and undo must record its effective date, the time it was recorded and who made it. This includes later allocation of money already received or paid, and later application of a credit or debit note, which follow the same rules as any other settlement. [gap GD-A-021]
 - Reversing a journal must undo, in the same transaction, every settlement of the open items that journal created or settled. The counterpart items reopen, and the undo takes the reversal date. [gap GL-A-016]
 - A settlement dated in a closed or locked period must not be un-allocated on its own. When a document whose item was settled there is reversed, the reversal and the undo are dated in an open period, so balances as at any date in the closed period do not change. [gap GL-B-014]
@@ -104,7 +103,7 @@ These map directly onto the bill-wise practice accountants already use, so migra
 
 - At posting, the open balance of an invoice must be: amount payable (the rounded total, or the grand total where there is no rounding), less advances applied, less write-off, less money tendered with the invoice, plus change returned. It is computed in the document currency when the party account is kept in that currency, and otherwise in the functional currency from the rounded functional total. It is rounded to that currency's precision and is not floored at zero: a negative result is credit owed to the party. [gap GD-C-005]
 - Tenders in the document currency are converted at the document rate. Change arises only on a sale that is not a return, when tenders plus write-off exceed the amount payable, and needs a change account. [gap GD-C-005]
-- The balance and status of an item must be derived again from the settlement records after every settlement or undo, and never typed in. The status is the first that applies: overdue; partly paid (balance above zero and below the original); unpaid (balance equals the original); paid (no balance). An invoice also shows that a credit or debit note has been issued against it, and a note shows that it is a return. [gap GL-A-072]
+- The balance and status of an item must be derived again from the settlement records after every settlement or undo, and never typed in. An invoice or bill, including a credit or debit note, takes the [settlement status](/core/documents/#settlement-status-of-invoices) defined for documents. Any other item takes the first that applies: overdue; partly paid (balance above zero and below the original); unpaid (balance equals the original); paid (no balance). [gap GL-A-072]
 - Some documents create no open item of their own: an invoice where the entity is its own counterparty (an internal transfer), which must not post to a trade control account; and a linked return set to reduce its invoice, whose amount settles that invoice in the same transaction up to the open balance. [gap GL-C-038]
 - The advance status of a sales or purchase order must be derived, not typed. The amount paid is the larger of the advances settled against the order and the amount paid on its payment requests; the two are not added. With nothing paid, a sales order shows not requested or requested, and a purchase order not initiated or initiated. Otherwise it is partly paid, or fully paid once the paid amount, rounded to the currency's precision, reaches the order total. [gap GL-C-047]
 
@@ -124,9 +123,8 @@ Any other pair must be refused, with a message that lists the allowed choices. [
 ### Allocation limits
 
 - Every settlement request must carry the balance version of each source and target item that it was computed from. If any has changed, the whole request is refused as stale and the user must fetch the items again. [gap GD-A-007]
-- The source must be re-read inside the posting transaction. An allocation that is negative before rounding is refused first. Then allocation and unallocated balance are both rounded to the currency's configured precision; a larger allocation is refused and an equal one passes. [gap GL-A-074] [gap GL-C-048]
 - Over-allocation must be refused at three levels, naming the row and the limit: per target document, adding all rows of one request against it; per instalment; and per payment request, where a row linked to a request must not exceed the request's balance. [gap GD-A-020]
-- A later allocation takes from the source's unallocated balance. The remainder, rounded to the currency's precision, must not be negative; the refusal shows the attempted and available amounts. A source with no remainder closes and is not deleted. [gap GL-C-049]
+- A later allocation takes from the source's unallocated balance. The source must be re-read inside the posting transaction. An allocation that is negative before rounding is refused first. Then the allocation and the unallocated balance are both rounded to the currency's configured precision; a larger allocation is refused, showing the attempted and available amounts, and an equal one passes. A source with no remainder closes and is not deleted. [gap GL-A-074] [gap GL-C-048] [gap GL-C-049]
 - A part allocation of a foreign-currency item takes functional value equal to the allocated amount times the item's rate, rounded to functional precision. The remainder keeps the original functional value less that. The last allocation takes all that remains, so the parts always add up to the original. [gap GL-C-046]
 
 ### Unallocated amount and difference on a payment
@@ -147,7 +145,7 @@ Any other pair must be refused, with a message that lists the allowed choices. [
 
 - When a foreign-currency advance is applied to an invoice, the realised difference for each allocation is: round(allocation × advance rate) less round(allocation × invoice rate), in functional currency. It applies only when the invoice is in a foreign currency and the party account is kept in that currency, and the two rates differ. A positive result is a gain on a receivable and a loss on a payable. [gap GL-C-044]
 - A difference journal must belong to the settlement that caused it. It is posted once per settlement and reversed whenever that settlement is undone or its source is reversed. [gap GD-A-031]
-- Setting a credit or debit note against its invoice is a settlement. Where the two rates differ, it posts its own exchange difference journal, dated on the chosen gain or loss date. Undoing the settlement reverses that journal through the recorded link, never by searching for journals that look alike. It is refused if the note no longer has the balance to be allocated. [gap GL-A-079]
+- Setting a credit or debit note against its invoice is a settlement. Where the two rates differ, it posts its own exchange difference journal, dated as the entity's [setting for the date of an exchange difference journal](/core/configuration-model/#settings-that-affect-money) says. Undoing the settlement reverses that journal through the recorded link, never by searching for journals that look alike. It is refused if the note no longer has the balance to be allocated. [gap GL-A-079]
 
 ### Effective date of a settlement
 

@@ -70,7 +70,7 @@ The kernel enforces these in the database transaction, not in application code a
 | K3 | Posted journals and lines are never updated or deleted | No update or delete privilege on ledger tables; hash chain |
 | K4 | Corrections are a reversal journal plus a new journal, both linked | API offers only `reverse` |
 | K5 | A closed or locked period accepts no journal in the locked layers | Period table checked in the transaction |
-| K6 | Control accounts accept lines only from their sub-ledger documents and always carry a party. No journal type is exempt from the party rule, including reversals, reposts, closing journals and opening balances [gap GL-C-003] | Account attribute checked on insert |
+| K6 | Control accounts accept lines only from their sub-ledger documents and always carry a party. No journal type is exempt from the party rule, including reversals, reposts, closing journals and opening balances [gap GL-C-003]. A [manual journal](/workflows/journals-and-adjustments/#manual-journal) line on a receivable or payable control account, allowed only with the special permission and carrying a party and bill reference, is a sub-ledger entry for this rule [gap GD-B-018] | Account attribute checked on insert |
 | K7 | Tax accounts always carry a registration | Account attribute checked on insert |
 | K8 | Dimension requirements of the account are met (for example, expense accounts need a cost centre where the entity says so) | Rule evaluated on insert |
 | K9 | One idempotency key yields one journal; a repeat returns the original | Unique index |
@@ -145,7 +145,7 @@ Every setting named below is changed by the entity's finance administrator, and 
 
 ### What a journal must contain
 
-- Every journal must carry its legal entity, posting date and source, and every line an account, a side and an amount. A line whose functional amount is zero after rounding must be refused, naming the source document and account; an exchange difference line passes because its functional amount is not zero, even when its transaction amount is [gap GL-A-001]
+- Every journal must carry its legal entity, posting date and source, and every line an account, a side and an amount. A line whose functional amount is zero after rounding must be refused, naming the source document and account; an exchange difference line passes because its functional amount is not zero, even when its transaction amount is. The posting engine drops zero lines when it [normalises](/core/posting-engine/#canonical-journal) a journal, and the kernel refuses any that still reaches it [gap GL-A-001]
 - A journal must have at least two lines. A single line must be refused with an error that asks for the account selection to be checked [gap GL-A-009]
 
 ### Dimension checks (K8)
@@ -167,20 +167,18 @@ Reversals and the year-end closing journal carry the dimension values of the lin
 - The decimal places of each currency (its minor units) must come from platform reference data, never from a user's or entity's number format. A currency without them cannot be posted [gap GL-C-006]
 - Each amount must be rounded to the minor units of its currency before lines are summed. Balance checks and balance queries add the stored amounts and never round a column total into agreement [gap GL-C-007]
 - A missing or non-numeric amount must be refused. It is never read as zero [gap GL-C-008]
-- Every account has an account currency, the functional currency unless set otherwise. For events posted by rules it must be the functional or the document's transaction currency, and any other is refused, naming the account and the allowed currencies. Manual journals, payments, own-account transfers and closing journals may use a third currency. A line with a party must use the account currency already used for that party in the entity's posted lines [gap GL-C-004]
+- Every account has an account currency, the functional currency unless set otherwise. For events posted by rules it must be the functional or the document's transaction currency, and any other is refused, naming the account and the allowed currencies. Manual journals, payments, own-account transfers and closing journals may use a third currency. A line with a party must use the account currency already used for that party in the entity's posted lines, unless the entity allows [several currencies per party](/core/dimensions-and-books/#one-currency-per-party) [gap GL-C-004]
 - An account amount that is not supplied equals the functional amount when the account currency is functional, and the transaction amount when it is the transaction currency. Otherwise it is the functional amount divided by the account currency's rate, rounded to that currency's minor units (not a fixed two places). With no rate the line is refused; a supplied non-zero amount is kept [gap GL-C-005]
 - The kernel refuses any imbalance, however small: the producing rule must emit an explicit round-off line that states its reason [gap GD-B-003]
 
 ### Reversal
 
-- A reversal copies every stored line with debit and credit exchanged, keeping the functional, transaction and account amounts, rate, party, branch, registration, dimensions, tax reference and open item. Its posting date is today unless the request gives another date, and its period follows that date [gap GL-A-015]
-- A reversal must be built from the stored lines of the original journal, never rebuilt from the document or the current rules, and no history is purged before a repost [gap GL-B-005]
-- Every posted line, including tax lines such as tax adjusted on an advance, must get its reversing line, even if the document or its rules have changed since [gap GD-C-022]
-- A partial reversal must name the lines it reverses by identifier, never select them by matching field values, and the named lines must balance on their own under K1 and K2 [gap GL-B-004]
+- A reversal copies every stored line with debit and credit exchanged, keeping the functional, transaction and account amounts, rate, party, branch, registration, dimensions, tax reference and open item. Its posting date is today unless the request gives another date, and its period follows that date. An account [merged](/core/master-data/#account-currency-and-account-merge) since the original posting is replaced by its survivor [gap GL-A-015]
+- A reversal must be built from the stored lines of the original journal, never rebuilt from the document or the current rules. Every posted line, including tax lines such as tax adjusted on an advance, must get its reversing line, even if the document or its rules have changed since, and no history is purged before a repost [gap GL-B-005] [gap GD-C-022]
+- A partial reversal, which only an operation on the [source document](/core/documents/#lifecycle) may ask for, must name the lines it reverses by identifier, never select them by matching field values, and the named lines must balance on their own under K1 and K2 [gap GL-B-004]
 - Each line can be reversed only once. A repeated request returns the existing reversal, a different request for an already reversed line is refused, and reversal never picks up earlier reversing lines of the same document [gap GL-C-011]
 - A journal that the platform derives from a document or settlement, such as a realised exchange difference, must record that source. Cancelling the source reverses its derived journals in the same transaction; undoing one allocation reverses only the journals derived from that pair [gap GL-A-083]
-- Cancellation never marks or edits original lines, and there is no mode or option that changes or deletes ledger rows along with their document [gap GL-B-003]
-- No setting, role or job may purge a posted or cancelled voucher, its number or its journals [gap GD-B-005]
+- Cancellation never marks or edits original lines. No mode, option, setting, role or job may change or delete ledger rows along with their document, or purge a posted or cancelled voucher, its number or its journals [gap GL-B-003] [gap GD-B-005]
 
 ### Period locks (K5)
 
@@ -197,7 +195,7 @@ Reversals and the year-end closing journal carry the dimension values of the lin
 - A lock covers its start and end dates, both inclusive. A year-end close covers every date up to and including its end date, so the first open date is the next day [gap GL-C-012]
 - A lock over a date range must start on or before it ends, must not end after the current date, and must not overlap another active lock of the same entity, layer and scope. Every check tests the journal's posting date, and each event schema states which document date becomes it (for example, the available-for-use date for capitalising an asset) [gap GL-A-028]
 - A range of one day is valid, and two ranges that share a start or end date overlap [gap GL-C-015]
-- After a year-end close, no journal may be dated on or before the latest closing end date in the layers it locks, except the closing journal, its reversal on reopening, and adjustments through a controlled reopen or the audit adjustments period ([Period close](/workflows/period-close/#year-end)). Once any year-end close exists for the entity, an opening balance entry must be refused whatever its date [gap GL-A-027]
+- After a year-end close, no journal may be dated on or before the latest closing end date in the layers it locks, except the closing journal, its reversal on reopening, and adjustments through a controlled reopen or the audit adjustments period ([Period close](/workflows/period-close/#year-end)). Once the entity has an unreversed year-end close, an opening balance entry must be refused whatever its date [gap GL-A-027]
 
 ### Year-end close and snapshots
 

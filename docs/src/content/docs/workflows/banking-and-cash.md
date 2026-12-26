@@ -17,7 +17,7 @@ Bank reconciliation is where most small-business books fall behind. The design g
 | E-mail forwarding | Daily | Statements and alerts sent to a dedicated address |
 | Manual entry | As typed | Always available |
 
-Each line is stored once with a stable fingerprint so re-imports and overlapping statements never duplicate.
+Each line is stored once with a stable fingerprint so re-imports and overlapping statements never duplicate. An import must report every line it left out as already present, with the line it matched. [gap GL-B-017]
 
 ## Reconciliation model
 
@@ -88,6 +88,8 @@ Issued and received registers; post-dated cheques held outside the ledger until 
 | Cash position | All accounts and clearing balances today, by entity and branch |
 | Short-term forecast | Expected receipts from open receivables, scheduled payments, payroll, tax dues and loan instalments over the next weeks |
 
+A transfer in one currency that arrives short must stay in transit, or the shortfall must be booked to a named charge account with a reason; it is never posted as an exchange difference. [gap GD-B-012]
+
 ## Controls
 
 - A bank account's ledger can be posted only by bank documents and reconciled lines.
@@ -103,6 +105,83 @@ Issued and received registers; post-dated cheques held outside the ledger until 
 | Clearing-account watch | Flags short or late settlements per tender | Alerts |
 | Cash-up review | Compares branch cash-ups with deposits and patterns | Alerts |
 | Cash forecast | Maintains the forecast and explains changes | Read-only |
+
+## Detailed rules
+
+Every setting named below is changed by the entity's finance administrator, and each change is dated and audited.
+
+### Importing a statement
+
+- A file import is all or nothing: every accepted line is committed in one transaction, or none is, and the refusal lists every failing row with its reason. Retrying the same file or request must create nothing twice. [gap GL-C-061]
+- For each file, and for each table of a PDF, the platform must detect one date format and one amount layout: separate withdrawal and deposit columns, a signed amount, a debit or credit marker in the amount cell, or a separate direction column. A person must confirm both, with sample rows shown, before the first import of a layout for that bank account; a confirmed layout is reused. [gap GL-A-099]
+- Where more than one date format reads every row (for example, day and month are never above 12), the platform must say so and ask the person to choose. It may preselect day, month, year but never accept it silently. [gap GL-A-099]
+- A row that does not fit the confirmed formats blocks the import and is listed with its row number. It is never read in another format, taken as zero or assumed to be a withdrawal. The user corrects the file or the choice, or excludes the row explicitly. [gap GL-A-099]
+
+| Amount layout | How direction is read [gap GL-A-099] |
+|---|---|
+| Separate columns | The column that holds the value |
+| Signed amount | Positive is a deposit, negative a withdrawal |
+| Marker in the amount cell | `cr` is a deposit and `dr` a withdrawal, whatever the sign. If the file shows only one of the two markers, an unmarked positive amount takes the other direction and a negative one the marked direction. If it shows both, an unmarked row is refused |
+| Direction column | The confirmed words or letters (credit or deposit, debit or withdrawal). A blank or unknown value is refused |
+
+### Statement line and matching
+
+- A statement line holds its amount (the absolute difference of withdrawal and deposit), the sum of its allocations and the unallocated remainder, each rounded to the currency precision and recalculated on every change. It is **unreconciled** while the remainder is above zero and **reconciled** when it is zero. An allocation that would make the remainder negative, or a second allocation of the same voucher on the same line, must be refused. [gap GL-A-091]
+- A voucher may be matched only if it moves that bank account's ledger by a positive net amount in the line's direction. What is available is that movement less what other statement lines already hold for the same account. The allocation is the smaller of the available amount and the line's remainder. A voucher that does not touch the account, or has nothing available, is refused, naming the voucher and account. The check and the allocation run in one transaction. [gap GL-A-090]
+- A voucher gets a clearance date only when its whole available amount on this account is used and every other bank account it moves is fully allocated. The date is the latest date among the statement lines allocated to it for this account. A partial use sets no date. [gap GL-A-090]
+
+Candidates for a line are posted vouchers on the same bank account, in the same direction, not yet cleared and with an amount available. [gap GL-C-058]
+
+| Step | Rule [gap GL-C-058] |
+|---|---|
+| Date window | Applies to every candidate type, invoices paid at entry included, on the posting date or, by setting, the instrument date; both ends count. A scheduled run uses a configurable window (default 30 days each side of the line date) |
+| Rank | One point each for an equal reference, an available amount equal to the line's remainder, and the same party |
+| Order | Higher rank, then date nearest the line date, then earlier posting date, then document number |
+| Automatic match | Needs an equal reference and an equal amount, and exactly one candidate at the top rank. Otherwise the candidates are only suggested |
+
+### Undoing a match
+
+- Every link between a statement line and a voucher must record whether the match created the voucher. Undoing a created link removes the link and cancels that voucher by reversal, including its allocations on other lines. Undoing any other link only removes it; the voucher stands. [gap GL-A-093]
+- Undoing a whole line removes every link first and then cancels the created vouchers, all in one transaction. If any cancellation is refused (a locked period, a later dependency), nothing changes. The line's remainder, status and the affected clearance dates are recalculated. [gap GL-A-093]
+- Undo needs the right to reconcile the account and, for a created voucher, the right to cancel it. A request that names no existing link is refused. [gap GL-A-093]
+
+### Clearance date and reconciliation statement
+
+Clearance is recorded outside the ledger ([ledger kernel](/core/ledger-kernel/#projections-and-integrity-checks)). [gap GL-A-088]
+
+- A clearance date entered by a person must not be before the voucher's posting date, or before its instrument date (the cheque date, else the reference date). The same day is accepted; a voucher with no instrument date is tested against the posting date only. [gap GL-A-088]
+- A match takes the date from the bank line. That date may be before the posting date (money moved before it was booked) but not before the instrument date. [gap GL-A-088]
+- While a statement line holds an allocation to a voucher, its clearance date cannot be changed or removed by hand; undo the match first. [gap GL-A-088]
+
+The statement for a date D must compute the expected bank balance in the bank account's currency, from statutory-layer lines, as follows. It needs read access to the bank account. [gap GL-A-089]
+
+| Term | Lines counted [gap GL-A-089] |
+|---|---|
+| Book balance at D | All posted lines up to and including D |
+| Less uncleared debits | Posted on or before D, with no clearance date or one after D |
+| Plus uncleared credits | Same test |
+| Plus debits less credits cleared early | Posted after D but cleared on or before D |
+
+Opening balance lines count as cleared. The statement lists each item and shows the bank's balance less the expected balance as the difference still to be explained by unbooked or unexplained bank lines. [gap GL-A-089]
+
+### Bank rules and scheduled runs
+
+- Rules run in priority order, lowest number first, and the first rule that matches wins. Two active rules of an entity cannot share a priority. Amount limits are inclusive. Description tests (contains, starts with, ends with, pattern) ignore letter case. A pattern search has a time limit (configurable default 100 milliseconds); on timeout the rule does not match, the event is logged and the line is kept. A rule classifies the line and proposes an entry; the rule run itself posts nothing. [gap GL-A-095]
+- Rule evaluation runs on a schedule (default hourly, on by default) or on request. An ordinary run evaluates only unreconciled lines not yet evaluated. A forced run evaluates all unreconciled lines again, replaces each line's rule and clears it where none matches any more. Reconciled lines are never touched. [gap GL-C-059]
+- Only one evaluation or matching job of a kind may be queued or running for a bank account; a second request returns the first. Large runs go to the background in batches, and running a job again creates no second proposal or allocation. [gap GL-C-059]
+
+### Receipts, payments and transfers
+
+All of these are refused before anything is posted, naming the field or row.
+
+| Case | Rule |
+|---|---|
+| Paid amount, received amount or exchange rate | Must be present and above zero [gap GD-C-016] |
+| Allocation row | Must not take an invoice or instalment beyond its current outstanding, counting all rows of the request; a negative (credit) allocation is tested the same way on its own side. Amounts are compared after rounding to the currency precision, with no tolerance; see [allocation limits](/core/open-items/#allocation-limits) [gap GD-C-016] |
+| Customer receipt or supplier payment whose signed allocations total below zero | Refused: the money would move the other way [gap GD-A-018] |
+| Own-account transfer | Needs two different accounts [gap GD-A-018] |
+| Both accounts in one currency | The amount received cannot exceed the amount paid; equal is accepted [gap GD-A-018] |
+| Payment that moves a bank account | Instrument reference and date are mandatory where the payment method says so (the default for every method). Both sides of a transfer are tested [gap GD-A-017] |
 
 ## Requirements
 

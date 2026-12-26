@@ -12,8 +12,8 @@ Most ledger lines should come from documents and feeds. Manual journals are the 
 | Feature | Detail |
 |---|---|
 | Lines | Any number of debit and credit lines naming accounts directly, with party, branch and dimensions as each account requires |
-| Restrictions | Control and tax accounts cannot be touched unless the user holds a special permission, and then only with party or registration filled in |
-| Reason and evidence | A reason code and narration are mandatory; attachments encouraged and required above an amount |
+| Restrictions | Control and tax accounts cannot be touched unless the user holds a special permission, and then only with party or registration filled in. A line on a receivable or payable control account must also carry a bill reference, so that it creates or settles an open item and is a sub-ledger entry under [K6](/core/ledger-kernel/#invariants) [gap GD-B-018] |
+| Reason and evidence | A reason code and narration are mandatory; attachments encouraged and required above an amount. Generated reference text is added as extra narration and never replaces what the user typed [gap GD-B-021] |
 | Approval | By decision table; a manual journal above a threshold, or touching sensitive accounts, needs a second person |
 | Templates | Saved patterns with fixed accounts and variable amounts |
 | Auto-reversing | Posts its reversal on a chosen date, normally the first day of the next period |
@@ -73,6 +73,41 @@ Each scheduled adjustment is a **schedule** document: it has a basis, a start an
 - Flags for round amounts, entries posted outside working hours, entries just under approval limits, and accounts rarely used.
 - A manual journal that duplicates what a document type would do (for example, crediting a customer directly) is warned against, with the right document suggested.
 - Agents may draft manual journals; posting one always needs a human approver.
+
+## Detailed rules
+
+### Amounts and balance
+
+Each line's amount in its own currency is rounded to that currency's precision first, then converted and rounded again. The journal must balance in functional currency after this. A difference within the bound for [round-off and conversion residue](/core/posting-engine/#round-off-and-conversion-residue) is posted only as an explicit line; a larger one is refused, showing it, including on imports. A line with no amount, or a foreign-currency line with no rate, is refused [gap GD-C-017]
+
+### Lines that refer to a document
+
+A journal line that names an order, invoice or earlier journal is a settlement and obeys the same limits [gap GD-A-055]
+
+| Reference | Rule |
+|---|---|
+| Advance | A customer advance is a credit and a supplier advance a debit [gap GD-A-055] |
+| Sales or purchase order | A sales order takes no debit and a purchase order no credit. The order must be approved, not closed and not fully billed. Existing advances plus this journal must not exceed its total [gap GD-A-055] |
+| Invoice or bill | It must be posted. The amount must not exceed its open balance, except for debit and credit notes [gap GD-A-055] |
+| Earlier journal | Not itself. That journal must have an unmatched line on the same account with an amount on the opposite side. An asset account is credited and a liability account debited. System exchange-difference journals are exempt from the side tests [gap GD-A-055] |
+
+Document holds apply too (see [holds](/workflows/purchases-and-payables/#holds-on-bills-and-suppliers)).
+
+### One reversal per journal
+
+A journal has at most one posted whole reversal, keeping its original rates (see [reversal](/core/ledger-kernel/#reversal)). A partial reversal of named lines, which only an operation on the source document may ask for, reverses each line only once. A draft reversal does not count. A reversal journal is not itself reversed; post a new journal instead [gap GD-A-058]
+
+### Posting in the background
+
+A large journal (more lines than a configurable default of 100) may be posted or cancelled in the background. The document then shows **posting pending** or **cancellation pending**, and the call returns a job handle. It is not posted until the journal is written. Settlement, reversal, cancellation and other dependent actions are refused until then. A repeated request adds no second job; a failure returns the document to its previous state with the error [gap GD-A-008]
+
+### Revaluation runs
+
+Scope, tolerance and scheduling are in [period-end revaluation](/core/dimensions-and-books/#period-end-revaluation). Also:
+
+- A functional balance left on an account and party whose foreign balance is zero is a realised difference. Its clearing journal posts to the realised exchange difference account and is never auto-reversed [gap GD-A-032]
+- Each run records whether its unrealised entries reverse and on what date, taken from the entity setting [gap GD-B-017]
+- There is one live run per entity and date. To redo it, its posted journals are first reversed and its drafts discarded; only then can a new run be made [gap GD-C-033]
 
 ## Requirements
 

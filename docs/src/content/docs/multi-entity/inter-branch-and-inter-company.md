@@ -40,6 +40,8 @@ Design choices:
 | Routing | Direct between any two branches; or always through head office (hub and spoke) | Direct |
 | Settlement | Balances stand until settled by cash transfer; or auto-net monthly | Stand until settled |
 
+Branch is the only level that can be balanced automatically. Cost centre, project and custom dimensions are tags: the platform does not produce a self-balancing balance sheet for them, no setting turns on automatic balancing for them, and a journal whose lines differ on one receives no extra lines for it. [gap GL-A-010] [gap GL-A-051]
+
 ### Taxable transfers between registrations
 
 Where two branches sit under different tax registrations, moving goods or providing services between them is a supply in tax law even though it is internal in accounting.
@@ -139,6 +141,18 @@ A franchisee is a separate business and usually a separate tenant. The same mirr
 | Sales reporting | Sees agreed figures only | Controls what is shared |
 
 Ownership models and who books revenue, cost and assets in each are in [Organisation patterns](/multi-entity/patterns/).
+
+## Detailed rules
+
+### Mirrored documents
+
+The finance administrator of the buying entity changes the settings below; each change is dated and audited.
+
+- The party on each side must be the one that stands for the other entity: the customer on the sales document represents the buying entity, and the supplier on the purchase document represents the selling entity. Any other party or entity is refused, naming both. [gap GD-A-014]
+- The two documents link to each other in both directions. An inter-company purchase bill or goods receipt that is not a return must name its counterpart, and every line must link to a counterpart line; the refusal names the first line without a link. [gap GL-A-107]
+- Both documents must use the same document currency. A different currency is refused, naming the counterpart and the required currency. [gap GL-A-107]
+- A rate check on linked lines is a setting (off by default). A line mismatches when the absolute difference of the two unit rates, rounded to the rate's precision, is at least the tolerance (configurable default 0.01). The setting chooses warn or stop. Under stop, all mismatched lines are refused together with both rates, unless the user holds the override role. Lines with no link are not compared. [gap GL-A-107]
+- Cancelling either document must clear the other side's link to it and return the pair to unmatched. Both keep the shared reference. The surviving document is not cancelled; a task asks its entity to correct it, and a mirror proposal not yet posted is withdrawn. If another posted document still points to the survivor, the link moves to the newest one. [gap GD-A-014]
 
 ## Requirements
 

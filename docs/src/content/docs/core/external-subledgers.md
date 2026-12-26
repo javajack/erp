@@ -112,6 +112,13 @@ A **mapping** converts the source vocabulary (their tender codes, their categori
 | Operator to books | Marketplace statement totals with receivable movements | Orders not settled after the expected days |
 | Payroll to payments | Net pay and dues with bank debits | Unpaid or overpaid components |
 
+## Detailed rules
+
+- The stock-to-ledger check also gates the year-end close, with its tolerance, confirmation and closing statement; see [stock agreement before year-end](/workflows/period-close/#stock-agreement-before-year-end). [gap GL-A-032]
+- A daily sales summary must carry the source system's session identifier. The inbox accepts one summary per source system and session: a second one under a different source key is refused, naming the message already accepted. A new version under the same key is a correction. The test is enforced by a uniqueness constraint, so two messages arriving together cannot both post. [gap GD-C-032]
+- Approved billable time arrives as a feed: each entry carries project, customer (may be blank), start and end, hours, amount and currency, and is billed under the [billable time rules](/workflows/sales-and-receivables/#billable-time), once only. [gap GD-A-013]
+- For each stock line of a purchase bill, the platform sends the stock system the line's cost (net plus capitalised amounts) with a reference to the bill line, as set out in [landed cost and capitalised tax](/workflows/purchases-and-payables/#landed-cost-and-capitalised-tax). Cancelling the bill sends the reversal. [gap GD-A-036]
+
 ## Requirements
 
 | ID | Requirement | Priority |

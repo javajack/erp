@@ -38,6 +38,8 @@ stateDiagram-v2
 
 A document's journals must be reversed only by cancelling, amending or correcting that document. A request to reverse a single ledger line, or a journal apart from its source document, is refused. [gap GL-C-010]
 
+A large journal may be [posted or cancelled in the background](/workflows/journals-and-adjustments/#posting-in-the-background). It then shows **posting pending** or **cancellation pending** and is not treated as posted or cancelled until the journal is written; settlement, reversal, cancellation and other dependent actions are refused until then. [gap GD-A-008]
+
 **Proposed** exists for work that did not come from a person typing: an agent's bill capture, a bank-feed match, an import, a recurring template. It carries the evidence, a confidence value and the reason, and waits for policy to auto-accept it or for a person to review it. See [Agent model](/ai/agent-model/).
 
 ## Statutory sub-states
@@ -81,6 +83,7 @@ flowchart LR
 ~~~
 
 - Versions of one document share an identity. Earlier versions stay readable with their journals and reversals.
+- Each document line keeps a stable identifier across versions. Versions are compared by that identifier, never by row position. [gap GD-C-026]
 - Links are typed: created-from, amends, adjusts, settles, reverses, mirrors (the counterparty's copy), evidence (attached source such as a scanned bill or bank line).
 - Any figure in any report can be followed down to documents and across their links.
 
@@ -150,7 +153,7 @@ Every posted invoice and bill must have one derived **settlement status**, kept 
 | 7 | Paid | Outstanding is zero or below |
 
 - Outstanding is rounded to currency precision before the tests. The invoice total is the rounded total, or the grand total where total rounding is off, in the currency of the party balance.
-- A document with a payment schedule is past due when the amount paid (total less outstanding) is less than the sum of instalments due before today, even if its final due date is later. Without a schedule, and for point-of-sale sales, it is past due when the due date is before today.
+- A document is past due when any [instalment](/core/open-items/#instalments-and-overdue) due before today still has a balance, even if its final due date is later; without a payment schedule it has one instalment, on its due date. A point-of-sale sale is also past due when its due date is before today.
 - A sales invoice that is unpaid, partly paid or overdue and has been discounted with a lender whose discounting is disbursed (not yet settled) must also show "and discounted".
 - The status must be recomputed on posting, on every settlement and un-allocation, when a note against the document is posted or cancelled, when its discounting changes, and by a daily job for documents that have become overdue. It is a view over posted data and changes no journal. [gap GL-B-012]
 
@@ -183,8 +186,8 @@ A wrong account or dimension on a posted document (cost centre and project inclu
 
 - It is allowed while the posting period is open. The document keeps its number and figures.
 - The system must compare what returns report before and after. If any figure or detail in a filed return would differ, it refuses and offers the correction for the document's freeze level. [gap GD-B-006]
-- It is refused if any line of the document carries a deferred revenue or deferred expense schedule; use a reclassification journal.
-- The document types that may be reposted this way are an entity setting (default: sales invoice, purchase bill, journal, receipt, payment), changed only by an accountant with configuration rights, with the change dated and audited.
+- It is refused if any line of the document carries a deferred revenue or deferred expense schedule, unless the schedule's recognition journals are reversed with it ([reverse-and-repost](/core/posting-engine/#reverse-and-repost)); otherwise use a reclassification journal.
+- The document types that may be reposted this way are an entity setting (default: sales invoice, purchase bill, journal, receipt, payment), changed only by the entity's finance administrator, with the change dated and audited.
 
 ### Returns, credit and debit notes
 

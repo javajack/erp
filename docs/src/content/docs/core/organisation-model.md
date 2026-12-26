@@ -116,6 +116,19 @@ Reports need groupings that differ from the legal tree: by region, brand, owners
 | Startup with holding structure | 1 | Indian operating company, foreign parent, sometimes an LLP | GSTIN, TAN | Often 1 | Group consolidation, multi-currency, inter-company loans |
 | CA practice | 1 practice tenant | Its own firm | Its own | | Practice-access links to every client tenant |
 
+## Detailed rules
+
+### Fiscal years
+
+The finance administrator creates and changes fiscal years and the settings below; each change is dated and audited.
+
+- Each legal entity has its own fiscal years. Both end dates belong to the year. Years of one entity must not overlap, closed or disabled years included, and each year starts the day after the previous one ends. [gap GL-C-014]
+- A date therefore belongs to at most one year. A posting whose date is in no active year of the entity must be refused, naming the date and entity. [gap GL-C-014]
+- A year belongs to exactly one entity. There is no shared year beside an entity's own that could make a date ambiguous. [gap GL-C-016]
+- A regular year ends one year after its start, less one day. A year marked as short (a first year or a change of year end) skips only this length test. An end before the start is always refused. [gap GL-A-029]
+- A daily job creates the next year when the latest year, if not short, ends within the lead time (configurable default 30 days) or has already ended. It starts the next day and runs one year less a day. It repeats until the lead time is covered and never creates a duplicate. [gap GL-A-029]
+- A failure to create a year raises a task and is never skipped silently. The year after a short year is created by a person, and the job raises a task when it is due. [gap GL-A-029]
+
 ## Requirements
 
 | ID | Requirement | Priority |

@@ -19,7 +19,9 @@ Scope: recording what the business owes and paying it correctly. The hard parts 
 | Debit note to supplier | Return, rate difference, shortage | Dr supplier, Cr purchase return or expense, Cr input tax reversed |
 | Credit note from supplier | Supplier's document reducing the bill | Mirrors the above |
 | Payment | Settling bills | Dr supplier, Cr bank; settlement of open items |
-| Payment batch | Many payments released together | One journal per payment; one bank file or API batch |
+| Payment batch | Many payments released together | One journal per payment; one bank file or API batch. Each payment is linked to the file or batch, so a combined debit on the statement can be matched [gap GD-B-013] |
+
+A purchase document from another entity of the group is one side of a [mirrored pair](/multi-entity/inter-branch-and-inter-company/#mirrored-documents-1): the supplier must be the party that stands for the selling entity, and cancelling either side clears the other side's link and returns the pair to unmatched. [gap GD-A-014]
 
 ## Flow
 
@@ -51,12 +53,12 @@ Every captured bill becomes a **proposed** document with its evidence, the extra
 
 | Check | Outcome when it fails |
 |---|---|
-| Duplicate (same supplier, number and year; or near-duplicate on amount and date) | Blocked; link to the earlier bill |
+| Duplicate (same supplier, number and year; or near-duplicate on amount and date) | Blocked; link to the earlier bill. The exact match is per legal entity and supplier registration, with the year of the supplier's bill date; cancelled bills are left out; a unique constraint enforces it [gap GD-B-001] |
 | Supplier registration valid on the bill date | Warning or block per setting; credit marked at risk |
 | Arithmetic and tax consistency (rate matches classification, components match the states) | Highlighted; engine's own computation shown beside the bill's |
 | Buyer details (the bill names this entity and the right registration) | Blocked for credit; may still be an expense |
 | Bill date within the credit-claim window and within an open period | Warning with the last date to claim |
-| Three-way match where an order or receipt exists | Price and quantity differences beyond tolerance go to an exception queue |
+| Three-way match where an order or receipt exists | Price and quantity differences beyond tolerance go to an exception queue. Billing above the [ceiling](#billing-ceiling-against-orders-and-receipts) is refused at posting and queued [gap GL-C-035] |
 
 ## Coding
 
@@ -113,6 +115,75 @@ Where a supplier is a registered micro or small enterprise, the due date is capp
 | Reconcile with the supplier's tax filing | Matches, classifies mismatches, drafts messages to suppliers | Automatic matching; messages per policy |
 | Prepare the weekly payment run | Builds the proposal with reasons | Proposes; never releases money |
 | Detect anomalies | Duplicate, split bills under approval limits, changed bank details, unusual price | Alerts and blocks pending review |
+
+## Detailed rules
+
+Unless a rule says otherwise, the settings and limits below are changed by an accountant with configuration rights, and each change is dated and audited.
+
+### Billing ceiling against orders and receipts
+
+For each order or receipt line that a bill draws on: [gap GL-C-035]
+
+- Ceiling = reference figure × (100 + allowance) ÷ 100. The reference is the line's amount, or its quantity where quantity is compared. The allowance is a percentage from the item, else the entity (default zero) [gap GL-C-035]
+- A bill is refused only when the billed figure exceeds the ceiling by more than one unit of the figure's precision. Where both are negative, their sizes are compared. The refusal lists every failing line with its ceiling [gap GL-C-035]
+- A user with the over-billing permission may post above it; the override and the excess are recorded [gap GL-C-035]
+- Billed to date = the rounded figures of this bill plus those of other posted bills on the same line. A zero reference is not tested, but a non-zero bill against it raises a warning [gap GD-A-035]
+- A supplier debit note changes billed to date only if it is marked to do so or arises from a goods return. Returned goods not yet billed against cannot reduce it twice [gap GD-A-035]
+- Quantity, not amount, is compared where stock is valued at the bill rate. The quantity is the received quantity if the entity is billed for rejected goods, otherwise the accepted quantity. With that billing setting on, the amount test is not applied to purchase bills [gap GD-A-035]
+
+### Order and receipt requirements
+
+Two settings, both off by default, may require a purchase order for every bill line, and a goods receipt for stock and asset lines when the bill does not itself receive the stock. A supplier or category may be exempted from either. Returns are not checked, and internal transfers need no order [gap GD-A-034]
+
+A bill is also refused if it refers to a closed receipt, or if its posting date is before the date of any linked order (the same day passes) [gap GD-A-034]
+
+A bill takes its price from the order, subject to the three-way match. For stock valued at receipt, a bill in the receipt's currency must use the receipt's exchange rate exactly, and is refused otherwise, naming each receipt and rate; a receipt with no rate is not compared. Other bills take the rate for their own date [gap GD-C-015]
+
+### Accounts on coded lines
+
+Every expense, asset or stock line must name an account of this entity that is postable (not a group) and is not a receivable or payable control account (K6). Where stock is carried perpetually, a stock line received by the bill posts to the inventory account, and a missing stock-clearing setup is refused. A failure names the line [gap GD-A-040]
+
+### Landed cost and capitalised tax
+
+Only rows that the [tax engine](/core/tax-engine/#charge-rows-and-evaluation-order) marks as changing item cost, including non-creditable tax, are capitalised, and only into stock and asset lines [gap GD-A-036]
+
+- A percentage row gives each line its own computed amount. A fixed charge is spread by line net, or by quantity if the net values total zero, with the residue on the last line, as for [fixed charges](/core/tax-engine/#apportioning-fixed-charges) [gap GD-A-036]
+- By default a fixed charge is spread over all lines and only the shares of stock and asset lines are capitalised. The entity may instead choose to spread the whole charge over stock and asset lines [gap GD-A-036]
+- A deduction row reduces the cost [gap GD-A-036]
+- The cost of each line (net plus capitalised amounts) goes to the asset register or to the [stock system](/core/external-subledgers/) with a reference to the bill line. Cancelling the bill sends the reversal [gap GD-A-036]
+
+### Paid at entry and bill write-off
+
+- A bill may be marked **paid at entry** (a cash purchase). It then needs a cash or bank account for any non-zero amount, and posts the payment against the supplier with the bill. A blank amount defaults to what is outstanding; on a return it cannot exceed the return total [gap GD-A-041]
+- A bill may write off a small difference. A non-zero write-off needs a write-off account and posts against the supplier. [Limits and approval](/core/open-items/#write-off-and-tolerance) apply, as does a supplier payment hold [gap GD-A-041]
+
+### Advance balance on an order
+
+For each purchase order or contract the platform must keep a derived advance balance: advances linked to it, less those since applied to bills, refunded or released. It is recalculated from settlement records after every change and never typed [gap GD-A-025]
+
+### Holds on bills and suppliers
+
+A posted bill may be held from payment. A hold changes no journal [gap GD-A-002]
+
+| Aspect | Rule |
+|---|---|
+| Who and what | A user with the permission to manage holds sets, re-dates or releases it, with a reason. Each change records actor, time and old and new values [gap GD-A-002] |
+| Allowed on | A posted bill with an outstanding balance; never a return or draft [gap GD-A-002] |
+| Release date | Optional; if given it must be after today. The hold stops blocking on that date. Without one it stays until released. Only a held bill can be re-dated [gap GD-A-002] |
+| Blocks | Payment proposals and batches, any allocation of a payment, netting, and journal lines that refer to the bill. Debit and credit notes are still allowed [gap GD-A-002] |
+| Checked | Again when money is released, not only when the bill was selected [gap GD-A-002] |
+
+A [supplier hold](/core/master-data/#supplier-holds) on payments must carry a reason, and applies on every outgoing payment path: proposals, payments, batches, bank release, paid-at-entry bills and journals. It does not refuse money received from the supplier [gap GD-A-003]
+
+### Reserving amounts in payment batches
+
+- A bill amount selected in an open payment batch is reserved. Only the balance not reserved can be selected or paid elsewhere [gap GD-A-024]
+- Selecting a bill that is not posted, already settled or fully reserved is refused, naming the bill and the batch. Selection locks the bill, so two users cannot reserve the same amount [gap GD-A-024]
+- The reservation ends when the payment posts, or when the line or batch is rejected, fails or is cancelled [gap GD-A-024]
+
+### Charges and debit notes
+
+Bank charges, tax and deductions on a payment follow [tax and charge lines](/workflows/sales-and-receivables/#tax-and-charge-lines-on-receipts-and-payments). Debit notes follow [returns and credit notes](/workflows/sales-and-receivables/#returns-and-credit-notes).
 
 ## Scenario catalogue
 

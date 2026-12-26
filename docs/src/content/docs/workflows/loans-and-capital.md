@@ -69,6 +69,17 @@ Grant-date fair value, vesting schedule and forfeitures come from a valuation or
 | Due-diligence data room | Read-only auditor or investor link with period scope and document sampling |
 | Grant and scheme tracking | Dimension per grant with utilisation report |
 
+## Detailed rules
+
+### Bill discounting in foreign currency
+
+- A discounted invoice is carried at its outstanding amount in functional currency at the invoice's own rate, and that amount is converted once only. A receivable already kept in functional currency is not multiplied by the rate again. [gap GD-C-029]
+- The difference between that carrying value and the functional value of the money received or settled is a realised exchange difference on its own line, apart from the discount cost. [gap GD-C-029]
+
+### Share registers
+
+- Numbered holdings (distinctive number ranges and their transfer or buy-back) are out of scope and stay in the company's cap-table or secretarial tool. Class-wise counts and amounts arrive from there; the platform posts only the accounting events. [gap GD-A-059]
+
 ## Requirements
 
 | ID | Requirement | Priority |

@@ -51,7 +51,7 @@ Tax lines are computed when the document is prepared, shown for review, and **st
 - All stored figures of a document (line tax, totals, withholding and after-tax amounts) must come from one calculation pass and be saved together. If withholding changes a tax line, every figure that depends on it must be recomputed before saving. [gap GD-B-023]
 - Only a person may override a computed tax figure, and only with a reason. The trace must keep the computed value, the override, the actor and the reason, and the override must be audited. [gap GD-B-020]
 
-Every stored line keeps a **trace**. This example covers one room for one day above ₹7,500 (`01-273`, `01-275`).
+Every stored line keeps a **trace**. This example covers one room for one day priced above the rule pack's accommodation band limit (`in.gst.accommodation_price_band`) (`01-273`, `01-275`).
 
 ~~~json
 {
@@ -110,7 +110,7 @@ A document's taxes and charges are an ordered list of rows. The engine must eval
 | Fixed amount for the document | The line's share of the amount (see below) |
 | Custom basis registered by a pack | Rate × the registered base, or × line net if none is registered |
 
-The engine must refuse a row that depends on an earlier row when it is the first row, when the reference is missing, zero or negative, or when it points to itself or a later row. It must also refuse a row reference on the net-value, per-unit and fixed bases. A fixed row carries no rate. Each running total is the previous total (the net for the first row) plus the signed row amount, rounded to the currency precision. [gap GL-A-055]
+The engine must refuse a row that depends on an earlier row when it is the first row, when the reference is missing, zero or negative, or when it points to itself or a later row. It must also refuse a row reference on the net-value, per-unit and fixed bases. A fixed row carries no rate. Each running total is the previous total (the net for the first row) plus the signed row amount; where the component is [rounded per line](#rounding-level-and-functional-currency-amounts), it is rounded to the currency precision. [gap GL-A-055]
 
 Every row must state what it changes. [gap GL-A-058]
 
@@ -164,12 +164,13 @@ A trade discount must be spread over lines in proportion to line net, and tax th
 - Line net after discount = line net − discount × line net ÷ denominator. Round cumulatively and add each residue to the current line, so the line shares equal the discount.
 - A discount with no basis, or with a zero denominator, must be refused. [gap GL-C-025]
 
-### Rounding level and company-currency amounts
+### Rounding level and functional-currency amounts
 
 The pack must declare for each tax component whether it is rounded per line or on the document total. Where the pack leaves it open, it is an entity setting that a finance administrator may change, dated and audited. [gap GL-C-027]
 
 - Per line: round each line's tax and net to their currency precision.
 - Per document: keep line values unrounded, and allocate cumulatively by group of lines with the same tax treatment. A line gets the rounded cumulative amount less what earlier lines received. Inclusive net amounts are allocated this way too. [gap GL-C-027]
+- An exact half rounds away from zero, unless the rule pack names a statutory method or unit, which then takes precedence. The method is never taken from a programming library's default, and exact halves are tested. [gap GD-B-022] [gap GD-C-001]
 
 Functional-currency totals must be derived in this order: [gap GL-C-033]
 

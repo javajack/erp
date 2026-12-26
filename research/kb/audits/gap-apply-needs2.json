@@ -1,0 +1,52 @@
+[
+ {
+  "id": "GD-A-003",
+  "needs": "core/master-data",
+  "from": "L5"
+ },
+ {
+  "id": "GD-A-008",
+  "needs": "core/documents",
+  "from": "L5"
+ },
+ {
+  "id": "GD-A-013",
+  "needs": "core/external-subledgers",
+  "from": "L5"
+ },
+ {
+  "id": "GD-A-027",
+  "needs": "core/master-data",
+  "from": "L5"
+ },
+ {
+  "id": "GD-A-032",
+  "needs": "core/dimensions-and-books",
+  "from": "L5"
+ },
+ {
+  "id": "GD-A-036",
+  "needs": "core/external-subledgers",
+  "from": "L5"
+ },
+ {
+  "id": "GD-B-018",
+  "needs": "core/ledger-kernel, core/chart-of-accounts",
+  "from": "L5"
+ },
+ {
+  "id": "GD-B-022",
+  "needs": "core/tax-engine",
+  "from": "L5"
+ },
+ {
+  "id": "GD-C-001",
+  "needs": "core/tax-engine",
+  "from": "L5"
+ },
+ {
+  "id": "GD-A-014",
+  "needs": "workflows/sales-and-receivables, workflows/purchases-and-payables",
+  "from": "L6"
+ }
+]

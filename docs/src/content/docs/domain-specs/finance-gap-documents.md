@@ -5,6 +5,12 @@ sidebar:
   order: 125
 ---
 
+&lt;!-- applied:start -->
+:::note[Applied to the finance core]
+The rows on this page were applied to the finance core pages on 26 December 2026. Each resulting statement carries its gap id in brackets on the page named in the row. Points that still need a decision are on [Open decisions from the gap analysis](/domain-specs/open-decisions/).
+:::
+&lt;!-- applied:end -->
+
 ## How to read this page
 
 This is a comparison made by an AI agent. Confirm each row against the cited rules and pages before acting on it.

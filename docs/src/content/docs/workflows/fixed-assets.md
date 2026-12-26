@@ -67,6 +67,16 @@ The difference between statutory and tax depreciation feeds the deferred-tax com
 
 Where the applicable standard requires lessee accounting on the balance sheet, a lease schedule creates the right-of-use asset, lease liability, interest and depreciation entries. Entities not required to do so book rent as an expense. The choice is a setting on the entity with the standard as its default.
 
+## Detailed rules
+
+The finance administrator sets, per asset category, whether bills create assets and whether units are grouped; each change is dated and audited.
+
+### From bill to asset
+
+- Posting a capital bill line in a category that creates assets must create draft assets linked to the bill and the line: one per unit, or one for the line where the category groups them. Without grouping the quantity must be a whole number, and a location is required. A draft asset has depreciation off until it is capitalised. For other categories the user is told to create the asset. [gap GD-A-039]
+- A return is refused unless the quantity kept (original, less earlier returns, less this one) is at least the quantity held by draft and capitalised assets of that line. The message names the assets to delete or cancel first. [gap GD-A-039]
+- Cancelling the bill is refused while a linked asset has posted journals; cancel those events first, by reversal. A draft asset created by the bill is removed with it, and one created by hand only loses its link to the bill. [gap GD-A-039]
+
 ## Requirements
 
 | ID | Requirement | Priority |

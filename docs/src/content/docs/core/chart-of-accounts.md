@@ -26,7 +26,7 @@ flowchart TB
 | Role code | Stable identifier of what the account is *for*. Posting rules and account determination refer to roles, never to account numbers or names |
 | Group accounts | Non-posting; any depth; drive presentation |
 | Normal balance | Debit or credit; contra accounts are marked. A balance on the "wrong" side is reported, not hidden. An account may also require a side (see [Required balance side](#required-balance-side)) |
-| Control accounts | Receivable, payable, tax, bank, employee and fixed-asset controls accept postings only from their sub-ledgers |
+| Control accounts | Receivable, payable, tax, bank, employee and fixed-asset controls accept postings only from their sub-ledgers. A [manual journal](/workflows/journals-and-adjustments/#manual-journal) line made with the special permission is also accepted on a receivable or payable control account with its party and bill reference, and on a tax account with its registration [gap GD-B-018] |
 | Statement mapping | Each role has a default line in each statutory format; current or non-current is decided at reporting date from due dates, not fixed on the account |
 | Dimensions | Party, branch, registration, tax component, cost centre and project are **dimensions on lines**, not separate accounts. One "Output CGST" account serves every registration |
 | Numbering | Optional; a tenant may number accounts in any scheme, import its existing numbers, or use none. A number, where given, must be unique within each entity's chart; spaces at either end are ignored, and creating or renaming to a duplicate is refused, naming the other account [gap GL-A-041] |
@@ -518,9 +518,7 @@ The account tree must stay valid: [gap GL-A-040]
 
 **Merge** combines a duplicate into a surviving account. [gap GL-B-008]
 
-- Both must belong to the same entity and agree on group or posting, account type, currency and, for posting accounts, sub-type. The user needs write access to both.
-- The combined balance must not break the survivor's required side.
-- If the merged account is a group above the survivor, the survivor first moves up to the merged account's parent.
+- The conditions and refusals are those of [account merge](/core/master-data/#account-currency-and-account-merge).
 - Posted lines are not changed. The merged account becomes a redirect: it takes no new postings, reports and balances show its lines under the survivor, and account determination and defaults are repointed. The merge is audited.
 
 ### Balance of an account
@@ -533,7 +531,7 @@ Every balance query must answer the same way: [gap GL-A-036]
 
 ### Inventory accounts
 
-With perpetual presentation, inventory accounts accept lines only from stock events of the [external sub-ledger](/core/external-subledgers/), the opening import and reversals of these. A manual journal touching one is refused, naming the account. [gap GL-A-103]
+With perpetual presentation, inventory accounts accept lines only from stock events (those of the [external sub-ledger](/core/external-subledgers/), and documents that receive or return stock, such as bills and supplier notes), the opening import and reversals of these. A manual journal touching one is refused, naming the account. [gap GL-A-103]
 
 With periodic presentation, the closing adjustment is prepared per inventory account as stock value less ledger balance on the posting date, rounded to currency precision. A positive difference debits inventory and credits the inventory change account; a negative one is the reverse; zero is skipped with a notice. Preparing it for a perpetual entity, or without a difference account, is refused.
 

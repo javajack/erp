@@ -99,6 +99,26 @@ Templates compose: "private limited" plus "hotel" plus "multi-entity group". Aft
 
 Settings are grouped into capabilities that can be turned on per entity: bill-wise tracking, cost centres, multi-currency, TDS, e-invoicing, branch balancing, budgets, approvals. Turning a capability on runs a short guided setup and creates what it needs (accounts, series, roles). Turning it off is allowed only when nothing depends on it.
 
+## Detailed rules
+
+### Rounding
+
+- One server-side rounding function, on exact decimals, is the authority for every amount. Screens and previews show its results. Every rounding setting and pack rule must name its tie rule, either half away from zero (the default) or half to even; no unnamed or binary floating-point method is offered. The platform's [amount classes](/workflows/sales-and-receivables/#rounding) use half away from zero; half to even applies only where a rule pack names it for a statutory amount. [gap GL-B-010]
+- Invoice total rounding goes to the [rounding unit](/workflows/sales-and-receivables/#rounding) the entity has set for the currency and document kind; by default this is the currency's smallest cash unit, or the whole unit where the currency defines none. An exact half rounds away from zero for positive and negative totals alike. The difference is kept as its own rounding adjustment, in document and functional currency, and posted to the round-off account (`J060`, `J061`). [gap GL-B-011]
+
+### Settings that affect money
+
+The registry must hold at least these. The entity's finance administrator changes them; each change is dated and audited. [gap GL-A-106]
+
+| Setting | Behaviour | Default [gap GL-A-106] |
+|---|---|---|
+| Maximum age of an exchange rate | See [finding an exchange rate](/core/dimensions-and-books/#finding-an-exchange-rate) | 7 days |
+| Date of an exchange difference journal | Invoice date, payment date or date of matching | Payment date |
+| Over-billing allowance | Percentage by which a bill may exceed the amount or quantity on the order or receipt line it draws on; an item's own value takes precedence ([billing ceiling](/workflows/purchases-and-payables/#billing-ceiling-against-orders-and-receipts)); a named role may exceed the allowance | 0, no role |
+| Refuse sales on overdue balance | Turns on the separate [overdue-amount limit](/workflows/sales-and-receivables/#credit-exposure-and-overdue-amount): a new sales invoice is refused when the customer's overdue amount is above that limit; a named role may proceed | Off |
+
+A supplier's bill number is unique per legal entity, supplier registration and year of the bill date, always ([validations](/workflows/purchases-and-payables/#validations)); it is not a setting. Tax on an early-payment discount is reduced only through a credit note ([cash discount](/core/open-items/#cash-discount)), so it needs no setting either. [gap GL-A-106]
+
 ## Requirements
 
 | ID | Requirement | Priority |

@@ -1,0 +1,19 @@
+{"id":"GD-A-003","source":"needs","page":"core/master-data","action":"edited","text":"Supplier holds: a hold that refuses payments needs a reason, covers every outgoing payment path and never refuses money received."}
+{"id":"GD-A-008","source":"needs","page":"core/documents","action":"edited","text":"Lifecycle: added the posting pending and cancellation pending states for large journals handled in the background."}
+{"id":"GD-A-013","source":"needs","page":"core/external-subledgers","action":"edited","text":"Detailed rules: added the approved billable time feed, billed once."}
+{"id":"GD-A-027","source":"needs","page":"core/master-data","action":"edited","text":"Payment terms: template must total 100, must have rows, duplicate rows refused."}
+{"id":"GD-A-032","source":"needs","page":"core/dimensions-and-books","action":"already done","text":"Period-end revaluation already books a leftover functional amount with zero foreign balance as realised, never auto-reversed."}
+{"id":"GD-A-036","source":"needs","page":"core/external-subledgers","action":"edited","text":"Detailed rules: stock line cost and its reversal are sent to the stock system."}
+{"id":"GD-B-018","source":"needs","page":"core/ledger-kernel, core/chart-of-accounts","action":"edited","text":"K6 and the control accounts row now admit a permitted manual journal line (party and bill reference; registration on tax accounts). Bank, employee and fixed-asset accounts not addressed."}
+{"id":"GD-B-022","source":"needs","page":"core/tax-engine","action":"edited","text":"Rounding level: tie rule, rule pack precedence, no library default, exact-half tests. One bullet with GD-C-001."}
+{"id":"GD-C-001","source":"needs","page":"core/tax-engine","action":"edited","text":"Covered by the same bullet as GD-B-022."}
+{"id":"GD-A-014","source":"needs","page":"workflows/sales-and-receivables, workflows/purchases-and-payables","action":"edited","text":"Both pages: party mapping and effect of cancelling either side, with a link to the mirrored document rules."}
+{"id":"GD-A-058","source":"review","page":"workflows/journals-and-adjustments","action":"edited","text":"One posted whole reversal per journal; partial reversal by named lines follows the kernel rule of once per line."}
+{"id":"banking-controls","source":"review","page":"workflows/banking-and-cash","action":"not done","text":"Who may post to a bank ledger: the workflow reviewer left this to a person; listed in gap-open-decisions.md."}
+{"id":"GL-A-012","source":"review","page":"core/posting-engine","action":"already done","text":"External provider and pegs: Exchange rates now defers to finding an exchange rate."}
+{"id":"GL-A-012","source":"review","page":"core/posting-engine","action":"already done","text":"Rate age limit: the page now defers to the maximum age in dimensions and books."}
+{"id":"GL-A-080","source":"review","page":"core/dimensions-and-books","action":"already done","text":"Zero foreign balance residue is already realised and never auto-reversed."}
+{"id":"GL-A-103","source":"review","page":"core/chart-of-accounts","action":"already done","text":"Inventory accounts already accept lines from bills and supplier notes; the wording still needs confirmation (open decision)."}
+{"id":"GL-A-050","source":"review","page":"core/master-data","action":"edited","text":"Payment hold reason added; same edit as GD-A-003."}
+{"id":"company-currency-term","source":"review","page":"core/tax-engine, workflows/sales-and-receivables","action":"edited","text":"Heading renamed to functional-currency and both links to its anchor updated."}
+{"id":"older-numbers","source":"review","page":"core/tax-engine, core/posting-rule-catalogue","action":"already done","text":"The rupee limit and the 180-day period are already named rule-pack parameters."}

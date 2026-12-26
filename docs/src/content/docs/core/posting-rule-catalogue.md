@@ -1,6 +1,6 @@
 ---
 title: "Posting-rule catalogue"
-description: "The 179 business events the posting engine handles, from a cash sale to a year-end close, with the journal each produces and how tax is treated."
+description: "The 180 business events the posting engine handles, from a cash sale to a year-end close, with the journal each produces and how tax is treated."
 sidebar:
   order: 12
 ---
@@ -30,7 +30,7 @@ Conventions:
 - There is no implicit suspense account. An event that cannot resolve an account is rejected with a fix hint.
 
 :::note[Status]
-These 179 patterns are design proposals reviewed here for double-entry consistency. Each becomes a golden test case with worked numbers before release. The entity chooses its accounting policies, including when to recognise revenue for each contract type.
+These 180 patterns are design proposals reviewed here for double-entry consistency. Each becomes a golden test case with worked numbers before release. The entity chooses its accounting policies, including when to recognise revenue for each contract type.
 :::
 
 ## Catalogue
@@ -95,7 +95,7 @@ These 179 patterns are design proposals reviewed here for double-entry consisten
 | `J044` | RCM denied | Permanent denial | Expense or asset cost | RCM pending | No I |
 | `J045` | ITC suspense | Vendor invoice awaiting validation | Expense + pending ITC | AP | P pending |
 | `J046` | ITC unlock | All conditions pass | I | Pending ITC | P release |
-| `J047` | Nonpayment reversal | Approved 180-day computation | Reclaimable reversal + interest expense | GST payable + interest payable | Exclude RCM |
+| `J047` | Nonpayment reversal | Approved computation after the rule pack's supplier-payment period (`in.gst.itc_payment_period`) | Reclaimable reversal + interest expense | GST payable + interest payable | Exclude RCM |
 | `J048` | ITC reclaim | Vendor paid and eligibility reconfirmed | I | Reclaimable reversal | Reference reversal |
 | `J049` | Permanent ITC block | Denied share of prior claim, including exempt use | Irrecoverable GST or asset | I or payable if consumed | No reclaim of the denied share. At final review post the shortfall or reverse any excess |
 | `J050` | GST utilisation | Approved offset by registration | Output tax | I permitted by matrix | Exhaust IGST first |
@@ -203,6 +203,7 @@ These 179 patterns are design proposals reviewed here for double-entry consisten
 | `J112` | FX invoice | Sale translated at transaction rate | Foreign AR in base | Sales + O | F with separate tax rate source |
 | `J113` | FX close loss | Payable strengthens | FX loss | Foreign AP base adjustment | No foreign units |
 | `J114` | FX settlement gain | AR collected above carrying amount or AP paid below it | Bank on receipt or AP carrying amount on payment | AR carrying amount + FX gain on receipt or bank + FX gain on payment | No new invoice tax |
+| `J180` | FX close gain | Revaluation: receivable or foreign bank balance strengthens, or payable weakens | Foreign asset or liability base adjustment | FX gain | No foreign units. Functional amount only, like `J113` [gap GL-A-080] |
 
 ### Branch and group
 
@@ -347,7 +348,7 @@ All amounts below are synthetic INR test inputs. Tax values are supplied by the 
 
 ### Merging journal lines
 
-Lines may be merged only when account, side, party, open item, dimensions, registration, tax component and rate, currency, exchange rate and line role all match. The journal must keep the link from every source document line to the merged line, so drill-back still works. [gap GD-C-012]
+Lines are merged only as [canonical journal](/core/posting-engine/#canonical-journal) sets out: every part of its merge key must match, tax component and rate included. The journal must keep the link from every source document line to the journal line it went into, so drill-back still works. [gap GD-C-012]
 
 ### Year-end sweep
 
@@ -359,7 +360,7 @@ Lines may be merged only when account, side, party, open item, dimensions, regis
 
 ### Discounts
 
-`J006` keeps the discount netted in sales; there is no separate discount line. [gap GL-A-063] If a pack offers a gross presentation, it is an option of `J006`, not a second rule. It must leave the receivable, the tax base and output tax unchanged. [gap GD-B-009]
+By default `J006` keeps the discount netted in sales, with no separate discount line. [gap GL-A-063] If a pack offers a gross presentation, it is an option of `J006`, not a second rule. It must leave the receivable, the tax base and output tax unchanged. [gap GD-B-009]
 
 ### Advance application
 
@@ -405,7 +406,7 @@ A difference is computed for each settled item: settled units × settlement rate
 - The sign follows the account type of the item, not the kind of settlement document. Each difference links both the settled item and the settling document.
 - The gain or loss account must be in the entity's functional currency; otherwise the posting is refused. [gap GL-A-082]
 - A draft receipt or payment whose two sides differ shows one exchange-difference line. It is recalculated on every change and removed when zero. A missing gain or loss account or cost centre gives a warning on the draft and refuses posting. [gap GL-A-100]
-- Revaluation and realisation lines (`J113`, `J114`) change the functional amount only. Their transaction-currency amount is zero, so the foreign balance does not move, and the amount is not rounded again. [gap GL-C-051]
+- Revaluation and realisation lines (`J113`, `J114`, `J180`) change the functional amount only. Their transaction-currency amount is zero, so the foreign balance does not move, and the amount is not rounded again. [gap GL-C-051]
 
 ### Bank statement lines
 

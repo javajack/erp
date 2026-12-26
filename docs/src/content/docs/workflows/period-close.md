@@ -56,12 +56,16 @@ flowchart TD
 
 | Lock | Scope | Effect |
 |---|---|---|
-| Soft close | Entity, branch, module (sales, purchases, bank) | Blocks ordinary users; finance roles can still post |
+| Soft close | Entity, branch, module (sales, purchases, bank) | Blocks everyone except holders of a role the soft close names, such as a finance role |
 | Hard close | Entity and layer | Blocks everyone; only a reopen with approval lifts it |
 | Tax-period lock | Registration and return period | Set when a return is filed; documents of that period can only be corrected through the legal route |
 | Year lock | Entity | Set after audit sign-off |
 
-Back-dated documents arriving after a soft close are redirected to the current period with the original date kept as a reference, or held for the controller's decision, according to a setting.
+Back-dated documents arriving after a soft close are redirected to the current period with the original date kept as a reference, or held for the controller's decision, according to a setting. The default is to hold: nothing is posted until the controller decides. A redirected journal must always record the original document date. The finance administrator changes the setting, and the change is dated and audited. [gap GD-B-016]
+
+A lock may be as narrow as one document type, such as sales invoices only. Cancelling, or reversing and reposting, tests the original posting date as well as the dates of the new journals, so a later-dated reversal cannot cancel a document in a locked period ([period locks](/core/ledger-kernel/#period-locks-k5)). [gap GL-A-025]
+
+There is no separate freeze-through date: to stop entries up to a date, lock every period up to it. No one has an implicit exemption, the owner, administrators and system jobs included. Only a holder of a role that a soft close names may post into it, and nobody may post into a hard close. [gap GL-A-026]
 
 ## Year-end
 
@@ -88,6 +92,28 @@ Because feeds, bank lines and rules run daily, most stage 1 and 2 tasks can show
 | Write variance commentary | Explains movements by drilling into documents | Drafts |
 | Chase people | Missing bills, unexplained bank lines, branch cash-ups | Automatic |
 | Prepare the audit file | Schedules, reconciliations, samples requested by the auditor | Automatic |
+
+## Detailed rules
+
+Every setting named below is changed by the entity's finance administrator, and each change is dated and audited.
+
+### Stock agreement before year-end
+
+This gate applies to an entity whose stock system sends valuation movements and has at least one dated on or before the closing end date. The year-end close must be refused until both checks pass, in this order. [gap GL-A-032]
+
+1. **Values agree.** Take the balance of all inventory accounts, inactive ones included, up to the end date, and the stock system's closing value for that date across all branches and warehouses. Round each to the currency precision, subtract, and round the difference. A zero difference passes. Otherwise the difference must be at most the tolerance percentage of the absolute stock value (configurable default 1 percent, inclusive), and a named person must confirm that exact signed amount. A zero stock value allows no difference. The refusal shows both balances and the date. [gap GL-A-032]
+2. **Stock closing is complete and current.** The stock system must have sent a completed closing statement covering the whole entity for exactly that end date. A statement that is missing, in progress or outdated is refused. So is one followed by any new, corrected or cancelled movement dated on or before the end date; a change at the same instant as the statement passes. [gap GL-A-032]
+
+The confirmation records acceptance and posts nothing. A changed difference needs a new confirmation. [gap GL-A-032]
+
+### Deferred revenue and expense runs
+
+The schedule arithmetic is in [deferral proration](/core/posting-rule-catalogue/#deferral-proration). [gap GL-A-086]
+
+- The run is automatic (on by default) and also available on request. It must recognise every period that is due and not yet recognised, oldest first, so missed runs catch up. A scheduled run recognises periods up to the previous day. [gap GL-A-086]
+- A period whose amount is zero in the transaction currency, or rounds to zero in the functional currency, posts nothing and is carried forward. [gap GL-A-086]
+- If a period's end date is locked for the run, the journal is dated on the last day of the month that contains the first open date after the lock, even when that is later than the run's cut-off. The journal records the original period end, and the next period is still measured from it. [gap GL-A-086]
+- Each source line and period is posted on its own, with an idempotency key made of both. A failure rolls back that one posting, marks the source document with the error, raises a task and lets the other items continue. A later run retries it and cannot post it twice. [gap GL-A-086]
 
 ## Requirements
 

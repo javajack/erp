@@ -104,6 +104,12 @@ No other path writes to the ledger store. There are no back-door scripts, no dir
 
 Within the commit: take locks in a stable order on the idempotency key and affected balance rows; re-check period state, permission and approval under the lock; validate all lines as a set; write journal and lines; update balance rows; append audit and outbox rows. Events are published only after commit. Tests must prove that interrupted writes, concurrent retries and stale approvals cannot create partial or duplicate journals.
 
+A limit on a balance, such as an account's [required side](/core/chart-of-accounts/#required-balance-side), must be tested inside the commit, after the locks are taken. The lock must cover everything the limit adds up, so two concurrent postings cannot each pass a limit that together they break. [gap GL-B-002]
+
+Every other effect of a submission, including usage counters, loyalty points and order quantities and statuses, is written in this same transaction or not at all. Calls to outside systems leave through the outbox. [gap GD-C-008]
+
+A payment request's open balance must be reserved and reduced under a row lock, and an allocation that would take it below zero is refused; a cancellation adds it back. A gateway callback is deduplicated on provider and provider payment reference, so one payment settles once. Money reported against a cancelled, expired or already paid request settles nothing on it: it is recorded as unallocated and raised as a task. [gap GD-C-030]
+
 ## Technology choices
 
 These are defaults to be confirmed at build time, chosen for boring reliability.

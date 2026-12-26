@@ -5,6 +5,12 @@ sidebar:
   order: 120
 ---
 
+&lt;!-- applied:start -->
+:::note[Applied to the finance core]
+The rows on this page were applied to the finance core pages on 26 December 2026. Each resulting statement carries its gap id in brackets on the page named in the row. Points that still need a decision are on [Open decisions from the gap analysis](/domain-specs/open-decisions/).
+:::
+&lt;!-- applied:end -->
+
 ## How to read this page
 
 This page compares two things. The first is our specification: every page under core/, multi-entity/ and adaptability/, plus start/glossary and start/scope-and-non-goals. The second is the knowledge base of verified rules for four packages of ERPNext v16: E-ACC-GL (ledger), E-ACC-STRUCT (account structure), E-CTL-ACC (accounting controllers) and E-ACC-BANK (banking).

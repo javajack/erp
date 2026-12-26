@@ -98,6 +98,12 @@ An accounting practice manages many clients. The practice tenant holds its staff
 | Tokens for agents and integrations | Short-lived, scoped, bound to the principal; no shared keys |
 | Audit | Every read of sensitive data and every write, with principal, on-behalf-of, scope and outcome |
 
+## Detailed rules
+
+### Frozen accounts
+
+- Freezing or unfreezing an [account](/core/chart-of-accounts/#account-states) needs chart configuration rights. Posting to a frozen account needs the entity's override role, which the owner or group finance head names. No one, the owner and administrators included, is exempt without holding that role; with no role named, nobody can post. Both changes are dated and audited. [gap GL-C-021]
+
 ## Requirements
 
 | ID | Requirement | Priority |
