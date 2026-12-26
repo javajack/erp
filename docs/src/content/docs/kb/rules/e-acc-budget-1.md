@@ -437,6 +437,8 @@ Financial Report Row uses optional Check field `include_in_charts`. It defaults 
 
 **Evidence** [financial_report_row.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_row/financial_report_row.py#L1-L18) `<module>`; [financial_report_row.json L129–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_row/financial_report_row.json#L129-L167) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-033"></a>
@@ -488,6 +490,8 @@ Monthly Distribution is a standalone document without submission. The naming spe
 Monthly Distribution uses required Data field `distribution_id`. It is unique. Monthly Distribution uses optional Link field `fiscal_year` with option `Fiscal Year`. Monthly Distribution uses optional Table field `percentages` with option `Monthly Distribution Percentage`.
 
 **Evidence** [monthly_distribution.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L1-L18) `<module>`; [monthly_distribution.json L14–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.json#L14-L44) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -589,6 +593,8 @@ Process Statement Of Accounts uses optional Link field `currency` with option `C
 Process Statement Of Accounts uses optional Check field `primary_mandatory`. It defaults to `1`. Process Statement Of Accounts uses optional Table MultiSelect field `cc_to` with option `Process Statement Of Accounts CC`. Process Statement Of Accounts uses optional Int field `filter_duration`. It defaults to `1`. Process Statement Of Accounts uses required Table field `customers` with option `Process Statement Of Accounts Customer`. Process Statement Of Accounts uses optional HTML field `help_text`. Process Statement Of Accounts uses optional Data field `subject`.
 
 **Evidence** [process_statement_of_accounts.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L1-L18) `<module>`; [process_statement_of_accounts.json L236–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json#L236-L286) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -781,6 +787,8 @@ Subscription uses optional Check field `generate_new_invoices_past_due_date`. It
 
 **Evidence** [subscription.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L1-L18) `<module>`; [subscription.json L206–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.json#L206-L242) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-057"></a>
@@ -849,6 +857,8 @@ Subscription Plan uses required Data field `plan_name`. It is unique. Subscripti
 - Subscription Plan uses optional Link field `price_list` with option `Price List`. It is visible when price_determination="Based On Price List". It is required when price_determination="Based On Price List".
 
 **Evidence** [subscription_plan.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L1-L18) `<module>`; [subscription_plan.json L34–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.json#L34-L92) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1015,7 +1025,7 @@ difference = |p_l_summary - b_s_summary|; p_l_summary = net profit; b_s_summary 
 
 `state` · trigger `called-by:fetch_or_calculate` · applies to Bisect Accounting Statements · confidence high
 
-Navigation checks the destination's stored `generated` flag. When true, copy the two stored summaries and recompute the absolute gap. Otherwise run the reports, write both summaries and the gap to that node, mark it generated and save it.
+Navigation checks the destination's stored `generated` flag. When that flag is set, copy the two stored summaries and recompute the absolute gap. Otherwise run the reports, write both summaries and the gap to that node, mark it generated and save it.
 
 **Conditions**
 
@@ -1429,6 +1439,8 @@ Before a Budget is saved, the monthly distribution is allocated and `budget_dist
 
 **Tests cited** `TestBudget.test_revision_preserves_distribution`, `TestBudget.test_manual_budget_amount_total`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-095"></a>
@@ -1448,6 +1460,8 @@ Rescale only with equal distribution off, existing rows, a previous document, ch
 Row amount = round((percent / 100) × budget amount, 3).
 
 **Evidence** [budget.py L292–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L292-L297) `Budget._should_recalculate_manual_distribution`; [budget.py L299–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L299-L309) `Budget._is_only_budget_amount_changed`; [budget.py L311–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L311-L313) `Budget._recalculate_manual_distribution`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1620,6 +1634,8 @@ When the Budget form loads, the browser sets a filter on a `monthly_distribution
 
 **Evidence** [budget.js L5–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.js#L5-L31) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-104"></a>
@@ -1776,6 +1792,8 @@ After ledger submission outside a repost, exclude Period Closing Voucher and req
 
 **Tests cited** `TestBudget.test_monthly_budget_on_cancellation1`, `TestBudget.test_monthly_budget_on_cancellation2`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-112"></a>
@@ -1793,6 +1811,8 @@ Return when the cached budget count is zero or floating credit exceeds floating 
 **Evidence** [budget.py L411–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L411-L441) `validate_expense_against_budget`; [budget.py L940–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L940-L947) `get_fiscal_year_date_range`
 
 **Tests cited** `TestBudget.test_monthly_budget_on_cancellation1`, `TestBudget.test_monthly_budget_on_cancellation2`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1962,7 +1982,7 @@ An empty claim list returns immediately. Deduplicate names and read versions twi
 
 `calculation` · trigger `called-by:compare_expense_with_budget` · applies to Budget · confidence high
 
-Always recompute actual spending and reset both commitment totals to zero. When the explicit amount is false, fetch both outstanding sums. An enabled Material Request adds both to actual spending, an enabled Purchase Order adds orders alone, and other types retain the supplied amount. A nonzero explicit amount bypasses both queries.
+Always recompute actual spending and reset both commitment totals to zero. When the explicit amount is zero or missing, fetch both outstanding sums. An enabled Material Request adds both to actual spending, an enabled Purchase Order adds orders alone, and other types retain the supplied amount. A nonzero explicit amount bypasses both queries.
 
 **Conditions**
 

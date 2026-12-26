@@ -1,0 +1,12 @@
+{"ref":"E-ACC-BUDGET-190","source":"audit","action":"corrected","severity":"medium","note":"Against-voucher linkage added (payment_entry.py 1614-1634); deductions of either sign posted (1896-1917). The auditor said the linkage decides whether invoice outstanding falls: with a separate party account a second pair (1544, 1688-1791) still credits the invoice, and the rule says so. get_paid_dunning_amounts citation kept (file must cite a package source) and now used by the sentence on collected charges."}
+{"ref":"E-ACC-BUDGET-243","source":"audit","action":"corrected","severity":"low","note":"Reload happens when exec is falsy or absent (subscription.js 66, 77, 86, 93)."}
+{"ref":"E-ACC-BUDGET-126","source":"audit","action":"added","severity":null,"note":"Missing behaviour: budget_against_doctype derived from the field name when not supplied (budget.py 828-829)."}
+{"ref":"E-ACC-BUDGET-191","source":"pattern","action":"corrected","severity":null,"note":"Omitted details in cited posting path: advance entries reversed (payment_entry.py 1544, 1675-1680), payment requests and schedule updates on cancel (382-383)."}
+{"ref":"E-ACC-BUDGET-071","source":"pattern","action":"corrected","severity":null,"note":"Stored flag tested for truth, not the literal true (bisect_accounting_statements.py 181)."}
+{"ref":"E-ACC-BUDGET-121","source":"pattern","action":"corrected","severity":null,"note":"\"Amount is false\" is zero or missing (budget.py 603)."}
+{"ref":"E-ACC-BUDGET-155","source":"pattern","action":"corrected","severity":null,"note":"\"Rate is false\" is empty or zero (dunning.py 94)."}
+{"ref":"E-ACC-BUDGET-160","source":"pattern","action":"corrected","severity":null,"note":"\"False values/total\" restated as missing, empty or zero (dunning.py 239, 248)."}
+{"ref":"E-ACC-BUDGET-173","source":"pattern","action":"corrected","severity":null,"note":"Condition said base charge false; empty or zero (dunning.py 371)."}
+{"ref":"E-ACC-BUDGET-202","source":"pattern","action":"corrected","severity":null,"note":"\"False\" prices restated; original price fallback applies only when the rule result has no rate key (product.py 53-55, 115-116)."}
+{"ref":"E-ACC-BUDGET-296","source":"pattern","action":"corrected","severity":null,"note":"\"Skip false expressions\" is an empty or missing calculation_formula (financial_report_validation.py 520)."}
+{"ref":"E-ACC-BUDGET-339","source":"pattern","action":"corrected","severity":null,"note":"No change when accumulated_values is absent or null (financial_report_engine.py 722)."}

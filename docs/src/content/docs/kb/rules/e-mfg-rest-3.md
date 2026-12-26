@@ -726,7 +726,7 @@ In bucket view the chart adds, for each time bucket that contains at least one r
 **Edge cases**
 
 - The chart always uses the delivery date, even when `bucket_view` is Release Date.
-- A blank separator row has no date, which the date conversion reads as today, so it can create a zero bucket for the current period.
+- A blank separator row that reaches the chart has no date, which the date conversion reads as today, so it can create a zero bucket for the current period. Separator rows reach it only when the material type choice is All or blank; Finished Goods and Raw Materials remove them first (rule [E-MFG-REST-282](/kb/rules/e-mfg-rest-3/#e-mfg-rest-282)).
 
 **Formula**
 
@@ -747,7 +747,7 @@ Bucket view gives one row per item code, in order of first appearance, keeping t
 **Edge cases**
 
 - A quantity whose date lies outside all buckets, for example a release date before the first bucket, is not shown anywhere.
-- Separator rows have no item code and form one extra blank row.
+- Blank separator rows have no item code and merge into one extra blank row, but only when they pass the material type filter, which runs first (rule [E-MFG-REST-282](/kb/rules/e-mfg-rest-3/#e-mfg-rest-282)): choice All keeps them, a blank choice keeps them and nothing else, and Finished Goods or Raw Materials drops them before the pivot.
 
 **Formula**
 
@@ -755,7 +755,7 @@ cell(item, bucket) = sum(required_qty of the item's rows dated inside the bucket
 
 **Evidence** [material_requirements_planning_report.py L437–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L437-L476) `MaterialRequirementsPlanningReport.get_bucket_view_data`
 
-**Audit** round 3 (after the re-read): incomplete
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

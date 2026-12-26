@@ -76,6 +76,8 @@ A submitted asset offers a General Ledger view filtered to the asset name as vou
 
 **Evidence** [asset.js L201–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.js#L201-L222) `<module>`; [asset.js L256–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.js#L256-L289) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-assets-366"></a>
@@ -697,6 +699,8 @@ The immediate movement endpoint (rule [E-ASSETS-063](/kb/rules/e-assets-1/#e-ass
 
 **Evidence** [asset.py L1426–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1426-L1444) `transfer_asset`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-assets-416"></a>
@@ -1048,6 +1052,8 @@ In the grouped register the asset name, calculation flag, status and disposal da
 - `group_by` is Asset Category or Location.
 
 **Evidence** [fixed_asset_register.py L443–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/report/fixed_asset_register/fixed_asset_register.py#L443-L464) `get_group_by_data`; [fixed_asset_register.py L65–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/report/fixed_asset_register/fixed_asset_register.py#L65-L74) `get_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

@@ -53,6 +53,8 @@ Address first checks the current flag (`is_your_company_address`). A marked addr
 
 **Tests cited** `TestERPNextAddress.test_sales_user_cannot_remove_company_link_of_company_address`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-003"></a>
@@ -83,6 +85,8 @@ After the reference check, collect distinct `link_name` values for Company rows 
 **Evidence** [address.py L14–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L14-L19) `ERPNextAddress.validate`; [address.py L28–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L28-L48) `ERPNextAddress.update_company_address`; [address.py L51–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L51-L52) `ERPNextAddress.get_company_links`; [document.py L1340–1354](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1340-L1354) `Document.has_permlevel_access_to`; [document.py L644–648](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L644-L648) `Document.get_latest`; [document.py L1765–1775](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1765-L1775) `Document.load_doc_before_save`
 
 **Tests cited** `TestERPNextAddress.test_sales_user_cannot_mark_company_address`, `TestERPNextAddress.test_accounts_manager_can_mark_company_address`, `TestERPNextAddress.test_sales_user_can_edit_existing_company_address`, `TestERPNextAddress.test_sales_user_cannot_change_company_links_of_company_address`, `TestERPNextAddress.test_sales_user_cannot_remove_company_link_of_company_address`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -124,6 +128,8 @@ Inherited validation considers primary (`is_primary_address`) then shipping (`is
 - Only one stored address is cleared per flag and link. Because the address being saved is not excluded, a resave of an already preferred address can select its own stored row; that row is cleared and then written again by the save, while another preferred address for the same record keeps its flag.
 
 **Evidence** [address.py L14–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L14-L19) `ERPNextAddress.validate`; [address.py L75–79](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L75-L79) `Address.validate`; [address.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L92-L101) `Address.validate_preferred_address`; [address.py L120–139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L120-L139) `get_preferred_address`; [address.py L368–369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L368-L369) `update_preferred_address`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -231,6 +237,8 @@ Remove `link_doctype` and `link_name` from the remaining filters. If either valu
 
 **Tests cited** `TestERPNextAddress.test_address_lookup_preserves_filters_and_permissions`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-010"></a>
@@ -255,6 +263,8 @@ Require select permission on the named Company. Retrieve all fields of company-o
 - The preliminary lookup checks neither link type nor parent type. An unlinked nonempty request can therefore return a different company-owned address with no shipping preference. Disabled rows are not explicitly excluded.
 
 **Evidence** [address.py L127–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L150) `get_shipping_address`; [address.json L241–242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.json#L241-L242) `<module>`; [address.py L269–277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L269-L277) `get_address_templates`; [address.py L280–290](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L280-L290) `get_default_address_template`; [__init__.py L438–445](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L438-L445) `whitelist`; [__init__.py L623–638](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L623-L638) `has_permission`; [__init__.py L1407–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1407-L1429) `get_all`; [query.py L1336–1340](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1340) `Engine.apply_order_by`; [query.py L1345–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1369) `Engine._apply_default_order_by`; [utils.py L114–131](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L131) `get_doctype_sort_info`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -337,6 +347,8 @@ When the source receives `chart_name`, load that Dashboard Chart with read permi
 
 **Tests cited** `TestAccountBalanceTimeline.test_every_interval_plots_the_whole_timespan`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-015"></a>
@@ -357,6 +369,8 @@ Read `account` and `company` from the resolved filters. If the account is missin
 - If the company is present without an account, request a bank account selection or configuration of the company default.
 
 **Evidence** [account_balance_timeline.py L39–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py#L39-L50) `get`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -475,6 +489,8 @@ Bucket movement = sum of (`debit` − `credit`) assigned to the date.
 
 **Evidence** [account_balance_timeline.py L68–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py#L68-L74) `get`; [account_balance_timeline.py L82–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py#L82-L95) `build_result`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-021"></a>
@@ -548,6 +564,8 @@ The read-only series (`naming_series`) defaults to its only option, `POS-CLO-`. 
 - The counter uses a locked read and update or insert, with an atomic upsert on SQLite.
 
 **Evidence** [cashier_closing.py L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cashier_closing/cashier_closing.py#L29-L29) `<module>`; [cashier_closing.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cashier_closing/cashier_closing.json#L3-L3) `<module>`; [cashier_closing.json L23–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cashier_closing/cashier_closing.json#L23-L33) `<module>`; [naming.py L261–269](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L261-L269) `set_name_by_naming_series`; [naming.py L341–360](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L341-L360) `parse_naming_series`; [naming.py L411–435](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L411-L435) `getseries`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -636,6 +654,8 @@ Before saving, overwrite `outstanding_amount` with the sum from Sales Invoice fo
 Outstanding = floating-point sum of matching invoice balances, or zero for no values.
 
 **Evidence** [cashier_closing.py L41–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cashier_closing/cashier_closing.py#L41-L43) `CashierClosing.before_save`; [cashier_closing.py L45–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cashier_closing/cashier_closing.py#L45-L54) `CashierClosing.get_outstanding`; [document.py L1745–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1745-L1761) `Document.run_before_save_methods`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -880,6 +900,8 @@ Each Item Wise Tax Detail row requires the text identifiers `item_row` and `tax_
 
 **Evidence** [item_wise_tax_detail.py L8–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.py#L8-L27) `<module>`; [item_wise_tax_detail.json L1–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json#L1-L63) `<module>`; [quotation.json L1105–1113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.json#L1105-L1113) `<module>`; [sales_order.json L1686–1694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1686-L1694) `<module>`; [delivery_note.json L1425–1433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.json#L1425-L1433) `<module>`; [sales_invoice.json L2220–2228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2220-L2228) `<module>`; [pos_invoice.json L1604–1612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1604-L1612) `<module>`; [supplier_quotation.json L932–940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.json#L932-L940) `<module>`; [purchase_order.json L1289–1296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L1289-L1296) `<module>`; [purchase_receipt.json L1282–1289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1282-L1289) `<module>`; [purchase_invoice.json L1633–1640](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L1633-L1640) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-043"></a>
@@ -895,6 +917,8 @@ A Promotional Scheme displays this multi-select table when `applicable_for` equa
 - The parent selection equals Customer for display.
 
 **Evidence** [customer_item.py L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/customer_item/customer_item.py#L8-L23) `<module>`; [customer_item.json L1–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/customer_item/customer_item.json#L1-L32) `<module>`; [promotional_scheme.json L177–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json#L177-L181) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1004,6 +1028,8 @@ Process Statement Of Accounts displays the `project` multi-select for General Le
 
 **Evidence** [psoa_project.py L8–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/psoa_project/psoa_project.py#L8-L24) `<module>`; [psoa_project.json L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/psoa_project/psoa_project.json#L1-L31) `<module>`; [process_statement_of_accounts.json L107–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json#L107-L111) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-051"></a>
@@ -1019,6 +1045,8 @@ All summary fields are read-only. Require a DocType link (`doctype_name`) and al
 - The summary appears if `docstatus` exceeds 0 and `doctypes_to_delete` is absent or has zero length.
 
 **Evidence** [transaction_deletion_record_details.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/transaction_deletion_record_details/transaction_deletion_record_details.py#L8-L26) `<module>`; [transaction_deletion_record_details.json L1–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/transaction_deletion_record_details/transaction_deletion_record_details.json#L1-L60) `<module>`; [transaction_deletion_record.json L41–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json#L41-L47) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1051,6 +1079,8 @@ The sole standard permission row gives System Manager create, delete, email, pri
 - The configured role is System Manager.
 
 **Evidence** [pegged_currencies.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currencies/pegged_currencies.py#L8-L22) `<module>`; [pegged_currencies.json L1–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currencies/pegged_currencies.json#L1-L48) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1097,6 +1127,8 @@ For distinct currencies with a valid transaction date, prefer a stored direct ra
 - Accounts Settings `allow_pegged_currencies_exchange_rates` defaults off.
 
 **Evidence** [pegged_currency_details.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.py#L8-L25) `<module>`; [pegged_currency_details.json L1–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.json#L1-L49) `<module>`; [utils.py L18–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L18-L32) `get_pegged_currencies`; [utils.py L72–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L72-L97) `get_stored_exchange_rate`; [utils.py L117–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L117-L144) `get_exchange_rate`; [accounts_settings.json L202–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L202-L216) `<module>`; [accounts_settings.json L602–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L602-L607) `<module>`; [__init__.py L1407–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1407-L1429) `get_all`; [query.py L1336–1340](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1340) `Engine.apply_order_by`; [query.py L1345–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1369) `Engine._apply_default_order_by`; [utils.py L114–131](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L131) `get_doctype_sort_info`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1209,6 +1241,8 @@ System Manager, Accounts Manager and Accounts User can create, read, write, dele
 - The user has a listed role.
 
 **Evidence** [process_subscription.py L18–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L18-L23) `<module>`; [process_subscription.json L40–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.json#L40-L90) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1498,6 +1532,8 @@ Create a Sales Invoice for a Customer or a Purchase Invoice otherwise. Choose th
 
 **Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L621–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L621-L625) `Subscription.process`; [subscription.py L326–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L326-L328) `Subscription.invoice_document_type`; [subscription.py L427–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L427-L484) `Subscription.create_invoice`; [subscription.py L525–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L525-L538) `Subscription.create_invoice`; [subscription.json L237–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.json#L237-L254) `<module>`; [__init__.py L13–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L13-L26) `get_default_company`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `get_accounting_dimensions`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-071"></a>
@@ -1725,6 +1761,8 @@ On save or submit compare `end_date` directly to `start_date`. Reject an earlier
 
 **Evidence** [process_deferred_accounting.py L37–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L37-L42) `ProcessDeferredAccounting.validate`; [document.py L1745–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1745-L1761) `Document.run_before_save_methods`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-081"></a>
@@ -1752,6 +1790,8 @@ Starting at the service start date, find an enabled Fiscal Year covering that da
 **Evidence** [process_deferred_accounting.py L41–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L41-L42) `ProcessDeferredAccounting.validate`; [process_deferred_accounting.py L44–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L44-L53) `ProcessDeferredAccounting.validate_fiscal_year`; [utils.py L66–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L66-L96) `get_fiscal_year`; [utils.py L99–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L99-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [data.py L119–133](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L133) `getdate`; [data.py L325–327](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L325-L327) `add_days`
 
 **Tests cited** `TestProcessDeferredAccounting.test_date_outside_fiscal_year_is_rejected`, `TestProcessDeferredAccounting.test_missing_fiscal_year_inside_the_period_is_rejected`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1806,6 +1846,8 @@ The monthly long job exits if the integer automatic-processing setting is zero. 
 **Evidence** [hooks.py L604–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L604-L605) `<module>`; [deferred_revenue.py L561–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L561-L610) `process_deferred_accounting`; [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [company.json L1170–1171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L1170-L1171) `<module>`; [accounts_settings.json L231–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L231-L236) `<module>`; [__init__.py L1407–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1407-L1429) `get_all`; [query.py L1336–1340](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1336-L1340) `Engine.apply_order_by`; [query.py L1345–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1369) `Engine._apply_default_order_by`; [utils.py L114–131](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/utils.py#L114-L131) `get_doctype_sort_info`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
 
 **Tests cited** `TestProcessDeferredAccounting.test_scheduled_run_continues_after_a_company_fails`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1898,6 +1940,8 @@ For a selected Sales Invoice, lock the invoice by name for update before reading
 
 **Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L434–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L434-L440) `book_deferred_income_or_expense`; [deferred_revenue.py L545–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L545-L558) `book_deferred_income_or_expense`; [deferred_revenue.py L394–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L394-L398) `get_deferred_revenue_returns`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-088"></a>
@@ -1943,6 +1987,8 @@ For an enabled row with a supplied prior date, start the next slice the day afte
 
 **Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L449–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L449-L453) `book_deferred_income_or_expense._book_deferred_revenue_or_expense`; [deferred_revenue.py L135–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L135-L180) `get_booking_dates`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-090"></a>
@@ -1986,6 +2032,8 @@ With valid slice dates, resolve a single currency from `expense_account` if trut
 - A sales row that carries an `expense_account` takes the currency of that account, not of its `income_account`.
 
 **Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L455–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L455-L461) `book_deferred_income_or_expense._book_deferred_revenue_or_expense`; [utils.py L40–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L40-L41) `<module>`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2255,10 +2303,11 @@ When a Company is deleted and it has no GL Entry at all, all Process Deferred Ac
 
 `defaulting` · trigger `client` · applies to Purchase Order, Purchase Receipt, Purchase Invoice · confidence high
 
-When the buying transaction form runs its party and pricing setup on a Purchase Order, Purchase Receipt or Purchase Invoice that has a `shipping_address` field with no value, and no item row is marked `delivered_by_supplier`, the browser asks the server for the company shipping address. It passes the company and the current `shipping_address`, then writes the returned name to `shipping_address` and the returned text to `shipping_address_display`. Without a company the form only asks the user to select one. A drop-shipment document skips both the lookup and, in that branch, the follow-up party account and pricing step.
+When the `company` handler of the transaction form, which runs its party and pricing setup, runs on a Purchase Order, Purchase Receipt or Purchase Invoice that has a `shipping_address` field with no value, and no item row is marked `delivered_by_supplier`, the browser asks the server for the company shipping address. It passes the company and the current `shipping_address`, then writes the returned name to `shipping_address` and the returned text to `shipping_address_display`. Without a company the form only asks the user to select one. A drop-shipment document skips both the lookup and, in that branch, the follow-up party account and pricing step.
 
 **Conditions**
 
+- The `company` handler of the transaction form is running.
 - The document type is one of the three listed, the field exists and is empty.
 - For a document with `inter_company_order_reference`, `internal_invoice_reference` or `internal_order_reference` and a follow-up step supplied, the follow-up runs and the server is not asked.
 
@@ -2270,7 +2319,7 @@ When the buying transaction form runs its party and pricing setup on a Purchase 
 
 - An empty server answer leaves both fields unchanged but the follow-up step still runs.
 
-**Evidence** [party.js L392–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L392-L424) `<module>`; [transaction.js L1399–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1399-L1413) `<module>`; [address.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L129) `get_shipping_address`
+**Evidence** [party.js L392–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L392-L424) `<module>`; [transaction.js L1399–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1399-L1413) `<module>`; [address.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L129) `get_shipping_address`; [transaction.js L1279–1293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1279-L1293) `<module>`
 
 ---
 
@@ -2280,17 +2329,20 @@ When the buying transaction form runs its party and pricing setup on a Purchase 
 
 `integration` · trigger `client` · applies to Customer, Supplier, Party Link · confidence high
 
-The Customer and Supplier forms offer a button that opens a one-field dialog only when the default `enable_common_party_accounting` is on and the user may create a Party Link. From a Customer the dialog asks for a Supplier and calls the create method with the Customer as primary party. From a Supplier it asks for a Customer and calls it with the Supplier as primary party. The dialog closes and reports success or failure.
+On a saved record (`__islocal` not set), the Customer and Supplier forms offer a button that opens a one-field dialog only when the default `enable_common_party_accounting` is on and the user may create a Party Link. From a Customer the dialog asks for a Supplier and calls the create method with the Customer as primary party. From a Supplier it asks for a Customer and calls it with the Supplier as primary party. The dialog closes and reports success or failure.
 
 **Conditions**
 
+- The Customer or Supplier is already saved; a new unsaved record never shows the button.
 - `enable_common_party_accounting` converts to a non-zero integer and the user has create permission for Party Link.
 
 **Settings**
 
 - `enable_common_party_accounting` controls whether the button is shown.
 
-**Evidence** [customer.js L205–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L205-L215) `<module>`; [customer.js L292–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L292-L330) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`; [supplier.js L260–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L295) `<module>`; [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`
+**Evidence** [customer.js L205–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L205-L215) `<module>`; [customer.js L292–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L292-L330) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`; [supplier.js L260–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L295) `<module>`; [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`; [customer.js L163–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L163-L163) `<module>`; [supplier.js L125–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L125-L129) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2314,6 +2366,8 @@ The address search returns an empty list for any document type other than Addres
 
 **Tests cited** `TestERPNextAddress.test_address_lookup_preserves_filters_and_permissions`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-108"></a>
@@ -2322,13 +2376,13 @@ The address search returns an empty list for any document type other than Addres
 
 `defaulting` · trigger `client` · applies to Driver, Shipment · confidence high
 
-The Driver form searches `address` with the address search, asking for company addresses when no `transporter` is set and for non-company addresses when one is set. The Shipment form searches its delivery and pickup address fields with the link type and name of the selected party, and sets the company selector to 1 only when the party type is Company and to 0 otherwise. When a company address is filled in automatically, the Shipment form also filters by `address_title` equal to the company, requests one row from position 0 and writes that address name, or an empty value when nothing matches. It writes the result only if the selected company has not changed in the meantime.
+The Driver form searches `address` with the address search, asking for company addresses when no `transporter` is set and for non-company addresses when one is set. The Shipment form searches its delivery and pickup address fields with the link type and name of the selected party, and sets the company selector to 1 only when the party type is Company and to 0 otherwise. A company address is filled in automatically when `pickup_company` is changed to a non-empty value while `pickup_from_type` is Company, and likewise `delivery_company` with `delivery_to_type`. For that lookup the Shipment form also filters by `address_title` equal to the company, requests one row from position 0 and writes that address name, or an empty value when nothing matches. It writes the result only if the selected company has not changed in the meantime.
 
 **Conditions**
 
 - The filters are those of [E-ACC-REST-009](/kb/rules/e-acc-rest-1/#e-acc-rest-009); the form supplies them.
 
-**Evidence** [driver.js L16–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.js#L16-L23) `<module>`; [shipment.js L5–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L5-L42) `<module>`; [shipment.js L72–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L72-L120) `<module>`; [address.py L83–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L83-L86) `address_query`
+**Evidence** [driver.js L16–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.js#L16-L23) `<module>`; [shipment.js L5–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L5-L42) `<module>`; [shipment.js L72–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L72-L120) `<module>`; [address.py L83–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L83-L86) `address_query`; [shipment.js L326–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L326-L337) `<module>`
 
 ---
 
@@ -2345,6 +2399,8 @@ On the Address form, changing `is_your_company_address` first removes every row 
 - A user without a default company gets a Company row with no name.
 
 **Evidence** [address.js L4–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/address.js#L4-L24) `<module>`; [address.py L54–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L54-L63) `ERPNextAddress.validate_reference`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2391,6 +2447,8 @@ On cancellation the run collects every GL Entry whose `against_voucher_type` is 
 **Evidence** [process_deferred_accounting.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L74-L82) `ProcessDeferredAccounting.on_cancel`; [general_ledger.py L30–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L39) `make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L742–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L776) `make_reverse_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [general_ledger.py L857–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L857-L870) `check_freezing_date`; [general_ledger.py L887–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L887-L899) `validate_against_pcv`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`
 
 **Tests cited** `TestProcessDeferredAccounting.test_pda_submission_and_cancellation`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2516,6 +2574,8 @@ Two test-support helpers ensure an account in USD for the test company. One crea
 
 **Evidence** [accounts_mixin.py L173–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L173-L193) `AccountsTestMixin.create_usd_receivable_account`; [accounts_mixin.py L195–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L195-L215) `AccountsTestMixin.create_usd_payable_account`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rest-118"></a>
@@ -2535,6 +2595,8 @@ This test-support helper deletes, directly in the database, every row of the tes
 - Destructive and used only by automated tests; it must never be exposed in a running product.
 
 **Evidence** [accounts_mixin.py L217–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L217-L231) `AccountsTestMixin.clear_old_entries`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

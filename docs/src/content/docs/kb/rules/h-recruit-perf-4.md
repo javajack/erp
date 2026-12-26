@@ -517,6 +517,8 @@ The form receives the Employee whose `job_offer` is this offer, or empty text wh
 
 **Evidence** [job_offer.py L27–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L27-L29) `JobOffer.onload`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-397"></a>
@@ -596,6 +598,8 @@ Another offer with the same `applicant_email` that is not cancelled and whose `s
 - An open offer already exists for the email address.
 
 **Evidence** [job_offer.py L76–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L76-L91) `JobOffer.validate_duplicate_job_offer`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -789,13 +793,27 @@ When a non-zero base already produces a CTC within the solver tolerance of the t
 
 `calculation` · trigger `called-by:_resolve_base_for_target` · applies to Job Offer · confidence high
 
-Bases are rounded to 2 decimals and the tolerance is 0.01. Two trial bases are taken, the target divided by the periods per year (by frequency, else 12) and half of it. If CTC rises between them, a straight line is solved and accepted when within tolerance, else bisection is used. Bisection doubles the upper bound up to 20 times until it reaches the target, then halves the interval for at most 60 steps and returns the upper end. When CTC is flat the lower trial base may be returned. A target of 0 or less gives 0.
+The solver returns a base and the CTC evaluated at that base. A target of 0 or less gives a base of 0 and a CTC of 0. Every trial and returned base is rounded to 2 decimals and the tolerance is 0.01. The scale is the target divided by the periods per year of the payroll frequency (12 when the frequency is not listed), and the two trial bases are half the scale and the scale. If CTC is higher at the upper trial than at the lower one, a straight line through the two is solved, and bisection is used when that solution is not accepted. Otherwise bisection runs first. If the CTC it reaches is within 0.01 of the CTC at the upper trial, the lower trial base is returned, whether or not it meets the target. If not, a second straight line is solved through half the bisected base and the bisected base, and the bisected base is returned when that solution is not accepted.
+
+**Steps**
+
+1. A straight-line solution is rejected when the slope between its two points is 0 or less, when the solved base is negative, or when the CTC at the solved base differs from the target by more than the tolerance.
+2. Bisection starts with a lower bound of 0 and an upper bound equal to the scale (1 when the scale is 0).
+3. Up to 20 times, bisection stops expanding if CTC at the upper bound reaches the target; otherwise the upper bound becomes the lower bound and is doubled.
+4. It then halves the interval for at most 60 steps, stopping early once the interval is 0.01 wide or less. A midpoint whose CTC is below the target becomes the lower bound, otherwise the upper bound.
+5. Bisection returns the upper bound and its CTC.
 
 **Edge cases**
 
-- If the target is still not reached after the last doubling, the doubled upper bound is returned although it misses the target.
+- If all 20 expansions are used up, the last doubled upper bound is returned without halving, even when it misses the target.
+
+**Formula**
+
+candidate = low_base + (target - low_ctc) / ((high_ctc - low_ctc) / (high_base - low_base))
 
 **Evidence** [utils.py L181–257](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L181-L257) `solve_base_for_ctc`; [job_offer.py L339–348](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L339-L348) `_resolve_base_for_target`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -812,6 +830,8 @@ Periods per year are 12 for Monthly, 26 Fortnightly, 24 Bimonthly, 52 Weekly, 36
 yearly = per_cycle * periods; take home = gross - deductions
 
 **Evidence** [utils.py L269–309](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L269-L309) `get_breakup_rows`; [utils.py L260–266](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L260-L266) `get_periods_per_year`; [salary_structure_assignment.py L39–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L39-L45) `<module>`; [job_offer.py L292–336](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L292-L336) `compute_compensation`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1082,6 +1102,8 @@ time_to_fill = completed_on - posting_date (seconds)
 Returns another requisition with the same `designation`, `department` and `requested_by` whose status is not Cancelled or Filled. It only informs; saving is not blocked on the server.
 
 **Evidence** [job_requisition.py L20–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_requisition/job_requisition.py#L20-L30) `JobRequisition.check_duplicate_job_requisition`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1676,6 +1698,8 @@ Goals form a tree through `parent_goal`. When the parent of a goal is new or has
 This refines [H-RECRUIT-PERF-395](/kb/rules/h-recruit-perf-4/#h-recruit-perf-395). After the permission check on Job Applicant, both counts are taken directly on the whole table, so applicants that the user could not list are included.
 
 **Evidence** [job_applicant.py L298–307](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_applicant/job_applicant.py#L298-L307) `get_applicant_to_hire_percentage`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

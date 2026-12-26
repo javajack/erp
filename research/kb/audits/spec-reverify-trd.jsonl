@@ -1,0 +1,79 @@
+{"id":"TRD-R-005","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"row without item code counts as missing item; end of life compared with today, not document date"}
+{"id":"TRD-R-008","file":"trade-cycles.md","rules_opened":3,"result":"corrected","note":"stored unit-price flag honoured with setting off; unit-price row mapped once per target, not once overall; tag removed"}
+{"id":"TRD-R-010","file":"trade-cycles.md","rules_opened":1,"result":"ok","note":"tag removed"}
+{"id":"TRD-R-011","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"quotation coupon refusals added; tag removed"}
+{"id":"TRD-R-012","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"alternative row not continuing a group; tag removed"}
+{"id":"TRD-R-013","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"zero-qty unit-price row keeps Partially Ordered; opportunity status push"}
+{"id":"TRD-R-014","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"opportunities recomputed by expiry; order of lost checks, atomic (E-SELL-ORDER-442); tag removed"}
+{"id":"TRD-R-015","file":"trade-cycles.md","rules_opened":4,"result":"extended","note":"partner commission rate; rows taken; taxes copied and recalculated; tag removed"}
+{"id":"TRD-R-017","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"alternative rows cannot be invoiced; tag removed"}
+{"id":"TRD-R-020","file":"trade-cycles.md","rules_opened":1,"result":"ok","note":"tag removed"}
+{"id":"TRD-R-024","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"inter-company party check and link re-pointing on cancel; tag removed"}
+{"id":"TRD-R-026","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"schedules deleted with order record too; tag removed"}
+{"id":"TRD-R-027","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"other status values refused; bulk close eligibility and same checks; tag removed"}
+{"id":"TRD-R-028","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"quoted quantity excess not refused; cancelled quotation stops change"}
+{"id":"TRD-R-029","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"stock items only; component open share from parent row"}
+{"id":"TRD-R-030","file":"trade-cycles.md","rules_opened":3,"result":"corrected-and-extended","note":"order saved only when a sent line has a date; row ownership, stock qty, rounding, no date/positive check; tag removed"}
+{"id":"TRD-R-034","file":"trade-cycles.md","rules_opened":1,"result":"corrected-and-extended","note":"delivery term is per unreferenced line, positive net total; formula; tag removed"}
+{"id":"TRD-R-035","file":"trade-cycles.md","rules_opened":1,"result":"corrected","note":"only enabled users other than Administrator; email offer needs email permission; tag removed"}
+{"id":"TRD-R-036","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"zero-total and draft delivery extra exposure; tag removed"}
+{"id":"TRD-R-037","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"paid amount from grand total; due strictly before today; tag removed"}
+{"id":"TRD-R-038","file":"trade-cycles.md","rules_opened":2,"result":"corrected-and-extended","note":"return exception, customer-only quotation/opportunity, item changes; restriction maintenance permissions; tag removed"}
+{"id":"TRD-R-039","file":"trade-cycles.md","rules_opened":7,"result":"extended","note":"unit-price rows, date filter edges, reserved rows, taxes and bundles, bulk creation; tag removed"}
+{"id":"TRD-R-040","file":"trade-cycles.md","rules_opened":7,"result":"corrected-and-extended","note":"short-billed test needs row absent from target; billable formula; headroom and returns; tag removed"}
+{"id":"TRD-R-041","file":"trade-cycles.md","rules_opened":7,"result":"corrected-and-extended","note":"zero-amount condition; receivable account, loyalty, bulk and payment-request paths, advances; tag removed"}
+{"id":"TRD-R-042","file":"trade-cycles.md","rules_opened":7,"result":"corrected-and-extended","note":"quantity formula; entry matching, header values, draft saving, atomicity, component date; tag removed"}
+{"id":"TRD-R-043","file":"trade-cycles.md","rules_opened":2,"result":"corrected-and-extended","note":"nothing created when calculation yields no material (not merely stock available); quantity formula, rate, raw material conditions; tag removed"}
+{"id":"TRD-R-044","file":"trade-cycles.md","rules_opened":6,"result":"extended","note":"delivery without pick list formula and component surplus; tag removed"}
+{"id":"TRD-R-045","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"active BOM; default selection and cancel scope; tag removed"}
+{"id":"TRD-R-049","file":"trade-cycles.md","rules_opened":5,"result":"corrected-and-extended","note":"maintenance visit returns nothing instead of refusing; plan eligibility; work order request and inward order calculation; tag removed"}
+{"id":"TRD-R-050","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"feature switch also guards submit and creation from order; tag removed"}
+{"id":"TRD-R-051","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"entered line amounts kept in totals; tag removed"}
+{"id":"TRD-R-052","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"send does not check feature switch; tag removed"}
+{"id":"TRD-R-055","file":"trade-cycles.md","rules_opened":9,"result":"corrected-and-extended","note":"delete block is submitted documents, quotations excluded; one per item, disabled unit, convertibility; tag removed"}
+{"id":"TRD-R-056","file":"trade-cycles.md","rules_opened":1,"result":"ok","note":"component reservation consistent with rule"}
+{"id":"TRD-R-057","file":"trade-cycles.md","rules_opened":9,"result":"corrected-and-extended","note":"detail check only when detail named; returned qty conversion; empty, serial, zero ceiling, negative refusals; tag removed"}
+{"id":"TRD-R-058","file":"trade-cycles.md","rules_opened":1,"result":"ok","note":"tag removed"}
+{"id":"TRD-R-059","file":"trade-cycles.md","rules_opened":6,"result":"corrected-and-extended","note":"contact clearing, null vs empty email, portal user link condition, resend scope; tag removed"}
+{"id":"TRD-R-060","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"portal currency/price list accepted, line checks, desk creation; tag removed"}
+{"id":"TRD-R-062","file":"trade-cycles.md","rules_opened":1,"result":"ok","note":"status order and expiry consistent"}
+{"id":"TRD-R-063","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"zero-qty lines, taxes replaced, selling quotation conditions, bulk conversion; tag removed"}
+{"id":"TRD-R-064","file":"trade-cycles.md","rules_opened":5,"result":"extended","note":"seeded variables and standings; tag removed"}
+{"id":"TRD-R-065","file":"trade-cycles.md","rules_opened":4,"result":"extended","note":"period end dates, overlap resume, copied criteria, date order; tag removed"}
+{"id":"TRD-R-066","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"submitted periods, default weighting, overlapping or missing band; tag removed"}
+{"id":"TRD-R-067","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"schedule date fill from material request on mapping"}
+{"id":"TRD-R-068","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"closed request refusal also on cancel; payable currency and inter-company check; tag removed"}
+{"id":"TRD-R-070","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"warning also after item update; tag removed"}
+{"id":"TRD-R-073","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"old-flow reservation formula; subcontracting auto-create conditions; tag removed"}
+{"id":"TRD-R-076","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"accepted values, complete orders, bulk permissions and eligibility; tag removed"}
+{"id":"TRD-R-077","file":"trade-cycles.md","rules_opened":3,"result":"ok","note":"statements hold; E-BUY-067 content (drop-ship selection) added under TRD-R-087"}
+{"id":"TRD-R-078","file":"trade-cycles.md","rules_opened":1,"result":"corrected-and-extended","note":"item change applies only to purchase orders; later row wins"}
+{"id":"TRD-R-079","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"margin cleared, no rounding, ignores disable switch; tag removed"}
+{"id":"TRD-R-080","file":"trade-cycles.md","rules_opened":1,"result":"corrected-and-extended","note":"account currency equals billing or company currency; payable/advance currency, series required; tag removed"}
+{"id":"TRD-R-083","file":"trade-cycles.md","rules_opened":4,"result":"extended","note":"zero-quantity mappings, no Closed/On Hold refusal in mapper, terms not copied"}
+{"id":"TRD-R-084","file":"trade-cycles.md","rules_opened":3,"result":"extended","note":"portal user check and draft; inter-company pairing refusals; tag removed"}
+{"id":"TRD-R-085","file":"trade-cycles.md","rules_opened":2,"result":"extended","note":"rounding; fully subcontracted refusal and save conditions; tag removed"}
+{"id":"TRD-R-086","file":"trade-cycles.md","rules_opened":4,"result":"ok","note":"tag removed"}
+{"id":"TRD-R-087","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"empty selection, unknown row, write permission refusals; tag removed"}
+{"id":"TRD-R-088","file":"trade-cycles.md","rules_opened":1,"result":"extended","note":"percentage over all rows, unchanged when total zero; tag removed"}
+{"id":"TRD-R-092","file":"trade-cycles.md","rules_opened":1,"result":"ok","note":"tag removed"}
+{"id":"TRD-R-100","file":"trade-cycles.md","rules_opened":152,"result":"corrected","note":"own text holds; in following sections removed false installation serial carry-over row, updated open question 3 and last-rate setting effect"}
+{"id":"TRD-R-151","file":"trade-cycles-2.md","rules_opened":1,"result":"ok","note":"requirement unaffected; E-SELL-REST-021 use in part 2 settings table holds"}
+{"id":"TRD-R-068","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-BUY-434: Closed or held Material Requests block the order"}
+{"id":"TRD-R-080","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-BUY-438: Payable and advance accounts must share a currency; currency reference used"}
+{"id":"TRD-R-063","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-BUY-439: Bulk conversion of supplier quotations into purchase orders"}
+{"id":"TRD-R-341","file":"trade-cycles.md","rules_opened":1,"result":"added","note":"new rule E-SELL-ORDER-439: Copying group details saves the form as sent"}
+{"id":"TRD-R-057","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-441: Installation quantities may not be negative"}
+{"id":"TRD-R-014","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-442: Declaring a quotation lost: order of checks and writes"}
+{"id":"TRD-R-027","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-450: Bulk close and re-open goes through the single order status change"}
+{"id":"TRD-R-043","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-451: Quantity still to be requested from a Sales Order row"}
+{"id":"TRD-R-039","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-454: Bulk creation of Delivery Notes from Sales Orders"}
+{"id":"TRD-R-041","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-456: Advances, bundle components and reserved serials on a mapped invoice"}
+{"id":"TRD-R-049","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-459: Work Order creation request: request values and checks not made"}
+{"id":"TRD-R-043","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-461: How the raw materials of an order request are determined"}
+{"id":"TRD-R-337","file":"trade-cycles.md","rules_opened":1,"result":"added","note":"new rule E-SELL-ORDER-462: Work Order output counted against a Sales Order row"}
+{"id":"TRD-R-049","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-ORDER-463: Finished good lines and service quantities of a mapped inward order"}
+{"id":"TRD-R-038","file":"trade-cycles.md","rules_opened":1,"result":"cited","note":"new rule E-SELL-REST-245: Items tab on Customer and Supplier: visibility and restriction maintenance"}
+{"id":"TRD-R-340","file":"trade-cycles.md","rules_opened":1,"result":"added","note":"new rule E-SELL-REST-248: Request handling of the payment terms customer and item lookup"}
+{"id":"TRD-R-338","file":"trade-cycles.md","rules_opened":1,"result":"added","note":"new rule E-SELL-REST-249: Time span of the Lost Quotations report"}
+{"id":"TRD-R-339","file":"trade-cycles.md","rules_opened":1,"result":"added","note":"new rule E-SELL-REST-250: Quantity measure and the value field of header analyses"}

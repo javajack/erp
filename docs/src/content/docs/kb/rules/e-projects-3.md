@@ -55,6 +55,8 @@ A task whose completion date (`completed_on`) is later than today is refused on 
 
 **Evidence** [task.py L282–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L282-L284) `Task.validate_completed_on`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-247"></a>
@@ -125,6 +127,8 @@ When a task with a `parent_task` gets a new parent or project: if it has no proj
 **Evidence** [task.py L307–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L307-L323) `Task.validate_parent_project`
 
 **Tests cited** `TestTask.test_parent_task_must_be_in_the_same_project`, `TestTask.test_child_takes_the_company_of_the_inherited_project`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -533,6 +537,8 @@ Tasks are indexed on `lft` and `rgt`. The Task dashboard links Timesheet through
 
 **Evidence** [task.py L739–740](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L739-L740) `on_doctype_update`; [task_dashboard.py L4–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task_dashboard.py#L4-L10) `get_data`; [dashboard_overrides.py L103–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/dashboard_overrides.py#L103-L108) `get_dashboard_for_project`; [hooks.py L350–350](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L350-L350) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-278"></a>
@@ -672,6 +678,8 @@ Unless permissions are ignored, the user needs select permission on every task i
 
 **Evidence** [timesheet.py L304–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L304-L323) `Timesheet.check_task_and_project_access`; [timesheet.py L71–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L84) `Timesheet.validate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-286"></a>
@@ -776,6 +784,8 @@ Status follows `docstatus` (Draft, Submitted, Cancelled), becomes Billed when `p
 
 **Evidence** [timesheet.py L196–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L196-L197) `Timesheet.set_user`; [timesheet.py L199–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L199-L206) `Timesheet.set_dates`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-292"></a>
@@ -809,6 +819,8 @@ On submit every row needs `from_time`; on later saves a row may lack it if it ha
 - Refused when hours are zero.
 
 **Evidence** [timesheet.py L228–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L228-L239) `Timesheet.validate_mandatory_fields`; [timesheet.py L224–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L224-L226) `Timesheet.on_submit`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -901,21 +913,17 @@ For each row in turn: `to_time` is reset from `from_time` plus `hours`; the over
 
 `defaulting` · trigger `validate, on_update_after_submit` · applies to Timesheet Detail · confidence medium
 
-When a time log row has both `from_time` and `hours` (non-zero), the system computes `from_time` plus `hours` and writes it to `to_time` if it differs from the current `to_time` by 1 second or more in either direction. Rows lacking either value are left alone. During a draft save the hours of a row with both times have already been recomputed from the times, so this step mainly fills a missing `to_time`.
+When a time log row has both `from_time` and `hours` (non-zero), the system computes `from_time` plus `hours` and writes it to `to_time` if it differs from the current `to_time` by 1 second or more in either direction. Rows lacking either value are left alone. During a draft save the hours of a row with both times have already been recomputed from the times, so this step mainly fills a missing `to_time`. A value set on a draft save or a submit is stored. On an update after submit the step runs after the database write, so a changed value stays in memory only, and the task and project totals have already been recalculated without it.
 
 **Edge cases**
 
 - An empty `to_time` is compared with the current date and time, so it is filled unless the computed end falls within 1 second of now.
 
-**Porting notes**
-
-- On an update after submit the hook runs after the document has been written, so a value changed here stays in memory unless saved separately (inference from the framework event order).
-
 **Formula**
 
 to_time = from_time + hours
 
-**Evidence** [timesheet_detail.py L46–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L46-L53) `TimesheetDetail.set_to_time`; [timesheet.py L284–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L284-L285) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`; [timesheet.py L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L85) `Timesheet.validate`; [data.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L151-L166) `get_datetime`; [timesheet.py L143–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L143-L146) `Timesheet.calculate_hours`
+**Evidence** [timesheet_detail.py L46–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L46-L53) `TimesheetDetail.set_to_time`; [timesheet.py L284–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L284-L285) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`; [timesheet.py L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L85) `Timesheet.validate`; [data.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L151-L166) `get_datetime`; [timesheet.py L143–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L143-L146) `Timesheet.calculate_hours`; [document.py L1795–1804](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1795-L1804) `Document.run_post_save_methods`
 
 ---
 
@@ -925,9 +933,11 @@ to_time = from_time + hours
 
 `defaulting` · trigger `validate, on_update_after_submit` · applies to Timesheet Detail, Task · confidence high
 
-On save of a draft and on update of a submitted timesheet, a time log row that names a `task` but has no `project` takes the `project` stored on that Task. A row that already has a project keeps it. A Task without a project leaves the row without one. This happens after the overlap check and before the two project checks of [E-PROJECTS-301](/kb/rules/e-projects-3/#e-projects-301), so those checks see the filled value.
+A time log row that names a `task` but has no `project` takes the `project` stored on that Task. A row that already has a project keeps it, and a Task without a project leaves the row without one. This happens after the overlap check and before the two project checks of [E-PROJECTS-301](/kb/rules/e-projects-3/#e-projects-301), so those checks see the filled value. On a draft save or a submit the filled project is stored. On an update after submit the fill runs after the database write, so it exists only in memory for the revalidation: the stored row keeps an empty project, and the task and project totals ([E-PROJECTS-294](/kb/rules/e-projects-3/#e-projects-294)) have already been recalculated without the filled value.
 
-**Evidence** [timesheet_detail.py L55–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L55-L58) `TimesheetDetail.set_project`; [timesheet.py L284–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L284-L289) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`
+**Evidence** [timesheet_detail.py L55–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet_detail/timesheet_detail.py#L55-L58) `TimesheetDetail.set_project`; [timesheet.py L284–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L284-L289) `Timesheet.validate_time_logs`; [timesheet.py L138–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L138-L141) `Timesheet.on_update_after_submit`; [document.py L1795–1804](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1795-L1804) `Document.run_post_save_methods`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1162,6 +1172,8 @@ The callable method `get_activity_cost` is refused without read permission on Ti
 - Refused when an employee is given and the user may not select it.
 
 **Evidence** [timesheet.py L690–710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L690-L710) `get_activity_cost`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

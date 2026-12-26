@@ -697,6 +697,8 @@ A blank row selection does nothing. Otherwise request both emails with the paren
 
 **Evidence** [process_statement_of_accounts.js L186–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js#L186-L211) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-281"></a>
@@ -779,6 +781,8 @@ When a Financial Report Template is deleted and it names a `module` while the si
 - Site configuration `developer_mode` enables the file removal.
 
 **Evidence** [financial_report_template.py L63–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L63-L64) `FinancialReportTemplate.on_trash`; [financial_report_template.py L75–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L75-L82) `FinancialReportTemplate._delete_template`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -952,6 +956,8 @@ Rows without a reference code are skipped. A reference code must start with an A
 
 **Tests cited** `TestLineReferenceNames.test_plain_codes_are_accepted`, `TestLineReferenceNames.test_hyphen_is_rejected`, `TestLineReferenceNames.test_python_keyword_is_rejected`, `TestLineReferenceNames.test_formula_function_name_is_rejected`, `TestLineReferenceNames.test_invalid_reference_code_is_escaped`, `TestLineReferenceNames.test_hyphen_is_rejected`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-292"></a>
@@ -1048,13 +1054,15 @@ Start each unvisited graph key with an empty traversal path. Mark nodes active o
 
 `validation` · trigger `validate` · applies to Financial Report Template · confidence high
 
-Initialize the calculation validator with every nonempty template reference and create an account filter validator. Skip false expressions. Dispatch Calculated Amount, Account Data and Custom API to their respective checks and leave all other sources without formula issues.
+Initialize the calculation validator with every nonempty template reference and create an account filter validator. Skip a row whose `calculation_formula` is empty or missing. Dispatch Calculated Amount, Account Data and Custom API to their respective checks and leave all other sources without formula issues.
 
 **Conditions**
 
 - Initialize the calculation validator with every nonempty template reference and create an account filter validator.
 
 **Evidence** [financial_report_validation.py L511–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L511-L515) `FormulaValidator.__init__`; [financial_report_validation.py L517–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L517-L532) `FormulaValidator.validate`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -1478,6 +1486,8 @@ The Profit and Loss Statement, Balance Sheet, Cash Flow and Custom Financial Sta
 
 **Evidence** [financial_report_engine.py L212–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L212-L227) `FinancialReportEngine.execute`; [financial_report_engine.py L179–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L179-L186) `ReportContext.get_result`; [profit_and_loss_statement.py L33–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L33-L35) `execute`; [balance_sheet.py L33–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.py#L33-L35) `execute`; [custom_financial_statement.py L10–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/custom_financial_statement/custom_financial_statement.py#L10-L12) `execute`; [cash_flow.py L36–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.py#L36-L38) `execute`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-322"></a>
@@ -1687,6 +1697,8 @@ Every requested account starts at 0.0. Account Closing Balance rows of the compa
 
 **Tests cited** `TestFinancialQueryBuilder.test_opening_balance_sums_acb_rows_across_dimensions`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-335"></a>
@@ -1754,6 +1766,8 @@ One query returns, for each requested account that has entries, one column per p
 
 **Tests cited** `TestFinancialQueryBuilder.test_opening_entries_roll_into_opening_after_period_closing`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-338"></a>
@@ -1780,7 +1794,7 @@ closing(p) = opening(p) + movement(p); opening(p+1) = closing(p)
 
 `calculation` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to GL Entry, Account Closing Balance, Account · confidence high
 
-After the balances are rolled, the report filter `accumulated_values` rewrites each account. When the filter is absent, nothing changes. When it is truthy, each period's movement has that period's opening added, so the movement balance type shows the cumulative figure. When it is present and falsy, each period's closing has that period's opening subtracted, so the closing balance type shows only the period's movement. The opening value is never changed.
+After the balances are rolled, the report filter `accumulated_values` rewrites each account. When the filter is absent or null, nothing changes. When it is truthy, each period's movement has that period's opening added, so the movement balance type shows the cumulative figure. When it is present and falsy, each period's closing has that period's opening subtracted, so the closing balance type shows only the period's movement. The opening value is never changed.
 
 **Formula**
 
@@ -2224,6 +2238,8 @@ Within a section each Column Break ends the current segment, if it has lines, an
 - A segment label is taken from the Column Break before it even when that break ended no segment.
 
 **Evidence** [financial_report_engine.py L1547–1589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1547-L1589) `SegmentOrganizer._organize_into_segments`; [financial_report_engine.py L1679–1683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1679-L1683) `RowFormatterBase._get_period_value`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

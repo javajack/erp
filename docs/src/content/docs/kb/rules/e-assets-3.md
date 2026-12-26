@@ -380,11 +380,7 @@ residual change = flt(signed difference * salvage_value_percentage / 100)
 
 `integration` · trigger `api:erpnext.assets.doctype.asset_value_adjustment.asset_value_adjustment.get_value_of_accounting_dimensions` · applies to Asset Value Adjustment · confidence high
 
-Read visible accounting dimension field names, append cost center and return those fields directly from named asset as a mapping without explicit document permission check.
-
-**Conditions**
-
-- Read visible accounting dimension field names, append cost center and return those fields directly from named asset as a mapping without explicit document permission check.
+The method reads the field names of the accounting dimensions the user can list, adds `cost_center`, and returns those fields of the named asset as a mapping. It makes no explicit permission check on the asset.
 
 **Evidence** [asset_value_adjustment.py L365–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py#L365-L368) `get_value_of_accounting_dimensions`
 
@@ -501,29 +497,17 @@ area = sum((lon3 - lon1) * sin(lat2)) * 6378137 * 6378137 / 2, angles in radians
 
 `permission` · trigger `api:erpnext.assets.doctype.location.location.get_children` · applies to Location · confidence high
 
-Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations. Return name as value and group flag as expandable ignoring root and location parameters.
-
-**Conditions**
-
-- Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations.
-- No Location permission denies tree access.
-
-**Steps**
-
-1. Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations.
-2. Return name as value and group flag as expandable ignoring root and location parameters.
+The location tree lookup requires permission on Location. It lists the locations the user may see under the given parent, or those without a parent when the parent is empty or All Locations. Each result has the name as `value` and the group flag as `expandable`. The `location` and `is_root` arguments are ignored.
 
 **Refused when**
 
-- No Location permission denies tree access.
-
-**Edge cases**
-
-- Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations.
+- The user has no permission on Location.
 
 **Evidence** [location.py L207–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/location/location.py#L207-L219) `get_children`
 
 **Tests cited** `TestLocation.test_get_children_needs_location_permission`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -633,6 +617,8 @@ In the Fixed Asset Register, a depreciating asset is eligible when it has an Ass
 **Evidence** [fixed_asset_register.py L35–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/report/fixed_asset_register/fixed_asset_register.py#L35-L61) `get_data`; [fixed_asset_register.py L262–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/report/fixed_asset_register/fixed_asset_register.py#L262-L286) `get_assets_linked_to_fb`
 
 **Tests cited** `TestFixedAssetRegister.test_asset_with_only_named_finance_books_is_valued_on_its_first_book`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -982,6 +968,8 @@ Asset Capitalization record, consumed rows and totals. `stock_items` is a table 
 
 **Evidence** [asset_capitalization.json L147–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.json#L147-L152) `<module>`; [asset_capitalization.json L160–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.json#L160-L181) `<module>`; [asset_capitalization.json L195–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.json#L195-L208) `<module>`; [asset_capitalization.json L214–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.json#L214-L220) `<module>`; [asset_capitalization.json L225–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.json#L225-L231) `<module>`; [asset_capitalization.py L49–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization/asset_capitalization.py#L49-L49) `AssetCapitalization`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-assets-290"></a>
@@ -1077,6 +1065,8 @@ Asset Capitalization Stock Item record, row fields. `item_code` is a link to Ite
 Asset Capitalization Stock Item record, serial and batch fields. `use_serial_batch_fields` is a yes/no flag; it is off by default. `serial_and_batch_bundle` is a link to Serial and Batch Bundle; it is shown only when `doc.use_serial_batch_fields === 0 || doc.docstatus === 1` holds, not copied when a record is duplicated or amended. `serial_no` is a free text; it is shown only when `doc.use_serial_batch_fields === 1` holds. `batch_no` is a link to Batch; it is shown only when `doc.use_serial_batch_fields === 1` holds, not copied when a record is duplicated or amended. A field not called mandatory here is optional unless a condition given for it says otherwise.
 
 **Evidence** [asset_capitalization_stock_item.json L45–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json#L45-L53) `<module>`; [asset_capitalization_stock_item.json L108–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json#L108-L114) `<module>`; [asset_capitalization_stock_item.json L153–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json#L153-L167) `<module>`; [asset_capitalization_stock_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.py#L8-L8) `AssetCapitalizationStockItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1630,6 +1620,8 @@ The standard permission table of Asset Value Adjustment grants the following, pe
 
 **Evidence** [asset_value_adjustment.json L148–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.json#L148-L192) `<module>`; [asset_value_adjustment.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py#L26-L26) `AssetValueAdjustment`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-assets-344"></a>
@@ -1713,6 +1705,8 @@ Location record, place fields. `location_name` is a short text; it is mandatory,
 Location record, tree bookkeeping fields. `lft` is a whole number; it is read-only, hidden on the form, not copied when a record is duplicated or amended. `rgt` is a whole number; it is read-only, hidden on the form, not copied when a record is duplicated or amended. `old_parent` is a short text; it is read-only, hidden on the form, not copied when a record is duplicated or amended. A field not called mandatory here is optional unless a condition given for it says otherwise.
 
 **Evidence** [location.json L119–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/location/location.json#L119-L145) `<module>`; [location.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/location/location.py#L16-L16) `Location`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

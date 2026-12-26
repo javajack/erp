@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `frappe/erpnext` at commit `3eb2a9435466` (8,737 lines of logic in 63 files). **429 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Line-by-line re-read: **not planned**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **30 of 30** sampled rules judged fully faithful, 0 high-severity findings; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -93,7 +93,7 @@ The Item form reads the asset naming series options through a helper ([E-ASSETS-
 |---|---|
 | Draft, Work In Progress | Unsubmitted asset; Work In Progress for a draft composite ([E-ASSETS-043](/kb/rules/e-assets-1/#e-assets-043)) |
 | Submitted | Submitted, nothing below applies ([E-ASSETS-043](/kb/rules/e-assets-1/#e-assets-043)) |
-| Partially Depreciated, Fully Depreciated | Carrying value of the default (or first) book is below net amount, or at or below salvage. Without calculation only the manual fully depreciated flag counts ([E-ASSETS-044](/kb/rules/e-assets-1/#e-assets-044)) |
+| Partially Depreciated, Fully Depreciated | Carrying value of the default (or first) book is below net amount, or at or below salvage. Without calculation the asset-level carrying value is compared with zero and then with the net amount, and the manual fully depreciated flag applies only when neither comparison matches ([E-ASSETS-044](/kb/rules/e-assets-1/#e-assets-044)) |
 | Sold, Scrapped | A scrap journal gives Scrapped; a disposal date plus a submitted non-return sales invoice gives Sold ([E-ASSETS-043](/kb/rules/e-assets-1/#e-assets-043)) |
 | Capitalized | Forced when a capitalization consumes the asset ([E-ASSETS-136](/kb/rules/e-assets-2/#e-assets-136)) |
 | Out of Order, In Maintenance | Maintenance overlay: a pending repair wins even over full depreciation; due maintenance logs give In Maintenance unless fully depreciated ([E-ASSETS-042](/kb/rules/e-assets-1/#e-assets-042)) |

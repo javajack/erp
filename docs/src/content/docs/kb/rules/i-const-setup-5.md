@@ -518,6 +518,8 @@ Show the read-only IRN. Require Duplicate, Data Entry Mistake, Order Cancelled o
 
 **Evidence** [e_invoice_actions.js L159–195](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L159-L195) `<module>`; [e_invoice_actions.js L245–317](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_invoice_actions.js#L245-L317) `<module>`; [e_waybill_actions.js L735–744](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_waybill_actions.js#L735-L744) `<module>`; [gst_settings.json L627–635](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L627-L635) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-506"></a>
@@ -729,6 +731,8 @@ After [I-CONST-SETUP-514](/kb/rules/i-const-setup-5/#i-const-setup-514) permits 
 - The type API gate already required `enable_api`. Credential checks are separate.
 
 **Evidence** [e_waybill_actions.js L90–156](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/e_waybill_actions.js#L90-L156) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

@@ -80,7 +80,7 @@ The Item form reads the asset naming series options through a helper (E-ASSETS-0
 |---|---|
 | Draft, Work In Progress | Unsubmitted asset; Work In Progress for a draft composite (E-ASSETS-043) |
 | Submitted | Submitted, nothing below applies (E-ASSETS-043) |
-| Partially Depreciated, Fully Depreciated | Carrying value of the default (or first) book is below net amount, or at or below salvage. Without calculation only the manual fully depreciated flag counts (E-ASSETS-044) |
+| Partially Depreciated, Fully Depreciated | Carrying value of the default (or first) book is below net amount, or at or below salvage. Without calculation the asset-level carrying value is compared with zero and then with the net amount, and the manual fully depreciated flag applies only when neither comparison matches (E-ASSETS-044) |
 | Sold, Scrapped | A scrap journal gives Scrapped; a disposal date plus a submitted non-return sales invoice gives Sold (E-ASSETS-043) |
 | Capitalized | Forced when a capitalization consumes the asset (E-ASSETS-136) |
 | Out of Order, In Maintenance | Maintenance overlay: a pending repair wins even over full depreciation; due maintenance logs give In Maintenance unless fully depreciated (E-ASSETS-042) |

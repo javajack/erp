@@ -44,6 +44,8 @@ per unit = (corrective_operation_cost - utilised) / max(qty - received, this rec
 
 **Evidence** [bom.py L2432–2440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2432-L2440) `_subcontracted_corrective_cost_per_unit`; [bom.py L2338–2343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2338-L2343) `_corrective_cost_enabled`; [bom.py L2346–2360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2346-L2360) `_utilised_corrective_cost`; [bom.py L2363–2373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2363-L2373) `_manufacture_stock_entries`; [bom.py L2445–2465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2445-L2465) `_subcontracted_qty_received`; [subcontracting_receipt.py L893–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L893-L894) `SubcontractingReceipt.set_work_order_costs`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-248"></a>
@@ -235,6 +237,8 @@ The `base_amount` of each additional cost row is its `amount` times its `exchang
 base_amount = round(amount * (exchange_rate or 1))
 
 **Evidence** [subcontracting_receipt.py L1185–1189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1185-L1189) `SubcontractingReceipt.set_additional_costs_base_amount`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -450,11 +454,17 @@ On submission the consumed quantity of every raw material must be at least the B
 
 `calculation` · trigger `called-by:validate_bom_required_qty` · applies to Subcontracting Receipt · confidence high
 
-The BOM requirement is added up per raw material over all item rows, skipping rows whose BOM allows alternative items (`allow_alternative_item`). For each material of the row's BOM, the quantity per unit times the row's accepted plus rejected plus process loss quantity times `conversion_factor` is rounded to the given precision and added. The materials are the submitted BOM item lines, or the exploded lines when `include_exploded_items` is set, of a BOM of the item or its template, excluding materials sourced by the supplier; phantom lines are replaced by their own materials scaled by the phantom quantity, and with a `job_card` whose Work Order uses this BOM only the card's own materials count. Consumption is the plain sum of `consumed_qty` per raw material over all consumed rows, so shortages are judged per material across the whole document.
+The BOM requirement is added up per raw material over all item rows, skipping rows whose BOM allows alternative items (`allow_alternative_item`). For each material of the row's BOM, the quantity per unit times the row's accepted plus rejected plus process loss quantity times `conversion_factor` is rounded to the given precision and added. The materials are the submitted BOM item lines, or the exploded lines when `include_exploded_items` is set, of a BOM of the item or its template, excluding materials sourced by the supplier; phantom lines are replaced by their own materials scaled by the phantom quantity. The `job_card` restriction applies only when the lines are read from `BOM Item`, that is when `include_exploded_items` is off: if the card's Work Order uses this BOM, only the card's own materials count. With exploded items every exploded line counts even when the row has a `job_card`. Consumption is the plain sum of `consumed_qty` per raw material over all consumed rows, so shortages are judged per material across the whole document.
+
+**Edge cases**
+
+- The materials of a phantom line are read without passing the `job_card` on, so the card restriction is not applied again to them.
 
 **Evidence** [subcontracting_receipt.py L1458–1476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1458-L1476) `SubcontractingReceipt.get_rm_wise_required_qty`; [subcontracting_receipt.py L1478–1484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1478-L1484) `SubcontractingReceipt.get_rm_wise_consumed_qty`; [subcontracting_controller.py L1929–1931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1929-L1931) `SubcontractingController.get_qty_for_costing`; [subcontracting_controller.py L1091–1117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1091-L1117) `SubcontractingController._get_materials_from_bom`; [subcontracting_controller.py L1059–1062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1059-L1062) `SubcontractingController._get_materials_from_bom`; [subcontracting_controller.py L1121–1125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1121-L1125) `SubcontractingController.get_job_card_materials`; [subcontracting_bom.py L124–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L124-L125) `get_applicable_bom_items`
 
 **Tests cited** `TestSubcontractingReceipt.test_bom_required_qty_validation_over_all_rows`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -607,6 +617,8 @@ For every item row, also one with no accepted quantity, each consumed raw materi
 
 **Tests cited** `TestSubcontractingReceipt.test_rejected_only_row_posts_raw_material_gl_entry`, `TestSubcontractingReceipt.test_subcontracting_receipt_gl_entry_with_different_rm_expense_accounts`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-280"></a>
@@ -615,7 +627,11 @@ For every item row, also one with no accepted quantity, each consumed raw materi
 
 `posting` · trigger `on_submit and reposting (get_gl_entries)` · applies to Subcontracting Receipt · confidence high
 
-When submitted landed cost vouchers refer to the receipt, each row with a `landed_cost_voucher_amount` posts, for every voucher charge entry of that item and row with a non-zero amount: a credit to the charge expense account of the company currency amount (`base_amount` when non-zero or the account currency is foreign, else `amount`), with `amount` as account currency credit, using the dimensions of the entry and falling back to the row cost center and project; and on the item expense account a negative credit of the same amount with `amount` as account currency debit. Without vouchers nothing is posted. The voucher entries are built per item row from the submitted vouchers: each charge is apportioned by the row's share of the voucher basis (amount or quantity as the voucher's `distribute_charges_based_on` says, or `applicable_charges` when distributed manually), and entries with the same expense account and dimensions are added together. When the basis totals zero or less, the row's `applicable_charges` is used, divided by the charge's exchange rate (1 if empty) for the account currency figure.
+When submitted landed cost vouchers refer to the receipt, each row with a `landed_cost_voucher_amount` posts, for every voucher charge entry of that item and row with a non-zero amount: a credit to the charge expense account of the company currency amount (`base_amount` when non-zero or the account currency is foreign, else `amount`), with `amount` as account currency credit, using the dimensions of the entry and falling back to the row cost center and project; and on the item expense account a negative credit of the same amount with `amount` as account currency debit. Both legs record the inventory account of the item row as their against account. With `use_item_inventory_account` it is looked up by the row item and a missing entry refuses the posting; otherwise it is the account of the row `warehouse`, or of the document `warehouse` when the row has none, taken from the warehouse account map or resolved from the Warehouse. Without vouchers nothing is posted. The voucher entries are built per item row from the submitted vouchers: each charge is apportioned by the row's share of the voucher basis (amount or quantity as the voucher's `distribute_charges_based_on` says, or `applicable_charges` when distributed manually), and entries with the same expense account and dimensions are added together. When the basis totals zero or less, the row's `applicable_charges` is used, divided by the charge's exchange rate (1 if empty) for the account currency figure.
+
+**Refused when**
+
+- Item-wise inventory accounts are in use and no default inventory account is set for the row item, its item group or brand: the user is asked to set one.
 
 **Ledger effects**
 
@@ -623,7 +639,9 @@ When submitted landed cost vouchers refer to the receipt, each row with a `lande
 |---|---|---|---|---|
 | general | item expense account (entered as a negative credit) | landed cost charge expense account | voucher charge allocated to the row | reversed on cancel |
 
-**Evidence** [subcontracting_receipt.py L1755–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1755-L1812) `SubcontractingReceipt.make_item_gl_entries_for_lcv`; [stock_controller.py L1638–1704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1638-L1704) `StockController.get_item_account_wise_lcv_entries`
+**Evidence** [subcontracting_receipt.py L1755–1812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1755-L1812) `SubcontractingReceipt.make_item_gl_entries_for_lcv`; [stock_controller.py L1638–1704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1638-L1704) `StockController.get_item_account_wise_lcv_entries`; [stock_controller.py L335–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L335-L368) `StockController.get_inventory_account_dict`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -672,9 +690,13 @@ A receipt is considered to use reserved stock when the Subcontracting Order of a
 
 `integration` · trigger `api:erpnext.subcontracting.doctype.subcontracting_receipt.subcontracting_receipt.make_subcontract_return` · applies to Subcontracting Receipt · confidence high
 
-The standard return action builds a return document from the receipt through the shared return mapper, optionally into a given target document. The form offers it on a submitted non-return receipt whose `per_returned` is below 100. Nothing is saved by the action itself. The header keeps the `set_warehouse` and `supplier_warehouse` of the source. Each row's quantity is the negated quantity still left to return and rejected quantity is not carried (details in the shared return mapper rules).
+The standard return action builds a return document from the receipt through the shared return mapper, optionally into a given target document. The form offers it on a submitted non-return receipt whose `per_returned` is below 100. The mapping itself requires the source receipt to be submitted (`docstatus` 1), also when called directly. Nothing is saved by the action itself. The header keeps the `set_warehouse` and `supplier_warehouse` of the source. Each row's quantity is the negated quantity still left to return and rejected quantity is not carried (details in the shared return mapper rules).
 
-**Evidence** [subcontracting_receipt.py L1838–1841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1838-L1841) `make_subcontract_return`; [subcontracting_receipt.js L82–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L82-L90) `<module>`; [sales_and_purchase_return.py L925–927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L925-L927) `make_return_doc`; [sales_and_purchase_return.py L959–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L959-L977) `make_return_doc`
+**Refused when**
+
+- The source receipt is not submitted: the mapping is refused.
+
+**Evidence** [subcontracting_receipt.py L1838–1841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1838-L1841) `make_subcontract_return`; [subcontracting_receipt.js L82–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L82-L90) `<module>`; [sales_and_purchase_return.py L925–927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L925-L927) `make_return_doc`; [sales_and_purchase_return.py L959–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L959-L977) `make_return_doc`; [sales_and_purchase_return.py L1165–1169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1165-L1169) `make_return_doc`
 
 ---
 
@@ -684,13 +706,14 @@ The standard return action builds a return document from the receipt through the
 
 `integration` · trigger `api:erpnext.subcontracting.doctype.subcontracting_receipt.subcontracting_receipt.make_subcontract_return_against_rejected_warehouse` · applies to Subcontracting Receipt · confidence high
 
-A second return action builds the return with the rejected quantity of the receipt as the quantity to send back (`return_against_rejected_qty`). When the receipt still has rejected quantity to return, the form asks the user whether to return from the rejected warehouse, ticked by default, and calls this action if so and the standard return otherwise. Only rows with a rejected quantity are mapped; the quantity left of it is returned from the original rejected warehouse as the row's `qty`, rows left with nothing are removed, and the action is refused when no row remains.
+A second return action builds the return with the rejected quantity of the receipt as the quantity to send back (`return_against_rejected_qty`). When the receipt still has rejected quantity to return, the form asks the user whether to return from the rejected warehouse, ticked by default, and calls this action if so and the standard return otherwise. The mapping requires the source receipt to be submitted (`docstatus` 1). Only rows with a rejected quantity are mapped; the quantity left of it is returned from the original rejected warehouse as the row's `qty`, rows left with nothing are removed, and the action is refused when no row remains.
 
 **Refused when**
 
+- The source receipt is not submitted: the mapping is refused.
 - All rejected quantity of the receipt has already been returned.
 
-**Evidence** [subcontracting_receipt.py L1831–1834](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1831-L1834) `make_subcontract_return_against_rejected_warehouse`; [subcontracting_receipt.js L92–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L92-L130) `<module>`; [sales_and_purchase_return.py L975–981](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L975-L981) `make_return_doc`; [sales_and_purchase_return.py L1195–1203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1195-L1203) `make_return_doc`
+**Evidence** [subcontracting_receipt.py L1831–1834](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1831-L1834) `make_subcontract_return_against_rejected_warehouse`; [subcontracting_receipt.js L92–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L92-L130) `<module>`; [sales_and_purchase_return.py L975–981](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L975-L981) `make_return_doc`; [sales_and_purchase_return.py L1195–1203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1195-L1203) `make_return_doc`; [sales_and_purchase_return.py L1165–1169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1165-L1169) `make_return_doc`
 
 **Tests cited** `TestSubcontractingReceipt.test_subcontract_return_from_rejected_warehouse`
 
@@ -727,13 +750,16 @@ The action, callable only by POST, loads the receipt and returns nothing for a r
 
 `validation` · trigger `validate of Purchase Receipt; make_purchase_receipt` · applies to Purchase Receipt, Subcontracting Receipt · confidence high
 
-A Subcontracting Receipt may have only one Purchase Receipt that is not a return and not cancelled. A Purchase Receipt that is not a return and names a `subcontracting_receipt` is checked on its own validation too, excluding itself.
+A Subcontracting Receipt may have only one Purchase Receipt that is not a return and not cancelled. Making a Purchase Receipt from it first requires the Subcontracting Receipt to be submitted (`docstatus` 1) and then checks that no such Purchase Receipt exists. A Purchase Receipt that is not a return and names a `subcontracting_receipt` repeats the uniqueness check on its own validation, excluding itself.
 
 **Refused when**
 
+- A Purchase Receipt is requested from a Subcontracting Receipt that is not submitted: the user is told to submit it first.
 - Another draft or submitted non-return Purchase Receipt already refers to the Subcontracting Receipt.
 
 **Evidence** [subcontracting_receipt.py L2008–2022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L2008-L2022) `validate_single_purchase_receipt`; [subcontracting_receipt.py L1999–2005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L1999-L2005) `validate_no_purchase_receipt_made`; [purchase_receipt.py L303–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L303-L305) `PurchaseReceipt.validate`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

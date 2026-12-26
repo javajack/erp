@@ -278,6 +278,8 @@ The conflict error `BudgetCheckConflictError` is declared as both a query deadlo
 
 **Evidence** [budget.py L29–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L29-L32) `BudgetCheckConflictError`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-387"></a>

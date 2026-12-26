@@ -64,3 +64,7 @@ Read the whole function against E-ASSETS-053. Covered: the two cases where a sup
 ## 39. E-ASSETS after the second read: _make_journal_entry_for_depreciation
 
 Read the whole function against E-ASSETS-086. Covered: the skip for a row already linked or dated after the cut-off, the journal built with the credit line before the debit line, saving without permission checks, and submission only when the journal has no approval workflow (with the consequence that a draft leaves the row unbooked for the next run). Verdict: faithful. Style point: the assets rules are written in a clipped style and several repeat the statement in the conditions; accurate but harder to read than other packages.
+
+## 40. Correction after the audit of the second read: E-MFG-BOM-PLAN-185 (update_parent_cost, bom.py 787-799)
+
+The auditor said the rule's zero-cost edge case was wrong. Read the function: the whole body sits under a test that the total cost is non-zero, so a zero cost writes nothing and raises nothing, and parent rows keep their old rate. The corrected rule says exactly that, with the rate and amount formula, the restriction to rows of a BOM that are not cancelled, and no rounding. Verdict: the auditor was right and the correction is faithful.

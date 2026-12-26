@@ -84,6 +84,8 @@ qty = item qty / bom_qty * qty; amount = base_rate * qty
 
 **Tests cited** `TestWorkOrder.test_non_stock_items_shown_in_work_order`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-254"></a>
@@ -380,6 +382,8 @@ time_in_mins = saved time_in_mins * qty / previous qty
 The fixed time flags are read from the operation rows of all BOMs used by the order's operations, in row order, and grouped by BOM and operation name, so repeated operations keep separate flags.
 
 **Evidence** [work_order.py L618–628](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L618-L628) `WorkOrder.get_fixed_time_flags`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -762,6 +766,8 @@ The computed status is saved only if it differs from the one in memory. The stor
 **Evidence** [work_order.py L986–994](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L986-L994) `WorkOrder.refresh_status`
 
 **Tests cited** `TestWorkOrder.test_subcontracting_refreshes_the_saved_work_order_status`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1339,7 +1345,7 @@ With two or more job cards for one operation, the operation's planned start is t
 
 `automation` · trigger `called-by:WorkOrder.create_job_card` · applies to Work Order, Job Card · confidence high
 
-Tentative operation times are set and the job card is inserted. With capacity planning, the operation's planned start and end are replaced by the first and last scheduled time log of the card; if that end is more days after the order's planned start than the planning horizon, submission is refused, else the operation row is saved. Without capacity planning the tentative times are not saved on the operation row by this step, although they still feed the order's planned end date.
+Tentative operation times are set and the job card is inserted. With capacity planning the status of the inserted card is then set to Open, so that its scheduled logs do not mark it as in progress. With capacity planning, the operation's planned start and end are replaced by the first and last scheduled time log of the card; if that end is more days after the order's planned start than the planning horizon, submission is refused, else the operation row is saved. Without capacity planning the tentative times are not saved on the operation row by this step, although they still feed the order's planned end date.
 
 **Conditions**
 
@@ -1358,6 +1364,8 @@ Tentative operation times are set and the job card is inserted. With capacity pl
 - The most recent user message is removed before the refusal, to hide the card creation notice.
 
 **Evidence** [work_order.py L1611–1635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1611-L1635) `WorkOrder.prepare_data_for_job_card`; [manufacturing_settings.py L87–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L87-L91) `get_capacity_planning_days`; [work_order.py L4248–4259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4248-L4259) `create_job_card`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1900,13 +1908,15 @@ Each required row shows the actual quantity of its item in its source warehouse 
 
 `calculation` · trigger `called-by:WorkOrder.validate` · applies to Work Order, BOM · confidence high
 
-With a BOM and a quantity, the BOM items scaled to the order quantity (exploded when multi level is on) become the required rows, ordered by BOM row position, rows without one last. Each carries rate, amount as rate times quantity, operation (the single operation of the order when the item has none), unit, flags and operation row. Rows are cleared first unless only quantities are being reset. An empty project is filled from the item.
+With a BOM and a quantity, the BOM items scaled to the order quantity (exploded when multi level is on) become the required rows, ordered by BOM row position, rows without one last. Each carries rate, amount as rate times quantity, operation (the single operation of the order when the item has none), unit, flags and operation row. Rows are cleared first unless only quantities are being reset. An empty project is filled from the item. Each appended row also gets a `source_warehouse` chosen as in [E-MFG-WO-358](/kb/rules/e-mfg-wo-3/#e-mfg-wo-358), including the override for items of an inward order that are not customer provided, and the available stock quantities of the rows are refreshed afterwards ([E-MFG-WO-356](/kb/rules/e-mfg-wo-3/#e-mfg-wo-356)). In quantity reset mode no rows are appended ([E-MFG-WO-359](/kb/rules/e-mfg-wo-3/#e-mfg-wo-359)).
 
 **Edge cases**
 
 - Without a BOM or with zero quantity, a full rebuild leaves no required rows.
 
 **Evidence** [work_order.py L2212–2248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2212-L2248) `WorkOrder.set_required_items`; [work_order.py L2263–2276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2263-L2276) `WorkOrder.set_required_items`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

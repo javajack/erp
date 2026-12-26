@@ -279,6 +279,8 @@ billed amount = billed_amt * conversion_rate
 
 **Tests cited** `TestItemWisePurchaseHistory.test_parent_item_group_filter_includes_child_groups`, `TestItemWisePurchaseHistory.test_restricted_user_sees_only_permitted_suppliers_in_rows_and_chart`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-387"></a>
@@ -470,6 +472,8 @@ Without filters the report returns empty columns and data. A missing company fil
 **Evidence** [purchase_order_analysis.py L18–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L18-L38) `execute`; [purchase_order_analysis.json L2–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.json#L2-L34) `<module>`; [purchase_order_analysis.json L2–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/dashboard_chart/purchase_order_analysis/purchase_order_analysis.json#L2-L23) `<module>`; [purchase_orders_outstanding.json L27–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/print_format/purchase_orders_outstanding/purchase_orders_outstanding.json#L27-L32) `<module>`
 
 **Tests cited** `TestPurchaseOrderAnalysis.test_company_falls_back_to_the_default`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1289,6 +1293,8 @@ The report refuses a from date later than the to date and then runs the Sales An
 - The from date is later than the to date: refused saying the from date must come first.
 
 **Evidence** [purchase_analytics.py L9–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_analytics/purchase_analytics.py#L9-L12) `execute`; [utils.py L42–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L42-L43) `validate_date_range`; [purchase_analytics.json L2–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_analytics/purchase_analytics.json#L2-L28) `<module>`; [supplier_overview.js L264–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L264-L275) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

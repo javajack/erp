@@ -1914,7 +1914,7 @@ Source lines with no pending quantity are skipped. The BOM is the line's `bom_no
 
 **Edge cases**
 
-- A disabled or end-of-life item returns no details: the stock unit is left empty, and if the source line also has an empty description the step fails with a programming error instead of skipping the line.
+- A disabled or end-of-life item returns no details, so a source line without its own `bom_no` is skipped. A line that names a BOM is still added: the stock unit is left empty, and if the source line also has an empty description the step then fails with a programming error.
 - A missing default BOM only raises a notice.
 - A BOM named on the source line is taken as it is, without testing that it is active; validation tests it on save.
 

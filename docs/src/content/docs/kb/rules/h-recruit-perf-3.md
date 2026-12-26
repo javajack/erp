@@ -124,6 +124,8 @@ When `status` is Open &amp; Approved, the requisition offers to create a job ope
 
 **Evidence** [job_requisition.js L37–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_requisition/job_requisition.js#L37-L83) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-250"></a>
@@ -362,6 +364,8 @@ The hiring pipeline board is defined by the constant `KANBAN_COLUMNS`, with the 
 
 **Evidence** [job_applicant.py L123–128](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_applicant/job_applicant.py#L123-L128) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-269"></a>
@@ -417,6 +421,8 @@ Before a new Appointment Letter is inserted, a letter without `shift_type` has i
 The template body is the `letter_body` of the Appointment Letter Template named in `appointment_letter_template`. When no template is chosen nothing is returned.
 
 **Evidence** [appointment_letter.py L41–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L41-L45) `AppointmentLetter.get_template_body`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -537,6 +543,8 @@ Every field of the letter can also be used as a placeholder prefixed with doc an
 A linked title is read from the named record only when a link is filled, otherwise nothing is returned. A date is written in the long global format, or as empty text when missing. A number is written in the shortest general form without trailing zeros, and as empty text when missing or zero.
 
 **Evidence** [appointment_letter.py L134–135](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L134-L135) `get_title`; [appointment_letter.py L138–139](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L138-L139) `format_date`; [appointment_letter.py L142–143](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L142-L143) `format_number`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -714,6 +722,8 @@ Without an `appraisal_cycle` nothing happens. Otherwise the `appraisal_template`
 Without an `appraisal_template` nothing happens. Otherwise `appraisal_kra`, `self_ratings` and `goals` are emptied. Each template goal becomes a row with `kra` from `key_result_area` and the same `per_weightage`, in `goals` when `rate_goals_manually` is set and in `appraisal_kra` otherwise. Each rating criterion becomes a `self_ratings` row with `criteria` and `per_weightage`. Previously entered scores and ratings are lost.
 
 **Evidence** [appraisal.py L96–126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L96-L126) `Appraisal.set_kras_and_rating_criteria`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1104,6 +1114,8 @@ Both the goals (`goals`) and the rating criteria (`rating_criteria`) of a templa
 
 **Evidence** [appraisal_template.py L14–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_template/appraisal_template.py#L14-L16) `AppraisalTemplate.validate`; [appraisal.py L9–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/mixins/appraisal.py#L9-L21) `AppraisalMixin.validate_total_weightage`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-316"></a>
@@ -1145,9 +1157,9 @@ The approver departments are the chosen department and all its ancestors in the 
 
 `defaulting` · trigger `api:get_approvers` · applies to Department Approver · confidence high
 
-The approver named on the employee is offered first when that user is enabled: `leave_approver` for a Leave Application, `expense_approver` for an Expense Claim, `shift_request_approver` for a Shift Request. The typed search text does not filter this entry.
+The approver named on the employee is added to the result when that user is enabled: `leave_approver` for a Leave Application, `expense_approver` for an Expense Claim, `shift_request_approver` for a Shift Request. The typed search text does not filter this entry. It gets no priority in the returned list, which is built as a set with no guaranteed order ([H-RECRUIT-PERF-319](/kb/rules/h-recruit-perf-3/#h-recruit-perf-319)).
 
-**Evidence** [department_approver.py L62–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L62-L83) `get_approvers`
+**Evidence** [department_approver.py L62–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L62-L83) `get_approvers`; [department_approver.py L125–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L125-L125) `get_approvers`
 
 ---
 
@@ -1540,6 +1552,8 @@ After a save the tree positions are maintained. For a goal that existed before: 
 
 **Evidence** [goal.py L33–46](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L33-L46) `Goal.on_update`; [goal.py L93–99](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L93-L99) `Goal.update_kra_in_child_goals`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-343"></a>
@@ -1593,6 +1607,8 @@ Deletion updates the tree and allows a root node to be deleted. After deletion t
 **Evidence** [goal.py L48–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L48-L49) `Goal.on_trash`; [goal.py L51–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L51-L53) `Goal.after_delete`; [nestedset.py L340–344](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L340-L344) `NestedSet.on_trash`; [nestedset.py L352–357](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L352-L357) `NestedSet.validate_if_child_exists`; [nestedset.py L61–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L61-L65) `update_nsm`; [goal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L16-L17) `<module>`
 
 **Tests cited** `TestGoal.test_update_parent_progress_on_goal_deletion`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1673,6 +1689,8 @@ Goals may be passed as a list or a JSON text. For each goal the access check run
 A new goal is built from the submitted form values. A parent given as the root label All Goals, or one that does not exist, is cleared. The goal is inserted with normal validation and permissions.
 
 **Evidence** [goal.py L251–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L251-L259) `add_tree_node`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1813,6 +1831,8 @@ Only an interview with `status` Cleared or Rejected can be submitted. After subm
 Cleared maps to the applicant status Accepted and Rejected to Rejected. A message with a button offers to set that status on the applicant; nothing changes unless the user clicks it. Other statuses show nothing.
 
 **Evidence** [interview.py L87–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L87-L104) `Interview.show_job_applicant_update_dialog`; [interview.py L106–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L106-L108) `Interview.get_job_applicant_status`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

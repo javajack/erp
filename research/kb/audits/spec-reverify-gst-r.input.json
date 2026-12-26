@@ -1,0 +1,202 @@
+{
+ "items": [
+  {
+   "id": "GSTR-R-601",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-053",
+    "I-RPT-055",
+    "I-RPT-056"
+   ]
+  },
+  {
+   "id": "GSTR-R-602",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-057"
+   ]
+  },
+  {
+   "id": "GSTR-R-603",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-059"
+   ]
+  },
+  {
+   "id": "GSTR-R-604",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-061"
+   ]
+  },
+  {
+   "id": "GSTR-R-605",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-062",
+    "I-RPT-060"
+   ]
+  },
+  {
+   "id": "GSTR-R-621",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-169"
+   ]
+  },
+  {
+   "id": "GSTR-R-622",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-091",
+    "I-RPT-094",
+    "I-RPT-095",
+    "I-RPT-097",
+    "I-RPT-098",
+    "I-RPT-100",
+    "I-RPT-110"
+   ]
+  },
+  {
+   "id": "GSTR-R-623",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-105",
+    "I-RPT-104",
+    "I-RPT-106",
+    "I-RPT-103",
+    "I-RPT-102",
+    "I-RPT-109",
+    "I-RPT-112"
+   ]
+  },
+  {
+   "id": "GSTR-R-624",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-081",
+    "I-RPT-072",
+    "I-RPT-078",
+    "I-RPT-080",
+    "I-RPT-142",
+    "I-RPT-145"
+   ]
+  },
+  {
+   "id": "GSTR-R-625",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-024",
+    "I-RPT-028",
+    "I-RPT-032",
+    "I-RPT-033",
+    "I-RPT-034",
+    "I-RPT-036",
+    "I-RPT-041",
+    "I-RPT-047",
+    "I-RPT-048"
+   ]
+  },
+  {
+   "id": "GSTR-R-626",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-134",
+    "I-RPT-136",
+    "I-RPT-138",
+    "I-RPT-139",
+    "I-REST-216",
+    "I-REST-217",
+    "I-REST-221"
+   ]
+  },
+  {
+   "id": "GSTR-R-627",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-RPT-001",
+    "I-RPT-122",
+    "I-RPT-124",
+    "I-RPT-127",
+    "I-RPT-128",
+    "I-RPT-130"
+   ]
+  },
+  {
+   "id": "GSTR-R-631",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-REST-154",
+    "I-REST-155",
+    "I-REST-156",
+    "I-REST-157",
+    "I-REST-158",
+    "I-REST-159",
+    "I-REST-162",
+    "I-REST-163",
+    "I-REST-164",
+    "I-REST-160",
+    "I-REST-161"
+   ]
+  },
+  {
+   "id": "GSTR-R-632",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-REST-181",
+    "I-REST-229",
+    "I-REST-230",
+    "I-REST-061"
+   ]
+  },
+  {
+   "id": "GSTR-R-633",
+   "file": "gst-returns-8.md",
+   "changed": [
+    "I-REST-002"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "I-REST-255",
+   "kind": "calculation",
+   "title": "Sum tax columns when printing grouped items"
+  },
+  {
+   "id": "I-REST-259",
+   "kind": "calculation",
+   "title": "Custom default rate removes the negative sign on sales reverse charge rows"
+  },
+  {
+   "id": "I-REST-260",
+   "kind": "automation",
+   "title": "Wizard marks this app set up when the base setup is already done"
+  },
+  {
+   "id": "I-REST-261",
+   "kind": "validation",
+   "title": "C-Form invoice details are not re-read on the server"
+  },
+  {
+   "id": "I-RPT-180",
+   "kind": "calculation",
+   "title": "Inward HSN lines differ from outward HSN lines"
+  }
+ ],
+ "next_requirement_number": 634,
+ "prefix": "GSTR",
+ "family_pages": [
+  "gst-returns-10.md",
+  "gst-returns-2.md",
+  "gst-returns-3.md",
+  "gst-returns-4.md",
+  "gst-returns-5.md",
+  "gst-returns-6.md",
+  "gst-returns-7.md",
+  "gst-returns-8.md",
+  "gst-returns-9.md",
+  "gst-returns.md"
+ ]
+}

@@ -60,11 +60,13 @@ pending = round(allowed - transferred - requested - picked)
 
 `calculation` · trigger `called-by:MaterialRequest.update_requested_qty_in_work_order` · applies to Work Order, Material Request · confidence high
 
-Each required row stores the quantity of its item requested but not yet transferred: stock quantity less ordered quantity over submitted, not Stopped Material Transfer requests of the order that have no job card. Rows of the same item each show the full item total.
+Each required row stores the quantity of its item requested but not yet transferred: the sum of `stock_qty` less `ordered_qty` over the lines of submitted, not Stopped Material Transfer requests of the order that have no job card, counting only lines whose `stock_qty` is greater than `ordered_qty`. A line that was transferred in excess therefore contributes nothing instead of reducing the total. Rows of the same item each show the full item total.
 
 **Evidence** [work_order.py L2589–2593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2589-L2593) `WorkOrder.update_requested_qty_for_required_items`; [work_order.py L2595–2613](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2595-L2613) `WorkOrder._material_request_pending_qty_by_item`; [material_request.py L560–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L560-L568) `MaterialRequest.update_requested_qty_in_work_order`
 
 **Tests cited** `TestWorkOrder.test_requested_qty_tracks_open_material_requests`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -74,7 +76,7 @@ Each required row stores the quantity of its item requested but not yet transfer
 
 `calculation` · trigger `called-by:MaterialRequest.update_requested_qty_in_work_order` · applies to Work Order, Pick List · confidence high
 
-Each required row stores the picked but untransferred quantity of its item from submitted pick lists of the order. Lines tied to a live material request are excluded, because they already count as requested; lines of a stopped or non submitted request count.
+Each required row stores the picked but untransferred quantity of its item: `picked_qty` less `transferred_qty`, summed over only those lines of submitted pick lists of the order where `picked_qty` is greater than `transferred_qty`, so an over transferred line does not reduce the total. Lines tied to a live material request are excluded, because they already count as requested; lines of a stopped or non submitted request count.
 
 **Conditions**
 
@@ -139,6 +141,8 @@ The row's reservations in the given warehouse are processed serial and batch one
 **Evidence** [work_order.py L2708–2756](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2708-L2756) `WorkOrder.update_consumed_qty_in_stock_reservation`; [work_order.py L4573–4625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4573-L4625) `get_row_wise_serial_batch`; [stock_reservation_entry.py L264–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L264-L283) `StockReservationEntry.release_reversed_usage`; [stock_reservation_entry.py L866–887](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L866-L887) `StockReservationEntry.consume_serial_batch_for_material_transfer`
 
 **Tests cited** `TestWorkOrder.test_consumption_counts_split_batch_once_across_reservations`, `TestWorkOrder.test_material_consumption_uses_batch_reservation`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -225,6 +229,8 @@ Source operations are only those of the order's own BOM. A row that records `bom
 An operation of the order's BOM keeps its own time if it is fixed time, or if its operation creates job cards by batch size and it has a batch size.
 
 **Evidence** [work_order.py L2835–2857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2835-L2857) `WorkOrder.get_source_bom_operations`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -739,6 +745,8 @@ A post only entry point reloads the named order's operations from its BOM and sa
 
 **Evidence** [work_order.py L3721–3725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3721-L3725) `set_work_order_ops`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-418"></a>
@@ -831,6 +839,8 @@ share = qty * row required / total required; last = qty - other shares
 
 **Evidence** [work_order.py L3911–3918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3911-L3918) `split_item_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-425"></a>
@@ -914,6 +924,8 @@ A previously saved row is edited when its item code changed. A new row is edited
 BOM items are looked up by item and operation, then item and operation row, then item code alone; the first hit wins.
 
 **Evidence** [work_order.py L3939–3942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3939-L3942) `find_bom_item`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1044,6 +1056,8 @@ For each chosen operation, its row data is read from the order (BOM falling back
 - The pending quantity checked is the one sent by the client; the server does not recompute it here.
 
 **Evidence** [work_order.py L4030–4045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4030-L4045) `make_job_card`; [work_order.js L409–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L409-L420) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1304,6 +1318,8 @@ group = min(round(min(required * fraction, pool * required / item required)), re
 
 **Tests cited** `TestWorkOrder.test_material_request_qty_scales_with_requested_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-455"></a>
@@ -1435,6 +1451,8 @@ required * (qty + loss) / qty
 
 **Evidence** [work_order.py L4464–4478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4464-L4478) `_target_required_qty`; [work_order.py L4414–4417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4414-L4417) `get_reserved_qty_for_production`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-463"></a>
@@ -1487,11 +1505,18 @@ Each request line takes its group allocation as quantity (the line is deleted if
 
 `automation` · trigger `api:erpnext.manufacturing.doctype.work_order.work_order.make_stock_return_entry` · applies to Work Order, Stock Entry · confidence high
 
-Read permission on the order is required. If transferred material remains unconsumed, an unsaved return transfer entry is built for the order's company and BOM with those items and the standard type; otherwise nothing is returned.
+Read permission on the order is required. `get_available_materials` builds one entry per item, warehouse and original item from the detail rows that have a source warehouse in the order's submitted Stock Entries of the purposes Manufacture, Material Consumption for Manufacture and Material Transfer for Manufacture, and keeps an entry even when its remaining quantity is zero or negative. Nothing is returned only when there are no such rows at all. Otherwise an unsaved Material Transfer for Manufacture entry with `is_return` on is built for the order's company and BOM with the standard type, moving material back from the warehouse it was transferred to into the warehouse it came from. A material gets a row only when its remaining quantity, rounded up for a whole number unit, is not zero at the precision of `qty`, so after full consumption the returned entry has no item rows.
 
-**Evidence** [work_order.py L4551–4570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4551-L4570) `make_stock_return_entry`; [stock_entry.py L5296–5299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5296-L5299) `StockEntry.add_transfered_raw_materials_in_items`
+**Edge cases**
+
+- An empty return entry, not an empty result, is produced when everything transferred has been consumed.
+- A negative remaining quantity is not filtered out.
+
+**Evidence** [work_order.py L4551–4570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4551-L4570) `make_stock_return_entry`; [stock_entry.py L5296–5299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5296-L5299) `StockEntry.add_transfered_raw_materials_in_items`; [stock_entry.py L6951–6997](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6951-L6997) `get_available_materials`; [stock_entry.py L7116–7155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L7116-L7155) `get_stock_entry_data`; [stock_entry.py L5321–5348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5321-L5348) `StockEntry.add_transfered_raw_materials_in_items`; [stock_entry.py L5485–5505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5485-L5505) `StockEntry.update_item_in_stock_entry_detail`
 
 **Tests cited** `TestWorkOrder.test_non_consumed_material_return_against_work_order`, `TestWorkOrder.test_return_entry_uses_work_order_company`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1529,9 +1554,11 @@ release = round(min(reserved - used, surplus, shortfall))
 
 `calculation` · trigger `on_cancel of a Return Raw Material to Customer Stock Entry` · applies to Stock Reservation Entry, Subcontracting Inward Order · confidence high
 
-When a return entry is cancelled, work order reservations from those inward rows are raised back by the smallest of the gap to their original quantity, the inward row's free reserved quantity and the returned quantity, rounded, newest first.
+When a return entry is cancelled, the quantity based work order reservations taken from the returned inward order rows ([E-MFG-WO-471](/kb/rules/e-mfg-wo-4/#e-mfg-wo-471)) are walked newest first. Each is raised by the smallest of `voucher_qty` less `reserved_qty`, the free reserved quantity of the inward row (`free_qty`) and the returned quantity still to restore (`return_qty`), rounded to the precision of `reserved_qty`; a result of zero or less is skipped. After each raise both the free quantity and the quantity still to restore of that inward row are reduced by the amount, so later reservations of the same row can only receive what remains.
 
-**Evidence** [work_order.py L4652–4670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4652-L4670) `restore_inward_reservations`; [subcontracting_inward_controller.py L1219–1224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1219-L1224) `SubcontractingInwardController.get_inward_row_qty`; [subcontracting_inward_controller.py L1211–1214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1211-L1214) `<module>`
+**Evidence** [work_order.py L4652–4670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4652-L4670) `restore_inward_reservations`; [subcontracting_inward_controller.py L1219–1224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1219-L1224) `SubcontractingInwardController.get_inward_row_qty`; [subcontracting_inward_controller.py L1211–1214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_inward_controller.py#L1211-L1214) `<module>`; [work_order.py L4704–4713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4704-L4713) `get_inward_reservations`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

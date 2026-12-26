@@ -28,9 +28,14 @@ Changing `quotation_to` clears `customer_name` (but keeps `party_name`), relabel
 
 `defaulting` · trigger `client` · applies to Quotation · confidence high
 
-Choosing `party_name` fetches party details and then reapplies the price list. For a Lead with a party name the lead details are also fetched for the transaction date and company and written to the form while party-change handlers are suppressed.
+Choosing `party_name` fetches party details and then reapplies the price list. Nothing is fetched without a party; the choice is undone and refused when the quotation has no `transaction_date` (needed to apply taxes) or no `company`, and the price list is reapplied only after details have been returned. For a Lead with a party name the lead details are also fetched for the transaction date and company and written to the form while party-change handlers are suppressed.
 
-**Evidence** [quotation.js L93–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L93-L102) `<module>`; [quotation.js L259–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L259-L283) `<module>`
+**Refused when**
+
+- The transaction date is missing when the party is chosen.
+- The company is missing when the party is chosen.
+
+**Evidence** [quotation.js L93–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L93-L102) `<module>`; [quotation.js L259–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L259-L283) `<module>`; [party.js L56–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L56-L104) `<module>`; [party.js L121–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L121-L148) `<module>`
 
 ---
 
@@ -124,6 +129,8 @@ When a quotation has any alternative row, creating a Sales Order first shows the
 The quotation list filter on recipient type offers Customer and Lead only. Users with create permission can bulk create Sales Orders or Sales Invoices from selected quotations. Indicators are Open (orange), Partially Ordered (yellow), Ordered (green), Lost and Expired (gray).
 
 **Evidence** [quotation_list.js L2–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation_list.js#L2-L39) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -572,6 +579,10 @@ The typed text filters only the record name of the contact or address, not the d
 - A type other than Contact or Address is refused with a permission error.
 - A customer without permission is refused.
 
+**Edge cases**
+
+- The join to the Dynamic Link rows matches only the parent name, without a condition on the parent type and without removing duplicates, so a link row held by a record of another type with the same name can add a result, and several matching link rows list the same contact or address more than once.
+
 **Evidence** [customer.py L1196–1220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1196-L1220) `get_customer_primary`
 
 ---
@@ -858,12 +869,13 @@ The ordered state of a quotation is Open while no row has a positive `ordered_qt
 
 `calculation` · trigger `other` · applies to Quotation, Sales Order · confidence high
 
-For status purposes each group made of a main row and its alternatives is reduced to the rows of the group that appear on a submitted Sales Order with the same item. If none was ordered, only the main row is kept. Rows outside any group are always kept.
+For status purposes each group made of a main row and its alternatives is reduced to the rows of the group that appear on a submitted Sales Order with the same item. If none was ordered, only the main row is kept. Rows outside any group are always kept. Groups are formed by row order: a row with `has_alternative_item` opens a new group, only the `is_alternative` rows that follow it without interruption join it, and any other row closes it.
 
 **Edge cases**
 
 - More than one row of a group can be kept when several were ordered.
 - A submitted order row counts even if it came through any order, because only the row link, item code and submitted state are matched.
+- An `is_alternative` row that does not directly continue a group starts a set of its own, of which the first row is kept when none was ordered.
 
 **Evidence** [quotation.py L228–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L228-L260) `Quotation.get_valid_items`; [quotation.py L242–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L242-L246) `Quotation.get_valid_items.collapse_set`
 
@@ -1292,6 +1304,8 @@ For a non draft order, when proforma invoicing is switched on, the form receives
 - Selling Settings `default_proforma_print_format`
 
 **Evidence** [sales_order.py L266–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L266-L278) `SalesOrder.set_proforma_onload`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2018,6 +2032,8 @@ When a drop shipping Purchase Order is cancelled, has its status changed or has 
 per_delivered = sum(min(delivered_qty, qty)) / sum(qty) * 100
 
 **Evidence** [sales_order.py L806–818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L806-L818) `SalesOrder.update_delivery_status`; [purchase_order.py L682–694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L682-L694) `PurchaseOrder.update_delivered_qty_in_sales_order`; [accounts_controller.py L5456–5456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5456-L5456) `update_child_qty_rate`; [purchase_order.py L616–619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L616-L619) `PurchaseOrder.on_cancel`; [purchase_order.py L1108–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1108-L1109) `update_status`; [purchase_order.py L761–763](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L761-L763) `PurchaseOrder.update_dropship_received_qty`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

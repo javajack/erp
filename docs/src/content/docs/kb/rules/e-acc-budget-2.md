@@ -46,7 +46,7 @@ Company amount = sum of (amount − `billed_amt`) × `conversion_rate` over qual
 
 `calculation` · trigger `called-by:get_actual_expense` · applies to Budget · confidence high
 
-Actual budget use is the sum of debits less the sum of credits of GL Entry rows that are submitted, not cancelled, of the given company and account, dated from `budget_start_date` to `budget_end_date` inclusive and, when `month_end_date` is set, not after it. For a tree dimension the rows counted are those on the dimension value held in the parameters and on all its descendants (by `lft` and `rgt`); otherwise the value must match exactly. In the transaction check the parameters hold the transaction's own dimension value, not the budget's, so under a budget on a group node only the subtree of the transaction's node is measured; during budget validation they hold the budget's value. A missing sum counts as zero and the result can be negative.
+When the caller gives no `budget_against_doctype`, it is derived from the field name `budget_against_field` by turning it into its title form (`frappe.unscrub`). Actual budget use is the sum of debits less the sum of credits of GL Entry rows that are submitted, not cancelled, of the given company and account, dated from `budget_start_date` to `budget_end_date` inclusive and, when `month_end_date` is set, not after it. For a tree dimension the rows counted are those on the dimension value held in the parameters and on all its descendants (by `lft` and `rgt`); otherwise the value must match exactly. In the transaction check the parameters hold the transaction's own dimension value, not the budget's, so under a budget on a group node only the subtree of the transaction's node is measured; during budget validation they hold the budget's value. A missing sum counts as zero and the result can be negative.
 
 **Conditions**
 
@@ -245,6 +245,8 @@ For each retained key first fetch pending orders then pending requests. Run orde
 
 **Tests cited** `TestBudget.test_budget_includes_other_items`, `TestBudget.test_action_for_cumulative_limit`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-136"></a>
@@ -433,6 +435,8 @@ When the configured exception role belongs to the session user, issue a warning 
 
 **Tests cited** `TestBudget.test_exception_approver_role`, `TestBudget.test_monthly_budget_crossed_ignore`, `TestBudget.test_exception_approver_role`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-145"></a>
@@ -488,6 +492,8 @@ Count only rows whose default marker equals one. Zero or one is allowed. More th
 **Evidence** [dunning_type.py L137–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning_type/dunning_type.py#L137-L149) `DunningType.validate_is_default_language`
 
 **Tests cited** `TestDunningType.test_only_one_default_language_allowed`, `TestDunningType.test_single_default_language_allowed`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -645,7 +651,7 @@ Run currency, fee, reference, interest and total processing in that order. Only 
 
 `defaulting` · trigger `validate` · applies to Dunning · confidence high
 
-Use company currency when missing and force rate one for that currency. For foreign currency fetch the selling rate from notice currency to company currency at posting date if rate is false or if a previous copy exists, the rate is unchanged and currency, company or posting date changed. Keep other explicit rates.
+Use company currency when missing and force rate one for that currency. For foreign currency fetch the selling rate from notice currency to company currency at posting date if the rate is empty or zero, or if a previous copy exists, the rate is unchanged and currency, company or posting date changed. Keep other explicit rates.
 
 **Conditions**
 
@@ -749,6 +755,8 @@ Require an owned schedule whenever a row names one, the invoice is not opening o
 
 **Tests cited** `TestDunning.test_opening_invoice_dunning_payment_lifecycle`, `TestDunning.test_opening_invoice_dunning_reference_validation`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-160"></a>
@@ -757,7 +765,7 @@ Require an owned schedule whenever a row names one, the invoice is not opening o
 
 `validation` · trigger `validate` · applies to Dunning · confidence high
 
-With a schedule compare term and payment mode after replacing false values with empty text. Compare payment amount and invoice portion after rounding each side to the corresponding row precision. Without a schedule clear term and mode, assign the invoice rounded total or grand total if false and set the portion to 100.
+With a schedule compare term and payment mode after replacing missing or empty values with empty text. Compare payment amount and invoice portion after rounding each side to the corresponding row precision. Without a schedule clear term and mode, assign the invoice rounded total or, when that is zero or missing, the grand total and set the portion to 100.
 
 **Conditions**
 
@@ -944,6 +952,8 @@ Foreign invoice balance = `outstanding_amount` / `conversion_rate`.
 
 **Tests cited** `TestDunning.test_dunning_uses_recalculated_foreign_currency_schedule_outstanding`, `TestDunning.test_payment_uses_receivable_currency`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-169"></a>
@@ -1040,7 +1050,7 @@ Collected company amount = −sum of qualifying deduction amounts.
 
 **Conditions**
 
-- Return zero when the base charge is false.
+- Return zero when the base charge is empty or zero.
 
 **Formula**
 
@@ -1258,6 +1268,8 @@ During validation request customer details with company, posting date, document 
 
 **Evidence** [dunning.py L331–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L331-L354) `Dunning.set_party_details`; [party.py L139–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L139-L188) `<module>`; [party.py L230–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L230-L268) `<module>`; [party.py L294–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L294-L298) `<module>`; [party.py L394–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L394-L396) `<module>`; [party.py L394–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L394-L396) `set_contact_details`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-184"></a>
@@ -1391,11 +1403,18 @@ A notice deduction must use its income account and have a strictly negative floa
 
 `posting` · trigger `on_submit` · applies to Dunning, Payment Entry · confidence high
 
-For a customer receipt with positive invoice allocations and a party account, credit receivables for each allocation and debit the receiving account for the payment. Use payment cost center or invoice fallback on receivables. Multiply allocation by source rate and round at base paid precision, storing the difference from the separately rounded allocation at reference rate, defaulting a null reference rate to one. Use received and base received amounts for the bank. For both sides use account amount in matching transaction currency, otherwise divide base by transaction rate. Post each nonzero negative deduction as a negative debit in company and account currency, divided by transaction rate in transaction currency, using deduction cost center. Ledger processing shifts negative debits to credits.
+On submitting a customer receipt with positive invoice allocations and a party account, the Payment Entry credits the party (receivable) account once per allocation and debits the receiving account `paid_to`. A receivable credit takes the payment cost center, else for a `Sales Invoice` the invoice cost center. Its company amount is the allocation times the source exchange rate at base paid precision; the difference from the separately rounded amount at the reference rate (1 when that rate is null) is stored on the reference row. Normally the credit is applied against the referenced invoice. When `book_advance_payments_in_separate_party_account` is on, it is applied against the Payment Entry itself, and a second pair is then posted for a `Sales Invoice` reference: a credit to the account held on the reference row, against the invoice, and a debit to the party account, against the Payment Entry, so that the invoice outstanding still falls. For an advance order document type the credit is applied against the Payment Entry and records the order as the advance voucher. The bank debit uses the received amount and base received amount. Every deduction with a non-zero `amount` is posted to its account as a debit of that signed amount in company and account currency, with the deduction cost center; ledger processing moves a negative amount to the credit side. Notice charges are such negative deductions against the notice income account, and they are what later counts as collected on the Dunning ([E-ACC-BUDGET-172](/kb/rules/e-acc-budget-2/#e-acc-budget-172)).
 
 **Conditions**
 
-- For a customer receipt with positive invoice allocations and a party account, credit receivables for each allocation and debit the receiving account for the payment.
+- The payment type is Receive from a Customer, with a party account and positive invoice allocations.
+- The second pair is posted only when `book_advance_payments_in_separate_party_account` is on.
+
+**Steps**
+
+1. Receivable rows carry the exchange rate `target_exchange_rate` as their transaction exchange rate.
+2. In transaction currency each row uses the account-currency amount when the account currency is the transaction currency, else the company amount divided by the transaction rate; a deduction is divided by the transaction rate.
+3. The second pair is dated on the `reconcile_effect_on` date of the reference row (worked out and stored there when empty) and is posted after the main entries.
 
 **Settings**
 
@@ -1405,9 +1424,11 @@ For a customer receipt with positive invoice allocations and a party account, cr
 
 - A deduction account outside company currency blocks posting and identifies the required currency.
 
-**Evidence** [dunning.py L621–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L621-L647) `get_paid_dunning_amounts`; [payment_entry.py L1532–1581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1581) `<module>`; [payment_entry.py L1592–1636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1592-L1636) `<module>`; [payment_entry.py L1252–1276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1252-L1276) `<module>`; [payment_entry.py L1812–1828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1812-L1828) `<module>`; [payment_entry.py L1895–1917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1895-L1917) `<module>`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `<module>`; [general_ledger.py L401–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L424) `<module>`
+**Evidence** [dunning.py L621–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L621-L647) `get_paid_dunning_amounts`; [payment_entry.py L1532–1581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1581) `<module>`; [payment_entry.py L1592–1636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1592-L1636) `<module>`; [payment_entry.py L1252–1276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1252-L1276) `<module>`; [payment_entry.py L1812–1828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1812-L1828) `<module>`; [payment_entry.py L1895–1917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1895-L1917) `<module>`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `<module>`; [general_ledger.py L401–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L424) `<module>`; [payment_entry.py L1601–1634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1601-L1634) `PaymentEntry.add_party_gl_entries`; [payment_entry.py L1544–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1544-L1544) `PaymentEntry.make_gl_entries`; [payment_entry.py L1688–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1688-L1700) `PaymentEntry.add_advance_gl_entries`; [payment_entry.py L1703–1704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1703-L1704) `PaymentEntry.get_dr_and_account_for_advances`; [payment_entry.py L1732–1791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1732-L1791) `PaymentEntry.add_advance_gl_for_reference`
 
 **Tests cited** `TestDunning.test_dunning_with_payment_entry`, `TestDunning.test_unpaid_dunning_amount_is_tracked_in_company_currency`, `TestDunning.test_payment_uses_receivable_currency`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1417,13 +1438,13 @@ For a customer receipt with positive invoice allocations and a party account, cr
 
 `posting` · trigger `on_cancel` · applies to Dunning, Payment Entry · confidence high
 
-Payment cancellation reprocesses the payment map for reversal, cancels exchange differences and refreshes balances and notices. Reverse payment ledger effects and check period, freeze and closing constraints. In mutable mode mark original entries cancelled by names when all present or by voucher otherwise. Copy each entry with a new identity, swap debit and credit in company, account and transaction units and post when any company or account amount is nonzero. Mutable reversals are flagged cancelled. Immutable reversals remain active and use the supplied date or cancellation day.
+Payment cancellation cancels the payment requests and schedule updates of the payment, reprocesses the payment map for reversal, cancels exchange differences and refreshes balances and notices. When advances are booked in a separate party account (`book_advance_payments_in_separate_party_account`), the extra per-reference entries ([E-ACC-BUDGET-190](/kb/rules/e-acc-budget-2/#e-acc-budget-190)) are reversed too, as a partial cancellation. Reverse payment ledger effects and check period, freeze and closing constraints. In mutable mode mark original entries cancelled by names when all present or by voucher otherwise. Copy each entry with a new identity, swap debit and credit in company, account and transaction units and post when any company or account amount is nonzero. Mutable reversals are flagged cancelled. Immutable reversals remain active and use the supplied date or cancellation day.
 
 **Conditions**
 
 - Payment cancellation reprocesses the payment map for reversal, cancels exchange differences and refreshes balances and notices.
 
-**Evidence** [dunning.py L565–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L565-L580) `update_dunnings_linked_to_payment`; [payment_entry.py L380–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L380-L386) `<module>`; [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `<module>`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `<module>`; [general_ledger.py L755–775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L755-L775) `<module>`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `<module>`
+**Evidence** [dunning.py L565–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L565-L580) `update_dunnings_linked_to_payment`; [payment_entry.py L380–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L380-L386) `<module>`; [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `<module>`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `<module>`; [general_ledger.py L755–775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L755-L775) `<module>`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `<module>`; [payment_entry.py L1675–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1675-L1682) `PaymentEntry.make_advance_gl_entries`; [payment_entry.py L1688–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1688-L1700) `PaymentEntry.add_advance_gl_entries`
 
 **Tests cited** `TestDunning.test_paid_dunning_requires_payment_cancellation`
 
@@ -1529,6 +1550,8 @@ Interest = rate_of_interest / 100 / 365 × interest days × outstanding
 
 **Evidence** [dunning.js L214–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.js#L214-L250) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-198"></a>
@@ -1628,11 +1651,11 @@ Unit rate = resulting list rate × supplied proration factor.
 
 `calculation` · trigger `api:erpnext.accounts.doctype.subscription_plan.subscription_plan.get_plan_rate` · applies to Subscription Plan · confidence high
 
-When a pricing rule is returned start from its rate override or original price with false original treated as zero. Apply percentage margin multiplicatively or add amount margin. Then reduce by discount percentage or subtract discount amount, treating false final rate as zero. Without a rule retain the first price. The formatted sales unit conversion does not alter the numeric price used here.
+When a pricing rule is returned start from its rate override or original price, a missing or zero original counting as zero (the original price is used only when the rule result carries no rate at all). Apply percentage margin multiplicatively or add amount margin. Then reduce by discount percentage or subtract discount amount, a missing or zero final rate becoming zero. Without a rule retain the first price. The formatted sales unit conversion does not alter the numeric price used here.
 
 **Conditions**
 
-- When a pricing rule is returned start from its rate override or original price with false original treated as zero.
+- When a pricing rule is returned start from its rate override or original price with a missing or zero original counting as zero.
 
 **Formula**
 
@@ -2069,6 +2092,8 @@ An absent trial end counts as passed. A supplied end passes only strictly after 
 
 **Tests cited** `TestSubscription.test_create_subscription_with_trial_with_correct_period`, `TestSubscription.test_first_invoice_not_generated_on_create_during_trial`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-222"></a>
@@ -2417,6 +2442,8 @@ Postpaid factor = (today − period start + 1) / (period end − period start + 
 
 **Tests cited** `TestSubscription.test_subscription_cancellation_invoices_with_prorata_false`, `TestSubscription.test_subscription_cancellation_invoices_with_prorata_true`, `TestSubscription.test_prepaid_subscriptions_with_prorate_true`, `TestSubscription.test_invoice_generation_days_before_subscription_period_with_prorate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-budget-238"></a>
@@ -2537,7 +2564,7 @@ When a Payment Entry is submitted or cancelled, the system takes the distinct Sa
 
 `state` · trigger `client` · applies to Subscription · confidence high
 
-Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company. New forms have no actions. Saved noncancelled forms offer ordinary and forced processing and confirmed cancellation. Cancelled forms offer confirmed restart. Reload when the response's `exec` property is false. The list colors Trialing, Active and Completed green, Past Due Date orange, Unpaid red and Cancelled gray, leaving Grace Period without a mapping.
+Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company. New forms have no actions. Saved noncancelled forms offer ordinary and forced processing and confirmed cancellation. Cancelled forms offer confirmed restart. After each of these actions the form reloads the document unless the response carries a truthy `exec` property, so an absent property also reloads. The list colors Trialing, Active and Completed green, Past Due Date orange, Unpaid red and Cancelled gray, leaving Grace Period without a mapping.
 
 **Conditions**
 
@@ -2548,6 +2575,8 @@ Limit parties to Customer or Supplier types and restrict cost center and sales t
 - The company restriction is applied to the sales tax template picker only; no matching filter is set for the purchase tax template.
 
 **Evidence** [subscription.js L4–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L4-L58) `<module>`; [subscription.js L61–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L61-L97) `<module>`; [subscription_list.js L1–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription_list.js#L1-L17) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 

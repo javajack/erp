@@ -68,6 +68,8 @@ On Purchase Order, Purchase Receipt, Purchase Invoice and Supplier Quotation, pl
 
 **Evidence** [custom_fields.py L564–566](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L564-L566) `<module>`; [custom_fields.py L617–626](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L617-L626) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-246"></a>
@@ -84,6 +86,8 @@ On Quotation, Sales Order, Delivery Note and Sales Invoice, place `is_export_wit
 - Lock the field only when `is_out_of_scope_of_gst` is set and `out_of_scope_reason` differs from Opening Entry.
 
 **Evidence** [custom_fields.py L630–631](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L630-L631) `<module>`; [custom_fields.py L630–640](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L630-L640) `<module>`; [custom_fields.py L21–24](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L21-L24) `<module>`; [__init__.py L95–98](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L95-L98) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -302,6 +306,8 @@ On Delivery Note and Sales Invoice, place `shipping_bill_date` (Date) after `shi
 - Display the field only when `gst_category` is Overseas and `place_of_supply` is 96-Other Countries.
 
 **Evidence** [custom_fields.py L749–752](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L749-L752) `<module>`; [custom_fields.py L799–807](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L799-L807) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -750,6 +756,8 @@ On Purchase Invoice Item, place `pending_boe_qty` (Float) after `rejected_qty`. 
 On Purchase Receipt, place `gst_section` (Section Break) after `gst_vehicle_type`. In the field metadata, omit it from print and allow collapse.
 
 **Evidence** [custom_fields.py L1212–1214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L1212-L1214) `<module>`; [custom_fields.py L1213–1220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L1213-L1220) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1587,6 +1595,8 @@ On Sales Invoice, place `driver` (Link for Driver) after `gst_transporter_id`. C
 On Sales Invoice, place `lr_no` (Data) after `driver`. Set the length to 30. Clear any conditional lock. In the field metadata, omit it from print, allow updates after submission, exclude it from copies and disable translation.
 
 **Evidence** [custom_fields.py L2199–2199](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2199-L2199) `<module>`; [custom_fields.py L1737–1748](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L1737-L1748) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

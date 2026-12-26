@@ -105,7 +105,7 @@ The party Items tab is shown when the user can read either the order history (re
 **Steps**
 
 1. Lists load only while the Items tab is active, once per form refresh; the frequent list shows pages of 5 and the restriction list pages of 10.
-2. Add opens a dialog with basis Item (default), Item Group or Brand and a mandatory value, then inserts a record with the party type and party of the form; changing the basis clears the value.
+2. Add opens a dialog with basis Item (default), Item Group or Brand and a mandatory value, then inserts a record with the party type and party of the form; changing the basis clears the value. For basis Item the value lookup is the party item search ([E-SELL-REST-063](/kb/rules/e-sell-rest-1/#e-sell-rest-063)), which offers only items that are not disabled and lists them by the party order history; the Item Group and Brand lookups get no filter.
 3. Remove asks for confirmation and deletes the rule record.
 4. Clicking the covered count of a brand or item group rule lists its non-disabled items, including sub-groups for an item group.
 
@@ -113,7 +113,7 @@ The party Items tab is shown when the user can read either the order history (re
 
 - The dialog saves through the generic insert, so the duplicate check of the record applies.
 
-**Evidence** [party_items.js L1–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L1-L39) `<module>`; [party_items.js L40–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L40-L78) `<module>`; [party_items.js L129–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L129-L211) `<module>`; [party_items.js L263–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L263-L282) `<module>`; [customer.js L259–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L259-L282) `<module>`; [supplier.js L191–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L191-L213) `<module>`; [party_specific_item.py L114–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L114-L130) `party_item_query`
+**Evidence** [party_items.js L1–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L1-L39) `<module>`; [party_items.js L40–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L40-L78) `<module>`; [party_items.js L129–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L129-L211) `<module>`; [party_items.js L263–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L263-L282) `<module>`; [customer.js L259–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L259-L282) `<module>`; [supplier.js L191–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L191-L213) `<module>`; [party_specific_item.py L114–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L114-L130) `party_item_query`; [party_items.js L292–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/party_items.js#L292-L297) `<module>`
 
 ---
 
@@ -135,6 +135,8 @@ Beyond what [E-SELL-REST-147](/kb/rules/e-sell-rest-2/#e-sell-rest-147) describe
 
 **Evidence** [__init__.py L1588–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1588-L1598) `validate_and_sanitize_search_inputs`; [payment_terms_status_for_sales_order.py L97–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py#L97-L114) `get_customers_or_items`; [payment_terms_status_for_sales_order.py L83–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py#L83-L85) `get_descendants_of`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-249"></a>
@@ -151,6 +153,8 @@ The lost-quotation period comes from the framework time span function and is cal
 
 **Evidence** [data.py L925–949](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L925-L949) `get_timespan_date_range`; [data.py L957–964](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L957-L964) `get_timespan_date_range`; [data.py L1005–1006](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1005-L1006) `get_timespan_date_range`; [lost_quotations.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/lost_quotations/lost_quotations.py#L15-L15) `execute`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-250"></a>
@@ -162,5 +166,7 @@ The lost-quotation period comes from the framework time span function and is cal
 This adds to [E-SELL-REST-176](/kb/rules/e-sell-rest-2/#e-sell-rest-176). For analyses that read document headers, the Value measure reads `base_net_total`, one entry per document. Any other measure reads `stock_qty` from the document's item lines, so the query returns one entry per item line, each carrying the parent's party, group, territory or order type and bucketing date; the periodic summing then adds them.
 
 **Evidence** [sales_analytics.py L219–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.py#L219-L222) `Analytics.value_field`; [sales_analytics.py L460–465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.py#L460-L465) `Analytics.get_periodic_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

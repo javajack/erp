@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `frappe/hrms` at commit `e1cfb4c16c63` (4,243 lines of logic in 127 files). **464 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **28 of 30** sampled rules judged fully faithful, 0 high-severity findings; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -185,7 +185,7 @@ For each row, positions = vacancies + employee count; cost = vacancies x cost pe
 2. Recompute only if the inputs changed, so a saved or submitted breakup keeps its figures ([H-RECRUIT-PERF-409](/kb/rules/h-recruit-perf-4/#h-recruit-perf-409), [H-RECRUIT-PERF-410](/kb/rules/h-recruit-perf-4/#h-recruit-perf-410)).
 3. Pay is evaluated on an unsaved salary structure assignment for an imaginary employee with the offer's attributes ([H-RECRUIT-PERF-411](/kb/rules/h-recruit-perf-4/#h-recruit-perf-411), [H-RECRUIT-PERF-412](/kb/rules/h-recruit-perf-4/#h-recruit-perf-412)).
 4. With basis CTC the base is solved for the target, keeping the current base when it already reaches the target within tolerance; a target of 0 or less, or a zero base on the other basis, gives an empty result. Otherwise CTC and gross follow from the base ([H-RECRUIT-PERF-414](/kb/rules/h-recruit-perf-4/#h-recruit-perf-414), [H-RECRUIT-PERF-415](/kb/rules/h-recruit-perf-4/#h-recruit-perf-415)).
-5. The solver rounds bases to 2 decimals with tolerance 0.01. It tries a linear solution, then bisection with up to 20 doublings and 60 halvings ([H-RECRUIT-PERF-416](/kb/rules/h-recruit-perf-4/#h-recruit-perf-416)). ctc_adjusted warns when the target cannot be reached ([H-RECRUIT-PERF-237](/kb/rules/h-recruit-perf-2/#h-recruit-perf-237)).
+5. The solver rounds bases to 2 decimals with tolerance 0.01. When CTC rises between two trial bases it tries a linear solution, then bisection with up to 20 doublings and 60 halvings. When CTC does not rise it bisects first, then either returns the lower trial base or tries a second linear solution ([H-RECRUIT-PERF-416](/kb/rules/h-recruit-perf-4/#h-recruit-perf-416)). ctc_adjusted warns when the target cannot be reached ([H-RECRUIT-PERF-237](/kb/rules/h-recruit-perf-2/#h-recruit-perf-237)).
 6. Periods per year: Monthly 12, Fortnightly 26, Bimonthly 24, Weekly 52, Daily 365, otherwise 12 ([H-RECRUIT-PERF-417](/kb/rules/h-recruit-perf-4/#h-recruit-perf-417)).
 7. gross is annual gross earning divided by periods; CTC is gross plus earnings excluded from the total plus employer contributions, annualised, statistical components left out ([H-RECRUIT-PERF-414](/kb/rules/h-recruit-perf-4/#h-recruit-perf-414), [H-RECRUIT-PERF-418](/kb/rules/h-recruit-perf-4/#h-recruit-perf-418)).
 8. Breakup rows are earnings, gross summary, employer contributions, CTC summary and take home summary ([H-RECRUIT-PERF-413](/kb/rules/h-recruit-perf-4/#h-recruit-perf-413), [H-RECRUIT-PERF-417](/kb/rules/h-recruit-perf-4/#h-recruit-perf-417)).

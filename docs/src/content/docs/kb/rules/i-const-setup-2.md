@@ -340,6 +340,8 @@ Enable Address quick entry and search fields gstin, country and state in order. 
 
 **Evidence** [property_setters.py L12–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/property_setters.py#L12-L52) `get_property_setters`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-139"></a>
@@ -480,6 +482,8 @@ Read fieldname from every Accounting Dimension and delete matching Custom Field 
 
 **Evidence** [uninstall.py L52–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/uninstall.py#L52-L59) `delete_accounting_dimension_fields`; [hooks.py L460–467](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L460-L467) `<module>`; [custom_fields.py L54–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L54-L77) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-148"></a>
@@ -491,6 +495,8 @@ Read fieldname from every Accounting Dimension and delete matching Custom Field 
 Retain only rows whose `field_name` differs from `gst_hsn_code` in Item Variant Settings and save. This removes every occurrence regardless of who added it.
 
 **Evidence** [uninstall.py L62–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/uninstall.py#L62-L65) `remove_fields_from_item_variant_settings`; [__init__.py L30–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L30) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1248,6 +1254,8 @@ On Asset Movement Item, place `net_values_section` (Section Break) after `uom`.
 
 **Evidence** [custom_fields.py L267–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L267-L269) `<module>`; [custom_fields.py L329–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L329-L333) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-207"></a>
@@ -1548,6 +1556,8 @@ On Company, place `default_gst_expense_account` (Link for Account) after `defaul
 
 **Evidence** [custom_fields.py L490–492](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L490-L492) `<module>`; [custom_fields.py L521–527](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L521-L527) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-231"></a>
@@ -1671,5 +1681,7 @@ On Customer and Supplier, place `gst_category` (Select) after `tax_details_colum
 On Purchase Order, Purchase Receipt, Purchase Invoice and Supplier Quotation, place `supplier_gstin` (Data) after `address_display`. Fetch `gstin` from `supplier_address`. In the field metadata, make it read-only, omit it from print and disable translation.
 
 **Evidence** [custom_fields.py L564–566](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L564-L566) `<module>`; [custom_fields.py L565–574](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L565-L574) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

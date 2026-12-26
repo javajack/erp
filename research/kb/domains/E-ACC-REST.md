@@ -53,14 +53,14 @@ The deferred recognition calculations and posting are described here from the si
 
 ### Company shipping address on buying documents
 
-1. A Purchase Order, Purchase Receipt or Purchase Invoice form with an empty `shipping_address` and no drop-shipped row asks the server (E-ACC-REST-104).
+1. A Purchase Order, Purchase Receipt or Purchase Invoice form with an empty `shipping_address` and no drop-shipped row asks the server when the form's `company` handler runs (E-ACC-REST-104).
 2. The server checks select permission on the company, picks a company address and renders it (E-ACC-REST-010). Without a company the form only asks for one (E-ACC-REST-104).
 
 Driver and Shipment forms narrow their address pickers (E-ACC-REST-108). Ticking the company flag on the Address form replaces all links with the default company (E-ACC-REST-109).
 
 ### Linking a customer and a supplier
 
-1. The Customer or Supplier form offers the button and dialog (E-ACC-REST-106, E-ACC-REST-033).
+1. The form of an already saved Customer or Supplier offers the button and dialog (E-ACC-REST-106, E-ACC-REST-033).
 2. The server method builds the record with the complementary role (E-ACC-REST-039).
 3. Validation checks the primary role (E-ACC-REST-035), the identical pair (E-ACC-REST-036), and reuse of either party on the opposite side (E-ACC-REST-037, E-ACC-REST-038).
 
@@ -166,7 +166,7 @@ Permissions by role are in E-ACC-REST-025, E-ACC-REST-032, E-ACC-REST-053, E-ACC
 | Subscription `generate_new_invoices_past_due_date` | Bill despite unpaid invoices | E-ACC-REST-065 |
 | Subscription `submit_invoice`, `generate_invoice_at`, `days_until_due`, `cancel_at_period_end` | Invoice submission, posting date, due date, cancellation | E-ACC-REST-066, E-ACC-REST-068, E-ACC-REST-070, E-ACC-REST-073 |
 | System Settings `currency_precision`, `rounding_method`, `use_number_format_from_currency` | Precision and rounding | E-ACC-REST-092, E-ACC-REST-093 |
-| Default `enable_common_party_accounting` | Shows the party linking button | E-ACC-REST-106 |
+| Default `enable_common_party_accounting` | Shows the party linking button on saved Customer and Supplier forms | E-ACC-REST-106 |
 | Language or system `first_day_of_the_week`, `date_format` | Weekly buckets and labels | E-ACC-REST-018, E-ACC-REST-022 |
 
 ## Scheduled and background work

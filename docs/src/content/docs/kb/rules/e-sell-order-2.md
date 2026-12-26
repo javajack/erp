@@ -80,6 +80,8 @@ Definition of the `Proforma Invoice` fields. The field `status` is a Select with
 
 **Evidence** [proforma_invoice_item.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json#L5-L5) `<module>`; [proforma_invoice_item.json L85–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json#L85-L95) `<module>`; [proforma_invoice_item.py L7–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.py#L7-L30) `ProformaInvoiceItem`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-127"></a>
@@ -260,6 +262,8 @@ Definition of the `Quotation` fields. The field `supplier_quotation` is a Link t
 
 **Evidence** [quotation.json L889–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.json#L889-L894) `<module>`; [quotation.py L23–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L23-L133) `Quotation`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-142"></a>
@@ -271,6 +275,8 @@ Definition of the `Quotation` fields. The field `supplier_quotation` is a Link t
 `Quotation Item` is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. It is not submittable. The definition sets no naming rule. In addition field changes are tracked, grid rows are editable in place, grid rows can be bulk edited. Lists sort by `creation` in `DESC` order.
 
 **Evidence** [quotation_item.json L3–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L3-L7) `<module>`; [quotation_item.json L727–739](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L727-L739) `<module>`; [quotation_item.py L8–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.py#L8-L77) `QuotationItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -307,6 +313,8 @@ Definition of the `Quotation Item` fields. The field `description` is a Text Edi
 Definition of the `Quotation Item` fields. The field `ordered_qty` is a Float field; mandatory, read-only, hidden, not copied to duplicates or amendments, not allowed to be negative; default `0`. The field `actual_qty` is a Float field; read-only, not copied to duplicates or amendments, editable after submission. The field `company_total_stock` is a Float field; read-only, not copied to duplicates or amendments, editable after submission. The field `price_list_rate` is a Currency field with option `currency`; read-only. The field `base_price_list_rate` is a Currency field with option `Company:company:default_currency`; read-only. The field `discount_and_margin` is a Section Break field; its section opens expanded when any of `margin_type`, `discount_amount` or `distributed_discount_amount` is non-empty and non-zero. The field `margin_type` is a Select with the choices blank, `Percentage`, `Amount`; shown only when `price_list_rate` is non-zero. The field `margin_rate_or_amount` is a Float field; shown only when `margin_type` is chosen and `price_list_rate` is non-zero. The field `rate_with_margin` is a Currency field with option `currency`; read-only; shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` are all non-empty and non-zero. The field `discount_percentage` is a Percent field; shown only when `price_list_rate` is non-zero.
 
 **Evidence** [quotation_item.json L219–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L219-L273) `<module>`; [quotation_item.json L278–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L278-L295) `<module>`; [quotation_item.json L472–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L472-L481) `<module>`; [quotation_item.json L678–683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L678-L683) `<module>`; [quotation_item.json L704–724](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.json#L704-L724) `<module>`; [quotation_item.py L8–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation_item/quotation_item.py#L8-L77) `QuotationItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -428,6 +436,8 @@ Definition of the `Sales Order` fields. The field `items` is a child table of `S
 
 **Evidence** [sales_order.json L609–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L609-L620) `<module>`; [sales_order.json L649–679](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L649-L679) `<module>`; [sales_order.json L686–714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L686-L714) `<module>`; [sales_order.py L80–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L80-L83) `WarehouseRequired`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-156"></a>
@@ -439,6 +449,8 @@ Definition of the `Sales Order` fields. The field `items` is a child table of `S
 Definition of the `Sales Order` fields. The field `tax_category` is a Link to `Tax Category`. The field `taxes_and_charges` is a Link to `Sales Taxes and Charges Template`. The field `shipping_rule` is a Link to `Shipping Rule`. The field `incoterm` is a Link to `Incoterm`. The field `named_place` is a Data field; shown only when `incoterm` has a value. The field `taxes` is a child table of `Sales Taxes and Charges` rows.
 
 **Evidence** [sales_order.json L724–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L724-L732) `<module>`; [sales_order.json L739–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L739-L748) `<module>`; [sales_order.json L756–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L756-L776) `<module>`; [sales_order.json L1583–1594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1583-L1594) `<module>`; [sales_order.py L80–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L80-L83) `WarehouseRequired`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -487,6 +499,8 @@ Definition of the `Sales Order` fields. The field `other_charges_calculation` is
 Definition of the `Sales Order` fields. The field `customer_address` is a Link to `Address`. The field `address_display` is a Text Editor field; read-only, editable after submission. The field `customer_group` is a Link to `Customer Group`; hidden. The field `territory` is a Link to `Territory`. The field `contact_person` is a Link to `Contact`. The field `contact_display` is a Small Text field; read-only. The field `contact_phone` is a Data field with option `Phone`; read-only. The field `contact_mobile` is a Small Text field with option `Phone`; read-only. The field `contact_email` is a Data field with option `Email`; read-only, hidden.
 
 **Evidence** [sales_order.json L367–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L367-L421) `<module>`; [sales_order.json L465–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L465-L483) `<module>`; [sales_order.json L1427–1435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1427-L1435) `<module>`; [sales_order.py L80–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L80-L83) `WarehouseRequired`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -772,9 +786,9 @@ pending = round(stock_qty - delivered_qty * conversion_factor); green if pending
 
 `defaulting` · trigger `client` · applies to Sales Order · confidence high
 
-Entering a `delivery_date` on the order header writes it to every item row; clearing the header date changes no row. When an item code is chosen on a row, the row takes the header `delivery_date`, or, if the header has none, the value is copied from the first item row. Editing a row delivery date while the header date is empty copies that value across the item rows through the shared copy helper.
+Entering a `delivery_date` on the order header writes it to every item row; clearing the header date changes no row. When an item code is chosen on a row, the row takes the header `delivery_date`, or, if the header has none, the value of the first item row; nothing is copied when the row is the first or only row. Editing a row delivery date to a value while the header date is empty copies it only into item rows that have no delivery date.
 
-**Evidence** [sales_order.js L63–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L63-L69) `<module>`; [sales_order.js L852–857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L852-L857) `<module>`; [sales_order.js L904–908](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L904-L908) `<module>`
+**Evidence** [sales_order.js L63–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L63-L69) `<module>`; [sales_order.js L852–857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L852-L857) `<module>`; [sales_order.js L904–908](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L904-L908) `<module>`; [utils.js L298–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L298-L307) `<module>`; [script_manager.js L273–288](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/script_manager.js#L273-L288) `<module>`
 
 ---
 
@@ -784,9 +798,9 @@ Entering a `delivery_date` on the order header writes it to every item row; clea
 
 `defaulting` · trigger `client` · applies to Sales Order · confidence high
 
-When an item row is added, it takes the order `project` and `delivery_date` when the header has them. For each of those two fields that the header leaves empty, the value is copied from the first item row instead.
+When an item row is added, it takes the order `project` and `delivery_date` when the header has them. For each of those two fields that the header leaves empty, the value is copied from the first item row instead. Nothing is copied when the new row is the first or only row.
 
-**Evidence** [sales_order.js L1265–1281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1265-L1281) `<module>`
+**Evidence** [sales_order.js L1265–1281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1265-L1281) `<module>`; [script_manager.js L273–288](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/script_manager.js#L273-L288) `<module>`
 
 ---
 
@@ -880,7 +894,7 @@ The order form controller also adds an Update Items button on a submitted order 
 
 `state` · trigger `client` · applies to Sales Order · confidence high
 
-On a draft order that is not subcontracted the form asks the server for the stock reservation status. When it is off, the header `reserve_stock` is set to 0 and made read-only and hidden, the item `reserve_stock` column is hidden, read-only and defaults to 0, and the row field `ensure_delivery_based_on_produced_serial_no` is hidden. On submitted and cancelled orders the help text of `reserve_stock` is removed. A draft also shows the unit price items note.
+On a draft order that is not subcontracted the form asks the server for the stock reservation status. When it is off, the header `reserve_stock` is set to 0 and made read-only and hidden, the item `reserve_stock` column is hidden, read-only and defaults to 0, and the row field `ensure_delivery_based_on_produced_serial_no` is hidden. On submitted and cancelled orders the help text of `reserve_stock` is removed. A draft that has `has_unit_price_items` on and has already been saved also shows a note that it contains unit price items, subcontracted or not.
 
 **Conditions**
 
@@ -890,7 +904,7 @@ On a draft order that is not subcontracted the form asks the server for the stoc
 
 - Stock Settings `enable_stock_reservation` off hides and clears the reservation controls.
 
-**Evidence** [sales_order.js L143–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L143-L185) `<module>`; [sales_order.py L2560–2562](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2560-L2562) `get_stock_reservation_status`; [sales_order.js L150–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L150-L163) `<module>`
+**Evidence** [sales_order.js L143–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L143-L185) `<module>`; [sales_order.py L2560–2562](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2560-L2562) `get_stock_reservation_status`; [sales_order.js L150–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L150-L163) `<module>`; [transaction.js L3619–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3619-L3634) `<module>`
 
 ---
 
@@ -1143,9 +1157,11 @@ On a submitted order that is neither Closed nor On Hold, a Sales Invoice is offe
 
 `permission` · trigger `client` · applies to Sales Order · confidence high
 
-On a submitted order that is neither Closed nor On Hold, a Purchase Order is offered for non-internal customers on non-subcontracted orders. Maintenance Visit and Maintenance Schedule are offered while `per_delivered` is below 100 for Maintenance or custom order types, and Project while `per_delivered` is below 100, each subject to create permission. An internal customer order offers an inter-company purchase order, labelled as internal when `company` equals `represents_company`.
+On a submitted order that is neither Closed nor On Hold, a Purchase Order is offered for a non-internal customer on a non-subcontracted order to a user who may create Purchase Orders. Maintenance Visit and Maintenance Schedule are offered while `per_delivered` is below 100 for Maintenance or custom order types, and Project while `per_delivered` is below 100, each subject to create permission. For an internal customer an inter-company purchase order is offered, labelled as internal when `company` equals `represents_company`, only if the user may create a Purchase Order, at least one item row that is not closed still has a pending quantity above 0, and the order was not itself made from a counterpart document. The pending quantity of a row is its `qty` when nothing has yet been received against it, otherwise (`stock_qty` minus received stock quantity, rounded at `stock_qty` precision) divided by `conversion_factor`, rounded at `qty` precision. The order counts as made from a counterpart when it has `inter_company_order_reference` or `inter_company_invoice_reference` and no received quantity refers to its rows.
 
-**Evidence** [sales_order.js L1155–1203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1155-L1203) `<module>`; [sales_order.js L1084–1088](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1084-L1088) `<module>`
+**Evidence** [sales_order.js L1155–1203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1155-L1203) `<module>`; [sales_order.js L1084–1088](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1084-L1088) `<module>`; [transaction.js L1201–1236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1201-L1236) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1334,13 +1350,15 @@ The order calendar and Gantt view place each order on its `delivery_date` with t
 
 `permission` · trigger `client` · applies to Sales Order, Proforma Invoice · confidence high
 
-The proforma tab of a Sales Order is hidden on each refresh. Nothing more happens on a draft or when the server did not flag `enable_proforma_invoice`. Otherwise the list of proformas is rendered, and a submitted order also gets a Create button for a Proforma Invoice.
+The proforma tab of a Sales Order is hidden on each refresh. Nothing more happens on a draft or when the server did not flag `enable_proforma_invoice`. Otherwise the list of submitted and cancelled proformas is rendered, and after rendering the tab is shown again only if the list holds at least one proforma. A submitted order also gets a Create button for a Proforma Invoice, whether or not any proforma exists yet.
 
 **Edge cases**
 
 - A cancelled order still renders its proforma list but gets no Create button.
 
-**Evidence** [sales_order_proforma.js L5–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_order_proforma.js#L5-L20) `<module>`; [sales_order_proforma.js L26–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_order_proforma.js#L26-L36) `<module>`
+**Evidence** [sales_order_proforma.js L5–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_order_proforma.js#L5-L20) `<module>`; [sales_order_proforma.js L26–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_order_proforma.js#L26-L36) `<module>`; [sales_order_proforma.js L258–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_order_proforma.js#L258-L276) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1478,9 +1496,11 @@ A new customer form clears `represents_company`. Choosing a primary address fill
 
 `permission` · trigger `client` · applies to Customer · confidence high
 
-The naming series field is shown only when the customer naming setting `cust_master_name` is Naming Series. A saved customer with a customer group offers to copy the group details; with common party accounting enabled and create permission on Party Link it offers linking a supplier. Loyalty points are shown as indicators, one per company when there are several, and the sales team grid hides `allocated_amount` and `incentives`.
+The naming series field is shown only while the customer is new and the customer naming setting `cust_master_name` is Naming Series; otherwise it is hidden. On a saved customer only, a customer with a customer group offers to copy the group details, with common party accounting enabled and create permission on Party Link it offers linking a supplier, and loyalty points are shown as indicators for each company in `dashboard_info` that has points, naming the company when there are several. The sales team grid hides `allocated_amount` and `incentives`.
 
-**Evidence** [customer.js L156–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L156-L161) `<module>`; [customer.js L195–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L195-L236) `<module>`
+**Evidence** [customer.js L156–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L156-L161) `<module>`; [customer.js L195–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L195-L236) `<module>`; [utils.js L113–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L113-L121) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -1526,13 +1546,17 @@ The customer list shows a red On Hold indicator when the customer is not disable
 
 `defaulting` · trigger `client` · applies to Installation Note, Installation Note Item · confidence high
 
-On the Installation Note form, addresses and contacts are searched for the chosen customer, and the serial and batch bundle picker of a row shows non-cancelled bundles of the row item for this document type that belong to this document or to none. An empty `status` is set to Draft and a new document gets today as `inst_date`. Choosing customer, address or contact fills the related party details.
+On the Installation Note form, addresses and contacts are searched for the chosen customer, and the serial and batch bundle picker of a row shows non-cancelled bundles of the row item for this document type that belong to this document or to none. An empty `status` is set to Draft and a new document gets today as `inst_date`. Choosing a customer asks the server for the party details, which needs the document to have a company: without one the choice is undone and refused. Choosing an address or contact fills its display details.
+
+**Refused when**
+
+- A customer is chosen while `company` is empty.
 
 **Edge cases**
 
 - Because the date is set for every unsaved document, a new note mapped from another document also has its `inst_date` replaced by today on load.
 
-**Evidence** [installation_note.js L5–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.js#L5-L38) `<module>`; [installation_note.js L40–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.js#L40-L49) `<module>`
+**Evidence** [installation_note.js L5–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.js#L5-L38) `<module>`; [installation_note.js L40–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.js#L40-L49) `<module>`; [party.js L94–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L94-L104) `<module>`
 
 ---
 
@@ -1578,8 +1602,8 @@ The Product Bundle list shows a disabled bundle as Disabled (grey) and every oth
 
 `validation` · trigger `client` · applies to Quotation, Quotation Item · confidence high
 
-On the Quotation form `quotation_to` is limited to Customer, Lead, Prospect and CRM Deal. Packed item rows cannot be added or deleted by hand, their serial and batch bundle picker shows non-cancelled bundles of the item for this document or none, and item warehouses must be non-group warehouses of the company. An item code is marked yellow when the row has no quantity on a quotation with unit price items.
+On the Quotation form `quotation_to` is limited to Customer, Lead, Prospect and CRM Deal. Packed item rows cannot be added or deleted by hand, their serial and batch bundle picker shows non-cancelled bundles of the item for this document or none, and item warehouses must be non-group warehouses of the company. An item code is marked yellow when the row has no quantity on a quotation with unit price items. A saved draft with `has_unit_price_items` on also shows a note that it contains unit price items.
 
-**Evidence** [quotation.js L12–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L12-L50) `<module>`
+**Evidence** [quotation.js L12–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L12-L50) `<module>`; [quotation.js L57–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L57-L59) `<module>`; [transaction.js L3619–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3619-L3634) `<module>`
 
 ---

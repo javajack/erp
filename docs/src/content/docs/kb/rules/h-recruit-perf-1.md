@@ -128,6 +128,8 @@ Field group 2 of Appraisal is defined as follows. `self_score` is a decimal numb
 
 **Evidence** [appraisal.json L160–237](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L160-L237) `<module>`; [appraisal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L16-L17) `Appraisal`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-011"></a>
@@ -203,6 +205,8 @@ Field group 2 of Appraisal Cycle is defined as follows. `appraisees` is a table 
 The Appraisal Cycle definition grants rights by role as follows, and lists no right that is not named here. System Manager may create, delete, email, export, print, read, report, share, write. HR Manager may create, delete, email, export, print, read, report, share, write. HR User may create, email, export, print, read, report, share, write. Employee may email, export, print, read, report, select, share.
 
 **Evidence** [appraisal_cycle.json L212–258](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.json#L212-L258) `<module>`; [appraisal_cycle.py L11–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L11-L12) `AppraisalCycle`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -336,6 +340,8 @@ Department Approver is a child table whose rows exist only inside a parent recor
 
 **Evidence** [department_approver.json L1–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.json#L1-L10) `<module>`; [department_approver.json L24–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.json#L24-L35) `<module>`; [department_approver.json L12–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.json#L12-L22) `<module>`; [department_approver.py L12–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L12-L13) `DepartmentApprover`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-028"></a>
@@ -359,6 +365,8 @@ Designation Skill is a child table whose rows exist only inside a parent record.
 Employee Document is a child table whose rows exist only inside a parent record. Records may be renamed.
 
 **Evidence** [employee_document.json L1–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_document/employee_document.json#L1-L19) `<module>`; [employee_document.json L77–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_document/employee_document.json#L77-L93) `<module>`; [employee_document.py L8–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_document/employee_document.py#L8-L28) `EmployeeDocument`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -576,6 +584,8 @@ Field group 1 of Employee Performance Feedback is defined as follows. `employee_
 
 **Evidence** [employee_performance_feedback.json L35–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.json#L35-L116) `<module>`; [employee_performance_feedback.py L14–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.py#L14-L15) `EmployeePerformanceFeedback`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-048"></a>
@@ -747,6 +757,8 @@ Field group 1 of Goal is defined as follows. `employee` is a link to Employee, m
 Field group 2 of Goal is defined as follows. `description` is formatted text. `lft` is a whole number, read-only, hidden, not carried over when the record is copied or amended. `rgt` is a whole number, read-only, hidden, not carried over when the record is copied or amended. `is_group` is a yes or no flag, fixed once it has been set. Its default is unticked. `old_parent` is a link to Goal, hidden. `parent_goal` is a link to Goal. It is shown only when `employee` is filled. `kra` is a link to KRA. It is filled from `kra` of the record chosen in `parent_goal`. It is shown only when `employee` is filled. It becomes mandatory when there is no `parent_goal` and `appraisal_cycle` is filled. It becomes read-only when `parent_goal` is filled. `appraisal_cycle` is a link to Appraisal Cycle, fixed once it has been set. It is filled from `appraisal_cycle` of the record chosen in `parent_goal`. It is shown only when `employee` is filled. It becomes read-only when `parent_goal` is filled. `employee_name` is a short text, read-only. It is filled from `employee_name` of the record chosen in `employee`.
 
 **Evidence** [goal.json L86–163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L86-L163) `<module>`; [goal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L16-L17) `Goal`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1023,6 +1035,8 @@ Field group 1 of Interview Feedback is defined as follows. `interview` is a link
 The Interview Feedback definition grants rights by role as follows, and lists no right that is not named here. HR Manager may email, export, print, read, report, share. Interviewer may cancel, create, delete, email, export, print, read, report, share, submit, write. HR User may email, export, print, read, report, share.
 
 **Evidence** [interview_feedback.json L135–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview_feedback/interview_feedback.json#L135-L168) `<module>`; [interview_feedback.py L12–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview_feedback/interview_feedback.py#L12-L32) `InterviewFeedback`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1371,6 +1385,8 @@ Field group 4 of Job Opening is defined as follows. `closed_on` is a date. It is
 The Job Opening definition grants rights by role as follows, and lists no right that is not named here. System Manager may create, delete, email, export, print, read, report, share, write. HR User may create, email, print, read, report, share, write. HR Manager may create, delete, email, export, print, read, report, share, write.
 
 **Evidence** [job_opening.json L297–332](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L297-L332) `<module>`; [job_opening.py L19–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.py#L19-L20) `JobOpening`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

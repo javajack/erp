@@ -343,9 +343,9 @@ The two research files say almost nothing about competitors in this domain. Tall
 | AST-R-115 | E-PROJECTS-142, E-PROJECTS-143, E-PROJECTS-047, E-PROJECTS-144, E-PROJECTS-145, E-PROJECTS-146, E-PROJECTS-147, E-PROJECTS-148, E-PROJECTS-149 | returned goods reduce material cost. |
 | AST-R-116 | E-PROJECTS-125, E-PROJECTS-126, E-PROJECTS-127, E-PROJECTS-128, E-PROJECTS-129, E-PROJECTS-150, E-PROJECTS-133 | see worked example. (source test TestProjectCosting.test_monthly_rows_fill_the_months_between) |
 | AST-R-117 | E-PROJECTS-134, E-PROJECTS-135, E-PROJECTS-046, E-PROJECTS-136 | running project at 40 percent with cost over the pace. (source test TestProjectCosting.test_summary_health_forecast_and_margins) |
-| AST-R-118 | E-PROJECTS-138, E-PROJECTS-139, E-PROJECTS-045, E-PROJECTS-140, E-PROJECTS-137 | 10 percent of hours without cost rate. (source test TestProjectCosting.test_rate_gaps_flag_understated_labour) |
+| AST-R-118 | E-PROJECTS-138, E-PROJECTS-139, E-PROJECTS-137, E-PROJECTS-140, E-PROJECTS-137 | 10 percent of hours without cost rate. (source test TestProjectCosting.test_rate_gaps_flag_understated_labour) |
 | AST-R-119 | E-PROJECTS-141, E-PROJECTS-131, E-PROJECTS-132, E-PROJECTS-130 | user without costing-rate access sees hours only. (source test TestProjectCosting.test_reports_come_from_the_dashboard_and_keep_to_those_that_open) |
-| AST-R-120 | E-PROJECTS-108, E-PROJECTS-109, E-PROJECTS-110, E-PROJECTS-042, E-PROJECTS-112, E-PROJECTS-111 | mixed header and row projects. (source test TestProjectCosting.test_invoice_filter_finds_the_counted_invoices) |
+| AST-R-120 | E-PROJECTS-108, E-PROJECTS-109, E-PROJECTS-110, E-PROJECTS-108, E-PROJECTS-112, E-PROJECTS-111 | mixed header and row projects. (source test TestProjectCosting.test_invoice_filter_finds_the_counted_invoices) |
 | AST-R-121 | E-PROJECTS-094, E-PROJECTS-100, E-PROJECTS-095, E-PROJECTS-041, E-PROJECTS-096 | user without ledger read refused. (source test TestProjectAccounts.test_ledger_entries_filter_by_root_type) |
 | AST-R-122 | E-PROJECTS-097, E-PROJECTS-099, E-PROJECTS-098, E-PROJECTS-101, E-PROJECTS-102, E-PROJECTS-103, E-PROJECTS-104 | order partly billed. (source test TestProjectAccounts.test_accounts_join_ledger_commitments_and_budget) |
 | AST-R-123 | E-PROJECTS-105, E-PROJECTS-106, E-PROJECTS-107 | two-year budget. (source test TestProjectAccounts.test_expense_counts_the_budgets_whole_period) |
@@ -355,7 +355,7 @@ The two research files say almost nothing about competitors in this domain. Tall
 | AST-R-127 | E-PROJECTS-199, E-PROJECTS-200, E-PROJECTS-201, E-PROJECTS-049, E-PROJECTS-202, E-PROJECTS-210 | restricted user. |
 | AST-R-128 | E-PROJECTS-203, E-PROJECTS-049, E-PROJECTS-204, E-PROJECTS-205, E-PROJECTS-206, E-PROJECTS-207 | pending review with future date not overdue. |
 | AST-R-129 | E-PROJECTS-208, E-PROJECTS-209, E-PROJECTS-212, E-PROJECTS-050, E-PROJECTS-213, E-PROJECTS-214, E-PROJECTS-215, E-PROJECTS-211 | completed project with late tasks. |
-| AST-R-130 | E-PROJECTS-216, E-PROJECTS-218, E-PROJECTS-219, E-PROJECTS-220, E-PROJECTS-051, E-PROJECTS-217, E-PROJECTS-221 | chart for half-dated tasks. |
+| AST-R-130 | E-PROJECTS-216, E-PROJECTS-218, E-PROJECTS-219, E-PROJECTS-220, E-PROJECTS-217, E-PROJECTS-221 | chart for half-dated tasks. |
 | AST-R-131 | E-PROJECTS-222, E-PROJECTS-223 | billed rows excluded. |
 | AST-R-132 | E-PROJECTS-233 | order of refusals. |
 | AST-R-133 | E-PROJECTS-250, E-PROJECTS-247, E-PROJECTS-248, E-PROJECTS-072, E-PROJECTS-270, E-PROJECTS-252, E-PROJECTS-253, E-PROJECTS-267 | move group with children. (source test TestTask.test_parent_task_must_be_in_the_same_project) |

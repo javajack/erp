@@ -199,6 +199,8 @@ Only on insertion with a lead, look for any customer referencing that lead. Edit
 
 **Evidence** [customer.py L202–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L202-L202) `Customer.validate`; [customer.py L226–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L226-L236) `Customer.validate_lead_not_converted`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-009"></a>
@@ -544,6 +546,8 @@ Skip an empty or unchanged set of nonblank portal users. Find distinct contacts 
 
 **Tests cited** `TestCustomer.test_portal_user_contact_link`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-024"></a>
@@ -759,6 +763,8 @@ Skip local documents and empty credit tables. Compare persisted limits selected 
 
 **Tests cited** `TestCustomer.test_customer_credit_limit_on_change`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-034"></a>
@@ -853,6 +859,8 @@ Making a quotation from a customer creates a Quotation whose `party_name` is the
 **Evidence** [customer.py L581–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L581-L604) `make_quotation`
 
 **Tests cited** `TestCustomer.test_quotation_from_customer_uses_actual_exchange_rate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1210,6 +1218,8 @@ Skip when threshold enforcement is off, the resolved threshold is false or overd
 
 **Tests cited** `TestCustomer.test_overdue_billing_threshold_on_submit`, `TestCustomer.test_overdue_billing_threshold_falls_back_to_customer_group`, `TestCustomer.test_overdue_threshold_row_without_credit_limit`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-052"></a>
@@ -1479,6 +1489,8 @@ delivery value = sum(base_grand_total * (100 - per_delivered) / 100); billing va
 **Evidence** [customer_overview.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L12-L12) `<module>`; [customer_overview.py L351–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L351-L385) `sales_order_tiles`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 **Tests cited** `TestCustomerOverview.test_overview_sections`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1808,6 +1820,8 @@ On submit, the `serial_no` text of a row is trimmed, split at commas and line br
 
 **Evidence** [installation_note.py L124–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L124-L127) `InstallationNote.is_serial_no_exist`; [installation_note.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L129-L131) `InstallationNote.get_prevdoc_serial_no`; [installation_note.py L140–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L140-L150) `InstallationNote.validate_serial_no`; [utils.py L624–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L624-L641) `get_valid_serial_nos`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-081"></a>
@@ -1816,22 +1830,17 @@ On submit, the `serial_no` text of a row is trimmed, split at commas and line br
 
 `validation` · trigger `on_submit` · applies to Installation Note, Installation Note Item · confidence high
 
-On submit, when the referenced Delivery Note Item has serial numbers in its `serial_no` text, every serial number of the current list must be among them; otherwise the note is refused. The current list is replaced only by rows that have serial text, so a row without serials is checked against the list left over from an earlier row. When the delivery row has no serial text, no membership check is made.
+On submit, a row is checked for delivery membership only when it has `serial_no` text. Its serial numbers are then compared with the serial numbers in the `serial_no` text of the referenced Delivery Note Item: when that text holds any, every number of the row must be among them, otherwise the note is refused. A row without serial text is not checked, and no list is carried from one row to another. When the delivery row has no serial text, or the row names no delivery row, no membership check is made.
 
 **Refused when**
 
 - A serial number does not belong to the referenced Delivery Note.
 
-**Porting notes**
-
-- Reset the list for every row in a port unless the carry-over is wanted.
-
 **Open questions**
 
-- What the lookup of the delivery serial list returns for a row without a detail reference was not established.
 - Only the `serial_no` text is compared; serial and batch bundles of the delivery row are not read.
 
-**Evidence** [installation_note.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L129-L131) `InstallationNote.get_prevdoc_serial_no`; [installation_note.py L133–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L133-L138) `InstallationNote.is_serial_no_match`; [installation_note.py L140–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L140-L150) `InstallationNote.validate_serial_no`
+**Evidence** [installation_note.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L129-L131) `InstallationNote.get_prevdoc_serial_no`; [installation_note.py L133–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L133-L138) `InstallationNote.is_serial_no_match`; [installation_note.py L140–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L140-L150) `InstallationNote.validate_serial_no`; [database.py L686–729](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L686-L729) `Database.get_values`
 
 ---
 
@@ -2075,11 +2084,17 @@ The parent item search of a Product Bundle offers items that are neither stock i
 
 ### E-SELL-ORDER-095 · Customer identity and naming
 
-`naming` · trigger `validate` · applies to Customer · confidence high
+`naming` · trigger `autoname` · applies to Customer · confidence high
 
-`Customer` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. Records are named from a naming series held in `naming_series`, whose choices are `CUST-.YYYY.-`. In addition renaming is allowed, records can be data imported, field changes are tracked, a quick entry dialog is enabled, events can be shown in the timeline, the name is shown in global search, web pages are indexed for search. The title shown for a record comes from `customer_name`. Link searches also look in `customer_group,territory, mobile_no,primary_address, alias`. The record image comes from `image`. Lists sort by `creation` in `DESC` order. Connected documents: `Party Specific Item` through `party` in the group Allowed Items.
+`Customer` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. The record key is chosen by the controller, which overrides the definition's series naming: the global default `cust_master_name` selects the customer name (with a number suffix on a clash), the series held in `naming_series` (choices `CUST-.YYYY.-`) for Naming Series, or otherwise the naming options of the definition ([E-SELL-ORDER-004](/kb/rules/e-sell-order-1/#e-sell-order-004), [E-SELL-ORDER-005](/kb/rules/e-sell-order-1/#e-sell-order-005)). In addition renaming is allowed, records can be data imported, field changes are tracked, a quick entry dialog is enabled, events can be shown in the timeline, the name is shown in global search, web pages are indexed for search. The title shown for a record comes from `customer_name`. Link searches also look in `customer_group,territory, mobile_no,primary_address, alias`. The record image comes from `image`. Lists sort by `creation` in `DESC` order. Connected documents: `Party Specific Item` through `party` in the group Allowed Items.
 
-**Evidence** [customer.json L139–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L139-L146) `<module>`; [customer.json L3–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L3-L6) `<module>`; [customer.json L801–814](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L801-L814) `<module>`; [customer.json L938–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L938-L946) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+**Settings**
+
+- Global `cust_master_name` selects the naming method.
+
+**Evidence** [customer.json L139–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L139-L146) `<module>`; [customer.json L3–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L3-L6) `<module>`; [customer.json L801–814](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L801-L814) `<module>`; [customer.json L938–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L938-L946) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`; [customer.py L127–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L127-L134) `Customer.autoname`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -2329,9 +2344,9 @@ Definition of the `Installation Note Item` fields. The field `item_code` is a Li
 
 `data-model` · trigger `validate` · applies to Product Bundle · confidence high
 
-`Product Bundle` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. The definition sets no naming rule. In addition records can be data imported. Link searches also look in `new_item_code,description`. Lists sort by `creation` in `ASC` order.
+`Product Bundle` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. The definition sets no naming rule; the controller names the record after its parent item code `new_item_code` ([E-SELL-ORDER-085](/kb/rules/e-sell-order-1/#e-sell-order-085)). In addition records can be data imported. Link searches also look in `new_item_code,description`. Lists sort by `creation` in `ASC` order.
 
-**Evidence** [product_bundle.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L3-L3) `<module>`; [product_bundle.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L84-L84) `<module>`; [product_bundle.json L145–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L145-L147) `<module>`; [product_bundle.py L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L12-L28) `ProductBundle`
+**Evidence** [product_bundle.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L3-L3) `<module>`; [product_bundle.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L84-L84) `<module>`; [product_bundle.json L145–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L145-L147) `<module>`; [product_bundle.py L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L12-L28) `ProductBundle`; [product_bundle.py L29–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L29-L30) `ProductBundle.autoname`
 
 ---
 

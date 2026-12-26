@@ -1,0 +1,785 @@
+{
+ "items": [
+  {
+   "id": "TRD-R-005",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-014",
+    "E-BUY-015",
+    "E-BUY-016"
+   ]
+  },
+  {
+   "id": "TRD-R-008",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-333",
+    "E-SELL-ORDER-314",
+    "E-SELL-ORDER-397"
+   ]
+  },
+  {
+   "id": "TRD-R-010",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-312"
+   ]
+  },
+  {
+   "id": "TRD-R-011",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-294"
+   ]
+  },
+  {
+   "id": "TRD-R-012",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-302",
+    "E-SELL-ORDER-314"
+   ]
+  },
+  {
+   "id": "TRD-R-013",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-301",
+    "E-SELL-ORDER-344"
+   ]
+  },
+  {
+   "id": "TRD-R-014",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-321"
+   ]
+  },
+  {
+   "id": "TRD-R-015",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-312",
+    "E-SELL-ORDER-313",
+    "E-SELL-ORDER-314",
+    "E-SELL-ORDER-315"
+   ]
+  },
+  {
+   "id": "TRD-R-017",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-312",
+    "E-SELL-ORDER-317"
+   ]
+  },
+  {
+   "id": "TRD-R-020",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-338"
+   ]
+  },
+  {
+   "id": "TRD-R-024",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-350"
+   ]
+  },
+  {
+   "id": "TRD-R-026",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-354",
+    "E-SELL-ORDER-377"
+   ]
+  },
+  {
+   "id": "TRD-R-027",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-358",
+    "E-SELL-ORDER-418"
+   ]
+  },
+  {
+   "id": "TRD-R-028",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-344"
+   ]
+  },
+  {
+   "id": "TRD-R-029",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-362"
+   ]
+  },
+  {
+   "id": "TRD-R-030",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-380",
+    "E-SELL-ORDER-381",
+    "E-SELL-REST-001"
+   ]
+  },
+  {
+   "id": "TRD-R-034",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-047"
+   ]
+  },
+  {
+   "id": "TRD-R-035",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-049"
+   ]
+  },
+  {
+   "id": "TRD-R-036",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-268",
+    "E-SELL-ORDER-271"
+   ]
+  },
+  {
+   "id": "TRD-R-037",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-054",
+    "E-SELL-ORDER-055"
+   ]
+  },
+  {
+   "id": "TRD-R-038",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-REST-056",
+    "E-SELL-REST-057"
+   ]
+  },
+  {
+   "id": "TRD-R-039",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-384",
+    "E-SELL-ORDER-390",
+    "E-SELL-ORDER-391",
+    "E-SELL-ORDER-392",
+    "E-SELL-ORDER-393",
+    "E-SELL-ORDER-394",
+    "E-SELL-ORDER-395"
+   ]
+  },
+  {
+   "id": "TRD-R-040",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-396",
+    "E-SELL-ORDER-397",
+    "E-SELL-ORDER-398",
+    "E-SELL-ORDER-399",
+    "E-SELL-ORDER-400",
+    "E-SELL-ORDER-401",
+    "E-SELL-ORDER-433"
+   ]
+  },
+  {
+   "id": "TRD-R-041",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-402",
+    "E-SELL-ORDER-403",
+    "E-SELL-ORDER-405",
+    "E-SELL-ORDER-432",
+    "E-SELL-ORDER-434",
+    "E-SELL-ORDER-435",
+    "E-SELL-ORDER-397"
+   ]
+  },
+  {
+   "id": "TRD-R-042",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-409",
+    "E-SELL-ORDER-410",
+    "E-SELL-ORDER-411",
+    "E-SELL-ORDER-412",
+    "E-SELL-ORDER-413",
+    "E-SELL-ORDER-414",
+    "E-SELL-ORDER-415"
+   ]
+  },
+  {
+   "id": "TRD-R-043",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-388",
+    "E-SELL-ORDER-419"
+   ]
+  },
+  {
+   "id": "TRD-R-044",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-421",
+    "E-SELL-ORDER-422",
+    "E-SELL-ORDER-423",
+    "E-SELL-ORDER-424",
+    "E-SELL-ORDER-425",
+    "E-SELL-ORDER-426"
+   ]
+  },
+  {
+   "id": "TRD-R-045",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-371",
+    "E-SELL-ORDER-376",
+    "E-SELL-ORDER-377"
+   ]
+  },
+  {
+   "id": "TRD-R-049",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-406",
+    "E-SELL-ORDER-407",
+    "E-SELL-ORDER-417",
+    "E-SELL-ORDER-430",
+    "E-SELL-ORDER-431"
+   ]
+  },
+  {
+   "id": "TRD-R-050",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-249"
+   ]
+  },
+  {
+   "id": "TRD-R-051",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-260",
+    "E-SELL-ORDER-261"
+   ]
+  },
+  {
+   "id": "TRD-R-052",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-266"
+   ]
+  },
+  {
+   "id": "TRD-R-055",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-085",
+    "E-SELL-ORDER-086",
+    "E-SELL-ORDER-087",
+    "E-SELL-ORDER-088",
+    "E-SELL-ORDER-089",
+    "E-SELL-ORDER-090",
+    "E-SELL-ORDER-091",
+    "E-SELL-ORDER-092",
+    "E-SELL-ORDER-093"
+   ]
+  },
+  {
+   "id": "TRD-R-056",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-376"
+   ]
+  },
+  {
+   "id": "TRD-R-057",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-076",
+    "E-SELL-ORDER-077",
+    "E-SELL-ORDER-078",
+    "E-SELL-ORDER-079",
+    "E-SELL-ORDER-080",
+    "E-SELL-ORDER-081",
+    "E-SELL-ORDER-082",
+    "E-SELL-ORDER-083",
+    "E-SELL-ORDER-084"
+   ]
+  },
+  {
+   "id": "TRD-R-058",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-225"
+   ]
+  },
+  {
+   "id": "TRD-R-059",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-228",
+    "E-BUY-233",
+    "E-BUY-237",
+    "E-BUY-238",
+    "E-BUY-239",
+    "E-BUY-241"
+   ]
+  },
+  {
+   "id": "TRD-R-060",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-243",
+    "E-BUY-246",
+    "E-BUY-247"
+   ]
+  },
+  {
+   "id": "TRD-R-062",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-319"
+   ]
+  },
+  {
+   "id": "TRD-R-063",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-323",
+    "E-BUY-324",
+    "E-BUY-327"
+   ]
+  },
+  {
+   "id": "TRD-R-064",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-330",
+    "E-BUY-343",
+    "E-BUY-344",
+    "E-BUY-346",
+    "E-BUY-357"
+   ]
+  },
+  {
+   "id": "TRD-R-065",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-341",
+    "E-BUY-342",
+    "E-BUY-347",
+    "E-BUY-356"
+   ]
+  },
+  {
+   "id": "TRD-R-066",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-332",
+    "E-BUY-333",
+    "E-BUY-340"
+   ]
+  },
+  {
+   "id": "TRD-R-067",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-047"
+   ]
+  },
+  {
+   "id": "TRD-R-068",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-026",
+    "E-BUY-018"
+   ]
+  },
+  {
+   "id": "TRD-R-070",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-046"
+   ]
+  },
+  {
+   "id": "TRD-R-073",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-052",
+    "E-BUY-063",
+    "E-BUY-066"
+   ]
+  },
+  {
+   "id": "TRD-R-076",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-074",
+    "E-BUY-075",
+    "E-BUY-076"
+   ]
+  },
+  {
+   "id": "TRD-R-077",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-012",
+    "E-BUY-050",
+    "E-BUY-067"
+   ]
+  },
+  {
+   "id": "TRD-R-078",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-012"
+   ]
+  },
+  {
+   "id": "TRD-R-079",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-048"
+   ]
+  },
+  {
+   "id": "TRD-R-080",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-262"
+   ]
+  },
+  {
+   "id": "TRD-R-083",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-077",
+    "E-BUY-078",
+    "E-BUY-080",
+    "E-BUY-081"
+   ]
+  },
+  {
+   "id": "TRD-R-084",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-041",
+    "E-BUY-083",
+    "E-BUY-084"
+   ]
+  },
+  {
+   "id": "TRD-R-085",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-088",
+    "E-BUY-090"
+   ]
+  },
+  {
+   "id": "TRD-R-086",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-362",
+    "E-SELL-ORDER-392",
+    "E-SELL-ORDER-412",
+    "E-SELL-ORDER-422"
+   ]
+  },
+  {
+   "id": "TRD-R-087",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-BUY-101"
+   ]
+  },
+  {
+   "id": "TRD-R-088",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-365"
+   ]
+  },
+  {
+   "id": "TRD-R-092",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-084"
+   ]
+  },
+  {
+   "id": "TRD-R-100",
+   "file": "trade-cycles.md",
+   "changed": [
+    "E-SELL-ORDER-049",
+    "E-BUY-332",
+    "E-BUY-343",
+    "E-SELL-ORDER-365",
+    "E-SELL-ORDER-312",
+    "E-SELL-REST-021",
+    "E-SELL-ORDER-398",
+    "E-SELL-ORDER-268",
+    "E-SELL-ORDER-249",
+    "E-SELL-ORDER-384",
+    "E-BUY-012",
+    "E-BUY-066",
+    "E-BUY-333",
+    "E-SELL-ORDER-358",
+    "E-SELL-ORDER-321",
+    "E-SELL-ORDER-317",
+    "E-BUY-027",
+    "E-SELL-ORDER-410",
+    "E-SELL-ORDER-419",
+    "E-BUY-323",
+    "E-SELL-ORDER-081",
+    "E-SELL-ORDER-304",
+    "E-BUY-026",
+    "E-BUY-052",
+    "E-SELL-REST-063",
+    "E-BUY-014",
+    "E-BUY-015",
+    "E-BUY-016",
+    "E-SELL-ORDER-333",
+    "E-SELL-ORDER-314",
+    "E-SELL-ORDER-397",
+    "E-SELL-ORDER-294",
+    "E-SELL-ORDER-302",
+    "E-SELL-ORDER-301",
+    "E-SELL-ORDER-344",
+    "E-SELL-ORDER-313",
+    "E-SELL-ORDER-315",
+    "E-SELL-ORDER-338",
+    "E-SELL-ORDER-350",
+    "E-SELL-ORDER-354",
+    "E-SELL-ORDER-377",
+    "E-SELL-ORDER-418",
+    "E-SELL-ORDER-362",
+    "E-SELL-ORDER-380",
+    "E-SELL-ORDER-381",
+    "E-SELL-REST-001",
+    "E-SELL-ORDER-047",
+    "E-SELL-ORDER-271",
+    "E-SELL-ORDER-054",
+    "E-SELL-ORDER-055",
+    "E-SELL-REST-056",
+    "E-SELL-REST-057",
+    "E-SELL-ORDER-390",
+    "E-SELL-ORDER-391",
+    "E-SELL-ORDER-392",
+    "E-SELL-ORDER-393",
+    "E-SELL-ORDER-394",
+    "E-SELL-ORDER-395",
+    "E-SELL-ORDER-396",
+    "E-SELL-ORDER-399",
+    "E-SELL-ORDER-400",
+    "E-SELL-ORDER-401",
+    "E-SELL-ORDER-433",
+    "E-SELL-ORDER-402",
+    "E-SELL-ORDER-403",
+    "E-SELL-ORDER-405",
+    "E-SELL-ORDER-432",
+    "E-SELL-ORDER-434",
+    "E-SELL-ORDER-435",
+    "E-SELL-ORDER-409",
+    "E-SELL-ORDER-411",
+    "E-SELL-ORDER-412",
+    "E-SELL-ORDER-413",
+    "E-SELL-ORDER-414",
+    "E-SELL-ORDER-415",
+    "E-SELL-ORDER-388",
+    "E-SELL-ORDER-421",
+    "E-SELL-ORDER-422",
+    "E-SELL-ORDER-423",
+    "E-SELL-ORDER-424",
+    "E-SELL-ORDER-425",
+    "E-SELL-ORDER-426",
+    "E-SELL-ORDER-371",
+    "E-SELL-ORDER-376",
+    "E-SELL-ORDER-406",
+    "E-SELL-ORDER-407",
+    "E-SELL-ORDER-417",
+    "E-SELL-ORDER-430",
+    "E-SELL-ORDER-431",
+    "E-SELL-ORDER-260",
+    "E-SELL-ORDER-261",
+    "E-SELL-ORDER-266",
+    "E-SELL-ORDER-085",
+    "E-SELL-ORDER-086",
+    "E-SELL-ORDER-087",
+    "E-SELL-ORDER-088",
+    "E-SELL-ORDER-089",
+    "E-SELL-ORDER-090",
+    "E-SELL-ORDER-091",
+    "E-SELL-ORDER-092",
+    "E-SELL-ORDER-093",
+    "E-SELL-ORDER-076",
+    "E-SELL-ORDER-077",
+    "E-SELL-ORDER-078",
+    "E-SELL-ORDER-079",
+    "E-SELL-ORDER-080",
+    "E-SELL-ORDER-082",
+    "E-SELL-ORDER-083",
+    "E-SELL-ORDER-084",
+    "E-BUY-225",
+    "E-BUY-228",
+    "E-BUY-233",
+    "E-BUY-237",
+    "E-BUY-238",
+    "E-BUY-239",
+    "E-BUY-241",
+    "E-BUY-243",
+    "E-BUY-246",
+    "E-BUY-247",
+    "E-BUY-319",
+    "E-BUY-324",
+    "E-BUY-327",
+    "E-BUY-330",
+    "E-BUY-344",
+    "E-BUY-346",
+    "E-BUY-357",
+    "E-BUY-341",
+    "E-BUY-342",
+    "E-BUY-347",
+    "E-BUY-356",
+    "E-BUY-340",
+    "E-BUY-047",
+    "E-BUY-018",
+    "E-BUY-046",
+    "E-BUY-063",
+    "E-BUY-074",
+    "E-BUY-075",
+    "E-BUY-076",
+    "E-BUY-050",
+    "E-BUY-067",
+    "E-BUY-048",
+    "E-BUY-262",
+    "E-BUY-077",
+    "E-BUY-078",
+    "E-BUY-080",
+    "E-BUY-081",
+    "E-BUY-041",
+    "E-BUY-083",
+    "E-BUY-084",
+    "E-BUY-088",
+    "E-BUY-090",
+    "E-BUY-101"
+   ]
+  },
+  {
+   "id": "TRD-R-151",
+   "file": "trade-cycles-2.md",
+   "changed": [
+    "E-SELL-REST-021"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "E-BUY-434",
+   "kind": "validation",
+   "title": "Closed or held Material Requests block the order"
+  },
+  {
+   "id": "E-BUY-438",
+   "kind": "validation",
+   "title": "Payable and advance accounts must share a currency; currency reference used"
+  },
+  {
+   "id": "E-BUY-439",
+   "kind": "automation",
+   "title": "Bulk conversion of supplier quotations into purchase orders"
+  },
+  {
+   "id": "E-SELL-ORDER-439",
+   "kind": "automation",
+   "title": "Copying group details saves the form as sent"
+  },
+  {
+   "id": "E-SELL-ORDER-441",
+   "kind": "validation",
+   "title": "Installation quantities may not be negative"
+  },
+  {
+   "id": "E-SELL-ORDER-442",
+   "kind": "state",
+   "title": "Declaring a quotation lost: order of checks and writes"
+  },
+  {
+   "id": "E-SELL-ORDER-450",
+   "kind": "state",
+   "title": "Bulk close and re-open goes through the single order status change"
+  },
+  {
+   "id": "E-SELL-ORDER-451",
+   "kind": "calculation",
+   "title": "Quantity still to be requested from a Sales Order row"
+  },
+  {
+   "id": "E-SELL-ORDER-454",
+   "kind": "automation",
+   "title": "Bulk creation of Delivery Notes from Sales Orders"
+  },
+  {
+   "id": "E-SELL-ORDER-456",
+   "kind": "automation",
+   "title": "Advances, bundle components and reserved serials on a mapped invoice"
+  },
+  {
+   "id": "E-SELL-ORDER-459",
+   "kind": "automation",
+   "title": "Work Order creation request: request values and checks not made"
+  },
+  {
+   "id": "E-SELL-ORDER-461",
+   "kind": "calculation",
+   "title": "How the raw materials of an order request are determined"
+  },
+  {
+   "id": "E-SELL-ORDER-462",
+   "kind": "calculation",
+   "title": "Work Order output counted against a Sales Order row"
+  },
+  {
+   "id": "E-SELL-ORDER-463",
+   "kind": "calculation",
+   "title": "Finished good lines and service quantities of a mapped inward order"
+  },
+  {
+   "id": "E-SELL-REST-245",
+   "kind": "automation",
+   "title": "Items tab on Customer and Supplier: visibility and restriction maintenance"
+  },
+  {
+   "id": "E-SELL-REST-248",
+   "kind": "validation",
+   "title": "Request handling of the payment terms customer and item lookup"
+  },
+  {
+   "id": "E-SELL-REST-249",
+   "kind": "calculation",
+   "title": "Time span of the Lost Quotations report"
+  },
+  {
+   "id": "E-SELL-REST-250",
+   "kind": "calculation",
+   "title": "Quantity measure and the value field of header analyses"
+  }
+ ],
+ "next_requirement_number": 337,
+ "prefix": "TRD",
+ "family_pages": [
+  "trade-cycles-2.md",
+  "trade-cycles-3.md",
+  "trade-cycles.md"
+ ]
+}

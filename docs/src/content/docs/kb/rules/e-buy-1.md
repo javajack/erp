@@ -81,6 +81,8 @@ Before saving, force `set_landed_cost_based_on_purchase_invoice_rate` off if `ma
 
 **Evidence** [buying_settings.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L69-L70) `BuyingSettings.before_save`; [buying_settings.py L72–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L72-L74) `BuyingSettings.check_maintain_same_rate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-005"></a>
@@ -452,6 +454,8 @@ The stored `status` of the named document is read from the database, and the cal
 
 **Tests cited** `TestPurchaseOrder.test_purchase_order_on_hold`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-019"></a>
@@ -751,6 +755,8 @@ Read `prevent_pos` on the supplier. If set, look up the supplier scorecard statu
 **Evidence** [purchase_order.py L223–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L223-L223) `PurchaseOrder.validate`; [purchase_order.py L320–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L320-L340) `PurchaseOrder.validate_supplier`
 
 **Tests cited** `TestSupplierScorecard.test_renamed_supplier_keeps_scorecard_block`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1603,6 +1609,8 @@ Reservation = sum over orders of max(sum(`required_qty`) − sum(`total_supplied
 
 **Evidence** [purchase_order.py L771–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L771-L776) `PurchaseOrder.update_reserved_qty_for_subcontract`; [bin.py L164–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L205) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-064"></a>
@@ -1956,11 +1964,11 @@ Decode string options, default missing options to empty. Require a submitted ord
 
 `calculation` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_receipt` · applies to Purchase Order · confidence high
 
-For selected lines subtract signed numeric receipts and already mapped amounts in order units. Use this pending quantity for stock and both amounts even when the marked zero-price-quantity line retains its original zero quantity. Apply no explicit intermediate rounding.
+For each selected order line the pending quantity in order units is the order `qty` minus `received_qty` minus the quantity already mapped into the target for that line, taken with their signs. The receipt row `qty` is set to the pending quantity, except on a unit price row (the order has `has_unit_price_items` on and the line `qty` is 0), where it is set to the order quantity, that is zero. The row `stock_qty`, `amount` and `base_amount` are computed from the pending quantity in both cases. No explicit rounding is applied.
 
 **Conditions**
 
-- Use this pending quantity for stock and both amounts even when the marked zero-price-quantity line retains its original zero quantity.
+- The order line has been selected for mapping ([E-BUY-077](/kb/rules/e-buy-1/#e-buy-077)).
 
 **Edge cases**
 
@@ -1968,11 +1976,13 @@ For selected lines subtract signed numeric receipts and already mapped amounts i
 
 **Formula**
 
-Pending = ordered − received − mapped. Stock quantity = pending × factor. Amount = pending × rate. Company amount = pending × rate × exchange rate.
+pending = qty - (received_qty + mapped qty); receipt qty = pending, or the order qty (0) on a unit price row; stock_qty = pending * conversion_factor; amount = pending * rate; base_amount = pending * rate * conversion_rate
 
 **Evidence** [purchase_order.py L900–916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L900-L916) `make_purchase_receipt`; [purchase_order.py L909–916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L909-L916) `make_purchase_receipt.update_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`
 
 **Tests cited** `TestPurchaseOrder.test_make_purchase_receipt`, `TestPurchaseOrder.test_discount_amount_partial_purchase_receipt`, `TestPurchaseOrder.test_receive_zero_qty_purchase_order`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2331,6 +2341,8 @@ Extend contact list context with search and sidebar enabled and breadcrumbs supp
 
 **Evidence** [purchase_order.py L1083–1096](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1083-L1096) `get_list_context`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-093"></a>
@@ -2659,6 +2671,8 @@ Buying Settings is a single settings record. Changes are tracked as versions.
 The Buying Settings definition grants these rights. At document level, System Manager, Purchase Manager each have read, write, create, print, email, share; Accounts User, Accounts Manager, Stock Manager, Stock User, Purchase User each have read. Roles not listed get no rights from the definition.
 
 **Evidence** [buying_settings.json L359–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L359-L398) `<module>`; [buying_settings.py L11–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L11-L50) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

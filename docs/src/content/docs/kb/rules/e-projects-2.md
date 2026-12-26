@@ -47,6 +47,8 @@ The GET method `get_project_costing` requires read permission on the project and
 
 **Evidence** [project_costing.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L35-L43) `get_project_costing`; [project_costing.py L64–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L64-L68) `ProjectCosting.__init__`; [project_costing.py L70–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L70-L86) `ProjectCosting.build`; [project_costing.py L62–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L62-L62) `ProjectCosting`; [project_overview.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L45-L47) `check_access`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-126"></a>
@@ -84,6 +86,8 @@ The monthly series has one row per calendar month from the first month with any 
 **Evidence** [project_costing.py L93–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L93-L94) `ProjectCosting.monthly`; [project_costing.py L286–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L286-L295) `monthly_rows`; [project_costing.py L298–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/project_costing.py#L298-L305) `month_range`
 
 **Tests cited** `TestProjectCosting.test_monthly_rows_fill_the_months_between`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -372,6 +376,8 @@ With the HR application installed, expense cost is the sum of `sanctioned_amount
 
 **Evidence** [queries.py L73–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L73-L78) `ProjectCostQueries.expense_claim_cost`; [queries.py L206–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L206-L217) `ProjectCostQueries.expense_claim_rows`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-149"></a>
@@ -383,6 +389,8 @@ With the HR application installed, expense cost is the sum of `sanctioned_amount
 An amount is summed either as one total (0 when nothing matches) or grouped by year and month of the posting date into keys of the form year-month. Two such results are added or, with sign -1, subtracted month by month, a month missing from one side counting as 0.
 
 **Evidence** [queries.py L242–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L242-L256) `sum_amount`; [queries.py L259–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L259-L269) `combine`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -529,6 +537,8 @@ For a template task with dependencies, each predecessor that was also copied fro
 
 **Evidence** [project.py L216–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L216-L231) `Project.check_depends_on_value`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-159"></a>
@@ -585,6 +595,8 @@ After a Project is renamed, when its old name equals the value of `copied_from`,
 
 **Evidence** [project.py L426–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L426-L428) `Project.after_rename`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-163"></a>
@@ -629,13 +641,13 @@ percent = finished / total * 100; unfinished result = min(round(percent, 2), 99.
 
 `calculation` · trigger `called-by:update_percent_complete` · applies to Task · confidence high
 
-Completed and Cancelled tasks count as progress 100 and others use their `progress` (missing as 0). Weights are each task's `task_weight` (missing as 0) only for the Task Weight method when the weights do not total zero; otherwise every task weighs 1. A task counts as unfinished when its weight is non-zero and its progress is below 100, so an open task with progress 100 counts as finished and an unfinished task of zero weight does not hold the project open.
+This applies under the Task Progress and Task Weight methods, when the project has at least one task. Completed and Cancelled tasks count as progress 100 and others use their `progress` (missing as 0). Weights are each task's `task_weight` (missing as 0) only for the Task Weight method when the weights do not total zero; otherwise every task weighs 1. A task counts as unfinished when its weight is non-zero and its progress is below 100, so an open task with progress 100 counts as finished and an unfinished task of zero weight does not hold the project open.
 
 **Formula**
 
 weighted progress = sum(progress * weight) / sum(weight)
 
-**Evidence** [project.py L340–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L340-L361) `Project.get_task_progress`
+**Evidence** [project.py L340–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L340-L361) `Project.get_task_progress`; [project.py L315–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L315-L317) `Project.update_percent_complete`
 
 **Tests cited** `TestProject.test_percent_complete_counts_cancelled_tasks_and_zero_weights`
 
@@ -796,6 +808,8 @@ The portal list returns distinct projects with the `PORTAL_LIST_FIELDS`, paged (
 
 **Evidence** [project.py L505–548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L505-L548) `get_project_list`; [project.py L551–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L551-L567) `get_list_context`; [project.json L706–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.json#L706-L706) `<module>`; [hooks.py L258–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L258-L258) `<module>`; [hooks.py L275–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L275-L275) `<module>`; [website_list_for_contact.py L286–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L286-L305) `get_customers_suppliers`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-176"></a>
@@ -807,6 +821,8 @@ The portal list returns distinct projects with the `PORTAL_LIST_FIELDS`, paged (
 The user picker for project members returns enabled users other than Guest and Administrator whose search field or full name contains the typed text, subject to the user's match conditions and any filters passed by the caller, with paging. Each row carries the User name and the first, middle and last names joined by spaces. Rows are ordered by the position of the text in the name, then by its position in the full name, then by `idx` descending, name and full name. For this ranking percent signs are removed from the typed text, and a name (or full name) that does not contain it ranks as position 99999, after every match.
 
 **Evidence** [project.py L570–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L570-L595) `get_users_for_project`; [project.py L574–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L574-L594) `get_users_for_project`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -908,6 +924,8 @@ For each recipient a sent Communication with the project's `subject` and `messag
 
 **Evidence** [project.py L754–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L754-L784) `send_project_update_copy`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-184"></a>
@@ -935,6 +953,8 @@ Received emails of type Communication linked to the update are read oldest first
 **Evidence** [project.py L809–848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L809-L848) `get_project_update_replies`; [project.py L851–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L851-L872) `get_sent_copies`; [project.py L875–883](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L875-L883) `get_reply_author`
 
 **Tests cited** `TestProjectUpdate.test_reply_from_someone_other_than_the_copy_recipient_is_skipped`, `TestProjectUpdate.test_reply_to_an_earlier_reply_is_skipped`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1347,9 +1367,11 @@ Open non-group tasks are counted per assignee, a shared task once for each, unas
 
 `report` · trigger `called-by:ProjectOverview.build` · applies to Task · confidence high
 
-Every task of the project, group tasks included, gets one outcome: Cancelled; Still Open when not Completed; No Due Date when it lacks a due date or `completed_on`; otherwise Late when completed after the due date and On Time if not. Only outcomes that occur are listed, in the fixed order of `DELIVERY_OUTCOMES`, with counts and task names, plus the total.
+For a Completed or Cancelled project only, each task of the overview (the non-template tasks the user can read, [E-PROJECTS-201](/kb/rules/e-projects-2/#e-projects-201)), group tasks included, gets one outcome: Cancelled; Still Open when not Completed; No Due Date when it lacks a due date or `completed_on`; otherwise Late when completed after the due date and On Time if not. Only outcomes that occur are listed, in the fixed order of `DELIVERY_OUTCOMES`, with counts and task names, plus the total. For any other project status the breakdown is empty ([E-PROJECTS-211](/kb/rules/e-projects-2/#e-projects-211)).
 
-**Evidence** [project_overview_breakdown.py L63–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L63-L77) `TaskBreakdown.by_delivery`; [project_overview_breakdown.py L119–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L119-L126) `TaskBreakdown.outcome`; [project_overview.py L321–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L321-L321) `ProjectOverview.can_be_late`; [project_overview_breakdown.py L13–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L13-L13) `<module>`
+**Evidence** [project_overview_breakdown.py L63–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L63-L77) `TaskBreakdown.by_delivery`; [project_overview_breakdown.py L119–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L119-L126) `TaskBreakdown.outcome`; [project_overview.py L321–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L321-L321) `ProjectOverview.can_be_late`; [project_overview_breakdown.py L13–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L13-L13) `<module>`; [project_overview.py L125–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L125-L126) `ProjectOverview.tasks_by_delivery`; [project_overview.py L315–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L315-L317) `ProjectOverview.is_closed`; [project_overview.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L17-L17) `<module>`; [project_overview.py L372–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L372-L401) `ProjectOverview.tasks`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1359,9 +1381,9 @@ Every task of the project, group tasks included, gets one outcome: Cancelled; St
 
 `report` · trigger `called-by:ProjectOverview.build` · applies to Task · confidence high
 
-Completed non-group tasks are counted per person, taken from current assignees plus all ToDos for the task that are not Cancelled (completion empties the assignment field). A task with nobody counts under no user. Rows order by completed descending then late ascending, unassigned last.
+For a Completed or Cancelled project only ([E-PROJECTS-211](/kb/rules/e-projects-2/#e-projects-211)), the overview's Completed non-group tasks (from the non-template tasks the user can read, [E-PROJECTS-201](/kb/rules/e-projects-2/#e-projects-201)) are counted per person. The people are the current assignees plus those on all ToDos for the task that are not Cancelled (completion empties the assignment field). A task with nobody counts under no user. Rows order by completed descending then late ascending, unassigned last.
 
-**Evidence** [project_overview_breakdown.py L79–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L79-L100) `TaskBreakdown.by_completer`; [project_overview_breakdown.py L102–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L102-L117) `TaskBreakdown.assignees`
+**Evidence** [project_overview_breakdown.py L79–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L79-L100) `TaskBreakdown.by_completer`; [project_overview_breakdown.py L102–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_breakdown.py#L102-L117) `TaskBreakdown.assignees`; [project_overview.py L128–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L128-L129) `ProjectOverview.completed_by_assignee`; [project_overview.py L315–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L315-L317) `ProjectOverview.is_closed`; [project_overview.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L17-L17) `<module>`; [project_overview.py L372–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview.py#L372-L401) `ProjectOverview.tasks`
 
 ---
 
@@ -1385,7 +1407,11 @@ Only the method and an empty list of points are returned when `percent_complete_
 
 Each axis date gets a planned percentage (only when there is a plan) and, up to today, a completed percentage; the latest point not after today is evaluated as of today including open progress. The result also has the today index, the counts of undated tasks and of Completed tasks without `completed_on`, the total, and for a Completed project with a plan the worst gap.
 
-**Evidence** [project_overview_progress.py L42–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L42-L55) `PlannedVsCompleted.build`; [project_overview_progress.py L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L83-L92) `PlannedVsCompleted.point`
+**Edge cases**
+
+- None of this is computed when the chart returns no points ([E-PROJECTS-216](/kb/rules/e-projects-2/#e-projects-216)).
+
+**Evidence** [project_overview_progress.py L42–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L42-L55) `PlannedVsCompleted.build`; [project_overview_progress.py L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L83-L92) `PlannedVsCompleted.point`; [project_overview_progress.py L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L35-L40) `PlannedVsCompleted.build`
 
 ---
 
@@ -1400,8 +1426,11 @@ Each task weighs its `task_weight` under the Task Weight method when the weights
 **Edge cases**
 
 - With an empty method, open task progress is counted here, although the project's own percent complete treats an empty method as Task Completion.
+- None of this is computed when the chart returns no points ([E-PROJECTS-216](/kb/rules/e-projects-2/#e-projects-216)).
 
-**Evidence** [project_overview_progress.py L194–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L194-L199) `PlannedVsCompleted.weights`; [project_overview_progress.py L94–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L94-L95) `PlannedVsCompleted.planned_weight`; [project_overview_progress.py L97–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L97-L101) `PlannedVsCompleted.completed_weight`; [project_overview_progress.py L103–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L103-L110) `PlannedVsCompleted.open_progress`; [project_overview_progress.py L112–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L112-L114) `PlannedVsCompleted.percent`; [project.py L303–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L303-L305) `Project.update_percent_complete`
+**Evidence** [project_overview_progress.py L194–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L194-L199) `PlannedVsCompleted.weights`; [project_overview_progress.py L94–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L94-L95) `PlannedVsCompleted.planned_weight`; [project_overview_progress.py L97–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L97-L101) `PlannedVsCompleted.completed_weight`; [project_overview_progress.py L103–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L103-L110) `PlannedVsCompleted.open_progress`; [project_overview_progress.py L112–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L112-L114) `PlannedVsCompleted.percent`; [project.py L303–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L303-L305) `Project.update_percent_complete`; [project_overview_progress.py L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L35-L40) `PlannedVsCompleted.build`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -1413,7 +1442,11 @@ Each task weighs its `task_weight` under the Task Weight method when the weights
 
 A task is planned on its due date, else the project's `expected_end_date`, else the chart end. A closed task closes on `completed_on`, else its last modification; for a Cancelled task no later than the chart end. There is a plan when at least half the tasks have a due date.
 
-**Evidence** [project_overview_progress.py L179–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L179-L185) `PlannedVsCompleted.planned_date`; [project_overview_progress.py L187–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L187-L192) `PlannedVsCompleted.closed_date`; [project_overview_progress.py L173–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L173-L177) `PlannedVsCompleted.has_plan`
+**Edge cases**
+
+- None of this is computed when the chart returns no points ([E-PROJECTS-216](/kb/rules/e-projects-2/#e-projects-216)).
+
+**Evidence** [project_overview_progress.py L179–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L179-L185) `PlannedVsCompleted.planned_date`; [project_overview_progress.py L187–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L187-L192) `PlannedVsCompleted.closed_date`; [project_overview_progress.py L173–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L173-L177) `PlannedVsCompleted.has_plan`; [project_overview_progress.py L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L35-L40) `PlannedVsCompleted.build`
 
 ---
 
@@ -1425,11 +1458,15 @@ A task is planned on its due date, else the project's `expected_end_date`, else 
 
 The axis starts at the earliest of the expected start (or, without one, all task dates), the closing dates of Completed tasks, and today while the project is neither Completed nor Cancelled. It ends at the latest of every task's due date and expected start date, the closing dates of Completed tasks, the axis start, `expected_end_date`, and today while open. The step between points is 7 days times the larger of 1 and the ceiling of the span in days over 7 times 60 (`STEP_DAYS`, `MAX_POINTS`). Points are laid out from an anchor, today for an open project whose range contains it and otherwise the start, with whole steps outward, so the first and last points can fall outside the range. The today marker is absent for a closed project or when today is not a point.
 
+**Edge cases**
+
+- None of this is computed when the chart returns no points ([E-PROJECTS-216](/kb/rules/e-projects-2/#e-projects-216)).
+
 **Formula**
 
 step = 7 * max(1, ceil(span / (7 * 60)))
 
-**Evidence** [project_overview_progress.py L141–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L141-L152) `PlannedVsCompleted.axis_start`; [project_overview_progress.py L154–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L154-L162) `PlannedVsCompleted.axis_end`; [project_overview_progress.py L164–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L164-L171) `PlannedVsCompleted.task_dates`; [project_overview_progress.py L122–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L122-L139) `PlannedVsCompleted.axis_dates`; [project_overview_progress.py L116–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L116-L120) `PlannedVsCompleted.today_index`; [project_overview_progress.py L13–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L13-L15) `<module>`
+**Evidence** [project_overview_progress.py L141–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L141-L152) `PlannedVsCompleted.axis_start`; [project_overview_progress.py L154–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L154-L162) `PlannedVsCompleted.axis_end`; [project_overview_progress.py L164–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L164-L171) `PlannedVsCompleted.task_dates`; [project_overview_progress.py L122–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L122-L139) `PlannedVsCompleted.axis_dates`; [project_overview_progress.py L116–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L116-L120) `PlannedVsCompleted.today_index`; [project_overview_progress.py L13–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L13-L15) `<module>`; [project_overview_progress.py L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L35-L40) `PlannedVsCompleted.build`
 
 ---
 
@@ -1439,13 +1476,17 @@ step = 7 * max(1, ceil(span / (7 * 60)))
 
 `calculation` · trigger `called-by:PlannedVsCompleted.build` · applies to Task · confidence high
 
-Over every planned date up to today, the gap is planned weight minus weight closed by that date, as a percentage of total weight. The largest positive gap, rounded to 1 decimal, and its date are returned; with no positive gap the date is empty.
+The worst gap is worked out only for a Completed project that has a plan ([E-PROJECTS-217](/kb/rules/e-projects-2/#e-projects-217)). Over every planned date up to today, the gap is planned weight minus weight closed by that date, as a percentage of total weight. The largest positive gap, rounded to 1 decimal, and its date are returned; with no positive gap the date is empty.
+
+**Edge cases**
+
+- None of this is computed when the chart returns no points ([E-PROJECTS-216](/kb/rules/e-projects-2/#e-projects-216)).
 
 **Formula**
 
 gap = (planned - completed) / total * 100
 
-**Evidence** [project_overview_progress.py L57–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L57-L81) `PlannedVsCompleted.worst_gap`
+**Evidence** [project_overview_progress.py L57–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L57-L81) `PlannedVsCompleted.worst_gap`; [project_overview_progress.py L35–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project_overview_progress.py#L35-L54) `PlannedVsCompleted.build`
 
 ---
 

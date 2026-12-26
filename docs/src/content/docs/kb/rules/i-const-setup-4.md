@@ -645,6 +645,8 @@ On Stock Entry, place `ship_from_address_display` (Text Editor) after `ship_from
 
 **Evidence** [custom_fields.py L2203–2204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2203-L2204) `<module>`; [custom_fields.py L2130–2138](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2130-L2138) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-407"></a>
@@ -889,6 +891,8 @@ On Subcontracting Receipt, place `vehicle_no` (Data) after `gst_transporter_id`.
 
 **Evidence** [custom_fields.py L2208–2208](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2208-L2208) `<module>`; [custom_fields.py L1961–1972](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L1961-L1972) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-425"></a>
@@ -989,6 +993,8 @@ On Asset Movement, place `bill_from_address_display` (Text Editor) after `bill_f
 
 **Evidence** [custom_fields.py L2209–2210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2209-L2210) `<module>`; [custom_fields.py L2032–2040](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2032-L2040) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-432"></a>
@@ -1012,6 +1018,8 @@ On Asset Movement, place `bill_from_gstin` (Data) after `bill_from_address_displ
 On Asset Movement, place `bill_from_gst_category` (Data) after `bill_from_gstin`. Fetch `gst_category` from `bill_from_address` even over an existing value. In the field metadata, make it read-only, omit it from print and disable translation.
 
 **Evidence** [custom_fields.py L2209–2210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2209-L2210) `<module>`; [custom_fields.py L2051–2061](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2051-L2061) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1305,6 +1313,8 @@ On Asset Movement, place `gst_vehicle_type` (Select) after `lr_date`. Offer Regu
 
 **Evidence** [custom_fields.py L2209–2210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2209-L2210) `<module>`; [custom_fields.py L1689–1702](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L1689-L1702) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-457"></a>
@@ -1403,6 +1413,8 @@ Ignore empty PAN or raw lengths under 10. Otherwise trim, uppercase, require len
 - Wrong letter or digit structure raises a PAN format error.
 
 **Evidence** [party.js L78–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/party.js#L78-L93) `<module>`; [party.js L158–166](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/party.js#L158-L166) `<module>`; [company.js L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/company.js#L1-L8) `<module>`; [customer.js L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/customer.js#L1-L8) `<module>`; [supplier.js L1–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/supplier.js#L1-L9) `<module>`; [utils.js L401–415](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L401-L415) `<module>`; [utils.js L120–133](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L120-L133) `<module>`; [regex_constants.js L22–22](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/regex_constants.js#L22-L22) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

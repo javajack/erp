@@ -36,6 +36,8 @@ With `group_by`, the breakdown value is the line `item_code` for Item, the heade
 
 **Tests cited** `TestQuotationTrends.test_group_by_customer_breaks_down_every_party`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-127"></a>
@@ -82,6 +84,8 @@ With grouping, the grand total row is computed from the basis rows only and not 
 **Evidence** [trends.py L228–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L228-L229) `get_data`
 
 **Tests cited** `TestQuotationTrends.test_group_by_chart_matches_table_total_with_mixed_group_sizes`, `TestSalesOrderTrends.test_total_row_not_double_counted_in_chart`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -231,6 +235,8 @@ In Quotation trends based on Customer, the party name is resolved according to `
 
 **Evidence** [trends.py L378–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L378-L406) `quotation_party_name_expr`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-139"></a>
@@ -242,6 +248,8 @@ In Quotation trends based on Customer, the party name is resolved according to `
 In Quotation trends based on Customer, the territory is read from the current Customer, Lead or Prospect master according to `quotation_to`, not from the quotation. For a CRM Deal or any other type it is empty.
 
 **Evidence** [trends.py L409–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L409-L429) `quotation_territory_expr`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -272,6 +280,8 @@ Based on Customer, Quotation trends show Party, Party Name and Territory columns
 **Evidence** [trends.py L464–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L464-L493) `based_wise_columns_query`
 
 **Tests cited** `TestQuotationTrends.test_based_on_customer_groups_amount_by_party`, `TestQuotationTrends.test_lead_quotation_label_resolves_through_quotation_to`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -393,6 +403,8 @@ The application registers this function as the web form list context hook. It re
 
 **Evidence** [website_list_for_contact.py L52–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L52-L55) `get_webform_list_context`; [hooks.py L151–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L151-L151) `<module>`; [list.py L151–156](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/www/list.py#L151-L156) `get_list_context`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-150"></a>
@@ -424,8 +436,9 @@ Before any party filtering, the portal lister sets a document status condition t
 - Cancelled documents are never listed through this filter.
 - Drafts of other types, such as sales orders, are not listed.
 - Requests for quotation use their own query ([E-CTL-MISC-156](/kb/rules/e-ctl-misc-2/#e-ctl-misc-156)), which applies its own status condition.
+- In a names-only web form lookup by a website user with no party, this status condition is cleared together with all other filters ([E-CTL-MISC-178](/kb/rules/e-ctl-misc-2/#e-ctl-misc-178)).
 
-**Evidence** [website_list_for_contact.py L99–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L99-L102) `get_transaction_list`
+**Evidence** [website_list_for_contact.py L99–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L99-L102) `get_transaction_list`; [website_list_for_contact.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L127-L129) `get_transaction_list`
 
 ---
 
@@ -435,12 +448,12 @@ Before any party filtering, the portal lister sets a document status condition t
 
 `permission` · trigger `called-by:get_transaction_list` · applies to Sales Order, Quotation, Sales Invoice, Delivery Note, Supplier Quotation, Purchase Order, Purchase Invoice, Material Request, Request for Quotation · confidence high
 
-When the signed-in user is not Guest and is a website user, or the type is Request for Quotation (whoever asks), the lister resolves the user's parties ([E-CTL-MISC-160](/kb/rules/e-ctl-misc-2/#e-ctl-misc-160)), using Request for Quotation Supplier as the lookup type for requests. Customers take precedence: the list is filtered on `customer` in them, or for Quotation on `quotation_to` Customer and `party_name` in them. Otherwise suppliers filter on `supplier`. With neither, a normal list is empty. After this step the party-filtered query ignores desk permissions.
+When the signed-in user is not Guest and is a website user, or the type is Request for Quotation (whoever asks), the lister resolves the user's parties ([E-CTL-MISC-160](/kb/rules/e-ctl-misc-2/#e-ctl-misc-160)), using Request for Quotation Supplier as the lookup type for requests. Customers take precedence: the list is filtered on `customer` in them, or for Quotation on `quotation_to` Customer and `party_name` in them. Otherwise suppliers filter on `supplier`. With neither, a normal list is empty, while a names-only (`custom`) lookup goes on ([E-CTL-MISC-178](/kb/rules/e-ctl-misc-2/#e-ctl-misc-178)). A Request for Quotation is then answered by its own supplier query ([E-CTL-MISC-156](/kb/rules/e-ctl-misc-2/#e-ctl-misc-156)), which ignores the request filters. For other types the party-filtered query ignores desk permissions, but a `custom` lookup with no party keeps desk permissions and clears every filter.
 
 **Conditions**
 
 - Website user means the user account type is Website User.
-- Party filter keys overwrite request filters on the same fields; other request filters on real fields of the type are kept.
+- For types other than Request for Quotation, party filter keys overwrite request filters on the same fields, and the other filters are kept, except in a `custom` lookup by a user with no party.
 
 **Edge cases**
 
@@ -453,6 +466,8 @@ When the signed-in user is not Guest and is a website user, or the type is Reque
 **Evidence** [website_list_for_contact.py L96–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L96-L129) `get_transaction_list`; [user.py L430–431](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/user.py#L430-L431) `is_website_user`; [list.py L57–88](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/www/list.py#L57-L88) `get_list_data_for_context`
 
 **Tests cited** `TestWebsiteListForContact.test_portal_list_returns_only_row_fields`, `TestWebsiteListForContact.test_customer_portal_list_leaves_out_drop_ship_purchase_order`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -556,6 +571,8 @@ status_percent = (per_billed or 0) + round(per_delivered, 2)
 
 **Evidence** [website_list_for_contact.py L216–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L216-L237) `post_process`; [website_list_for_contact.py L242–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L242-L242) `post_process`; [data.py L1155–1157](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1155-L1157) `flt`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-158"></a>
@@ -592,7 +609,7 @@ Extra portal fields come from the list columns of the web form named by `web_for
 
 `permission` · trigger `called-by:get_transaction_list, has_website_permission, project portal list, request for quotation portal page` · applies to Sales Order, Quotation, Sales Invoice, Delivery Note, Supplier Quotation, Purchase Order, Purchase Invoice, Material Request, Request for Quotation, Project, Timesheet · confidence high
 
-A user holding the Supplier or Customer role gets as suppliers and customers the parties that list them as a portal user ([E-CTL-MISC-162](/kb/rules/e-ctl-misc-2/#e-ctl-misc-162)); holding either role triggers both lookups. A user without these roles who may read both the listed type and Customer gets the names of all customers they can list, used as both the customer and the supplier set. Anyone else gets empty sets.
+A user holding the Supplier or Customer role gets as suppliers and customers the parties that list them as a portal user ([E-CTL-MISC-162](/kb/rules/e-ctl-misc-2/#e-ctl-misc-162)); holding either role triggers both lookups. A user without these roles who may read both the looked-up type and Customer gets the names of all customers they can list, used as both the customer and the supplier set. Anyone else gets empty sets. Only the side that applies to the document type is then returned, and the other side is null ([E-CTL-MISC-161](/kb/rules/e-ctl-misc-2/#e-ctl-misc-161)).
 
 **Edge cases**
 
@@ -601,6 +618,8 @@ A user holding the Supplier or Customer role gets as suppliers and customers the
 **Evidence** [website_list_for_contact.py L286–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L286-L305) `get_customers_suppliers`; [website_list_for_contact.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L104-L107) `get_transaction_list`
 
 **Tests cited** `TestSupplierPortal.test_portal_user_can_access_supplier_data`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -683,6 +702,8 @@ For the customer side, the record must be found by its own name with its custome
 The customer field of a document type is `party_name` for Quotation and `customer` for every other type.
 
 **Evidence** [website_list_for_contact.py L347–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L347-L351) `get_customer_field_name`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -773,6 +794,8 @@ The callers decide the batch picker's flags. The serial and batch selector sets 
 
 **Evidence** [serial_no_batch_selector.js L478–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/serial_no_batch_selector.js#L478-L500) `<module>`; [serial_no_batch_selector.js L527–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/serial_no_batch_selector.js#L527-L532) `<module>`; [stock_entry.js L89–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L89-L98) `<module>`; [transaction.js L3255–3279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3255-L3279) `<module>`; [queries.py L570–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L570-L571) `get_batch_no`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-171"></a>
@@ -796,6 +819,8 @@ On a transaction item row with a `blanket_order` field, the form asks the picker
 When a form restricts a dimension field, it collects the Link fields of the row that point to Account and uses the first of them that has a value as the `account` filter, or an empty string when none has one. The `dimension` filter is the dimension field name and the `company` filter is the document company. The same request is used for header fields and for child table rows.
 
 **Evidence** [queries.js L189–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/queries.js#L189-L206) `<module>`; [dimension_tree_filter.js L56–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/dimension_tree_filter.js#L56-L79) `<module>`; [queries.py L849–849](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L849-L849) `get_filtered_dimensions`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -836,6 +861,8 @@ The sales and purchase trend forms default the company to the user default, the 
 - The Purchase Invoice Trends form adds a `period_based_on` choice defaulting to `posting_date`, with `bill_date` as the alternative.
 
 **Evidence** [sales_trends_filters.js L4–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_trends_filters.js#L4-L55) `<module>`; [purchase_trends_filters.js L4–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/purchase_trends_filters.js#L4-L55) `<module>`; [purchase_invoice_trends.js L7–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/purchase_invoice_trends/purchase_invoice_trends.js#L7-L16) `<module>`; [trends.py L62–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L62-L66) `validate_filters`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

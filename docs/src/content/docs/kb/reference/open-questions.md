@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **659 questions in 60 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **658 questions in 60 packages**.
 
 ## Accounts controller and tax totals
 
@@ -517,7 +517,6 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-SELL-ORDER-081](/kb/rules/e-sell-order-1/#e-sell-order-081) | Serial membership | What the lookup of the delivery serial list returns for a row without a detail reference was not established. |
 | [E-SELL-ORDER-081](/kb/rules/e-sell-order-1/#e-sell-order-081) | Serial membership | Only the `serial_no` text is compared; serial and batch bundles of the delivery row are not read. |
 | [E-SELL-ORDER-213](/kb/rules/e-sell-order-2/#e-sell-order-213) | Manufacture dialog from the order | Whether the framework form object ever exposes a `project` property; if not, work orders created from this dialog have no project. |
 | [E-SELL-ORDER-275](/kb/rules/e-sell-order-3/#e-sell-order-275) | Company restrictions on customers | The exact restriction rules belong to the company restriction module and are not described here. |

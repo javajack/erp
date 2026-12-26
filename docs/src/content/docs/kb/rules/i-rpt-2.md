@@ -28,6 +28,8 @@ Offer blank or either party type and blank or Active, Cancelled, Inactive, Provi
 
 **Evidence** [gstin_status.js L4–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gstin_status/gstin_status.js#L4-L78) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rpt-122"></a>
@@ -53,6 +55,8 @@ On load bind a document click handler. Clicking an Update button disables every 
 - The browser awaits the request. Repeated loads can register multiple handlers.
 
 **Evidence** [gstin_status.js L80–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gstin_status/gstin_status.js#L80-L134) `<module>`; [gstin.py L157–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L157-L181) `get_gstin_status`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -168,6 +172,8 @@ Take the start as supplied and append 23:59:59.999999 to the end date. Include I
 **Evidence** [india_compliance_api_usage.py L11–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py#L11-L16) `execute`; [india_compliance_api_usage.py L20–24](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py#L20-L24) `IndiaComplianceAPIUsageReport.__init__`; [india_compliance_api_usage.py L26–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py#L26-L33) `IndiaComplianceAPIUsageReport.get_columns`; [india_compliance_api_usage.py L97–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py#L97-L104) `IndiaComplianceAPIUsageReport.get_data`; [india_compliance_api_usage.py L153–160](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py#L153-L160) `IndiaComplianceAPIUsageReport._get_api_requests_query`
 
 **Tests cited** `TestIndiaComplianceAPIUsage.test_api_usage_counts_only_india_compliance_requests`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -419,6 +425,8 @@ For available and distributed amounts separately sum stored integrated, central,
 
 **Tests cited** `TestISDInvoiceRegister.test_distribution_view_reports_available_and_distributed_itc`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rpt-139"></a>
@@ -448,6 +456,8 @@ Received amounts = sums of distributed integrated, central, state and expense va
 **Evidence** [isd_invoice_register.py L13–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py#L13-L15) `<module>`; [isd_invoice_register.py L200–249](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py#L200-L249) `get_recipient_invoice_data`; [isd_invoice_register.py L360–400](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py#L360-L400) `_get_recipient_invoice_columns`
 
 **Tests cited** `TestISDInvoiceRegister.test_recipient_view_reports_received_itc`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -489,6 +499,8 @@ Require an Indian company, date range and either ITC Claim Period or Posting Dat
 - On company change clear GSTIN or refresh if unchanged unless suppressed.
 
 **Evidence** [summary_of_itc_availed.js L4–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/summary_of_itc_availed/summary_of_itc_availed.js#L4-L47) `<module>`; [utils.js L160–169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L160-L169) `<module>`; [utils.js L610–620](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L610-L620) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1060,6 +1072,8 @@ The customs query is built without permission conditions, so record restrictions
 
 **Evidence** [bill_of_entry_summary.py L40–64](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py#L40-L64) `get_data`; [bill_of_entry_summary.py L132–179](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py#L132-L179) `get_columns`; [query_report.py L1153–1187](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L1153-L1187) `get_linked_doctypes`; [query_report.py L1100–1112](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L1100-L1112) `has_match`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rpt-172"></a>
@@ -1103,6 +1117,8 @@ The lookup of [I-RPT-046](/kb/rules/i-rpt-1/#i-rpt-046) checks only read access 
 - A user without read access to GL Entry for the company is refused.
 
 **Evidence** [gst_balance.py L56–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_balance/gst_balance.py#L56-L68) `get_pending_voucher_types`; [update_company_gstin.py L172–183](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L172-L183) `toggle_allow_on_submit`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1187,6 +1203,8 @@ Parties and their registrations are read from addresses and party masters with q
 - [I-RPT-166](/kb/rules/i-rpt-2/#i-rpt-166) and [I-RPT-167](/kb/rules/i-rpt-2/#i-rpt-167) are passed.
 
 **Evidence** [gstin_status.py L42–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gstin_status/gstin_status.py#L42-L63) `GSTINDetailedReport.get_columns`; [gstin_status.py L147–188](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gstin_status/gstin_status.py#L147-L188) `GSTINDetailedReport._get_party_query`; [query_report.py L1153–1166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L1153-L1166) `get_linked_doctypes`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

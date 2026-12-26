@@ -1,0 +1,1045 @@
+{
+ "items": [
+  {
+   "id": "AST-R-001",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-001"
+   ]
+  },
+  {
+   "id": "AST-R-002",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-148",
+    "E-ASSETS-149",
+    "E-ASSETS-150",
+    "E-ASSETS-151",
+    "E-ASSETS-152",
+    "E-ASSETS-153"
+   ]
+  },
+  {
+   "id": "AST-R-003",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-066",
+    "E-ASSETS-105",
+    "E-ASSETS-154",
+    "E-ASSETS-049"
+   ]
+  },
+  {
+   "id": "AST-R-004",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-002",
+    "E-ASSETS-003"
+   ]
+  },
+  {
+   "id": "AST-R-005",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-004",
+    "E-ASSETS-016",
+    "E-ASSETS-065",
+    "E-ASSETS-064"
+   ]
+  },
+  {
+   "id": "AST-R-006",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-014",
+    "E-ASSETS-015",
+    "E-ASSETS-013"
+   ]
+  },
+  {
+   "id": "AST-R-007",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-005",
+    "E-ASSETS-006"
+   ]
+  },
+  {
+   "id": "AST-R-008",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-007",
+    "E-ASSETS-008",
+    "E-ASSETS-072",
+    "E-ASSETS-071"
+   ]
+  },
+  {
+   "id": "AST-R-009",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-009",
+    "E-ASSETS-017",
+    "E-ASSETS-010"
+   ]
+  },
+  {
+   "id": "AST-R-010",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-011",
+    "E-ASSETS-012"
+   ]
+  },
+  {
+   "id": "AST-R-011",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-018"
+   ]
+  },
+  {
+   "id": "AST-R-012",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-019"
+   ]
+  },
+  {
+   "id": "AST-R-013",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-052",
+    "E-ASSETS-053"
+   ]
+  },
+  {
+   "id": "AST-R-014",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-024",
+    "E-ASSETS-023"
+   ]
+  },
+  {
+   "id": "AST-R-015",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-025",
+    "E-ASSETS-030",
+    "E-ASSETS-029",
+    "E-ASSETS-027",
+    "E-ASSETS-028",
+    "E-ASSETS-026"
+   ]
+  },
+  {
+   "id": "AST-R-016",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-032"
+   ]
+  },
+  {
+   "id": "AST-R-017",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-022",
+    "E-ASSETS-031"
+   ]
+  },
+  {
+   "id": "AST-R-018",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-020",
+    "E-ASSETS-021"
+   ]
+  },
+  {
+   "id": "AST-R-019",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-034",
+    "E-ASSETS-035",
+    "E-ASSETS-033"
+   ]
+  },
+  {
+   "id": "AST-R-020",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-036"
+   ]
+  },
+  {
+   "id": "AST-R-021",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-048",
+    "E-ASSETS-051"
+   ]
+  },
+  {
+   "id": "AST-R-022",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-050",
+    "E-ASSETS-037"
+   ]
+  },
+  {
+   "id": "AST-R-023",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-055",
+    "E-ASSETS-056"
+   ]
+  },
+  {
+   "id": "AST-R-024",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-038",
+    "E-ASSETS-037",
+    "E-ASSETS-039",
+    "E-ASSETS-040"
+   ]
+  },
+  {
+   "id": "AST-R-025",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-041"
+   ]
+  },
+  {
+   "id": "AST-R-026",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-043",
+    "E-ASSETS-044",
+    "E-ASSETS-042",
+    "E-ASSETS-054"
+   ]
+  },
+  {
+   "id": "AST-R-027",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-045",
+    "E-ASSETS-046",
+    "E-ASSETS-069",
+    "E-ASSETS-070",
+    "E-ASSETS-047"
+   ]
+  },
+  {
+   "id": "AST-R-028",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-109",
+    "E-ASSETS-110",
+    "E-ASSETS-111"
+   ]
+  },
+  {
+   "id": "AST-R-029",
+   "file": "assets-projects.md",
+   "changed": [
+    "E-ASSETS-061",
+    "E-ASSETS-062",
+    "E-ASSETS-058",
+    "E-ASSETS-067",
+    "E-ASSETS-068",
+    "E-ASSETS-063",
+    "E-ASSETS-057"
+   ]
+  },
+  {
+   "id": "AST-R-030",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-155",
+    "E-ASSETS-160"
+   ]
+  },
+  {
+   "id": "AST-R-031",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-158",
+    "E-ASSETS-162",
+    "E-ASSETS-159"
+   ]
+  },
+  {
+   "id": "AST-R-032",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-156",
+    "E-ASSETS-157"
+   ]
+  },
+  {
+   "id": "AST-R-033",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-169",
+    "E-ASSETS-172"
+   ]
+  },
+  {
+   "id": "AST-R-034",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-173"
+   ]
+  },
+  {
+   "id": "AST-R-035",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-174",
+    "E-ASSETS-175"
+   ]
+  },
+  {
+   "id": "AST-R-036",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-179",
+    "E-ASSETS-185",
+    "E-ASSETS-186",
+    "E-ASSETS-168",
+    "E-ASSETS-187"
+   ]
+  },
+  {
+   "id": "AST-R-037",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-176",
+    "E-ASSETS-177",
+    "E-ASSETS-178"
+   ]
+  },
+  {
+   "id": "AST-R-038",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-170"
+   ]
+  },
+  {
+   "id": "AST-R-039",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-188",
+    "E-ASSETS-189"
+   ]
+  },
+  {
+   "id": "AST-R-040",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-191",
+    "E-ASSETS-192"
+   ]
+  },
+  {
+   "id": "AST-R-041",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-181",
+    "E-ASSETS-182"
+   ]
+  },
+  {
+   "id": "AST-R-042",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-171",
+    "E-ASSETS-184"
+   ]
+  },
+  {
+   "id": "AST-R-043",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-180"
+   ]
+  },
+  {
+   "id": "AST-R-044",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-163",
+    "E-ASSETS-164",
+    "E-ASSETS-165",
+    "E-ASSETS-167",
+    "E-ASSETS-161"
+   ]
+  },
+  {
+   "id": "AST-R-045",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-193"
+   ]
+  },
+  {
+   "id": "AST-R-046",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-194"
+   ]
+  },
+  {
+   "id": "AST-R-047",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-245",
+    "E-ASSETS-166"
+   ]
+  },
+  {
+   "id": "AST-R-048",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-183"
+   ]
+  },
+  {
+   "id": "AST-R-049",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-190"
+   ]
+  },
+  {
+   "id": "AST-R-050",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-238"
+   ]
+  },
+  {
+   "id": "AST-R-051",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-239",
+    "E-ASSETS-240",
+    "E-ASSETS-241",
+    "E-ASSETS-242"
+   ]
+  },
+  {
+   "id": "AST-R-052",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-243",
+    "E-ASSETS-244"
+   ]
+  },
+  {
+   "id": "AST-R-053",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-079",
+    "E-ASSETS-081",
+    "E-ASSETS-082"
+   ]
+  },
+  {
+   "id": "AST-R-054",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-080",
+    "E-ASSETS-091"
+   ]
+  },
+  {
+   "id": "AST-R-055",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-085",
+    "E-ASSETS-084"
+   ]
+  },
+  {
+   "id": "AST-R-056",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-086",
+    "E-ASSETS-083",
+    "E-ASSETS-087",
+    "E-ASSETS-088"
+   ]
+  },
+  {
+   "id": "AST-R-057",
+   "file": "assets-projects-2.md",
+   "changed": [
+    "E-ASSETS-089",
+    "E-ASSETS-090"
+   ]
+  },
+  {
+   "id": "AST-R-058",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-092",
+    "E-ASSETS-093",
+    "E-ASSETS-094"
+   ]
+  },
+  {
+   "id": "AST-R-059",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-095",
+    "E-ASSETS-103"
+   ]
+  },
+  {
+   "id": "AST-R-060",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-104",
+    "E-ASSETS-103",
+    "E-ASSETS-106"
+   ]
+  },
+  {
+   "id": "AST-R-061",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-102"
+   ]
+  },
+  {
+   "id": "AST-R-062",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-107",
+    "E-ASSETS-108"
+   ]
+  },
+  {
+   "id": "AST-R-063",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-097"
+   ]
+  },
+  {
+   "id": "AST-R-064",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-096",
+    "E-ASSETS-099",
+    "E-ASSETS-100",
+    "E-ASSETS-101"
+   ]
+  },
+  {
+   "id": "AST-R-065",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-097",
+    "E-ASSETS-098"
+   ]
+  },
+  {
+   "id": "AST-R-066",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-073"
+   ]
+  },
+  {
+   "id": "AST-R-067",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-074",
+    "E-ASSETS-075"
+   ]
+  },
+  {
+   "id": "AST-R-068",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-076",
+    "E-ASSETS-077",
+    "E-ASSETS-078"
+   ]
+  },
+  {
+   "id": "AST-R-069",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-119",
+    "E-ASSETS-118"
+   ]
+  },
+  {
+   "id": "AST-R-070",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-113",
+    "E-ASSETS-120",
+    "E-ASSETS-121",
+    "E-ASSETS-122",
+    "E-ASSETS-123",
+    "E-ASSETS-112"
+   ]
+  },
+  {
+   "id": "AST-R-071",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-115",
+    "E-ASSETS-139",
+    "E-ASSETS-140",
+    "E-ASSETS-142",
+    "E-ASSETS-144",
+    "E-ASSETS-145",
+    "E-ASSETS-124",
+    "E-ASSETS-125",
+    "E-ASSETS-143",
+    "E-ASSETS-138",
+    "E-ASSETS-141"
+   ]
+  },
+  {
+   "id": "AST-R-072",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-117",
+    "E-ASSETS-116"
+   ]
+  },
+  {
+   "id": "AST-R-073",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-126"
+   ]
+  },
+  {
+   "id": "AST-R-074",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-113",
+    "E-ASSETS-127",
+    "E-ASSETS-136",
+    "E-ASSETS-134"
+   ]
+  },
+  {
+   "id": "AST-R-075",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-129",
+    "E-ASSETS-128",
+    "E-ASSETS-130",
+    "E-ASSETS-131",
+    "E-ASSETS-132",
+    "E-ASSETS-133"
+   ]
+  },
+  {
+   "id": "AST-R-076",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-114",
+    "E-ASSETS-134",
+    "E-ASSETS-137"
+   ]
+  },
+  {
+   "id": "AST-R-077",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-135"
+   ]
+  },
+  {
+   "id": "AST-R-078",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-146",
+    "E-ASSETS-147"
+   ]
+  },
+  {
+   "id": "AST-R-079",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-217",
+    "E-ASSETS-218",
+    "E-ASSETS-219"
+   ]
+  },
+  {
+   "id": "AST-R-080",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-220",
+    "E-ASSETS-221",
+    "E-ASSETS-236",
+    "E-ASSETS-237",
+    "E-ASSETS-234",
+    "E-ASSETS-235",
+    "E-ASSETS-233"
+   ]
+  },
+  {
+   "id": "AST-R-081",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-223",
+    "E-ASSETS-228"
+   ]
+  },
+  {
+   "id": "AST-R-082",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-227",
+    "E-ASSETS-229"
+   ]
+  },
+  {
+   "id": "AST-R-083",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-224",
+    "E-ASSETS-226",
+    "E-ASSETS-232",
+    "E-ASSETS-230",
+    "E-ASSETS-231"
+   ]
+  },
+  {
+   "id": "AST-R-084",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-225",
+    "E-ASSETS-226"
+   ]
+  },
+  {
+   "id": "AST-R-085",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-222"
+   ]
+  },
+  {
+   "id": "AST-R-086",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-211",
+    "E-ASSETS-213",
+    "E-ASSETS-214",
+    "E-ASSETS-212"
+   ]
+  },
+  {
+   "id": "AST-R-087",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-215",
+    "E-ASSETS-216"
+   ]
+  },
+  {
+   "id": "AST-R-088",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-257",
+    "E-ASSETS-258",
+    "E-ASSETS-259",
+    "E-ASSETS-260",
+    "E-ASSETS-261",
+    "E-ASSETS-262",
+    "E-ASSETS-263",
+    "E-ASSETS-264"
+   ]
+  },
+  {
+   "id": "AST-R-089",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-195",
+    "E-ASSETS-196"
+   ]
+  },
+  {
+   "id": "AST-R-090",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-200"
+   ]
+  },
+  {
+   "id": "AST-R-091",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-197",
+    "E-ASSETS-201",
+    "E-ASSETS-199",
+    "E-ASSETS-198"
+   ]
+  },
+  {
+   "id": "AST-R-092",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-204",
+    "E-ASSETS-205",
+    "E-ASSETS-206"
+   ]
+  },
+  {
+   "id": "AST-R-093",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-207",
+    "E-ASSETS-209",
+    "E-ASSETS-210",
+    "E-ASSETS-202",
+    "E-ASSETS-208",
+    "E-ASSETS-203"
+   ]
+  },
+  {
+   "id": "AST-R-094",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-246",
+    "E-ASSETS-249",
+    "E-ASSETS-248"
+   ]
+  },
+  {
+   "id": "AST-R-095",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-250",
+    "E-ASSETS-251"
+   ]
+  },
+  {
+   "id": "AST-R-096",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-253",
+    "E-ASSETS-254",
+    "E-ASSETS-256"
+   ]
+  },
+  {
+   "id": "AST-R-097",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-252",
+    "E-ASSETS-255",
+    "E-ASSETS-247"
+   ]
+  },
+  {
+   "id": "AST-R-098",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-267",
+    "E-ASSETS-266",
+    "E-ASSETS-276"
+   ]
+  },
+  {
+   "id": "AST-R-099",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-268",
+    "E-ASSETS-269"
+   ]
+  },
+  {
+   "id": "AST-R-100",
+   "file": "assets-projects-3.md",
+   "changed": [
+    "E-ASSETS-270",
+    "E-ASSETS-271",
+    "E-ASSETS-272",
+    "E-ASSETS-265",
+    "E-ASSETS-274",
+    "E-ASSETS-273",
+    "E-ASSETS-275"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "E-ASSETS-361",
+   "kind": "validation",
+   "title": "Asset form: composite asset must be capitalized before submit"
+  },
+  {
+   "id": "E-ASSETS-363",
+   "kind": "automation",
+   "title": "Asset form: create actions by status"
+  },
+  {
+   "id": "E-ASSETS-364",
+   "kind": "automation",
+   "title": "Asset form: lifecycle actions by status"
+  },
+  {
+   "id": "E-ASSETS-366",
+   "kind": "validation",
+   "title": "Asset form: purchase reference fields"
+  },
+  {
+   "id": "E-ASSETS-370",
+   "kind": "calculation",
+   "title": "Asset form: salvage value and percentage stay in step"
+  },
+  {
+   "id": "E-ASSETS-371",
+   "kind": "calculation",
+   "title": "Asset form: suggested depreciation rate"
+  },
+  {
+   "id": "E-ASSETS-372",
+   "kind": "validation",
+   "title": "Asset form: depreciation start date floor"
+  },
+  {
+   "id": "E-ASSETS-374",
+   "kind": "calculation",
+   "title": "Asset form: asset value chart"
+  },
+  {
+   "id": "E-ASSETS-375",
+   "kind": "validation",
+   "title": "Asset form: sell dialog"
+  },
+  {
+   "id": "E-ASSETS-382",
+   "kind": "automation",
+   "title": "Capitalization form: row lookups and refresh triggers"
+  },
+  {
+   "id": "E-ASSETS-384",
+   "kind": "calculation",
+   "title": "Capitalization form: totals calculation"
+  },
+  {
+   "id": "E-ASSETS-387",
+   "kind": "state",
+   "title": "Depreciation schedule form: which cells are editable"
+  },
+  {
+   "id": "E-ASSETS-388",
+   "kind": "calculation",
+   "title": "Depreciation schedule form: accumulated amounts and manual booking"
+  },
+  {
+   "id": "E-ASSETS-398",
+   "kind": "state",
+   "title": "Repair form: ledger button and capitalisation lock"
+  },
+  {
+   "id": "E-ASSETS-399",
+   "kind": "calculation",
+   "title": "Repair form: completion date and downtime"
+  },
+  {
+   "id": "E-ASSETS-400",
+   "kind": "calculation",
+   "title": "Repair form: consumed item rates"
+  },
+  {
+   "id": "E-ASSETS-402",
+   "kind": "automation",
+   "title": "Repair form: clearing consumed rows"
+  },
+  {
+   "id": "E-ASSETS-405",
+   "kind": "state",
+   "title": "Shift allocation form: pickers and editable cells"
+  },
+  {
+   "id": "E-ASSETS-407",
+   "kind": "automation",
+   "title": "Value adjustment form: current value refresh"
+  },
+  {
+   "id": "E-ASSETS-410",
+   "kind": "state",
+   "title": "Transaction clean-up when an asset is deleted"
+  },
+  {
+   "id": "E-ASSETS-411",
+   "kind": "validation",
+   "title": "Account prerequisites of the manual depreciation lookup"
+  },
+  {
+   "id": "E-ASSETS-412",
+   "kind": "validation",
+   "title": "Refusals and missing checks of the sale draft"
+  },
+  {
+   "id": "E-ASSETS-416",
+   "kind": "validation",
+   "title": "Manual depreciation draft ignores asset state"
+  },
+  {
+   "id": "E-ASSETS-419",
+   "kind": "calculation",
+   "title": "Consumed asset values are recomputed on every validation"
+  },
+  {
+   "id": "E-ASSETS-422",
+   "kind": "calculation",
+   "title": "Order in which generation inputs are derived"
+  },
+  {
+   "id": "E-ASSETS-423",
+   "kind": "calculation",
+   "title": "How the salvage correction interacts with the other row rules"
+  },
+  {
+   "id": "E-ASSETS-428",
+   "kind": "posting",
+   "title": "How repair ledger rows are completed and merged"
+  },
+  {
+   "id": "E-ASSETS-429",
+   "kind": "posting",
+   "title": "Repair cancellation reverses rebuilt ledger rows"
+  },
+  {
+   "id": "E-ASSETS-430",
+   "kind": "automation",
+   "title": "Activity wording for repair submission and cancellation"
+  },
+  {
+   "id": "E-ASSETS-436",
+   "kind": "calculation",
+   "title": "Grouped register keeps only four summed amounts"
+  }
+ ],
+ "next_requirement_number": 158,
+ "prefix": "AST",
+ "family_pages": [
+  "assets-projects-2.md",
+  "assets-projects-3.md",
+  "assets-projects-4.md",
+  "assets-projects-5.md",
+  "assets-projects.md"
+ ]
+}

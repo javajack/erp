@@ -188,6 +188,8 @@ Open demand is found from Material Request lines whose item lists the supplier i
 
 **Evidence** [request_for_quotation.py L692–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L692-L744) `get_item_from_material_requests_based_on_supplier`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`; [request_for_quotation.py L747–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L747-L752) `get_supplier_tag`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-250"></a>
@@ -241,6 +243,8 @@ Opening a supplier attaches its address and contact lists and its billing dashbo
 **Evidence** [supplier.py L94–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L94-L97) `Supplier.onload`; [supplier.py L113–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L113-L115) `Supplier.load_dashboard_info`; [party.py L995–999](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L995-L999) `get_dashboard_info`
 
 **Tests cited** `TestSupplier.test_dashboard_hidden_from_user_with_only_a_shared_invoice`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -590,6 +594,8 @@ Merging suppliers is refused when, in any company, both have ledger entries in d
 
 **Evidence** [supplier.py L284–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L284-L286) `Supplier.before_rename`; [supplier.py L288–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L288-L290) `Supplier.after_rename`; [party.py L1252–1265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L1252-L1265) `validate_party_currency_before_merging`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-271"></a>
@@ -802,12 +808,13 @@ The position section returns net purchases of the period, the number of non-retu
 **Edge cases**
 
 - The comparison range is obtained by shifting both period dates back twelve months, not by taking the previous fiscal year record.
+- Both periods are totalled through the `permitted` helper, so they cover only the invoices the user's record-level permissions allow ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
 **Formula**
 
 delta = round((current - previous) / abs(previous) * 100, 1), null when previous = 0
 
-**Evidence** [supplier_overview.py L128–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L128-L141) `position`; [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`
+**Evidence** [supplier_overview.py L128–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L128-L141) `position`; [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -827,6 +834,7 @@ With accounts access, the trend section returns one point per calendar month fro
 
 - Returns carry negative totals and lower the purchased figure of their month.
 - Payment entries are matched on party, company, type and posting date only, so advances count in the month paid.
+- The invoice and payment entry amounts are read through the `permitted` helper, so only documents the user's record-level permissions allow are summed ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)); journal payments follow [E-BUY-291](/kb/rules/e-buy-3/#e-buy-291).
 
 **Porting notes**
 
@@ -836,7 +844,7 @@ With accounts access, the trend section returns one point per calendar month fro
 
 paid(month) = invoices paid at billing + payment entries of type Pay - payment entries of type Receive + journal net
 
-**Evidence** [supplier_overview.py L144–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L144-L192) `trend`; [supplier_overview.py L104–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L104-L112) `invoice_filters`; [supplier_overview.py L213–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L213-L218) `monthly`
+**Evidence** [supplier_overview.py L144–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L144-L192) `trend`; [supplier_overview.py L104–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L104-L112) `invoice_filters`; [supplier_overview.py L213–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L213-L218) `monthly`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -848,6 +856,10 @@ paid(month) = invoices paid at billing + payment entries of type Pay - payment e
 
 A journal entry counts as a payment to the supplier only when it is submitted, belongs to the company, has `voucher_type` Bank Entry or Cash Entry, falls in the date range, and has an account line with party type Supplier naming this supplier. The amount of each matching line is its `debit` minus its `credit`, so a refund lowers the paid figure. A user without read permission on `Journal Entry` gets no journal payments at all, without any notice.
 
+**Edge cases**
+
+- The journal entries are read through the `permitted` helper, so record-level permissions also limit which entries are counted ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
+
 **Open questions**
 
 - That only the lines of this supplier (not other lines of the same entry) are returned depends on how the framework joins the child table for both filter and selected fields; the code relies on it.
@@ -856,7 +868,7 @@ A journal entry counts as a payment to the supplier only when it is submitted, b
 
 amount = debit - credit
 
-**Evidence** [supplier_overview.py L195–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L195-L210) `journal_payments`
+**Evidence** [supplier_overview.py L195–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L195-L210) `journal_payments`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -882,7 +894,7 @@ total of a month = sum of amounts whose date falls in the month
 
 `report` · trigger `called-by:get_supplier_overview` · applies to Supplier, Purchase Order · confidence high
 
-Delivery performance looks at lines of submitted purchase orders of the supplier and company whose order status is not Closed and whose `schedule_date` lies between the period start and the earlier of the period end and today. A line with `received_qty` at least equal to `qty` is classed late when its fulfilment date is after the due date and on time otherwise; a fully received line for which no fulfilment date can be established is ignored. A line not fully received is classed overdue when its due date is before today and the line is not closed; otherwise it is not counted.
+Delivery performance looks at lines of submitted purchase orders of the supplier and company whose order status is not Closed and whose `schedule_date` lies between the period start and the earlier of the period end and today. A line with `received_qty` at least equal to `qty` is classed late when its fulfilment date is after the due date and on time otherwise; a fully received line for which no fulfilment date can be established is ignored. A line not fully received is classed overdue when its due date is before today and the line is not closed; otherwise it is not counted. The order lines are read through the `permitted` helper, so only orders that the user's record-level permissions allow are classified and counted ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
 **Conditions**
 
@@ -894,7 +906,9 @@ Delivery performance looks at lines of submitted purchase orders of the supplier
 - A fully received closed line is still classed on time or late.
 - Fulfilment dates come from the separate fulfilment-date rule.
 
-**Evidence** [supplier_overview.py L221–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L221-L260) `delivery`; [supplier_overview.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L46-L46) `get_supplier_overview`
+**Evidence** [supplier_overview.py L221–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L221-L260) `delivery`; [supplier_overview.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L46-L46) `get_supplier_overview`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -937,8 +951,9 @@ For each order line, received quantities are collected from submitted purchase r
 - A source document type the user cannot read is skipped, which can turn a delivered line into one without a fulfilment date.
 - With no order lines nothing is queried.
 - The running total is compared with the order line `qty` as stored, without unit conversion in this calculation.
+- Receipt and invoice lines are read through the `permitted` helper, so a document hidden by the user's record-level permissions is left out, just like a document type the user cannot read ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
-**Evidence** [supplier_overview.py L275–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L275-L312) `fulfilment_dates`; [supplier_overview.py L246–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L246-L246) `delivery`
+**Evidence** [supplier_overview.py L275–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L275-L312) `fulfilment_dates`; [supplier_overview.py L246–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L246-L246) `delivery`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -966,8 +981,9 @@ The quotation tile covers submitted quotations of the supplier and company whose
 
 - A quotation whose validity has passed but whose stored status has not yet been changed to Expired still counts in the value and count, but not as expiring.
 - Quotations without `valid_till` are never counted as expiring.
+- The query runs through the `permitted` helper, so the value and counts cover only the quotations the user's record-level permissions allow ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
-**Evidence** [supplier_overview.py L324–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L324-L336) `open_quotations`; [supplier_overview.py L18–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L18-L18) `<module>`
+**Evidence** [supplier_overview.py L324–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L324-L336) `open_quotations`; [supplier_overview.py L18–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L18-L18) `<module>`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -985,12 +1001,13 @@ The order tiles use lines of submitted purchase orders of the supplier and compa
 - A pending line without a schedule date is in the receipt tile but in neither next due nor overdue.
 - Lines with zero quantity contribute nothing.
 - `next_due` is null when no pending line is due today or later.
+- The order lines are read through the `permitted` helper, so the pending receipt figures cover only the orders the user's record-level permissions allow ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
 **Formula**
 
 rate = base_amount / qty; received = min(max(received_qty, 0), qty); pending value = (qty - received) * rate
 
-**Evidence** [supplier_overview.py L339–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L339-L357) `order_tiles`; [supplier_overview.py L360–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L360-L392) `order_tiles`; [supplier_overview.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L17-L17) `<module>`
+**Evidence** [supplier_overview.py L339–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L339-L357) `order_tiles`; [supplier_overview.py L360–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L360-L392) `order_tiles`; [supplier_overview.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L17-L17) `<module>`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -1006,12 +1023,13 @@ For each open, non-closed order line the unbilled value is the capped received q
 
 - An over-billed line is ignored and does not offset other lines of the same order.
 - A line with no invoice counts its full received quantity as unbilled.
+- The order lines are read through the `permitted` helper, so the received but unbilled figures cover only the orders the user's record-level permissions allow ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
 **Formula**
 
 unbilled = (received - invoiced quantity) * rate, counted only when &gt; 0
 
-**Evidence** [supplier_overview.py L359–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L359-L371) `order_tiles`; [supplier_overview.py L393–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L393-L399) `order_tiles`
+**Evidence** [supplier_overview.py L359–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L359-L371) `order_tiles`; [supplier_overview.py L393–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L393-L399) `order_tiles`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -1026,12 +1044,13 @@ A pending order line whose schedule date is before today adds its pending value 
 **Edge cases**
 
 - A line due today is treated as upcoming, not late.
+- The order lines are read through the `permitted` helper, so the overdue figures cover only the orders the user's record-level permissions allow ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
 **Formula**
 
 days late = today - earliest overdue due date
 
-**Evidence** [supplier_overview.py L373–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L373-L385) `order_tiles`; [supplier_overview.py L400–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L400-L405) `order_tiles`
+**Evidence** [supplier_overview.py L373–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L373-L385) `order_tiles`; [supplier_overview.py L400–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L400-L405) `order_tiles`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -1113,7 +1132,11 @@ outstanding = sum(outstanding &gt; 0); overdue = sum(total_due); not due = outst
 
 The unpaid bill count is the number of submitted purchase invoices of the supplier and company that are not returns and have `outstanding_amount` greater than zero. No date limit applies and opening invoices are included.
 
-**Evidence** [supplier_overview.py L475–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L475-L487) `unpaid_bills`
+**Edge cases**
+
+- The count runs through the `permitted` helper, so it covers only the invoices the user's record-level permissions allow ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
+
+**Evidence** [supplier_overview.py L475–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L475-L487) `unpaid_bills`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -1136,12 +1159,13 @@ Days to pay estimates how many days of recent purchasing the outstanding amount 
 
 - Whenever a condition fails the value is null.
 - The numerator is the gross outstanding amount while the denominator uses purchases net of taxes (`base_net_total`), with returns deducted.
+- The earliest bill is found with the permission-checked list query and the trailing purchases through the `permitted` helper, so both cover only the invoices the user may see ([E-BUY-287](/kb/rules/e-buy-3/#e-buy-287)).
 
 **Formula**
 
 history = (today - first bill date) + 1; days = round(outstanding / (trailing net purchases / history))
 
-**Evidence** [supplier_overview.py L490–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L490-L514) `payment_days`; [supplier_overview.py L115–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L115-L125) `purchase_totals`
+**Evidence** [supplier_overview.py L490–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L490-L514) `payment_days`; [supplier_overview.py L115–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L115-L125) `purchase_totals`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -1810,6 +1834,8 @@ A daily maintenance job processes every supplier scorecard. Each one is refreshe
 
 **Tests cited** `TestSupplierScorecard.test_refresh_continues_after_a_failing_scorecard`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-340"></a>
@@ -2168,6 +2194,8 @@ A variable `path` containing a dot must resolve as a dotted import path; otherwi
 
 **Tests cited** `TestSupplierScorecardVariable.test_variable_exist`, `TestSupplierScorecardVariable.test_path_exists`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-360"></a>
@@ -2262,6 +2290,8 @@ Cost of on-time shipments is the sum of `base_amount` of submitted purchase rece
 - Stock-updating purchase invoices are not considered.
 
 **Evidence** [supplier_scorecard_variable.py L113–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L113-L143) `get_cost_of_on_time_shipments`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

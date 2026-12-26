@@ -32,6 +32,8 @@ The Purchase Order definition declares these fields. `cost_center` is a link to 
 
 **Evidence** [purchase_order.json L1131–1280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L1131-L1280) `<module>`; [purchase_order.json L1281–1332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L1281-L1332) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-124"></a>
@@ -116,6 +118,8 @@ The Purchase Order Item definition declares these fields. `stock_qty` is a decim
 
 **Evidence** [purchase_order_item.json L618–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order_item/purchase_order_item.json#L618-L767) `<module>`; [purchase_order_item.json L768–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order_item/purchase_order_item.json#L768-L794) `<module>`; [purchase_order_item.py L9–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order_item/purchase_order_item.py#L9-L98) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-131"></a>
@@ -127,6 +131,8 @@ The Purchase Order Item definition declares these fields. `stock_qty` is a decim
 The Purchase Order Item definition declares these fields. `margin_type` is a selection among Percentage, Amount, or blank; it is shown only when `price_list_rate` is non-zero. `margin_rate_or_amount` is a decimal number; it is shown only when `margin_type` and `price_list_rate` both have values. `rate_with_margin` is a money amount in the document currency; it is read-only; it is shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` all have values. `base_rate_with_margin` is a money amount in the currency named by `default_currency`; it is read-only; it is shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` all have values. `production_plan` is a link to Production Plan; it is read-only, left out of copies. `production_plan_item` is a short text; it is read-only, hidden, left out of copies. `production_plan_sub_assembly_item` is a short text; it is read-only, hidden, left out of copies. `product_bundle` is a link to Product Bundle; it is read-only. `sales_order_packed_item` is a short text; it is left out of copies. `fg_item` is a link to Item; it is shown only when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off; it becomes mandatory when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off. `fg_item_qty` is a decimal number; it is defaulted to 1; it is shown only when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off; it becomes mandatory when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off. `from_warehouse` is a link to Warehouse; it is not restricted by user permissions; it is shown only when the parent has `is_internal_supplier` on.
 
 **Evidence** [purchase_order_item.json L802–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order_item/purchase_order_item.json#L802-L902) `<module>`; [purchase_order_item.py L9–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order_item/purchase_order_item.py#L9-L98) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -199,6 +205,8 @@ The Purchase Receipt Item Supplied definition declares these fields. `main_item_
 Purchase Receipt Item Supplied is a child table that exists only as rows of a parent document. The definition sets no naming rule of its own. Changes are tracked as versions. It is editable directly in a grid.
 
 **Evidence** [purchase_receipt_item_supplied.json L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json#L1-L7) `<module>`; [purchase_receipt_item_supplied.json L206–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json#L206-L220) `<module>`; [purchase_receipt_item_supplied.py L8–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.py#L8-L36) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -728,6 +736,8 @@ The Supplier Scorecard Scoring Variable definition declares these fields. `varia
 
 **Evidence** [supplier_scorecard_scoring_variable.json L15–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_scoring_variable/supplier_scorecard_scoring_variable.json#L15-L52) `<module>`; [supplier_scorecard_scoring_variable.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_scoring_variable/supplier_scorecard_scoring_variable.py#L8-L25) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-182"></a>
@@ -763,6 +773,8 @@ The Supplier Scorecard Standing definition declares these fields. `standing_name
 Supplier Scorecard Standing is a standalone document type. It is not submittable. A record is named after the value of its `standing_name` field, unless the controller overrides naming. It is editable directly in a grid. Lists are sorted by `creation` descending by default.
 
 **Evidence** [supplier_scorecard_standing.json L1–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json#L1-L9) `<module>`; [supplier_scorecard_standing.json L95–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json#L95-L120) `<module>`; [supplier_scorecard_standing.py L9–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py#L9-L29) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -872,6 +884,8 @@ A submitted request (`docstatus` 1) offers: creating a Supplier Quotation, sendi
 
 **Evidence** [request_for_quotation.js L38–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L38-L63) `<module>`; [request_for_quotation.js L153–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L153-L177) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-194"></a>
@@ -953,6 +967,8 @@ Turning `restrict_to_companies` off empties `allowed_companies`. A new supplier 
 
 **Evidence** [supplier.js L5–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L5-L18) `<module>`; [supplier.js L112–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L112-L116) `<module>`; [supplier.js L215–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L215-L258) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-200"></a>
@@ -961,7 +977,11 @@ Turning `restrict_to_companies` off empties `allowed_companies`. A new supplier 
 
 `integration` · trigger `client` · applies to Supplier · confidence high
 
-The naming series field is shown only when the default `supp_master_name` is Naming Series. A saved supplier shows its addresses and contacts, while a new one hides and clears them. The form offers General Ledger and Accounts Payable reports filtered to the supplier; creation of a Purchase Order, Purchase Invoice, Request for Quotation with the supplier preloaded, Supplier Quotation, Bank Account and Pricing Rule (buying, applicable to this supplier); a manual reload of group details when a group is set; party indicators; when the default `enable_common_party_accounting` is on and the user may create a Party Link, an action that asks for a Customer and links it to the supplier as primary party (see the Party Link rules); and a list of supplier specific and frequently ordered items based on purchase orders.
+The `naming_series` field is shown only while the Supplier is new and the default `supp_master_name` is Naming Series; on a saved supplier or under another naming default it is hidden. A new supplier hides and clears the address and contact areas. Everything else applies only to a saved supplier: its addresses and contacts are shown, and the form offers the General Ledger and Accounts Payable reports filtered to the supplier; creation of a Purchase Order, Purchase Invoice, Request for Quotation with the supplier preloaded, Supplier Quotation, Bank Account and Pricing Rule (buying, applicable to this supplier); a manual reload of group details when a `supplier_group` is set; an action that links a Customer to the supplier as primary party when the default `enable_common_party_accounting` is on and the user may create a Party Link (see the Party Link rules); party indicators; and a list of supplier specific and frequently ordered items based on purchase orders. The indicators appear only when the server supplied `dashboard_info` with at least one company ([E-BUY-253](/kb/rules/e-buy-3/#e-buy-253)): with one company they show annual billing, the unpaid or advance balance and any loyalty points, and with several companies one indicator set per company.
+
+**Conditions**
+
+- The behaviour runs when the form is refreshed.
 
 **Settings**
 
@@ -972,7 +992,7 @@ The naming series field is shown only when the default `supp_master_name` is Nam
 
 - When the link call fails, the dialog is closed and a failure message is shown.
 
-**Evidence** [supplier.js L81–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L81-L110) `<module>`; [supplier.js L118–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L118-L169) `<module>`; [supplier.js L183–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L183-L213) `<module>`; [supplier.js L302–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L302-L309) `<module>`; [supplier.js L260–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L301) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`
+**Evidence** [supplier.js L81–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L81-L110) `<module>`; [supplier.js L118–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L118-L169) `<module>`; [supplier.js L183–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L183-L213) `<module>`; [supplier.js L302–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L302-L309) `<module>`; [supplier.js L260–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L301) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`; [utils.js L113–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L113-L121) `<module>`; [utils.js L174–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L174-L212) `<module>`
 
 ---
 
@@ -994,9 +1014,11 @@ The supplier list shows one indicator per record with this precedence: Disabled 
 
 `defaulting` · trigger `client` · applies to Supplier Quotation · confidence high
 
-A new Supplier Quotation without `valid_till` receives the transaction date plus one month. The item `warehouse` picker lists only non-group warehouses of the company. A row without quantity is marked yellow when the document has `has_unit_price_items` on, and a draft shows the unit price note.
+When an unsaved Supplier Quotation without `valid_till` is shown on the form, the browser sets `valid_till` to the transaction date plus one month. The item `warehouse` picker lists only non-group warehouses of the document company. An item row without quantity is marked yellow when the document has `has_unit_price_items` on. A note that the document contains unit price items is shown only on a draft that has `has_unit_price_items` on and has already been saved; a new unsaved quotation shows no note.
 
-**Evidence** [supplier_quotation.js L14–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L14-L36) `<module>`; [supplier_quotation.js L55–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L55-L57) `<module>`
+**Evidence** [supplier_quotation.js L14–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L14-L36) `<module>`; [supplier_quotation.js L55–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L55-L57) `<module>`; [transaction.js L3619–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3619-L3634) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1150,6 +1172,8 @@ Company and a date range (defaulted from one month before today to today) are ma
 The report takes the shared purchase trend filters: a mandatory company (defaulted to the user company), a period (Monthly, Quarterly, Half-Yearly or Yearly, default Monthly), a fiscal year defaulted to the current one, a basis (Item, Item Group, Supplier, Supplier Group or Project, default Item), an optional grouping by Item or Supplier and an optional set of items. It adds a flag to include closed orders, off by default.
 
 **Evidence** [purchase_order_trends.js L4–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_trends/purchase_order_trends.js#L4-L15) `<module>`; [purchase_trends_filters.js L4–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/purchase_trends_filters.js#L4-L67) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1328,6 +1352,8 @@ Each supplier row is checked in turn for disabled or frozen status against the r
 
 **Tests cited** `TestRequestforQuotation.test_rfq_blocked_for_disabled_supplier`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-buy-226"></a>
@@ -1381,7 +1407,7 @@ For each supplier row, stale data from a changed supplier is cleared first. A ro
 
 `defaulting` · trigger `validate` · applies to Request for Quotation · confidence high
 
-When a row supplier has changed, a contact carried over unchanged is removed together with its email. If instead the contact was also changed or is empty, only an unchanged email is removed. Values the user changed along with the supplier are kept.
+When the supplier of a row has changed and the row has a `contact` that was not changed with it, both `contact` and `email_id` are cleared, even if the user typed a new email address together with the new supplier. Otherwise, that is when the contact was changed or is empty, the contact is left as it is and `email_id` is cleared only if it was not changed. A row whose supplier has not changed is left untouched.
 
 **Conditions**
 
@@ -1390,6 +1416,8 @@ When a row supplier has changed, a contact carried over unchanged is removed tog
 **Evidence** [request_for_quotation.py L194–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L194-L202) `RequestforQuotation.clear_previous_supplier_contact`
 
 **Tests cited** `TestRequestforQuotation.test_supplier_change_refills_contact_and_email`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1524,6 +1552,8 @@ The supplier link is the site URL of the Portal Menu Item route registered for R
 **Evidence** [request_for_quotation.py L260–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L260-L268) `RequestforQuotation.get_link`
 
 **Tests cited** `TestRequestforQuotation.test_get_link`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

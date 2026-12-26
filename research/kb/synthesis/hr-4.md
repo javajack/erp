@@ -121,7 +121,7 @@ One live appraisal per employee per cycle or overlapping period, not for an Inac
 - A manual goal score above the number of rating stars is refused. (H-RECRUIT-PERF-293)
 
 ### HR-R-332 Goals [single pass]
-A child goal must share employee, key result area and cycle with its parent; end not before start; progress at most 100 (Design decision: also at least 0). Parent progress is the mean of non-archived children and rolls up the tree and into the appraisal. Only System Manager, HR Manager and HR User may change others' goals. Design decision: do not rewrite submitted appraisals, because the source does. (H-RECRUIT-PERF-266, H-RECRUIT-PERF-337, H-RECRUIT-PERF-338, H-RECRUIT-PERF-339, H-RECRUIT-PERF-340, H-RECRUIT-PERF-341, H-RECRUIT-PERF-342, H-RECRUIT-PERF-343, H-RECRUIT-PERF-344, H-RECRUIT-PERF-345, H-RECRUIT-PERF-348, H-RECRUIT-PERF-300)
+A child goal must share employee, key result area and cycle with its parent; end not before start; progress at most 100 (Design decision: also at least 0). Parent progress is the mean of non-archived children and rolls up the tree and into the appraisal. Only System Manager, HR Manager and HR User may change others' goals. Design decision: do not rewrite submitted appraisals, because the source does. (H-RECRUIT-PERF-348, H-RECRUIT-PERF-337, H-RECRUIT-PERF-338, H-RECRUIT-PERF-339, H-RECRUIT-PERF-340, H-RECRUIT-PERF-341, H-RECRUIT-PERF-342, H-RECRUIT-PERF-343, H-RECRUIT-PERF-344, H-RECRUIT-PERF-345, H-RECRUIT-PERF-348, H-RECRUIT-PERF-300)
 - Saving is refused for an Inactive employee or a goal on a Completed cycle. (H-RECRUIT-PERF-338)
 
 ### HR-R-333 Performance feedback [single pass]
@@ -202,7 +202,7 @@ Bases are rounded to 2 decimals with tolerance 0.01. Trial bases are the target 
 - Architecture-neutral requirement: uniqueness and limit checks (appraisal, offer, feedback, result, staffing limits, vacancies) must be atomic; the source reads then writes. (H-RECRUIT-PERF-289, H-RECRUIT-PERF-378, H-RECRUIT-PERF-402, H-RECRUIT-PERF-403, H-RECRUIT-PERF-446, H-RECRUIT-PERF-459)
 - Architecture-neutral requirement: roll-ups (goal to parent to appraisal, feedback to appraisal and interview) must be consistent and must not change submitted records silently. (H-RECRUIT-PERF-300, H-RECRUIT-PERF-343, H-RECRUIT-PERF-344, H-RECRUIT-PERF-380)
 - Status changes written directly in the source must be explicit audited transitions. (H-RECRUIT-PERF-362, H-RECRUIT-PERF-389, H-RECRUIT-PERF-436, H-RECRUIT-PERF-455)
-- One-time flags must be per request, not shared process state. (H-RECRUIT-PERF-269, H-RECRUIT-PERF-357)
+- One-time flags must be per request, not shared process state. (H-RECRUIT-PERF-269)
 
 ## India
 
@@ -227,7 +227,7 @@ No India-specific behaviour was found in these rules; the offer breakup only pas
 | Referral save resets status to Pending | Loses state | H-RECRUIT-PERF-331 |
 | Referral-to-applicant checks no status or earlier applicant | Duplicates | H-RECRUIT-PERF-335 |
 | Interview Round callable without such a record; no permission check | Dead and unsafe | H-RECRUIT-PERF-382 |
-| Frequency-warning flag is shared in one process; setter has no permission check | Unreliable | H-RECRUIT-PERF-269, H-RECRUIT-PERF-357 |
+| Frequency-warning flag is shared in one process; setter has no permission check | Unreliable | H-RECRUIT-PERF-269 |
 | Appraisal creation stops midway on any other error | Partial batch | H-RECRUIT-PERF-309 |
 | Attendee statuses overwritten on feedback cancel and reschedule | Loses history | H-RECRUIT-PERF-455, H-RECRUIT-PERF-457 |
 | Staffing checks use pre-recalculation costs | Stale | H-RECRUIT-PERF-443 |
@@ -262,7 +262,7 @@ Form presentation only (list colours, previews, email wording, calendar views, p
 | HR-R-323 | H-RECRUIT-PERF-271, H-RECRUIT-PERF-273, H-RECRUIT-PERF-274, H-RECRUIT-PERF-275, H-RECRUIT-PERF-276, H-RECRUIT-PERF-277, H-RECRUIT-PERF-278, H-RECRUIT-PERF-283 | 22:00 to 06:00 gives 8.00 hours. |
 | HR-R-330 | H-RECRUIT-PERF-305, H-RECRUIT-PERF-306, H-RECRUIT-PERF-307, H-RECRUIT-PERF-308, H-RECRUIT-PERF-309, H-RECRUIT-PERF-310, H-RECRUIT-PERF-311 | Complete with a draft appraisal refused. |
 | HR-R-331 | H-RECRUIT-PERF-286, H-RECRUIT-PERF-287, H-RECRUIT-PERF-288, H-RECRUIT-PERF-289, H-RECRUIT-PERF-292, H-RECRUIT-PERF-293, H-RECRUIT-PERF-294, H-RECRUIT-PERF-295, H-RECRUIT-PERF-296, H-RECRUIT-PERF-297, H-RECRUIT-PERF-315 | Weights of 99.99 refused. |
-| HR-R-332 | H-RECRUIT-PERF-266, H-RECRUIT-PERF-337, H-RECRUIT-PERF-338, H-RECRUIT-PERF-339, H-RECRUIT-PERF-340, H-RECRUIT-PERF-341, H-RECRUIT-PERF-342, H-RECRUIT-PERF-343, H-RECRUIT-PERF-344, H-RECRUIT-PERF-345, H-RECRUIT-PERF-348, H-RECRUIT-PERF-300 | Children 50 and 100 give parent 75. |
+| HR-R-332 | H-RECRUIT-PERF-348, H-RECRUIT-PERF-337, H-RECRUIT-PERF-338, H-RECRUIT-PERF-339, H-RECRUIT-PERF-340, H-RECRUIT-PERF-341, H-RECRUIT-PERF-342, H-RECRUIT-PERF-343, H-RECRUIT-PERF-344, H-RECRUIT-PERF-345, H-RECRUIT-PERF-348, H-RECRUIT-PERF-300 | Children 50 and 100 give parent 75. |
 | HR-R-333 | H-RECRUIT-PERF-325, H-RECRUIT-PERF-326, H-RECRUIT-PERF-327, H-RECRUIT-PERF-328, H-RECRUIT-PERF-329, H-RECRUIT-PERF-298, H-RECRUIT-PERF-301 | Self review refused. |
 | HR-R-340 | H-RECRUIT-PERF-453, H-RECRUIT-PERF-454, H-RECRUIT-PERF-456, H-RECRUIT-PERF-457 | Absent attendee refused. |
 | HR-R-341 | H-RECRUIT-PERF-455, H-RECRUIT-PERF-458, H-RECRUIT-PERF-459, H-RECRUIT-PERF-460, H-RECRUIT-PERF-461 | Second result refused. |

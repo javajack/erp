@@ -1,0 +1,334 @@
+{
+ "items": [
+  {
+   "id": "STK-R-300",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-005",
+    "E-STK-REST-006"
+   ]
+  },
+  {
+   "id": "STK-R-301",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-062",
+    "E-STK-REST-065",
+    "E-STK-REST-011",
+    "E-STK-REST-013"
+   ]
+  },
+  {
+   "id": "STK-R-302",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-070"
+   ]
+  },
+  {
+   "id": "STK-R-303",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-079",
+    "E-STK-REST-080",
+    "E-STK-REST-082",
+    "E-STK-REST-081",
+    "E-STK-REST-083"
+   ]
+  },
+  {
+   "id": "STK-R-304",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-087"
+   ]
+  },
+  {
+   "id": "STK-R-310",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-094"
+   ]
+  },
+  {
+   "id": "STK-R-311",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-090",
+    "E-STK-REST-039",
+    "E-STK-REST-046"
+   ]
+  },
+  {
+   "id": "STK-R-312",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-106",
+    "E-STK-REST-110",
+    "E-STK-REST-107",
+    "E-STK-REST-111",
+    "E-STK-REST-114",
+    "E-STK-REST-116",
+    "E-STK-REST-117",
+    "E-STK-REST-118"
+   ]
+  },
+  {
+   "id": "STK-R-313",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-121",
+    "E-STK-REST-120",
+    "E-STK-REST-122",
+    "E-STK-REST-123",
+    "E-STK-REST-124",
+    "E-STK-REST-125",
+    "E-STK-REST-126"
+   ]
+  },
+  {
+   "id": "STK-R-314",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-STK-REST-105",
+    "E-STK-REST-129",
+    "E-STK-REST-130",
+    "E-STK-REST-132",
+    "E-STK-REST-141",
+    "E-STK-REST-142",
+    "E-STK-REST-144",
+    "E-STK-REST-145",
+    "E-STK-REST-150",
+    "E-STK-REST-152",
+    "E-STK-REST-154"
+   ]
+  },
+  {
+   "id": "STK-R-400",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-108",
+    "E-SUBCON-114",
+    "E-SUBCON-099"
+   ]
+  },
+  {
+   "id": "STK-R-401",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-118",
+    "E-SUBCON-119",
+    "E-SUBCON-091"
+   ]
+  },
+  {
+   "id": "STK-R-405",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-158",
+    "E-SUBCON-157",
+    "E-SUBCON-156"
+   ]
+  },
+  {
+   "id": "STK-R-406",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-159",
+    "E-SUBCON-166",
+    "E-SUBCON-167"
+   ]
+  },
+  {
+   "id": "STK-R-407",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-175",
+    "E-SUBCON-172",
+    "E-SUBCON-174",
+    "E-SUBCON-168",
+    "E-SUBCON-169",
+    "E-SUBCON-179",
+    "E-SUBCON-180",
+    "E-SUBCON-182",
+    "E-SUBCON-183",
+    "E-SUBCON-185",
+    "E-SUBCON-171",
+    "E-SUBCON-066",
+    "E-SUBCON-070",
+    "E-SUBCON-071",
+    "E-SUBCON-072",
+    "E-SUBCON-073"
+   ]
+  },
+  {
+   "id": "STK-R-410",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-198",
+    "E-SUBCON-199",
+    "E-SUBCON-204",
+    "E-SUBCON-203",
+    "E-SUBCON-271",
+    "E-SUBCON-082"
+   ]
+  },
+  {
+   "id": "STK-R-412",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-187",
+    "E-SUBCON-189",
+    "E-SUBCON-086",
+    "E-SUBCON-220",
+    "E-SUBCON-221",
+    "E-SUBCON-088",
+    "E-SUBCON-089"
+   ]
+  },
+  {
+   "id": "STK-R-413",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-222",
+    "E-SUBCON-232",
+    "E-SUBCON-237",
+    "E-SUBCON-229",
+    "E-SUBCON-224",
+    "E-SUBCON-225",
+    "E-SUBCON-226",
+    "E-SUBCON-262"
+   ]
+  },
+  {
+   "id": "STK-R-414",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-243",
+    "E-SUBCON-247",
+    "E-SUBCON-250"
+   ]
+  },
+  {
+   "id": "STK-R-415",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-260",
+    "E-SUBCON-264",
+    "E-SUBCON-263",
+    "E-SUBCON-266"
+   ]
+  },
+  {
+   "id": "STK-R-417",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-204",
+    "E-SUBCON-200",
+    "E-SUBCON-205",
+    "E-SUBCON-206"
+   ]
+  },
+  {
+   "id": "STK-R-418",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-274",
+    "E-SUBCON-279",
+    "E-SUBCON-280",
+    "E-SUBCON-277"
+   ]
+  },
+  {
+   "id": "STK-R-419",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-272"
+   ]
+  },
+  {
+   "id": "STK-R-420",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-285",
+    "E-SUBCON-286",
+    "E-SUBCON-290",
+    "E-SUBCON-281"
+   ]
+  },
+  {
+   "id": "STK-R-430",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-122",
+    "E-SUBCON-124",
+    "E-SUBCON-126",
+    "E-SUBCON-093",
+    "E-SUBCON-121",
+    "E-SUBCON-127",
+    "E-SUBCON-091",
+    "E-SUBCON-128"
+   ]
+  },
+  {
+   "id": "STK-R-431",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-131",
+    "E-SUBCON-096",
+    "E-SUBCON-097"
+   ]
+  },
+  {
+   "id": "STK-R-432",
+   "file": "inventory-documents-3.md",
+   "changed": [
+    "E-SUBCON-135",
+    "E-SUBCON-136",
+    "E-SUBCON-137",
+    "E-SUBCON-134",
+    "E-SUBCON-148"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "E-STK-REST-159",
+   "kind": "calculation",
+   "title": "Quantity basis of an Actual charge spread when rows have no net amount"
+  },
+  {
+   "id": "E-SUBCON-300",
+   "kind": "calculation",
+   "title": "Additional cost rows on subcontracting order and receipt forms"
+  },
+  {
+   "id": "E-SUBCON-310",
+   "kind": "state",
+   "title": "Receipt status update to the linked orders"
+  },
+  {
+   "id": "E-SUBCON-313",
+   "kind": "calculation",
+   "title": "Raw material reset: further effects"
+  },
+  {
+   "id": "E-SUBCON-314",
+   "kind": "calculation",
+   "title": "Pairing old secondary rows: unequal counts"
+  },
+  {
+   "id": "E-SUBCON-316",
+   "kind": "state",
+   "title": "Unreserving an order's stock: which entries are cancelled"
+  }
+ ],
+ "next_requirement_number": 433,
+ "prefix": "STK",
+ "family_pages": [
+  "inventory-documents-2.md",
+  "inventory-documents-3.md",
+  "inventory-documents-4.md",
+  "inventory-documents.md"
+ ]
+}

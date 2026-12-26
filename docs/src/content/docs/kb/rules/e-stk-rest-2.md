@@ -36,6 +36,8 @@ The quantity after a row must equal the previous row quantity after plus the row
 
 **Evidence** [ledger_checks.py L39–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/ledger_checks.py#L39-L47) `check_qty`; [ledger_checks.py L50–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/ledger_checks.py#L50-L55) `is_quantity_reset`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-123"></a>
@@ -110,7 +112,7 @@ Older uncancelled rows are read newest first in batches of 500 and examined unti
 
 ### E-STK-REST-128 · Ledger rows without a serial and batch bundle
 
-`data-model` · trigger `called-by:get_valuation_steps` · applies to Stock Ledger Entry · confidence high
+`data-model` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Stock Ledger Entry · confidence high
 
 An old-style ledger row is one without `serial_and_batch_bundle` that names a `batch_no` or `serial_no` directly. Its serial numbers are obtained from the text field by treating commas as line breaks, splitting into lines, trimming each and dropping blanks.
 
@@ -124,7 +126,7 @@ An old-style ledger row is one without `serial_and_batch_bundle` that names a `b
 
 ### E-STK-REST-129 · Value of an old row is shared equally by its serial numbers
 
-`calculation` · trigger `called-by:get_valuation_steps` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Stock Ledger Entry · confidence high
 
 Each serial number of an old row counts as plus 1 when `actual_qty` is above 0 and minus 1 otherwise, with an equal share of `stock_value_difference` computed over all serial numbers of the row, even when only some are wanted. A row without serial numbers becomes one line, index 0, with its full quantity and value, and the wanted filter does not apply to it. Every line carries the voucher, posting date and time, creation, `batch_no` (empty as none) and a legacy mark; only old-style rows are turned into window lines.
 
@@ -138,7 +140,7 @@ Each serial number of an old row counts as plus 1 when `actual_qty` is above 0 a
 
 ### E-STK-REST-130 · Whether old-style data exists for a pair
 
-`validation` · trigger `called-by:get_valuation_steps` · applies to Stock Ledger Entry · confidence high
+`validation` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Stock Ledger Entry · confidence high
 
 Old-style history (totals and serial lines) is consulted only if a ledger row of the item and warehouse with the earliest `creation` time, cancelled rows included, is old-style; otherwise it is taken as empty. Window rows are still tested one by one.
 
@@ -154,7 +156,7 @@ Old-style history (totals and serial lines) is consulted only if a ledger row of
 
 ### E-STK-REST-131 · Selecting old rows up to an entry
 
-`report` · trigger `called-by:get_valuation_steps` · applies to Stock Ledger Entry · confidence high
+`report` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Stock Ledger Entry · confidence high
 
 Old rows are uncancelled rows of the pair without a bundle, posted before the entry, or at the same posting time and created up to it (strictly before when the entry is excluded).
 
@@ -166,7 +168,7 @@ Old rows are uncancelled rows of the pair without a bundle, posted before the en
 
 ### E-STK-REST-132 · Old-style totals per batch or serial number
 
-`calculation` · trigger `called-by:get_valuation_steps` · applies to Stock Ledger Entry · confidence high
+`calculation` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Stock Ledger Entry · confidence high
 
 Old-style totals are returned only when old data exists for the item and warehouse ([E-STK-REST-130](/kb/rules/e-stk-rest-2/#e-stk-rest-130)). For batches, quantity, value and number of rows are summed per `batch_no` over the selected old rows ([E-STK-REST-131](/kb/rules/e-stk-rest-2/#e-stk-rest-131)), limited to the requested names, or to non-empty batch numbers when no names are given. For serial numbers, the split moves of the old serial rows are accumulated per serial number into quantity, value and move count.
 
@@ -180,7 +182,7 @@ Old-style totals are returned only when old data exists for the item and warehou
 
 ### E-STK-REST-133 · Reading old serial rows
 
-`report` · trigger `called-by:get_valuation_steps` · applies to Stock Ledger Entry · confidence high
+`report` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Stock Ledger Entry · confidence high
 
 Old serial lines and serial totals read the selected old rows that have a non-empty serial text. When at most 50 serial numbers are wanted, the database query keeps only rows with a whole line equal to one of them, and an empty wanted set reads nothing; with more, or with no wanted set, all such rows are read and filtered afterwards. Serial lines are produced only when old data exists for the pair.
 
@@ -189,6 +191,8 @@ Old serial lines and serial totals read the selected old rows that have a non-em
 - The database filter matches line-separated values only, while the splitter also accepts commas, so a comma-separated old value is missed when 50 or fewer serial numbers are filtered in the query.
 
 **Evidence** [legacy.py L147–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/legacy.py#L147-L163) `get_serial_rows`; [legacy.py L138–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/legacy.py#L138-L144) `get_serial_lines`; [legacy.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/legacy.py#L8-L8) `<module>`; [legacy.py L90–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/legacy.py#L90-L92) `has_serial`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -213,6 +217,8 @@ Only for items valued by batch or serial number and a non-empty window, a book o
 For serial items the held serial numbers up to the anchor entry are grouped by rate; for batch items the batch parts are listed. The gap between the ledger value and the parts is computed, and serial labels are filled for parts and gap causes.
 
 **Evidence** [serial_batch.py L36–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L36-L47) `get_stock_summary`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -268,11 +274,13 @@ When no window row has a bundle, only the serial numbers of the old-style window
 
 ### E-STK-REST-140 · Reading the history of serial numbers
 
-`report` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`report` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 The given serial numbers, de-duplicated, blanks dropped and sorted, are read in batches of 500 from submitted, uncancelled bundle entries of the item and warehouse joined to uncancelled ledger rows, up to the given row (at the same posting time only rows created no later than it). Old-style serial lines are added when at least one serial number is given, and the result is ordered by posting time, creation and line.
 
 **Evidence** [serial_batch.py L125–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L125-L134) `get_serial_history`; [serial_batch.py L137–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L137-L138) `history_order`; [serial_batch.py L141–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L141-L160) `serial_history_query`; [serial_batch_bundle.py L37–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L37-L37) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -322,7 +330,7 @@ Held serial numbers are grouped by rate rounded to 2 decimals. Each group counts
 
 ### E-STK-REST-144 · Tracking one serial number through movements
 
-`calculation` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`calculation` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 A movement without a serial number is ignored. A movement with positive quantity makes the serial number held at its rate (absolute value over quantity), replacing any earlier holding. Any other movement releases it: an old-style line then takes the held rate, and a bundle line whose rate differs from the held rate by 0.005 or more is recorded as a mismatch. A movement in the window (and, under a focus, of that serial number) joins a part of its ledger row; the part takes its quantity and value before from the first movement that opens it: 1 and the held rate, or 0 and 0.
 
@@ -336,7 +344,7 @@ A movement without a serial number is ignored. A movement with positive quantity
 
 ### E-STK-REST-145 · Recording and grouping rate mismatches and parts
 
-`calculation` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`calculation` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 A mismatch is kept per ledger row with the voucher, the expected (held) and actual rate of its first mismatching serial number, the serial numbers and a gap summing expected minus actual over them. The parts of a ledger row are grouped by the rate rounded to 2 decimals, the source voucher and the source rate rounded to 2 decimals. A group carries the source voucher type, number, date and rate, sums the signed movement quantities, adds quantity times rate to its value, and lists up to 10 serial numbers with a count of the rest.
 
@@ -386,7 +394,7 @@ The batch parts come from the totals up to and including the anchor entry. A bat
 
 ### E-STK-REST-149 · When all batches share one rate
 
-`defaulting` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`defaulting` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 Batches share the item rate when the method is `Moving Average` and `do_not_use_batchwise_valuation` of `Stock Settings` is set.
 
@@ -396,13 +404,15 @@ Batches share the item rate when the method is `Moving Average` and `do_not_use_
 
 **Evidence** [serial_batch.py L402–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L402-L405) `uses_shared_batch_rate`
 
+**Audit** round 3 (after the re-read): faithful, then corrected
+
 ---
 
 <a id="e-stk-rest-150"></a>
 
 ### E-STK-REST-150 · Classifying batch valuation of an item
 
-`state` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`state` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 The kind is `shared` when batches share the item rate; otherwise from the distinct `use_batchwise_valuation` flags of the item batches: `own` when none is 0 (including no batches), `mixed` when both values occur, else `shared`.
 
@@ -416,7 +426,7 @@ The kind is `shared` when batches share the item rate; otherwise from the distin
 
 ### E-STK-REST-151 · Batch labels and own-rate flags
 
-`data-model` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`data-model` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 Batch details are read for the requested batch numbers only. A batch is labelled with its `batch_id`, else its record name, and keeps its own rate when `use_batchwise_valuation` is set and batches do not share the item rate. The method used to decide sharing is looked up without a company: the item `valuation_method`, else the one in `Stock Settings`, else `FIFO`, which can differ from the company-level method that the rest of the page uses.
 
@@ -443,6 +453,8 @@ gap = ledger value - sum of part values
 **Evidence** [serial_batch.py L448–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L448-L462) `get_stock_gap`; [serial_batch.py L8–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L8-L12) `<module>`; [serial_batch.py L36–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/serial_batch.py#L36-L47) `get_stock_summary`
 
 **Tests cited** `TestValuationRateBreakdown.test_serial_that_left_at_a_different_value_explains_the_gap`, `TestValuationRateBreakdown.test_rounding_sized_gap_is_not_flagged`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -520,16 +532,27 @@ Both stock chart sources are wrapped by the framework chart cache. When `no_cach
 
 <a id="e-stk-rest-159"></a>
 
-### E-STK-REST-159 · Quantity basis of a returned-charge spread when rows have no net amount
+### E-STK-REST-159 · Quantity basis of an Actual charge spread when rows have no net amount
 
-`calculation` · trigger `called-by:ReturnChargesService.set_returned_valuation_charges, from the buying controller set_missing_values for a Purchase Receipt or a document with update_stock, which runs on validate except on update after submit` · applies to Purchase Receipt, Purchase Invoice · confidence high
+`calculation` · trigger `called-by:BuyingController._spread_charge_over_items, reached from update_valuation_rate, get_capitalized_valuation_tax and ReturnChargesService.get_returned_base_share` · applies to Purchase Receipt, Purchase Invoice · confidence high
 
-When the original rows have no net amount to spread by ([E-STK-REST-082](/kb/rules/e-stk-rest-1/#e-stk-rest-082)), each row is weighted by its `qty`. For a `Purchase Receipt` that is not an internal transfer, and only when `set_valuation_rate_for_rejected_materials` is on, a row with zero `qty` is weighted by its `rejected_qty` instead. When the document being spread is itself a return, a rejected-only row is left at zero weight if its original receipt row accepted quantity or carried no `item_tax_amount`.
+Every spread of an Actual valuation charge by net amount uses row quantities instead when the `base_net_amount` of the rows being spread over adds up to 0. This covers the item charge on a receipt or invoice (`distribute_actual_tax_amount`), the capitalised amount for the general ledger (`get_capitalized_valuation_tax`) and the original rows during a returned-charge calculation ([E-STK-REST-082](/kb/rules/e-stk-rest-1/#e-stk-rest-082)). Each row is weighted by its `qty`. For a `Purchase Receipt` that is not an internal transfer, and only when `set_valuation_rate_for_rejected_materials` is on, a row with zero `qty` is weighted by its `rejected_qty` instead. When the document being spread is itself a return, such a row stays at zero weight if its original receipt row (`purchase_receipt_item`) accepted quantity or carried no `item_tax_amount`.
+
+**Conditions**
+
+- The `base_net_amount` of the rows being spread over adds up to 0.
+- The `rejected_qty` weighting applies only to a `Purchase Receipt` that is not an internal transfer, with `set_valuation_rate_for_rejected_materials` on.
 
 **Settings**
 
 - Buying Settings set_valuation_rate_for_rejected_materials: lets rejected-only receipt rows take part of a charge.
 
-**Evidence** [buying_controller.py L1149–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1149-L1166) `BuyingController.get_chargeable_qty`; [buying_controller.py L1168–1175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1168-L1175) `BuyingController.get_uncharged_receipt_rows`; [return_charges.py L62–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/services/return_charges.py#L62-L63) `ReturnChargesService.get_returned_base_share`
+**Edge cases**
+
+- A `Purchase Invoice`, or a receipt that is an internal transfer, weights every row by `qty` only.
+
+**Evidence** [buying_controller.py L1149–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1149-L1166) `BuyingController.get_chargeable_qty`; [buying_controller.py L1168–1175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1168-L1175) `BuyingController.get_uncharged_receipt_rows`; [return_charges.py L62–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/services/return_charges.py#L62-L63) `ReturnChargesService.get_returned_base_share`; [buying_controller.py L1128–1135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1128-L1135) `BuyingController._spread_charge_over_items`; [buying_controller.py L1078–1097](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1078-L1097) `BuyingController.distribute_actual_tax_amount`; [buying_controller.py L1176–1204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1176-L1204) `BuyingController.get_capitalized_valuation_tax`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---

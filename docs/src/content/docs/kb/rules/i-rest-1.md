@@ -78,6 +78,8 @@ Place the audit checkbox (`enable_audit_trail`) after a collapsible section foll
 
 **Tests cited** `TestAccountsSettings.test_validate_change_in_enable_audit_trail_and_validate_delete_linked_ledger_entries`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-004"></a>
@@ -284,6 +286,8 @@ Allow new Version records and skip this restriction while auditing is off. Other
 **Evidence** [version.py L10–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/audit_trail/overrides/version.py#L10-L16) `validate`; [version.py L26–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/audit_trail/overrides/version.py#L26-L32) `validate_protected_version`; [utils.py L5–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/audit_trail/utils.py#L5-L6) `is_audit_trail_enabled`; [hooks.py L358–361](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L358-L361) `<module>`
 
 **Tests cited** `TestVersion.test_validate_version_where_audit_trail_enabled`, `TestVersion.test_validate_version_where_audit_trail_disabled`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -661,6 +665,8 @@ Publish a true GST category prompt only for a nonzero session default. With no d
 
 **Evidence** [boot.py L79–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/boot.py#L79-L85) `set_trigger_for_new_gst_category_notification`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-033"></a>
@@ -748,6 +754,8 @@ Accounts User and Accounts Manager each receive create, read, write, report, pri
 Use an editable child grid, newest creation first. The Sales Invoice link `invoice_no` is editable. Its date, Territory link, net and grand totals are read-only, with currency taken from the company default. All fields appear in the grid and none is mandatory or conditionally displayed. There is no independent submission flow.
 
 **Evidence** [c_form_invoice_detail.py L5–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form_invoice_detail/c_form_invoice_detail.py#L5-L9) `<module>`; [c_form_invoice_detail.json L1–76](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form_invoice_detail/c_form_invoice_detail.json#L1-L76) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1027,16 +1035,18 @@ Fetch all named rows with name and union fields, keyed by name. In input order s
 
 1. Currency, Float and Percent remove string commas and parse as floats without rounding, defaulting to zero.
 2. Int and Check recognize case-insensitive true or one and false or zero, otherwise convert to integer directly or through a truncated float, defaulting to zero.
-3. Data, Text, Small Text, Long Text, Text Editor, Select, Link and Dynamic Link use Unicode strings.
+3. Data, Text, Small Text, Long Text, Text Editor, Select, Link and Dynamic Link use Unicode strings, and a missing value becomes empty text. A stored missing value and a proposed empty string therefore compare equal, so nothing is written and no history is recorded for that field.
 4. Date and Datetime parse truthy inputs and otherwise use the first day of year one at midnight where applicable. Time compares elapsed time including microseconds, with false input at midnight and parsing failures returning null. Other values pass through.
 
 **Formula**
 
 Retain a field when its two normalized values differ.
 
-**Evidence** [change_log_utils.py L131–162](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L131-L162) `update_docs`; [data.py L1062–1108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1062-L1108) `cast`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [data.py L1213–1239](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1213-L1239) `cstr`; [data.py L202–218](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L202-L218) `get_timedelta`
+**Evidence** [change_log_utils.py L131–162](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L131-L162) `update_docs`; [data.py L1062–1108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1062-L1108) `cast`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [data.py L1213–1239](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1213-L1239) `cstr`; [data.py L202–218](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L202-L218) `get_timedelta`; [data.py L2956–2965](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2956-L2965) `as_unicode`
 
 **Tests cited** `TestUpdateDocs.test_updates_documents_and_records_a_version_each`, `TestUpdateDocs.test_writes_nothing_where_the_value_already_matches`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1141,6 +1151,8 @@ Compare the union of old and new keys, restricting it to supplied label keys onl
 
 **Evidence** [change_log_utils.py L176–261](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L176-L261) `create_change_log_comment`; [data.py L675–679](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L675-L679) `get_date_str`; [e_waybill.py L448–456](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L448-L456) `update_vehicle_info`; [e_waybill.py L475–493](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L475-L493) `update_vehicle_info`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-056"></a>
@@ -1228,6 +1240,8 @@ Run audit fixtures first including [I-REST-006](/kb/rules/i-rest-1/#i-rest-006),
 - There is no compensating cleanup in this hook.
 
 **Evidence** [hooks.py L29–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L29-L37) `<module>`; [install.py L1–12](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L1-L12) `<module>`; [install.py L58–83](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L58-L83) `after_install`; [setup.py L16–18](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/audit_trail/setup.py#L16-L18) `setup_fixtures`; [setup.py L4–12](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/setup.py#L4-L12) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1621,6 +1635,8 @@ After saving Company, skip if no permanent address was returned. Otherwise appen
 
 **Evidence** [setup_wizard.py L87–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L87-L92) `setup_company_taxes`; [setup_wizard.py L107–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L107-L120) `create_address`; [gstin_info.py L105–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L105-L111) `_get_gstin_info`; [gstin_info.py L147–159](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L147-L159) `_get_address`; [gstin_info.py L44–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L44-L47) `<module>`; [gstin_info.py L162–214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L162-L214) `_extract_address_lines`; [__init__.py L973–989](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L973-L989) `<module>`; [__init__.py L13–13](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L13-L13) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-079"></a>
@@ -1942,6 +1958,8 @@ Days used = next fiscal start minus available-for-use date. First-year rate = or
 
 **Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-094"></a>
@@ -1989,6 +2007,8 @@ Annual amount = basis × (applicable percentage / 100) × applicable leap factor
 **Evidence** [asset_depreciation_schedule.py L32–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L32-L45) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L68–82](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L68-L82) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L113–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L113-L113) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L116–117](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L116-L117) `is_leap_year`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
 
 **Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year`, `TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2298,6 +2318,8 @@ Fetch only distinct referenced names per supported type. Merge the event, then t
 
 **Tests cited** `TestTaxWithholdingDetailsIndia.test_additional_column_and_data_in_row`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-109"></a>
@@ -2353,6 +2375,8 @@ For `Premature EPF Withdrawal` use section `392(7) - 1004` with one category per
 - [I-REST-083](/kb/rules/i-rest-1/#i-rest-083) retains these rows through the stated end date. [I-REST-084](/kb/rules/i-rest-1/#i-rest-084) through [I-REST-086](/kb/rules/i-rest-1/#i-rest-086) govern existing categories.
 
 **Evidence** [company.py L102–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L102-L126) `get_tds_category_details`; [company.py L129–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L129-L139) `get_prospective_tds_rates`; [tds_details.json L2–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L2-L19) `<module>`; [tds_details.json L20–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L20-L37) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2497,5 +2521,7 @@ For `Business Trust - Dividend` use section `393(1) [Table: Sl. No. 4(ii)] - 101
 - [I-REST-083](/kb/rules/i-rest-1/#i-rest-083) retains these rows through the stated end date. [I-REST-084](/kb/rules/i-rest-1/#i-rest-084) through [I-REST-086](/kb/rules/i-rest-1/#i-rest-086) govern existing categories.
 
 **Evidence** [company.py L102–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L102-L126) `get_tds_category_details`; [company.py L129–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L129-L139) `get_prospective_tds_rates`; [tds_details.json L488–505](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L488-L505) `<module>`; [tds_details.json L506–523](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L506-L523) `<module>`; [tds_details.json L524–541](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L524-L541) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

@@ -177,6 +177,8 @@ per = round(numerator / denominator * 100, 2)
 
 **Evidence** [subcontracting_inward_order.py L103–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L103-L137) `SubcontractingInwardOrder.update_status`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-132"></a>
@@ -570,6 +572,8 @@ A purchase order is mandatory; when missing, the three row tables are cleared an
 
 **Evidence** [subcontracting_order.py L181–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L181-L207) `SubcontractingOrder.validate_purchase_order_for_subcontracting`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-159"></a>
@@ -639,6 +643,8 @@ When a supplier warehouse is set, no supplied row may use it as `reserve_warehou
 - Reserve warehouse equals supplier warehouse.
 
 **Evidence** [subcontracting_order.py L272–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L272-L277) `SubcontractingOrder.validate_supplied_items`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -728,6 +734,8 @@ For each distinct item and warehouse among the lines (optionally only given rows
 
 **Evidence** [subcontracting_order.py L325–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L325-L336) `SubcontractingOrder.update_ordered_qty_for_subcontracting`; [subcontracting_controller.py L1755–1756](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1755-L1756) `<module>`; [stock_balance.py L184–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L184-L199) `get_ordered_qty`; [stock_balance.py L230–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L230-L255) `get_subcontracting_order_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-169"></a>
@@ -739,6 +747,8 @@ For each distinct item and warehouse among the lines (optionally only given rows
 For each supplied row (optionally only those whose `reference_name` is a given line) with a raw material, the bin at `reserve_warehouse` recomputes its subcontracting reserved quantity. The bin sums, per submitted order that is not Closed and has `per_received` below 100, the total `required_qty` less total `total_supplied_qty` of supplied rows for this item and `reserve_warehouse`, floors each order at zero, stores the total as `reserved_qty_for_sub_contract` and recomputes `projected_qty`.
 
 **Evidence** [subcontracting_order.py L338–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L338-L345) `SubcontractingOrder.update_reserved_qty_for_subcontracting`; [bin.py L174–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L174-L205) `Bin.update_reserved_qty_for_sub_contracting`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1237,6 +1247,8 @@ For each receipt line that names a `subcontracting_order_item` or a `purchase_or
 
 **Evidence** [subcontracting_receipt.py L271–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L271-L287) `SubcontractingReceipt.validate_with_previous_doc`; [transaction_base.py L149–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L149-L155) `TransactionBase.compare_prev_doc_values`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-204"></a>
@@ -1354,6 +1366,8 @@ On submit and cancel of a receipt, every line with a `job_card` makes that Job C
 
 **Evidence** [subcontracting_receipt.py L377–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L377-L381) `SubcontractingReceipt.update_job_card`; [job_card.py L328–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L328-L350) `JobCard.set_manufactured_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-212"></a>
@@ -1423,6 +1437,8 @@ Except secondary rows, a line cannot have both `qty` and `rejected_qty` empty.
 
 **Evidence** [subcontracting_receipt.py L427–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L427-L438) `SubcontractingReceipt.validate_items_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-subcon-216"></a>
@@ -1434,6 +1450,8 @@ Except secondary rows, a line cannot have both `qty` and `rejected_qty` empty.
 A line without `bom` takes it from the original receipt row for returns, otherwise from its subcontracting order line.
 
 **Evidence** [subcontracting_receipt.py L440–456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L440-L456) `SubcontractingReceipt.set_items_bom`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1474,6 +1492,8 @@ With a company, lines without a cost centre take the company `cost_center`.
 During validation, each supplied raw material row without `expense_account` takes the first non-empty of: the `expense_account` in the raw material item's company default row, that of its item group's company default row, that of its brand's company default row, and the company `default_expense_account`.
 
 **Evidence** [subcontracting_receipt.py L499–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L499-L513) `SubcontractingReceipt.set_supplied_items_expense_account`; [get_item_details.py L1199–1204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1199-L1204) `get_default_expense_account`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1696,6 +1716,8 @@ qty = round(round((B + R) * u) - round(B * u)), with B quantity handled before, 
 For a BOM secondary entry the per unit quantity is `stock_qty` divided by the BOM `quantity`. `received_qty` is the rounded quantity on that basis, the good quantity is the rounded quantity on the basis net of `process_loss_qty` per unit, and the row `process_loss_qty` is their difference. The row `qty` is set to `received_qty` for percentage valued entries and to the finished good row `qty` times the per unit quantity for `Valuation Rate` and `Manual` entries (the later amount calculation replaces it with received less loss). The row records the item, its type and valuation type, the BOM entry (`bom_secondary_item`), the finished good row (`reference_name`), `conversion_factor` 1, zero material, service, additional and secondary cost per unit, the rate, an `amount` of good quantity times rate, the warehouse chosen by the caller and the header `rejected_warehouse`. On a return whose good quantity is zero the rate is set to 0 without any price lookup.
 
 **Evidence** [subcontracting_receipt.py L775–813](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L775-L813) `SubcontractingReceipt.append_secondary_item`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

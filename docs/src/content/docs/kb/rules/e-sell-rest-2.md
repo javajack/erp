@@ -33,6 +33,8 @@ The report resolves the customer's selling price list the way a transaction does
 
 **Evidence** [customer_wise_item_price.py L102–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L102-L108) `get_customer_details`; [party.py L158–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L158-L167) `_get_party_details`; [party.py L453–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L453-L481) `set_price_list`; [party.py L417–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L417-L428) `get_default_price_list`; [party.py L441–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L441-L448) `get_usable_price_list`; [__init__.py L20–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L20-L26) `get_default_company`; [party.py L190–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L190-L190) `_get_party_details`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-122"></a>
@@ -50,6 +52,8 @@ The item query selects items that are sales items (`is_sales_item`) and not `dis
 **Evidence** [customer_wise_item_price.py L111–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L111-L124) `get_selling_items`; [company_restriction.py L84–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L84-L97) `get_allowed_masters_condition`; [company_restriction.py L111–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L111-L123) `get_restriction_criterion`
 
 **Tests cited** `TestCustomerWiseItemPrice.test_item_filter_scopes_to_single_item`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -373,6 +377,8 @@ The chart adds up the company-currency amount of the report rows per item code, 
 
 **Tests cited** `TestItemWiseSalesHistory.test_chart_aggregates_amount_per_item`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-141"></a>
@@ -396,6 +402,8 @@ The Lost Quotations report lower-cases the `timespan` text and turns it into a f
 - The boundaries of each time span are computed by a framework helper outside the repository.
 
 **Evidence** [lost_quotations.py L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/lost_quotations/lost_quotations.py#L13-L20) `execute`; [lost_quotations.py L23–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/lost_quotations/lost_quotations.py#L23-L64) `get_columns`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -626,6 +634,8 @@ A bar chart of payment amount and paid amount per payment term is produced only 
 
 **Evidence** [payment_terms_status_for_sales_order.py L274–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py#L274-L292) `prepare_chart`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-154"></a>
@@ -804,7 +814,7 @@ pending = ordered - requested - delivered
 
 `report` · trigger `report:Quotation Trends` · applies to Quotation · confidence high
 
-The Quotation Trends report builds its columns and rows with the shared trend engine for Quotation, adds a chart ([E-SELL-REST-166](/kb/rules/e-sell-rest-2/#e-sell-rest-166)) and returns no message. The engine fills a missing fiscal year with the one containing today and a missing company with the user's default, requires fiscal year, based on, period and company, checks that the fiscal year exists, refuses equal based on and group by, and appends a total row. Submitted quotations of the company dated inside the fiscal year are aggregated from their item lines; no quotation status is excluded here. The engine's details are stated by [E-CTL-MISC-114](/kb/rules/e-ctl-misc-1/#e-ctl-misc-114) to [E-CTL-MISC-147](/kb/rules/e-ctl-misc-2/#e-ctl-misc-147).
+The Quotation Trends report builds its columns and rows with the shared trend engine for Quotation, adds a chart ([E-SELL-REST-166](/kb/rules/e-sell-rest-2/#e-sell-rest-166)) and returns no message. The engine fills a missing fiscal year with the one containing today and a missing company with the user's default, requires fiscal year, based on, period and company, checks that the fiscal year exists, refuses equal based on and group by, and appends a total row. Submitted quotations of the company dated inside the fiscal year are aggregated from their item lines; no quotation status is excluded here. The user's record permission condition on Quotation and an optional item code filter are applied, and with based on Project, rows whose project is empty are left out. The engine's details are stated by [E-CTL-MISC-114](/kb/rules/e-ctl-misc-1/#e-ctl-misc-114) to [E-CTL-MISC-147](/kb/rules/e-ctl-misc-2/#e-ctl-misc-147).
 
 **Refused when**
 
@@ -812,7 +822,7 @@ The Quotation Trends report builds its columns and rows with the shared trend en
 - The fiscal year does not exist.
 - Based on and group by are the same.
 
-**Evidence** [quotation_trends.py L9–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/quotation_trends/quotation_trends.py#L9-L18) `execute`; [trends.py L62–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L62-L75) `validate_filters`; [trends.py L228–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L228-L243) `get_data`; [trends.py L105–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L105-L113) `get_conditions`; [trends.py L131–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L131-L137) `get_base_query`
+**Evidence** [quotation_trends.py L9–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/quotation_trends/quotation_trends.py#L9-L18) `execute`; [trends.py L62–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L62-L75) `validate_filters`; [trends.py L228–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L228-L243) `get_data`; [trends.py L105–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L105-L124) `get_conditions`; [trends.py L131–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L131-L137) `get_base_query`
 
 **Tests cited** `TestQuotationTrends.test_yearly_item_amount_and_total`, `TestQuotationTrends.test_monthly_lands_in_june_bucket`
 
@@ -824,7 +834,7 @@ The Quotation Trends report builds its columns and rows with the shared trend en
 
 `report` · trigger `report:Sales Order Trends` · applies to Sales Order · confidence high
 
-The Sales Order Trends report builds its columns and rows with the shared trend engine for Sales Order, adds a chart ([E-SELL-REST-167](/kb/rules/e-sell-rest-2/#e-sell-rest-167)) and returns no message. Item lines of submitted (`docstatus` 1) orders of the selected company whose `transaction_date` lies in the fiscal year are aggregated. Orders in status Closed are left out unless `include_closed_orders` is set, and no other status is excluded. The user's record permission condition on Sales Order and an optional item code filter are applied. Filter defaults, checks, grouping and totals are as for [E-SELL-REST-164](/kb/rules/e-sell-rest-2/#e-sell-rest-164) (engine rules [E-CTL-MISC-114](/kb/rules/e-ctl-misc-1/#e-ctl-misc-114) to [E-CTL-MISC-147](/kb/rules/e-ctl-misc-2/#e-ctl-misc-147)).
+The Sales Order Trends report builds its columns and rows with the shared trend engine for Sales Order, adds a chart ([E-SELL-REST-167](/kb/rules/e-sell-rest-2/#e-sell-rest-167)) and returns no message. Item lines of submitted (`docstatus` 1) orders of the selected company whose `transaction_date` lies in the fiscal year are aggregated. Orders in status Closed are left out unless `include_closed_orders` is set, and no other status is excluded. With based on Project, orders whose project is empty are left out. The user's record permission condition on Sales Order and an optional item code filter are applied. Filter defaults, checks, grouping and totals are as for [E-SELL-REST-164](/kb/rules/e-sell-rest-2/#e-sell-rest-164) (engine rules [E-CTL-MISC-114](/kb/rules/e-ctl-misc-1/#e-ctl-misc-114) to [E-CTL-MISC-147](/kb/rules/e-ctl-misc-2/#e-ctl-misc-147)).
 
 **Evidence** [sales_order_trends.py L10–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_order_trends/sales_order_trends.py#L10-L18) `execute`; [trends.py L107–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L107-L113) `get_conditions`; [trends.py L131–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L131-L137) `get_base_query`; [trends.py L115–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L115-L124) `get_conditions`; [trends.py L96–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L96-L102) `get_trans_date`
 
@@ -926,6 +936,8 @@ The company filter is always turned into a list that starts with the selected co
 
 **Evidence** [sales_analytics.py L86–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.py#L86-L102) `Analytics.update_company_list_for_parent_company`; [sales_analytics.py L481–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.py#L481-L481) `Analytics.get_period`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-172"></a>
@@ -937,6 +949,8 @@ The company filter is always turned into a list that starts with the selected co
 A run computes the company list, the columns, the data, the entity filter and the chart, in that order, and returns a flag that suppresses the automatic total row for the tree types Supplier Group, Item Group, Customer Group, Territory and Order Type. For the other trees (Customer, Supplier, Item, Project) the report definition has the automatic total row enabled, so the framework adds one when there are rows.
 
 **Evidence** [sales_analytics.py L104–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.py#L104-L123) `Analytics.run`; [sales_analytics.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.json#L2-L2) `<module>`; [query_report.py L181–184](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L181-L184) `generate_report_result`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1031,6 +1045,8 @@ For Payment Entry the payment reader is used. Otherwise permission-filtered docu
 **Evidence** [sales_analytics.py L243–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.py#L243-L269) `Analytics.get_sales_transactions_based_on_customers_or_suppliers`
 
 **Tests cited** `TestSalesAnalytics.test_customer_entity_filter`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1388,6 +1404,8 @@ For the orders in the result, the delivery time of a line is the number of secon
 
 **Evidence** [sales_order_analysis.py L149–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_order_analysis/sales_order_analysis.py#L149-L197) `get_so_elapsed_time`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-200"></a>
@@ -1724,7 +1742,7 @@ All item groups are read from the deepest up, and each parent collects the leaf 
 
 `calculation` · trigger `called-by:item_group_wise_sales_target_variance.get_data` · applies to Sales Order, Delivery Note, Sales Invoice, POS Invoice, Sales Team · confidence high
 
-Lines of submitted documents of the chosen type dated within the fiscal year, of the chosen company if any, and permitted to the user, are read with item group, date, stock quantity and company-currency net amount. For Sales Person the lines are joined to the sales team of the document and both figures are multiplied by the allocated percentage over 100; for Territory and Sales Partner the header field is used unscaled.
+Lines of submitted documents of the chosen type dated within the fiscal year, of the chosen company if any, and permitted to the user, are read only where their sales person, territory or sales partner is one of the achieving masters in the list passed in (the union of the masters that count for any target holder, [E-SELL-REST-214](/kb/rules/e-sell-rest-2/#e-sell-rest-214)), with their item group, date, stock quantity and company-currency net amount. For Sales Person the lines are joined to the sales team of the document and both figures are multiplied by the allocated percentage over 100; for Territory and Sales Partner the header field is used unscaled.
 
 **Edge cases**
 
@@ -1736,9 +1754,11 @@ Lines of submitted documents of the chosen type dated within the fiscal year, of
 
 for Sales Person: quantity = stock_qty * allocated_percentage / 100; amount = base_net_amount * allocated_percentage / 100
 
-**Evidence** [item_group_wise_sales_target_variance.py L238–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py#L238-L283) `get_actual_data`
+**Evidence** [item_group_wise_sales_target_variance.py L238–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py#L238-L283) `get_actual_data`; [item_group_wise_sales_target_variance.py L58–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py#L58-L62) `get_data`; [item_group_wise_sales_target_variance.py L76–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py#L76-L86) `get_sales_user_map`
 
 **Tests cited** `TestSalesPersonTargetVarianceBasedOnItemGroup.test_sales_team_scoped_to_report_doctype`, `TestSalesPersonTargetVarianceBasedOnItemGroup.test_company_filter_excludes_other_company_sales`, `TestTerritoryTargetVarianceBasedOnItemGroup.test_achieved_respects_user_permissions`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -2024,6 +2044,8 @@ The report shows territory, opportunity, quotation, order and billing amounts. T
 
 **Evidence** [territory_wise_sales.py L13–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/territory_wise_sales/territory_wise_sales.py#L13-L17) `execute`; [territory_wise_sales.py L20–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/territory_wise_sales/territory_wise_sales.py#L20-L63) `get_columns`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-237"></a>
@@ -2044,6 +2066,8 @@ Opportunities are read, then the quotations of the surviving opportunities, the 
 **Evidence** [territory_wise_sales.py L66–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/territory_wise_sales/territory_wise_sales.py#L66-L125) `get_data`
 
 **Tests cited** `TestTerritoryWiseSales.test_opportunity_amount_grouped_by_territory`, `TestTerritoryWiseSales.test_quotation_amount_flows_from_opportunity`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

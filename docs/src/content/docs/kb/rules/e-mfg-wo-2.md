@@ -108,9 +108,11 @@ Scheduling starts with the required minutes of the card and repeats until none r
 
 `calculation` · trigger `called-by:capacity planning` · applies to Job Card, Workstation · confidence high
 
-The proposed start is checked for overlap and then moved to working time; both repeat until the working time step no longer moves it.
+The planned start of a row is settled in passes. Each pass notes the current `planned_start_time`, runs the overlap check for the workstation, which may move the start, and then aligns the start to working time. The passes repeat until a whole pass leaves the start equal to the value noted before both steps, so a move made by the overlap check alone also causes another pass. The result of the last working time alignment (`align_start_to_working_time`, the end of the slot) is returned.
 
 **Evidence** [job_card.py L808–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L808-L821) `JobCard.place_row_start`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -385,6 +387,8 @@ For a required inspection: if it is not submitted, the card is refused when `act
 
 **Evidence** [job_card.py L1123–1185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1123-L1185) `JobCard.validate_inspection`; [stock_settings.json L133–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L133-L137) `<module>`; [stock_settings.json L269–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L269-L274) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-146"></a>
@@ -478,6 +482,8 @@ total_completed_qty + process_loss_qty + pending_qty = for_quantity
 
 **Evidence** [job_card.py L1236–1259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1236-L1259) `JobCard.validate_time_logs_present`; [job_card.py L1219–1221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1219-L1221) `JobCard`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-151"></a>
@@ -493,6 +499,8 @@ When semi-finished goods are not tracked and a tolerance is set, quantity refusa
 allowed = with_overproduction(processed_qty + for_quantity) - processed_qty
 
 **Evidence** [job_card.py L1261–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1261-L1273) `JobCard.get_overproduction_hint`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1159,7 +1167,7 @@ The completed quantity of an operation including the current card is the total c
 
 `calculation` · trigger `onload of a draft card` · applies to Job Card · confidence high
 
-When a draft Job Card is opened, the system computes how much more it may complete given the operations before it. There is no limit for corrective cards, cards without Work Order or sequence number, or cards with no earlier operation. Otherwise the smallest completed quantity of the earlier operations (their manufactured quantity when semi finished goods are tracked) is taken, less what this operation has used, rounded to the precision of `total_completed_qty`. With tracking, used is the submitted completed total plus this card's completed quantity; without it, used also includes the submitted cards' process loss. The completion dialog proposes no more than this value, floored at zero.
+When a draft Job Card is opened, the system computes how much more it may complete given the operations before it. There is no limit for corrective cards, cards without Work Order or sequence number, or cards with no earlier operation. Otherwise the smallest completed quantity of the earlier operations (when semi finished goods are tracked, their manufactured quantity, after it has been converted into the units of the current operation as described in [E-MFG-WO-183](/kb/rules/e-mfg-wo-2/#e-mfg-wo-183), so that operations with different output quantities are compared in the same unit) is taken, less what this operation has used, rounded to the precision of `total_completed_qty`. With tracking, used is the submitted completed total plus this card's completed quantity; without it, used also includes the submitted cards' process loss. The completion dialog proposes no more than this value, floored at zero.
 
 **Edge cases**
 
@@ -1173,6 +1181,8 @@ without tracking: max = min(previous completed_qty) - (submitted completed + sub
 **Evidence** [job_card.py L2044–2060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2044-L2060) `JobCard.get_max_completable_qty`; [job_card.py L2062–2065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2062-L2065) `JobCard.get_operation_input_qty`; [job_card.py L163–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L163-L164) `JobCard.onload`; [job_card.js L1157–1164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1157-L1164) `<module>`
 
 **Tests cited** `TestJobCard.test_max_completable_qty_excludes_process_loss_of_operation`, `TestJobCard.test_completion_qty_capped_by_previous_operation`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1508,6 +1518,8 @@ allowed when round(for) &lt; round(sum) &lt;= round(for * (1 + percentage / 100)
 
 **Tests cited** `TestJobCard.test_completion_qty_split_must_add_up`, `TestJobCard.test_completion_within_overproduction_keeps_qty_to_manufacture`, `TestJobCard.test_overproduction_is_blocked_with_pending_qty`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-203"></a>
@@ -1786,6 +1798,8 @@ Before counting how many workstation slots are taken, time logs are merged per j
 **Evidence** [job_card.py L2609–2618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2609-L2618) `merge_time_logs_per_job_card`; [job_card.py L663–671](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L663-L671) `JobCard.has_overlap`
 
 **Tests cited** `TestJobCard.test_two_operators_on_one_card_take_one_workstation_slot`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

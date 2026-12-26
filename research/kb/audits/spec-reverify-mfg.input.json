@@ -1,0 +1,1544 @@
+{
+ "items": [
+  {
+   "id": "MFG-R-001",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-006",
+    "E-MFG-BOM-PLAN-191",
+    "E-MFG-BOM-PLAN-198",
+    "E-MFG-BOM-PLAN-072"
+   ]
+  },
+  {
+   "id": "MFG-R-002",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-016",
+    "E-MFG-BOM-PLAN-178",
+    "E-MFG-BOM-PLAN-091",
+    "E-MFG-BOM-PLAN-193",
+    "E-MFG-BOM-PLAN-152",
+    "E-MFG-BOM-PLAN-195",
+    "E-MFG-BOM-PLAN-175"
+   ]
+  },
+  {
+   "id": "MFG-R-003",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-025"
+   ]
+  },
+  {
+   "id": "MFG-R-004",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-020",
+    "E-MFG-BOM-PLAN-232",
+    "E-MFG-BOM-PLAN-174",
+    "E-MFG-BOM-PLAN-229",
+    "E-MFG-BOM-PLAN-077"
+   ]
+  },
+  {
+   "id": "MFG-R-005",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-155",
+    "E-MFG-BOM-PLAN-202"
+   ]
+  },
+  {
+   "id": "MFG-R-006",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-153",
+    "E-MFG-BOM-PLAN-191",
+    "E-MFG-BOM-PLAN-195",
+    "E-MFG-BOM-PLAN-198",
+    "E-MFG-BOM-PLAN-226",
+    "E-MFG-BOM-PLAN-249"
+   ]
+  },
+  {
+   "id": "MFG-R-007",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-200"
+   ]
+  },
+  {
+   "id": "MFG-R-008",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-187",
+    "E-MFG-BOM-PLAN-188",
+    "E-MFG-BOM-PLAN-166",
+    "E-MFG-BOM-PLAN-227"
+   ]
+  },
+  {
+   "id": "MFG-R-009",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-002",
+    "E-MFG-BOM-PLAN-080",
+    "E-MFG-BOM-PLAN-148",
+    "E-MFG-BOM-PLAN-149",
+    "E-MFG-BOM-PLAN-150"
+   ]
+  },
+  {
+   "id": "MFG-R-010",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-083"
+   ]
+  },
+  {
+   "id": "MFG-R-011",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-223",
+    "E-MFG-BOM-PLAN-224",
+    "E-MFG-BOM-PLAN-225"
+   ]
+  },
+  {
+   "id": "MFG-R-012",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-145",
+    "E-MFG-BOM-PLAN-146"
+   ]
+  },
+  {
+   "id": "MFG-R-013",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-180",
+    "E-MFG-BOM-PLAN-219",
+    "E-MFG-BOM-PLAN-236",
+    "E-MFG-BOM-PLAN-237",
+    "E-MFG-BOM-PLAN-239",
+    "E-MFG-BOM-PLAN-240",
+    "E-MFG-BOM-PLAN-005"
+   ]
+  },
+  {
+   "id": "MFG-R-014",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-192",
+    "E-MFG-BOM-PLAN-196",
+    "E-MFG-BOM-PLAN-197"
+   ]
+  },
+  {
+   "id": "MFG-R-015",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-210",
+    "E-MFG-BOM-PLAN-212",
+    "E-MFG-BOM-PLAN-214",
+    "E-MFG-BOM-PLAN-213"
+   ]
+  },
+  {
+   "id": "MFG-R-016",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-168",
+    "E-MFG-BOM-PLAN-218",
+    "E-MFG-BOM-PLAN-219",
+    "E-MFG-BOM-PLAN-285",
+    "E-MFG-BOM-PLAN-170"
+   ]
+  },
+  {
+   "id": "MFG-R-017",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-095",
+    "E-MFG-BOM-PLAN-097",
+    "E-MFG-BOM-PLAN-209",
+    "E-MFG-BOM-PLAN-216"
+   ]
+  },
+  {
+   "id": "MFG-R-018",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-233",
+    "E-MFG-BOM-PLAN-234"
+   ]
+  },
+  {
+   "id": "MFG-R-019",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-183",
+    "E-MFG-BOM-PLAN-184"
+   ]
+  },
+  {
+   "id": "MFG-R-020",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-396",
+    "E-MFG-BOM-PLAN-408"
+   ]
+  },
+  {
+   "id": "MFG-R-021",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-042",
+    "E-MFG-BOM-PLAN-388"
+   ]
+  },
+  {
+   "id": "MFG-R-022",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-031",
+    "E-MFG-BOM-PLAN-032",
+    "E-MFG-BOM-PLAN-034",
+    "E-MFG-BOM-PLAN-293"
+   ]
+  },
+  {
+   "id": "MFG-R-023",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-302",
+    "E-MFG-BOM-PLAN-304",
+    "E-MFG-BOM-PLAN-305",
+    "E-MFG-BOM-PLAN-325",
+    "E-MFG-BOM-PLAN-326",
+    "E-MFG-BOM-PLAN-353",
+    "E-MFG-BOM-PLAN-332"
+   ]
+  },
+  {
+   "id": "MFG-R-024",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-317",
+    "E-MFG-BOM-PLAN-123"
+   ]
+  },
+  {
+   "id": "MFG-R-025",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-319",
+    "E-MFG-BOM-PLAN-323",
+    "E-MFG-BOM-PLAN-348"
+   ]
+  },
+  {
+   "id": "MFG-R-026",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-313"
+   ]
+  },
+  {
+   "id": "MFG-R-027",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-370",
+    "E-MFG-BOM-PLAN-371",
+    "E-MFG-BOM-PLAN-374",
+    "E-MFG-BOM-PLAN-378"
+   ]
+  },
+  {
+   "id": "MFG-R-028",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-066",
+    "E-MFG-BOM-PLAN-649"
+   ]
+  },
+  {
+   "id": "MFG-R-029",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-425",
+    "E-MFG-BOM-PLAN-651",
+    "E-MFG-BOM-PLAN-652",
+    "E-MFG-BOM-PLAN-430",
+    "E-MFG-BOM-PLAN-431"
+   ]
+  },
+  {
+   "id": "MFG-R-030",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-424",
+    "E-MFG-BOM-PLAN-433",
+    "E-MFG-BOM-PLAN-443",
+    "E-MFG-BOM-PLAN-444",
+    "E-MFG-BOM-PLAN-445"
+   ]
+  },
+  {
+   "id": "MFG-R-031",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-062",
+    "E-MFG-BOM-PLAN-474",
+    "E-MFG-BOM-PLAN-476",
+    "E-MFG-BOM-PLAN-477",
+    "E-MFG-BOM-PLAN-478",
+    "E-MFG-BOM-PLAN-479",
+    "E-MFG-BOM-PLAN-480"
+   ]
+  },
+  {
+   "id": "MFG-R-032",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-462"
+   ]
+  },
+  {
+   "id": "MFG-R-033",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-486",
+    "E-MFG-BOM-PLAN-487",
+    "E-MFG-BOM-PLAN-491"
+   ]
+  },
+  {
+   "id": "MFG-R-034",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-530",
+    "E-MFG-BOM-PLAN-532"
+   ]
+  },
+  {
+   "id": "MFG-R-035",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-591"
+   ]
+  },
+  {
+   "id": "MFG-R-036",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-570"
+   ]
+  },
+  {
+   "id": "MFG-R-039",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-538"
+   ]
+  },
+  {
+   "id": "MFG-R-040",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-520",
+    "E-MFG-BOM-PLAN-510"
+   ]
+  },
+  {
+   "id": "MFG-R-045",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-640"
+   ]
+  },
+  {
+   "id": "MFG-R-047",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-631",
+    "E-MFG-BOM-PLAN-634",
+    "E-MFG-BOM-PLAN-636"
+   ]
+  },
+  {
+   "id": "MFG-R-048",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-497",
+    "E-MFG-BOM-PLAN-500"
+   ]
+  },
+  {
+   "id": "MFG-R-049",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-001",
+    "E-MFG-WO-005",
+    "E-MFG-WO-013"
+   ]
+  },
+  {
+   "id": "MFG-R-050",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-411",
+    "E-MFG-WO-412"
+   ]
+  },
+  {
+   "id": "MFG-R-051",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-357",
+    "E-MFG-WO-358",
+    "E-MFG-WO-413",
+    "E-MFG-WO-361"
+   ]
+  },
+  {
+   "id": "MFG-R-052",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-337",
+    "E-MFG-WO-339",
+    "E-MFG-WO-341",
+    "E-MFG-WO-267"
+   ]
+  },
+  {
+   "id": "MFG-R-053",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-255"
+   ]
+  },
+  {
+   "id": "MFG-R-054",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-272",
+    "E-MFG-WO-285",
+    "E-MFG-WO-434",
+    "E-MFG-WO-435"
+   ]
+  },
+  {
+   "id": "MFG-R-055",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-250"
+   ]
+  },
+  {
+   "id": "MFG-R-056",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-288",
+    "E-MFG-WO-290",
+    "E-MFG-WO-291",
+    "E-MFG-WO-293",
+    "E-MFG-WO-437"
+   ]
+  },
+  {
+   "id": "MFG-R-057",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-460",
+    "E-MFG-WO-463"
+   ]
+  },
+  {
+   "id": "MFG-R-058",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-310"
+   ]
+  },
+  {
+   "id": "MFG-R-060",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-418",
+    "E-MFG-WO-452",
+    "E-MFG-WO-453",
+    "E-MFG-WO-464",
+    "E-MFG-WO-465"
+   ]
+  },
+  {
+   "id": "MFG-R-061",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-372",
+    "E-MFG-WO-427"
+   ]
+  },
+  {
+   "id": "MFG-R-062",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-364",
+    "E-MFG-WO-373",
+    "E-MFG-WO-374",
+    "E-MFG-WO-375",
+    "E-MFG-WO-401",
+    "E-MFG-WO-402"
+   ]
+  },
+  {
+   "id": "MFG-R-063",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-229",
+    "E-MFG-WO-466"
+   ]
+  },
+  {
+   "id": "MFG-R-064",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-313",
+    "E-MFG-WO-370",
+    "E-MFG-WO-375",
+    "E-MFG-WO-376",
+    "E-MFG-WO-377",
+    "E-MFG-WO-378",
+    "E-MFG-WO-386",
+    "E-MFG-WO-387",
+    "E-MFG-WO-388",
+    "E-MFG-WO-389",
+    "E-MFG-WO-390",
+    "E-MFG-WO-399",
+    "E-MFG-WO-404"
+   ]
+  },
+  {
+   "id": "MFG-R-065",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-208",
+    "E-MFG-WO-418",
+    "E-MFG-WO-419"
+   ]
+  },
+  {
+   "id": "MFG-R-066",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-420"
+   ]
+  },
+  {
+   "id": "MFG-R-067",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-380",
+    "E-MFG-WO-383",
+    "E-MFG-WO-385"
+   ]
+  },
+  {
+   "id": "MFG-R-068",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-440",
+    "E-MFG-WO-441",
+    "E-MFG-WO-446",
+    "E-MFG-WO-449",
+    "E-MFG-WO-450",
+    "E-MFG-WO-107"
+   ]
+  },
+  {
+   "id": "MFG-R-069",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-136",
+    "E-MFG-WO-138",
+    "E-MFG-WO-139",
+    "E-MFG-WO-140"
+   ]
+  },
+  {
+   "id": "MFG-R-070",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-125",
+    "E-MFG-WO-128",
+    "E-MFG-WO-129",
+    "E-MFG-WO-130",
+    "E-MFG-WO-131",
+    "E-MFG-WO-326",
+    "E-MFG-WO-327"
+   ]
+  },
+  {
+   "id": "MFG-R-071",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-177",
+    "E-MFG-WO-195",
+    "E-MFG-WO-197",
+    "E-MFG-WO-198",
+    "E-MFG-WO-119",
+    "E-MFG-WO-215"
+   ]
+  },
+  {
+   "id": "MFG-R-072",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-199",
+    "E-MFG-WO-200",
+    "E-MFG-WO-201",
+    "E-MFG-WO-203",
+    "E-MFG-WO-110"
+   ]
+  },
+  {
+   "id": "MFG-R-073",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-180",
+    "E-MFG-WO-181",
+    "E-MFG-WO-182",
+    "E-MFG-WO-183",
+    "E-MFG-WO-184",
+    "E-MFG-WO-185",
+    "E-MFG-WO-186",
+    "E-MFG-WO-187"
+   ]
+  },
+  {
+   "id": "MFG-R-074",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-144",
+    "E-MFG-WO-145",
+    "E-MFG-WO-146",
+    "E-MFG-WO-149",
+    "E-MFG-WO-150",
+    "E-MFG-WO-188"
+   ]
+  },
+  {
+   "id": "MFG-R-075",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-155",
+    "E-MFG-WO-156",
+    "E-MFG-WO-344",
+    "E-MFG-WO-345",
+    "E-MFG-WO-444",
+    "E-MFG-WO-445"
+   ]
+  },
+  {
+   "id": "MFG-R-076",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-302"
+   ]
+  },
+  {
+   "id": "MFG-R-077",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-106",
+    "E-MFG-WO-161",
+    "E-MFG-WO-162",
+    "E-MFG-WO-164",
+    "E-MFG-WO-165",
+    "E-MFG-WO-166",
+    "E-MFG-WO-167",
+    "E-MFG-WO-168",
+    "E-MFG-WO-220",
+    "E-MFG-WO-224",
+    "E-MFG-WO-225"
+   ]
+  },
+  {
+   "id": "MFG-R-078",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-207",
+    "E-MFG-WO-208",
+    "E-MFG-WO-210",
+    "E-MFG-WO-262"
+   ]
+  },
+  {
+   "id": "MFG-R-079",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-230"
+   ]
+  },
+  {
+   "id": "MFG-R-080",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-212",
+    "E-MFG-WO-213"
+   ]
+  },
+  {
+   "id": "MFG-R-081",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-191",
+    "E-MFG-WO-231",
+    "E-MFG-WO-236",
+    "E-MFG-REST-192",
+    "E-MFG-REST-193",
+    "E-MFG-REST-194",
+    "E-MFG-WO-227"
+   ]
+  },
+  {
+   "id": "MFG-R-082",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-WO-281",
+    "E-MFG-WO-282"
+   ]
+  },
+  {
+   "id": "MFG-R-083",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-252",
+    "E-MFG-BOM-PLAN-253",
+    "E-MFG-BOM-PLAN-254",
+    "E-MFG-BOM-PLAN-255",
+    "E-MFG-BOM-PLAN-256",
+    "E-MFG-BOM-PLAN-257",
+    "E-MFG-BOM-PLAN-258",
+    "E-MFG-BOM-PLAN-259",
+    "E-MFG-BOM-PLAN-260",
+    "E-MFG-BOM-PLAN-261",
+    "E-MFG-BOM-PLAN-262",
+    "E-MFG-BOM-PLAN-263",
+    "E-MFG-BOM-PLAN-265",
+    "E-MFG-BOM-PLAN-266"
+   ]
+  },
+  {
+   "id": "MFG-R-085",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-BOM-PLAN-287",
+    "E-MFG-BOM-PLAN-288"
+   ]
+  },
+  {
+   "id": "MFG-R-087",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-176",
+    "E-MFG-REST-177"
+   ]
+  },
+  {
+   "id": "MFG-R-088",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-040",
+    "E-MFG-REST-183",
+    "E-MFG-REST-186",
+    "E-MFG-REST-187",
+    "E-MFG-REST-210",
+    "E-MFG-REST-212",
+    "E-MFG-REST-213",
+    "E-MFG-REST-184",
+    "E-MFG-REST-185"
+   ]
+  },
+  {
+   "id": "MFG-R-091",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-268",
+    "E-MFG-REST-269",
+    "E-MFG-REST-270",
+    "E-MFG-REST-271",
+    "E-MFG-REST-272",
+    "E-MFG-REST-310",
+    "E-MFG-REST-312",
+    "E-MFG-REST-311",
+    "E-MFG-REST-279"
+   ]
+  },
+  {
+   "id": "MFG-R-092",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-288",
+    "E-MFG-REST-291",
+    "E-MFG-REST-292",
+    "E-MFG-REST-293",
+    "E-MFG-REST-294",
+    "E-MFG-REST-295",
+    "E-MFG-REST-296",
+    "E-MFG-REST-297",
+    "E-MFG-REST-298",
+    "E-MFG-REST-320",
+    "E-MFG-REST-321",
+    "E-MFG-REST-273",
+    "E-MFG-REST-301",
+    "E-MFG-REST-290",
+    "E-MFG-REST-316",
+    "E-MFG-BOM-PLAN-443"
+   ]
+  },
+  {
+   "id": "MFG-R-093",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-323",
+    "E-MFG-REST-325",
+    "E-MFG-REST-326",
+    "E-MFG-REST-328",
+    "E-MFG-REST-329",
+    "E-MFG-REST-330"
+   ]
+  },
+  {
+   "id": "MFG-R-095",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-147",
+    "E-MFG-REST-148",
+    "E-MFG-REST-152",
+    "E-MFG-REST-153",
+    "E-MFG-REST-155",
+    "E-MFG-REST-156"
+   ]
+  },
+  {
+   "id": "MFG-R-096",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-108"
+   ]
+  },
+  {
+   "id": "MFG-R-097",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-118",
+    "E-SUBCON-119"
+   ]
+  },
+  {
+   "id": "MFG-R-098",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-158",
+    "E-SUBCON-159",
+    "E-SUBCON-171"
+   ]
+  },
+  {
+   "id": "MFG-R-099",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-166",
+    "E-SUBCON-167"
+   ]
+  },
+  {
+   "id": "MFG-R-100",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-168",
+    "E-SUBCON-169",
+    "E-SUBCON-172",
+    "E-SUBCON-174",
+    "E-SUBCON-175"
+   ]
+  },
+  {
+   "id": "MFG-R-101",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-071",
+    "E-SUBCON-073",
+    "E-SUBCON-179",
+    "E-SUBCON-180",
+    "E-SUBCON-182",
+    "E-SUBCON-183",
+    "E-SUBCON-072"
+   ]
+  },
+  {
+   "id": "MFG-R-102",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-189",
+    "E-SUBCON-198"
+   ]
+  },
+  {
+   "id": "MFG-R-103",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-200",
+    "E-SUBCON-221",
+    "E-SUBCON-271"
+   ]
+  },
+  {
+   "id": "MFG-R-104",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-260",
+    "E-SUBCON-243",
+    "E-SUBCON-247",
+    "E-SUBCON-250",
+    "E-SUBCON-264"
+   ]
+  },
+  {
+   "id": "MFG-R-105",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-222",
+    "E-SUBCON-229",
+    "E-SUBCON-232",
+    "E-SUBCON-237"
+   ]
+  },
+  {
+   "id": "MFG-R-106",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-226",
+    "E-SUBCON-262",
+    "E-SUBCON-263",
+    "E-SUBCON-266",
+    "E-SUBCON-283",
+    "E-SUBCON-284"
+   ]
+  },
+  {
+   "id": "MFG-R-107",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-204"
+   ]
+  },
+  {
+   "id": "MFG-R-108",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-274",
+    "E-SUBCON-277",
+    "E-SUBCON-279",
+    "E-SUBCON-280"
+   ]
+  },
+  {
+   "id": "MFG-R-109",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-281",
+    "E-SUBCON-285"
+   ]
+  },
+  {
+   "id": "MFG-R-110",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-004",
+    "E-SUBCON-121",
+    "E-SUBCON-122",
+    "E-SUBCON-124",
+    "E-SUBCON-126",
+    "E-SUBCON-127",
+    "E-SUBCON-128",
+    "E-SUBCON-093"
+   ]
+  },
+  {
+   "id": "MFG-R-111",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-135",
+    "E-SUBCON-136",
+    "E-SUBCON-137",
+    "E-SUBCON-139",
+    "E-SUBCON-142"
+   ]
+  },
+  {
+   "id": "MFG-R-112",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-147",
+    "E-SUBCON-148"
+   ]
+  },
+  {
+   "id": "MFG-R-113",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-SUBCON-131"
+   ]
+  },
+  {
+   "id": "MFG-R-114",
+   "file": "manufacturing.md",
+   "changed": [
+    "E-MFG-REST-333",
+    "E-MFG-REST-341",
+    "E-MFG-REST-222",
+    "E-MFG-REST-224",
+    "E-MFG-REST-231",
+    "E-MFG-REST-237",
+    "E-MFG-REST-238",
+    "E-MFG-REST-239",
+    "E-MFG-REST-246",
+    "E-MFG-REST-247",
+    "E-MFG-REST-249",
+    "E-MFG-REST-253",
+    "E-MFG-REST-254",
+    "E-MFG-REST-255",
+    "E-MFG-REST-256",
+    "E-MFG-REST-257",
+    "E-MFG-REST-258",
+    "E-MFG-REST-259",
+    "E-MFG-REST-260",
+    "E-MFG-REST-261",
+    "E-MFG-REST-262",
+    "E-MFG-REST-263",
+    "E-MFG-REST-264",
+    "E-MFG-REST-265",
+    "E-MFG-REST-266",
+    "E-MFG-REST-267",
+    "E-MFG-REST-332",
+    "E-MFG-REST-334",
+    "E-MFG-REST-335",
+    "E-MFG-REST-336",
+    "E-MFG-REST-337",
+    "E-MFG-REST-340",
+    "E-MFG-REST-343",
+    "E-MFG-REST-345",
+    "E-MFG-REST-100",
+    "E-MFG-REST-352",
+    "E-MFG-REST-355",
+    "E-MFG-REST-356",
+    "E-MFG-REST-358",
+    "E-MFG-REST-359",
+    "E-MFG-REST-366",
+    "E-MFG-REST-367",
+    "E-MFG-REST-103",
+    "E-MFG-REST-374",
+    "E-MFG-REST-375",
+    "E-MFG-REST-377",
+    "E-MFG-REST-378",
+    "E-MFG-REST-382",
+    "E-MFG-REST-386",
+    "E-SUBCON-295",
+    "E-SUBCON-103",
+    "E-SUBCON-299",
+    "E-MFG-BOM-PLAN-216",
+    "E-MFG-BOM-PLAN-237",
+    "E-MFG-BOM-PLAN-210",
+    "E-MFG-BOM-PLAN-212",
+    "E-MFG-BOM-PLAN-214",
+    "E-MFG-BOM-PLAN-285",
+    "E-MFG-BOM-PLAN-218",
+    "E-MFG-BOM-PLAN-219",
+    "E-MFG-BOM-PLAN-168",
+    "E-MFG-BOM-PLAN-209",
+    "E-MFG-BOM-PLAN-443",
+    "E-MFG-BOM-PLAN-444",
+    "E-MFG-BOM-PLAN-433",
+    "E-MFG-REST-316",
+    "E-MFG-BOM-PLAN-424",
+    "E-MFG-BOM-PLAN-445",
+    "E-MFG-WO-139",
+    "E-MFG-BOM-PLAN-260",
+    "E-MFG-WO-281",
+    "E-SUBCON-260",
+    "E-SUBCON-243",
+    "E-SUBCON-264",
+    "E-SUBCON-285",
+    "E-MFG-WO-326",
+    "E-MFG-REST-163",
+    "E-MFG-REST-201",
+    "E-MFG-WO-402",
+    "E-MFG-BOM-PLAN-486",
+    "E-MFG-WO-285",
+    "E-MFG-WO-107",
+    "E-MFG-WO-372",
+    "E-MFG-BOM-PLAN-637",
+    "E-MFG-BOM-PLAN-634",
+    "E-SUBCON-221",
+    "E-SUBCON-154",
+    "E-SUBCON-281",
+    "E-MFG-BOM-PLAN-557",
+    "E-MFG-REST-147",
+    "E-MFG-WO-427",
+    "E-MFG-WO-290",
+    "E-MFG-REST-156",
+    "E-MFG-WO-262",
+    "E-SUBCON-204",
+    "E-MFG-BOM-PLAN-402",
+    "E-MFG-BOM-PLAN-323",
+    "E-MFG-BOM-PLAN-388",
+    "E-MFG-BOM-PLAN-510",
+    "E-MFG-WO-230",
+    "E-MFG-BOM-PLAN-470",
+    "E-MFG-BOM-PLAN-471",
+    "E-MFG-BOM-PLAN-520",
+    "E-SUBCON-137",
+    "E-MFG-BOM-PLAN-396",
+    "E-MFG-WO-215",
+    "E-MFG-WO-291",
+    "E-MFG-WO-411",
+    "E-MFG-WO-169",
+    "E-MFG-REST-176",
+    "E-MFG-REST-190",
+    "E-MFG-REST-202",
+    "E-MFG-REST-185",
+    "E-MFG-REST-191",
+    "E-MFG-REST-197",
+    "E-MFG-REST-298",
+    "E-MFG-REST-297",
+    "E-MFG-REST-329",
+    "E-MFG-REST-132",
+    "E-SUBCON-131",
+    "E-SUBCON-135",
+    "E-SUBCON-117",
+    "E-SUBCON-290",
+    "E-SUBCON-091",
+    "E-SUBCON-172",
+    "E-SUBCON-277",
+    "E-MFG-BOM-PLAN-185",
+    "E-MFG-BOM-PLAN-282",
+    "E-MFG-BOM-PLAN-288",
+    "E-MFG-BOM-PLAN-141",
+    "E-MFG-WO-204",
+    "E-MFG-WO-212",
+    "E-MFG-WO-261",
+    "E-MFG-WO-426",
+    "E-MFG-REST-006",
+    "E-MFG-REST-139",
+    "E-SUBCON-262",
+    "E-MFG-BOM-PLAN-006",
+    "E-MFG-BOM-PLAN-191",
+    "E-MFG-BOM-PLAN-198",
+    "E-MFG-BOM-PLAN-072",
+    "E-MFG-BOM-PLAN-016",
+    "E-MFG-BOM-PLAN-178",
+    "E-MFG-BOM-PLAN-091",
+    "E-MFG-BOM-PLAN-193",
+    "E-MFG-BOM-PLAN-152",
+    "E-MFG-BOM-PLAN-195",
+    "E-MFG-BOM-PLAN-175",
+    "E-MFG-BOM-PLAN-025",
+    "E-MFG-BOM-PLAN-020",
+    "E-MFG-BOM-PLAN-232",
+    "E-MFG-BOM-PLAN-174",
+    "E-MFG-BOM-PLAN-229",
+    "E-MFG-BOM-PLAN-077",
+    "E-MFG-BOM-PLAN-155",
+    "E-MFG-BOM-PLAN-202",
+    "E-MFG-BOM-PLAN-153",
+    "E-MFG-BOM-PLAN-226",
+    "E-MFG-BOM-PLAN-249",
+    "E-MFG-BOM-PLAN-200",
+    "E-MFG-BOM-PLAN-187",
+    "E-MFG-BOM-PLAN-188",
+    "E-MFG-BOM-PLAN-166",
+    "E-MFG-BOM-PLAN-227",
+    "E-MFG-BOM-PLAN-002",
+    "E-MFG-BOM-PLAN-080",
+    "E-MFG-BOM-PLAN-148",
+    "E-MFG-BOM-PLAN-149",
+    "E-MFG-BOM-PLAN-150",
+    "E-MFG-BOM-PLAN-083",
+    "E-MFG-BOM-PLAN-223",
+    "E-MFG-BOM-PLAN-224",
+    "E-MFG-BOM-PLAN-225",
+    "E-MFG-BOM-PLAN-145",
+    "E-MFG-BOM-PLAN-146",
+    "E-MFG-BOM-PLAN-180",
+    "E-MFG-BOM-PLAN-236",
+    "E-MFG-BOM-PLAN-239",
+    "E-MFG-BOM-PLAN-240",
+    "E-MFG-BOM-PLAN-005",
+    "E-MFG-BOM-PLAN-192",
+    "E-MFG-BOM-PLAN-196",
+    "E-MFG-BOM-PLAN-197",
+    "E-MFG-BOM-PLAN-213",
+    "E-MFG-BOM-PLAN-170",
+    "E-MFG-BOM-PLAN-095",
+    "E-MFG-BOM-PLAN-097",
+    "E-MFG-BOM-PLAN-233",
+    "E-MFG-BOM-PLAN-234",
+    "E-MFG-BOM-PLAN-183",
+    "E-MFG-BOM-PLAN-184",
+    "E-MFG-BOM-PLAN-408",
+    "E-MFG-BOM-PLAN-042",
+    "E-MFG-BOM-PLAN-031",
+    "E-MFG-BOM-PLAN-032",
+    "E-MFG-BOM-PLAN-034",
+    "E-MFG-BOM-PLAN-293",
+    "E-MFG-BOM-PLAN-302",
+    "E-MFG-BOM-PLAN-304",
+    "E-MFG-BOM-PLAN-305",
+    "E-MFG-BOM-PLAN-325",
+    "E-MFG-BOM-PLAN-326",
+    "E-MFG-BOM-PLAN-353",
+    "E-MFG-BOM-PLAN-332",
+    "E-MFG-BOM-PLAN-317",
+    "E-MFG-BOM-PLAN-123",
+    "E-MFG-BOM-PLAN-319",
+    "E-MFG-BOM-PLAN-348",
+    "E-MFG-BOM-PLAN-313",
+    "E-MFG-BOM-PLAN-370",
+    "E-MFG-BOM-PLAN-371",
+    "E-MFG-BOM-PLAN-374",
+    "E-MFG-BOM-PLAN-378",
+    "E-MFG-BOM-PLAN-066",
+    "E-MFG-BOM-PLAN-649",
+    "E-MFG-BOM-PLAN-425",
+    "E-MFG-BOM-PLAN-651",
+    "E-MFG-BOM-PLAN-652",
+    "E-MFG-BOM-PLAN-430",
+    "E-MFG-BOM-PLAN-431",
+    "E-MFG-BOM-PLAN-062",
+    "E-MFG-BOM-PLAN-474",
+    "E-MFG-BOM-PLAN-476",
+    "E-MFG-BOM-PLAN-477",
+    "E-MFG-BOM-PLAN-478",
+    "E-MFG-BOM-PLAN-479",
+    "E-MFG-BOM-PLAN-480",
+    "E-MFG-BOM-PLAN-462",
+    "E-MFG-BOM-PLAN-487",
+    "E-MFG-BOM-PLAN-491",
+    "E-MFG-BOM-PLAN-530",
+    "E-MFG-BOM-PLAN-532",
+    "E-MFG-BOM-PLAN-591",
+    "E-MFG-BOM-PLAN-570",
+    "E-MFG-BOM-PLAN-538",
+    "E-MFG-BOM-PLAN-640",
+    "E-MFG-BOM-PLAN-631",
+    "E-MFG-BOM-PLAN-636",
+    "E-MFG-BOM-PLAN-497",
+    "E-MFG-BOM-PLAN-500",
+    "E-MFG-WO-001",
+    "E-MFG-WO-005",
+    "E-MFG-WO-013",
+    "E-MFG-WO-412",
+    "E-MFG-WO-357",
+    "E-MFG-WO-358",
+    "E-MFG-WO-413",
+    "E-MFG-WO-361",
+    "E-MFG-WO-337",
+    "E-MFG-WO-339",
+    "E-MFG-WO-341",
+    "E-MFG-WO-267",
+    "E-MFG-WO-255",
+    "E-MFG-WO-272",
+    "E-MFG-WO-434",
+    "E-MFG-WO-435",
+    "E-MFG-WO-250",
+    "E-MFG-WO-288",
+    "E-MFG-WO-293",
+    "E-MFG-WO-437",
+    "E-MFG-WO-460",
+    "E-MFG-WO-463",
+    "E-MFG-WO-310",
+    "E-MFG-WO-452",
+    "E-MFG-WO-453",
+    "E-MFG-WO-464",
+    "E-MFG-WO-465",
+    "E-MFG-WO-418",
+    "E-MFG-WO-364",
+    "E-MFG-WO-373",
+    "E-MFG-WO-374",
+    "E-MFG-WO-375",
+    "E-MFG-WO-401",
+    "E-MFG-WO-229",
+    "E-MFG-WO-466",
+    "E-MFG-WO-313",
+    "E-MFG-WO-370",
+    "E-MFG-WO-376",
+    "E-MFG-WO-377",
+    "E-MFG-WO-378",
+    "E-MFG-WO-386",
+    "E-MFG-WO-387",
+    "E-MFG-WO-388",
+    "E-MFG-WO-389",
+    "E-MFG-WO-390",
+    "E-MFG-WO-399",
+    "E-MFG-WO-404",
+    "E-MFG-WO-208",
+    "E-MFG-WO-419",
+    "E-MFG-WO-420",
+    "E-MFG-WO-380",
+    "E-MFG-WO-383",
+    "E-MFG-WO-385",
+    "E-MFG-WO-440",
+    "E-MFG-WO-441",
+    "E-MFG-WO-446",
+    "E-MFG-WO-449",
+    "E-MFG-WO-450",
+    "E-MFG-WO-136",
+    "E-MFG-WO-138",
+    "E-MFG-WO-140",
+    "E-MFG-WO-125",
+    "E-MFG-WO-128",
+    "E-MFG-WO-129",
+    "E-MFG-WO-130",
+    "E-MFG-WO-131",
+    "E-MFG-WO-327",
+    "E-MFG-WO-177",
+    "E-MFG-WO-195",
+    "E-MFG-WO-197",
+    "E-MFG-WO-198",
+    "E-MFG-WO-119",
+    "E-MFG-WO-199",
+    "E-MFG-WO-200",
+    "E-MFG-WO-201",
+    "E-MFG-WO-203",
+    "E-MFG-WO-110",
+    "E-MFG-WO-180",
+    "E-MFG-WO-181",
+    "E-MFG-WO-182",
+    "E-MFG-WO-183",
+    "E-MFG-WO-184",
+    "E-MFG-WO-185",
+    "E-MFG-WO-186",
+    "E-MFG-WO-187",
+    "E-MFG-WO-144",
+    "E-MFG-WO-145",
+    "E-MFG-WO-146",
+    "E-MFG-WO-149",
+    "E-MFG-WO-150",
+    "E-MFG-WO-188",
+    "E-MFG-WO-155",
+    "E-MFG-WO-156",
+    "E-MFG-WO-344",
+    "E-MFG-WO-345",
+    "E-MFG-WO-444",
+    "E-MFG-WO-445",
+    "E-MFG-WO-302",
+    "E-MFG-WO-106",
+    "E-MFG-WO-161",
+    "E-MFG-WO-162",
+    "E-MFG-WO-164",
+    "E-MFG-WO-165",
+    "E-MFG-WO-166",
+    "E-MFG-WO-167",
+    "E-MFG-WO-168",
+    "E-MFG-WO-220",
+    "E-MFG-WO-224",
+    "E-MFG-WO-225",
+    "E-MFG-WO-207",
+    "E-MFG-WO-210",
+    "E-MFG-WO-213",
+    "E-MFG-WO-191",
+    "E-MFG-WO-231",
+    "E-MFG-WO-236",
+    "E-MFG-REST-192",
+    "E-MFG-REST-193",
+    "E-MFG-REST-194",
+    "E-MFG-WO-227",
+    "E-MFG-WO-282",
+    "E-MFG-BOM-PLAN-252",
+    "E-MFG-BOM-PLAN-253",
+    "E-MFG-BOM-PLAN-254",
+    "E-MFG-BOM-PLAN-255",
+    "E-MFG-BOM-PLAN-256",
+    "E-MFG-BOM-PLAN-257",
+    "E-MFG-BOM-PLAN-258",
+    "E-MFG-BOM-PLAN-259",
+    "E-MFG-BOM-PLAN-261",
+    "E-MFG-BOM-PLAN-262",
+    "E-MFG-BOM-PLAN-263",
+    "E-MFG-BOM-PLAN-265",
+    "E-MFG-BOM-PLAN-266",
+    "E-MFG-BOM-PLAN-287",
+    "E-MFG-REST-177",
+    "E-MFG-REST-040",
+    "E-MFG-REST-183",
+    "E-MFG-REST-186",
+    "E-MFG-REST-187",
+    "E-MFG-REST-210",
+    "E-MFG-REST-212",
+    "E-MFG-REST-213",
+    "E-MFG-REST-184",
+    "E-MFG-REST-268",
+    "E-MFG-REST-269",
+    "E-MFG-REST-270",
+    "E-MFG-REST-271",
+    "E-MFG-REST-272",
+    "E-MFG-REST-310",
+    "E-MFG-REST-312",
+    "E-MFG-REST-311",
+    "E-MFG-REST-279",
+    "E-MFG-REST-288",
+    "E-MFG-REST-291",
+    "E-MFG-REST-292",
+    "E-MFG-REST-293",
+    "E-MFG-REST-294",
+    "E-MFG-REST-295",
+    "E-MFG-REST-296",
+    "E-MFG-REST-320",
+    "E-MFG-REST-321",
+    "E-MFG-REST-273",
+    "E-MFG-REST-301",
+    "E-MFG-REST-290",
+    "E-MFG-REST-323",
+    "E-MFG-REST-325",
+    "E-MFG-REST-326",
+    "E-MFG-REST-328",
+    "E-MFG-REST-330",
+    "E-MFG-REST-148",
+    "E-MFG-REST-152",
+    "E-MFG-REST-153",
+    "E-MFG-REST-155",
+    "E-SUBCON-108",
+    "E-SUBCON-118",
+    "E-SUBCON-119",
+    "E-SUBCON-158",
+    "E-SUBCON-159",
+    "E-SUBCON-171",
+    "E-SUBCON-166",
+    "E-SUBCON-167",
+    "E-SUBCON-168",
+    "E-SUBCON-169",
+    "E-SUBCON-174",
+    "E-SUBCON-175",
+    "E-SUBCON-071",
+    "E-SUBCON-073",
+    "E-SUBCON-179",
+    "E-SUBCON-180",
+    "E-SUBCON-182",
+    "E-SUBCON-183",
+    "E-SUBCON-072",
+    "E-SUBCON-189",
+    "E-SUBCON-198",
+    "E-SUBCON-200",
+    "E-SUBCON-271",
+    "E-SUBCON-247",
+    "E-SUBCON-250",
+    "E-SUBCON-222",
+    "E-SUBCON-229",
+    "E-SUBCON-232",
+    "E-SUBCON-237",
+    "E-SUBCON-226",
+    "E-SUBCON-263",
+    "E-SUBCON-266",
+    "E-SUBCON-283",
+    "E-SUBCON-284",
+    "E-SUBCON-274",
+    "E-SUBCON-279",
+    "E-SUBCON-280",
+    "E-SUBCON-004",
+    "E-SUBCON-121",
+    "E-SUBCON-122",
+    "E-SUBCON-124",
+    "E-SUBCON-126",
+    "E-SUBCON-127",
+    "E-SUBCON-128",
+    "E-SUBCON-093",
+    "E-SUBCON-136",
+    "E-SUBCON-139",
+    "E-SUBCON-142",
+    "E-SUBCON-147",
+    "E-SUBCON-148"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "E-MFG-BOM-PLAN-656",
+   "kind": "automation",
+   "title": "Adding several BOM components at once"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-657",
+   "kind": "validation",
+   "title": "Units used on a BOM must be enabled"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-661",
+   "kind": "calculation",
+   "title": "Warehouse scope of the secondary item valuation rate service"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-663",
+   "kind": "automation",
+   "title": "A new revision re-reads the design file when it is inserted"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-667",
+   "kind": "validation",
+   "title": "A manual cost update can be refused by the one already running"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-677",
+   "kind": "validation",
+   "title": "Demand lines that the raw material calculation passes over"
+  },
+  {
+   "id": "E-MFG-WO-480",
+   "kind": "validation",
+   "title": "Manual time log skips the material transfer and pause checks"
+  },
+  {
+   "id": "E-MFG-WO-489",
+   "kind": "automation",
+   "title": "Serial or batch numbers of the finished good on a generated stock entry"
+  },
+  {
+   "id": "E-MFG-WO-490",
+   "kind": "validation",
+   "title": "Creating a work order from a BOM still requires a default BOM"
+  },
+  {
+   "id": "E-MFG-REST-392",
+   "kind": "validation",
+   "title": "Stock Entry form falls back when material consumption is off"
+  },
+  {
+   "id": "E-MFG-REST-396",
+   "kind": "validation",
+   "title": "How a Job Card without raw materials is recognised"
+  },
+  {
+   "id": "E-MFG-REST-398",
+   "kind": "validation",
+   "title": "Which refusal a scanned Job Card gets"
+  },
+  {
+   "id": "E-MFG-REST-400",
+   "kind": "calculation",
+   "title": "Monthly forecast: the month that contains From date"
+  },
+  {
+   "id": "E-MFG-REST-403",
+   "kind": "automation",
+   "title": "Make orders from MRP: nothing to order, and creation order"
+  }
+ ],
+ "next_requirement_number": 115,
+ "prefix": "MFG",
+ "family_pages": [
+  "manufacturing.md"
+ ]
+}

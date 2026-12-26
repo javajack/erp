@@ -1,0 +1,186 @@
+{
+ "items": [
+  {
+   "id": "GST-R-001",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-027",
+    "I-CONST-SETUP-028"
+   ]
+  },
+  {
+   "id": "GST-R-002",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-030",
+    "I-CONST-SETUP-031"
+   ]
+  },
+  {
+   "id": "GST-R-003",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-037",
+    "I-CONST-SETUP-038",
+    "I-CONST-SETUP-032",
+    "I-CONST-SETUP-033"
+   ]
+  },
+  {
+   "id": "GST-R-004",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-034",
+    "I-CONST-SETUP-081",
+    "I-CONST-SETUP-083"
+   ]
+  },
+  {
+   "id": "GST-R-005",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-035",
+    "I-CONST-SETUP-036",
+    "I-CONST-SETUP-002"
+   ]
+  },
+  {
+   "id": "GST-R-006",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-545"
+   ]
+  },
+  {
+   "id": "GST-R-008",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-047",
+    "I-CONST-SETUP-051"
+   ]
+  },
+  {
+   "id": "GST-R-010",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-127",
+    "I-CONST-SETUP-129",
+    "I-CONST-SETUP-133"
+   ]
+  },
+  {
+   "id": "GST-R-017",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-069"
+   ]
+  },
+  {
+   "id": "GST-R-018",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-044",
+    "I-CONST-SETUP-045"
+   ]
+  },
+  {
+   "id": "GST-R-019",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-046"
+   ]
+  },
+  {
+   "id": "GST-R-020",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-097"
+   ]
+  },
+  {
+   "id": "GST-R-022",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-039"
+   ]
+  },
+  {
+   "id": "GST-R-023",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-040"
+   ]
+  },
+  {
+   "id": "GST-R-025",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-041"
+   ]
+  },
+  {
+   "id": "GST-R-027",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-490"
+   ]
+  },
+  {
+   "id": "GST-R-029",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-099",
+    "I-CONST-SETUP-100"
+   ]
+  },
+  {
+   "id": "GST-R-038",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-041"
+   ]
+  },
+  {
+   "id": "GST-R-039",
+   "file": "gst-transactions.md",
+   "changed": [
+    "I-CONST-SETUP-137"
+   ]
+  },
+  {
+   "id": "GST-R-072",
+   "file": "gst-transactions-2.md",
+   "changed": [
+    "I-CONST-SETUP-040"
+   ]
+  },
+  {
+   "id": "GST-R-084",
+   "file": "gst-transactions-2.md",
+   "changed": [
+    "I-CONST-SETUP-040"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "I-CONST-SETUP-553",
+   "kind": "automation",
+   "title": "Repair HSN codes on upgrade or install"
+  },
+  {
+   "id": "I-CONST-SETUP-555",
+   "kind": "state",
+   "title": "Who receives the two migration reminders and what dismissal does"
+  }
+ ],
+ "next_requirement_number": 443,
+ "prefix": "GST",
+ "family_pages": [
+  "gst-transactions-2.md",
+  "gst-transactions-3.md",
+  "gst-transactions-4.md",
+  "gst-transactions-6.md",
+  "gst-transactions.md"
+ ]
+}

@@ -411,7 +411,7 @@ If the component split added nothing and no Job Card is involved, the choice dep
 
 **Edge cases**
 
-- A Work Order without operations always takes the single row; its remaining cost then comes from the BOM (`base_operating_cost` divided by `quantity`) when the BOM quantity is non-zero.
+- When no Job Card is involved and the component split added nothing, a Work Order without operations takes the single row (with a Job Card there is no operation to loop over, so this step adds no row); its remaining cost then comes from the BOM (`base_operating_cost` divided by `quantity`) when the BOM quantity is non-zero.
 - The single row is rounded to the precision of the additional cost amount field by the appending helper.
 
 **Formula**

@@ -24,6 +24,8 @@ The portal shows the status with a color: red for Draft and Cancelled, orange fo
 
 **Evidence** [sales_order.py L875–887](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L875-L887) `SalesOrder.set_indicator`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-370"></a>
@@ -267,6 +269,8 @@ The customer portal list of orders uses the shared contact based list with sideb
 
 **Evidence** [sales_order.py L1251–1265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1251-L1265) `get_list_context`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-384"></a>
@@ -362,13 +366,35 @@ A submitted order can be mapped to an unsaved Material Request. Ordinary rows ar
 
 `calculation` · trigger `client` · applies to Material Request, Sales Order · confidence high
 
-Each line takes the remaining quantity, the stock quantity by conversion factor, the order project, the actual stock of the row warehouse including its child warehouses, and the rate from the buying price list named in Buying Settings, asked for in the order currency and exchange rate. Amount is quantity times rate. The required by date comes from the row delivery date. Terms are dropped unless the terms template is marked for buying.
+Each Material Request line made from the order takes the remaining quantity, a `stock_qty` of that quantity times `conversion_factor`, the order project, and the actual stock of the row warehouse including its child warehouses. Its `rate` is the price looked up in the price list named in Buying Settings `buying_price_list`, asked for in the order currency and exchange rate; when no price is found the rate is 0. `amount` is quantity times rate, without explicit rounding. The required by date comes from the row delivery date. Terms are dropped unless the terms template is marked for buying. The price lookup can also write an Item Price record.
+
+**Steps**
+
+1. The lookup reads the price of the item, or of its template when the item is a variant without its own price.
+2. It calls the Item Price maintenance routine when no price was found or Stock Settings `update_existing_price_list_rate` is on. The routine is given the line as it stands, with the `rate` carried over from the order row.
+3. The routine does nothing when there is no price list or no such `rate`, when the line is for an internal supplier or customer, when the price list currency differs from the order currency, when Stock Settings `auto_insert_price_list_rate_if_missing` is off, or when the user lacks write permission on Item Price.
+4. When a matching Item Price exists it is changed only if `update_existing_price_list_rate` is on and the new per stock unit figure is non-zero and different: the record is updated in place if valid on the transaction date (today when the line has none), otherwise a new record valid from that date is inserted.
+5. When no matching Item Price exists one is inserted, valid from that date.
+6. The figure written is the line `rate`, or with `update_price_list_based_on` set to Price List Rate the line `price_list_rate` (for a new record, `rate` when that is zero), divided by `conversion_factor` when set.
 
 **Settings**
 
-- Buying Settings `buying_price_list`
+- Buying Settings `buying_price_list` names the price list.
+- Stock Settings `auto_insert_price_list_rate_if_missing` must be on for any Item Price to be written.
+- Stock Settings `update_existing_price_list_rate` allows an existing Item Price to be changed.
+- Stock Settings `update_price_list_based_on` chooses which line figure is written.
 
-**Evidence** [sales_order.py L1354–1382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1354-L1382) `make_material_request.update_item`; [sales_order.py L1322–1325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1322-L1325) `make_material_request.postprocess`; [sales_order.py L1395–1402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1395-L1402) `make_material_request`
+**Edge cases**
+
+- A line without a found price gets rate and amount 0, even when the same lookup has just inserted an Item Price from the sales rate.
+
+**Porting notes**
+
+- Creating this unsaved mapped document can change price master data as a side effect.
+
+**Evidence** [sales_order.py L1354–1382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1354-L1382) `make_material_request.update_item`; [sales_order.py L1322–1325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1322-L1325) `make_material_request.postprocess`; [sales_order.py L1395–1402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1395-L1402) `make_material_request`; [get_item_details.py L1312–1330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1312-L1330) `get_price_list_rate`; [get_item_details.py L1347–1352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1347-L1352) `get_item_or_template_rate`; [get_item_details.py L1379–1472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1379-L1472) `insert_item_price`; [get_item_details.py L1475–1476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1475-L1476) `_get_stock_uom_rate`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -423,6 +449,8 @@ Reserved serial and batch numbers are written into the row fields when the syste
 For each packed row paired with an order packed row, the reservations of that order row in the same warehouse are carried to it when the first of them is serial and batch based. Otherwise the row is left unchanged.
 
 **Evidence** [sales_order.py L1466–1474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1466-L1474) `set_serial_batch_for_bundle_reservation`; [sales_order.py L1645–1648](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1645-L1648) `make_delivery_note`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -661,6 +689,8 @@ pending = max(round(billable qty - billed_qty - mapped qty, qty precision), 0)
 
 **Tests cited** `TestSalesOrder.test_make_sales_invoice_after_partial_billing_return_and_redelivery`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-401"></a>
@@ -853,6 +883,8 @@ Nothing happens when `selected_items` is empty or missing; a JSON text is parsed
 
 **Tests cited** `TestSalesOrder.test_purchase_order_rejects_ambiguous_or_foreign_rows`, `TestSalesOrder.test_purchase_order_supplier_selection_uses_sales_order_rows`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-410"></a>
@@ -876,6 +908,8 @@ qty to order = round(qty - ordered stock qty / conversion_factor, qty precision)
 **Evidence** [sales_order.py L2070–2079](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2070-L2079) `make_purchase_order.filter_items`; [sales_order.py L2083–2083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2083-L2083) `make_purchase_order`; [utils.py L199–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L199-L215) `get_qty_to_order`; [sales_order.py L2189–2190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2189-L2190) `is_product_bundle`; [sales_order.py L2137–2159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2137-L2159) `make_purchase_order`
 
 **Tests cited** `TestSalesOrder.test_purchase_order_for_rest_of_row_ordered_in_parts`, `TestSalesOrder.test_purchase_order_bundle_items_are_filtered_by_supplier`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1308,6 +1342,8 @@ The request is refused for an order whose status is Closed or On Hold. It is the
 
 **Evidence** [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`; [sales_order.py L2566–2571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2566-L2571) `make_subcontracting_inward_order`; [sales_order.py L2574–2581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2574-L2581) `is_so_fully_subcontracted`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-order-431"></a>
@@ -1510,6 +1546,8 @@ Beyond [E-SELL-ORDER-305](/kb/rules/e-sell-order-3/#e-sell-order-305): the write
 Beyond [E-SELL-ORDER-061](/kb/rules/e-sell-order-1/#e-sell-order-061): the invoice filter of the trend does not exclude returns (`is_return`), so the `base_net_total` of credit notes is added with its sign to the month of its posting date and a month can be zero or negative.
 
 **Evidence** [customer_overview.py L121–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L121-L129) `invoice_filters`; [customer_overview.py L290–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L290-L304) `trend`; [customer_overview.py L405–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L405-L405) `unpaid_invoices`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

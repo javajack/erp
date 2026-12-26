@@ -754,11 +754,11 @@ Sub assemblies can be fetched on drafts with finished goods, optionally combined
 
 `data-model` · trigger `validate` · applies to Production Plan · confidence high
 
-On a Production Plan, including non stock items (`include_non_stock_items`), including subcontracted items (`include_subcontracted_items`) and `ignore_existing_ordered_qty` are all on by default. Despite its name, `ignore_existing_ordered_qty` when on means the projected quantity is deducted from the BOM requirement. Safety stock (`include_safety_stock`), minimum order quantity (`consider_minimum_order_qty`) and stock reservation (`reserve_stock`) are off. Raw material is received into the target warehouse (`for_warehouse`), while availability can be checked across an optional group warehouse (`raw_material_group_warehouse`). A hidden, read only list of warehouses (`warehouses`) is also kept.
+On a Production Plan, including non stock items (`include_non_stock_items`), including subcontracted items (`include_subcontracted_items`) and `ignore_existing_ordered_qty` are all on by default. Despite its name, `ignore_existing_ordered_qty` when on means the projected quantity is deducted from the BOM requirement. Safety stock (`include_safety_stock`), minimum order quantity (`consider_minimum_order_qty`) and stock reservation (`reserve_stock`) are off as field defaults. Validation can switch `reserve_stock` on for a new plan, or clear it, according to Stock Settings ([E-MFG-BOM-PLAN-637](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-637)). Raw material is received into the target warehouse (`for_warehouse`), while availability can be checked across an optional group warehouse (`raw_material_group_warehouse`). A hidden, read only list of warehouses (`warehouses`) is also kept.
 
 **Evidence** [production_plan.json L225–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L225-L243) `<module>`; [production_plan.json L319–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L319-L352) `<module>`; [production_plan.json L441–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L441-L452) `<module>`; [production_plan.py L53–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L53-L129) `<module>`
 
-**Audit** round 3 (after the re-read): incomplete
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

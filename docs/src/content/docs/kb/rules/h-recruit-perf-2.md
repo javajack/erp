@@ -236,6 +236,8 @@ Training Event is a standalone record type that is submittable, with draft, subm
 
 **Evidence** [training_event.json L1–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L1-L38) `<module>`; [training_event.json L200–241](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L200-L241) `<module>`; [training_event.py L13–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.py#L13-L14) `TrainingEvent`; [training_event.json L235–235](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L235-L235) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-140"></a>
@@ -247,6 +249,8 @@ Training Event is a standalone record type that is submittable, with draft, subm
 Field group 1 of Training Event is defined as follows. `event_name` is a short text, mandatory, unique across records, not carried over when the record is copied or amended. `training_program` is a link to Training Program. `event_status` is a choice among Scheduled, Completed, Cancelled, mandatory, editable after submission. `has_certificate` is a yes or no flag. Its default is unticked. It is shown only when `type` is Seminar, Workshop, Conference or Exam. `type` is a choice among Seminar, Theory, Workshop, Conference, Exam, Internet, Self-Study, mandatory. `level` is a choice among blank, Beginner, Intermediate, Advance. It is shown only when `type` is Seminar, Workshop or Exam. `company` is a link to Company.
 
 **Evidence** [training_event.json L40–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L40-L97) `<module>`; [training_event.py L13–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.py#L13-L14) `TrainingEvent`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -680,6 +684,8 @@ A saved cycle calls `get_appraisal_cycle_summary` and shows four counts: apprais
 
 **Evidence** [appraisal_cycle.js L149–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.js#L149-L176) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-175"></a>
@@ -1035,6 +1041,8 @@ A saved interview that is not cancelled and has `status` Pending offers reschedu
 
 **Evidence** [interview.js L27–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.js#L27-L39) `<module>`; [interview.js L85–128](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.js#L85-L128) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-recruit-perf-202"></a>
@@ -1263,6 +1271,8 @@ A saved applicant loads `get_interview_details` and shows the interviews with st
 The schedule dialog requires `interview_type`, a date `scheduled_on` defaulting to today, `from_time` and `to_time`, and lets the user edit a list of interviewers. Interview type choices are limited, when the applicant has a `designation`, to types of that designation or with none. Picking a type replaces the interviewers with those returned by `get_interviewers`. Confirming calls `schedule_interview`; on success the dialog closes and the interview summary reloads.
 
 **Evidence** [job_applicant.js L146–236](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_applicant/job_applicant.js#L146-L236) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1516,9 +1526,11 @@ When a structure is chosen, and again on every refresh of an offer that has one,
 
 `report` · trigger `client` · applies to Job Offer · confidence high
 
-The offer letter preview is redrawn on refresh, on opening the printing tab and when the print format, signature or letter head changes. For a cancelled offer (`docstatus` 2) no print format is passed, so the preview is left empty, as it also is when no print format is chosen.
+The offer letter preview is redrawn on refresh, on opening the printing tab and when the print format, signature or letter head changes. The chosen letter head (`letter_head`) is sent with the preview request, and when the field is empty the request asks for no letter head (`no_letterhead`). The answer to an older preview request is discarded. For a cancelled offer (`docstatus` 2) no print format is passed, so the preview is left empty, as it also is when no print format is chosen.
 
 **Evidence** [job_offer.js L78–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L78-L88) `<module>`; [job_offer.js L115–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L115-L119) `<module>`; [job_offer.js L168–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L168-L174) `<module>`; [print_utils.js L12–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/print_utils.js#L12-L45) `render_print_preview`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 

@@ -64,6 +64,8 @@ A portal list row copies from the document only `name`, `docstatus`, `status`, `
 
 **Evidence** [website_list_for_contact.py L15–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L15-L32) `<module>`; [website_list_for_contact.py L249–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L249-L259) `get_portal_row`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-008"></a>
@@ -280,6 +282,8 @@ When values were renamed, one bulk update rewrites `attribute_value` on the Item
 An abbreviation rename is detected per value row (matched by row name) when `abbr` differs from the version before save. The result maps the current `attribute_value` to the old abbreviation. Numeric attributes and new records report nothing.
 
 **Evidence** [item_variant.py L224–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L224-L240) `get_attribute_abbr_renames`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -539,6 +543,8 @@ Never copied: `naming_series`, `item_code`, `item_name`, `published_in_website`,
 
 **Evidence** [item_variant.py L518–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L518-L536) `get_fields_excluded_from_variant_copy`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-036"></a>
@@ -582,6 +588,8 @@ An existing `item_code` is kept. Otherwise, when any abbreviation is found, the 
 - Item naming calls this for a variant without a code only when the default `item_naming_by` is Naming Series.
 
 **Evidence** [item_variant.py L572–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/item_variant.py#L572-L579) `make_variant_item_code`; [item.py L174–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L174-L178) `Item.autoname`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -791,6 +799,8 @@ Inclusive tax is shown only when Accounts Settings `show_inclusive_tax_in_print`
 
 **Evidence** [accounts_controller.py L2036–2044](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2036-L2044) `AccountsController.is_inclusive_tax`; [print_settings.py L33–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/print_settings.py#L33-L33) `set_print_templates_for_taxes`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-053"></a>
@@ -839,9 +849,19 @@ Record-level user permissions are applied, except when the request flag `ignore_
 
 `permission` · trigger `called-by:payment entry party lookups` · applies to Payment Entry · confidence high
 
-`has_ignored_field` is true when the referring document type has a field marked to ignore user permissions that is a Link to the given type, or a Dynamic Link whose possible types include it or include DocType. Payment Entry uses it when it looks up outstanding documents or details of a party: when true it checks read permission on the party type only, without naming the party record; when false the check names the party, so the user's record restrictions apply.
+`has_ignored_field` is true when the referring document type has a field marked to ignore user permissions that is a Link to the given type, or a Dynamic Link whose possible types include it or include DocType. Payment Entry uses it in two lookups. When it is true, permission is checked on the party type only, without naming the party record; when it is false, the check names the party, so the user's record restrictions apply. The outstanding documents lookup checks `read` permission. The party details lookup (`get_party_details`) checks `select` permission when the user has only select permission on the party type, and `read` permission otherwise.
 
-**Evidence** [queries.py L77–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L77-L93) `has_ignored_field`; [payment_entry.py L2547–2547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2547-L2547) `_get_outstanding_reference_documents`; [payment_entry.py L2546–2548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2546-L2548) `_get_outstanding_reference_documents`
+**Conditions**
+
+- The outstanding documents lookup checks only when both `party_type` and `party` are given, and does nothing at all for the party type Member.
+
+**Refused when**
+
+- The user lacks the required permission on the party type, or on the named party when the field does not ignore user permissions: the lookup is refused with a permission error.
+
+**Evidence** [queries.py L77–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L77-L93) `has_ignored_field`; [payment_entry.py L2541–2548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2541-L2548) `_get_outstanding_reference_documents`; [payment_entry.py L2961–2970](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2961-L2970) `get_party_details`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -966,6 +986,8 @@ When the item search index can answer, its candidate codes restrict the query; a
 
 **Evidence** [queries.py L313–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L313-L319) `item_query`; [item_search.py L285–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item_search.py#L285-L290) `get_item_search_candidates`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-066"></a>
@@ -994,6 +1016,8 @@ Rows are ordered by the position of the text in `name`, then by its position in 
 
 **Evidence** [queries.py L333–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L333-L338) `item_query`; [queries.py L348–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L348-L358) `item_query`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-068"></a>
@@ -1009,6 +1033,8 @@ When the filters carry a `customer` or `supplier`, that party item restrictions 
 - When both a `customer` and a `supplier` value are passed, only the customer rules apply and only the `customer` key is removed; the `supplier` key stays among the field filters on Item.
 
 **Evidence** [queries.py L285–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L285-L298) `item_query`; [queries.py L361–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L361-L369) `get_allowed_items_cond`; [party_specific_item.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L46-L48) `get_allowed_items_condition`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1033,6 +1059,8 @@ The rules of a party are those for the party itself and those for its party grou
 An item is allowed when it matches any rule: it or its template is a named Item, its group is in the subtree of a named Item Group, or its brand is a named Brand.
 
 **Evidence** [party_specific_item.py L65–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L65-L79) `get_rules_condition`; [queries.py L361–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L361-L369) `get_allowed_items_cond`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1157,6 +1185,8 @@ For inward picking, enabled batches (`disabled` 0) of the item are read without 
 
 **Evidence** [queries.py L576–592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L576-L592) `get_empty_batches`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-080"></a>
@@ -1259,6 +1289,8 @@ The account picker always searches Account, whatever document type the caller na
 
 **Tests cited** `TestQueries.test_account_query`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-085"></a>
@@ -1359,6 +1391,8 @@ The expense account picker returns account names that are enabled and not groups
 
 **Tests cited** `TestQueries.test_expense_account_query`, `TestQueries.test_expense_account_query_requires_account_permission`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-089"></a>
@@ -1391,6 +1425,8 @@ The dimension picker looks up the dimension filter map ([E-CTL-MISC-091](/kb/rul
 - The effect of an entry whose value list is empty (an Allow filter with no values, or a restriction of nothing) depends on how the framework renders an empty in-list, which was not checked.
 
 **Evidence** [queries.py L848–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L848-L850) `get_filtered_dimensions`; [queries.py L871–882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L871-L882) `get_filtered_dimensions`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1473,6 +1509,8 @@ shown quantity = round(actual_qty, 2), or 0 when no bin matches
 The warehouse picker splits its filter list by document type: each filter row is grouped under its first element. Only the groups for Warehouse and Bin are used; rows addressed to any other type are ignored.
 
 **Evidence** [queries.py L982–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L982-L987) `get_doctype_wise_filters`; [queries.py L940–940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L940-L940) `warehouse_query`; [queries.py L953–955](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L953-L955) `warehouse_query`; [queries.py L972–972](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L972-L972) `warehouse_query`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1892,6 +1930,8 @@ The report also prepares the query context: the basis selection, grouping keys a
 
 **Evidence** [trends.py L46–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L46-L59) `get_columns`; [__init__.py L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L48-L56) `get_company_currency`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-ctl-misc-117"></a>
@@ -1999,6 +2039,8 @@ Every trend query inner-joins the header to its item lines and then to the maste
 - A line or header whose basis master does not exist is dropped by the inner join.
 
 **Evidence** [trends.py L129–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L129-L141) `get_base_query`; [trends.py L149–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L149-L152) `get_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

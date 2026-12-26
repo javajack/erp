@@ -44,6 +44,8 @@ Only the Projects User role is listed for Activity Cost, with create, read, writ
 
 **Evidence** [activity_cost.json L99–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/activity_cost/activity_cost.json#L99-L110) `<module>`; [activity_cost.py L10–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/activity_cost/activity_cost.py#L10-L11) `DuplicationError`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-004"></a>
@@ -128,6 +130,8 @@ Project Type groups projects. It is named from its mandatory, unique `project_ty
 
 **Evidence** [project_type.json L1–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project_type/project_type.json#L1-L78) `<module>`; [project_type.py L10–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project_type/project_type.py#L10-L25) `ProjectType`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-011"></a>
@@ -151,6 +155,8 @@ System Manager and Projects Manager may create, read, write and delete Project T
 Project Update records a progress update collected from a project team. It is submittable (`is_submittable`), tracks changes and is named by a naming series whose only listed option is `PROJ-UPD-.YYYY.-`, held in the hidden field `naming_series`. It has a mandatory link `project`, a read-only check `sent` (default 0), read-only `date` and `time`, a `users` table of Project User rows and a read-only, non-copied `amended_from` link to the cancelled update it amends.
 
 **Evidence** [project_update.json L1–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project_update/project_update.json#L1-L109) `<module>`; [project_update.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project_update/project_update.py#L10-L30) `ProjectUpdate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -272,6 +278,8 @@ The Project form has two computed panels, `overview_dashboard` and `costing_dash
 
 **Evidence** [project.json L91–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.json#L91-L97) `<module>`; [project.json L504–521](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.json#L504-L521) `<module>`; [project.json L548–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.json#L548-L552) `<module>`; [project.py L40–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L40-L179) `Project`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-023"></a>
@@ -391,6 +399,8 @@ A Task Type groups tasks, for example bug or feature. The user types its name (a
 System Manager and Projects Manager may create, read, write and delete Task Types. HR Manager may create, read, write and delete them. Projects User may only read, report, export, email, print and share them.
 
 **Evidence** [task_type.json L34–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task_type/task_type.json#L34-L73) `<module>`; [task_type.py L9–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task_type/task_type.py#L9-L22) `TaskType`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -608,6 +618,8 @@ From a Project the user can quick-create a Timesheet, Purchase Order, Purchase R
 
 **Evidence** [project.js L6–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L6-L20) `<module>`; [project.js L988–1006](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L988-L1006) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-054"></a>
@@ -743,6 +755,8 @@ The set-estimate dialog refuses an amount of 0 or less; otherwise it sets `estim
 A saved project lists its budgets to users who can read Budget, from `get_project_budgets`, showing account, budget, status (Active, Draft or Cancelled), amount, fiscal year range, distribution frequency and the over-spend rule; a row opens the Budget form. Add budget is offered only to users who can both create and submit Budget, and passes the accounts that already have an Active budget so they are not offered again.
 
 **Evidence** [project.js L651–708](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.js#L651-L708) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -944,6 +958,8 @@ On a draft Timesheet the button reads Resume Timer if any uncompleted row starte
 
 **Evidence** [timesheet.js L62–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L62-L103) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-projects-080"></a>
@@ -1079,6 +1095,8 @@ Choosing an `activity_type` calls `get_activity_cost` with employee, activity, c
 Changing `company` or `currency` fetches the exchange rate from the Timesheet currency to the company currency at the start date with `get_exchange_rate`. With no currency or the same currency the rate is 1; otherwise it is first cleared to 0 and filled only by a current, non-empty reply. Base totals and base row columns are shown only when the Timesheet currency differs from the global default currency, and labels follow the respective currencies.
 
 **Evidence** [timesheet.js L136–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L136-L143) `<module>`; [timesheet.js L152–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L152-L190) `<module>`; [timesheet.js L480–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.js#L480-L513) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1240,6 +1258,8 @@ The ledger is read once, grouped by account and by the year and month of `postin
 Ledger amounts include only GL Entries that the user is permitted to read, that name the project, belong to the project's company and are not cancelled (`is_cancelled` 0). The fiscal-year figures additionally require the `posting_date` to lie within the fiscal year, both ends included.
 
 **Evidence** [accounts.py L304–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L304-L309) `ProjectAccounts.ledger_query`; [accounts.py L311–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/accounts.py#L311-L325) `ProjectAccounts.readable_ledger`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

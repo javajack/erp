@@ -1,0 +1,529 @@
+{
+ "items": [
+  {
+   "id": "AST-R-101",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-004"
+   ]
+  },
+  {
+   "id": "AST-R-102",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-039"
+   ]
+  },
+  {
+   "id": "AST-R-103",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-023",
+    "E-PROJECTS-029",
+    "E-PROJECTS-037"
+   ]
+  },
+  {
+   "id": "AST-R-104",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-314",
+    "E-PROJECTS-313",
+    "E-PROJECTS-088"
+   ]
+  },
+  {
+   "id": "AST-R-105",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-151"
+   ]
+  },
+  {
+   "id": "AST-R-106",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-164",
+    "E-PROJECTS-165"
+   ]
+  },
+  {
+   "id": "AST-R-107",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-163",
+    "E-PROJECTS-167",
+    "E-PROJECTS-166"
+   ]
+  },
+  {
+   "id": "AST-R-108",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-153",
+    "E-PROJECTS-154",
+    "E-PROJECTS-155",
+    "E-PROJECTS-156",
+    "E-PROJECTS-157",
+    "E-PROJECTS-159",
+    "E-PROJECTS-195"
+   ]
+  },
+  {
+   "id": "AST-R-110",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-160",
+    "E-PROJECTS-172",
+    "E-PROJECTS-173",
+    "E-PROJECTS-161"
+   ]
+  },
+  {
+   "id": "AST-R-111",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-194"
+   ]
+  },
+  {
+   "id": "AST-R-112",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-188",
+    "E-PROJECTS-189",
+    "E-PROJECTS-162"
+   ]
+  },
+  {
+   "id": "AST-R-113",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-168",
+    "E-PROJECTS-187"
+   ]
+  },
+  {
+   "id": "AST-R-114",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-169",
+    "E-PROJECTS-170",
+    "E-PROJECTS-171",
+    "E-PROJECTS-196",
+    "E-PROJECTS-197"
+   ]
+  },
+  {
+   "id": "AST-R-115",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-142",
+    "E-PROJECTS-143",
+    "E-PROJECTS-144",
+    "E-PROJECTS-145",
+    "E-PROJECTS-146",
+    "E-PROJECTS-147"
+   ]
+  },
+  {
+   "id": "AST-R-116",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-125",
+    "E-PROJECTS-150",
+    "E-PROJECTS-133"
+   ]
+  },
+  {
+   "id": "AST-R-118",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-138",
+    "E-PROJECTS-139",
+    "E-PROJECTS-137",
+    "E-PROJECTS-140"
+   ]
+  },
+  {
+   "id": "AST-R-119",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-141",
+    "E-PROJECTS-131",
+    "E-PROJECTS-130"
+   ]
+  },
+  {
+   "id": "AST-R-120",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-108",
+    "E-PROJECTS-109",
+    "E-PROJECTS-110",
+    "E-PROJECTS-112",
+    "E-PROJECTS-111"
+   ]
+  },
+  {
+   "id": "AST-R-121",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-095",
+    "E-PROJECTS-096"
+   ]
+  },
+  {
+   "id": "AST-R-122",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-097",
+    "E-PROJECTS-098",
+    "E-PROJECTS-101",
+    "E-PROJECTS-102",
+    "E-PROJECTS-103",
+    "E-PROJECTS-104"
+   ]
+  },
+  {
+   "id": "AST-R-124",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-114",
+    "E-PROJECTS-113",
+    "E-PROJECTS-115",
+    "E-PROJECTS-116"
+   ]
+  },
+  {
+   "id": "AST-R-125",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-117",
+    "E-PROJECTS-118",
+    "E-PROJECTS-119",
+    "E-PROJECTS-120"
+   ]
+  },
+  {
+   "id": "AST-R-126",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-122",
+    "E-PROJECTS-121",
+    "E-PROJECTS-123",
+    "E-PROJECTS-124",
+    "E-PROJECTS-065",
+    "E-PROJECTS-066"
+   ]
+  },
+  {
+   "id": "AST-R-127",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-200",
+    "E-PROJECTS-202",
+    "E-PROJECTS-210"
+   ]
+  },
+  {
+   "id": "AST-R-128",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-205"
+   ]
+  },
+  {
+   "id": "AST-R-129",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-208",
+    "E-PROJECTS-209",
+    "E-PROJECTS-214",
+    "E-PROJECTS-215"
+   ]
+  },
+  {
+   "id": "AST-R-130",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-216",
+    "E-PROJECTS-218",
+    "E-PROJECTS-219",
+    "E-PROJECTS-220",
+    "E-PROJECTS-217",
+    "E-PROJECTS-221"
+   ]
+  },
+  {
+   "id": "AST-R-131",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-222"
+   ]
+  },
+  {
+   "id": "AST-R-132",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-233"
+   ]
+  },
+  {
+   "id": "AST-R-133",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-247",
+    "E-PROJECTS-270",
+    "E-PROJECTS-267"
+   ]
+  },
+  {
+   "id": "AST-R-134",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-234",
+    "E-PROJECTS-235"
+   ]
+  },
+  {
+   "id": "AST-R-137",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-269"
+   ]
+  },
+  {
+   "id": "AST-R-138",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-265",
+    "E-PROJECTS-258"
+   ]
+  },
+  {
+   "id": "AST-R-139",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-260"
+   ]
+  },
+  {
+   "id": "AST-R-140",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-263",
+    "E-PROJECTS-295"
+   ]
+  },
+  {
+   "id": "AST-R-141",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-272"
+   ]
+  },
+  {
+   "id": "AST-R-142",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-192",
+    "E-PROJECTS-275",
+    "E-PROJECTS-276",
+    "E-PROJECTS-331",
+    "E-PROJECTS-271",
+    "E-PROJECTS-273",
+    "E-PROJECTS-059",
+    "E-PROJECTS-190"
+   ]
+  },
+  {
+   "id": "AST-R-143",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-179",
+    "E-PROJECTS-180",
+    "E-PROJECTS-181"
+   ]
+  },
+  {
+   "id": "AST-R-144",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-182",
+    "E-PROJECTS-184",
+    "E-PROJECTS-185",
+    "E-PROJECTS-186"
+   ]
+  },
+  {
+   "id": "AST-R-145",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-227",
+    "E-PROJECTS-228"
+   ]
+  },
+  {
+   "id": "AST-R-146",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-278"
+   ]
+  },
+  {
+   "id": "AST-R-147",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-299",
+    "E-PROJECTS-286",
+    "E-PROJECTS-287",
+    "E-PROJECTS-291"
+   ]
+  },
+  {
+   "id": "AST-R-148",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-298",
+    "E-PROJECTS-300",
+    "E-PROJECTS-301",
+    "E-PROJECTS-302"
+   ]
+  },
+  {
+   "id": "AST-R-149",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-304"
+   ]
+  },
+  {
+   "id": "AST-R-150",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-279"
+   ]
+  },
+  {
+   "id": "AST-R-151",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-306"
+   ]
+  },
+  {
+   "id": "AST-R-152",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-288",
+    "E-PROJECTS-290"
+   ]
+  },
+  {
+   "id": "AST-R-153",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-294",
+    "E-PROJECTS-283"
+   ]
+  },
+  {
+   "id": "AST-R-155",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-312",
+    "E-PROJECTS-308",
+    "E-PROJECTS-309",
+    "E-PROJECTS-311"
+   ]
+  },
+  {
+   "id": "AST-R-156",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-081",
+    "E-PROJECTS-054",
+    "E-PROJECTS-055",
+    "E-PROJECTS-315",
+    "E-PROJECTS-175",
+    "E-PROJECTS-316",
+    "E-PROJECTS-332",
+    "E-PROJECTS-176"
+   ]
+  },
+  {
+   "id": "AST-R-157",
+   "file": "assets-projects-4.md",
+   "changed": [
+    "E-PROJECTS-317",
+    "E-PROJECTS-318",
+    "E-PROJECTS-319",
+    "E-PROJECTS-320",
+    "E-PROJECTS-322",
+    "E-PROJECTS-323",
+    "E-PROJECTS-324",
+    "E-PROJECTS-325",
+    "E-PROJECTS-326",
+    "E-PROJECTS-327",
+    "E-PROJECTS-328",
+    "E-PROJECTS-329",
+    "E-PROJECTS-330",
+    "E-PROJECTS-174",
+    "E-PROJECTS-229",
+    "E-PROJECTS-277"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "E-PROJECTS-335",
+   "kind": "validation",
+   "title": "Budget checks that apply to a budget added from a project"
+  },
+  {
+   "id": "E-PROJECTS-337",
+   "kind": "calculation",
+   "title": "Whole-period budget spend: sign, cut-off and scope"
+  },
+  {
+   "id": "E-PROJECTS-340",
+   "kind": "state",
+   "title": "Project status change: effect of task and project validations"
+  },
+  {
+   "id": "E-PROJECTS-350",
+   "kind": "calculation",
+   "title": "Time log rate conversion: rate date and failures"
+  },
+  {
+   "id": "E-PROJECTS-351",
+   "kind": "validation",
+   "title": "Invoice timesheet picker leaves out partly billed timesheets"
+  },
+  {
+   "id": "E-PROJECTS-356",
+   "kind": "calculation",
+   "title": "Time log duration rounding"
+  },
+  {
+   "id": "E-PROJECTS-357",
+   "kind": "validation",
+   "title": "Row hour checks run on the values as sent"
+  },
+  {
+   "id": "E-PROJECTS-362",
+   "kind": "validation",
+   "title": "Billing hours warning applies only to rows with both times"
+  }
+ ],
+ "next_requirement_number": 218,
+ "prefix": "AST",
+ "family_pages": [
+  "assets-projects-2.md",
+  "assets-projects-3.md",
+  "assets-projects-4.md",
+  "assets-projects-5.md",
+  "assets-projects.md"
+ ]
+}

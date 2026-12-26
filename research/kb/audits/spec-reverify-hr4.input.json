@@ -1,0 +1,308 @@
+{
+ "items": [
+  {
+   "id": "HR-R-301",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-444",
+    "H-RECRUIT-PERF-445",
+    "H-RECRUIT-PERF-446",
+    "H-RECRUIT-PERF-447",
+    "H-RECRUIT-PERF-448",
+    "H-RECRUIT-PERF-449",
+    "H-RECRUIT-PERF-451",
+    "H-RECRUIT-PERF-452"
+   ]
+  },
+  {
+   "id": "HR-R-302",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-434",
+    "H-RECRUIT-PERF-436"
+   ]
+  },
+  {
+   "id": "HR-R-303",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-424",
+    "H-RECRUIT-PERF-428",
+    "H-RECRUIT-PERF-429",
+    "H-RECRUIT-PERF-430",
+    "H-RECRUIT-PERF-431",
+    "H-RECRUIT-PERF-432"
+   ]
+  },
+  {
+   "id": "HR-R-310",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-387",
+    "H-RECRUIT-PERF-388"
+   ]
+  },
+  {
+   "id": "HR-R-311",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-331",
+    "H-RECRUIT-PERF-333",
+    "H-RECRUIT-PERF-335",
+    "H-RECRUIT-PERF-389"
+   ]
+  },
+  {
+   "id": "HR-R-312",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-358",
+    "H-RECRUIT-PERF-362",
+    "H-RECRUIT-PERF-363",
+    "H-RECRUIT-PERF-392",
+    "H-RECRUIT-PERF-393"
+   ]
+  },
+  {
+   "id": "HR-R-313",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-373",
+    "H-RECRUIT-PERF-376"
+   ]
+  },
+  {
+   "id": "HR-R-314",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-370",
+    "H-RECRUIT-PERF-371"
+   ]
+  },
+  {
+   "id": "HR-R-320",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-404"
+   ]
+  },
+  {
+   "id": "HR-R-321",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-416"
+   ]
+  },
+  {
+   "id": "HR-R-322",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-400",
+    "H-RECRUIT-PERF-405",
+    "H-RECRUIT-PERF-390",
+    "H-RECRUIT-PERF-407"
+   ]
+  },
+  {
+   "id": "HR-R-323",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-273",
+    "H-RECRUIT-PERF-274",
+    "H-RECRUIT-PERF-276",
+    "H-RECRUIT-PERF-278"
+   ]
+  },
+  {
+   "id": "HR-R-330",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-305",
+    "H-RECRUIT-PERF-306",
+    "H-RECRUIT-PERF-308",
+    "H-RECRUIT-PERF-309",
+    "H-RECRUIT-PERF-310",
+    "H-RECRUIT-PERF-311"
+   ]
+  },
+  {
+   "id": "HR-R-331",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-287",
+    "H-RECRUIT-PERF-293",
+    "H-RECRUIT-PERF-295",
+    "H-RECRUIT-PERF-297"
+   ]
+  },
+  {
+   "id": "HR-R-332",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-348",
+    "H-RECRUIT-PERF-340",
+    "H-RECRUIT-PERF-342",
+    "H-RECRUIT-PERF-344",
+    "H-RECRUIT-PERF-345",
+    "H-RECRUIT-PERF-300"
+   ]
+  },
+  {
+   "id": "HR-R-333",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-327",
+    "H-RECRUIT-PERF-298",
+    "H-RECRUIT-PERF-301"
+   ]
+  },
+  {
+   "id": "HR-R-340",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-453",
+    "H-RECRUIT-PERF-454",
+    "H-RECRUIT-PERF-456",
+    "H-RECRUIT-PERF-457"
+   ]
+  },
+  {
+   "id": "HR-R-341",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-455",
+    "H-RECRUIT-PERF-458",
+    "H-RECRUIT-PERF-459",
+    "H-RECRUIT-PERF-460",
+    "H-RECRUIT-PERF-461"
+   ]
+  },
+  {
+   "id": "HR-R-350",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-178"
+   ]
+  },
+  {
+   "id": "HR-R-352",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-316",
+    "H-RECRUIT-PERF-318",
+    "H-RECRUIT-PERF-319",
+    "H-RECRUIT-PERF-321",
+    "H-RECRUIT-PERF-442"
+   ]
+  },
+  {
+   "id": "HR-R-353",
+   "file": "hr-4.md",
+   "changed": [
+    "H-RECRUIT-PERF-293",
+    "H-RECRUIT-PERF-299",
+    "H-RECRUIT-PERF-295",
+    "H-RECRUIT-PERF-297",
+    "H-RECRUIT-PERF-416",
+    "H-RECRUIT-PERF-370",
+    "H-RECRUIT-PERF-371",
+    "H-RECRUIT-PERF-353",
+    "H-RECRUIT-PERF-278",
+    "H-RECRUIT-PERF-387",
+    "H-RECRUIT-PERF-446",
+    "H-RECRUIT-PERF-459",
+    "H-RECRUIT-PERF-300",
+    "H-RECRUIT-PERF-344",
+    "H-RECRUIT-PERF-362",
+    "H-RECRUIT-PERF-389",
+    "H-RECRUIT-PERF-436",
+    "H-RECRUIT-PERF-455",
+    "H-RECRUIT-PERF-269",
+    "H-RECRUIT-PERF-404",
+    "H-RECRUIT-PERF-331",
+    "H-RECRUIT-PERF-335",
+    "H-RECRUIT-PERF-382",
+    "H-RECRUIT-PERF-309",
+    "H-RECRUIT-PERF-457",
+    "H-RECRUIT-PERF-274",
+    "H-RECRUIT-PERF-265",
+    "H-RECRUIT-PERF-375",
+    "H-RECRUIT-PERF-391",
+    "H-RECRUIT-PERF-444",
+    "H-RECRUIT-PERF-445",
+    "H-RECRUIT-PERF-447",
+    "H-RECRUIT-PERF-448",
+    "H-RECRUIT-PERF-449",
+    "H-RECRUIT-PERF-451",
+    "H-RECRUIT-PERF-452",
+    "H-RECRUIT-PERF-434",
+    "H-RECRUIT-PERF-424",
+    "H-RECRUIT-PERF-428",
+    "H-RECRUIT-PERF-429",
+    "H-RECRUIT-PERF-430",
+    "H-RECRUIT-PERF-431",
+    "H-RECRUIT-PERF-432",
+    "H-RECRUIT-PERF-388",
+    "H-RECRUIT-PERF-333",
+    "H-RECRUIT-PERF-358",
+    "H-RECRUIT-PERF-363",
+    "H-RECRUIT-PERF-392",
+    "H-RECRUIT-PERF-393",
+    "H-RECRUIT-PERF-373",
+    "H-RECRUIT-PERF-376",
+    "H-RECRUIT-PERF-400",
+    "H-RECRUIT-PERF-405",
+    "H-RECRUIT-PERF-390",
+    "H-RECRUIT-PERF-407",
+    "H-RECRUIT-PERF-273",
+    "H-RECRUIT-PERF-276",
+    "H-RECRUIT-PERF-305",
+    "H-RECRUIT-PERF-306",
+    "H-RECRUIT-PERF-308",
+    "H-RECRUIT-PERF-310",
+    "H-RECRUIT-PERF-311",
+    "H-RECRUIT-PERF-287",
+    "H-RECRUIT-PERF-348",
+    "H-RECRUIT-PERF-340",
+    "H-RECRUIT-PERF-342",
+    "H-RECRUIT-PERF-345",
+    "H-RECRUIT-PERF-327",
+    "H-RECRUIT-PERF-298",
+    "H-RECRUIT-PERF-301",
+    "H-RECRUIT-PERF-453",
+    "H-RECRUIT-PERF-454",
+    "H-RECRUIT-PERF-456",
+    "H-RECRUIT-PERF-458",
+    "H-RECRUIT-PERF-460",
+    "H-RECRUIT-PERF-461",
+    "H-RECRUIT-PERF-178",
+    "H-RECRUIT-PERF-316",
+    "H-RECRUIT-PERF-318",
+    "H-RECRUIT-PERF-319",
+    "H-RECRUIT-PERF-321",
+    "H-RECRUIT-PERF-442"
+   ]
+  }
+ ],
+ "new_rules": [
+  {
+   "id": "H-RECRUIT-PERF-463",
+   "kind": "validation",
+   "title": "Goal: tree structure checks on save"
+  },
+  {
+   "id": "H-RECRUIT-PERF-466",
+   "kind": "validation",
+   "title": "Staffing Plan: company-tree checks see the row cost before recalculation"
+  }
+ ],
+ "next_requirement_number": 451,
+ "prefix": "HR",
+ "family_pages": [
+  "hr-2.md",
+  "hr-3.md",
+  "hr-4.md",
+  "hr-5.md",
+  "hr.md"
+ ]
+}

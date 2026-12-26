@@ -400,7 +400,7 @@ received = accepted + rejected + process loss on lines with a BOM (E-SUBCON-217)
 - Quantity = difference of rounded cumulative quantities using handled quantity (minus returned quantity on returns). (E-SUBCON-234)
 - Valuation Rate and Manual rows are priced first and form own cost (E-SUBCON-233): manual = base cost / stock quantity (E-SUBCON-236); valuation = warehouse valuation rate as of posting, else base cost / net quantity. (E-SUBCON-232, E-SUBCON-237)
 - Others take a percentage: (material + additional + landed + service) per unit x received - own cost, x allocation % / 100 / quantity. (E-SUBCON-229, E-SUBCON-238)
-- Returns: matched to original rows; last finished goods take the remainder; rows rounding to nothing are removed; rate is the ledger return rate; cost share taken from the returned receipt including products not returned. (E-SUBCON-224, E-SUBCON-225, E-SUBCON-226, E-SUBCON-227, E-SUBCON-228, E-SUBCON-230, E-SUBCON-231, E-SUBCON-261, E-SUBCON-262)
+- Returns: matched to original rows; last finished goods take the remainder; rows rounding to nothing are removed; rate is the ledger return rate; cost share taken from the returned receipt including products not returned. (E-SUBCON-224, E-SUBCON-225, E-SUBCON-226, E-SUBCON-315, E-SUBCON-228, E-SUBCON-230, E-SUBCON-231, E-SUBCON-261, E-SUBCON-262)
 
 #### STK-R-414 Additional costs [single pass]
 1. Returns derive cost rows from the returned receipt; else rebuild work order rows, share order rows, convert to company currency (rate missing = 1) and spread. (E-SUBCON-242, E-SUBCON-258)

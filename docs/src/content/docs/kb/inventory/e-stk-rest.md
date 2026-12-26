@@ -9,7 +9,7 @@ pagefind: true
 :::note[Where this comes from]
 Digested from `frappe/erpnext` at commit `3eb2a9435466` (2,266 lines of logic in 30 files). **158 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Line-by-line re-read: **done**. Independent audit after the re-read: **23 of 30** sampled rules judged fully faithful, 0 high-severity findings; the findings were then corrected. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -88,14 +88,14 @@ This runs when buying defaults are filled for a Purchase Receipt, or a purchase 
 1. Only traced returns with actual valuation charges, where every row links to an original row ([E-STK-REST-079](/kb/rules/e-stk-rest-1/#e-stk-rest-079)).
 2. Charges are paired with the original by account and description ([E-STK-REST-080](/kb/rules/e-stk-rest-1/#e-stk-rest-080)).
 3. Returned quantities are collected per original row, accepted and rejected apart ([E-STK-REST-081](/kb/rules/e-stk-rest-1/#e-stk-rest-081)).
-4. The original charge is spread over its rows by net amount, or by quantity when the net amounts add to zero ([E-STK-REST-082](/kb/rules/e-stk-rest-1/#e-stk-rest-082), [E-STK-REST-159](/kb/rules/e-stk-rest-2/#e-stk-rest-159)), and the returned fraction of each is taken ([E-STK-REST-083](/kb/rules/e-stk-rest-1/#e-stk-rest-083)). Rejected quantity takes part only under the conditions of [E-STK-REST-083](/kb/rules/e-stk-rest-1/#e-stk-rest-083) and [E-STK-REST-159](/kb/rules/e-stk-rest-2/#e-stk-rest-159).
+4. The original charge is spread over its rows by net amount, or by quantity when the net amounts add to zero; the same quantity fallback applies to every Actual valuation charge spread on a receipt or invoice, not only to returns ([E-STK-REST-082](/kb/rules/e-stk-rest-1/#e-stk-rest-082), [E-STK-REST-159](/kb/rules/e-stk-rest-2/#e-stk-rest-159)), and the returned fraction of each is taken ([E-STK-REST-083](/kb/rules/e-stk-rest-1/#e-stk-rest-083)). Rejected quantity takes part only under the conditions of [E-STK-REST-083](/kb/rules/e-stk-rest-1/#e-stk-rest-083) and [E-STK-REST-159](/kb/rules/e-stk-rest-2/#e-stk-rest-159).
 5. The new tax amount is negative, divided by the conversion rate and rounded ([E-STK-REST-080](/kb/rules/e-stk-rest-1/#e-stk-rest-080)).
 
 ### Valuation breakdown
 
 | Topic | Summary | Rules |
 |---|---|---|
-| Valuation basis | Serial, batch or pooled; method from item, else company | [E-STK-REST-089](/kb/rules/e-stk-rest-1/#e-stk-rest-089), [E-STK-REST-090](/kb/rules/e-stk-rest-1/#e-stk-rest-090) |
+| Valuation basis | Serial, batch or neither (one common stock); method from item, else company | [E-STK-REST-089](/kb/rules/e-stk-rest-1/#e-stk-rest-089), [E-STK-REST-090](/kb/rules/e-stk-rest-1/#e-stk-rest-090) |
 | Entry figures | Before and after balances from consecutive ledger rows; rate of an issue is value change over quantity | [E-STK-REST-097](/kb/rules/e-stk-rest-1/#e-stk-rest-097), [E-STK-REST-098](/kb/rules/e-stk-rest-1/#e-stk-rest-098), [E-STK-REST-100](/kb/rules/e-stk-rest-1/#e-stk-rest-100) |
 | Return original rate | Quantity-weighted rate of the reversed document | [E-STK-REST-101](/kb/rules/e-stk-rest-1/#e-stk-rest-101), [E-STK-REST-102](/kb/rules/e-stk-rest-1/#e-stk-rest-102) |
 | Focused view | Figures taken from the focused part only | [E-STK-REST-091](/kb/rules/e-stk-rest-1/#e-stk-rest-091), [E-STK-REST-104](/kb/rules/e-stk-rest-1/#e-stk-rest-104), [E-STK-REST-105](/kb/rules/e-stk-rest-1/#e-stk-rest-105) |
@@ -136,7 +136,7 @@ Page roles are in [E-STK-REST-019](/kb/rules/e-stk-rest-1/#e-stk-rest-019).
 | System Settings `float_precision` | Rounding of summary quantities and of the quantity check (3 when unset) | [E-STK-REST-065](/kb/rules/e-stk-rest-1/#e-stk-rest-065), [E-STK-REST-121](/kb/rules/e-stk-rest-2/#e-stk-rest-121) |
 | Stock Settings `do_not_use_batchwise_valuation` | With moving average, all batches share the item rate | [E-STK-REST-149](/kb/rules/e-stk-rest-2/#e-stk-rest-149) |
 | Stock Settings `valuation_method` | Fallback (then FIFO) when deciding batch sharing for an item without its own method; ignores the company method | [E-STK-REST-151](/kb/rules/e-stk-rest-2/#e-stk-rest-151) |
-| Item `use_serial_no_wise_valuation` | When off, a serial item is valued as pooled stock | [E-STK-REST-089](/kb/rules/e-stk-rest-1/#e-stk-rest-089) |
+| Item `use_serial_no_wise_valuation` | When off, a serial item is valued as one common stock, not per serial number or batch | [E-STK-REST-089](/kb/rules/e-stk-rest-1/#e-stk-rest-089) |
 | Buying Settings `set_valuation_rate_for_rejected_materials`, `bill_for_rejected_quantity_in_purchase_invoice` | Whether rejected quantity carries part of a returned charge | [E-STK-REST-083](/kb/rules/e-stk-rest-1/#e-stk-rest-083), [E-STK-REST-159](/kb/rules/e-stk-rest-2/#e-stk-rest-159) |
 | Item `disable_quick_entry` flag on a summary row | Skips the quick dialog; set for batch or serial items | [E-STK-REST-012](/kb/rules/e-stk-rest-1/#e-stk-rest-012), [E-STK-REST-065](/kb/rules/e-stk-rest-1/#e-stk-rest-065) |
 
@@ -184,9 +184,9 @@ On the breakdown page, the wording of explanations depends on the method and the
 - Batch sharing is decided with a method looked up without the company, which can differ from the one the rest of the page uses ([E-STK-REST-151](/kb/rules/e-stk-rest-2/#e-stk-rest-151)).
 - The zero-balance filter on serial and batch totals is applied to each of two queries before they are added ([E-STK-REST-141](/kb/rules/e-stk-rest-2/#e-stk-rest-141)).
 - The Warehouse wise Stock Value source record stores its source name with a trailing space ([E-STK-REST-156](/kb/rules/e-stk-rest-2/#e-stk-rest-156)).
-- The quick balance browser code relies on the framework ignoring an unchanged value when it sets the item again ([E-STK-REST-006](/kb/rules/e-stk-rest-1/#e-stk-rest-006)).
+- When the quick balance browser code sets the item from the response, the item handler runs again only if the value changed; a port must not turn this into a loop ([E-STK-REST-006](/kb/rules/e-stk-rest-1/#e-stk-rest-006)).
 - The capacity service reads putaway rules without checking permission on them ([E-STK-REST-070](/kb/rules/e-stk-rest-1/#e-stk-rest-070)).
-- Move dialog checks run only in the browser; the draft service does not repeat them ([E-STK-REST-013](/kb/rules/e-stk-rest-1/#e-stk-rest-013), [E-STK-REST-059](/kb/rules/e-stk-rest-1/#e-stk-rest-059)).
+- The draft service does not repeat the move dialog checks; only the later Stock Entry validations apply, some of them setting-dependent ([E-STK-REST-013](/kb/rules/e-stk-rest-1/#e-stk-rest-013), [E-STK-REST-059](/kb/rules/e-stk-rest-1/#e-stk-rest-059)).
 - The breakdown replays the ledger with its own copy of moving average and queue rules ([E-STK-REST-116](/kb/rules/e-stk-rest-1/#e-stk-rest-116) to [E-STK-REST-118](/kb/rules/e-stk-rest-1/#e-stk-rest-118)); a port must keep it consistent with the real valuation engine.
 - It relies on `creation` and `modified` timestamps to work out what existed when ([E-STK-REST-107](/kb/rules/e-stk-rest-1/#e-stk-rest-107), [E-STK-REST-110](/kb/rules/e-stk-rest-1/#e-stk-rest-110), [E-STK-REST-113](/kb/rules/e-stk-rest-1/#e-stk-rest-113)).
 - Old rows without bundles are consulted only if the earliest created row of the pair is old style ([E-STK-REST-130](/kb/rules/e-stk-rest-2/#e-stk-rest-130)).
@@ -194,7 +194,6 @@ On the breakdown page, the wording of explanations depends on the method and the
 
 ## Open questions
 
-- How the framework treats the repeated item trigger in the quick balance form was not established ([E-STK-REST-006](/kb/rules/e-stk-rest-1/#e-stk-rest-006)).
 - Whether sorting capacity rows only within a page is intended is not stated ([E-STK-REST-067](/kb/rules/e-stk-rest-1/#e-stk-rest-067)).
 - A zero `stock_capacity` would divide by zero in the capacity dashboard; whether the Putaway Rule prevents it was not checked ([E-STK-REST-070](/kb/rules/e-stk-rest-1/#e-stk-rest-070)).
 - Mixed old and bundled data in an unusual order was not examined ([E-STK-REST-130](/kb/rules/e-stk-rest-2/#e-stk-rest-130)).

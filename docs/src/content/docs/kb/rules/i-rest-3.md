@@ -89,6 +89,8 @@ Default to signup with trimmed email and GSTIN. Login requires only trimmed emai
 
 **Evidence** [AuthPage.vue L29–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AuthPage.vue#L29-L45) `<module>`; [AuthForm.vue L1–26](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue#L1-L26) `<module>`; [AuthForm.vue L62–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue#L62-L104) `<module>`; [AuthForm.vue L136–170](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue#L136-L170) `<module>`; [AuthService.js L25–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/services/AuthService.js#L25-L30) `<module>`; [datatype.js L41–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/datatype.js#L41-L43) `<module>`; [utils.js L503–507](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/utils.js#L503-L507) `<module>`; [utils.js L519–521](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/utils.js#L519-L521) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-244"></a>
@@ -156,6 +158,8 @@ Load subscription, consume the stored notice once and show registered email. Exa
 
 **Evidence** [AccountPage.vue L6–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L6-L37) `<module>`; [AccountPage.vue L91–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L91-L107) `<module>`; [AccountPage.vue L184–225](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L184-L225) `<module>`; [utils.js L1–3](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/utils.js#L1-L3) `<module>`; [AccountPage.vue L41–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L41-L61) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-247"></a>
@@ -200,6 +204,8 @@ Within bounds use ceiling of input divided by multiplier, times multiplier.
 
 **Evidence** [PurchaseCreditsPage.vue L12–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue#L12-L32) `<module>`; [PurchaseCreditsPage.vue L108–131](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue#L108-L131) `<module>`; [PurchaseCreditsPage.vue L166–185](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue#L166-L185) `<module>`; [PurchaseCreditsPage.vue L209–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue#L209-L229) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-249"></a>
@@ -219,6 +225,8 @@ Traverse provider rate entries in browser enumeration order. Each key represents
 Net = sum of tranche charges. GST = net × tax rate / 100. Payable = net + GST.
 
 **Evidence** [PurchaseCreditsPage.vue L34–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue#L34-L75) `<module>`; [PurchaseCreditsPage.vue L137–164](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue#L137-L164) `<module>`; [utils.js L1–3](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/utils.js#L1-L3) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -290,6 +298,8 @@ Prefill billing registration, business name, both address lines, city, state, co
 
 **Evidence** [PaymentPage.vue L94–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L94-L130) `<module>`; [PaymentPage.vue L134–228](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L134-L228) `<module>`; [account.js L44–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/store/modules/account.js#L44-L51) `<module>`; [PaymentPage.vue L183–196](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L183-L196) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-253"></a>
@@ -337,6 +347,8 @@ When a printed transaction has `group_same_items` set, the ERP merges rows with 
 Grouped value = sum of that field over all rows with the same item code.
 
 **Evidence** [hooks.py L526–533](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L526-L533) `<module>`; [accounts_controller.py L888–903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L888-L903) `AccountsController.before_print`; [accounts_controller.py L3060–3092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3060-L3092) `AccountsController.group_similar_items`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

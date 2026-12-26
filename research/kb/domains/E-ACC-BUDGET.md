@@ -186,8 +186,8 @@ Outstanding per voucher and ageing buckets 30, 60, 90, 120 and over are describe
 
 | Event | Debit | Credit | Amount | Reversal | Rules |
 |---|---|---|---|---|---|
-| Customer receipt against a notice: principal | Receiving (bank or cash) account | Receivable account, per invoice allocation | Payment amounts; base rounded at base paid precision, rate differences stored | Cancel swaps sides, cancels exchange differences, refreshes notices | [E-ACC-BUDGET-190, E-ACC-BUDGET-191] |
-| Same receipt: notice charges | (deduction posted as negative debit, which the ledger shifts to credit) | Notice income account with notice cost center | Unpaid base charges | As above | [E-ACC-BUDGET-187 to E-ACC-BUDGET-191] |
+| Customer receipt against a notice: principal | Receiving (bank or cash) account | Receivable account, per invoice allocation (against the invoice; with advances in a separate party account, against the Payment Entry, followed by a second pair crediting the invoice receivable and debiting the party account) | Payment amounts; base rounded at base paid precision, rate differences stored | Cancel swaps sides, cancels exchange differences, refreshes notices | [E-ACC-BUDGET-190, E-ACC-BUDGET-191] |
+| Same receipt: notice charges | (every non-zero deduction is a debit of its signed amount; charges are negative, which the ledger shifts to credit) | Notice income account with notice cost center | Unpaid base charges | As above | [E-ACC-BUDGET-187 to E-ACC-BUDGET-191] |
 | Subscription invoice | posted by the invoice documents | | | | [E-ACC-BUDGET-236] |
 | Dunning submit or cancel | none of its own | | | cancel only removes bank transaction links; no journals are cancelled or payments unlinked for a Dunning | [E-ACC-BUDGET-184] |
 

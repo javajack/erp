@@ -1,0 +1,115 @@
+{"id":"MFG-R-001","file":"manufacturing.md","rules_opened":4,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-002","file":"manufacturing.md","rules_opened":7,"result":"corrected","note":"zero values are refilled; stock/phantom rate recosted; item default BOM filled as sub BOM"}
+{"id":"MFG-R-003","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-004","file":"manufacturing.md","rules_opened":5,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-005","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"added refusal for a step sub BOM not posted for the output item"}
+{"id":"MFG-R-006","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"added refusal of inactive or unposted sub BOM on save"}
+{"id":"MFG-R-007","file":"manufacturing.md","rules_opened":1,"result":"extended","note":"check not rerun on changes after posting"}
+{"id":"MFG-R-008","file":"manufacturing.md","rules_opened":4,"result":"corrected","note":"clearing the default flag can be undone when no other posted default exists"}
+{"id":"MFG-R-009","file":"manufacturing.md","rules_opened":5,"result":"corrected","note":"index is 001 whenever free, not strictly running"}
+{"id":"MFG-R-010","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-011","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"added unposted sub BOM and stored amount/per-unit quantity"}
+{"id":"MFG-R-012","file":"manufacturing.md","rules_opened":2,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-013","file":"manufacturing.md","rules_opened":7,"result":"corrected-and-extended","note":"only stock/phantom lines are recosted; added price list lookup"}
+{"id":"MFG-R-014","file":"manufacturing.md","rules_opened":3,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-015","file":"manufacturing.md","rules_opened":4,"result":"corrected","note":"type rate used only without a workstation"}
+{"id":"MFG-R-016","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"over-100 allocation is not refused"}
+{"id":"MFG-R-017","file":"manufacturing.md","rules_opened":4,"result":"corrected","note":"removing a secondary line does not itself recompute"}
+{"id":"MFG-R-018","file":"manufacturing.md","rules_opened":2,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-019","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"refresh skips secondary/allocation checks"}
+{"id":"MFG-R-020","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"recursion can surface only inside the job"}
+{"id":"MFG-R-021","file":"manufacturing.md","rules_opened":2,"result":"corrected","note":"only the newest open run is judged; unposted runs count"}
+{"id":"MFG-R-022","file":"manufacturing.md","rules_opened":4,"result":"extended","note":"part quantities are per one finished good"}
+{"id":"MFG-R-023","file":"manufacturing.md","rules_opened":7,"result":"extended","note":"CSV quantity default; operation rows re-pointed or deleted"}
+{"id":"MFG-R-024","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"bulk creation reuses item by code"}
+{"id":"MFG-R-025","file":"manufacturing.md","rules_opened":3,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-026","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-027","file":"manufacturing.md","rules_opened":4,"result":"corrected","note":"unit factor and conversion rate added to part rate"}
+{"id":"MFG-R-028","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"generate demand limited to drafts"}
+{"id":"MFG-R-029","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"demand not netted or warehouse-limited; defaults from forecast"}
+{"id":"MFG-R-030","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"component quantity basis, zero case, release date not recomputed"}
+{"id":"MFG-R-031","file":"manufacturing.md","rules_opened":7,"result":"extended","note":"bundle pending formula and cap; which BOM qualifies"}
+{"id":"MFG-R-032","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-033","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"what the ceiling check does not cover"}
+{"id":"MFG-R-034","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"loss gross-up rounds up for whole units"}
+{"id":"MFG-R-035","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-036","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-039","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-040","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"closed/completed refusal; reserve option"}
+{"id":"MFG-R-045","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-047","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"material rows reserve BOM requirement; order"}
+{"id":"MFG-R-048","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"recount scope and two ways cancel fails"}
+{"id":"MFG-R-049","file":"manufacturing.md","rules_opened":3,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-050","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"project BOM lookup and fallback"}
+{"id":"MFG-R-051","file":"manufacturing.md","rules_opened":4,"result":"extended","note":"rate of edited/substituted rows"}
+{"id":"MFG-R-052","file":"manufacturing.md","rules_opened":4,"result":"corrected-and-extended","note":"runs vs units; reload on BOM change; semi-finished warehouses"}
+{"id":"MFG-R-053","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-054","file":"manufacturing.md","rules_opened":4,"result":"corrected-and-extended","note":"inward orders unchecked; limit is over the whole sales order"}
+{"id":"MFG-R-055","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-056","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"Stopped must not be overridden"}
+{"id":"MFG-R-057","file":"manufacturing.md","rules_opened":2,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-058","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-060","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"fraction, refusal, default quantity"}
+{"id":"MFG-R-061","file":"manufacturing.md","rules_opened":2,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-062","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"formulas for requested, picked, consumed"}
+{"id":"MFG-R-063","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"return quantity calculation"}
+{"id":"MFG-R-064","file":"manufacturing.md","rules_opened":13,"result":"corrected-and-extended","note":"cancel/close release scope; demand order for finished goods"}
+{"id":"MFG-R-065","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"job card entry material quantities"}
+{"id":"MFG-R-066","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-067","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"time of a generated operation"}
+{"id":"MFG-R-068","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"pending quantity is trusted from the request in the source"}
+{"id":"MFG-R-069","file":"manufacturing.md","rules_opened":4,"result":"extended","note":"rule for which materials belong to a card"}
+{"id":"MFG-R-070","file":"manufacturing.md","rules_opened":7,"result":"corrected","note":"how a workstation is chosen for a type"}
+{"id":"MFG-R-071","file":"manufacturing.md","rules_opened":6,"result":"corrected-and-extended","note":"completion also checks transfer; pause that does not hold"}
+{"id":"MFG-R-072","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"pending formula with sub-operations"}
+{"id":"MFG-R-073","file":"manufacturing.md","rules_opened":8,"result":"extended","note":"draft-time check without loss; later-operation test also on posting"}
+{"id":"MFG-R-074","file":"manufacturing.md","rules_opened":6,"result":"corrected","note":"when an inspection is required"}
+{"id":"MFG-R-075","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"semi-finished totals; corrective cards"}
+{"id":"MFG-R-076","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-077","file":"manufacturing.md","rules_opened":11,"result":"corrected-and-extended","note":"request limit is also lifted by excess transfer; card totals"}
+{"id":"MFG-R-078","file":"manufacturing.md","rules_opened":4,"result":"extended","note":"entry process loss; skip-transfer inherited"}
+{"id":"MFG-R-079","file":"manufacturing.md","rules_opened":1,"result":"extended","note":"what carries over to a corrective card"}
+{"id":"MFG-R-080","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"how quantity still to receive is computed"}
+{"id":"MFG-R-081","file":"manufacturing.md","rules_opened":7,"result":"extended","note":"workstation complete posts the card; refusals; status overwrite"}
+{"id":"MFG-R-082","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"hour rate default"}
+{"id":"MFG-R-083","file":"manufacturing.md","rules_opened":14,"result":"corrected-and-extended","note":"rows rebuilt; tree cost includes top BOM; only additional and corrective cost excluded for semi-finished"}
+{"id":"MFG-R-085","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"loss, rounding, dropping and sub-assembly gross-up"}
+{"id":"MFG-R-087","file":"manufacturing.md","rules_opened":2,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-088","file":"manufacturing.md","rules_opened":9,"result":"extended","note":"type cost rows replace own; typed hour rate overwritten"}
+{"id":"MFG-R-091","file":"manufacturing.md","rules_opened":9,"result":"extended","note":"forecast not offset against orders; period definition"}
+{"id":"MFG-R-092","file":"manufacturing.md","rules_opened":16,"result":"corrected-and-extended","note":"supply pools are ordered; safety stock and supply formulas; component dates"}
+{"id":"MFG-R-093","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"dates and quantity of created orders"}
+{"id":"MFG-R-095","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"re-check on reopen and item edit"}
+{"id":"MFG-R-096","file":"manufacturing.md","rules_opened":1,"result":"corrected","note":"finished good must be flagged subcontracted"}
+{"id":"MFG-R-097","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"what counts as a change"}
+{"id":"MFG-R-098","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"fully received boundary"}
+{"id":"MFG-R-099","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"direct lines and rounding"}
+{"id":"MFG-R-100","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"PO close closes subcontracting orders; returns not subtracted in transfer status"}
+{"id":"MFG-R-101","file":"manufacturing.md","rules_opened":7,"result":"extended","note":"reservation option and release on close"}
+{"id":"MFG-R-102","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"additional cost refusals"}
+{"id":"MFG-R-103","file":"manufacturing.md","rules_opened":3,"result":"extended","note":"requirement formula; rebuild of consumed rows"}
+{"id":"MFG-R-104","file":"manufacturing.md","rules_opened":5,"result":"extended","note":"per-unit divisor; corrective cost"}
+{"id":"MFG-R-105","file":"manufacturing.md","rules_opened":4,"result":"corrected","note":"BOM cost fallback is last and narrow; lookup can refuse"}
+{"id":"MFG-R-106","file":"manufacturing.md","rules_opened":6,"result":"extended","note":"return amount formula, secondary rate, refusal"}
+{"id":"MFG-R-107","file":"manufacturing.md","rules_opened":1,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-108","file":"manufacturing.md","rules_opened":4,"result":"corrected","note":"missing inventory account is now a refusal"}
+{"id":"MFG-R-109","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"auto creation conditions and failure"}
+{"id":"MFG-R-110","file":"manufacturing.md","rules_opened":8,"result":"extended","note":"duplicate row refusal; line quantity formula"}
+{"id":"MFG-R-111","file":"manufacturing.md","rules_opened":5,"result":"corrected","note":"rounding applies before the cap; free material defined"}
+{"id":"MFG-R-112","file":"manufacturing.md","rules_opened":2,"result":"ok","note":"changed rules support the text"}
+{"id":"MFG-R-113","file":"manufacturing.md","rules_opened":1,"result":"extended","note":"received capped at required"}
+{"id":"MFG-R-114","file":"manufacturing.md","rules_opened":463,"result":"extended","note":"table rows still true; added forecast starting value. Also checked the later page sections that cite this item's changed rules"}
+{"id":"E-MFG-BOM-PLAN-656","requirement":"MFG-R-002","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"bulk add of components"}
+{"id":"E-MFG-BOM-PLAN-657","requirement":"MFG-R-006","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"disabled units refused"}
+{"id":"E-MFG-BOM-PLAN-661","requirement":"MFG-R-016","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"warehouse scope of secondary valuation"}
+{"id":"E-MFG-BOM-PLAN-663","requirement":"MFG-R-026","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"revision re-imports the design file"}
+{"id":"E-MFG-BOM-PLAN-667","requirement":"MFG-R-021","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"manual run refusal"}
+{"id":"E-MFG-BOM-PLAN-677","requirement":"MFG-R-035","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"lines passed over silently"}
+{"id":"E-MFG-WO-480","requirement":"MFG-R-071","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"manual time log skips transfer and pause checks"}
+{"id":"E-MFG-WO-489","requirement":"MFG-R-059","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"pre-filled serial numbers"}
+{"id":"E-MFG-WO-490","requirement":"MFG-R-050","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"default BOM still required"}
+{"id":"E-MFG-REST-392","requirement":"MFG-R-065","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"consumption purpose needs the setting"}
+{"id":"E-MFG-REST-396","requirement":"MFG-R-077","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"how missing raw materials is recognised"}
+{"id":"E-MFG-REST-398","requirement":"MFG-R-081","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"scanned card refusal"}
+{"id":"E-MFG-REST-400","requirement":"MFG-R-114","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"partial month handling"}
+{"id":"E-MFG-REST-403","requirement":"MFG-R-093","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"nothing to order; creation order"}

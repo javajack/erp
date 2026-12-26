@@ -14,11 +14,13 @@ Part 1 of 2 for [Remaining stock documents, pages and helpers](/kb/inventory/e-s
 
 ### E-STK-REST-001 · Quick Stock Balance is a single, non-submittable lookup form
 
-`data-model` · trigger `validate` · applies to Quick Stock Balance · confidence high
+`data-model` · trigger `called-by:framework document schema loading` · applies to Quick Stock Balance · confidence high
 
 `Quick Stock Balance` is a single settings-style record (`issingle`) of the Stock module, not a child table and not submittable, so it holds one set of values. It has quick entry, track changes, a hidden toolbar, copying allowed, grid editing enabled, appears by name in global search and sorts by `creation` in `DESC` order. The form lays out `warehouse`, `date`, `item_barcode` and `item` first, then the item name, description and image, then quantity and value. It declares no naming rule and no status list.
 
 **Evidence** [quick_stock_balance.json L100–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.json#L100-L140) `<module>`; [quick_stock_balance.json L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.json#L1-L8) `<module>`; [quick_stock_balance.js L4–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L4-L91) `<module>`; [quick_stock_balance.json L9–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.json#L9-L22) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -50,7 +52,7 @@ The result fields are `item_name` (fetched from `item.item_name`), `item_descrip
 
 ### E-STK-REST-004 · Quick Stock Balance role permissions
 
-`permission` · trigger `validate` · applies to Quick Stock Balance · confidence high
+`permission` · trigger `called-by:framework permission checks` · applies to Quick Stock Balance · confidence high
 
 The roles `System Manager`, `Stock User` and `Stock Manager` each may create, read, write, delete and share the record. No other role is granted anything, and no right for export, print, email, submit or cancel is declared.
 
@@ -72,6 +74,8 @@ The lookup needs both `warehouse` and `date`. When the item picker searches, or 
 
 **Evidence** [quick_stock_balance.js L5–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L5-L11) `<module>`; [quick_stock_balance.js L29–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L29-L33) `<module>`; [quick_stock_balance.js L59–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L59-L61) `<module>`; [quick_stock_balance.js L35–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L35-L57) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-006"></a>
@@ -80,13 +84,13 @@ The lookup needs both `warehouse` and `date`. When the item picker searches, or 
 
 `automation` · trigger `client` · applies to Quick Stock Balance · confidence high
 
-Changing `warehouse` or `date` triggers a lookup only when an item or barcode is present; changing `item` or `item_barcode` always triggers it. The last changed of item or barcode decides which is sent: the server method `get_stock_item_details` receives warehouse and date plus either `item` or `barcode`. From a returned result, the typed barcode is cleared if it is not among the returned `barcodes`, and then `item`, `qty`, `value` and `image` are set from the response. Setting `item` in this way triggers the item handler again.
+Changing `warehouse` or `date` triggers a lookup only when an item or barcode is present; changing `item` or `item_barcode` always runs the handler, which calls the server only when warehouse and date are set and an item or barcode is filled in. The last changed of item or barcode decides which is sent: the server method `get_stock_item_details` receives warehouse and date plus either `item` or `barcode`. From a returned result, the typed barcode is cleared if it is not among the returned `barcodes`, and then `item`, `qty`, `value` and `image` are set from the response. Setting `item` in this way runs the item handler again only when the value differs from the one already on the form.
 
 **Porting notes**
 
 - The repeated trigger relies on the framework ignoring unchanged values.
 
-**Evidence** [quick_stock_balance.js L35–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L35-L57) `<module>`; [quick_stock_balance.js L59–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L59-L90) `<module>`
+**Evidence** [quick_stock_balance.js L35–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L35-L57) `<module>`; [quick_stock_balance.js L59–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js#L59-L90) `<module>`; [form.js L2114–2121](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/form.js#L2114-L2121) `<module>`; [model.js L555–569](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/model/model.js#L555-L569) `<module>`
 
 ---
 
@@ -108,9 +112,11 @@ On every refresh the save action is disabled, so the lookup form is never stored
 
 `report` · trigger `client` · applies to Stock Summary page · confidence high
 
-The Stock Summary page offers the filters `warehouse`, `item_code` and `item_group`, each pre-filled from the route options. It sorts by `projected_qty` ascending by default and lets the user sort by projected, reserved, reserved for production, for subcontract, for production plan, reserved stock, ordered, requested (`indented_qty`), planned or actual quantity. Any change of filter or sort restarts from row 0 and reloads. Rows are loaded 20 at a time through `get_data` of the item dashboard.
+The Stock Summary page offers the filters `warehouse`, `item_code` and `item_group`, each pre-filled from the route options. It sorts by `projected_qty` ascending by default and lets the user sort by projected, reserved, reserved for production, for subcontract, for production plan, reserved stock, ordered, requested (`indented_qty`), planned or actual quantity. A change made in a filter field or in the sort selector restarts from row 0 and reloads. A filter set by clicking an item or warehouse name in the list reloads from the current row offset instead ([E-STK-REST-009](/kb/rules/e-stk-rest-1/#e-stk-rest-009)). Rows are loaded 20 at a time through `get_data` of the item dashboard.
 
-**Evidence** [stock_balance.js L1–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/stock_balance/stock_balance.js#L1-L43) `<module>`; [stock_balance.js L45–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/stock_balance/stock_balance.js#L45-L90) `<module>`
+**Evidence** [stock_balance.js L1–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/stock_balance/stock_balance.js#L1-L43) `<module>`; [stock_balance.js L45–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/stock_balance/stock_balance.js#L45-L90) `<module>`; [stock_balance.js L92–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/stock_balance/stock_balance.js#L92-L104) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -127,6 +133,8 @@ Clicking an item or warehouse name sets the matching page filter and reloads; cl
 - The click sets the filter without firing its change handler and does not reset the row offset. After More has been used, the reload therefore asks from the later offset and appends those rows to the list already shown, instead of starting over.
 
 **Evidence** [stock_balance.js L92–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/stock_balance/stock_balance.js#L92-L108) `<module>`; [warehouse_capacity_summary.js L104–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary.js#L104-L119) `<module>`; [item_dashboard.js L113–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L113-L117) `<module>`; [data.js L271–277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/controls/data.js#L271-L277) `ControlData.set_input`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -162,6 +170,8 @@ pending = max(projected + reserved + reserved for production + reserved for subc
 
 **Evidence** [item_dashboard.js L149–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L149-L180) `<module>`; [item_dashboard_list.html L15–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard_list.html#L15-L44) `<module>`; [item_dashboard.js L113–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L113-L135) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-012"></a>
@@ -177,7 +187,7 @@ Row action buttons appear only when the user can write `Stock Entry`. Move appea
 - The direct Stock Entry for a batch or serial item passes no quantity and no rate.
 - Move is offered for a negative `actual_qty` too, since any non-zero value shows it.
 
-**Evidence** [item_dashboard.js L19–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L19-L26) `<module>`; [item_dashboard.js L45–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L45-L77) `<module>`; [item_dashboard.js L169–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L169-L180) `<module>`; [item_dashboard_list.html L45–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard_list.html#L45-L62) `<module>`
+**Evidence** [item_dashboard.js L19–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L19-L26) `<module>`; [item_dashboard.js L45–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L45-L77) `<module>`; [item_dashboard.js L169–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L169-L180) `<module>`; [item_dashboard_list.html L45–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard_list.html#L45-L62) `<module>`; [item_dashboard.py L137–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.py#L137-L138) `get_data`
 
 ---
 
@@ -217,7 +227,7 @@ The browser calls `make_stock_entry` of the item dashboard with the gathered val
 
 - The dialog is handed a callback that would reload the dashboard, but never calls it, so the list is not refreshed by creating an entry.
 
-**Evidence** [item_dashboard.js L296–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L296-L306) `<module>`; [item_dashboard.js L56–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L56-L77) `<module>`; [item_dashboard.js L270–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L270-L294) `<module>`
+**Evidence** [item_dashboard.js L296–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L296-L306) `<module>`; [item_dashboard.js L56–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L56-L77) `<module>`; [item_dashboard.js L270–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.js#L270-L294) `<module>`; [item_dashboard.py L137–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.py#L137-L138) `get_data`
 
 ---
 
@@ -239,7 +249,7 @@ On a capacity row, the Edit Capacity button, shown only to users who can write `
 
 `report` · trigger `client` · applies to Warehouse Capacity Summary page · confidence high
 
-The capacity page filters by `company` (mandatory in the form, defaulting to the default company), `warehouse`, `item_code` and `parent_warehouse` (only group warehouses). It sorts by `stock_capacity` descending by default, or by `percent_occupied` or `actual_qty`, shows 10 rows per page and has a Refresh action. Changing a filter or sort restarts from row 0. Columns are warehouse, item, stock capacity, balance quantity, a bar and the percentage occupied.
+The capacity page filters by `company` (mandatory in the form, defaulting to the default company), `warehouse`, `item_code` and `parent_warehouse` (only group warehouses). It sorts by `stock_capacity` descending by default, or by `percent_occupied` or `actual_qty`, shows 10 rows per page and has a Refresh action. A change made in a filter field or in the sort selector restarts from row 0; Refresh and name clicks do not. Columns are warehouse, item, stock capacity, balance quantity, a bar and the percentage occupied.
 
 **Edge cases**
 
@@ -320,6 +330,8 @@ Replaying history to find rates as entered is considered too long when more than
 
 **Evidence** [backdated.py L9–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/backdated.py#L9-L11) `<module>`; [ledger_checks.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/ledger_checks.py#L9-L10) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-023"></a>
@@ -385,6 +397,8 @@ When the server reports earlier entries (`has_earlier`), a button loads them by 
 
 **Evidence** [valuation_rate_breakdown.js L289–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L289-L309) `<module>`; [valuation_rate_breakdown.js L322–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L322-L325) `<module>`; [valuation_rate_breakdown.js L701–710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L701-L710) `<module>`; [valuation_rate_breakdown.js L1721–1733](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1721-L1733) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-028"></a>
@@ -429,9 +443,9 @@ When the repost status is `pending`, an amber alert says rates may still change.
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-The summary states, for the date of the last entry, what the warehouse holds. For an item valued by batch or serial with positive quantity it gives quantity and value and explains how the value is made up, with no single per-unit rate. When quantity is zero or below it gives quantity and value only. Otherwise it gives quantity, value and value per unit.
+Without a batch or serial focus (with one, see [E-STK-REST-032](/kb/rules/e-stk-rest-1/#e-stk-rest-032)), the summary states, for the date of the last entry, what the warehouse holds. For an item valued by batch or serial with positive quantity it gives quantity and value and explains how the value is made up, with no single per-unit rate. When quantity is zero or below it gives quantity and value only. Otherwise it gives quantity, value and value per unit.
 
-**Evidence** [valuation_rate_breakdown.js L441–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L441-L482) `<module>`
+**Evidence** [valuation_rate_breakdown.js L441–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L441-L482) `<module>`; [valuation_rate_breakdown.js L445–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L445-L445) `<module>`
 
 ---
 
@@ -469,6 +483,8 @@ A collapsible guide explains the method. Moving Average: receipts are blended in
 
 **Evidence** [valuation_rate_breakdown.js L552–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L552-L590) `<module>`; [valuation_rate_breakdown.js L591–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L591-L661) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-035"></a>
@@ -489,9 +505,11 @@ Entries are listed newest first, followed by a start step. The start step shows 
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-Each entry shows date and time to the minute, the voucher type (returns relabelled as purchase, subcontracting or sales returns by voucher type), the voucher link, badges and a quantity badge, then a headline, the resulting balance, up to three warning notes and a collapsible calculation. The entry the page was opened from is highlighted and opened; an entry with ledger problems is outlined. The quantity badge reads Stock count or Value change for those kinds and otherwise the signed quantity. The opened entry carries a line saying it was opened from the Stock Ledger. The calculation holds the late-entry line, the parts, the before and after figures, the lots for queue methods, the closing statement and the rate and change explanations. A dot icon marks inward, outward, stock count, value change or return.
+Each entry shows date and time to the minute, the voucher type (returns relabelled as purchase, subcontracting or sales returns by voucher type), the voucher link, badges and a quantity badge, then a headline, the resulting balance, up to three warning notes and a collapsible calculation. The one entry that is the repost target also shows the repost block above its calculation ([E-STK-REST-029](/kb/rules/e-stk-rest-1/#e-stk-rest-029)). The entry the page was opened from is highlighted and opened; an entry with ledger problems is outlined. The quantity badge reads Stock count or Value change for those kinds and otherwise the signed quantity. The opened entry carries a line saying it was opened from the Stock Ledger. The calculation holds the late-entry line, the parts, the before and after figures, the lots for queue methods, the closing statement and the rate and change explanations. A dot icon marks inward, outward, stock count, value change or return.
 
-**Evidence** [valuation_rate_breakdown.js L712–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L712-L752) `<module>`; [valuation_rate_breakdown.js L865–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L865-L893) `<module>`; [valuation_rate_breakdown.js L910–930](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L910-L930) `<module>`; [valuation_rate_breakdown.js L754–769](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L754-L769) `<module>`; [valuation_rate_breakdown.js L860–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L860-L863) `<module>`
+**Evidence** [valuation_rate_breakdown.js L712–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L712-L752) `<module>`; [valuation_rate_breakdown.js L865–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L865-L893) `<module>`; [valuation_rate_breakdown.js L910–930](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L910-L930) `<module>`; [valuation_rate_breakdown.js L754–769](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L754-L769) `<module>`; [valuation_rate_breakdown.js L860–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L860-L863) `<module>`; [valuation_rate_breakdown.js L738–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L738-L738) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -525,9 +543,9 @@ The five problem kinds are shown with their figures: quantity not adding up (exp
 
 `calculation` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-An entry counts as changed when the value per unit when entered (`rate_after_when_entered`) is known and either an outward entry rate differs from `rate_when_entered` or `rate_after` differs from the entered value, differences below 0.005 being ignored. The explanation then says the outgoing rate or the resulting rate then and now, or that the figures were recalculated when the old value is unknown, or that the rate did not change.
+An entry counts as changed when the value per unit when entered (`rate_after_when_entered`) is known and either an outward entry rate differs from `rate_when_entered` or `rate_after` differs from the entered value, differences below 0.005 being ignored. This test decides whether the amber warning line is shown. The title of the change note, which every entry with `changed_by` records that is not awaiting recalculation gets whether or not the rate changed, says the figures were recalculated when the old value is unknown, else gives the outgoing rate then and now, else the resulting rate then and now, else says that the rate did not change.
 
-**Evidence** [valuation_rate_breakdown.js L837–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L837-L841) `<module>`; [valuation_rate_breakdown.js L1675–1692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1675-L1692) `<module>`; [valuation_rate_breakdown.js L1775–1777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1775-L1777) `<module>`
+**Evidence** [valuation_rate_breakdown.js L837–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L837-L841) `<module>`; [valuation_rate_breakdown.js L1675–1692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1675-L1692) `<module>`; [valuation_rate_breakdown.js L1775–1777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1775-L1777) `<module>`; [valuation_rate_breakdown.js L783–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L783-L791) `<module>`; [valuation_rate_breakdown.js L1646–1652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1646-L1652) `<module>`
 
 ---
 
@@ -545,6 +563,8 @@ batch per unit = value_before / qty_before
 
 **Evidence** [valuation_rate_breakdown.js L843–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L843-L858) `<module>`; [valuation_rate_breakdown.js L1389–1400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1389-L1400) `<module>`; [valuation_rate_breakdown.js L1586–1588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1586-L1588) `<module>`; [valuation_rate_breakdown.js L1775–1777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1775-L1777) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-041"></a>
@@ -553,9 +573,11 @@ batch per unit = value_before / qty_before
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-A stock count states the quantity and rate set, adding for queue methods that earlier lots are replaced by one. A revaluation states the value change without units. A receipt states quantity and rate, or the return it receives back against, followed for a return by the rate it went out at, and otherwise by a reason: standard cost, covering negative stock, first stock so the rate is the receipt rate, a new lot under queue methods, or blending with the quantity held. A zero rate receipt is said to add no value.
+The headline of a stock count states the quantity and rate set, adding for queue methods that earlier lots are replaced by one. The headline of a revaluation states the value change without units. For an item not valued by batch or serial number, a receipt states quantity and rate, or the quantity received back against the reversed document at a rate. For a return this is followed by the rate it went out at, or by saying it is the same rate, and by nothing when the original rate is unknown. For any other receipt it is followed by one reason, tried in this order: standard cost, covering negative stock, no stock before so the value per unit is the receipt rate, a new lot under queue methods, or blending with the quantity held. A zero rate receipt is also said to add no value. A receipt of a batch or serial item gets none of these sentences ([E-STK-REST-042](/kb/rules/e-stk-rest-1/#e-stk-rest-042)).
 
-**Evidence** [valuation_rate_breakdown.js L942–966](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L942-L966) `<module>`; [valuation_rate_breakdown.js L992–1010](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L992-L1010) `<module>`
+**Evidence** [valuation_rate_breakdown.js L942–966](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L942-L966) `<module>`; [valuation_rate_breakdown.js L992–1010](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L992-L1010) `<module>`; [valuation_rate_breakdown.js L1006–1010](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1006-L1010) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -565,9 +587,9 @@ A stock count states the quantity and rate set, adding for queue methods that ea
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-For items valued by batch or serial number a receipt states quantity and, with no parts, the total value change; with one serial part its rate, with one batch part the batch and rate; with several parts the number of batches or the total value.
+For items valued by batch or serial number, the receipt headline states the quantity, or for a return the quantity received back against the reversed document. With no parts it adds the total value change. For a serial item with one part it adds the rate, and with several parts the total value. For a batch item with one part it adds the batch and rate, and with several parts both the number of batches and the total value. No reason sentence, return rate sentence or zero rate remark is added.
 
-**Evidence** [valuation_rate_breakdown.js L968–990](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L968-L990) `<module>`
+**Evidence** [valuation_rate_breakdown.js L968–990](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L968-L990) `<module>`; [valuation_rate_breakdown.js L956–958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L956-L958) `<module>`
 
 ---
 
@@ -577,9 +599,11 @@ For items valued by batch or serial number a receipt states quantity and, with n
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-An issue is described as a return against its source, a delivery (Delivery Note or Sales Invoice) or an issue. For pooled items: queue methods list the lots used; Standard Cost names the standard cost; a return at its original rate that differs from the average says it is the rate it came in at; otherwise the current value per unit is named.
+The headline of an issue opens by naming it a return against its source document, a delivery (for `Delivery Note` or `Sales Invoice`) or an issue. For items not valued by batch or serial number: queue methods list the lots used; Standard Cost names the standard cost; a return that goes out at its original rate, where that rate differs from the previous value per unit (`rate_before`), says it is the rate it came in at; otherwise the current value per unit is named. Batch and serial items continue as in [E-STK-REST-044](/kb/rules/e-stk-rest-1/#e-stk-rest-044).
 
-**Evidence** [valuation_rate_breakdown.js L1012–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1012-L1022) `<module>`; [valuation_rate_breakdown.js L1062–1069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1062-L1069) `<module>`; [valuation_rate_breakdown.js L1266–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1266-L1273) `<module>`
+**Evidence** [valuation_rate_breakdown.js L1012–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1012-L1022) `<module>`; [valuation_rate_breakdown.js L1062–1069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1062-L1069) `<module>`; [valuation_rate_breakdown.js L1266–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1266-L1273) `<module>`; [valuation_rate_breakdown.js L1015–1015](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1015-L1015) `<module>`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -592,6 +616,8 @@ An issue is described as a return against its source, a delivery (Delivery Note 
 For valued-by-part items the total is the absolute value change, and with no parts only quantity and total are given. Serial parts with a rate mismatch give only the total; one serial part gives its rate as the value it came in at, and several say each went out at the value it came in at, with the total. One batch part is described at the batch own value per unit or at the value shared with other batches; several parts give the number of batches and the total.
 
 **Evidence** [valuation_rate_breakdown.js L1024–1060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1024-L1060) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -613,9 +639,9 @@ For queue methods the used lots are listed as quantity at rate. With none, the e
 
 `calculation` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-For items not shown pooled, three rows give quantity, rate and value before, of the change and after. The change quantity is quantity after minus before, the change value is value after minus before and the change rate is the entry rate. A rate is shown only for non-zero quantity (for the change row also a non-zero rate). For pooled views the same three rows show quantity and value without rates, titled for all batches or serial numbers together.
+In every view except the combined view of a batch or serial item with no focus (`is_pooled_view`), three rows give quantity, rate and value before, of the change and after. The change quantity is quantity after minus before, the change value is value after minus before and the change rate is the entry rate. A rate is shown only for non-zero quantity (for the change row also a non-zero rate). In that combined view the same three rows show quantity and value without rates, titled for all batches or serial numbers together.
 
-**Evidence** [valuation_rate_breakdown.js L1102–1137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1102-L1137) `<module>`; [valuation_rate_breakdown.js L1402–1438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1402-L1438) `<module>`
+**Evidence** [valuation_rate_breakdown.js L1102–1137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1102-L1137) `<module>`; [valuation_rate_breakdown.js L1402–1438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1402-L1438) `<module>`; [valuation_rate_breakdown.js L1590–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1590-L1592) `<module>`
 
 ---
 
@@ -641,9 +667,9 @@ Lots before are drawn with the used quantity allocated by rate: fully used lots 
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-When quantity after is negative the statement says stock is below zero and names the rate. When it is zero with value left, it names the value left behind; with no value, that no stock is left. Otherwise it shows value divided by quantity equals value per unit (average for pooled views), saying it did not change or what it was before when there was positive stock before. The short balance line of an entry also gives the previous rate when it changed.
+When quantity after is negative the statement says stock is below zero and names the rate. When it is zero with value left, it names the value left behind; with no value, that no stock is left. Otherwise it shows value divided by quantity equals value per unit (average in the view of a batch or serial item with no focus), saying it did not change or what it was before when there was positive stock before. The short balance line of an entry repeats this closing statement when quantity after is 0 or less. Otherwise it gives quantity and value only for a batch or serial item with no focus, and in other views adds the value per unit, with the previous one when there was positive stock before and it changed.
 
-**Evidence** [valuation_rate_breakdown.js L771–780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L771-L780) `<module>`; [valuation_rate_breakdown.js L1200–1226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1200-L1226) `<module>`
+**Evidence** [valuation_rate_breakdown.js L771–780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L771-L780) `<module>`; [valuation_rate_breakdown.js L1200–1226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1200-L1226) `<module>`; [valuation_rate_breakdown.js L1590–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1590-L1592) `<module>`
 
 ---
 
@@ -665,7 +691,7 @@ Only for Moving Average outward returns with a known original rate: when the ret
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-Up to 8 parts are shown, then a count of the rest; under a batch focus none are shown, and under a serial focus only the origin of outgoing serials. A batch part with its own rate shows before, change and after with per unit values and a warning on a rate mismatch; a shared batch shows only the change. A serial part shows quantity, rate and value, and for outgoing ones the document it came in through.
+Up to 8 parts are shown, then a count of the rest; under a batch focus none are shown, and under a serial focus only the origin of outgoing serials. A batch part with its own rate shows before, change and after with per unit values and a warning on a rate mismatch; a shared batch shows only the change. A serial part shows quantity, rate and value, and, when its quantity is not above 0 and a source document is known (`source_voucher_no`), the document it came in through.
 
 **Evidence** [valuation_rate_breakdown.js L1275–1308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1275-L1308) `<module>`; [valuation_rate_breakdown.js L1309–1344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1309-L1344) `<module>`; [valuation_rate_breakdown.js L1346–1356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1346-L1356) `<module>`
 
@@ -689,9 +715,11 @@ The origin names voucher type, number, date and rate, worded as came in through,
 
 `report` · trigger `client` · applies to Valuation Rate Breakdown page · confidence high
 
-For pooled views a collapsible section lists the stock parts with quantity, rate and value: first 5 visible, the rest behind a toggle, at most 100 listed with a count of the remainder. A total row sums quantity and value over all parts, listed or not. Parts are labelled as a batch, a group of batches sharing one value, or serial numbers with their count. Below, when quantity is positive, the average per unit is shown with a note that reports show it but deliveries use the value of the batch or serial taken.
+For a batch or serial item viewed without focus, a collapsible section lists the stock parts with quantity, rate and value: first 5 visible, the rest behind a toggle, at most 100 listed with a count of the remainder. A total row sums quantity and value over all parts, listed or not. Parts are labelled as a batch, a group of batches sharing one value, or serial numbers with their count. Below, when quantity is positive, the average per unit is shown with a note that reports show it but deliveries use the value of the batch or serial taken.
 
-**Evidence** [valuation_rate_breakdown.js L23–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L23-L24) `<module>`; [valuation_rate_breakdown.js L1440–1497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1440-L1497) `<module>`; [valuation_rate_breakdown.js L1499–1533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1499-L1533) `<module>`
+**Evidence** [valuation_rate_breakdown.js L23–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L23-L24) `<module>`; [valuation_rate_breakdown.js L1440–1497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1440-L1497) `<module>`; [valuation_rate_breakdown.js L1499–1533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1499-L1533) `<module>`; [valuation_rate_breakdown.js L1590–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1590-L1592) `<module>`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---
 
@@ -749,6 +777,8 @@ Quantities are rounded to 3 decimals and shown without trailing zeros, followed 
 
 **Evidence** [valuation_rate_breakdown.js L1739–1769](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1739-L1769) `<module>`; [valuation_rate_breakdown.js L1775–1777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js#L1775-L1777) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-057"></a>
@@ -785,14 +815,20 @@ The entry type is the supplied `stock_entry_type`; otherwise `Material Transfer`
 
 `defaulting` · trigger `api:erpnext.stock.dashboard.item_dashboard.make_stock_entry` · applies to Stock Entry · confidence high
 
-Exactly one item row is added to the draft with the item, the source and target warehouses, `qty` and `transfer_qty` both equal to the given quantity, `basic_rate` equal to the given rate, `uom` and `stock_uom` both the item stock unit, and `conversion_factor` 1. A missing quantity or rate becomes 0. The server does not check that the quantity is positive, that stock is available or that source and target differ, and it fills no batch or serial number.
+Exactly one item row is added to the draft with the item, the source and target warehouses, `qty` and `transfer_qty` both equal to the given quantity, `basic_rate` equal to the given rate, `uom` and `stock_uom` both the item stock unit, and `conversion_factor` 1. A missing quantity or rate becomes 0. `make_stock_entry` itself does not check that the quantity is positive, that stock is available or that source and target differ, and it fills no batch or serial number.
+
+**Settings**
+
+- Stock Settings validate_material_transfer_warehouses: makes the Stock Entry refuse a Material Transfer row whose source and target are the same, unless an inventory dimension differs.
 
 **Edge cases**
 
 - A zero or negative quantity is copied onto the draft row unchanged.
-- Those checks exist only in the dashboard dialog ([E-STK-REST-013](/kb/rules/e-stk-rest-1/#e-stk-rest-013)).
+- The dashboard dialog makes the quantity, availability and source-equals-target checks early ([E-STK-REST-013](/kb/rules/e-stk-rest-1/#e-stk-rest-013)). The `Stock Entry` document applies its own validations later. An identical source and target is refused for every `purpose` except `Material Transfer` and `Material Transfer for Manufacture`; for `Material Transfer` it is refused when `validate_material_transfer_warehouses` of `Stock Settings` is on and there is no inventory dimension, or none differs between source and target.
 
-**Evidence** [item_dashboard.py L25–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.py#L25-L66) `make_stock_entry`
+**Evidence** [item_dashboard.py L25–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard/item_dashboard.py#L25-L66) `make_stock_entry`; [stock_entry.py L1264–1268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L1264-L1268) `StockEntry.validate_warehouse`; [stock_entry.py L2207–2242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2207-L2242) `StockEntry.validate_same_source_target_warehouse_during_material_transfer`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1028,6 +1064,8 @@ The names of non-group warehouses the user can list are collected, filtered by `
 
 **Evidence** [warehouse_wise_stock_value.py L12–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/dashboard_chart_source/warehouse_wise_stock_value/warehouse_wise_stock_value.py#L12-L52) `get`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-074"></a>
@@ -1050,6 +1088,8 @@ The lookup refuses with a generic permission error unless the user can read `Ite
 **Evidence** [quick_stock_balance.py L42–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.py#L42-L52) `get_stock_item_details`; [__init__.py L235–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L235-L238) `require_user_permission`
 
 **Tests cited** `TestQuickStockBalance.test_warehouse_outside_company_fence_is_refused`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1248,6 +1288,8 @@ The result carries the item context, warehouse, company, the company `default_cu
 
 **Evidence** [valuation_rate_breakdown.py L110–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L110-L120) `make_result`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-087"></a>
@@ -1266,6 +1308,8 @@ The result carries the item context, warehouse, company, the company `default_cu
 **Evidence** [valuation_rate_breakdown.py L61–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L61-L85) `repost_from_entry`; [repost_item_valuation.py L375–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L375-L381) `RepostItemValuation.set_company`
 
 **Tests cited** `TestValuationRateBreakdown.test_repost_needs_permission_to_create_reposts`, `TestValuationRateBreakdown.test_entry_that_does_not_add_up_is_flagged_and_repost_fixes_it`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1289,9 +1333,9 @@ The result carries the item context, warehouse, company, the company `default_cu
 
 ### E-STK-REST-089 · How an item is valued and by which method
 
-`defaulting` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`defaulting` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
-An item is valued by serial number when it has serial numbers, else by batch when it has batches. It is pooled when it has neither, or when it has serial numbers and `use_serial_no_wise_valuation` is off, even if it also has batches. The valuation method is the item `valuation_method`, else that of the company. The context also carries the item name and stock unit, and for batch-valued items the kind of batch valuation ([E-STK-REST-150](/kb/rules/e-stk-rest-2/#e-stk-rest-150)).
+An item is valued by serial number when it has serial numbers, else by batch when it has batches. It is valued by neither, so as one common stock, when it has neither, or when it has serial numbers and `use_serial_no_wise_valuation` is off, even if it also has batches. The valuation method is the item `valuation_method`, else that of the company. The context also carries the item name and stock unit, and for batch-valued items the kind of batch valuation ([E-STK-REST-150](/kb/rules/e-stk-rest-2/#e-stk-rest-150)).
 
 **Evidence** [valuation_rate_breakdown.py L195–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L195-L211) `get_item_context`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`; [utils.py L579–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L579-L589) `get_valuation_method`
 
@@ -1303,7 +1347,7 @@ An item is valued by serial number when it has serial numbers, else by batch whe
 
 `calculation` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
 
-The method used to replay lots is the item valuation method for pooled items and none for items valued by batch or serial number.
+The method used to replay lots is the item valuation method for items not valued by batch or serial number, and none for items that are.
 
 **Evidence** [valuation_rate_breakdown.py L191–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L191-L192) `get_lot_method`
 
@@ -1323,6 +1367,8 @@ Without `batch_no` or `serial_no` there is no focus; `batch_no` takes precedence
 - No read permission on the batch or serial number.
 
 **Evidence** [valuation_rate_breakdown.py L123–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L123-L144) `get_focus`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1358,7 +1404,7 @@ On a first load without `before` and without focus, the window is cut to start a
 
 ### E-STK-REST-094 · Anchor entry must match item and warehouse
 
-`validation` · trigger `called-by:get_valuation_steps` · applies to Valuation Rate Breakdown page · confidence high
+`validation` · trigger `called-by:get_valuation_steps and get_stock_breakdown` · applies to Valuation Rate Breakdown page · confidence high
 
 An entry name passed as `upto` or `before` must be a ledger entry of the same item and warehouse, else the request is refused; no name means no bound. A cancelled entry is accepted as a bound, since only its posting time and creation are used.
 
@@ -1366,7 +1412,7 @@ An entry name passed as `upto` or `before` must be a ledger entry of the same it
 
 - The ledger entry does not belong to this item and warehouse.
 
-**Evidence** [valuation_rate_breakdown.py L232–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L232-L247) `get_anchor`; [valuation_rate_breakdown.py L280–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L280-L283) `fetch_ledger_rows`
+**Evidence** [valuation_rate_breakdown.py L232–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L232-L247) `get_anchor`; [valuation_rate_breakdown.py L280–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L280-L283) `fetch_ledger_rows`; [valuation_rate_breakdown.py L89–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py#L89-L96) `get_stock_breakdown`
 
 **Tests cited** `TestValuationRateBreakdown.test_entry_of_another_item_is_rejected`
 
@@ -1520,6 +1566,8 @@ With a focus, every entry with parts is first recomputed ([E-STK-REST-104](/kb/r
 
 **Tests cited** `TestValuationRateBreakdown.test_serial_filter_follows_one_serial_number`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-stk-rest-106"></a>
@@ -1637,6 +1685,8 @@ The replay starts from a book synchronised to the start row (an empty book when 
 **Evidence** [backdated.py L217–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/backdated.py#L217-L231) `replay_until`; [backdated.py L241–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/page/valuation_rate_breakdown/backdated.py#L241-L246) `make_book`
 
 **Tests cited** `TestValuationRateBreakdown.test_cancelled_earlier_receipt_is_listed_as_a_change`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

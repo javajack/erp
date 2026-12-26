@@ -244,11 +244,11 @@ CSV headings recognised are level, item number, part number, part name, descript
 
 `data-model` · trigger `called-by:bom_plan` · applies to BOM Creator, BOM · confidence high
 
-Generated BOMs take company, costing basis, project, currency, conversion rate and buying price list from the creator.
+Generated BOMs take company, costing basis (`rm_cost_as_per`), project, currency, conversion rate (`conversion_rate`) and buying price list (`buying_price_list`) from the BOM Creator. Each of these fields is copied only when it has a non-empty value on the creator; otherwise the new BOM keeps its own default.
 
-**Evidence** [bom_plan.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L8-L8) `<module>`
+**Evidence** [bom_plan.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L8-L8) `<module>`; [bom_plan.py L85–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L85-L87) `BOMPlan.new_bom`
 
-**Audit** round 3 (after the re-read): incomplete
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -923,11 +923,16 @@ Every submitted BOM holding this one as a sub BOM is recosted as a child, which 
 
 `posting` · trigger `called-by:none found` · applies to BOM · confidence medium
 
-If the BOM has a total cost, unit cost is total cost over good quantity, written as rate and amount (stock quantity times cost) on non cancelled BOM rows using it.
+Only when the BOM total cost (`total_cost`) is non-zero, this method divides it by the good quantity of the BOM (`get_good_qty`: `quantity` less `process_loss_qty`, falling back to the `quantity`, or 1, when that is not positive). It writes the result as `rate`, and `stock_qty` times it as `amount`, on every BOM Item row of a BOM that names this BOM as its `bom_no` and is not cancelled. When the total cost is zero or empty, the whole body is skipped: nothing is written and no error is raised.
+
+**Conditions**
+
+- The BOM `total_cost` is non-zero.
+- Only rows with parent type BOM and `docstatus` below 2 are updated.
 
 **Edge cases**
 
-- A BOM whose total cost is zero or empty leaves the unit cost undefined, so the routine would fail with an error instead of writing zero.
+- A BOM whose total cost is zero or empty leaves the rows of the parent BOMs with their previous `rate` and `amount`; they are not reset to zero.
 - No rounding is applied to the written rate or amount.
 
 **Open questions**
@@ -938,9 +943,9 @@ If the BOM has a total cost, unit cost is total cost over good quantity, written
 
 rate = total_cost / good qty; amount = stock_qty * rate
 
-**Evidence** [bom.py L787–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L787-L799) `BOM.update_parent_cost`
+**Evidence** [bom.py L787–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L787-L799) `BOM.update_parent_cost`; [bom.py L2683–2685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2683-L2685) `get_good_qty`
 
-**Audit** round 3 (after the re-read): inaccurate
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 

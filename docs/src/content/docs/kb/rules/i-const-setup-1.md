@@ -80,6 +80,8 @@ Keep proposed field names in input order only where metadata defines the field a
 
 **Evidence** [__init__.py L88–89](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L88-L89) `has_changed`; [__init__.py L92–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L92-L93) `get_changed_fields`; [document.py L954–973](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L954-L973) `Document.has_value_changed`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-005"></a>
@@ -129,6 +131,8 @@ When tracking is enabled by default and a request exists, add a generated 10-cha
 - Disabled tracking or no request leaves the call untracked.
 
 **Evidence** [__init__.py L1361–1376](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1361-L1376) `track_inflight`; [__init__.py L1355–1357](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1355-L1357) `get_inflight_key`; [__init__.py L1293–1299](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1293-L1299) `<module>`; [base.py L186–194](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L186-L194) `BaseAPI._make_request`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -395,6 +399,8 @@ Check permission against the named party, defaulting the type to Company. Fetch 
 
 **Evidence** [__init__.py L237–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L237-L269) `get_gstin_list`; [__init__.py L93–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L93-L93) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-021"></a>
@@ -436,6 +442,8 @@ Allow an empty company immediately. Otherwise construct a local unsaved record f
 **Evidence** [__init__.py L299–312](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L299-L312) `validate_company_access`
 
 **Tests cited** `TestGstinPermission.test_restricted_user_scoped_to_own_company`, `TestGstinPermission.test_applicable_for_scopes_check_to_its_doctype`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -490,7 +498,7 @@ Support direct decoration or a deferred decorator with a document type override.
 
 `permission` · trigger `on each call of a method decorated with validate_gstin_permission` · applies to GST transactions · India-specific · confidence high
 
-Partially bind positional and named arguments without filling defaults. For All take company from the arguments or the bound instance, then enforce [I-CONST-SETUP-022](/kb/rules/i-const-setup-1/#i-const-setup-022). For other values apply [I-CONST-SETUP-023](/kb/rules/i-const-setup-1/#i-const-setup-023) including its blank bypass. Only then return the original method result with arguments unchanged.
+Partially bind positional and named arguments without filling defaults. Both checks run against the decorator's document type (`resolved_doctype`), which is GST Inward Supply unless the decorator was given a `doctype` override ([I-CONST-SETUP-024](/kb/rules/i-const-setup-1/#i-const-setup-024)). For All, take `company` from the arguments or the bound instance, then enforce [I-CONST-SETUP-022](/kb/rules/i-const-setup-1/#i-const-setup-022) for that company with that document type and the default read permission. For other values apply [I-CONST-SETUP-023](/kb/rules/i-const-setup-1/#i-const-setup-023), including its blank bypass, passing the same document type. Only then return the original method result with arguments unchanged.
 
 **Conditions**
 
@@ -501,9 +509,11 @@ Partially bind positional and named arguments without filling defaults. For All 
 - All without a company fails with a permission error explaining the required scope.
 - A specific unlinked registration or denied access fails the corresponding scope check.
 
-**Evidence** [__init__.py L351–366](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L351-L366) `validate_gstin_permission.wrapper`
+**Evidence** [__init__.py L351–366](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L351-L366) `validate_gstin_permission.wrapper`; [__init__.py L348–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L348-L348) `validate_gstin_permission`
 
 **Tests cited** `TestGstinPermission.test_decorator_gates_the_method`, `TestGstinPermission.test_all_sentinel_validates_company_argument`, `TestGstinPermission.test_all_sentinel_resolves_company_from_bound_method`, `TestGstinPermission.test_all_sentinel_fails_closed_without_company`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -600,6 +610,8 @@ After the optional check digit test, require the Tax Collector format of [I-CONS
 
 **Evidence** [__init__.py L405–414](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L405-L414) `validate_gstin`; [__init__.py L1461–1462](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1461-L1462) `<module>`; [__init__.py L379–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L379-L385) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-030"></a>
@@ -692,6 +704,8 @@ PAN candidate = characters three through twelve inclusive.
 **Evidence** [__init__.py L453–454](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L453-L454) `is_valid_pan`; [__init__.py L461–462](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L461-L462) `get_pan_from_gstin`; [__init__.py L1478–1478](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1478-L1478) `<module>`
 
 **Tests cited** `TestUtils.test_get_pan_from_gstin`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2038,6 +2052,8 @@ Decimal places = first applicable precision in the stated priority.
 
 **Evidence** [jinja.py L189–201](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/jinja.py#L189-L201) `GSTBreakup.__init__`; [document.py L3551–3578](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3551-L3578) `<module>`; [meta.py L940–967](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L967) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-102"></a>
@@ -2142,6 +2158,8 @@ Use a hash-named, change-tracked editable child with no own roles or submission.
 
 **Evidence** [india_compliance_taxes_and_charges.json L1–118](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/india_compliance_taxes_and_charges/india_compliance_taxes_and_charges.json#L1-L118) `<module>`; [india_compliance_taxes_and_charges.py L1–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/india_compliance_taxes_and_charges/india_compliance_taxes_and_charges.py#L1-L9) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-const-setup-109"></a>
@@ -2169,6 +2187,8 @@ Require autocomplete state and default `intrastate_applicable` on. The currency 
 Require a Company link and `applicable_from` date defaulting to today in the editable child list. Permit renaming without any explicit naming expression, submission or independent permissions.
 
 **Evidence** [e_invoice_applicable_company.json L1–42](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_invoice_applicable_company/e_invoice_applicable_company.json#L1-L42) `<module>`; [e_invoice_applicable_company.py L1–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/e_invoice_applicable_company/e_invoice_applicable_company.py#L1-L9) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2199,6 +2219,8 @@ On schema update index gstin, `return_type` and `return_period` together. Find a
 - The index is not declared unique. Concurrent creators can race.
 
 **Evidence** [gstr_import_log.py L13–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py#L13-L36) `create_import_log`; [gstr_import_log.py L62–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py#L62-L63) `on_doctype_update`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

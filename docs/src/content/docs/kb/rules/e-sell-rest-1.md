@@ -60,6 +60,8 @@ Sales Manager and Sales Master Manager may create, read, write, share, print, em
 
 **Evidence** [industry_type.json L34–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/industry_type/industry_type.json#L34-L61) `<module>`; [industry_type.py L8–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/industry_type/industry_type.py#L8-L20) `IndustryType`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-005"></a>
@@ -76,6 +78,8 @@ A Party Specific Item record restricts which items a party may be offered. It ha
 
 **Evidence** [party_specific_item.json L1–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.json#L1-L9) `<module>`; [party_specific_item.json L11–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.json#L11-L54) `<module>`; [party_specific_item.json L76–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.json#L76-L84) `<module>`; [party_specific_item.py L16–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L16-L29) `PartySpecificItem`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-006"></a>
@@ -87,6 +91,8 @@ A Party Specific Item record restricts which items a party may be offered. It ha
 Only the System Manager role is granted rights on Party Specific Item in the definition: create, read, write, delete, share, export, print, email and report. Server code that needs the rules for other users therefore depends on either a permission-filtered list query or an explicit bypass, as described in the rules for the party rule queries.
 
 **Evidence** [party_specific_item.json L63–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.json#L63-L75) `<module>`; [party_specific_item.py L16–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L16-L29) `PartySpecificItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -324,6 +330,8 @@ The checks `use_legacy_js_reactivity` (legacy client-side calculation), `enable_
 
 **Evidence** [selling_settings.json L310–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L310-L315) `<module>`; [selling_settings.json L323–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L323-L341) `<module>`; [selling_settings.json L354–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L354-L376) `<module>`; [selling_settings.py L32–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L32-L75) `SellingSettings`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-024"></a>
@@ -435,6 +443,8 @@ On form refresh and whenever the customer naming choice (`cust_master_name`) cha
 The Document Naming tab lists the naming series of Customer, Quotation, Sales Order, Sales Invoice, Delivery Note and Proforma Invoice; Customer is left out unless customer naming is Naming Series. After the settings are saved, the browser session default for `editable_price_list_rate` is updated to the saved value so that open transaction forms follow it without a reload.
 
 **Evidence** [selling_settings.js L41–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.js#L41-L61) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -612,6 +622,8 @@ All filters are optional: company, customer, sales order (the lookup lists only 
 
 **Evidence** [pending_so_items_for_purchase_request.js L4–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.js#L4-L37) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-046"></a>
@@ -636,9 +648,11 @@ Both trend reports use one shared sales trend filter set (`sales_trends_filters`
 
 `report` · trigger `report:Sales Analytics` · applies to Quotation, Sales Order, Delivery Note, Sales Invoice, Payment Entry · confidence high
 
-The report requires a tree type (Customer Group, Customer by default, Item Group, Item, Territory, Order Type or Project), a source (`doc_type`: All, Quotation, Sales Order, Delivery Note, Sales Invoice by default, Sales Invoice (due) or Payment Entry), a measure (Value by default, or Quantity), a from and to date, a company (user default), a range (Weekly, Monthly by default, Quarterly or Yearly) and a chart curve mode (select by default, all, non-zeros or total). The dates default to the user's `sales_start_date` and `sales_end_date` defaults and, when those are unset, to the current fiscal year. A check adds values of subsidiary companies (`show_aggregate_value_from_subsidiary_companies`).
+The report requires a tree type (Customer Group, Customer by default, Item Group, Item, Territory, Order Type or Project), a source (`doc_type`: All, Quotation, Sales Order, Delivery Note, Sales Invoice by default, Sales Invoice (due) or Payment Entry), a measure (Value by default, or Quantity), a from and to date, a company (user default), a range (Weekly, Monthly by default, Quarterly or Yearly) and a chart curve mode (select by default, all, non-zeros or total). The dates default to the user's `sales_start_date` and `sales_end_date` defaults and, when those are unset, to the current fiscal year. An optional multi-select entity filter (`entity`) offers records of the effective tree type ([E-SELL-REST-048](/kb/rules/e-sell-rest-1/#e-sell-rest-048)); it is hidden when the tree type is Order Type, and no rows are asked of the lookup without a tree type. Changing the tree type or the source runs the entity reset and reloads the report. A check adds values of subsidiary companies (`show_aggregate_value_from_subsidiary_companies`).
 
-**Evidence** [sales_analytics.js L23–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.js#L23-L143) `<module>`
+**Evidence** [sales_analytics.js L23–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.js#L23-L143) `<module>`; [sales_analytics.js L6–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.js#L6-L22) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -728,6 +742,8 @@ The report has an optional transaction date range (`transaction_date`, default f
 
 **Evidence** [territory_wise_sales.js L4–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/territory_wise_sales/territory_wise_sales.js#L4-L23) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-055"></a>
@@ -747,6 +763,8 @@ Saving a Party Specific Item is refused when another record already has the same
 - The check reads then writes without a database uniqueness constraint in this code, so two concurrent saves could both pass.
 
 **Evidence** [party_specific_item.py L31–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L31-L43) `PartySpecificItem.validate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -807,6 +825,8 @@ The groups that count for a party's group are the group itself and all of its an
 - Relies on a nested set tree (`lft`, `rgt`) being kept up to date.
 
 **Evidence** [party_specific_item.py L51–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L51-L62) `get_group_ancestors`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -982,6 +1002,8 @@ On every save of Selling Settings the values of `cust_master_name`, `customer_gr
 
 **Tests cited** `TestSellingSettings.test_defaults_populated`, `TestSellingSettings.test_boolean_check_value_is_stored_as_1`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-070"></a>
@@ -997,6 +1019,8 @@ On every save of Selling Settings the Customer form is reconfigured. When custom
 - Selling Settings `cust_master_name`
 
 **Evidence** [selling_settings.py L96–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L96-L103) `SellingSettings.validate`; [naming.py L9–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L38) `set_by_naming_series`; [naming.py L493–501](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L493-L501) `get_default_naming_series`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1163,6 +1187,8 @@ The open lead audience is every lead with status Open, a non-empty mobile number
 The employee audience is every Active, non-cancelled employee with a non-empty cell number, optionally narrowed to the selected department and branch (both apply when both are set), listed by employee name and cell number.
 
 **Evidence** [sms_center.py L126–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sms_center/sms_center.py#L126-L144) `SMSCenter.get_contact_query_for_all_active_employee`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1529,6 +1555,8 @@ Bins of the component items are read with their projected quantity. If the user 
 
 **Evidence** [available_stock_for_packing_items.py L130–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py#L130-L141) `get_component_bins`; [available_stock_for_packing_items.py L144–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py#L144-L148) `get_user_permitted_warehouses`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-105"></a>
@@ -1633,6 +1661,8 @@ Every territory is listed in tree order with its indent depth; root territories 
 
 **Evidence** [customer_acquisition_and_loyalty.py L103–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py#L103-L156) `get_data_by_territory`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-sell-rest-111"></a>
@@ -1712,7 +1742,7 @@ The limit is the customer's own limit for the company; if that is zero or absent
 
 `calculation` · trigger `called-by:customer_credit_balance.execute` · applies to GL Entry, Sales Order, Delivery Note, Sales Invoice · confidence high
 
-Outstanding is the sum of three parts. First, debit minus credit of non-cancelled general ledger entries of the customer in the company. Second, the unbilled part of submitted sales orders that are under 100 percent billed and not Closed: grand total times the unbilled percentage, or with bypass, only the share of each line delivered beyond what is billed. Third, the unbilled and unreturned part of submitted delivery notes (not Closed or Stopped) whose lines are not tied to a sales order or sales invoice, prorated from net amounts to the grand total. All amounts are in company currency.
+Outstanding is the sum of three parts. First, debit minus credit of non-cancelled general ledger entries of the customer in the company. Second, the unbilled part of submitted sales orders that are under 100 percent billed and not Closed: grand total times the unbilled percentage, or with bypass, only the share of each line delivered beyond what is billed, taken over orders with a positive net total and lines with a positive amount. Third, the unbilled and unreturned part of submitted delivery notes (not Closed or Stopped) whose lines are not tied to a sales order or sales invoice, prorated from net amounts to the grand total. For the third part, billed quantity comes from submitted invoice lines of the customer and company, where a return invoice counts only if `update_billed_amount_in_delivery_note` is set on it (a credit against a return delivery then lowers the billed quantity of the original delivery line). All amounts are in company currency.
 
 **Conditions**
 

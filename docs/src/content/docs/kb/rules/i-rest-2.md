@@ -408,6 +408,8 @@ For `Horse Race Winnings` use section `393(3) [Table: Sl. No. 3] - 1062` with on
 
 **Evidence** [company.py L102–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L102-L126) `get_tds_category_details`; [company.py L129–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L129-L139) `get_prospective_tds_rates`; [tds_details.json L1730–1747](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L1730-L1747) `<module>`; [tds_details.json L1748–1765](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L1748-L1765) `<module>`; [tds_details.json L2270–2287](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L2270-L2287) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-146"></a>
@@ -520,6 +522,8 @@ For `Payment for Transfer of Immovable Property` use section `393(1) Sl.3(i)` wi
 
 **Evidence** [company.py L102–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L102-L126) `get_tds_category_details`; [company.py L129–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/company.py#L129-L139) `get_prospective_tds_rates`; [tds_details.json L2090–2107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L2090-L2107) `<module>`; [tds_details.json L2108–2125](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L2108-L2125) `<module>`; [tds_details.json L2126–2143](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/data/tds_details.json#L2126-L2143) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-153"></a>
@@ -608,6 +612,8 @@ Apply the caller's transformation in place to an existing field unless its value
 
 **Evidence** [steps.py L47–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L47-L52) `convert`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-158"></a>
@@ -644,6 +650,8 @@ Always write the lookup result back into the field, treating absence as a null l
 **Evidence** [steps.py L63–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L63-L67) `decode`; [gstr2.py L252–265](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr2.py#L252-L265) `<module>`; [b2b.py L19–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/sections/b2b.py#L19-L19) `<module>`
 
 **Tests cited** `TestReadStyles.test_decode_reads_an_unknown_code_as_none`, `TestReadStyles.test_decode_maps_a_missing_value_through_the_none_key`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1046,13 +1054,13 @@ With HSN validation enabled and the field present, restrict name suggestions by 
 
 `defaulting` · trigger `client` · applies to GST purchases · India-specific · confidence high
 
-Query claim period choices using company GSTIN and posting date, disabling local field validation and displaying the plain period in the input. On a draft with posting date, retain Deferred or a period already matching the posting month. Otherwise assign two-digit month followed by four-digit year and alert for seven seconds. Leave submitted, cancelled and undated records unchanged.
+Query claim period choices using company GSTIN and posting date, disabling local field validation and displaying the plain period in the input. On a draft with posting date, retain Deferred or a period already matching the posting month. Otherwise assign two-digit month followed by four-digit year and alert for seven seconds. Leave submitted, cancelled and undated records unchanged. The Purchase Invoice, Bill of Entry and ISD Recipient Invoice forms install the query at form setup and rerun this update whenever `posting_date` changes.
 
 **Conditions**
 
 - `docstatus` equals zero, `posting_date` exists and `itc_claim_period` is neither Deferred nor the target value.
 
-**Evidence** [utils.js L477–510](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L477-L510) `<module>`
+**Evidence** [utils.js L477–510](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L477-L510) `<module>`; [purchase_invoice.js L22–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/purchase_invoice.js#L22-L41) `<module>`; [bill_of_entry.js L5–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.js#L5-L17) `<module>`; [isd_recipient_invoice.js L5–7](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L5-L7) `<module>`; [isd_recipient_invoice.js L34–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L34-L36) `<module>`
 
 ---
 
@@ -1294,6 +1302,8 @@ On the eight sales and purchase types, subcontracting types, Stock Entry and Ass
 
 **Evidence** [transaction.js L5–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/transaction.js#L5-L84) `<module>`; [utils.js L207–209](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L207-L209) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-194"></a>
@@ -1317,6 +1327,8 @@ Skip while party details are updating, company is missing, or a place-of-supply,
 - The refresh list names `bill_from_gstin` while the origin address event is `bill_from_address`.
 
 **Evidence** [transaction.js L86–146](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/transaction.js#L86-L146) `<module>`; [utils.js L207–209](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L207-L209) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1456,6 +1468,10 @@ On supplier change defer work to a zero-delay timer. Send supplier, purpose, ret
 
 - The server refuses lookup without Supplier read rights.
 
+**Edge cases**
+
+- The name of the registration field to send is remembered per registered document type for as long as the page stays loaded and is never reset. After a returned Material Transfer switches the Stock Entry choice to `bill_to_gstin`, later supplier changes on other Stock Entry forms in the same page keep using `bill_to_gstin`, even when they are not returns.
+
 **Porting notes**
 
 - The selected registration field persists in the handler closure. It is not reset after the return case.
@@ -1547,7 +1563,7 @@ Stock taxable value = rounded transfer product + rounded additional amount. Othe
 
 `state` · trigger `client` · applies to India Compliance Taxes and Charges · India-specific · confidence high
 
-With a selected charge template fetch taxes by linked master type and name, replace rows on success, await rates then recompute. Template selection on an item fetches rates for that item. Account change or non-Actual charge selection fetches for that tax. Skip fetching with no taxes. The server filters supplied items and taxes by requested names, reads template details matching selected parents and accounts, and writes a JSON rate by item name using the template/account pair or row rate if absent.
+With a selected charge template fetch taxes by linked master type and name, replace rows on success, await rates then recompute. Template selection on an item fetches rates for that item. Account change or non-Actual charge selection fetches for that tax. Skip fetching with no taxes. The server filters supplied items and taxes by requested names, reads template details matching selected parents and accounts, and writes a JSON rate by item name using the template/account pair or row rate if absent. After the rates have been fetched for an item template selection, a tax account change or a change to a non-Actual charge type, the form also recomputes the tax amounts and totals as [I-REST-205](/kb/rules/i-rest-2/#i-rest-205) describes.
 
 **Conditions**
 
@@ -1707,6 +1723,8 @@ Before building distributions require create access to ISD Distribution Invoice 
 
 **Evidence** [isd.js L216–224](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L216-L224) `<module>`; [isd.py L487–515](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L487-L515) `bulk_create_isd_distribution_invoices`; [isd.py L198–234](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L198-L234) `get_purchase_doc`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-211"></a>
@@ -1843,7 +1861,7 @@ Request defaults after company or party-mode changes, type changes in party mode
 
 `defaulting` · trigger `client` · applies to ISD Distribution Invoice, ISD Recipient Invoice · India-specific · confidence high
 
-For [I-REST-215](/kb/rules/i-rest-2/#i-rest-215) return the party address and only on company change also the company address. Match the owner and category in [I-REST-214](/kb/rules/i-rest-2/#i-rest-214), exclude disabled addresses, prefer primary then ascending name and take one or null. Distributions also request defaults on party address change and receive branch turnover from the company and address state for any inclusive overlap with the prior fiscal year, retaining supplied turnover without address or company. On address edits update the formatted display and corresponding place of supply, joining state number and state by hyphen or clearing without address or state. Mirror the recipient address into its copy field.
+For [I-REST-215](/kb/rules/i-rest-2/#i-rest-215) return the party address and only on company change also the company address. Match the owner and category in [I-REST-214](/kb/rules/i-rest-2/#i-rest-214), exclude disabled addresses, prefer primary then ascending name and take one or null. Distributions also request defaults on party address change and receive branch turnover from the company and address state for any inclusive overlap with the prior fiscal year, retaining supplied turnover without address or company. On address edits update the formatted display and corresponding place of supply, joining state number and state by hyphen or clearing without address or state. Mirror the recipient address into its copy field. On the distribution form these address events also rebuild the tax rows and recalculate, as [I-REST-217](/kb/rules/i-rest-2/#i-rest-217) describes: every party address change does so, including one made by automatic application, while a company address change does so only when it is not made by automatic application.
 
 **Conditions**
 
@@ -1857,7 +1875,9 @@ For [I-REST-215](/kb/rules/i-rest-2/#i-rest-215) return the party address and on
 
 - With an address and company present but no matching turnover record, the returned turnover is empty and replaces any value already typed.
 
-**Evidence** [isd.js L536–583](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L536-L583) `<module>`; [isd.py L285–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L285-L302) `_fetch_isd_address`; [isd.py L321–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L321-L348) `_resolve_isd_addresses`; [isd.py L368–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L368-L386) `get_isd_autofill_values`; [isd.py L237–249](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L237-L249) `get_isd_place_of_supply`; [turnover_record.py L56–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L75) `get_turnover_amount`; [isd_distribution_invoice.js L68–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L68-L85) `<module>`; [isd_recipient_invoice.js L54–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L54-L65) `<module>`
+**Evidence** [isd.js L536–583](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L536-L583) `<module>`; [isd.py L285–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L285-L302) `_fetch_isd_address`; [isd.py L321–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L321-L348) `_resolve_isd_addresses`; [isd.py L368–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L368-L386) `get_isd_autofill_values`; [isd.py L237–249](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L237-L249) `get_isd_place_of_supply`; [turnover_record.py L56–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L75) `get_turnover_amount`; [isd_distribution_invoice.js L68–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L68-L85) `<module>`; [isd_recipient_invoice.js L54–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L54-L65) `<module>`; [isd_distribution_invoice.js L143–149](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L143-L149) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1871,7 +1891,7 @@ On purchase change set the company address from a different nonempty billing add
 
 **Conditions**
 
-- Also rebuild taxes and recalculate on source removal, party address change and company address change outside automatic application.
+- Also rebuild the tax rows and recalculate when a source row is removed, on every party address change (including one made while automatic defaults are being applied), and on a company address change that is not made by automatic application.
 
 **Refused when**
 
@@ -1964,13 +1984,13 @@ Provisional amount = sum of all resulting tax row amounts + unrounded expense su
 
 `integration` · trigger `client` · applies to ISD Distribution Invoice, ISD Recipient Invoice · India-specific · confidence high
 
-On refresh label accounts and amounts by party mode and distinguish eligible and ineligible tax. From status at least 1 offer consolidated General Ledger by company and voucher limited to posting day, including cancelled entries only for status 2. Only submitted distributions offer mapped recipient creation with recipient create access and mapped credit notes with distribution create access when the source is not a credit note.
+On refresh label accounts and amounts by party mode and distinguish eligible and ineligible tax. Both forms also relabel as soon as the party mode (`is_against_party`) or the `is_ineligible_for_itc` flag changes, including a party mode change made by automatic application. From status at least 1 offer consolidated General Ledger by company and voucher limited to posting day, including cancelled entries only for status 2. Only submitted distributions offer mapped recipient creation with recipient create access and mapped credit notes with distribution create access when the source is not a credit note.
 
 **Conditions**
 
 - Drafts have no ledger action.
 
-**Evidence** [isd.js L441–452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L441-L452) `<module>`; [isd.js L755–774](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L755-L774) `<module>`; [isd_distribution_invoice.js L12–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L12-L44) `<module>`; [isd_recipient_invoice.js L16–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L16-L27) `<module>`
+**Evidence** [isd.js L441–452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L441-L452) `<module>`; [isd.js L755–774](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L755-L774) `<module>`; [isd_distribution_invoice.js L12–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L12-L44) `<module>`; [isd_recipient_invoice.js L16–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L16-L27) `<module>`; [isd_distribution_invoice.js L52–57](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L52-L57) `<module>`; [isd_distribution_invoice.js L92–95](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L92-L95) `<module>`; [isd_recipient_invoice.js L38–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L38-L43) `<module>`; [isd_recipient_invoice.js L67–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L67-L69) `<module>`
 
 ---
 
@@ -2128,6 +2148,8 @@ Use supplied rows or [I-REST-228](/kb/rules/i-rest-2/#i-rest-228). Retain only p
 
 **Evidence** [actions.js L20–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L20-L66) `<module>`; [actions.js L147–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L147-L181) `<module>`; [actions.js L267–273](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L267-L273) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="i-rest-230"></a>
@@ -2188,6 +2210,8 @@ Convert defined reverse-charge values to affirmative or negative by truthiness. 
 - Differences highlight disputed values and indicate disagreement without blocking linking.
 
 **Evidence** [tabs.js L283–331](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L283-L331) `<module>`; [tabs.js L485–509](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L485-L509) `<module>`; [tabs.js L560–661](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L560-L661) `<module>`; [actions.js L4–4](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L4-L4) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2260,6 +2284,8 @@ Without a company the browser returns without a request. Otherwise scan cached G
 - A direct call without company fails with a request to select one.
 
 **Evidence** [utils.js L195–205](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L195-L205) `<module>`; [__init__.py L898–917](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L898-L917) `get_all_gst_accounts`; [__init__.py L13–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L13-L23) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

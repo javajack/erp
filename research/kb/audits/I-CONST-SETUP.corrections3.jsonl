@@ -1,0 +1,1 @@
+{"ref": "I-CONST-SETUP-025", "source": "audit", "action": "corrected", "severity": "medium", "note": "utils/__init__.py 348, 362, 364: the statement now says both the All branch and the registration branch check the decorator document type (GST Inward Supply unless overridden)."}

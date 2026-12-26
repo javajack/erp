@@ -1,0 +1,6 @@
+{"ref":"I-RPT-078","source":"audit","action":"corrected","severity":"low","note":"Confirmed: gst_purchase_register.py 291-292 inserts the Net ITC Available row in section 4. The rule now states it and refers to I-RPT-079."}
+{"ref":"I-RPT-094","source":"audit","action":"corrected","severity":"low","note":"Confirmed: gstr_1_data.py 373 and 379-380 assign the nil-group and unregistered-note subcategories. Both are now stated."}
+{"ref":"I-RPT-097","source":"pattern","action":"corrected","severity":null,"note":"Cited get_overview (gstr_1_data.py 623) appends the overlap adjustment row; the rule now refers to I-RPT-098."}
+{"ref":"I-RPT-024","source":"pattern","action":"corrected","severity":null,"note":"Cited get_data (gst_account_wise_summary.py 102-103) appends the journal reversal row; the rule now refers to I-RPT-029."}
+{"ref":"I-RPT-057","source":"pattern","action":"corrected","severity":null,"note":"Omitted secondary assignment of invoice_type (itc_04_data.py 95, 118), the link target of invoice_no (gst_job_work_stock_movement.py 66-67)."}
+{"ref":"I-RPT-059","source":"pattern","action":"corrected","severity":null,"note":"Omitted secondary assignment of invoice_type (itc_04_data.py 174, 200), the link target of the job worker challan column (gst_job_work_stock_movement.py 142)."}

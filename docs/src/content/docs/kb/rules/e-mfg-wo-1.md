@@ -104,6 +104,8 @@ On Work Order: `planned_operating_cost` is a money amount (read-only). `actual_o
 
 **Evidence** [work_order.json L385–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L385-L406) `<module>`; [work_order.json L411–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L411-L418) `<module>`; [work_order.json L565–575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L565-L575) `<module>`; [work_order.py L119–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L119-L119) `WorkOrder`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-009"></a>
@@ -211,6 +213,8 @@ On Work Order Operation: `bom_no` is a link to BOM (read-only). `finished_good` 
 On Work Order Additional Item: `item_code` is a link to Item. `type` is short text. `qty` is a decimal number. `uom` is a link to UOM. `amount` is a money amount. `rate` is a money amount. The record type is virtual: its rows are not stored in a table of their own.
 
 **Evidence** [work_order_additional_item.json L18–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.json#L18-L30) `<module>`; [work_order_additional_item.json L35–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.json#L35-L59) `<module>`; [work_order_additional_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.py#L8-L8) `WorkOrderAdditionalItem`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -504,6 +508,8 @@ Work Order Operation is a child table: its rows exist only inside a parent docum
 
 **Evidence** [work_order_operation.json L336–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json#L336-L336) `<module>`; [work_order_operation.json L345–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json#L345-L346) `<module>`; [work_order_operation.json L348–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json#L348-L348) `<module>`; [work_order_operation.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_operation/work_order_operation.py#L8-L8) `WorkOrderOperation`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-042"></a>
@@ -726,6 +732,8 @@ Start uses the card's employees or, when it has none, prompts for Active employe
 
 **Evidence** [job_card.js L943–999](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L943-L999) `<module>`; [job_card.js L653–662](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L653-L662) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-059"></a>
@@ -833,6 +841,8 @@ The list shows drafts with their status, coloured by status (Work In Progress or
 
 **Evidence** [job_card_list.js L1–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card_list.js#L1-L19) `<module>`; [job_card_calendar.js L1–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card_calendar.js#L1-L32) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-wo-067"></a>
@@ -868,6 +878,8 @@ A new order gets status Draft, empty actual dates, and, when a company is set an
 Choosing the item clears the sales order and fills description, stock unit, project, BOM, alternative item flag, transfer basis and item name from the server. A BOM change clears the source warehouse unless the order is from a subcontracting inward order and reloads items and operations; so do changes of quantity and, with a BOM, of the multi level option. A project change re-runs the item lookup only when no BOM is set. Both the item lookup and the reload from the BOM mark the scrap warehouse as mandatory when the server answers that it is required.
 
 **Evidence** [work_order.js L614–691](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L614-L691) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1339,6 +1351,8 @@ A non-corrective card with both a workstation and an operation row takes the wor
 A corrective card keeps its rate, including a manual one, until the workstation differs from the previously saved one. For a first save the previous workstation is that of the amended card, else of the card being corrected. On a change the new workstation's rate is taken.
 
 **Evidence** [job_card.py L211–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L211-L214) `JobCard.set_hour_rate`; [job_card.py L227–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L227-L236) `JobCard.set_corrective_hour_rate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
