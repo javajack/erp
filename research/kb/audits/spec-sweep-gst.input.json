@@ -1,0 +1,134 @@
+{
+ "items": [
+  {
+   "file": "gst-transactions.md",
+   "section": "E-invoice status on an invoice",
+   "changed": [
+    "I-CONST-SETUP-018",
+    "I-CONST-SETUP-019"
+   ],
+   "line_starts": "| to Auto-Retry or Failed | portal error | retry eligibility (GST-R-097) | status saved without changing the m"
+  },
+  {
+   "file": "gst-transactions-3.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "I-CONST-SETUP-014"
+   ],
+   "line_starts": "| Action wrapper commits partial writes after an error | Inconsistent data | (I-CONST-SETUP-014) |"
+  },
+  {
+   "file": "gst-transactions-3.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "I-CONST-SETUP-111",
+    "I-CONST-SETUP-112"
+   ],
+   "line_starts": "| Download log lookups and attempt records are not safe against concurrent writers; zero delay keeps an old ti"
+  },
+  {
+   "file": "gst-transactions-3.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "I-CONST-SETUP-040"
+   ],
+   "line_starts": "| Ship-to rule switches on at a placeholder date of 2099-12-31 | Production never applies it | (I-CONST-SETUP-"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| enable_api (with api_secret or site secret) | off in metadata, on after install | Gate for all portal calls "
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| enable_gstr_1_api | on after install | GSTR-1 portal calls, with per-registration credentials | I-GSTR1-105,"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| sandbox_mode | off; developer install on | Blocks live calls | I-GSTR1-122, I-GSTR2-RECO-188, I-REST-061 |"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| compare_unfiled_data | on after install | Compare unfiled data before filing | I-GSTR1-106, I-GSTR1-107, I-G"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| restrict_changes_after_gstr_1, role_allowed_to_modify | freeze on after install | Block document changes in "
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| enable_auto_reconciliation | off in metadata, on after install | Scheduled download and reconcile | I-GSTR2-"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-RPT-097"
+   ],
+   "line_starts": "| enable_sales_through_ecommerce_operators | off | Operator sections | I-GSTR1-024, I-RPT-085, I-RPT-097 |"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| distribute_expense_with_isd_credit | on after install; metadata default disputed (see open questions) | Dist"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| validate_gstin_status, gstin_status_refresh_interval | off, 30 days | Registration status checks | I-GSTR3B-"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "6. Settings",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "| autofill_party_info, archive_party_info_days | on after install, 7 | Lookup and cache | I-REST-061, I-REST-0"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "11. Open questions",
+   "changed": [
+    "I-REST-061"
+   ],
+   "line_starts": "- distribute_expense_with_isd_credit: one rule says it has no default, so off; others say it defaults on; inst"
+  },
+  {
+   "file": "gst-returns-9.md",
+   "section": "11. Open questions",
+   "changed": [
+    "I-RPT-034"
+   ],
+   "line_starts": "- Is inward cess meant to appear in the inward HSN summary (I-RPT-108)? Which reference amount survives a mult"
+  }
+ ]
+}

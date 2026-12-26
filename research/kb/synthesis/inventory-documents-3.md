@@ -291,38 +291,44 @@ The sales order, plan, work order and subcontracting order forms list open reser
 - Point-of-sale holds: unconsolidated invoices' serials less returns (none at all when no row has a tracking package). (E-STK-PLAN-404)
 - Cumulative progress targets are recomputed from submitted rows without rounding. (E-STK-PLAN-412)
 
-## 4. Requirements (continued): stock views and return charges [single pass]
+## 4. Requirements (continued): stock views and return charges
 
-These rules come from a single-pass extraction. Most describe read-only screens (item stock dashboard, capacity dashboard, valuation explorer); they are included so the figures shown can be rebuilt.
+Most of these rules describe read-only screens (item stock dashboard, capacity dashboard, valuation explorer); they are included so the figures shown can be rebuilt.
 
 ### 4.37 Stock dashboards and quick moves
 
-#### STK-R-300 Item lookup form [single pass]
+#### STK-R-300 Item lookup form
 Warehouse and date are required before an item or barcode lookup (E-STK-REST-005, E-STK-REST-006); a barcode takes precedence, unknown barcodes and items outside permissions refuse (E-STK-REST-075); stock is summed over leaf warehouses, each taken as the balance after its latest entry on or before the date (E-STK-REST-077); a group warehouse expands to its leaves (E-STK-REST-078); the form is never saved and offers the balance report. (E-STK-REST-007)
 
-#### STK-R-301 Item stock dashboard [single pass]
+#### STK-R-301 Item stock dashboard
 - Sort field and direction are whitelisted (default actual quantity, descending). (E-STK-REST-062)
-- Figures rounded to float precision (reserved stock not rounded); batch or serial items cannot use quick entry. (E-STK-REST-065)
+- Quantities rounded to float precision (valuation rate and reserved stock not rounded); batch or serial items cannot use quick entry. (E-STK-REST-065)
 - Pending = max(projected + reserved + reserved for production + reserved for subcontract - actual, 0); total reserved and bar scale as defined. (E-STK-REST-011)
 - Quick move or add: quantity above zero, a move limited to available quantity, source differs from target; creates a stock entry. (E-STK-REST-013)
+- Reserved stock = reserved - delivered - transferred - consumed, summed over submitted reservation entries not Closed or Delivered whose delivered quantity is below the reserved one. With no float precision set, quantities round to whole numbers. (E-STK-REST-065)
 
-#### STK-R-302 Capacity dashboard [single pass]
+#### STK-R-302 Capacity dashboard
 Pages of rules; occupancy = balance / capacity x 100 rounded to 0, not capped; a zero capacity is not guarded. (E-STK-REST-070)
+- Balance = quantity after the latest uncancelled ledger entry of the item and warehouse posted up to now, else 0. (E-STK-REST-070)
 
 ### 4.38 Return charges and reposting actions
 
-#### STK-R-303 Actual valuation charges on returns [single pass]
-For a return (with a return-against document) that has an Actual charge in a valuation category, recompute only when every line links to its original. (E-STK-REST-079) Take original charges by account and description, spread each base charge by net amount over original rows (all coded rows, or only stock and asset items when full allocation to stock items is set); a return charge with no match is unchanged (E-STK-REST-080, E-STK-REST-082), collect returned quantities per original row (accepted and rejected apart) (E-STK-REST-081), share = row charge x returned / carried (returned includes rejected only when rejected quantity is billed; rejected-only rows use rejected quantities) (E-STK-REST-083); new charge = minus the share / conversion rate, rounded. (E-STK-REST-080)
+#### STK-R-303 Actual valuation charges on returns
+For a purchase receipt, or a document that updates stock, that is a return (with a return-against document) and has an Actual charge in a valuation category, recompute only when every line links to its original. (E-STK-REST-079) Take original charges by account and description, spread each base charge by net amount (by chargeable quantity when the net amounts total 0) over original rows (all coded rows, or only stock and asset items when full allocation to stock items is set); charges match in row order, each used once, and a return charge with no match is unchanged (E-STK-REST-080, E-STK-REST-082), collect returned quantities per original row (accepted and rejected apart) (E-STK-REST-081), share = row charge x returned / carried (returned includes rejected only when rejected quantity is billed; rejected-only rows use rejected quantities) (E-STK-REST-083); new charge = minus the share / conversion rate, rounded. (E-STK-REST-080)
+- The recalculation runs on every validation except an update after submit, so a matched amount typed by the user is overwritten. (E-STK-REST-079)
+- Original shares are rounded, the last row with a basis taking the remainder; fixed-asset rows count with stock items only on purchase orders, receipts and invoices. (E-STK-REST-082)
+- Wherever an Actual valuation charge is spread by net amount (receipt or invoice rows, the capitalised amount in the ledger, the original rows here) and the net amounts total 0, rows are weighted by quantity. On a purchase receipt that is not an internal transfer, with valuation of rejected material switched on, a row with no accepted quantity is weighted by rejected quantity; when the spread document is itself a return, such a row gets no weight if its original row accepted quantity or carried no item charge. (E-STK-REST-159)
 
-#### STK-R-304 Repost from a ledger entry [single pass]
+#### STK-R-304 Repost from a ledger entry
 Refuse missing or cancelled entries; need read access and create permission; submit an item and warehouse repost from that entry. (E-STK-REST-087)
+- Read access covers the ledger, item and warehouse, and the repost also needs write permission on the warehouse to set its company. It does not check that the entry has a problem or that a repost is already queued. (E-STK-REST-087)
 
-### 4.39 Valuation explorer (read-only) [single pass]
+### 4.39 Valuation explorer (read-only)
 
-#### STK-R-310 Inputs and focus [single pass]
-Without batch or serial there is no focus; batch wins; it must belong to the item and be readable; ignored if the item is not valued that way. (E-STK-REST-091) Bounding entry names must belong to the pair. (E-STK-REST-094) Loads discard stale answers and show retry on failure. (E-STK-REST-026)
+#### STK-R-310 Inputs and focus
+Without batch or serial there is no focus; batch wins; it must belong to the item and be readable; ignored if the item is not valued that way. (E-STK-REST-091) Bounding entry names must belong to the pair (a cancelled entry is accepted). (E-STK-REST-094) Loads discard stale answers and show retry on failure. (E-STK-REST-026)
 
-#### STK-R-311 Entries and balances [single pass]
+#### STK-R-311 Entries and balances
 - Balance after a row: quantity, value, rate; lots parsed only for FIFO and LIFO; empty lots dropped. (E-STK-REST-097)
 - Each entry: before and after balances; rate = incoming rate, or |value change| / quantity outward. (E-STK-REST-098)
 - Type: reconciliation (not an adjustment entry), revaluation (no quantity), in or out. (E-STK-REST-099)
@@ -331,98 +337,117 @@ Without batch or serial there is no focus; batch wins; it must belong to the ite
 - Replay method is the item method for pooled items only. (E-STK-REST-090)
 - Per unit flags: difference below 0.005 is equal. (E-STK-REST-039, E-STK-REST-040, E-STK-REST-046, E-STK-REST-056)
 
-#### STK-R-312 Repost status and late entries [single pass]
-Pending if a repost is queued or running, failed if the latest finished one failed. (E-STK-REST-103) Window entries record entry time and how many later entries existed; candidates are added or cancelled changes with earlier posting times (E-STK-REST-106, E-STK-REST-108, E-STK-REST-110); changed entries await recalculation while modified before the latest change; replay for Moving Average, FIFO and LIFO only. (E-STK-REST-107) Nothing is replayed when the span exceeds 2000 rows (E-STK-REST-111), using rows that existed then (E-STK-REST-113, E-STK-REST-114); reconciliations (other than adjustment entries) reset, value-only rows spread value over held quantity, receipts add, issues remove, returns use the return rate. (E-STK-REST-116, E-STK-REST-117, E-STK-REST-118, E-STK-REST-119)
+#### STK-R-312 Repost status and late entries
+Pending if a repost is queued or running, failed if the latest finished one failed. (E-STK-REST-103) Window entries record entry time and how many later entries existed; candidates are added or cancelled changes with earlier posting times (E-STK-REST-106, E-STK-REST-108, E-STK-REST-110); changed entries await recalculation while modified before the latest change; replay for Moving Average, FIFO and LIFO only. (E-STK-REST-107) Nothing is replayed when the span exceeds 2000 rows (E-STK-REST-111), using rows that existed then (E-STK-REST-113, E-STK-REST-114); reconciliations (other than adjustment entries) reset, value-only rows spread value over held quantity (moving average; the queue methods ignore them), receipts add, issues remove, returns use the return rate. (E-STK-REST-116, E-STK-REST-117, E-STK-REST-118, E-STK-REST-119)
+- In the replay, uncancelled rows not modified after the target entry was created only resynchronise to their stored balance; other rows are re-applied, and earlier returns among them leave at the book rate. (E-STK-REST-114)
 
-#### STK-R-313 Ledger consistency checks [single pass]
-Each row is compared with the previous one. Quantity checks use float precision (else 3); money checks use a tolerance of 1 (E-STK-REST-121, E-STK-REST-120); quantity balance (E-STK-REST-122); value and rate x quantity (E-STK-REST-123); pooled queue totals (E-STK-REST-124); moving average outgoing rate (E-STK-REST-125); rows awaiting recalculation are skipped; a bad row is proposed for reposting, and when it is the first of the window and the row before already has a rate or lot problem, the start moves back over that unbroken bad run. (E-STK-REST-126)
+#### STK-R-313 Ledger consistency checks
+On views without a batch or serial focus, each row is compared with the previous one. Quantity checks use float precision (else 3); money checks use a tolerance of 1 (E-STK-REST-121, E-STK-REST-120); quantity balance (E-STK-REST-122); value and rate x quantity (E-STK-REST-123); pooled queue totals (E-STK-REST-124); moving average outgoing rate (E-STK-REST-125); rows awaiting recalculation are skipped; only the first bad row of the window is proposed for reposting, and when it is the first row of the window and the row before already fails the rate or lot check, the start moves back over that unbroken run of failing rows. (E-STK-REST-126)
+- Exempt: reconciliations without a tracking package that are not adjustment entries (quantity check); returns, quantity resets, adjustment entries and rows with no stock before them (outgoing rate check). Lot totals are checked only for FIFO and LIFO rows without a package. (E-STK-REST-122, E-STK-REST-124, E-STK-REST-125)
 
-#### STK-R-314 Parts by batch and serial [single pass]
+#### STK-R-314 Parts by batch and serial
 - Per entry under focus, figures come from its first part (E-STK-REST-104); opening balance from the first entry and focus totals from the last (E-STK-REST-105).
-- Old-style lines split by serial with equal value share; consulted only if the first ledger row is old style. (E-STK-REST-129, E-STK-REST-130)
-- Totals per batch and serial from new and old sources, dropping near-zero groups. (E-STK-REST-132, E-STK-REST-137, E-STK-REST-141)
+- Old-style lines split by serial with equal value share; consulted only if the earliest-created ledger row of the item and warehouse is old style. (E-STK-REST-129, E-STK-REST-130)
+- Totals per batch and serial from new and old sources; without a name list, near-zero groups of the new-style totals are dropped. (E-STK-REST-132, E-STK-REST-137, E-STK-REST-141)
 - Serial rates traced through history for serials with several moves and for up to 200 with no quantity but value left; rate mismatches of at least 0.005 recorded. (E-STK-REST-142, E-STK-REST-144, E-STK-REST-145)
 - Batch parts keep running balances and per unit rates. (E-STK-REST-146, E-STK-REST-147)
-- Item kind: shared, own or mixed batch valuation (E-STK-REST-150); a gap between ledger value and parts of at least 1 is reported with the top 5 causes (E-STK-REST-152); returns are flagged. (E-STK-REST-154)
+- Item kind: shared, own or mixed batch valuation (E-STK-REST-150); a gap between ledger value and parts of at least 1 is reported with the top 5 causes (E-STK-REST-152); returns are flagged (purchase receipt and invoice, delivery note and sales invoice sources only). (E-STK-REST-154)
+- A serial with one move and positive quantity is held at its total value; reported rate mismatches come only from the history trace. (E-STK-REST-142)
 
-## 4. Requirements (continued): subcontracting [single pass]
+## 4. Requirements (continued): subcontracting
 
-A job worker processes material the company supplies (outward subcontracting), or the company processes material a customer supplies (inward subcontracting). All rules in this section come from a single-pass extraction.
+A job worker processes material the company supplies (outward subcontracting), or the company processes material a customer supplies (inward subcontracting).
 
 ### 4.40 Subcontracting bills of materials and service conversion
 
-#### STK-R-400 Subcontracting BOM [single pass]
+#### STK-R-400 Subcontracting BOM
 Save checks in order: finished good (enabled stock item flagged subcontracted with default BOM), BOM (for the item or template, active and submitted while active), service item (enabled non-stock), both quantities above zero, one active record per finished good; conversion factor = service quantity / finished quantity, unrounded. (E-SUBCON-107, E-SUBCON-108, E-SUBCON-109, E-SUBCON-110, E-SUBCON-111, E-SUBCON-112) BOM search is limited to the finished good and template (E-SUBCON-114); the pickers filter accordingly. (E-SUBCON-099)
 
-#### STK-R-401 Service and finished-good quantity conversion [single pass]
-On subcontracted documents with active subcontracting BOMs, when exactly one of service quantity and finished quantity changed, recompute the other from the BOM ratio (rounded at field precision first); both or neither changed: keep. Rows in another unit than the service unit are untouched. (E-SUBCON-118, E-SUBCON-119) Line-quantity changes and removals are mirrored to the service line: order (E-SUBCON-059, E-SUBCON-060), inward order by position (E-SUBCON-091, E-SUBCON-092).
+#### STK-R-401 Service and finished-good quantity conversion
+On subcontracted documents with active subcontracting BOMs, when exactly one of service quantity and finished quantity changed, recompute the other from the BOM ratio (rounded at field precision first); both or neither changed: keep. A changed finished good with unchanged service quantity counts as a finished-side change. Rows in another unit than the service unit are untouched. (E-SUBCON-118, E-SUBCON-119) Line-quantity changes and removals are mirrored to the service line: order (E-SUBCON-059, E-SUBCON-060), inward order by position (E-SUBCON-091, E-SUBCON-092).
+- The inward order mirroring sets the service finished quantity and quantity (line quantity x sales row quantity / sales finished quantity) but does not recompute the service amount. (E-SUBCON-091)
 
 ### 4.41 Outward subcontracting order
 
-#### STK-R-405 Order validation [single pass]
-Before validation the line factor = purchase order quantity / finished quantity (E-SUBCON-155); stock whole units, purchase order (subcontracted, current flow, submitted, open, not exactly 100% received) (E-SUBCON-158), service rows, supplier and company, row references and equal service rates (E-SUBCON-160, E-SUBCON-161), project (E-SUBCON-157), supplied warehouses (never the supplier warehouse) (E-SUBCON-162), costs; values computed; reservation cleared when disabled. (E-SUBCON-156)
+#### STK-R-405 Order validation
+Before validation the line factor = purchase order quantity / finished quantity (E-SUBCON-155); shared subcontracting checks, then whole units (disabled units refused), purchase order (subcontracted, current flow, submitted, open, not exactly 100% received) (E-SUBCON-158), service rows, supplier and company, row references and equal service rates (E-SUBCON-160, E-SUBCON-161), project equal to a non-empty purchase row project, two lines on one purchase row or a missing row refused (E-SUBCON-157), supplied warehouses (never the supplier warehouse) (E-SUBCON-162), costs (account currency); values computed; previous documents and default warehouses; reservation cleared when stock reservation is off in settings. (E-SUBCON-156)
 
-#### STK-R-406 Costing of order lines [single pass]
+#### STK-R-406 Costing of order lines
 1. Service rows: keyed by purchase order row; quantity = line quantity x factor, amount = quantity x rate; every line needs one; service items are non-stock. (E-SUBCON-159)
 2. Base values x conversion rate, rounded. (E-SUBCON-164)
 3. Service cost per unit = service base amount / line quantity (0 when zero; the last row wins on duplicates). (E-SUBCON-165)
 4. Material cost per unit = sum(BOM base rate x quantity) / BOM quantity, rounded. (E-SUBCON-166)
 5. Provisional amount = quantity x (material + service), then additional costs, then rate = material + service + additional, amount = quantity x rate, totals. (E-SUBCON-163, E-SUBCON-167)
+- Material cost always uses the BOM item rows, even when the line includes exploded items. The service quantity, service amount, line rate and line amount are not rounded in these steps. (E-SUBCON-159, E-SUBCON-166, E-SUBCON-167)
 
-#### STK-R-407 Order effects, status and reservations [single pass]
+#### STK-R-407 Order effects, status and reservations
 - Submit and cancel update status and the purchase order subcontracted quantity; submit reserves material. (E-SUBCON-175) Subcontracted quantity: full row quantity once finished goods reach it, else the sum of service quantities. (E-SUBCON-176)
-- Status: Cancelled; Open (submitted draft); Completed (received 100) or Partially Received; else the transfer status Open, Partial Material Transferred or Material Transferred; Closed orders may leave Closed only if the purchase order is not Closed or On Hold. (E-SUBCON-172, E-SUBCON-174)
+- Status: Cancelled; Open (submitted draft); Completed (received 100) or Partially Received; else the transfer status Open, Partial Material Transferred or Material Transferred; a Closed order changes status only if the purchase order is not Closed or On Hold, and closing a purchase order closes its submitted subcontracting orders. (E-SUBCON-172, E-SUBCON-174)
 - Status updates refresh requested, ordered and reserved quantities and release reservations on Closed; stopped or cancelled material requests refuse. (E-SUBCON-173) Ordered and subcontract-reserved bin quantities are recalculated. (E-SUBCON-168, E-SUBCON-169)
-- Reservations (setting): created from reserve warehouses or a transfer entry; transferred from the production plan when the plan holds more; required - supplied - held = unreserved; unused ones are cancelled or trimmed to used quantity. (E-SUBCON-179, E-SUBCON-180, E-SUBCON-181, E-SUBCON-182, E-SUBCON-183, E-SUBCON-177)
-- Work orders on job cards receive subcontracted quantity in proportion to required quantity (the amount shared is required material, or supplied for Closed orders). (E-SUBCON-185)
+- Reservations (setting): created from reserve warehouses or a transfer entry; transferred from the production plan when the plan holds more; required - total supplied - held by reservations not made from a stock entry = unreserved; on close, unused ones are cancelled and used ones trimmed to delivered + transferred + consumed. (E-SUBCON-179, E-SUBCON-180, E-SUBCON-181, E-SUBCON-182, E-SUBCON-183, E-SUBCON-177)
+- Work orders on job cards receive subcontracted quantity in proportion to required quantity (the amount shared is required material, or total supplied for Closed orders). (E-SUBCON-185)
 - Material request lines and sub assembly items carry into the order; service quantity = purchase row quantity less subcontracted, line quantity = that / factor. (E-SUBCON-171)
 - Form actions: close (below 100% received) and reopen (when Closed), with submit permission, reserve, unreserve, view; transfer material, receive, return components and create receipt depending on status and allowances. (E-SUBCON-065, E-SUBCON-066, E-SUBCON-070, E-SUBCON-071, E-SUBCON-072, E-SUBCON-073)
+- Cancelling the order does not by itself cancel its reservation entries. (E-SUBCON-175)
+- The material transfer status does not subtract returned quantities. (E-SUBCON-174)
+- Entries are created only when the order reserves stock. Cancelling them on close needs write permission on the order, also when closing the purchase order triggered it. (E-SUBCON-179, E-SUBCON-182)
+- Unreserving needs write permission on the order: with no list all its submitted reservation entries are cancelled; with a list exactly the named ones, which the source does not check belong to the order (Design decision: refuse entries of other documents). (E-SUBCON-316)
 
 ### 4.42 Subcontracting receipt: validation
 
-#### STK-R-410 Receipt checks and order of work [single pass]
+#### STK-R-410 Receipt checks and order of work
 Reset supplied rows, posting time; non-returns: inspection, shared purchase order terms (currency, tax, discount) (E-SUBCON-201, E-SUBCON-292, E-SUBCON-293), cost accounts and repeated order costs; posting date not in the future. (E-SUBCON-198)
-Then: whole units (not secondary), values, secondary items for new documents, previous documents and returns; at submission returned material, secondary items, warehouses, current stock, supplied defaults, inventory dimensions and capacity. (E-SUBCON-199)
+Then: shared item checks, material rows, warehouse company and material valuation, whole units (not secondary), values, secondary items for new documents, previous documents and returns; at submission returned material, secondary items, warehouses, current stock, supplied defaults, inventory dimensions and capacity. (E-SUBCON-199)
 - Closed or On Hold orders refuse non-returns (also cancellation). (E-SUBCON-204, E-SUBCON-207, E-SUBCON-209)
 - Accepted and rejected both zero refused (except secondary rows). (E-SUBCON-215) At submission, accepted warehouse required for accepted quantity (header fill) and different from rejected. (E-SUBCON-269)
-- Returns need the original supplier warehouse. (E-SUBCON-202) Project must match the order rows. (E-SUBCON-203)
+- Returns need the original supplier warehouse. (E-SUBCON-202) Project must match a non-empty project on the order and purchase order rows; a link to a missing row is refused. (E-SUBCON-203)
 - At submission, secondary rows need quantity, no rejected, a finished good row on the receipt. (E-SUBCON-268)
-- Consumed material must be at least the BOM requirement per material across the document (BOM materials x (accepted + rejected + lost) x factor, rounded, skipping alternative-item rows), checked at submission, unless a return, or consumption is based on transferred material with consumed-quantity validation off. (E-SUBCON-270, E-SUBCON-271)
+- Consumed material must be at least the BOM requirement per material across the document (BOM materials x (accepted + rejected + lost) x factor, rounded, skipping alternative-item rows; exploded materials when the line includes them, supplier-sourced ones excluded), checked at submission, unless a return, or consumption is based on transferred material with consumed-quantity validation off. (E-SUBCON-270, E-SUBCON-271)
 - Pickers restrict warehouses, cost centers, batches, packages. (E-SUBCON-082, E-SUBCON-083)
+- At submission, rejected quantity needs a rejected warehouse (filled from the header). (E-SUBCON-199)
+- Phantom materials are replaced by their own materials; without exploded items, a job card line counts only the card's materials when its work order uses that BOM. Sufficiency is judged per material across the whole document. (E-SUBCON-271)
 
 ### 4.43 Receipt: quantities, secondary items and costs
 
-#### STK-R-412 Quantities [single pass]
-received = accepted + rejected + process loss on lines with a BOM (E-SUBCON-217). Mapping from an order: chosen quantity or ordered - received; BOM process loss deducted (whole units use differences of rounded cumulative loss); amount = whole outstanding x rate. (E-SUBCON-187, E-SUBCON-188, E-SUBCON-189) Receipt form line reset and dimension retention. (E-SUBCON-085, E-SUBCON-086, E-SUBCON-087, E-SUBCON-208, E-SUBCON-220) Consumption basis BOM with rows present: if any has tracking, keep the rows and refresh rates, else rebuild. (E-SUBCON-221) Tracked selection sets quantity = |bundle| / factor, signed on returns. (E-SUBCON-088, E-SUBCON-089, E-SUBCON-090)
+#### STK-R-412 Quantities
+received = accepted + rejected + process loss on lines with a BOM (E-SUBCON-217). Mapping from an order: chosen quantity or ordered - received; BOM process loss deducted (whole units use differences of rounded cumulative loss); amount = whole outstanding x rate. (E-SUBCON-187, E-SUBCON-188, E-SUBCON-189) Receipt form line reset and dimension retention. (E-SUBCON-085, E-SUBCON-086, E-SUBCON-087, E-SUBCON-208, E-SUBCON-220) Consumption basis BOM with rows present: if any has tracking, keep the rows and refresh rates (non-returns only), else rebuild. (E-SUBCON-221) Tracked selection sets quantity = |bundle| / factor, signed on returns. (E-SUBCON-088, E-SUBCON-089, E-SUBCON-090)
+- The order must be submitted. Without a chosen list, only lines not fully received are mapped; a Closed order is refused only when the receipt is submitted. (E-SUBCON-187)
+- A rebuilt supplied row keeps its inventory dimensions only if line, materials, batch and serial are unchanged. (E-SUBCON-220)
+- Resetting raw materials also requires the supplier warehouse to belong to the company, zeroes the lines' supplied material cost and assigns no batches automatically to tracked rows. (E-SUBCON-313)
 
-#### STK-R-413 Secondary items [single pass]
-- Remove old secondary rows and reset the lines' secondary cost; none are rebuilt on returns of rejected quantity. (E-SUBCON-222, E-SUBCON-239)
+#### STK-R-413 Secondary items
+- Remove old secondary rows and reset the lines' secondary cost; they are rebuilt for lines with a BOM, not for return lines that send back rejected goods. (E-SUBCON-222, E-SUBCON-239)
 - Quantity = difference of rounded cumulative quantities using handled quantity (minus returned quantity on returns). (E-SUBCON-234)
-- Valuation Rate and Manual rows are priced first and form own cost (E-SUBCON-233): manual = base cost / stock quantity (E-SUBCON-236); valuation = warehouse valuation rate as of posting, else base cost / net quantity. (E-SUBCON-232, E-SUBCON-237)
-- Others take a percentage: (material + additional + landed + service) per unit x received - own cost, x allocation % / 100 / quantity. (E-SUBCON-229, E-SUBCON-238)
+- Valuation Rate and Manual rows are priced first and form own cost (E-SUBCON-233): manual = base cost / stock quantity (E-SUBCON-236); valuation = the item valuation rate in the line or header warehouse as of posting, with item and price fallbacks (refused under perpetual inventory if none; a zero result keeps the stored rate); a new row for which the lookup gives nothing takes base cost / net quantity. (E-SUBCON-232, E-SUBCON-237)
+- Others take a percentage (non-returns with a net quantity, a BOM and a percentage; else the earlier rate is kept): (material + additional + landed + service) per unit x received - own cost, x allocation % / 100 / quantity. (E-SUBCON-229, E-SUBCON-238)
 - Returns: matched to original rows; last finished goods take the remainder; rows rounding to nothing are removed; rate is the ledger return rate; cost share taken from the returned receipt including products not returned. (E-SUBCON-224, E-SUBCON-225, E-SUBCON-226, E-SUBCON-315, E-SUBCON-228, E-SUBCON-230, E-SUBCON-231, E-SUBCON-261, E-SUBCON-262)
+- A return's secondary rate is 0 when no ledger entry of the returned receipt is found. (E-SUBCON-262)
+- Original rows without a BOM secondary reference are paired by quantity per item; with unequal counts the surplus receipt rows stay unpaired, and BOM rows left without an original are removed from the return. (E-SUBCON-225, E-SUBCON-314)
 
-#### STK-R-414 Additional costs [single pass]
+#### STK-R-414 Additional costs
 1. Returns derive cost rows from the returned receipt; else rebuild work order rows, share order rows, convert to company currency (rate missing = 1) and spread. (E-SUBCON-242, E-SUBCON-258)
-2. Spread by quantity or amount with running-total rounding; targeted rows go to their line; refuse non-finished targets and zero basis; per unit = cost / (accepted + rejected + lost). Amount weights exclude the previous cost share. (E-SUBCON-241, E-SUBCON-243, E-SUBCON-257)
-3. Work order costs: rows rebuilt each recalculation keeping chosen accounts (E-SUBCON-244); final-operation job cards only (E-SUBCON-245); per unit = work order additional cost / work order quantity (rejected quantity excluded), running-total rounding (E-SUBCON-246); corrective cost when enabled, divisor = larger of pending and this receipt. (E-SUBCON-247)
+2. Spread by quantity or amount with running-total rounding; targeted rows go to their line; refuse non-finished targets, and a zero basis when there is cost to spread; per unit = cost / (accepted + rejected + lost). Amount weights exclude the previous cost share. (E-SUBCON-241, E-SUBCON-243, E-SUBCON-257)
+3. Work order costs: rows rebuilt each recalculation keeping chosen accounts (E-SUBCON-244); final-operation job cards only (E-SUBCON-245); per unit = work order additional cost / work order quantity (rejected quantity excluded), running-total rounding (E-SUBCON-246); corrective cost when enabled, amount = corrective cost not yet booked, divisor = larger of pending and this receipt. (E-SUBCON-247)
 4. Order rows: one mapping each (E-SUBCON-248); amount = amount left x share (E-SUBCON-249); left = order amount - linked receipts - share of unlinked receipts, same sign else 0 (E-SUBCON-250, E-SUBCON-251); share = weighted receipt / weighted pending, at most 1. (E-SUBCON-252)
 5. Returns: returned cost per line proportional to return / original quantity and costing quantity, none from rejected warehouse (E-SUBCON-253); shared rows reversed by ratio; rows of unreturned orders stay with the receipt (if other rows can absorb the returned cost); cost rows rebuilt and rounded. (E-SUBCON-254, E-SUBCON-255, E-SUBCON-256)
+- On a cost row, the account's currency sets the exchange rate (1 for company currency; otherwise fetched for the posting date when empty or 1, a typed rate is kept) and base amount = amount x rate, rounded. (E-SUBCON-300)
 
-#### STK-R-415 Line rates and totals [single pass]
+#### STK-R-415 Line rates and totals
 - Consumed rows: amount = consumed x rate (unrounded), material cost per unit = sum / (received or qty). (E-SUBCON-259, E-SUBCON-260)
 - Line rate = material + service + additional + landed - secondary. (E-SUBCON-264, E-SUBCON-265); on lines with a BOM, gross = received x rate, amount = gross x (100 - percentage) / 100, rate = amount / (qty or rejected). (E-SUBCON-265)
 - Returns inherit service cost (none for returned rejects) and secondary cost (E-SUBCON-263); gross restores the load of rejects and losses on accepted goods. (E-SUBCON-266)
 - Total quantity = accepted + rejected; total = sum of amounts. (E-SUBCON-267)
+- Material cost per unit is recalculated only for lines with accepted quantity and consumption; others keep their previous value. (E-SUBCON-260)
 
 ### 4.44 Receipt: posting
 
-#### STK-R-417 Submission and cancellation [single pass]
-Submit: closed-order refusal (non-returns), BOM quantities, order received quantities and status, return and legacy packages, returned serials, reservations, stock ledger, consumed quantities and batches, accounts, repost, status, automatic purchase receipt, job cards and production plan. (E-SUBCON-204)
+#### STK-R-417 Submission and cancellation
+Submit: closed-order refusal (non-returns), BOM quantities, order received quantities and status (without bin refresh), return and legacy packages, returned serials, reservations, stock ledger, consumed quantities and batches, accounts, repost, status, automatic purchase receipt, job cards and production plan. (E-SUBCON-204)
 Cancel: links ignored, orders recalculated, ledger and reservations reversed, repost, status, automatic batches deleted, job cards and plan. (E-SUBCON-207)
-- Stock: supplied materials leave the supplier warehouse; accepted and rejected output x factor enters the warehouses. (E-SUBCON-200) Tracking packages and batch consumption checks (no expiry check). (E-SUBCON-205, E-SUBCON-206)
+- Stock: supplied materials leave the supplier warehouse; accepted and rejected output x factor enters the warehouses. (E-SUBCON-200) Tracking packages and batch consumption checks (disabled consumed batches refused, not on returns; no expiry check). (E-SUBCON-205, E-SUBCON-206)
+- Saving is refused when a row's tracking package belongs to another draft document. (E-SUBCON-206)
 
-#### STK-R-418 Accounting [single pass]
+#### STK-R-418 Accounting
 Entries only with perpetual inventory; item lines then landed cost, through the shared mapping. (E-SUBCON-274)
 
 | Debit | Credit | Amount | Rules |
@@ -433,37 +458,49 @@ Entries only with perpetual inventory; item lines then landed cost, through the 
 | raw material or line expense account | supplier warehouse inventory account | consumed amount | (E-SUBCON-279) |
 | item expense account (entered as a negative credit) | landed charge account | landed voucher charge | (E-SUBCON-280) |
 
-Warehouses without an inventory account get no finished-goods lines and are listed. (E-SUBCON-277)
+A warehouse (or, with item-wise accounts, an item) with no inventory account by any fallback refuses the posting. Only a line that yields no account without a refusal, such as one with no warehouse, gets no finished-goods lines and is listed. (E-SUBCON-277)
+- Consumption is posted for every line, also one with no accepted quantity. (E-SUBCON-279)
 
-#### STK-R-419 Status and roll-ups [single pass]
-Draft, Cancelled, Return, Return Issued (returned exactly 100), Completed; return also recomputes the original. (E-SUBCON-273) Returns add returned quantities on order rows (quantity) and original rows (received quantity, against received + loss). (E-SUBCON-272)
+#### STK-R-419 Status and roll-ups
+Draft, Cancelled, Return, Return Issued (returned exactly 100), Completed; return also recomputes the original. (E-SUBCON-273) Returns add returned quantities on order rows (quantity) and original rows (received quantity, against received - process loss). (E-SUBCON-272)
 The form offers a return (asking, when there is rejected quantity, whether from the rejected warehouse) while less than 100% returned. (E-SUBCON-078)
+- Submit and cancel re-derive the status of each linked order once, without updating bin or work order figures; a return leaves a Closed order Closed. (E-SUBCON-310)
 
 ### 4.45 Service purchase receipt
 
-#### STK-R-420 Creating the purchase receipt [single pass]
+#### STK-R-420 Creating the purchase receipt
 Only for submitted non-return receipts without an existing draft or submitted purchase receipt, with a purchase order and compatible terms. (E-SUBCON-285, E-SUBCON-286, E-SUBCON-292) One receipt over all orders: quantity = (order qty / finished qty) x (accepted + lost), rejected likewise, first warehouse; lines built from orders when empty; Actual charges of later orders merge into matching rows. (E-SUBCON-287, E-SUBCON-289, E-SUBCON-290)
 - Auto creation (setting) saves only; on request it saves or submits, a failed submit leaves a comment. (E-SUBCON-281, E-SUBCON-291)
 - A helper summing receipt quantities for a job card has no caller. (E-SUBCON-214) It can be detected whether a receipt still has rejected quantity to return. (E-SUBCON-195)
+- Automatic creation saves only if the user may create purchase receipts; a refusal from creating or saving (no purchase order, incompatible terms, existing receipt) stops the subcontracting receipt's submission. (E-SUBCON-281)
+- Lines built from orders take (ordered stock quantity - received) x receipt finished quantity / order finished quantity, and are added after totals, so totals exclude them until recalculated. (E-SUBCON-290)
+- A purchase receipt naming the subcontracting receipt repeats the one-only check when validated. (E-SUBCON-286)
 
 ### 4.46 Inward subcontracting order
 
-#### STK-R-430 Validation and service rows [single pass]
+#### STK-R-430 Validation and service rows
 The sales order must not be Closed or On Hold; each finished good needs a customer-provided material; customer warehouse belongs to the customer (the pickers offer only enabled leaf non-rejected warehouses, delivery ones without a customer); line links checked. (E-SUBCON-122, E-SUBCON-124, E-SUBCON-125, E-SUBCON-126, E-SUBCON-093)
 - Line factor = sales row stock quantity / finished quantity. (E-SUBCON-121)
 - Service rows: unlinked are dropped; quantity = line quantity x sales quantity / sales finished quantity (rounded), amount from unrounded quantity. (E-SUBCON-127, E-SUBCON-091)
 - From a sales order: open = stock quantity - subcontracted (0 skipped), finished = open / factor rounded. (E-SUBCON-128)
+- Materials are matched to lines by finished item, so two lines of one item share them. Two lines on one sales order row, or a missing row, are refused. (E-SUBCON-124, E-SUBCON-126)
+- Service rows take unit and rate from the sales order row. (E-SUBCON-127)
+- From a sales order, service quantity = open quantity x sales quantity / sales stock quantity; a negative open quantity is not skipped. (E-SUBCON-128)
 
-#### STK-R-431 Effects, progress and status [single pass]
+#### STK-R-431 Effects, progress and status
 - Submit and cancel recompute progress, status and sales subcontracted quantity (submitted lines converted back to stock units); cancel cancels reservations. (E-SUBCON-130, E-SUBCON-133)
 - Material percentages use customer materials only, usable received capped at required, 2 decimals; loss and return ratios 0 on zero denominators. (E-SUBCON-131)
 - Status: Cancelled; Open; Returned; Delivered; Produced; Ongoing; Open (Returned, Delivered and Produced at 100%; Ongoing once any customer material is received); a Closed order can leave Closed after sales order checks. (E-SUBCON-132)
 - Line produced and loss = submitted work orders. (E-SUBCON-153)
 - Offered actions depend on percentages. (E-SUBCON-095, E-SUBCON-096, E-SUBCON-097)
+- In the source, the received, produced and delivered percentages fail on a zero denominator (Design decision: show 0). (E-SUBCON-131)
+- A Closed order offers no material, work order, delivery or return actions. (E-SUBCON-096, E-SUBCON-097)
 
-#### STK-R-432 Work orders and material movements [single pass]
+#### STK-R-432 Work orders and material movements
 - Work orders: skip fully produced lines; producible = minimum over customer provided materials with a required quantity of (received - returned - in work orders) x line qty / required, rounded (floored for whole units), capped at qty - produced - pending; draft, over production skipped. (E-SUBCON-135, E-SUBCON-136, E-SUBCON-137, E-SUBCON-134)
 - Receive from customer: max(required - received + returned + required x loss / (qty x factor), 0), rows with no required quantity or not customer provided skipped. (E-SUBCON-140, E-SUBCON-141)
 - Return raw material: customer provided rows only, received - work order - returned (positive). (E-SUBCON-143)
 - Deliver: (produced if overproduction is allowed, else min(ordered, produced)) - delivered, negatives excluded; secondary items when enabled. (E-SUBCON-145, E-SUBCON-146)
 - Finished goods return: delivered - returned. (E-SUBCON-148)
+- In the source, a line with no customer provided material with a required quantity makes the whole work order creation fail. (E-SUBCON-135)
+- The finished goods return carries the delivery expense account when all deliveries used one. (E-SUBCON-148)

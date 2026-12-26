@@ -1,0 +1,23 @@
+{"id":"HR-R-301","file":"hr-4.md","rules_opened":8,"result":"corrected-and-extended","note":"descendant headcount, zero cost, old row cost only; overlap, parent/subsidiary limits, permissions; cites PERF-466"}
+{"id":"HR-R-302","file":"hr-4.md","rules_opened":2,"result":"extended","note":"time-to-fill condition; linking an opening writes without validation"}
+{"id":"HR-R-303","file":"hr-4.md","rules_opened":6,"result":"corrected-and-extended","note":"parent plan fallback, descendant counts, route set unpublished; permissions, requisition fill, daily close"}
+{"id":"HR-R-310","file":"hr-4.md","rules_opened":2,"result":"extended","note":"opening checks only on insert"}
+{"id":"HR-R-311","file":"hr-4.md","rules_opened":4,"result":"corrected-and-extended","note":"when status resets; applicant creation refusals; employee creation; payment status"}
+{"id":"HR-R-312","file":"hr-4.md","rules_opened":5,"result":"extended","note":"reschedule skips validation, permission, reminded mark"}
+{"id":"HR-R-313","file":"hr-4.md","rules_opened":2,"result":"extended","note":"permissions for submit and interview read"}
+{"id":"HR-R-314","file":"hr-4.md","rules_opened":2,"result":"extended","note":"date-only window, once vs daily repeat, template failure"}
+{"id":"HR-R-320","file":"hr-4.md","rules_opened":1,"result":"extended","note":"company-only plan lookup, no defined order"}
+{"id":"HR-R-321","file":"hr-4.md","rules_opened":1,"result":"corrected-and-extended","note":"zero target; solver order corrected in Calculations in full"}
+{"id":"HR-R-322","file":"hr-4.md","rules_opened":4,"result":"corrected-and-extended","note":"new offer refills holiday figures; applicant save failure; permissions"}
+{"id":"HR-R-323","file":"hr-4.md","rules_opened":4,"result":"extended","note":"missing time gives 0; shift copy overwrite, triggers, empty date"}
+{"id":"HR-R-330","file":"hr-4.md","rules_opened":6,"result":"corrected-and-extended","note":"company filter, completed cycle blocks create/change only; permissions, run stop"}
+{"id":"HR-R-331","file":"hr-4.md","rules_opened":4,"result":"corrected-and-extended","note":"weights checked when total non-zero; formula failure stops save"}
+{"id":"HR-R-332","file":"hr-4.md","rules_opened":6,"result":"corrected-and-extended","note":"negative progress already refused; role rule limited to progress/status; delete, realign, refresh; cites PERF-463"}
+{"id":"HR-R-333","file":"hr-4.md","rules_opened":3,"result":"extended","note":"appraisal status unchecked; feedback from appraisal"}
+{"id":"HR-R-340","file":"hr-4.md","rules_opened":4,"result":"extended","note":"empty attendance, no user check, email list"}
+{"id":"HR-R-341","file":"hr-4.md","rules_opened":5,"result":"corrected-and-extended","note":"rescheduling reopens all attendees; draft blocks, event status, cancel"}
+{"id":"HR-R-350","file":"hr-4.md","rules_opened":1,"result":"corrected","note":"party limits are form-only; marked as design decision"}
+{"id":"HR-R-352","file":"hr-4.md","rules_opened":5,"result":"corrected-and-extended","note":"enabled-user wording; refusal without employee"}
+{"id":"HR-R-353","file":"hr-4.md","rules_opened":82,"result":"extended","note":"employee naming effect; also updated tail: do-not-copy rows and open questions 2-4"}
+{"id":"H-RECRUIT-PERF-463","file":"hr-4.md","rules_opened":1,"result":"cited","requirement":"HR-R-332","note":"goal tree checks"}
+{"id":"H-RECRUIT-PERF-466","file":"hr-4.md","rules_opened":1,"result":"cited","requirement":"HR-R-301","note":"checks see old row cost"}

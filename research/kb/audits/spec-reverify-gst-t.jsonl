@@ -1,0 +1,23 @@
+{"id":"GST-R-001","file":"gst-transactions.md","rules_opened":2,"result":"ok","note":"normalisation, length and check character match"}
+{"id":"GST-R-002","file":"gst-transactions.md","rules_opened":2,"result":"corrected","note":"formats match; [single pass] tag removed"}
+{"id":"GST-R-003","file":"gst-transactions.md","rules_opened":4,"result":"ok","note":"inference order and refusals match"}
+{"id":"GST-R-004","file":"gst-transactions.md","rules_opened":3,"result":"extended","note":"duplicate check limited to customer, supplier, company; needs party type permission"}
+{"id":"GST-R-005","file":"gst-transactions.md","rules_opened":3,"result":"ok","note":"postal intervals and state codes match"}
+{"id":"GST-R-006","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"promotion of linked parties writes directly, without save checks"}
+{"id":"GST-R-008","file":"gst-transactions.md","rules_opened":2,"result":"extended","note":"company required for lookup; account class is global, last row wins"}
+{"id":"GST-R-010","file":"gst-transactions.md","rules_opened":3,"result":"corrected-and-extended","note":"tax breakup setting, unit mapping rule, post-install patch added; [single pass] removed"}
+{"id":"GST-R-017","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"ISD distribution invoice only warns"}
+{"id":"GST-R-018","file":"gst-transactions.md","rules_opened":2,"result":"corrected","note":"shipping branch applies only when a shipping address is named"}
+{"id":"GST-R-019","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"only first filled number tried; unresolved gives no place"}
+{"id":"GST-R-020","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"missing source number fails"}
+{"id":"GST-R-022","file":"gst-transactions.md","rules_opened":1,"result":"ok","note":"overseas definition matches"}
+{"id":"GST-R-023","file":"gst-transactions.md","rules_opened":1,"result":"corrected-and-extended","note":"date compared with current Indian date; [single pass] removed"}
+{"id":"GST-R-025","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"definition of import purchase and of goods"}
+{"id":"GST-R-027","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"stock line value recomputed only on quantity or item change"}
+{"id":"GST-R-029","file":"gst-transactions.md","rules_opened":2,"result":"extended","note":"source groups stock entry lines by item"}
+{"id":"GST-R-038","file":"gst-transactions.md","rules_opened":1,"result":"ok","note":"goods test matches"}
+{"id":"GST-R-039","file":"gst-transactions.md","rules_opened":1,"result":"extended","note":"delivery note requirement has no unregistered exemption"}
+{"id":"GST-R-072","file":"gst-transactions-2.md","rules_opened":1,"result":"ok","note":"ship-to suppression and rollout match"}
+{"id":"GST-R-084","file":"gst-transactions-2.md","rules_opened":1,"result":"ok","note":"rollout conditions match"}
+{"id":"GST-R-443","file":"gst-transactions.md","rules_opened":1,"result":"added","note":"I-CONST-SETUP-553 classification code master repair"}
+{"id":"GST-R-444","file":"gst-transactions.md","rules_opened":1,"result":"added","note":"I-CONST-SETUP-555 migration reminders"}

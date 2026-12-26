@@ -1,0 +1,59 @@
+{"id":"AST-R-101","file":"assets-projects-4.md","rules_opened":1,"result":"ok","note":"activity type fields match"}
+{"id":"AST-R-102","file":"assets-projects-4.md","rules_opened":1,"result":"ok","note":"record shapes match"}
+{"id":"AST-R-103","file":"assets-projects-4.md","rules_opened":3,"result":"corrected-and-extended","note":"Projects User has no export; HR User no delete, Employee read, billing fields level 1"}
+{"id":"AST-R-104","file":"assets-projects-4.md","rules_opened":3,"result":"corrected-and-extended","note":"zero/unknown currency refused, no rounding, zero rates used; employee select only when given"}
+{"id":"AST-R-105","file":"assets-projects-4.md","rules_opened":1,"result":"corrected-and-extended","note":"welcome mail not limited to existing projects; equal/empty dates pass"}
+{"id":"AST-R-106","file":"assets-projects-4.md","rules_opened":2,"result":"extended","note":"recalculated when cancelled/on hold; unfinished-task definition"}
+{"id":"AST-R-107","file":"assets-projects-4.md","rules_opened":3,"result":"corrected-and-extended","note":"completion refusal is non-manual only; reopen and silent Open"}
+{"id":"AST-R-108","file":"assets-projects-4.md","rules_opened":7,"result":"corrected-and-extended","note":"defaults not stored; full-day holidays; reschedule cause; holiday-list refusal removed (no caller)"}
+{"id":"AST-R-110","file":"assets-projects-4.md","rules_opened":4,"result":"corrected-and-extended","note":"header-only sales order link/unlink, overwrite, read-only share"}
+{"id":"AST-R-111","file":"assets-projects-4.md","rules_opened":1,"result":"extended","note":"circular dependency fails; task and project validations apply (E-PROJECTS-340)"}
+{"id":"AST-R-112","file":"assets-projects-4.md","rules_opened":3,"result":"corrected-and-extended","note":"all field values copied, sales order linked, rename updates only own value"}
+{"id":"AST-R-113","file":"assets-projects-4.md","rules_opened":2,"result":"corrected-and-extended","note":"timesheet also saves project with validation; one refusal stops daily job"}
+{"id":"AST-R-114","file":"assets-projects-4.md","rules_opened":5,"result":"corrected-and-extended","note":"empty totals, percent when billed zero, exact material-cost triggers"}
+{"id":"AST-R-115","file":"assets-projects-4.md","rules_opened":6,"result":"extended","note":"negative purchase cost, row-level project, signed rows"}
+{"id":"AST-R-116","file":"assets-projects-4.md","rules_opened":3,"result":"corrected-and-extended","note":"status/percent/estimate read from project; summary unfiltered; forecast unrounded"}
+{"id":"AST-R-118","file":"assets-projects-4.md","rules_opened":4,"result":"extended","note":"readable timesheets, lists need not reconcile, rate gap visibility"}
+{"id":"AST-R-119","file":"assets-projects-4.md","rules_opened":3,"result":"ok","note":"driver visibility and report conditions still true"}
+{"id":"AST-R-120","file":"assets-projects-4.md","rules_opened":5,"result":"ok","note":"billing card statements still true"}
+{"id":"AST-R-121","file":"assets-projects-4.md","rules_opened":2,"result":"extended","note":"no active fiscal year refused; unrounded"}
+{"id":"AST-R-122","file":"assets-projects-4.md","rules_opened":6,"result":"extended","note":"item-row project, no company filter, budget line limits"}
+{"id":"AST-R-124","file":"assets-projects-4.md","rules_opened":4,"result":"extended","note":"current-year commitments, all actions compared, exact limit within"}
+{"id":"AST-R-125","file":"assets-projects-4.md","rules_opened":4,"result":"corrected-and-extended","note":"default years only when missing; 0.10 split check; budget validations (E-PROJECTS-335)"}
+{"id":"AST-R-126","file":"assets-projects-4.md","rules_opened":6,"result":"corrected-and-extended","note":"accounts without ACTIVE budget; end-year rule; from-after-to period refusal"}
+{"id":"AST-R-127","file":"assets-projects-4.md","rules_opened":3,"result":"extended","note":"margin card formula"}
+{"id":"AST-R-128","file":"assets-projects-4.md","rules_opened":1,"result":"ok","note":"urgency reasons still true"}
+{"id":"AST-R-129","file":"assets-projects-4.md","rules_opened":4,"result":"extended","note":"completion date fallback"}
+{"id":"AST-R-130","file":"assets-projects-4.md","rules_opened":6,"result":"corrected-and-extended","note":"axis end includes closing dates; cancelled counted closed; gap needs plan"}
+{"id":"AST-R-131","file":"assets-projects-4.md","rules_opened":1,"result":"extended","note":"currency label defect"}
+{"id":"AST-R-132","file":"assets-projects-4.md","rules_opened":1,"result":"corrected","note":"project change with children is refused, not pushed to children"}
+{"id":"AST-R-133","file":"assets-projects-4.md","rules_opened":3,"result":"extended","note":"no self/descendant parent; delete blocks"}
+{"id":"AST-R-134","file":"assets-projects-4.md","rules_opened":2,"result":"corrected","note":"date check by day, always applies; weight copy conditions"}
+{"id":"AST-R-137","file":"assets-projects-4.md","rules_opened":1,"result":"ok","note":"overdue job statements still true"}
+{"id":"AST-R-138","file":"assets-projects-4.md","rules_opened":2,"result":"extended","note":"parent save permission refusal; recursion check switch"}
+{"id":"AST-R-139","file":"assets-projects-4.md","rules_opened":1,"result":"extended","note":"permissions and cascade of moves"}
+{"id":"AST-R-140","file":"assets-projects-4.md","rules_opened":2,"result":"extended","note":"empty totals; status replaces others"}
+{"id":"AST-R-141","file":"assets-projects-4.md","rules_opened":1,"result":"extended","note":"bulk order and all-or-nothing"}
+{"id":"AST-R-142","file":"assets-projects-4.md","rules_opened":8,"result":"corrected-and-extended","note":"task search and project search split; readable tasks; timesheet-from-task refusals; board reuse"}
+{"id":"AST-R-143","file":"assets-projects-4.md","rules_opened":3,"result":"extended","note":"requests per run; updates of any status counted"}
+{"id":"AST-R-144","file":"assets-projects-4.md","rules_opened":4,"result":"extended","note":"holiday list scope; late replies; summary without reply"}
+{"id":"AST-R-145","file":"assets-projects-4.md","rules_opened":2,"result":"extended","note":"mail regardless of status; any holiday list"}
+{"id":"AST-R-146","file":"assets-projects-4.md","rules_opened":1,"result":"extended","note":"status set before percent billed"}
+{"id":"AST-R-147","file":"assets-projects-4.md","rules_opened":4,"result":"corrected-and-extended","note":"6-decimal hours; checks on values as sent; warning scope; header user and dates (E-PROJECTS-356, 357, 362)"}
+{"id":"AST-R-148","file":"assets-projects-4.md","rules_opened":4,"result":"corrected-and-extended","note":"header project blank row refused, not filled; post-submit fill not stored"}
+{"id":"AST-R-149","file":"assets-projects-4.md","rules_opened":1,"result":"extended","note":"in-sheet and missing-time comparison"}
+{"id":"AST-R-150","file":"assets-projects-4.md","rules_opened":1,"result":"corrected-and-extended","note":"rate 1 kept when a rate exists; provider refusal"}
+{"id":"AST-R-151","file":"assets-projects-4.md","rules_opened":1,"result":"corrected-and-extended","note":"lookup condition and no rounding of amounts"}
+{"id":"AST-R-152","file":"assets-projects-4.md","rules_opened":2,"result":"corrected-and-extended","note":"rounded percent; Completed overrides; totals unrounded"}
+{"id":"AST-R-153","file":"assets-projects-4.md","rules_opened":2,"result":"extended","note":"predecessor refusal undoes submit; no recalculation after submit"}
+{"id":"AST-R-155","file":"assets-projects-4.md","rules_opened":4,"result":"corrected-and-extended","note":"status not tested; log offer filters; today rate and picker (E-PROJECTS-350, 351)"}
+{"id":"AST-R-156","file":"assets-projects-4.md","rules_opened":8,"result":"corrected","note":"portal list scope"}
+{"id":"AST-R-157","file":"assets-projects-4.md","rules_opened":16,"result":"corrected-and-extended","note":"report refusals, filters and scopes"}
+{"id":"AST-R-125","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-335: budget validations bullet","rule":"E-PROJECTS-335"}
+{"id":"AST-R-123","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-337: spend sign, cut-off, scope bullet","rule":"E-PROJECTS-337"}
+{"id":"AST-R-111","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-340: validations on status change bullet","rule":"E-PROJECTS-340"}
+{"id":"AST-R-155","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-350: rate conversion bullet","rule":"E-PROJECTS-350"}
+{"id":"AST-R-155","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-351: picker excludes partly billed bullet","rule":"E-PROJECTS-351"}
+{"id":"AST-R-147","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-356: 6-decimal duration","rule":"E-PROJECTS-356"}
+{"id":"AST-R-147","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-357: hour checks on values as sent","rule":"E-PROJECTS-357"}
+{"id":"AST-R-147","file":"assets-projects-4.md","rules_opened":1,"result":"cited","note":"E-PROJECTS-362: warning only with both times","rule":"E-PROJECTS-362"}

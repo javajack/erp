@@ -13,7 +13,7 @@ This page tells a coding agent how to turn the material on this site into workin
 |---|---|---|---|
 | Finance core specification | The sections Start here to Roadmap of this site | Our design: ledger kernel, posting engine, tax engine, documents, workflows, India compliance packs, AI and MCP interfaces | What the system is. It wins over every other layer |
 | Domain specifications | This section | Requirements for inventory, HR, payroll, GST, manufacturing and trade cycles, each with an id and the rules it rests on | What to build in each domain |
-| Rule records | The section Source knowledge base, and `research/kb/rules/<PACKAGE>.jsonl` in the repository | About 25,500 statements of what the ERPNext, HRMS and India Compliance code does, each citing file and lines at a pinned commit | The exact detail behind a requirement |
+| Rule records | The section Source knowledge base, and `research/kb/rules/<PACKAGE>.jsonl` in the repository | About 25,750 statements of what the ERPNext, HRMS and India Compliance code does, each citing file and lines at a pinned commit | The exact detail behind a requirement |
 | Source code | Linked from every rule | The code the rule describes | Confirming a rule before relying on it |
 | Research evidence | The section Evidence, and `research/deep/` | Regulatory and market research with checked claims | Why a requirement exists; what the law and the market expect |
 
@@ -33,10 +33,10 @@ The domain pages and the rules describe behaviour. They do not choose a programm
 
 | Material | Checks it has had | Treat it as |
 |---|---|---|
-| Rules of the 27 packages marked "done" on the status page | Script checks, a full line-by-line re-read, and for 13 of them an independent audit afterwards in which 89% of sampled rules were fully faithful and under 2% of behaviours were missing | Reliable in the main; confirm money, tax and stock-value rules against the code |
+| Rules of the 44 packages marked "done" on the status page | Script checks, a full line-by-line re-read, and for 30 of them an independent audit afterwards in which about 90% of sampled rules were fully faithful; the findings were then corrected | Reliable in the main; confirm money, tax and stock-value rules against the code |
 | Rules of packages marked "single pass" | Script checks; an earlier audit found such rules often incomplete | A good map. Confirm every rule you build from |
 | Domain specification pages | Written by an AI agent from the rules; every cited id exists; every requirement then checked against its rules by a second agent and corrected; two independent audits (figures on the section index) | Good enough to plan and build from. For money, tax, stock value and statutory figures, the rule record decides |
-| Gap analysis pages | Every row checked on both sides: against the rules, and against all finance core pages | A list of decisions to take, not decisions taken. Each proposed requirement is marked as a design decision |
+| Gap analysis pages | Every row checked on both sides: against the rules, and against all finance core pages. The rows of the first two pages have been applied to the finance core; the rows of the budgets and recurring billing page have not | A list of decisions to take, not decisions taken. Each proposed requirement is marked as a design decision |
 | Tax rates, thresholds, due dates, statutory formulas | Research with cited sources, checked by a second agent | Never hard-code from these pages. Take the value from the notified text when building a rule pack |
 
 Nothing here has been reviewed by a chartered accountant, a tax professional or a lawyer, and no code was executed to produce it.

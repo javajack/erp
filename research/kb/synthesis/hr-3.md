@@ -294,7 +294,7 @@ Payables: claim 8,000, encashment 6,000. Receivables: advance 3,000, laptop reco
 | send_birthday_reminders, send_work_anniversary_reminders | Daily mails | on | H-CLAIMS-LIFECYCLE-015, H-CLAIMS-LIFECYCLE-016, H-RECRUIT-PERF-069 |
 | retirement_age | Retirement date | 60 when empty | H-CLAIMS-LIFECYCLE-282 |
 
-Defaults cited to H-RECRUIT-PERF rules come from a single-pass package [single pass].
+Defaults cited to H-RECRUIT-PERF rules come from a package that has since been re-read line by line.
 
 ## Architecture-neutral requirements
 
@@ -371,7 +371,7 @@ The rules show no rehire flow, probation confirmation or reimbursement through p
 
 ## Not covered in this part
 
-The unconnected checklist class (H-CLAIMS-LIFECYCLE-072 to H-CLAIMS-LIFECYCLE-103); promotion letter print layouts (H-CLAIMS-LIFECYCLE-599, H-CLAIMS-LIFECYCLE-600); company setup, deletion and dashboard extensions (H-CLAIMS-LIFECYCLE-255 to H-CLAIMS-LIFECYCLE-270, H-CLAIMS-LIFECYCLE-300, H-CLAIMS-LIFECYCLE-301); the employee overview dashboard (H-CLAIMS-LIFECYCLE-280, H-CLAIMS-LIFECYCLE-283 to H-CLAIMS-LIFECYCLE-298, H-CLAIMS-LIFECYCLE-322, H-CLAIMS-LIFECYCLE-323); timesheet and project costing details beyond claim effects (H-CLAIMS-LIFECYCLE-299, H-CLAIMS-LIFECYCLE-314 to H-CLAIMS-LIFECYCLE-318, H-CLAIMS-LIFECYCLE-614); generic payment reference and ledger mechanics beyond those listed (H-CLAIMS-LIFECYCLE-576 to H-CLAIMS-LIFECYCLE-579, H-CLAIMS-LIFECYCLE-583, H-CLAIMS-LIFECYCLE-584, H-CLAIMS-LIFECYCLE-592, H-CLAIMS-LIFECYCLE-594 to H-CLAIMS-LIFECYCLE-596, H-CLAIMS-LIFECYCLE-608, H-CLAIMS-LIFECYCLE-612); naming, permission grants, and the field filters, currency display and default filling done only by the forms (H-CLAIMS-LIFECYCLE-204 to H-CLAIMS-LIFECYCLE-220 except where cited). The promotion, transfer and recruitment-adjacent form rules of the single-pass package carry the tag [single pass]. Finance, projects and accounting pages own these.
+The unconnected checklist class (H-CLAIMS-LIFECYCLE-072 to H-CLAIMS-LIFECYCLE-103); promotion letter print layouts (H-CLAIMS-LIFECYCLE-599, H-CLAIMS-LIFECYCLE-600); company setup, deletion and dashboard extensions (H-CLAIMS-LIFECYCLE-255 to H-CLAIMS-LIFECYCLE-270, H-CLAIMS-LIFECYCLE-300, H-CLAIMS-LIFECYCLE-301); the employee overview dashboard (H-CLAIMS-LIFECYCLE-280, H-CLAIMS-LIFECYCLE-283 to H-CLAIMS-LIFECYCLE-298, H-CLAIMS-LIFECYCLE-322, H-CLAIMS-LIFECYCLE-323); timesheet and project costing details beyond claim effects (H-CLAIMS-LIFECYCLE-299, H-CLAIMS-LIFECYCLE-314 to H-CLAIMS-LIFECYCLE-318, H-CLAIMS-LIFECYCLE-614); generic payment reference and ledger mechanics beyond those listed (H-CLAIMS-LIFECYCLE-576 to H-CLAIMS-LIFECYCLE-579, H-CLAIMS-LIFECYCLE-583, H-CLAIMS-LIFECYCLE-584, H-CLAIMS-LIFECYCLE-592, H-CLAIMS-LIFECYCLE-594 to H-CLAIMS-LIFECYCLE-596, H-CLAIMS-LIFECYCLE-608, H-CLAIMS-LIFECYCLE-612); naming, permission grants, and the field filters, currency display and default filling done only by the forms (H-CLAIMS-LIFECYCLE-204 to H-CLAIMS-LIFECYCLE-220 except where cited). Finance, projects and accounting pages own these.
 
 ## Traceability
 | Requirement | Rules | Test hint |

@@ -73,7 +73,7 @@ The audits above showed that first-pass rules were often incomplete. The core pa
 
 | | |
 |---|---:|
-| Packages re-read and finalised | 27 of 27 planned |
+| Packages re-read and finalised | 27 (first re-read; 17 more followed, see below) |
 | Chunks | 137 |
 | Existing rules checked | about 10,200 |
 | Left unchanged | about 5,300 |
@@ -114,7 +114,38 @@ Every finding was then given to a separate agent with the instruction to read th
 
 The orchestrating model checked the result: every corrected package passes the script checks, no rule was removed or shortened without a stated reason, no rule refers to an id that does not exist, and the two high-severity corrections (the amount filled on a payment form, and when an asset purchase is booked) were read against the code and are right.
 
-What this does not establish: 11% of sampled rules in these packages still had something wrong or missing before correction, and unsampled rules will have a similar rate of low-severity gaps. The 31 packages written in a single pass, and the 14 re-read packages outside this audit, have no audit after the re-read.
+What this does not establish: 11% of sampled rules in these packages still had something wrong or missing before correction, and unsampled rules will have a similar rate of low-severity gaps. The 14 packages of this first re-read that were outside the audit have no audit after it.
+
+## The second read of the business-logic packages
+
+The first re-read covered 27 core packages. Seventeen more were then given the same treatment, because the domain specifications are built on them: the three manufacturing packages, buying, the two selling packages, subcontracting, fixed assets, projects, the remaining stock documents, the smaller shared controllers, budgets and recurring billing, the remaining accounting documents, recruitment and appraisal, and the three remaining India packages (setup and constants, GST reports, and income tax, audit trail and other modules).
+
+| | |
+|---|---:|
+| Packages re-read and finalised | 17 (146,472 lines of code) |
+| Rules before | 5,794 |
+| Revised | 2,248 (39%) |
+| Added | 331 |
+| Folded into another rule as duplicates | 104 |
+| Rules after | 6,021 |
+
+All 17 were then audited by an independent agent, 30 freshly sampled rules and 4 whole functions per package:
+
+| | |
+|---|---:|
+| Sampled rules | 510 |
+| Judged fully faithful | 464 (91%) |
+| Not faithful, high severity | 0 |
+| Not faithful, medium severity | 15 |
+| Not faithful, low severity | 31 |
+| Whole functions read | 68 |
+| Behaviours in those functions stated by no rule | 5 |
+
+A separate agent then decided every finding from the code. It corrected 281 rules and added 5 missing behaviours; it disputed none. 52 of those changes came from sampled findings and 234 from sweeps for the same kind of mistake elsewhere in the package. 145 of the sweep changes are in the fixed assets package, where the auditor found the rules accurate but written so tersely that they were hard to follow; they were rewritten as plain sentences, and a script confirmed that no field name or number was lost in the rewrite, apart from one identifier that the new wording replaces with a description.
+
+The orchestrating model checked the result as before: every package passes the script checks, no rule was removed, no rule refers to an id that does not exist, and seven functions and corrections were read by hand against the code (recorded in `research/kb/audits/_orchestrator-spot-checks.md`).
+
+After this, 44 of the 62 packages have had a full line-by-line re-read and 18 have not: the report packages for accounts, stock and HR, company setup, CRM, support, the framework packages, lending and payment gateways. The audit of the second read used the more lenient of the two auditing models described above, so its 91% is comparable with the 89% of the first re-read audit, not with the strict figures before it.
 
 ## From rules to domain specifications
 
@@ -123,6 +154,7 @@ The rules say what the source code does. The [domain specifications](/domain-spe
 Two findings from that work are worth knowing:
 
 - **A summary drifts from its source.** In the first audit, about 1 requirement in 3 differed from its rules in some detail, usually a dropped condition or a rule about one document type stated for several. In the full verification, requirements that restate one or a few rules needed a correction or an addition about 1 time in 6; requirements that summarise many rules needed one about 1 time in 2.
+- **A specification goes stale when its rules are corrected.** After the second read, every requirement that cites a revised rule was checked again: 292 of 401 needed a correction or an addition, most often a condition or boundary that the rule now states. The explanatory sections needed far less: 32 of 317 lines.
 - **"Not addressed" is the hardest claim to get right.** In the gap analysis, most first-draft rows overstated what the finance core leaves out, because the author had not read every page. Each row was re-checked against all the finance core pages.
 
 ## Limits

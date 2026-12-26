@@ -234,7 +234,7 @@ Each row states what the current behaviour does. Decide before reproducing it.
 | A purchase receipt built from orders can receive negative lines | ([E-SUBCON-290](/kb/rules/e-subcon-3/#e-subcon-290)) |
 | Recomputing a status can silently leave Closed | ([E-SUBCON-132](/kb/rules/e-subcon-2/#e-subcon-132), [E-SUBCON-172](/kb/rules/e-subcon-2/#e-subcon-172)) |
 | Some progress percentages have no zero guard | ([E-SUBCON-131](/kb/rules/e-subcon-2/#e-subcon-131)) |
-| A warehouse without an inventory account silently skips finished goods postings | ([E-SUBCON-277](/kb/rules/e-subcon-3/#e-subcon-277)) |
+| Where no inventory account results without a refusal, such as a row without a warehouse, finished goods postings are skipped with only a message | ([E-SUBCON-277](/kb/rules/e-subcon-3/#e-subcon-277)) |
 
 ## 11. Open questions
 
@@ -266,9 +266,9 @@ Each row states what the current behaviour does. Decide before reproducing it.
 | Rendering of an empty excluded reservation name in serial availability | ([E-STK-PLAN-250](/kb/rules/e-stk-plan-3/#e-stk-plan-250)) |
 | Batch quantity lookup passes no item code | ([E-STK-PLAN-210](/kb/rules/e-stk-plan-2/#e-stk-plan-210)) |
 | Expiry reference date when none is passed | ([E-STK-PLAN-287](/kb/rules/e-stk-plan-3/#e-stk-plan-287), [E-STK-PLAN-445](/kb/rules/e-stk-plan-4/#e-stk-plan-445)) |
-| Exact ledger filters for the return rate of a by-product | ([E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262)) |
+| Answered: the return rate is read from a ledger entry of the returned receipt for the same item, limited to the original row when named and filtered by warehouse (0 if none). Still open: no explicit ordering among several matching entries. | ([E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262)) |
 | Outcome for receipt rows without a purchase order when building the service receipt | ([E-SUBCON-290](/kb/rules/e-subcon-3/#e-subcon-290)) |
-| A production line with no customer material requirement has nothing to take the minimum of | ([E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135)) |
+| Answered: for a production line with no matching customer material that has a required quantity, the whole call fails with an error | ([E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135)) |
 
 E-STK-REST and E-SUBCON had one extraction pass, so their edge cases carry more risk than those of the other packages.
 

@@ -235,7 +235,7 @@ Standard 8 hours, selected earnings 24,000, payment days 30. Rate = 24,000 / 30 
 | enqueue_payroll_entry | Force background processing | off | H-ATTEND-105 |
 | currency_precision, rounding_method | Overtime amount rounding | 2; legacy bankers | H-ATTEND-101, H-ATTEND-102 |
 
-Defaults cited to H-RECRUIT-PERF rules come from a single-pass package [single pass].
+Defaults cited to H-RECRUIT-PERF rules come from a package that has since been re-read line by line.
 
 ## Architecture-neutral requirements
 

@@ -15,7 +15,7 @@ It leaves to other pages:
 - Purchase and sales orders, invoices and tax (selling, purchasing, tax engine).
 - Journal mechanics ([posting engine](/core/posting-engine/), [ledger kernel](/core/ledger-kernel/)) and the document lifecycle ([documents](/core/documents/)).
 
-Three of the four source rule packages (BOMs and planning, work orders, the remaining manufacturing rules) have been re-read against the code; the subcontracting package has not been re-read. A requirement tagged [single pass] has not been re-checked against re-read rules or still rests on rules read only once: confirm it before building on it. None of the rules is specific to India.
+All four source rule packages (BOMs and planning, work orders, the remaining manufacturing rules, subcontracting) have been read twice, the second time line by line against the code, and each requirement that cites a revised rule was re-checked against it. None of the rules is specific to India.
 
 Terms: **posted** is what the source calls submitted (the Posted state of the platform lifecycle). A **work order** is the instruction to make a quantity; a **job card** records one operation or batch of it. **WIP** is work in progress. A **phantom** BOM is a grouping that is expanded into its parts and never stocked. **Secondary items** are co-products, by-products, scrap and extra finished goods. **Process loss** is quantity lost in making. Where a status below is literally named Submitted (production plan, design, job card), it means posted, not the platform's awaiting-approval state. Design decision: show such statuses as Posted, because the platform already uses Submitted for awaiting approval.
 
@@ -115,7 +115,7 @@ Triggers, checks and effects are in MFG-R-022 to MFG-R-026. ([E-MFG-BOM-PLAN-291
 
 | Transition | Trigger | Checks and effects |
 |---|---|---|
-| Queued | request or daily job | replacement checks, or no other cost run today ([E-MFG-BOM-PLAN-382](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-382), [E-MFG-BOM-PLAN-388](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-388)) |
+| Queued | request or daily job | replacement checks, or, for a cost update, the newest unfinished cost run was not modified today ([E-MFG-BOM-PLAN-382](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-382), [E-MFG-BOM-PLAN-388](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-388)) |
 | In Progress | background job | batches per level ([E-MFG-BOM-PLAN-390](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-390), [E-MFG-BOM-PLAN-391](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-391)) |
 | Completed or Failed | job end or error | error record; no retry ([E-MFG-BOM-PLAN-394](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-394), [E-MFG-BOM-PLAN-407](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-407)) |
 
@@ -178,10 +178,10 @@ stateDiagram-v2
 |---|---|
 | Open | draft, nothing done |
 | Partially Transferred, Material Transferred | components moved in part or full |
-| Work In Progress | time logged (or material moved on a step-output card) |
+| Work In Progress | time logged, draft or posted and not yet complete (a posted step-output card also when material moved or transfer is skipped) |
 | On Hold | paused |
-| Submitted | posted, not yet complete |
-| Completed | posted and completed plus loss reaches the quantity to produce |
+| Submitted | posted, not yet complete, and none of the states above applies |
+| Completed | posted and completed plus loss reaches the quantity to produce; also a posted card without component rows that does not track semi-finished goods |
 | Cancelled | cancelled or discarded |
 
 ([E-MFG-WO-097](/kb/rules/e-mfg-wo-1/#e-mfg-wo-097), [E-MFG-WO-171](/kb/rules/e-mfg-wo-2/#e-mfg-wo-171), [E-MFG-WO-172](/kb/rules/e-mfg-wo-2/#e-mfg-wo-172), [E-MFG-WO-177](/kb/rules/e-mfg-wo-2/#e-mfg-wo-177), [E-MFG-WO-482](/kb/rules/e-mfg-wo-4/#e-mfg-wo-482))
@@ -198,7 +198,6 @@ A recalculation without an explicit status can move a subcontracting order out o
 
 ## 4. Requirements
 
-A requirement tagged [single pass] is to be confirmed before building on it (see Scope).
 
 ### Bills of material
 
@@ -457,12 +456,12 @@ Per material, in order: ([E-MFG-BOM-PLAN-569](/kb/rules/e-mfg-bom-plan-5/#e-mfg-
 
 A missing conversion factor between stock and purchase unit is refused, except when quantities are shown in stock units for the download. ([E-MFG-BOM-PLAN-570](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-570))
 
-#### MFG-R-037 Minimum order across sales orders [single pass]
+#### MFG-R-037 Minimum order across sales orders
 When minimum order quantity is considered, it must also be applied per item, warehouse, request type and supplier across sales orders processed in name order, carrying the surplus bought for one order to the next. Only Purchase and Subcontracting rows with a positive quantity take part. ([E-MFG-BOM-PLAN-573](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-573), [E-MFG-BOM-PLAN-574](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-574), [E-MFG-BOM-PLAN-575](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-575), [E-MFG-BOM-PLAN-576](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-576), [E-MFG-BOM-PLAN-577](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-577))
 
 - Per order, earlier surplus reduces its rows first; if the need left is above zero but below the highest minimum of those rows, the first row with a positive quantity is raised by the difference. ([E-MFG-BOM-PLAN-576](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-576), [E-MFG-BOM-PLAN-577](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-577))
 
-#### MFG-R-038 Transfers before buying [single pass]
+#### MFG-R-038 Transfers before buying
 The planner may name source warehouses. Stock is taken from them and their child warehouses, one location after another (the order in which they were named is not kept), never from the receiving warehouse, producing Material Transfer rows; the remainder stays a request of the original type. The gross BOM quantity is shared over the split rows so reservation counts the need once. ([E-MFG-BOM-PLAN-593](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-593), [E-MFG-BOM-PLAN-602](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-602), [E-MFG-BOM-PLAN-603](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-603), [E-MFG-BOM-PLAN-605](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-605), [E-MFG-BOM-PLAN-606](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-606), [E-MFG-BOM-PLAN-607](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-607), [E-MFG-BOM-PLAN-608](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-608))
 
 - Transfers are planned only when the plan considers projected stock, or for the download. ([E-MFG-BOM-PLAN-602](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-602))
@@ -477,15 +476,15 @@ Design decision: the server must refuse creation from an unposted plan, and a wo
 
 - Creation is refused for a closed or completed plan. Rows with no quantity to make are skipped, and each order takes the plan's reserve-stock option. ([E-MFG-BOM-PLAN-510](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-510), [E-MFG-BOM-PLAN-520](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-520))
 
-#### MFG-R-041 Subcontract orders from a plan [single pass]
+#### MFG-R-041 Subcontract orders from a plan
 Subcontract rows must be grouped by supplier into draft subcontracted purchase orders, each line carrying finished good, quantity (grossed up for loss, rounded up for whole-number units), warehouse and plan links, with the service item and quantity (= finished quantity x factor) from the active subcontracting BOM. Quantities already on draft or posted purchase orders are netted off. ([E-MFG-BOM-PLAN-515](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-515), [E-MFG-BOM-PLAN-516](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-516), [E-MFG-BOM-PLAN-517](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-517), [E-MFG-BOM-PLAN-518](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-518), [E-MFG-BOM-PLAN-623](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-623))
 
 - A finished good with no active subcontracting BOM still gets an order line, without a service item and with the quantity copied from the plan row. ([E-MFG-BOM-PLAN-518](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-518))
 
-#### MFG-R-042 Material requests from a plan [single pass]
+#### MFG-R-042 Material requests from a plan
 The system must create one material request per sales order and request type from the stored plan. Open quantity = required - requested - draft request quantity in row units, rounded up for whole-number units. Refuse: an unsaved, closed or completed plan; a group warehouse; a Subcontracting row for an item not marked subcontracted. ([E-MFG-BOM-PLAN-522](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-522), [E-MFG-BOM-PLAN-523](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-523), [E-MFG-BOM-PLAN-524](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-524), [E-MFG-BOM-PLAN-525](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-525), [E-MFG-BOM-PLAN-526](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-526), [E-MFG-BOM-PLAN-527](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-527), [E-MFG-BOM-PLAN-528](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-528))
 
-#### MFG-R-043 Limit of work orders against a plan row [single pass]
+#### MFG-R-043 Limit of work orders against a plan row
 The system must serialise all changes to the work orders of one plan row and refuse a work order that would take the row over its limit. ([E-MFG-BOM-PLAN-622](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-622), [E-MFG-BOM-PLAN-623](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-623), [E-MFG-BOM-PLAN-624](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-624), [E-MFG-BOM-PLAN-625](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-625), [E-MFG-BOM-PLAN-626](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-626), [E-MFG-BOM-PLAN-627](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-627), [E-MFG-BOM-PLAN-628](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-628), [E-MFG-BOM-PLAN-629](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-629))
 
 - order quantity = row quantity / (1 - L/100), L the planned loss percentage (100 or more counts as 0), rounded up for whole units when L is above 0.
@@ -496,13 +495,13 @@ The system must serialise all changes to the work orders of one plan row and ref
 
 Architecture-neutral requirement: lock the plan row before the work order in every flow. ([E-MFG-BOM-PLAN-626](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-626), [E-MFG-BOM-PLAN-628](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-628), [E-MFG-BOM-PLAN-629](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-629))
 
-#### MFG-R-044 Pending work order quantity [single pass]
+#### MFG-R-044 Pending work order quantity
 Pending = unrounded order quantity - committed of draft and posted work orders (crediting output), then rounded up for whole units, rounded and floored at 0. No over-production allowance is added. ([E-MFG-BOM-PLAN-630](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-630))
 
 #### MFG-R-045 Plan progress
 Each assembly row's produced quantity must equal the sum over posted work orders, pending = planned - produced, and the plan totals and status follow. Subcontract sub-assembly rows record the accepted quantity received, recomputed from posted subcontracting receipts net of returns. ([E-MFG-BOM-PLAN-482](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-482), [E-MFG-BOM-PLAN-483](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-483), [E-MFG-BOM-PLAN-484](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-484), [E-MFG-BOM-PLAN-639](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-639), [E-MFG-BOM-PLAN-640](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-640))
 
-#### MFG-R-046 Plan reserved quantity in stock [single pass]
+#### MFG-R-046 Plan reserved quantity in stock
 Each item and warehouse must carry a quantity reserved for open plans, which lowers projected quantity: the plan's gross need less what its posted work orders already require, unmatched work order need being deducted proportionally from other warehouses. It is recomputed on posting, cancelling, closing and completion. ([E-MFG-BOM-PLAN-492](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-492), [E-MFG-BOM-PLAN-493](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-493), [E-MFG-BOM-PLAN-499](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-499), [E-MFG-BOM-PLAN-502](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-502), [E-MFG-BOM-PLAN-611](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-611), [E-MFG-BOM-PLAN-612](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-612), [E-MFG-BOM-PLAN-613](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-613), [E-MFG-BOM-PLAN-614](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-614), [E-MFG-BOM-PLAN-615](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-615))
 
 #### MFG-R-047 Stock reservation for a plan
@@ -599,7 +598,7 @@ Cancel must be refused for a Stopped order or one with any posted stock entry. C
 
 Design decision: the in-progress job card test on close must not depend on which records the acting user can see; the source tests only visible ones. ([E-MFG-WO-442](/kb/rules/e-mfg-wo-4/#e-mfg-wo-442))
 
-#### MFG-R-059 Serial and batch creation [single pass]
+#### MFG-R-059 Serial and batch creation
 When enabled, posting must create batches (of the order's batch size, or the whole order quantity when it has none, last one the remainder) and serial numbers (inactive until produced) for a serial or batch item, except on orders that track semi-finished goods. An amended order takes over the earlier order's batches and unused serial numbers. ([E-MFG-WO-316](/kb/rules/e-mfg-wo-3/#e-mfg-wo-316), [E-MFG-WO-317](/kb/rules/e-mfg-wo-3/#e-mfg-wo-317), [E-MFG-WO-318](/kb/rules/e-mfg-wo-3/#e-mfg-wo-318), [E-MFG-WO-319](/kb/rules/e-mfg-wo-3/#e-mfg-wo-319), [E-MFG-WO-320](/kb/rules/e-mfg-wo-3/#e-mfg-wo-320), [E-MFG-WO-321](/kb/rules/e-mfg-wo-3/#e-mfg-wo-321), [E-MFG-WO-322](/kb/rules/e-mfg-wo-3/#e-mfg-wo-322))
 
 A generated stock entry other than a disassembly pre-fills the finished good's serial numbers, taking the first available ones up to the whole part of the row quantity, when the item is serialised or batched, the setting that creates serial and batch numbers from work orders is on and the row has none yet. ([E-MFG-WO-489](/kb/rules/e-mfg-wo-4/#e-mfg-wo-489))
@@ -762,7 +761,7 @@ The system must rebuild the entry's additional cost rows from nothing, adding ag
 - Multi-level orders without a job card also add the per-unit operating cost of the BOMs in the tree that have no operations (the top BOM included) x entry quantity. A job card that makes something other than the order's product receives neither the order's additional operating cost nor its corrective cost. ([E-MFG-BOM-PLAN-262](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-262), [E-MFG-BOM-PLAN-263](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-263))
 - Operation rows are added only when the order's remaining operating cost is not zero. A job card entry is charged only its own operation, on quantity net of process loss. ([E-MFG-BOM-PLAN-265](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-265), [E-MFG-BOM-PLAN-260](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-260), [E-MFG-BOM-PLAN-266](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-266))
 
-#### MFG-R-084 Corrective cost in valuation [single pass]
+#### MFG-R-084 Corrective cost in valuation
 When the setting is on, and the entry does not make a semi-finished good, unbooked corrective cost must be spread over completed-but-not-produced quantity: (corrective cost - already booked on posted entries and receipts) / (completed - produced) x entry quantity. Completed is the smallest completed total over operations. ([E-MFG-BOM-PLAN-268](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-268), [E-MFG-BOM-PLAN-269](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-269), [E-MFG-BOM-PLAN-270](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-270))
 
 Design decision: the new system must guard a zero or negative divisor; the source does not. ([E-MFG-BOM-PLAN-268](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-268))
@@ -772,7 +771,7 @@ A manufacture entry must receive the BOM's secondary items net of process loss; 
 
 - Each quantity is reduced by its loss and rounded; lines of zero or less are dropped. Sub-assembly quantities are grossed up for their BOM loss (needed x BOM quantity / good quantity), and the top BOM's own secondary lines are not included in that case. ([E-MFG-BOM-PLAN-287](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-287), [E-MFG-BOM-PLAN-288](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-288))
 
-#### MFG-R-086 Cost on subcontracted operations [single pass]
+#### MFG-R-086 Cost on subcontracted operations
 A subcontracting receipt (not a return) for a job card making the order's item must carry the order's additional and corrective operating cost, per unit = cost / order quantity (corrective, only when the corrective-cost setting is on: unbooked / max(remaining, received now)), rounded on running totals, keeping a user-chosen account. ([E-MFG-BOM-PLAN-271](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-271), [E-MFG-BOM-PLAN-272](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-272), [E-MFG-BOM-PLAN-273](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-273), [E-MFG-BOM-PLAN-274](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-274), [E-MFG-BOM-PLAN-275](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-275))
 
 ### Masters: operations, routings, workstations
@@ -789,10 +788,10 @@ Slots must start before they end (no crossing midnight) and enabled slots must n
 
 - A new workstation with a type, or one whose type changes, takes the type's cost rows in place of its own when the type has any. The hour rate is always the sum, replacing a typed value. ([E-MFG-REST-183](/kb/rules/e-mfg-rest-2/#e-mfg-rest-183), [E-MFG-REST-186](/kb/rules/e-mfg-rest-2/#e-mfg-rest-186), [E-MFG-REST-187](/kb/rules/e-mfg-rest-2/#e-mfg-rest-187))
 
-#### MFG-R-089 Downtime [single pass]
+#### MFG-R-089 Downtime
 A downtime entry must record workstation, operator, reason and from and to times. When both times are present, to must be after from, minutes = hours x 60, and there must be no overlap with another entry of the workstation (touching ends allowed; the workstation is locked for the test). The rules do not say that the two times are mandatory, and nothing is checked when one is missing. ([E-MFG-REST-009](/kb/rules/e-mfg-rest-1/#e-mfg-rest-009), [E-MFG-REST-158](/kb/rules/e-mfg-rest-2/#e-mfg-rest-158), [E-MFG-REST-159](/kb/rules/e-mfg-rest-2/#e-mfg-rest-159))
 
-#### MFG-R-090 Manufacturing settings [single pass]
+#### MFG-R-090 Manufacturing settings
 One settings record must hold the switches in the settings table. Operations and job cards cannot be switched off while any non-cancelled BOM uses operations. ([E-MFG-REST-012](/kb/rules/e-mfg-rest-1/#e-mfg-rest-012), [E-MFG-REST-013](/kb/rules/e-mfg-rest-1/#e-mfg-rest-013), [E-MFG-REST-014](/kb/rules/e-mfg-rest-1/#e-mfg-rest-014), [E-MFG-REST-015](/kb/rules/e-mfg-rest-1/#e-mfg-rest-015), [E-MFG-REST-016](/kb/rules/e-mfg-rest-1/#e-mfg-rest-016), [E-MFG-REST-017](/kb/rules/e-mfg-rest-1/#e-mfg-rest-017), [E-MFG-REST-160](/kb/rules/e-mfg-rest-2/#e-mfg-rest-160))
 
 ### Material requirements planning
@@ -829,7 +828,7 @@ Design decision: the server must re-read the rows and check permission for each 
 
 ### Blanket orders
 
-#### MFG-R-094 Blanket order [single pass]
+#### MFG-R-094 Blanket order
 A blanket order (a price and quantity agreement over a period) must be Selling or Purchasing with that party, from and to dates (from not after to), currency and one row per item; only the to date may change after posting. ([E-MFG-REST-002](/kb/rules/e-mfg-rest-1/#e-mfg-rest-002), [E-MFG-REST-003](/kb/rules/e-mfg-rest-1/#e-mfg-rest-003), [E-MFG-REST-124](/kb/rules/e-mfg-rest-2/#e-mfg-rest-124), [E-MFG-REST-125](/kb/rules/e-mfg-rest-2/#e-mfg-rest-125), [E-MFG-REST-126](/kb/rules/e-mfg-rest-2/#e-mfg-rest-126), [E-MFG-REST-127](/kb/rules/e-mfg-rest-2/#e-mfg-rest-127))
 
 - A negative row quantity is refused. ([E-MFG-REST-127](/kb/rules/e-mfg-rest-2/#e-mfg-rest-127))
@@ -843,16 +842,16 @@ This record belongs to selling and purchasing; it is specified here only because
 
 ### Outward subcontracting
 
-#### MFG-R-096 Subcontracting BOM [single pass]
+#### MFG-R-096 Subcontracting BOM
 It must tie a subcontracted stock finished good flagged as subcontracted (not disabled, with a default BOM, and with a BOM of the item or its template, active and posted while the record is active) to an enabled non-stock service item with positive quantities; factor = service quantity / finished quantity. Only one active record per finished good. ([E-SUBCON-001](/kb/rules/e-subcon-1/#e-subcon-001), [E-SUBCON-107](/kb/rules/e-subcon-1/#e-subcon-107), [E-SUBCON-108](/kb/rules/e-subcon-1/#e-subcon-108), [E-SUBCON-109](/kb/rules/e-subcon-1/#e-subcon-109), [E-SUBCON-110](/kb/rules/e-subcon-1/#e-subcon-110), [E-SUBCON-111](/kb/rules/e-subcon-1/#e-subcon-111), [E-SUBCON-112](/kb/rules/e-subcon-1/#e-subcon-112))
 
-#### MFG-R-097 Service and goods quantities [single pass]
+#### MFG-R-097 Service and goods quantities
 On a subcontracted purchase or sales order, changing exactly one of finished-good quantity or service quantity must recompute the other by the BOM ratio; if both or neither changed, keep both. ([E-SUBCON-118](/kb/rules/e-subcon-1/#e-subcon-118), [E-SUBCON-119](/kb/rules/e-subcon-1/#e-subcon-119))
 
 - Only rows whose item is the service item of an active subcontracting BOM, in that service unit, are adjusted. ([E-SUBCON-118](/kb/rules/e-subcon-1/#e-subcon-118))
 - A changed finished good with an unchanged service quantity counts as a finished-good change. On a new row that supplies both quantities, both are kept. ([E-SUBCON-119](/kb/rules/e-subcon-1/#e-subcon-119))
 
-#### MFG-R-098 Subcontracting order [single pass]
+#### MFG-R-098 Subcontracting order
 It must be made from a posted, subcontracted purchase order that is not closed, on hold or fully received, with the same supplier, company, finished goods, service items and service rates. ([E-SUBCON-158](/kb/rules/e-subcon-2/#e-subcon-158), [E-SUBCON-159](/kb/rules/e-subcon-2/#e-subcon-159), [E-SUBCON-160](/kb/rules/e-subcon-2/#e-subcon-160), [E-SUBCON-161](/kb/rules/e-subcon-2/#e-subcon-161), [E-SUBCON-171](/kb/rules/e-subcon-2/#e-subcon-171))
 
 - Line quantity = (service quantity - already subcontracted) / (service quantity / finished quantity). ([E-SUBCON-171](/kb/rules/e-subcon-2/#e-subcon-171))
@@ -861,35 +860,36 @@ It must be made from a posted, subcontracted purchase order that is not closed, 
 - Refused: a finished good line with no service row; a service item that is a stock item; a service row without a finished good. ([E-SUBCON-159](/kb/rules/e-subcon-2/#e-subcon-159), [E-SUBCON-171](/kb/rules/e-subcon-2/#e-subcon-171))
 - The source refuses only a received percentage of exactly 100; the new system must refuse 100 or more (Design decision). ([E-SUBCON-158](/kb/rules/e-subcon-2/#e-subcon-158))
 
-#### MFG-R-099 Order costing [single pass]
+#### MFG-R-099 Order costing
 Line rate = material cost per unit (sum of BOM component base rate x quantity / BOM quantity, rounded; the direct BOM lines are used even when the order line takes exploded materials) + service cost per unit (service base amount / line quantity, matched by key) + additional cost per unit; amount = quantity x rate. Service amounts convert at the order's conversion rate. ([E-SUBCON-163](/kb/rules/e-subcon-2/#e-subcon-163), [E-SUBCON-164](/kb/rules/e-subcon-2/#e-subcon-164), [E-SUBCON-165](/kb/rules/e-subcon-2/#e-subcon-165), [E-SUBCON-166](/kb/rules/e-subcon-2/#e-subcon-166), [E-SUBCON-167](/kb/rules/e-subcon-2/#e-subcon-167))
 
-#### MFG-R-100 Order status and figures [single pass]
+#### MFG-R-100 Order status and figures
 Status: Draft, Open, Partial Material Transferred, Material Transferred, Partially Received, Completed, Closed, Cancelled, derived from percentage received first, then material sent per raw material. Only Closed may be set by hand, with write permission; closing releases reservations. The order must be posted, and the status of a Closed order cannot change while the purchase order is Closed or On Hold. Ordered and reserved quantities in stock follow each change. ([E-SUBCON-168](/kb/rules/e-subcon-2/#e-subcon-168), [E-SUBCON-169](/kb/rules/e-subcon-2/#e-subcon-169), [E-SUBCON-172](/kb/rules/e-subcon-2/#e-subcon-172), [E-SUBCON-173](/kb/rules/e-subcon-2/#e-subcon-173), [E-SUBCON-174](/kb/rules/e-subcon-2/#e-subcon-174), [E-SUBCON-175](/kb/rules/e-subcon-2/#e-subcon-175), [E-SUBCON-318](/kb/rules/e-subcon-3/#e-subcon-318))
 
 - Closing a purchase order closes its posted subcontracting orders. Material returned is not subtracted when deciding Material Transferred. ([E-SUBCON-172](/kb/rules/e-subcon-2/#e-subcon-172), [E-SUBCON-174](/kb/rules/e-subcon-2/#e-subcon-174))
 
-#### MFG-R-101 Material to the job worker [single pass]
+#### MFG-R-101 Material to the job worker
 The system must send material to the supplier warehouse up to required x (1 + over-transfer allowance / 100) net of returns, support reserving and unreserving it (taking over a production plan's reservation when present), and return unused material. ([E-SUBCON-071](/kb/rules/e-subcon-1/#e-subcon-071), [E-SUBCON-073](/kb/rules/e-subcon-1/#e-subcon-073), [E-SUBCON-308](/kb/rules/e-subcon-3/#e-subcon-308), [E-SUBCON-179](/kb/rules/e-subcon-2/#e-subcon-179), [E-SUBCON-180](/kb/rules/e-subcon-2/#e-subcon-180), [E-SUBCON-181](/kb/rules/e-subcon-2/#e-subcon-181), [E-SUBCON-182](/kb/rules/e-subcon-2/#e-subcon-182), [E-SUBCON-183](/kb/rules/e-subcon-2/#e-subcon-183), [E-SUBCON-316](/kb/rules/e-subcon-3/#e-subcon-316))
 
 The allowance test described here is the screen's condition for offering the action; the posting limit belongs to the stock movement. ([E-SUBCON-072](/kb/rules/e-subcon-1/#e-subcon-072), [E-SUBCON-073](/kb/rules/e-subcon-1/#e-subcon-073))
 
 - Reservations are made only when the order's reserve-stock option is on. Closing the order cuts a partly used reservation to delivered + transferred + consumed and cancels the unused ones. ([E-SUBCON-179](/kb/rules/e-subcon-2/#e-subcon-179), [E-SUBCON-182](/kb/rules/e-subcon-2/#e-subcon-182), [E-SUBCON-183](/kb/rules/e-subcon-2/#e-subcon-183))
 
-#### MFG-R-102 Subcontracting receipt: quantities [single pass]
+#### MFG-R-102 Subcontracting receipt: quantities
 A receipt must record accepted, rejected and process loss quantities per finished good; received = accepted + rejected + lost. Default = ordered - received, loss taken off the accepted part; for whole-number units loss is rounded on the cumulative quantity so partial receipts add up. ([E-SUBCON-188](/kb/rules/e-subcon-2/#e-subcon-188), [E-SUBCON-189](/kb/rules/e-subcon-2/#e-subcon-189), [E-SUBCON-215](/kb/rules/e-subcon-2/#e-subcon-215), [E-SUBCON-217](/kb/rules/e-subcon-2/#e-subcon-217))
 
 Refusals: posting date in the future; closed or on-hold order (returns excepted); accepted quantity without a warehouse on the line or the header; accepted and rejected quantity both zero (secondary rows excepted); accepted equals rejected warehouse; combined purchase orders with different terms. ([E-SUBCON-198](/kb/rules/e-subcon-2/#e-subcon-198), [E-SUBCON-201](/kb/rules/e-subcon-2/#e-subcon-201), [E-SUBCON-209](/kb/rules/e-subcon-2/#e-subcon-209), [E-SUBCON-269](/kb/rules/e-subcon-3/#e-subcon-269))
 
 - On a receipt that is not a return, an additional cost account that is not in the company currency and a repeated order cost row are also refused. ([E-SUBCON-198](/kb/rules/e-subcon-2/#e-subcon-198))
 
-#### MFG-R-103 Consumption [single pass]
-Each receipt must list consumed raw materials taken from the supplier warehouse, built from the BOM or from what was transferred (a setting). Consumed must be at least the BOM requirement, per material across the document, except for returns, alternative-item BOMs, or transfer-based consumption with validation off. ([E-SUBCON-200](/kb/rules/e-subcon-2/#e-subcon-200), [E-SUBCON-221](/kb/rules/e-subcon-2/#e-subcon-221), [E-SUBCON-270](/kb/rules/e-subcon-3/#e-subcon-270), [E-SUBCON-271](/kb/rules/e-subcon-3/#e-subcon-271))
+#### MFG-R-103 Consumption
+Each receipt must list consumed raw materials taken from the supplier warehouse, built from the BOM or from what was transferred (a setting). Consumed must be at least the BOM requirement, per material across the document, except for returns or transfer-based consumption with validation off; lines whose BOM allows alternative items add nothing to the requirement. ([E-SUBCON-200](/kb/rules/e-subcon-2/#e-subcon-200), [E-SUBCON-221](/kb/rules/e-subcon-2/#e-subcon-221), [E-SUBCON-270](/kb/rules/e-subcon-3/#e-subcon-270), [E-SUBCON-271](/kb/rules/e-subcon-3/#e-subcon-271))
 
 - The requirement per material = quantity per unit x (accepted + rejected + lost) x conversion factor, without supplier-sourced materials and with phantom lines replaced by their parts. ([E-SUBCON-271](/kb/rules/e-subcon-3/#e-subcon-271))
+- The requirement comes from the BOM's own lines, or its exploded lines when the receipt line includes them, rounded per line and material. Without exploded lines, a line with a job card whose work order uses that BOM counts only the card's materials. ([E-SUBCON-271](/kb/rules/e-subcon-3/#e-subcon-271))
 - On the BOM basis, saving rebuilds the consumed rows unless one of them already carries a serial or batch number. ([E-SUBCON-221](/kb/rules/e-subcon-2/#e-subcon-221))
 
-#### MFG-R-104 Receipt costing [single pass]
+#### MFG-R-104 Receipt costing
 Order of calculation: ([E-SUBCON-240](/kb/rules/e-subcon-2/#e-subcon-240), [E-SUBCON-241](/kb/rules/e-subcon-2/#e-subcon-241), [E-SUBCON-260](/kb/rules/e-subcon-3/#e-subcon-260), [E-SUBCON-242](/kb/rules/e-subcon-2/#e-subcon-242), [E-SUBCON-243](/kb/rules/e-subcon-2/#e-subcon-243), [E-SUBCON-244](/kb/rules/e-subcon-2/#e-subcon-244), [E-SUBCON-245](/kb/rules/e-subcon-2/#e-subcon-245), [E-SUBCON-246](/kb/rules/e-subcon-3/#e-subcon-246), [E-SUBCON-247](/kb/rules/e-subcon-3/#e-subcon-247), [E-SUBCON-248](/kb/rules/e-subcon-3/#e-subcon-248), [E-SUBCON-249](/kb/rules/e-subcon-3/#e-subcon-249), [E-SUBCON-250](/kb/rules/e-subcon-3/#e-subcon-250), [E-SUBCON-251](/kb/rules/e-subcon-3/#e-subcon-251), [E-SUBCON-252](/kb/rules/e-subcon-3/#e-subcon-252), [E-SUBCON-253](/kb/rules/e-subcon-3/#e-subcon-253), [E-SUBCON-254](/kb/rules/e-subcon-3/#e-subcon-254), [E-SUBCON-255](/kb/rules/e-subcon-3/#e-subcon-255), [E-SUBCON-256](/kb/rules/e-subcon-3/#e-subcon-256), [E-SUBCON-257](/kb/rules/e-subcon-3/#e-subcon-257), [E-SUBCON-258](/kb/rules/e-subcon-3/#e-subcon-258), [E-SUBCON-264](/kb/rules/e-subcon-3/#e-subcon-264), [E-SUBCON-265](/kb/rules/e-subcon-3/#e-subcon-265))
 
 1. Material cost per unit = sum(consumed x rate) / received quantity.
@@ -903,22 +903,23 @@ Order of calculation: ([E-SUBCON-240](/kb/rules/e-subcon-2/#e-subcon-240), [E-SU
 - A line's share of additional cost is divided by its accepted + rejected + lost quantity to give the cost per unit. ([E-SUBCON-243](/kb/rules/e-subcon-2/#e-subcon-243))
 - With the corrective cost setting on, the work order's corrective operation cost is added per unit: (cost - already booked) / max(order quantity - already received, this receipt's quantity). ([E-SUBCON-247](/kb/rules/e-subcon-3/#e-subcon-247))
 
-#### MFG-R-105 Secondary items on receipt [single pass]
+#### MFG-R-105 Secondary items on receipt
 Secondary rows must be rebuilt from each line's BOM, priced Manual, at warehouse valuation (falling back to the item's rates and a buying price; refused under perpetual inventory when none exists, and priced from the BOM cost only when the lookup gives zero or nothing without refusing), or as a percentage of finished cost; quantities are differences of rounded running totals. They need a quantity, no rejected quantity and a finished-good reference. ([E-SUBCON-222](/kb/rules/e-subcon-2/#e-subcon-222), [E-SUBCON-229](/kb/rules/e-subcon-2/#e-subcon-229), [E-SUBCON-232](/kb/rules/e-subcon-2/#e-subcon-232), [E-SUBCON-233](/kb/rules/e-subcon-2/#e-subcon-233), [E-SUBCON-234](/kb/rules/e-subcon-2/#e-subcon-234), [E-SUBCON-235](/kb/rules/e-subcon-2/#e-subcon-235), [E-SUBCON-236](/kb/rules/e-subcon-2/#e-subcon-236), [E-SUBCON-237](/kb/rules/e-subcon-2/#e-subcon-237), [E-SUBCON-238](/kb/rules/e-subcon-2/#e-subcon-238), [E-SUBCON-239](/kb/rules/e-subcon-2/#e-subcon-239), [E-SUBCON-268](/kb/rules/e-subcon-3/#e-subcon-268))
 
 - Each rebuild removes the existing secondary rows, so manual changes to them are lost. ([E-SUBCON-239](/kb/rules/e-subcon-2/#e-subcon-239))
 
-#### MFG-R-106 Returns [single pass]
+#### MFG-R-106 Returns
 Returns must be possible for accepted goods and for rejected goods, reversing at the receipt's rates: cost rows scaled from the original, order costs stay behind when no goods of that order return (unless no other cost row could absorb the returned cost), service cost not taken back for rejected goods, secondary quantities taking the remainder on the last return. Supplier warehouse must match. ([E-SUBCON-202](/kb/rules/e-subcon-2/#e-subcon-202), [E-SUBCON-226](/kb/rules/e-subcon-2/#e-subcon-226), [E-SUBCON-315](/kb/rules/e-subcon-3/#e-subcon-315), [E-SUBCON-253](/kb/rules/e-subcon-3/#e-subcon-253), [E-SUBCON-254](/kb/rules/e-subcon-3/#e-subcon-254), [E-SUBCON-255](/kb/rules/e-subcon-3/#e-subcon-255), [E-SUBCON-256](/kb/rules/e-subcon-3/#e-subcon-256), [E-SUBCON-261](/kb/rules/e-subcon-3/#e-subcon-261), [E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262), [E-SUBCON-263](/kb/rules/e-subcon-3/#e-subcon-263), [E-SUBCON-266](/kb/rules/e-subcon-3/#e-subcon-266), [E-SUBCON-283](/kb/rules/e-subcon-3/#e-subcon-283), [E-SUBCON-284](/kb/rules/e-subcon-3/#e-subcon-284))
 
 - On an accepted-goods return the finished row's amount = quantity x (received / accepted of the original row) x (rate - additional cost per unit) + received quantity x additional cost per unit, and a secondary row takes the returned receipt's ledger rate. A rejected-goods return is refused when no rejected quantity is left. ([E-SUBCON-266](/kb/rules/e-subcon-3/#e-subcon-266), [E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262), [E-SUBCON-284](/kb/rules/e-subcon-3/#e-subcon-284))
+- Either return needs a posted source receipt. The accepted-goods return takes the quantity still returnable and carries no rejected quantity; the rejected-goods return maps only lines with rejected quantity left, as returned quantity out of the original rejected warehouse. ([E-SUBCON-283](/kb/rules/e-subcon-3/#e-subcon-283), [E-SUBCON-284](/kb/rules/e-subcon-3/#e-subcon-284))
 
-#### MFG-R-107 Posting a receipt [single pass]
+#### MFG-R-107 Posting a receipt
 Posting and cancelling must be one atomic operation covering order figures and status, stock ledger, reservations, consumed quantities, general ledger, reposting, job cards and production plan. ([E-SUBCON-204](/kb/rules/e-subcon-2/#e-subcon-204), [E-SUBCON-207](/kb/rules/e-subcon-2/#e-subcon-207))
 
 - Posting and cancelling are refused for a Closed order (posting also for one On Hold), except on returns. ([E-SUBCON-204](/kb/rules/e-subcon-2/#e-subcon-204), [E-SUBCON-207](/kb/rules/e-subcon-2/#e-subcon-207))
 
-#### MFG-R-108 General ledger of a receipt [single pass]
+#### MFG-R-108 General ledger of a receipt
 With perpetual inventory only, the system must post by account role: ([E-SUBCON-274](/kb/rules/e-subcon-3/#e-subcon-274), [E-SUBCON-275](/kb/rules/e-subcon-3/#e-subcon-275), [E-SUBCON-276](/kb/rules/e-subcon-3/#e-subcon-276), [E-SUBCON-277](/kb/rules/e-subcon-3/#e-subcon-277), [E-SUBCON-278](/kb/rules/e-subcon-3/#e-subcon-278), [E-SUBCON-279](/kb/rules/e-subcon-3/#e-subcon-279), [E-SUBCON-280](/kb/rules/e-subcon-3/#e-subcon-280))
 
 | Event | Debit | Credit | Amount |
@@ -932,33 +933,34 @@ With perpetual inventory only, the system must post by account role: ([E-SUBCON-
 
 A warehouse for which no inventory account can be found (its own, an ancestor's, the company default or the only stock account) refuses the posting; only where no account results without a refusal, such as a row without a warehouse, are the finished goods lines skipped and reported. ([E-SUBCON-275](/kb/rules/e-subcon-3/#e-subcon-275), [E-SUBCON-277](/kb/rules/e-subcon-3/#e-subcon-277)) Design decision: the new system must refuse that case too, since the platform's posting engine requires every event to balance with a resolved account.
 
-#### MFG-R-109 Service purchase receipt [single pass]
+#### MFG-R-109 Service purchase receipt
 The system must raise, by hand or automatically as a draft, one purchase receipt for the job-work service per subcontracting receipt: quantity = order ratio x (accepted + lost), rejected = ratio x rejected, so lost units are paid for. ([E-SUBCON-281](/kb/rules/e-subcon-3/#e-subcon-281), [E-SUBCON-285](/kb/rules/e-subcon-3/#e-subcon-285), [E-SUBCON-286](/kb/rules/e-subcon-3/#e-subcon-286), [E-SUBCON-287](/kb/rules/e-subcon-3/#e-subcon-287), [E-SUBCON-288](/kb/rules/e-subcon-3/#e-subcon-288), [E-SUBCON-289](/kb/rules/e-subcon-3/#e-subcon-289), [E-SUBCON-292](/kb/rules/e-subcon-3/#e-subcon-292), [E-SUBCON-293](/kb/rules/e-subcon-3/#e-subcon-293))
 
 - A return raises none. The manual action is refused for an unposted receipt, when a non-return purchase receipt already exists, when no line names a purchase order, or when the orders differ in currency, taxes or discount. ([E-SUBCON-281](/kb/rules/e-subcon-3/#e-subcon-281), [E-SUBCON-285](/kb/rules/e-subcon-3/#e-subcon-285))
 - The automatic receipt is made only when the buying setting is on and the user may create purchase receipts; a refusal while making or saving it stops the posting of the subcontracting receipt. ([E-SUBCON-281](/kb/rules/e-subcon-3/#e-subcon-281))
+- Only one draft or posted non-return purchase receipt may refer to a subcontracting receipt; a purchase receipt naming one is checked again when it is validated, however it was created. ([E-SUBCON-286](/kb/rules/e-subcon-3/#e-subcon-286))
 
 ### Inward subcontracting
 
-#### MFG-R-110 Inward order [single pass]
+#### MFG-R-110 Inward order
 It must be made from a posted subcontracted sales order (not closed or on hold), name the customer's warehouse (owned by that customer), and give each finished good a BOM, delivery warehouse and at least one customer-provided material. ([E-SUBCON-004](/kb/rules/e-subcon-1/#e-subcon-004), [E-SUBCON-010](/kb/rules/e-subcon-1/#e-subcon-010), [E-SUBCON-121](/kb/rules/e-subcon-2/#e-subcon-121), [E-SUBCON-122](/kb/rules/e-subcon-2/#e-subcon-122), [E-SUBCON-123](/kb/rules/e-subcon-2/#e-subcon-123), [E-SUBCON-124](/kb/rules/e-subcon-2/#e-subcon-124), [E-SUBCON-125](/kb/rules/e-subcon-2/#e-subcon-125), [E-SUBCON-126](/kb/rules/e-subcon-2/#e-subcon-126), [E-SUBCON-127](/kb/rules/e-subcon-2/#e-subcon-127), [E-SUBCON-128](/kb/rules/e-subcon-2/#e-subcon-128), [E-SUBCON-011](/kb/rules/e-subcon-1/#e-subcon-011), [E-SUBCON-093](/kb/rules/e-subcon-1/#e-subcon-093))
 
 - Two lines may not refer to the same sales order row. Line quantity = open service quantity (service stock quantity - already on inward orders) / (service quantity / finished quantity), rounded to the sales order quantity precision. ([E-SUBCON-126](/kb/rules/e-subcon-2/#e-subcon-126), [E-SUBCON-128](/kb/rules/e-subcon-2/#e-subcon-128))
 
-#### MFG-R-111 Customer material and work orders [single pass]
+#### MFG-R-111 Customer material and work orders
 The system must receive customer material (required - received + returned + loss share), return only what no work order took (received - work order - returned), and create work orders limited to the producible quantity: the smallest over materials of free material (received - returned - on work orders) / requirement per unit (rounded down for whole-number units), and not above ordered - produced - pending. ([E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135), [E-SUBCON-136](/kb/rules/e-subcon-2/#e-subcon-136), [E-SUBCON-137](/kb/rules/e-subcon-2/#e-subcon-137), [E-SUBCON-139](/kb/rules/e-subcon-2/#e-subcon-139), [E-SUBCON-140](/kb/rules/e-subcon-2/#e-subcon-140), [E-SUBCON-141](/kb/rules/e-subcon-2/#e-subcon-141), [E-SUBCON-142](/kb/rules/e-subcon-2/#e-subcon-142), [E-SUBCON-143](/kb/rules/e-subcon-2/#e-subcon-143))
 
 Work orders against an inward order must draw customer material only from the customer warehouse, within what was received less returned less allocated. The work order's target must be the line's delivery warehouse; a customer item is listed once and must be among the order's received items; other items may not come from a customer warehouse. ([E-MFG-WO-264](/kb/rules/e-mfg-wo-3/#e-mfg-wo-264), [E-MFG-WO-265](/kb/rules/e-mfg-wo-3/#e-mfg-wo-265))
 
-#### MFG-R-112 Delivery and customer returns [single pass]
+#### MFG-R-112 Delivery and customer returns
 Deliverable finished goods = min(ordered, produced) - delivered (produced - delivered when over-delivery is allowed); secondary items = produced - delivered when the setting includes them; returns up to delivered - returned. ([E-SUBCON-145](/kb/rules/e-subcon-2/#e-subcon-145), [E-SUBCON-146](/kb/rules/e-subcon-2/#e-subcon-146), [E-SUBCON-147](/kb/rules/e-subcon-2/#e-subcon-147), [E-SUBCON-148](/kb/rules/e-subcon-2/#e-subcon-148))
 
-#### MFG-R-113 Inward status and percentages [single pass]
+#### MFG-R-113 Inward status and percentages
 Percentages of material received and returned, produced, loss, delivered and returned are rounded to 2 decimals; only customer-provided material counts, and received is capped at required for each material. Status: Draft, Open, Ongoing, Produced, Delivered, Returned, Closed, Cancelled, in the precedence returned, delivered, produced (each at 100 per cent or more), material received (any customer material). Only Closed may be set by hand, with write permission on a posted order; a Closed order's status cannot change while the sales order is Closed or On Hold. Cancel releases reservations. ([E-SUBCON-130](/kb/rules/e-subcon-2/#e-subcon-130), [E-SUBCON-131](/kb/rules/e-subcon-2/#e-subcon-131), [E-SUBCON-132](/kb/rules/e-subcon-2/#e-subcon-132), [E-SUBCON-133](/kb/rules/e-subcon-2/#e-subcon-133), [E-SUBCON-306](/kb/rules/e-subcon-3/#e-subcon-306), [E-SUBCON-153](/kb/rules/e-subcon-2/#e-subcon-153))
 
 ### Reports
 
-#### MFG-R-114 Manufacturing reports [single pass]
+#### MFG-R-114 Manufacturing reports
 The system must answer the questions in this table. Every report must filter by company and by the viewer's record permissions (Design decision: the source applies neither consistently). ([E-MFG-REST-333](/kb/rules/e-mfg-rest-3/#e-mfg-rest-333), [E-MFG-REST-341](/kb/rules/e-mfg-rest-3/#e-mfg-rest-341), [E-MFG-REST-370](/kb/rules/e-mfg-rest-3/#e-mfg-rest-370))
 
 | Report | Question and key figure | Rules |
@@ -1051,7 +1053,7 @@ The order needs 10 kg for an operation of 3 units, split into three cards of 1 u
 
 ### 6. Operating cost on a manufacture entry
 
-Actual operating cost of the order is 1,200; 100 units are completed; 40 are already manufactured and were charged 480. An entry for 30 units takes (1,200 - 480) / (100 - 40) x min(60, 30) = 360. ([E-MFG-BOM-PLAN-260](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-260))
+Actual operating cost of the order's only operation is 1,200; 100 units are completed; 40 are already manufactured and were charged 480. An entry for 30 units takes (1,200 - 480) / (100 - 40) x min(60, 30) = 360. ([E-MFG-BOM-PLAN-260](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-260))
 
 Work order total: with additional cost 100, planned 450 (300 x 90 / 60), actual 0 and no corrective cost, total = 100 + 450 = 550. Once actual cost exists it replaces planned. ([E-MFG-WO-281](/kb/rules/e-mfg-wo-3/#e-mfg-wo-281))
 
@@ -1069,7 +1071,7 @@ The order is for 100 units with service cost 20 per unit. The receipt has 95 acc
 | Rate before allocation | 20 + 20 + 5 + 0 - 1 | 44 | ([E-SUBCON-264](/kb/rules/e-subcon-3/#e-subcon-264)) |
 | Amount | 100 x 44 x (100 - 10) / 100 | 3,960 | ([E-SUBCON-265](/kb/rules/e-subcon-3/#e-subcon-265)) |
 | Final rate | 3,960 / 95 | 41.684 (not rounded by the step) | ([E-SUBCON-265](/kb/rules/e-subcon-3/#e-subcon-265)) |
-| Service receipt quantity | ratio x (95 + 5) | lost units are paid | ([E-SUBCON-285](/kb/rules/e-subcon-3/#e-subcon-285)) |
+| Service receipt quantity | ratio x (95 + 5) | lost units are paid | ([E-SUBCON-287](/kb/rules/e-subcon-3/#e-subcon-287)) |
 
 ## 6. Settings
 
@@ -1100,7 +1102,7 @@ The order is for 100 units with service cost 20 per unit. The receipt has 95 acc
 | Subcontracting consumption basis (buying) | BOM or Material Transferred for Subcontract | Receipt consumption | ([E-SUBCON-221](/kb/rules/e-subcon-2/#e-subcon-221)) |
 | Validate consumed quantity (buying) | switch | Enforces BOM minimum with transfer basis | ([E-SUBCON-270](/kb/rules/e-subcon-3/#e-subcon-270)) |
 | Over-transfer allowance (buying); over-delivery and receipt allowance (stock) | percentage | Limits on subcontract transfer and receipt screens | ([E-SUBCON-154](/kb/rules/e-subcon-2/#e-subcon-154)) |
-| Auto service purchase receipt (buying) | switch | Draft receipt on posting a subcontracting receipt | ([E-SUBCON-281](/kb/rules/e-subcon-3/#e-subcon-281)) |
+| Auto service purchase receipt (buying) | switch | Draft receipt on posting a subcontracting receipt, not for returns and only if the user may create purchase receipts | ([E-SUBCON-281](/kb/rules/e-subcon-3/#e-subcon-281)) |
 | Deliver over-produced quantity; deliver secondary items (selling) | switches | Inward deliveries | ([E-SUBCON-145](/kb/rules/e-subcon-2/#e-subcon-145), [E-SUBCON-146](/kb/rules/e-subcon-2/#e-subcon-146)) |
 | Plan options: consider projected stock, safety stock, minimum order quantity, process loss, sub-assembly netting, exploded and subcontracted items, reserve stock | per plan | Planning calculation | ([E-MFG-BOM-PLAN-569](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-569), [E-MFG-BOM-PLAN-573](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-573), [E-MFG-BOM-PLAN-557](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-557), [E-MFG-BOM-PLAN-598](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-598), [E-MFG-BOM-PLAN-637](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-637)) |
 
@@ -1164,7 +1166,7 @@ No manufacturing user complaint in the two research files meets the citation bar
 | A purchase-unit quantity is compared with a stock-unit BOM quantity | Unit error | ([E-MFG-BOM-PLAN-606](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-606)) |
 | Sub-assembly reservations are keyed to the finished-good row (medium); auto-reserve is set even with reservation off; two paths use different default warehouses | Wrong or inconsistent reservations | ([E-MFG-BOM-PLAN-635](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-635), [E-MFG-BOM-PLAN-637](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-637), [E-MFG-BOM-PLAN-634](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-634), [E-MFG-BOM-PLAN-638](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-638)) |
 | Lead-time netting has no zero or negative divisor guard; order quantity is not guarded | Errors or nonsense values | ([E-MFG-BOM-PLAN-268](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-268), [E-MFG-BOM-PLAN-271](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-271)) |
-| BOM replacement and cost update commit midway; job queued before its row is committed; a dead batch leaves the log In Progress; updates bypass save validation; no lock | Partial, unrepeatable rewrites | ([E-MFG-BOM-PLAN-388](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-388), [E-MFG-BOM-PLAN-390](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-390), [E-MFG-BOM-PLAN-392](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-392), [E-MFG-BOM-PLAN-393](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-393), [E-MFG-BOM-PLAN-396](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-396), [E-MFG-BOM-PLAN-402](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-402)) |
+| BOM replacement and cost update commit midway; job queued before its row is committed; a dead batch leaves the log In Progress; updates bypass save validation; replacement takes no row lock | Partial, unrepeatable rewrites | ([E-MFG-BOM-PLAN-388](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-388), [E-MFG-BOM-PLAN-390](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-390), [E-MFG-BOM-PLAN-392](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-392), [E-MFG-BOM-PLAN-393](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-393), [E-MFG-BOM-PLAN-396](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-396), [E-MFG-BOM-PLAN-402](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-402)) |
 | Generated BOMs and material requests ignore permissions | Privilege bypass | ([E-MFG-BOM-PLAN-340](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-340), [E-MFG-BOM-PLAN-528](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-528)) |
 | A supplier-sourced leaf part still gets a rate in design costing, though BOMs price it zero | Inconsistent estimate | ([E-MFG-BOM-PLAN-376](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-376)) |
 | Timer remaining test differs from the form; timer counts parallel operators separately while card time uses the union | Inconsistent time | ([E-MFG-WO-243](/kb/rules/e-mfg-wo-2/#e-mfg-wo-243), [E-MFG-WO-242](/kb/rules/e-mfg-wo-2/#e-mfg-wo-242), [E-MFG-WO-117](/kb/rules/e-mfg-wo-1/#e-mfg-wo-117), [E-MFG-WO-215](/kb/rules/e-mfg-wo-2/#e-mfg-wo-215)) |
@@ -1179,7 +1181,7 @@ No manufacturing user complaint in the two research files meets the citation bar
 | Renaming Open to Not Started changes a colour | Label used as logic | ([E-MFG-REST-196](/kb/rules/e-mfg-rest-2/#e-mfg-rest-196), [E-MFG-REST-197](/kb/rules/e-mfg-rest-2/#e-mfg-rest-197)) |
 | Planning: zero forecast is not carried; subcontracting supply has no unit conversion; order creation trusts caller rows; minimum quantity applied per row and not to work orders | Wrong supply or quantity | ([E-MFG-REST-259](/kb/rules/e-mfg-rest-3/#e-mfg-rest-259), [E-MFG-REST-298](/kb/rules/e-mfg-rest-3/#e-mfg-rest-298), [E-MFG-REST-297](/kb/rules/e-mfg-rest-3/#e-mfg-rest-297), [E-MFG-REST-322](/kb/rules/e-mfg-rest-3/#e-mfg-rest-322), [E-MFG-REST-327](/kb/rules/e-mfg-rest-3/#e-mfg-rest-327), [E-MFG-REST-329](/kb/rules/e-mfg-rest-3/#e-mfg-rest-329)) |
 | Planning uses a 24-hour day, unlike the master schedule | Two answers to one question | ([E-MFG-REST-316](/kb/rules/e-mfg-rest-3/#e-mfg-rest-316)) ([E-MFG-BOM-PLAN-443](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-443), [E-MFG-BOM-PLAN-444](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-444)) |
-| Reports: no company or permission filter, incoming value includes other lines, translated labels drive counts, one stock balance shared between outputs and materials; a report fails when all per-unit quantities are zero; an empty operation filter does not restrict | Wrong or leaking figures | ([E-MFG-REST-231](/kb/rules/e-mfg-rest-2/#e-mfg-rest-231), [E-MFG-REST-250](/kb/rules/e-mfg-rest-3/#e-mfg-rest-250), [E-MFG-REST-333](/kb/rules/e-mfg-rest-3/#e-mfg-rest-333), [E-MFG-REST-370](/kb/rules/e-mfg-rest-3/#e-mfg-rest-370), [E-MFG-REST-384](/kb/rules/e-mfg-rest-4/#e-mfg-rest-384), [E-MFG-REST-357](/kb/rules/e-mfg-rest-3/#e-mfg-rest-357), [E-MFG-REST-359](/kb/rules/e-mfg-rest-3/#e-mfg-rest-359)) |
+| Reports: no company or permission filter, incoming value may include other lines, translated labels drive counts, one stock balance shared between outputs and materials; a report fails when all per-unit quantities are zero; an empty operation filter does not restrict | Wrong or leaking figures | ([E-MFG-REST-231](/kb/rules/e-mfg-rest-2/#e-mfg-rest-231), [E-MFG-REST-250](/kb/rules/e-mfg-rest-3/#e-mfg-rest-250), [E-MFG-REST-333](/kb/rules/e-mfg-rest-3/#e-mfg-rest-333), [E-MFG-REST-370](/kb/rules/e-mfg-rest-3/#e-mfg-rest-370), [E-MFG-REST-384](/kb/rules/e-mfg-rest-4/#e-mfg-rest-384), [E-MFG-REST-357](/kb/rules/e-mfg-rest-3/#e-mfg-rest-357), [E-MFG-REST-359](/kb/rules/e-mfg-rest-3/#e-mfg-rest-359)) |
 | Only the first purchase order line per order and item is read in one summary | Under-reporting | ([E-MFG-REST-346](/kb/rules/e-mfg-rest-3/#e-mfg-rest-346)) |
 | Exchange rate fetched from outside during item lookup | Hidden external dependency | ([E-MFG-REST-132](/kb/rules/e-mfg-rest-2/#e-mfg-rest-132)) |
 | Unguarded divisions in subcontracting; no fallback without customer material | Failures or wrong limits | ([E-SUBCON-131](/kb/rules/e-subcon-2/#e-subcon-131), [E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135), [E-SUBCON-265](/kb/rules/e-subcon-3/#e-subcon-265)) |
@@ -1196,10 +1198,10 @@ Behaviour the rules leave unsettled:
 
 - Planning and BOM: whether the reservation methods accept a plan object; whether sub-assembly reservation keys are intended; which step can still raise over-production when a plan creates an order with validation off; cancelling a plan with posted orders relies on framework link checks. ([E-MFG-BOM-PLAN-632](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-632), [E-MFG-BOM-PLAN-635](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-635), [E-MFG-BOM-PLAN-520](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-520), [E-MFG-BOM-PLAN-493](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-493))
 - Whether BOM update logs are cleared; no caller was found for two helpers; whether later validation replaces a converted variant rate; rounding of workstation rates on the form. ([E-MFG-BOM-PLAN-380](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-380), [E-MFG-BOM-PLAN-185](/kb/rules/e-mfg-bom-plan-2/#e-mfg-bom-plan-185), [E-MFG-BOM-PLAN-434](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-434), [E-MFG-BOM-PLAN-282](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-282), [E-MFG-BOM-PLAN-093](/kb/rules/e-mfg-bom-plan-1/#e-mfg-bom-plan-093))
-- Reservation flag preset against a disabled switch; unit mismatch in share splitting; which package owns defaults on created documents. ([E-MFG-BOM-PLAN-637](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-637), [E-MFG-BOM-PLAN-606](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-606), [E-MFG-BOM-PLAN-518](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-518), [E-MFG-BOM-PLAN-521](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-521))
-- Work orders: an undeclared tree field; transferred quantity from cards; completion with neither quantity nor end time; subcontracted card without an active subcontracting BOM; timer test; reservation flag on rebuilt rows; other ways to replace Stopped; exclusion of returns by purpose; client-sent pending quantity. ([E-MFG-WO-030](/kb/rules/e-mfg-wo-1/#e-mfg-wo-030), [E-MFG-WO-169](/kb/rules/e-mfg-wo-2/#e-mfg-wo-169), [E-MFG-WO-204](/kb/rules/e-mfg-wo-2/#e-mfg-wo-204), [E-MFG-WO-212](/kb/rules/e-mfg-wo-2/#e-mfg-wo-212), [E-MFG-WO-243](/kb/rules/e-mfg-wo-2/#e-mfg-wo-243), [E-MFG-WO-261](/kb/rules/e-mfg-wo-3/#e-mfg-wo-261), [E-MFG-WO-291](/kb/rules/e-mfg-wo-3/#e-mfg-wo-291), [E-MFG-WO-426](/kb/rules/e-mfg-wo-4/#e-mfg-wo-426), [E-MFG-WO-439](/kb/rules/e-mfg-wo-4/#e-mfg-wo-439))
-- Reports and lookups: contents of finished value in process loss; mandatory filters; the select permission; price lookup helpers; default row limit; order of planning rows and top-level warehouse; dates missing on charts; status chart labels; shared stock balance. ([E-MFG-REST-333](/kb/rules/e-mfg-rest-3/#e-mfg-rest-333), [E-MFG-REST-097](/kb/rules/e-mfg-rest-1/#e-mfg-rest-097), [E-MFG-REST-006](/kb/rules/e-mfg-rest-1/#e-mfg-rest-006), [E-MFG-REST-025](/kb/rules/e-mfg-rest-1/#e-mfg-rest-025), [E-MFG-REST-132](/kb/rules/e-mfg-rest-2/#e-mfg-rest-132), [E-MFG-REST-139](/kb/rules/e-mfg-rest-2/#e-mfg-rest-139), [E-MFG-REST-265](/kb/rules/e-mfg-rest-3/#e-mfg-rest-265), [E-MFG-REST-304](/kb/rules/e-mfg-rest-3/#e-mfg-rest-304), [E-MFG-REST-329](/kb/rules/e-mfg-rest-3/#e-mfg-rest-329), [E-MFG-REST-116](/kb/rules/e-mfg-rest-1/#e-mfg-rest-116), [E-MFG-REST-382](/kb/rules/e-mfg-rest-4/#e-mfg-rest-382), [E-MFG-REST-386](/kb/rules/e-mfg-rest-4/#e-mfg-rest-386), [E-MFG-REST-384](/kb/rules/e-mfg-rest-4/#e-mfg-rest-384), [E-MFG-REST-357](/kb/rules/e-mfg-rest-3/#e-mfg-rest-357), [E-MFG-REST-359](/kb/rules/e-mfg-rest-3/#e-mfg-rest-359))
-- Subcontracting: return rate filters for secondary items (medium confidence); purchase receipt lines without a purchase order; a zero accepted and rejected row in the final rate step; mapped amount; producible minimum without customer material; no caller for a job card received quantity. ([E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262), [E-SUBCON-290](/kb/rules/e-subcon-3/#e-subcon-290), [E-SUBCON-265](/kb/rules/e-subcon-3/#e-subcon-265), [E-SUBCON-188](/kb/rules/e-subcon-2/#e-subcon-188), [E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135), [E-SUBCON-214](/kb/rules/e-subcon-2/#e-subcon-214))
+- Answered: a new plan can be flagged by automatic reservation although reservation is disabled, until the next validation clears the flag ([E-MFG-BOM-PLAN-637](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-637)). Still open: unit mismatch in share splitting; which package owns defaults on created documents. ([E-MFG-BOM-PLAN-637](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-637), [E-MFG-BOM-PLAN-606](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-606), [E-MFG-BOM-PLAN-518](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-518), [E-MFG-BOM-PLAN-521](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-521))
+- Work orders: an undeclared tree field; transferred quantity from cards; completion with neither quantity nor end time; subcontracted card without an active subcontracting BOM; timer test; reservation flag on rebuilt rows (answered: rows generated while a new order is first validated lack it until a later validation copies it, [E-MFG-WO-261](/kb/rules/e-mfg-wo-3/#e-mfg-wo-261)); other ways to replace Stopped; exclusion of returns by purpose; client-sent pending quantity. ([E-MFG-WO-030](/kb/rules/e-mfg-wo-1/#e-mfg-wo-030), [E-MFG-WO-169](/kb/rules/e-mfg-wo-2/#e-mfg-wo-169), [E-MFG-WO-204](/kb/rules/e-mfg-wo-2/#e-mfg-wo-204), [E-MFG-WO-212](/kb/rules/e-mfg-wo-2/#e-mfg-wo-212), [E-MFG-WO-243](/kb/rules/e-mfg-wo-2/#e-mfg-wo-243), [E-MFG-WO-261](/kb/rules/e-mfg-wo-3/#e-mfg-wo-261), [E-MFG-WO-291](/kb/rules/e-mfg-wo-3/#e-mfg-wo-291), [E-MFG-WO-426](/kb/rules/e-mfg-wo-4/#e-mfg-wo-426), [E-MFG-WO-439](/kb/rules/e-mfg-wo-4/#e-mfg-wo-439))
+- Reports and lookups: contents of finished value in process loss; mandatory filters; price lookup helpers; order of planning rows and top-level warehouse; status chart labels; shared stock balance. Answered: the select permission on Blanket Order lets a role pick one in a link field without opening or editing it ([E-MFG-REST-006](/kb/rules/e-mfg-rest-1/#e-mfg-rest-006)); the Job Card Summary has no row limit ([E-MFG-REST-265](/kb/rules/e-mfg-rest-3/#e-mfg-rest-265)); on Work Order Summary charts an order with neither actual nor planned start date gets age 0, and one without a planned start date is charted in the period containing today ([E-MFG-REST-382](/kb/rules/e-mfg-rest-4/#e-mfg-rest-382), [E-MFG-REST-386](/kb/rules/e-mfg-rest-4/#e-mfg-rest-386)). ([E-MFG-REST-333](/kb/rules/e-mfg-rest-3/#e-mfg-rest-333), [E-MFG-REST-097](/kb/rules/e-mfg-rest-1/#e-mfg-rest-097), [E-MFG-REST-006](/kb/rules/e-mfg-rest-1/#e-mfg-rest-006), [E-MFG-REST-025](/kb/rules/e-mfg-rest-1/#e-mfg-rest-025), [E-MFG-REST-132](/kb/rules/e-mfg-rest-2/#e-mfg-rest-132), [E-MFG-REST-139](/kb/rules/e-mfg-rest-2/#e-mfg-rest-139), [E-MFG-REST-265](/kb/rules/e-mfg-rest-3/#e-mfg-rest-265), [E-MFG-REST-304](/kb/rules/e-mfg-rest-3/#e-mfg-rest-304), [E-MFG-REST-329](/kb/rules/e-mfg-rest-3/#e-mfg-rest-329), [E-MFG-REST-116](/kb/rules/e-mfg-rest-1/#e-mfg-rest-116), [E-MFG-REST-382](/kb/rules/e-mfg-rest-4/#e-mfg-rest-382), [E-MFG-REST-386](/kb/rules/e-mfg-rest-4/#e-mfg-rest-386), [E-MFG-REST-384](/kb/rules/e-mfg-rest-4/#e-mfg-rest-384), [E-MFG-REST-357](/kb/rules/e-mfg-rest-3/#e-mfg-rest-357), [E-MFG-REST-359](/kb/rules/e-mfg-rest-3/#e-mfg-rest-359))
+- Subcontracting: return rate filters for secondary items (medium confidence); purchase receipt lines without a purchase order; a zero accepted and rejected row in the final rate step; mapped amount; producible minimum without customer material (answered: a line with no customer-provided material row that has a required quantity makes the whole call fail, [E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135)); no caller for a job card received quantity. ([E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262), [E-SUBCON-290](/kb/rules/e-subcon-3/#e-subcon-290), [E-SUBCON-265](/kb/rules/e-subcon-3/#e-subcon-265), [E-SUBCON-188](/kb/rules/e-subcon-2/#e-subcon-188), [E-SUBCON-135](/kb/rules/e-subcon-2/#e-subcon-135), [E-SUBCON-214](/kb/rules/e-subcon-2/#e-subcon-214))
 
 Questions this page adds for the product owner:
 

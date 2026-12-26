@@ -1,0 +1,20 @@
+{"id":"GSTR-R-601","file":"gst-returns-8.md","rules_opened":3,"result":"corrected","note":"filters match; single-pass wording removed"}
+{"id":"GSTR-R-602","file":"gst-returns-8.md","rules_opened":1,"result":"extended","note":"date and company filters, unit source, ordering"}
+{"id":"GSTR-R-603","file":"gst-returns-8.md","rules_opened":1,"result":"extended","note":"worker challan and unit by source; screen keeps rows without original"}
+{"id":"GSTR-R-604","file":"gst-returns-8.md","rules_opened":1,"result":"extended","note":"partial range, no order check, no registration required"}
+{"id":"GSTR-R-605","file":"gst-returns-8.md","rules_opened":2,"result":"extended","note":"JSON group fields; broken export permission check"}
+{"id":"GSTR-R-621","file":"gst-returns-8.md","rules_opened":1,"result":"corrected-and-extended","note":"tree rows excluded from totals; currency link column; tag removed"}
+{"id":"GSTR-R-622","file":"gst-returns-8.md","rules_opened":7,"result":"extended","note":"labels, filter, overview counts and totals; tag removed"}
+{"id":"GSTR-R-623","file":"gst-returns-8.md","rules_opened":7,"result":"corrected-and-extended","note":"split flag override; date and company checks, inward scope, unit, filing export; tag removed"}
+{"id":"GSTR-R-624","file":"gst-returns-8.md","rules_opened":6,"result":"corrected-and-extended","note":"totals wording; classification, counts, availed scope; tag removed"}
+{"id":"GSTR-R-625","file":"gst-returns-8.md","rules_opened":9,"result":"corrected-and-extended","note":"repair permission and target journals; credit, advance and balance details; tag removed"}
+{"id":"GSTR-R-626","file":"gst-returns-8.md","rules_opened":7,"result":"extended","note":"state refusal and view scopes; tag removed"}
+{"id":"GSTR-R-627","file":"gst-returns-8.md","rules_opened":6,"result":"corrected-and-extended","note":"API usage date requirement; forced lookup and request scope; tag removed"}
+{"id":"GSTR-R-631","file":"gst-returns-8.md","rules_opened":11,"result":"corrected-and-extended","note":"differential rate decode default; blank stripping and totals; tag removed"}
+{"id":"GSTR-R-632","file":"gst-returns-8.md","rules_opened":4,"result":"extended","note":"claim month rule and installation extras; tag removed"}
+{"id":"GSTR-R-633","file":"gst-returns-8.md","rules_opened":1,"result":"extended","note":"protected document list; tag removed"}
+{"id":"GSTR-R-623","file":"gst-returns-8.md","rules_opened":1,"result":"cited","note":"I-RPT-180 inward HSN differences"}
+{"id":"GSTR-R-634","file":"gst-returns-8.md","rules_opened":1,"result":"added","note":"I-REST-255 grouped print totals"}
+{"id":"GSTR-R-635","file":"gst-returns-8.md","rules_opened":1,"result":"added","note":"I-REST-259 sign on reverse charge rows"}
+{"id":"GSTR-R-636","file":"gst-returns-8.md","rules_opened":1,"result":"added","note":"I-REST-260 wizard completion"}
+{"id":"GSTR-R-637","file":"gst-returns-8.md","rules_opened":1,"result":"added","note":"I-REST-261 C-Form details"}

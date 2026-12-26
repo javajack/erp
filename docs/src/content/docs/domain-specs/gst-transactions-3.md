@@ -271,9 +271,9 @@ From research only.
 | Puts unescaped values into comment HTML | Script injection risk | ([I-EINV-EWB-447](/kb/rules/i-einv-ewb-4/#i-einv-ewb-447)) |
 | Retries the whole backlog each run without limit or back-off | Rate limit pressure | ([I-EINV-EWB-211](/kb/rules/i-einv-ewb-2/#i-einv-ewb-211), [I-EINV-EWB-282](/kb/rules/i-einv-ewb-3/#i-einv-ewb-282)) |
 | Action wrapper commits partial writes after an error | Inconsistent data | ([I-CONST-SETUP-014](/kb/rules/i-const-setup-1/#i-const-setup-014)) |
-| Download log lookups and attempt records are not safe against concurrent writers; zero delay keeps an old time | Duplicate logs, stale schedule | ([I-CONST-SETUP-111](/kb/rules/i-const-setup-1/#i-const-setup-111), [I-CONST-SETUP-112](/kb/rules/i-const-setup-1/#i-const-setup-112)) |
+| A download log lookup without a classification can reuse a classified log, with no tie order; a zero or missing delay keeps an old request time | Wrong log reused, stale schedule | ([I-CONST-SETUP-111](/kb/rules/i-const-setup-1/#i-const-setup-111), [I-CONST-SETUP-112](/kb/rules/i-const-setup-1/#i-const-setup-112)) |
 | Trusts the record list supplied by the browser when copying a new GSTIN | Changes unrelated records | ([I-CONST-SETUP-546](/kb/rules/i-const-setup-5/#i-const-setup-546)) |
-| Ship-to rule switches on at a placeholder date of 2099-12-31 | Production never applies it | ([I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040)) |
+| Ship-to rule switches on at a placeholder date of 2099-12-31 | Production does not apply it before that date (sandbox applies it at once) | ([I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040)) |
 | Permission failure can interrupt saving a party when offering related records | Save blocked | ([I-TXN-006](/kb/rules/i-txn-1/#i-txn-006)) |
 | Dangling party link fails address save | Crash | ([I-TXN-012](/kb/rules/i-txn-1/#i-txn-012)) |
 | Compares transporter PAN before normalising | False mismatch | ([I-TXN-014](/kb/rules/i-txn-1/#i-txn-014)) |

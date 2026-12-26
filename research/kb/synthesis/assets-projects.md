@@ -7,7 +7,7 @@ sidebar:
 
 <!-- parts:start -->
 :::note[This specification has 5 parts]
-1. [Fixed assets and projects](/domain-specs/assets-projects/): 29 requirements, AST-R-001 to AST-R-029
+1. [Fixed assets and projects](/domain-specs/assets-projects/): 31 requirements, AST-R-001 to AST-R-159
 2. [Fixed assets and projects (part 2)](/domain-specs/assets-projects-2/): 28 requirements, AST-R-030 to AST-R-057
 3. [Fixed assets and projects (part 3)](/domain-specs/assets-projects-3/): 43 requirements, AST-R-058 to AST-R-100
 4. [Fixed assets and projects (part 4)](/domain-specs/assets-projects-4/): 57 requirements, AST-R-101 to AST-R-157
@@ -33,7 +33,7 @@ It is written in five parts:
 
 It leaves to other pages: the general ledger kernel and period locking; stock valuation, serial and batch tracking; purchase and sales documents (including the sales invoice that sells an asset); the budget engine that stops purchases; payroll and expense claims.
 
-All requirements rest on two packages that were read once and not re-read line by line, so each carries the tag [single pass].
+The asset and project rules behind the requirements in every part have been read twice, the second time line by line against the code, and each requirement that cites a revised rule was re-checked against it.
 
 Two conventions apply throughout. **Carrying value** is what is left of an asset's value after depreciation; it is held on the asset header and, for depreciating assets, on each finance book row. A **finance book** is a named set of depreciation terms for one asset (for example one for company accounts and one for income tax). Where a rule says a value is read as a number, a missing or unreadable value counts as zero (E-ASSETS-001).
 
@@ -112,7 +112,7 @@ stateDiagram-v2
 |---|---|---|
 | Draft, Work In Progress | Unsubmitted; Work In Progress for a draft composite | (E-ASSETS-043) |
 | Submitted | Submitted and no other status applies | (E-ASSETS-043) |
-| Partially Depreciated, Fully Depreciated | Derived from the carrying value of the default or first book | (E-ASSETS-044) |
+| Partially Depreciated, Fully Depreciated | Derived from the carrying value (of the default or first book, or of the asset header when depreciation is not calculated); the manual fully depreciated flag also gives Fully Depreciated | (E-ASSETS-044) |
 | Scrapped, Sold | Scrap journal; or disposal date plus a submitted non-return sales invoice | (E-ASSETS-043) |
 | Capitalized | Forced when a capitalisation consumes the asset | (E-ASSETS-136) |
 | Out of Order, In Maintenance | Overlay from a pending repair or due maintenance | (E-ASSETS-042) |
@@ -174,7 +174,7 @@ stateDiagram-v2
 
 ## Requirements: numeric conventions and asset categories
 
-### AST-R-001 Numeric conversion and rounding method [single pass]
+### AST-R-001 Numeric conversion and rounding method
 The system must read numeric inputs leniently (strip thousands separators; treat missing or unconvertible values as zero; integers by integer then truncated-float conversion) and must round only where a precision is given, with one configured rounding method. (E-ASSETS-001)
 
 | Method | Behaviour |
@@ -187,7 +187,7 @@ Refusal: an unknown rounding method stops with a configuration error. (E-ASSETS-
 
 On asset validation the net purchase amount and the opening accumulated depreciation are rounded to their own field precision when non-zero. (E-ASSETS-001)
 
-### AST-R-002 Asset category settings [single pass]
+### AST-R-002 Asset category settings
 A category must hold, per finance book, method, number of depreciations, frequency, salvage percentage, rate and daily and shift flags, and, per company, the fixed asset, accumulated depreciation, depreciation expense and capital work in progress accounts. Saving must check in this order:
 
 1. Non-depreciable cannot be selected while any asset of the category that calculates depreciation is Submitted, Partially Depreciated, In Maintenance or Out of Order. (E-ASSETS-148)
@@ -197,7 +197,7 @@ A category must hold, per finance book, method, number of depreciations, frequen
 5. With work in progress enabled, every listed company needs a work-in-progress account on the row or on the company record. An empty table passes. (E-ASSETS-152)
 6. An account role already filled for a company cannot be changed or removed (compared against the last current row per company) while an asset of that company and category exists that is not cancelled, not Sold, Scrapped or Capitalized, and is submitted or carries a purchase receipt or invoice. (E-ASSETS-153)
 
-### AST-R-003 Account resolution [single pass]
+### AST-R-003 Account resolution
 Every posting must resolve accounts from the category row for the asset's company, with company fallbacks. (E-ASSETS-066, E-ASSETS-105)
 
 - The fixed asset account is always required from the category. (E-ASSETS-105)
@@ -208,26 +208,26 @@ Every posting must resolve accounts from the category row for the asset's compan
 
 ## Requirements: registering an asset
 
-### AST-R-004 Validation order and total cost [single pass]
+### AST-R-004 Validation order and total cost
 Saving a draft asset must check, in order: category restriction; precision; linked purchases and row selection; asset values; opening balance; reference; item; cost center; defaults; amount comparison; finance books; salvage synchronisation. The manual fully-depreciated flag is cleared for assets that calculate depreciation. (E-ASSETS-002) Before saving, total cost = net purchase amount + additional cost, and the base status is derived without the maintenance overlay. (E-ASSETS-003)
 
 - The checks run on save and on submit, not on an update after submission, and are skipped for assets created automatically from purchase documents. Total cost is set on a draft save only. (E-ASSETS-002, E-ASSETS-003)
 
-### AST-R-005 Category and depreciation choice [single pass]
+### AST-R-005 Category and depreciation choice
 Calculation of depreciation must be refused for a category marked non-depreciable (turn calculation off or change category). The supplied category is used before item defaults. (E-ASSETS-004) A missing category is filled from the item; with an item and no finance books the category's books are copied, checking the user's category visibility only when requested and permissions apply. Company ownership defaults the owner company to the asset company. (E-ASSETS-016) Each copied book takes, in category row order: method, count, frequency, daily and shift flags, percentage, rate; salvage = net amount × (percentage / 100) with no explicit rounding; start date = the category's, else the month end of the availability date or today. (E-ASSETS-065) Before the category defaults are returned to a user, the category must be visible to that user. (E-ASSETS-064)
 
 - The restriction tests the category on the asset at that step and is not repeated after a missing category is filled from the item. (E-ASSETS-004)
 - A calculating asset without finance book rows is refused by the depreciation checks before the category books can be copied. (E-ASSETS-016)
 
-### AST-R-006 Item, cost center and company [single pass]
+### AST-R-006 Item, cost center and company
 The item must exist, be enabled, be a fixed-asset item and not be a stock item (refusals in that order). (E-ASSETS-014) An explicit cost center must belong to the company and not be a group; with none, the company must have a depreciation cost center (not copied onto the asset). (E-ASSETS-015) The purchase invoice's company (else the receipt's) must equal the asset company; an existing asset must not reference an invoice. (E-ASSETS-013)
 
-### AST-R-007 Purchase link and quantity ceiling [single pass]
+### AST-R-007 Purchase link and quantity ceiling
 Except during a split, each linked receipt and invoice must not be a draft (a cancelled one does not fail this test). (E-ASSETS-005) For the selected document and item, the quantity of other non-cancelled assets linked to it plus the requested quantity must not exceed the item quantity on the document; equality passes, and two empty sums are both zero. Quantities are compared in the document's transaction unit (no unit conversion) and purchase returns are not subtracted. The refusal reports document, purchased, existing and requested quantities. (E-ASSETS-006)
 
 Architecture-neutral requirement: two assets saved at once must not both consume the same remaining quantity (the source takes no lock). (E-ASSETS-006)
 
-### AST-R-008 Purchase row selection [single pass]
+### AST-R-008 Purchase row selection
 For assets that are neither existing nor composite, the purchase amount is copied from the net amount (even with no reference), and the chosen item row is recorded on the receipt, else the invoice. (E-ASSETS-007) Row selection among rows of the same item: (E-ASSETS-008)
 
 1. On an existing record or a split, keep a matching stored row.
@@ -237,23 +237,26 @@ For assets that are neither existing nor composite, the purchase amount is copie
 
 When a user picks a purchase document, the quotation returns the first row (current row first) with a strictly positive remaining quantity, with net amount = valuation rate × conversion factor (or 1) × remaining quantity, plus company, posting date, cost center and location; it refuses when no quantity remains. (E-ASSETS-072) Only receipts and invoices are accepted, and the user needs write on assets, read on the document, a matching item row and, if an asset is given, write on it. (E-ASSETS-071)
 
-### AST-R-009 Purchase basis and amounts [single pass]
+- On entry, a draft asset names either a receipt or an invoice: choosing one clears and locks the other and requires its item row; with neither chosen both are asked for. Existing and composite assets have these references cleared while unsubmitted, and all of them are read-only after submission. (E-ASSETS-366)
+
+### AST-R-009 Purchase basis and amounts
 An asset that is not composite must have a non-zero net purchase amount; composites may have zero (negative values are not rejected, see part 5). (E-ASSETS-009) For assets other than existing ones, a non-zero net amount must equal the purchase amount exactly, without further rounding. (E-ASSETS-017) With category work in progress enabled, an asset that is neither existing nor composite must reference a receipt or invoice, and an invoice used without a receipt must update stock. (E-ASSETS-010)
 
-### AST-R-010 Depreciation eligibility and opening balances [single pass]
+### AST-R-010 Depreciation eligibility and opening balances
 With calculation on, the asset must have finance books, must not be flagged fully depreciated and must have an availability date; except for existing assets, availability must not be before purchase (equality allowed). (E-ASSETS-011) Opening accumulated depreciation and opening count are cleared on all types except existing assets. An existing asset without automatic calculation may carry an opening balance up to and including the net purchase amount. (E-ASSETS-012)
 
-### AST-R-011 Several finance books [single pass]
+### AST-R-011 Several finance books
 With more than one book, book names must be unique and not blank (duplicate test first, per row). (E-ASSETS-018)
 
-### AST-R-012 Salvage value and percentage [single pass]
+### AST-R-012 Salvage value and percentage
 Salvage value and salvage percentage must be kept consistent; skip for splits, when calculation is off, and at zero net cost. (E-ASSETS-019)
 
 - Compare each row with its previous saved version (zero for new rows). If the user changed both, keep both.
 - If only the value changed and it differs from net × percentage / 100 at net precision: percentage = round(value × 100 / net) at percentage precision.
 - Otherwise, when the percentage changed, or the net amount changed with a non-zero percentage: value = round(net × percentage / 100) at net precision.
+- On entry, changing the percentage or the value recomputes the other (without retriggering), and a changed net purchase amount recomputes the value of every row with a non-zero percentage and refreshes its rate. (E-ASSETS-370)
 
-### AST-R-013 Declining-balance rate [single pass]
+### AST-R-013 Declining-balance rate
 The system must derive a rate only for Double Declining Balance and Written Down Value. (E-ASSETS-052, E-ASSETS-053)
 
 - Double declining: rate = round(200.0 / ((round(count, 2) × frequency) / 12), system precision, default 2). (E-ASSETS-052)
@@ -263,10 +266,12 @@ The source guards neither denominator. (E-ASSETS-053)
 
 Design decision: refuse a zero current value or zero pending years, because an undefined rate cannot be posted.
 
-### AST-R-014 Entered rates are preserved [single pass]
+### AST-R-014 Entered rates are preserved
 A written-down-value rate counts as typed by the user only when non-zero: with no salvage it is always typed; otherwise it is typed when, at book-rate precision, it differs from the rate derived from method, residual, count and frequency. (E-ASSETS-024) After book validation, a stored rate is replaced by the newly derived one only when the row already existed before the save, method is Written Down Value, salvage is non-zero, the typed flag is off, old and new rates are equal at row precision, and the previous rate was derived from the previous inputs. The classification is then saved. (E-ASSETS-023)
 
-### AST-R-015 Finance book validation [single pass]
+- On entry, a rate is suggested when method, expected residual, frequency or count changes, only if count, frequency and residual are all non-zero, and never over a typed written-down-value rate; a suggested rate is rounded at rate precision and marked not typed, while editing the rate marks it typed when non-zero. (E-ASSETS-371)
+
+### AST-R-015 Finance book validation
 For each book, with expected residual rounded to net precision and a missing start date defaulted to the month end of the availability month, the system must check the following. The order is: residual, start date, count, frequency, written down inputs, opening figures, first period length. The checks run on draft save and on submission, only when calculation is on and the asset is not a split. (E-ASSETS-025)
 
 | Check | Refusal condition | Rules |
@@ -278,27 +283,31 @@ For each book, with expected residual rounded to net precision and a missing sta
 | Opening figures (existing assets only; otherwise cleared) | opening balance above round(net − round(residual)) at net precision; a balance without a booked count; total count at or below the opening count. No balance clears the count | (E-ASSETS-028) |
 | First period length | with zero opening count and an availability date: availability earlier than (start − frequency months, month end kept) | (E-ASSETS-026) |
 
-### AST-R-016 Draft residual floor [single pass]
+- On entry, a start date earlier than the availability date is cleared with a warning; an equal date is accepted. (E-ASSETS-372)
+
+### AST-R-016 Draft residual floor
 When a draft schedule has rows, let m be its largest accumulated amount (ignore zero). If the expected residual is empty it takes round(net − m, net precision) in memory; a non-zero residual below that figure is refused; larger residuals are accepted. (E-ASSETS-032)
 
-### AST-R-017 Initial carrying value and booked count [single pass]
+### AST-R-017 Initial carrying value and booked count
 Carrying value = net cost − opening depreciation + additional cost, saved on the header and, with calculation on, on every book (splits keep their own values). (E-ASSETS-022) Each book's booked count = opening count + number of its active schedule rows that have a journal. (E-ASSETS-031)
 
-### AST-R-018 Draft schedules follow the asset [single pass]
+### AST-R-018 Draft schedules follow the asset
 On every save of a calculating asset (not a split) the system must fill missing rates, create a draft schedule per book or re-evaluate the existing one, then check residuals and set booked counts. (E-ASSETS-020) A draft is regenerated when it has no rows or its method is not Manual; a populated manual draft is regenerated only when net amount, opening balance or count, method, total count, frequency, first date against the start date, or expected residual differ. (E-ASSETS-021)
 
 ## Requirements: submission, cancellation, status
 
-### AST-R-019 Submit [single pass]
+### AST-R-019 Submit
 Design decision: submission is atomic. It must, in order: check availability, create and submit a receipt movement, post to the ledger if the asset is unbooked, not a composite component and eligible, activate draft schedules (calculating assets that are not splits), set status and log. (E-ASSETS-034) Availability is required except for composite components, and every book start date must be on or after it, even when depreciation is not calculated (a composite component without an availability date is compared against today). (E-ASSETS-035) A composite needs a submitted capitalisation targeting it; a split may rely on the capitalisation of its source. (E-ASSETS-033)
 
-### AST-R-020 Initial receipt movement [single pass]
+- The asset entry form also blocks submitting a composite asset that has no active capitalisation, and offers to create one for a draft. (E-ASSETS-361)
+
+### AST-R-020 Initial receipt movement
 The receipt movement records asset, destination location, receiving custodian and company, references the receipt (else the invoice), and is dated at that document's posting date and time, else the purchase date. (E-ASSETS-036)
 
-### AST-R-021 Capital posting eligibility [single pass]
+### AST-R-021 Capital posting eligibility
 Composite assets are eligible. Others need a receipt or a stock-updating invoice. For an invoice, a ledger row of that voucher on the fixed asset account blocks posting, otherwise a row on the work-in-progress account permits it; for a receipt a row on the work-in-progress account is required. The ledger search includes cancelled rows. A missing fixed asset account is refused at this test even when work in progress accounting is off. (E-ASSETS-048) For a composite, posting is suppressed when there is no submitted capitalisation targeting it, or that capitalisation already debited the target fixed asset account. (E-ASSETS-051)
 
-### AST-R-022 Transfer into use [single pass]
+### AST-R-022 Transfer into use
 Effects: general ledger. When eligible and (composite, or linked purchase with a non-zero purchase amount) and the availability date is today or earlier, post on the availability date, on the asset cost center: (E-ASSETS-050)
 
 | Debit | Credit | Amount |
@@ -307,21 +316,21 @@ Effects: general ledger. When eligible and (composite, or linked purchase with a
 
 The amount excludes additional asset cost, and a missing availability date counts as today. Both lines are posted together and the asset is marked booked only when the batch is not empty. Reversal: asset cancellation reverses the voucher and clears the flag, except for composite components. (E-ASSETS-050, E-ASSETS-037)
 
-### AST-R-023 Delayed posting job [single pass]
+### AST-R-023 Delayed posting job
 Daily, for every category with work in progress on, the system must post each submitted, unbooked asset whose availability date is today or earlier (including missed days) and that passes the posting eligibility test. Each asset runs in its own savepoint: a failure rolls back only that asset, is logged, and the run continues. (E-ASSETS-055, E-ASSETS-056)
 
-### AST-R-024 Cancel an asset [single pass]
+### AST-R-024 Cancel an asset
 Only Submitted, Partially Depreciated and Fully Depreciated assets can be cancelled. In Maintenance and Out of Order get a distinct refusal (complete the outstanding work); other states are refused by name. (E-ASSETS-038) Cancel then: cancels movements; cancels depreciation journals and active schedules; sets status; cancels capitalisations targeting the asset (other than one that started this cancellation); reverses the asset's own ledger voucher and clears the booked flag (neither for composite components); logs. (E-ASSETS-037)
 
 - Every submitted movement containing the asset is cancelled as a whole; permissions are bypassed only for a receipt movement that contains just this asset. (E-ASSETS-039)
 - With calculation on, every journal linked from each active book schedule is cancelled. Otherwise all manual depreciation vouchers are cancelled and the carrying value becomes net − opening depreciation (without additional cost). (E-ASSETS-040)
 
-### AST-R-025 Delete a draft [single pass]
+### AST-R-025 Delete a draft
 Deleting a draft asset must delete its draft schedules and then its activity records. Creation is logged. (E-ASSETS-041)
 
-- Deletion also runs the shared transaction clean-up: a cancelled record is refused under the immutable ledger, and ledger entries are deleted when linked-ledger deletion is switched on. (E-ASSETS-041)
+- Deletion also runs the shared transaction clean-up: a cancelled asset is refused under the immutable ledger; otherwise its reposting and unreconciliation references and its unsubmitted serial and batch bundles are removed, and, when linked-ledger deletion is switched on, its exchange gain or loss journal and its payment, general and stock ledger rows are deleted. (E-ASSETS-041, E-ASSETS-410)
 
-### AST-R-026 Status derivation [single pass]
+### AST-R-026 Status derivation
 The base status must be: Draft composite is Work In Progress, other drafts Draft; Cancelled; submitted is Submitted, then Scrapped if a scrap journal exists, then Sold if a disposal date exists and at least one submitted non-return sales invoice includes the asset. (E-ASSETS-043) Otherwise the carrying value and residual are those of the default or first book when calculation is on, else the header carrying value and zero: at or below residual is Fully Depreciated, else below net amount is Partially Depreciated, else the manual fully-depreciated flag gives Fully Depreciated, else Submitted. (E-ASSETS-044)
 
 Overlay for submitted, undisposed assets: a Pending repair (not cancelled) gives Out of Order, even over Fully Depreciated; else an asset requiring maintenance with a draft Planned or Overdue log due today or earlier is In Maintenance unless fully depreciated. An explicitly supplied status is stored unchanged. (E-ASSETS-042) A daily job recomputes status for submitted, undisposed assets that require maintenance. (E-ASSETS-054)
@@ -329,11 +338,36 @@ Overlay for submitted, undisposed assets: a Pending repair (not cancelled) gives
 - The derivation has no Capitalized state, so a recomputation without an explicit status does not restore it. (E-ASSETS-042)
 - The daily job has no per-asset error handling: one failure stops the rest of the run. (E-ASSETS-054)
 
-### AST-R-027 Carrying value lookups [single pass]
+### AST-R-027 Carrying value lookups
 A requested book value is the header value without calculation, the first book's value when no book is named, else the first matching book (or nothing), rounded at net precision. (E-ASSETS-045) The header carrying value of a calculating asset is kept equal to the default book's (else first book's); a missing default book is filled from the company default. (E-ASSETS-046) Public lookup needs write on at least one of value adjustment, capitalisation or repair, plus select or read on the asset; the internal lookup returns the header value unrounded when calculation is off. (E-ASSETS-069) Whether a submitted capitalisation targets an asset is disclosed only with permission on the asset. (E-ASSETS-070) The manual depreciation history of an asset is the non-cancelled ledger rows against it on the depreciation expense account with a non-zero debit, oldest first, any voucher type. (E-ASSETS-047)
 
-### AST-R-028 Activity log and permissions [single pass]
+- Reading the manual depreciation history first resolves the category accounts and is refused as a whole when the fixed asset account is missing, or, for a depreciable category, when category and company together lack either depreciation account. This also applies while cancelling an asset that does not calculate depreciation. (E-ASSETS-411)
+
+### AST-R-028 Activity log and permissions
 Each significant event must add an activity record with user and time (inserted by the system) (E-ASSETS-109). Activity access follows asset visibility: the list is filtered to visible assets for users with asset select (Administrator and users without asset select get no list filter), and a single record is denied without asset select or visibility. (E-ASSETS-110, E-ASSETS-111)
 
-### AST-R-029 Drafts created from an asset [single pass]
+### AST-R-029 Drafts created from an asset
 Actions on an asset create unsaved drafts only: maintenance plan (E-ASSETS-059), repair (E-ASSETS-060), capitalisation targeting it (E-ASSETS-061), value adjustment (E-ASSETS-062), sales invoice for a given quantity with disposal income account, depreciation cost center and the asset's dimensions (E-ASSETS-058), and a manual depreciation journal (expense line with cost center, then accumulated depreciation, no amounts; asset read required) (E-ASSETS-067). A batch movement draft takes a list of assets (each needs select permission; the list must not be empty) with current location and custodian; the last asset supplies the company. (E-ASSETS-068) An immediate transfer creates and submits a movement in one request; with serial data the quantity is the number of serials. (E-ASSETS-063) Numbering series options are read from the asset definition. (E-ASSETS-057)
+
+- The sales invoice draft is refused when the company has no disposal account or no depreciation cost center. It makes no permission check, does not compare the asset's company or item with the values passed, and does not limit the quantity. (E-ASSETS-412)
+- Selling asks for a whole quantity above zero and at most the asset quantity; selling part of it first asks for confirmation that the rest is split into a new asset and that this cannot be undone. (E-ASSETS-375)
+- The manual depreciation journal draft does not check the asset's status, submission state or whether it calculates depreciation; it is refused only without read access or when the depreciation accounts cannot be resolved, and it always puts the expense account on the first line whatever its root type. (E-ASSETS-416)
+
+### AST-R-158 Actions offered on a submitted asset
+The system must offer actions on a submitted asset according to its status.
+
+| Status | Actions |
+|---|---|
+| Submitted, Partially Depreciated | value adjustment, repair |
+| Submitted, Partially Depreciated, Fully Depreciated | split, transfer, scrap, sell; maintenance plan when the asset requires maintenance; manual depreciation entry only when depreciation is not calculated |
+| Fully Depreciated | additionally repair |
+| Scrapped | restore (none of split, transfer, scrap, sell) |
+
+(E-ASSETS-363, E-ASSETS-364)
+
+### AST-R-159 Asset value chart
+The asset must show its value over time, starting at the purchase date with the net purchase amount, rounded at its precision. (E-ASSETS-374)
+
+- With calculation on: an opening balance adds a point one depreciation period before the first start date (net amount less opening balance); each schedule row then shows net amount less its accumulated amount, left blank for unbooked rows of a Scrapped or Sold asset.
+- Without calculation: the opening point is dated at record creation and each manual depreciation entry subtracts its amount from the previous point.
+- A Scrapped or Sold asset ends at zero on the disposal date. (E-ASSETS-374)

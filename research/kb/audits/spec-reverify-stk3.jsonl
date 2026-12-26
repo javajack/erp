@@ -1,0 +1,33 @@
+{"id":"STK-R-300","file":"inventory-documents-3.md","rules_opened":2,"result":"ok","note":"no change"}
+{"id":"STK-R-301","file":"inventory-documents-3.md","rules_opened":4,"result":"corrected-and-extended","note":"valuation rate unrounded; reserved stock formula, unset precision"}
+{"id":"STK-R-302","file":"inventory-documents-3.md","rules_opened":1,"result":"extended","note":"balance basis"}
+{"id":"STK-R-303","file":"inventory-documents-3.md","rules_opened":5,"result":"corrected-and-extended","note":"applicability, quantity basis, matching, overwrite, rounding; cites E-STK-REST-159"}
+{"id":"STK-R-304","file":"inventory-documents-3.md","rules_opened":1,"result":"extended","note":"permissions, no duplicate check"}
+{"id":"STK-R-310","file":"inventory-documents-3.md","rules_opened":1,"result":"extended","note":"cancelled bound accepted"}
+{"id":"STK-R-311","file":"inventory-documents-3.md","rules_opened":3,"result":"ok","note":"no change"}
+{"id":"STK-R-312","file":"inventory-documents-3.md","rules_opened":8,"result":"corrected-and-extended","note":"value-only rows ignored by queue methods; replay resync rule"}
+{"id":"STK-R-313","file":"inventory-documents-3.md","rules_opened":7,"result":"corrected-and-extended","note":"unfocused views only; only first bad row; back-walk condition; exemptions"}
+{"id":"STK-R-314","file":"inventory-documents-3.md","rules_opened":11,"result":"corrected-and-extended","note":"earliest-created row test, zero-group filter, return sources, held serials"}
+{"id":"STK-R-400","file":"inventory-documents-3.md","rules_opened":3,"result":"ok","note":"no change"}
+{"id":"STK-R-401","file":"inventory-documents-3.md","rules_opened":3,"result":"extended","note":"finished good change; inward amount not recomputed"}
+{"id":"STK-R-405","file":"inventory-documents-3.md","rules_opened":3,"result":"corrected-and-extended","note":"order of checks, project and row refusals, settings wording"}
+{"id":"STK-R-406","file":"inventory-documents-3.md","rules_opened":3,"result":"extended","note":"exploded flag ignored; no rounding"}
+{"id":"STK-R-407","file":"inventory-documents-3.md","rules_opened":16,"result":"corrected-and-extended","note":"closed order rules, unreserved formula, cancellation, unreserve; cites E-SUBCON-316"}
+{"id":"STK-R-410","file":"inventory-documents-3.md","rules_opened":6,"result":"corrected-and-extended","note":"shared checks order, project match, exploded/phantom/job card, rejected warehouse"}
+{"id":"STK-R-412","file":"inventory-documents-3.md","rules_opened":7,"result":"corrected-and-extended","note":"rate refresh non-returns only; mapping, dimensions, reset; cites E-SUBCON-313"}
+{"id":"STK-R-413","file":"inventory-documents-3.md","rules_opened":8,"result":"corrected-and-extended","note":"return rejected lines, valuation fallback, percentage conditions, return rate, pairing; cites E-SUBCON-314"}
+{"id":"STK-R-414","file":"inventory-documents-3.md","rules_opened":3,"result":"corrected-and-extended","note":"zero basis only with cost; corrective amount; cost row currency; cites E-SUBCON-300"}
+{"id":"STK-R-415","file":"inventory-documents-3.md","rules_opened":4,"result":"extended","note":"material cost kept when no consumption"}
+{"id":"STK-R-417","file":"inventory-documents-3.md","rules_opened":4,"result":"corrected-and-extended","note":"no bin refresh, disabled batch refusal, package of other draft"}
+{"id":"STK-R-418","file":"inventory-documents-3.md","rules_opened":4,"result":"corrected-and-extended","note":"missing inventory account refuses; consumption on all lines"}
+{"id":"STK-R-419","file":"inventory-documents-3.md","rules_opened":1,"result":"corrected-and-extended","note":"return percentage against received less loss; order status update, cites E-SUBCON-310"}
+{"id":"STK-R-420","file":"inventory-documents-3.md","rules_opened":4,"result":"extended","note":"auto creation permission and refusals, fallback lines, one-only check"}
+{"id":"STK-R-430","file":"inventory-documents-3.md","rules_opened":8,"result":"extended","note":"material matching, row refusals, unit and rate, service quantity"}
+{"id":"STK-R-431","file":"inventory-documents-3.md","rules_opened":3,"result":"extended","note":"zero denominators; Closed order actions"}
+{"id":"STK-R-432","file":"inventory-documents-3.md","rules_opened":5,"result":"extended","note":"whole call failure; return expense account"}
+{"id":"E-STK-REST-159","file":"inventory-documents-3.md","rules_opened":1,"result":"cited","requirement":"STK-R-303","note":"Quantity basis of an Actual charge spread when rows have no net amount"}
+{"id":"E-SUBCON-300","file":"inventory-documents-3.md","rules_opened":1,"result":"cited","requirement":"STK-R-414","note":"Additional cost rows on subcontracting order and receipt forms"}
+{"id":"E-SUBCON-310","file":"inventory-documents-3.md","rules_opened":1,"result":"cited","requirement":"STK-R-419","note":"Receipt status update to the linked orders"}
+{"id":"E-SUBCON-313","file":"inventory-documents-3.md","rules_opened":1,"result":"cited","requirement":"STK-R-412","note":"Raw material reset: further effects"}
+{"id":"E-SUBCON-314","file":"inventory-documents-3.md","rules_opened":1,"result":"cited","requirement":"STK-R-413","note":"Pairing old secondary rows: unequal counts"}
+{"id":"E-SUBCON-316","file":"inventory-documents-3.md","rules_opened":1,"result":"cited","requirement":"STK-R-407","note":"Unreserving an order's stock: which entries are cancelled"}

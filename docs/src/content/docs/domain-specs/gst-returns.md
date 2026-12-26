@@ -14,7 +14,7 @@ sidebar:
 5. [GST returns (part 5): purchase reconciliation, credit month and IMS](/domain-specs/gst-returns-5/): 26 requirements, GSTR-R-301 to GSTR-R-326
 6. [GST returns (part 6): GSTR-3B](/domain-specs/gst-returns-6/): 19 requirements, GSTR-R-401 to GSTR-R-419
 7. [GST returns (part 7): bill of entry and input service distribution](/domain-specs/gst-returns-7/): 26 requirements, GSTR-R-501 to GSTR-R-556
-8. [GST returns (part 8): ITC-04, statement exports and GST reports](/domain-specs/gst-returns-8/): 23 requirements, GSTR-R-601 to GSTR-R-633
+8. [GST returns (part 8): ITC-04, statement exports and GST reports](/domain-specs/gst-returns-8/): 27 requirements, GSTR-R-601 to GSTR-R-637
 9. [GST returns (part 9): settings, India, decisions and open questions](/domain-specs/gst-returns-9/)
 10. [GST returns (part 10): traceability](/domain-specs/gst-returns-10/)
 

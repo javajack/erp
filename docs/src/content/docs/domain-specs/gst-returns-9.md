@@ -125,7 +125,7 @@ The research records vendor behaviour, not a product comparison.
 - Server and browser legacy rounding treat negative exact halves differently ([I-GSTR3B-ISD-361](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-361), [I-REST-202](/kb/rules/i-rest-2/#i-rest-202)). Which governs a signed credit-note figure?
 - How does a quarter label parse in the GSTR-1 date construction ([I-GSTR1-020](/kb/rules/i-gstr1-1/#i-gstr1-020))? Are the split HSN categories meant to inherit filters ([I-GSTR1-277](/kb/rules/i-gstr1-3/#i-gstr1-277))? Which values can the portal send for a non-nil summary ([I-GSTR1-116](/kb/rules/i-gstr1-1/#i-gstr1-116))?
 - Can a purchase line without item code be distributed ([I-GSTR3B-ISD-142](/kb/rules/i-gstr3b-isd-2/#i-gstr3b-isd-142))? Is a constant job-work nature intended ([I-GSTR3B-ISD-259](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-259))?
-- Is inward cess meant to appear in the inward HSN summary ([I-RPT-108](/kb/rules/i-rpt-1/#i-rpt-108))? Which reference amount survives a multi-reference advance ([I-RPT-034](/kb/rules/i-rpt-1/#i-rpt-034))?
+- Is inward cess meant to appear in the inward HSN summary ([I-RPT-108](/kb/rules/i-rpt-1/#i-rpt-108))? Which reference amount survives a multi-reference advance in summary mode ([I-RPT-034](/kb/rules/i-rpt-1/#i-rpt-034))?
 - The IMS declaration rule for credit notes: is zero intended ([I-GSTR2-RECO-270](/kb/rules/i-gstr2-reco-3/#i-gstr2-reco-270))?
 
 ## Not covered

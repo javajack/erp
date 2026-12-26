@@ -1,0 +1,130 @@
+{"id":"AST-R-001","file":"assets-projects.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-002","file":"assets-projects.md","rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-003","file":"assets-projects.md","rules_opened":4,"result":"corrected","note":"WIP lookup error propagation depends on caller flag, not category CWIP; \"otherwise\" in category lookup"}
+{"id":"AST-R-004","file":"assets-projects.md","rules_opened":2,"result":"extended","note":"when checks and total cost run"}
+{"id":"AST-R-005","file":"assets-projects.md","rules_opened":4,"result":"extended","note":"category restriction not repeated after fill; missing books refused before copy"}
+{"id":"AST-R-006","file":"assets-projects.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-007","file":"assets-projects.md","rules_opened":2,"result":"extended","note":"transaction unit, returns not subtracted"}
+{"id":"AST-R-008","file":"assets-projects.md","rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-009","file":"assets-projects.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-010","file":"assets-projects.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-011","file":"assets-projects.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-012","file":"assets-projects.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-013","file":"assets-projects.md","rules_opened":2,"result":"extended","note":"opening periods deducted twice"}
+{"id":"AST-R-014","file":"assets-projects.md","rules_opened":2,"result":"corrected","note":"previous row means same row, not same book"}
+{"id":"AST-R-015","file":"assets-projects.md","rules_opened":6,"result":"corrected-and-extended","note":"residual check is first; when checks run"}
+{"id":"AST-R-016","file":"assets-projects.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-017","file":"assets-projects.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-018","file":"assets-projects.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-019","file":"assets-projects.md","rules_opened":3,"result":"extended","note":"start date check runs without calculation; component uses today"}
+{"id":"AST-R-020","file":"assets-projects.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-021","file":"assets-projects.md","rules_opened":2,"result":"extended","note":"missing fixed asset account refused even with CWIP off"}
+{"id":"AST-R-022","file":"assets-projects.md","rules_opened":2,"result":"extended","note":"additional cost excluded; missing date = today"}
+{"id":"AST-R-023","file":"assets-projects.md","rules_opened":2,"result":"extended","note":"eligibility test applies"}
+{"id":"AST-R-024","file":"assets-projects.md","rules_opened":4,"result":"corrected","note":"booked flag not cleared for components; only active schedules"}
+{"id":"AST-R-025","file":"assets-projects.md","rules_opened":1,"result":"extended","note":"shared clean-up refusal and ledger deletion"}
+{"id":"AST-R-026","file":"assets-projects.md","rules_opened":4,"result":"corrected-and-extended","note":"carrying value test applies without calculation too; Capitalized not restored; daily job no isolation"}
+{"id":"AST-R-027","file":"assets-projects.md","rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-028","file":"assets-projects.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-029","file":"assets-projects.md","rules_opened":7,"result":"ok","note":""}
+{"id":"AST-R-030","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-031","file":"assets-projects-2.md","rules_opened":3,"result":"corrected","note":"block is submitted asset document, not status Submitted"}
+{"id":"AST-R-032","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-033","file":"assets-projects-2.md","rules_opened":2,"result":"extended","note":"reused booked row leaves remaining amount unchanged"}
+{"id":"AST-R-034","file":"assets-projects-2.md","rules_opened":1,"result":"extended","note":"plain month addition"}
+{"id":"AST-R-035","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-036","file":"assets-projects-2.md","rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-037","file":"assets-projects-2.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-038","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-039","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-040","file":"assets-projects-2.md","rules_opened":2,"result":"extended","note":"how the held yearly charge is repeated"}
+{"id":"AST-R-041","file":"assets-projects-2.md","rules_opened":2,"result":"corrected","note":"removed obsolete remark that the rule dates the row differently; added boundary with extra life"}
+{"id":"AST-R-042","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-043","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-044","file":"assets-projects-2.md","rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-045","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-046","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-047","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-048","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-049","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-050","file":"assets-projects-2.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-051","file":"assets-projects-2.md","rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-052","file":"assets-projects-2.md","rules_opened":2,"result":"extended","note":"user needs schedule cancel/submit rights"}
+{"id":"AST-R-053","file":"assets-projects-2.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-054","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-055","file":"assets-projects-2.md","rules_opened":2,"result":"extended","note":"whole range rolled back in automatic run"}
+{"id":"AST-R-056","file":"assets-projects-2.md","rules_opened":4,"result":"extended","note":"workflow draft leaves row unbooked"}
+{"id":"AST-R-057","file":"assets-projects-2.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-058","file":"assets-projects-3.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-059","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-060","file":"assets-projects-3.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-061","file":"assets-projects-3.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-062","file":"assets-projects-3.md","rules_opened":2,"result":"extended","note":"preview excludes additional cost and adjustments"}
+{"id":"AST-R-063","file":"assets-projects-3.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-064","file":"assets-projects-3.md","rules_opened":4,"result":"corrected","note":"amount taken from first line of reversal journal"}
+{"id":"AST-R-065","file":"assets-projects-3.md","rules_opened":2,"result":"corrected","note":"all named tax-flagged books, not \"other\" ones"}
+{"id":"AST-R-066","file":"assets-projects-3.md","rules_opened":1,"result":"extended","note":"other statuses accepted; no own permission check"}
+{"id":"AST-R-067","file":"assets-projects-3.md","rules_opened":2,"result":"extended","note":"no rounding, opening count unscaled, source link cleared, copy keeps links/booked flag"}
+{"id":"AST-R-068","file":"assets-projects-3.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-069","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-070","file":"assets-projects-3.md","rules_opened":6,"result":"corrected","note":"rows required only at submission; bundles set up on each save"}
+{"id":"AST-R-071","file":"assets-projects-3.md","rules_opened":11,"result":"corrected","note":"target cost center lookup order; rates and asset values refreshed on every save"}
+{"id":"AST-R-072","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-073","file":"assets-projects-3.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-074","file":"assets-projects-3.md","rules_opened":4,"result":"extended","note":"target carrying value not written"}
+{"id":"AST-R-075","file":"assets-projects-3.md","rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-076","file":"assets-projects-3.md","rules_opened":3,"result":"extended","note":"status computed before reversal, not recomputed"}
+{"id":"AST-R-077","file":"assets-projects-3.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-078","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-079","file":"assets-projects-3.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-080","file":"assets-projects-3.md","rules_opened":7,"result":"corrected","note":"fixed asset lines excluded too"}
+{"id":"AST-R-081","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-082","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-083","file":"assets-projects-3.md","rules_opened":5,"result":"corrected","note":"company expense fallback only without perpetual inventory"}
+{"id":"AST-R-084","file":"assets-projects-3.md","rules_opened":2,"result":"extended","note":"clarified skip applies to non-depreciating assets; no status refresh queued on cancel"}
+{"id":"AST-R-085","file":"assets-projects-3.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-086","file":"assets-projects-3.md","rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-087","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-088","file":"assets-projects-3.md","rules_opened":8,"result":"corrected-and-extended","note":"roll-up on every save; delete refused with children"}
+{"id":"AST-R-089","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-090","file":"assets-projects-3.md","rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-091","file":"assets-projects-3.md","rules_opened":4,"result":"extended","note":"assignee user of existing log not updated"}
+{"id":"AST-R-092","file":"assets-projects-3.md","rules_opened":3,"result":"extended","note":"task updated only when completion date differs"}
+{"id":"AST-R-093","file":"assets-projects-3.md","rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-094","file":"assets-projects-3.md","rules_opened":3,"result":"extended","note":"submission refused on booking failure or workflow drafts"}
+{"id":"AST-R-095","file":"assets-projects-3.md","rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-096","file":"assets-projects-3.md","rules_opened":3,"result":"extended","note":"only dimensions with company detail rows"}
+{"id":"AST-R-097","file":"assets-projects-3.md","rules_opened":3,"result":"extended","note":"revaluation journal cannot be cancelled directly"}
+{"id":"AST-R-098","file":"assets-projects-3.md","rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-099","file":"assets-projects-3.md","rules_opened":2,"result":"corrected","note":"first-book valuation only for assets with no blank-book row"}
+{"id":"AST-R-100","file":"assets-projects-3.md","rules_opened":7,"result":"extended","note":"book and period limits on ledger figures"}
+{"id":"E-ASSETS-361","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-019","note":"form block and offer to capitalise"}
+{"id":"E-ASSETS-363","file":"assets-projects.md","rules_opened":1,"result":"added","requirement":"AST-R-158","note":"create actions by status"}
+{"id":"E-ASSETS-364","file":"assets-projects.md","rules_opened":1,"result":"added","requirement":"AST-R-158","note":"lifecycle actions by status"}
+{"id":"E-ASSETS-366","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-008","note":"purchase reference fields"}
+{"id":"E-ASSETS-370","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-012","note":"entry-time sync"}
+{"id":"E-ASSETS-371","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-014","note":"suggested rate and typed flag"}
+{"id":"E-ASSETS-372","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-015","note":"start date floor on entry"}
+{"id":"E-ASSETS-374","file":"assets-projects.md","rules_opened":1,"result":"added","requirement":"AST-R-159","note":"asset value chart"}
+{"id":"E-ASSETS-375","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-029","note":"sell quantity bounds and split confirmation"}
+{"id":"E-ASSETS-382","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-071","note":"refresh triggers"}
+{"id":"E-ASSETS-384","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-073","note":"totals on entry"}
+{"id":"E-ASSETS-387","file":"assets-projects-2.md","rules_opened":1,"result":"cited","requirement":"AST-R-032","note":"editable cells"}
+{"id":"E-ASSETS-388","file":"assets-projects-2.md","rules_opened":1,"result":"cited","requirement":"AST-R-032","note":"accumulated amounts and row booking"}
+{"id":"E-ASSETS-398","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-079","note":"capitalise lock and ledger view"}
+{"id":"E-ASSETS-399","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-079","note":"completion date default and downtime"}
+{"id":"E-ASSETS-400","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-081","note":"entry-time part rates"}
+{"id":"E-ASSETS-402","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-082","note":"handler depends on a nonexistent field; not reproduced"}
+{"id":"E-ASSETS-405","file":"assets-projects-2.md","rules_opened":1,"result":"cited","requirement":"AST-R-050","note":"editable cells and picker"}
+{"id":"E-ASSETS-407","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-095","note":"refresh triggers"}
+{"id":"E-ASSETS-410","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-025","note":"delete clean-up"}
+{"id":"E-ASSETS-411","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-027","note":"account prerequisites"}
+{"id":"E-ASSETS-412","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-029","note":"sale draft refusals and missing checks"}
+{"id":"E-ASSETS-416","file":"assets-projects.md","rules_opened":1,"result":"cited","requirement":"AST-R-029","note":"manual journal draft checks"}
+{"id":"E-ASSETS-419","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-071","note":"values recomputed on validation"}
+{"id":"E-ASSETS-422","file":"assets-projects-2.md","rules_opened":1,"result":"cited","requirement":"AST-R-038","note":"derivation order"}
+{"id":"E-ASSETS-423","file":"assets-projects-2.md","rules_opened":1,"result":"cited","requirement":"AST-R-042","note":"correction interplay"}
+{"id":"E-ASSETS-428","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-083","note":"ledger row completion and merge"}
+{"id":"E-ASSETS-429","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-084","note":"rebuilt reversal; design decision to reverse stored entries"}
+{"id":"E-ASSETS-430","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-083","note":"activity wording"}
+{"id":"E-ASSETS-436","file":"assets-projects-3.md","rules_opened":1,"result":"cited","requirement":"AST-R-100","note":"grouped totals"}

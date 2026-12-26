@@ -29,7 +29,7 @@ In scope:
 
 Out of scope: the stock ledger itself, valuation methods, serial numbers and batches. They belong to the inventory core page. This page says what each document posts and checks; the core page says how a movement is valued.
 
-Rule packages used: E-STK-ENTRY, E-STK-RCPT-DLV, E-STK-PLAN, E-STK-REST and E-SUBCON. E-STK-REST and E-SUBCON were extracted in a single pass, so requirements that rest only on them are tagged [single pass].
+Rule packages used: E-STK-ENTRY, E-STK-RCPT-DLV, E-STK-PLAN, E-STK-REST and E-SUBCON. All five have been re-read line by line against the code.
 
 The page is in parts:
 

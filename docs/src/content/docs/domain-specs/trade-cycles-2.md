@@ -14,7 +14,7 @@ This is part 2 of the trade cycles specification. Part 1 (trade-cycles.md) cover
 | 1 | trade-cycles.md | Quotations, orders, sourcing, fulfilment, billing status, limits, returns, drop shipment, holds and credit | TRD-R-001 onwards |
 | 2 (this page) | trade-cycles-2.md | Item prices, pricing rules, promotions, coupons, loyalty, shipping, taxes, withholding | TRD-R-101 onwards |
 
-The tag [single pass] marks a requirement resting only on packages read once; this part rests mainly on the pricing and tax package, which was re-read line by line.
+Every rule package behind this part has been re-read line by line against the code.
 
 Not covered: field layouts and role permissions of the pricing and tax masters beyond what changes behaviour; dashboards and browser form behaviour; South Africa VAT settings; budget checking; posting of loyalty and withholding amounts beyond the rows stated here.
 

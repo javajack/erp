@@ -19,7 +19,7 @@ Inputs: net 120,000; salvage percentage 10, so salvage 12,000 (E-ASSETS-019); 12
 4. Ordinary charge = (120,000 − 12,000) / 12 = 9,000 (E-ASSETS-188).
 5. Row 1 = 9,000 × 16 / 31 = 4,645.16 (E-ASSETS-181, E-ASSETS-171).
 6. Rows 2 to 12 (month ends February to December) = 9,000 each (E-ASSETS-179).
-7. Row 13 = 9,000 − 4,645.16 = 4,354.84, at the boundary 16 January 2027 (E-ASSETS-182) (see open questions about the date).
+7. Row 13 = 9,000 − 4,645.16 = 4,354.84, at the boundary 16 January 2027 (E-ASSETS-182).
 
 | Row | Date | Charge | Accumulated | Carrying value |
 |---|---|---|---|---|
@@ -128,8 +128,8 @@ Template task offset 2, duration 3, project start Friday 1 January 2027, Sunday 
 | Company disposal, depreciation, expense accounts | | posting fallbacks | (E-ASSETS-066, E-ASSETS-105, E-ASSETS-106, E-ASSETS-231) |
 | Category work in progress (`enable_cwip_accounting`) | on or off | purchase checks, target account, delayed posting | (E-ASSETS-010, E-ASSETS-055, E-ASSETS-129, E-ASSETS-152) |
 | Category non-depreciable | on or off | no depreciation accounts; blocked while assets depreciate | (E-ASSETS-105, E-ASSETS-148) |
-| Tax book flag (`for_income_tax`) [India] | on or off | tax calculation and restore cancellation | (E-ASSETS-098, E-ASSETS-193) |
-| Workflow on journals | present or not | journals left as drafts | (E-ASSETS-086, E-ASSETS-095, E-ASSETS-100) |
+| Tax book flag (`for_income_tax`) [India] | on or off | tax calculation, and cancellation of disposal-year depreciation journals on disposal | (E-ASSETS-098, E-ASSETS-193) |
+| Workflow on journals | present or not | depreciation and scrap journals left as drafts; restore reversal refused | (E-ASSETS-086, E-ASSETS-095, E-ASSETS-100) |
 | Project progress method (`percent_complete_method`) | Manual, Task Completion (default), Task Progress, Task Weight | percent and status | (E-PROJECTS-018, E-PROJECTS-163, E-PROJECTS-164) |
 | Project progress collection (`collect_progress`) and times | off (default) | request mails | (E-PROJECTS-021, E-PROJECTS-178) |
 | Project holiday list; company default holiday list | list | task dates, reminder suppression | (E-PROJECTS-155, E-PROJECTS-182, E-PROJECTS-195) |
@@ -210,16 +210,16 @@ The two research files say almost nothing about competitors in this domain. Tall
 ## Open questions
 
 1. When the depreciation expense account has root type Income, the posting swaps sides (E-ASSETS-088), but write-back acts only on a debit to an expense-root account (E-ASSETS-089). Read together, such a row would neither lower the value nor be linked, so it could be posted again. Confirm, and decide whether to support this case.
-2. The date of the last prorated row: one rule says the posting date moves by the used days minus one and its formula says the date is the final boundary (E-ASSETS-182). The amount rule without an opening balance subtracts the first charge; its use with daily or declining methods is not spelt out (E-ASSETS-182, E-ASSETS-170).
-3. Whether a split copy keeps the booked flag, so that submitting it neither posts capital entries again nor creates a second receipt movement, is not stated (E-ASSETS-074, E-ASSETS-034).
+2. Answered: the last prorated row is dated on the final schedule date, which without a life increase is the available-for-use date plus (last index plus opening count) periods, moved to month end when availability is a month end. Without an opening balance or life increase its charge is the normal charge less the first row of the stored schedule, whatever the method (E-ASSETS-182).
+3. Answered: the split copy keeps the booked flag (`booked_fixed_asset`), so an already booked asset posts no capital entries again on submission, but the new asset does get its own receipt movement (E-ASSETS-074, E-ASSETS-034).
 4. Further defaults added by the sales invoice to a sale draft, and the sale posting itself, are outside these packages (E-ASSETS-058).
-5. Inherited time and bundle restrictions on capitalisation, stock valuation on equal timestamps, and fields dropped when adding a location are unknown (E-ASSETS-112, E-ASSETS-143, E-ASSETS-263).
-6. The exact comparison of the project and task from/to date check lives in the framework (E-PROJECTS-151, E-PROJECTS-234).
+5. Inherited time and bundle restrictions on capitalisation and stock valuation on equal timestamps are unknown (E-ASSETS-112, E-ASSETS-143). Answered for locations: adding one drops only the command name from the form fields, converts the root text to a flag and copies the chosen parent (E-ASSETS-263).
+6. Answered: the project and task checks compare only when both dates of a pair are set and refuse an end date before the start date; the same day is accepted, and for a task even an earlier time on that day (E-PROJECTS-151, E-PROJECTS-234).
 7. Which naming series applies to project updates created outside the browser (E-PROJECTS-069).
 8. Rounding: server time-log base amounts are rounded to field precision, the browser computes unrounded (E-PROJECTS-306, E-PROJECTS-085). The currency basis of percent billed (document or company) is not stated (E-PROJECTS-289).
 9. The order-stage budget check compares ordered amounts, which the account view limits to the current fiscal year, while the budget may span several (E-PROJECTS-115, E-PROJECTS-101). Confirm the intended basis.
-10. A value adjustment is blocked from cancellation only by a split created after it was last modified (E-ASSETS-247); other later events (a later adjustment, a repair) are not mentioned.
-11. Under the India override, tax-book cancellation on restore has no upper date and reads the fiscal year without a company (E-ASSETS-098, E-ASSETS-193).
+10. A value adjustment cannot be cancelled once the asset is disposed of, or was split after the adjustment was last modified. Nothing stops cancelling an older adjustment while later adjustments or later depreciation exist (E-ASSETS-247). Confirm whether ours should.
+11. Under the India override, tax-book cancellation on disposal has no upper date and reads the fiscal year without a company (E-ASSETS-098, E-ASSETS-193).
 12. Whether scrap and sale should cancel maintenance plans, movements or open repairs is not covered by any rule.
 
 ## Traceability

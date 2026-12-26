@@ -68,3 +68,19 @@ Read the whole function against E-ASSETS-086. Covered: the skip for a row alread
 ## 40. Correction after the audit of the second read: E-MFG-BOM-PLAN-185 (update_parent_cost, bom.py 787-799)
 
 The auditor said the rule's zero-cost edge case was wrong. Read the function: the whole body sits under a test that the total cost is non-zero, so a zero cost writes nothing and raises nothing, and parent rows keep their old rate. The corrected rule says exactly that, with the rate and amount formula, the restriction to rows of a BOM that are not cancelled, and no rounding. Verdict: the auditor was right and the correction is faithful.
+
+## 41. Specification after re-verification: MFG-R-056 Work order status
+
+Compared the requirement with rules E-MFG-WO-288, 290, 291, 292 and 293 as they stand after the second read. The status list, the completion test (rounded produced plus rounded process loss against the target), the in-process cases, the reservation statuses and the rule that a refresh must not overwrite a concurrent stop or close all match. The page adds a labelled design decision (a stopped order stays stopped), which departs from the source on purpose and says so. Verdict: faithful.
+
+## 42. Specification after re-verification: TRD-R-339 (new requirement)
+
+Compared with E-SELL-REST-176 and E-SELL-REST-250. Value is the company-currency net total counted once per document; quantity is the stock quantity of the item rows, each carrying its document's grouping and period. Matches both rules. Verdict: faithful.
+
+## 43. New rule I-REST-259 and requirement GSTR-R-635 (default GST rate on reverse charge rows)
+
+Read `modify_tax_defaults` in india-compliance `gst_india/overrides/company.py`. The code tests the absolute value of each shipped rate against 18 and then assigns the chosen rate, or half of it rounded to three decimals, without a sign; a rate of exactly 18 returns the shipped data unchanged. The rule states this, and says the effect on sales reverse charge rows was read from code and data and not run. The requirement keeps the sign and labels that as a design decision. Verdict: rule faithful; requirement departs from the source on purpose and says so.
+
+## 44. Sweep correction: restoring a scrapped asset under a journal workflow
+
+The settings table in the assets page (part 5) was changed from "left as draft" to "restore reversal refused". Rule E-ASSETS-100 lists the refusal "Workflow requires temporary disabling" for the restore reversal, while E-ASSETS-086 and E-ASSETS-095 leave depreciation and scrap journals as drafts when a workflow exists. The corrected row matches all three rules. Verdict: correction right.

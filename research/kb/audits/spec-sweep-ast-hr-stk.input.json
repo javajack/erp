@@ -1,0 +1,1646 @@
+{
+ "items": [
+  {
+   "file": "assets-projects.md",
+   "section": "Scope",
+   "changed": [
+    "E-ASSETS-001"
+   ],
+   "line_starts": "Two conventions apply throughout. **Carrying value** is what is left of an asset's value after depreciation; i"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-043"
+   ],
+   "line_starts": "| Draft, Work In Progress | Unsubmitted; Work In Progress for a draft composite | (E-ASSETS-043) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-043"
+   ],
+   "line_starts": "| Submitted | Submitted and no other status applies | (E-ASSETS-043) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-044"
+   ],
+   "line_starts": "| Partially Depreciated, Fully Depreciated | Derived from the carrying value of the default or first book | (E"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-043"
+   ],
+   "line_starts": "| Scrapped, Sold | Scrap journal; or disposal date plus a submitted non-return sales invoice | (E-ASSETS-043) "
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-136"
+   ],
+   "line_starts": "| Capitalized | Forced when a capitalisation consumes the asset | (E-ASSETS-136) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-042"
+   ],
+   "line_starts": "| Out of Order, In Maintenance | Overlay from a pending repair or due maintenance | (E-ASSETS-042) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-043"
+   ],
+   "line_starts": "| Cancelled | Cancelled document | (E-ASSETS-043) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-033",
+    "E-ASSETS-034",
+    "E-ASSETS-035"
+   ],
+   "line_starts": "| Draft to Submitted | User submits | availability date, capitalisation for composites | receipt movement, led"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-037",
+    "E-ASSETS-038"
+   ],
+   "line_starts": "| Submitted or depreciated to Cancelled | User cancels | only Submitted, Partially or Fully Depreciated | move"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-092",
+    "E-ASSETS-093",
+    "E-ASSETS-095"
+   ],
+   "line_starts": "| To Scrapped | Scrap action | state and date bounds | depreciation to date, disposal journal | (E-ASSETS-092,"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Asset",
+   "changed": [
+    "E-ASSETS-096"
+   ],
+   "line_starts": "| Scrapped back | Restore action | a scrap journal must exist | reversals, new schedules, journal cancelled | "
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Depreciation schedule and row",
+   "changed": [
+    "E-ASSETS-158",
+    "E-ASSETS-162"
+   ],
+   "line_starts": "| Draft to Active | Asset submission | asset submitted and calculating depreciation | schedule becomes live | "
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Depreciation schedule and row",
+   "changed": [
+    "E-ASSETS-159",
+    "E-ASSETS-163"
+   ],
+   "line_starts": "| Active to Cancelled | Replacement or asset cancel | asset not submitted, unless journals are preserved | jou"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Depreciation schedule and row",
+   "changed": [
+    "E-ASSETS-089"
+   ],
+   "line_starts": "| Row unbooked to booked | Depreciation journal | expense-root debit line | row linked, carrying value lowered"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Depreciation schedule and row",
+   "changed": [
+    "E-ASSETS-090"
+   ],
+   "line_starts": "| Row booked to unbooked | Journal cancelled | same | link cleared, value restored | (E-ASSETS-090) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Depreciation schedule and row",
+   "changed": [
+    "E-ASSETS-163",
+    "E-ASSETS-243"
+   ],
+   "line_starts": "An active schedule is never edited: it is copied, rebuilt and swapped (E-ASSETS-163, E-ASSETS-243)."
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-113",
+    "E-ASSETS-114"
+   ],
+   "line_starts": "| Capitalisation | Draft, Submitted, Cancelled; submit needs at least one consumed row | (E-ASSETS-113, E-ASSE"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-218",
+    "E-ASSETS-224",
+    "E-ASSETS-225"
+   ],
+   "line_starts": "| Repair | Draft with status Pending, Completed or Cancelled; only Completed can be submitted; then Cancelled "
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-215"
+   ],
+   "line_starts": "| Movement | Draft, Submitted, Cancelled; both submit and cancel recompute location and custodian | (E-ASSETS-"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-252"
+   ],
+   "line_starts": "| Value adjustment | Draft, Submitted, Cancelled | (E-ASSETS-252) |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-243",
+    "E-ASSETS-244"
+   ],
+   "line_starts": "| Shift allocation | Draft, Submitted, Cancelled; cancel restores the earlier schedule | (E-ASSETS-243, E-ASSE"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-196",
+    "E-ASSETS-205",
+    "E-ASSETS-207"
+   ],
+   "line_starts": "| Maintenance task | Planned and Overdue swap with the due date; Cancelled or completed closes an occurrence |"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Other asset documents",
+   "changed": [
+    "E-ASSETS-199",
+    "E-ASSETS-204",
+    "E-ASSETS-205"
+   ],
+   "line_starts": "| Maintenance log | Draft Planned or Overdue; submitted as Completed or Cancelled; retired drafts set Cancelle"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Project, task, timesheet",
+   "changed": [
+    "E-PROJECTS-163",
+    "E-PROJECTS-166",
+    "E-PROJECTS-167"
+   ],
+   "line_starts": "| Project | Open to Completed and back | automatic from percent complete, unless On hold or Cancelled or metho"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Project, task, timesheet",
+   "changed": [
+    "E-PROJECTS-194"
+   ],
+   "line_starts": "| Project | to Completed or Cancelled with tasks | set-status action | all tasks set, predecessors first | (E-"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Project, task, timesheet",
+   "changed": [
+    "E-PROJECTS-295"
+   ],
+   "line_starts": "| Task | to Completed | user, time log | predecessors closed; assignments closed | (E-PROJECTS-242, E-PROJECTS"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Project, task, timesheet",
+   "changed": [
+    "E-PROJECTS-269"
+   ],
+   "line_starts": "| Task | to Overdue | daily job | not Pending Review with a future review date | (E-PROJECTS-268, E-PROJECTS-2"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Project, task, timesheet",
+   "changed": [
+    "E-PROJECTS-290"
+   ],
+   "line_starts": "| Timesheet | Draft, Submitted, Cancelled; derived Partially Billed, Billed, Completed | submit, billing | see"
+  },
+  {
+   "file": "assets-projects.md",
+   "section": "Project, task, timesheet",
+   "changed": [
+    "E-PROJECTS-184",
+    "E-PROJECTS-186"
+   ],
+   "line_starts": "| Project update | sent 0 to sent 1 | daily summary job | replies mailed | (E-PROJECTS-184, E-PROJECTS-186) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-019"
+   ],
+   "line_starts": "Inputs: net 120,000; salvage percentage 10, so salvage 12,000 (E-ASSETS-019); 12 monthly depreciations; availa"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-026"
+   ],
+   "line_starts": "1. First-period bound: 31 January less one month is 31 December 2025; availability is not earlier (E-ASSETS-02"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-174"
+   ],
+   "line_starts": "2. First period: used days 16 to 31 January = 16; full days = 31; partial (E-ASSETS-174)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-173"
+   ],
+   "line_starts": "3. Rows = 12 + 1 = 13. Final boundary 16 January 2027 is not later than 31 January 2027, so no further rows (E"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-188"
+   ],
+   "line_starts": "4. Ordinary charge = (120,000 − 12,000) / 12 = 9,000 (E-ASSETS-188)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-181",
+    "E-ASSETS-171"
+   ],
+   "line_starts": "5. Row 1 = 9,000 × 16 / 31 = 4,645.16 (E-ASSETS-181, E-ASSETS-171)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-179"
+   ],
+   "line_starts": "6. Rows 2 to 12 (month ends February to December) = 9,000 each (E-ASSETS-179)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-182"
+   ],
+   "line_starts": "7. Row 13 = 9,000 − 4,645.16 = 4,354.84, at the boundary 16 January 2027 (E-ASSETS-182) (see open questions ab"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 1: straight line with a partial first month",
+   "changed": [
+    "E-ASSETS-171",
+    "E-ASSETS-184",
+    "E-ASSETS-088"
+   ],
+   "line_starts": "The pending value after row 13 equals salvage, so no correction is needed (E-ASSETS-171). Accumulated amounts "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 2: written down value with residual correction",
+   "changed": [
+    "E-ASSETS-053",
+    "E-ASSETS-174",
+    "E-ASSETS-191"
+   ],
+   "line_starts": "Cost 100,000; residual 5,000; 5 yearly depreciations; available 1 April 2026; fiscal year April to March; star"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 2: written down value with residual correction",
+   "changed": [
+    "E-ASSETS-171",
+    "E-ASSETS-052"
+   ],
+   "line_starts": "The correction is rule (E-ASSETS-171). For double declining over 5 years the rate is round(200 / 5, 2) = 40 (E"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 3: income tax book half rate [India]",
+   "changed": [
+    "E-ASSETS-193",
+    "E-ASSETS-181"
+   ],
+   "line_starts": "Cost 100,000; rate 15; annual; available 10 October 2026; fiscal year April to March. Days to 1 April 2027 = 1"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 4: scrap and sale during the schedule",
+   "changed": [
+    "E-ASSETS-180",
+    "E-ASSETS-175"
+   ],
+   "line_starts": "1. Stub = 9,000 × 15 / 30 = 4,500.00, dated 15 June (E-ASSETS-180, E-ASSETS-175)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 4: scrap and sale during the schedule",
+   "changed": [
+    "E-ASSETS-104"
+   ],
+   "line_starts": "2. Accumulated = 45,145.16; carrying value = 74,854.84; gross = 120,000 (E-ASSETS-104)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 4: scrap and sale during the schedule",
+   "changed": [
+    "E-ASSETS-103"
+   ],
+   "line_starts": "3. Scrap journal (E-ASSETS-103): Cr fixed asset 120,000.00; Dr accumulated depreciation 45,145.16; Dr disposal"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 4: scrap and sale during the schedule",
+   "changed": [
+    "E-ASSETS-103",
+    "E-ASSETS-058"
+   ],
+   "line_starts": "4. A sale for 80,000 gives a gain of 5,145.16: Cr fixed asset 120,000.00; Dr accumulated 45,145.16; Cr disposa"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 5: value adjustment",
+   "changed": [
+    "E-ASSETS-250",
+    "E-ASSETS-251",
+    "E-ASSETS-253",
+    "E-ASSETS-255",
+    "E-ASSETS-252",
+    "E-ASSETS-163"
+   ],
+   "line_starts": "Take example 1 after row 5 and adjust on 31 May 2026 to 60,000. Current value = 79,354.84 (no unbooked row is "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 6: split",
+   "changed": [
+    "E-ASSETS-075",
+    "E-ASSETS-077",
+    "E-ASSETS-078"
+   ],
+   "line_starts": "Example 1 asset held as quantity 10, rows 1 to 5 booked; split 4. Factor 0.4 (E-ASSETS-075). New asset: net 48"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 7: shift rebalancing",
+   "changed": [
+    "E-ASSETS-190",
+    "E-ASSETS-240",
+    "E-ASSETS-241"
+   ],
+   "line_starts": "12 monthly rows, depreciable 108,000, no proration; shift factors Half 0.5, Single 1 (default), Double 1.5. Al"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-126"
+   ],
+   "line_starts": "Stock 10 × 150 = 1,500; a consumed asset of cost 50,000 with accumulated depreciation 20,000, value 30,000; se"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-130"
+   ],
+   "line_starts": "| Inventory | | 1,500 | (E-ASSETS-130) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-131"
+   ],
+   "line_starts": "| Consumed fixed asset | | 50,000 | (E-ASSETS-131) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-131"
+   ],
+   "line_starts": "| Its accumulated depreciation | 20,000 | | (E-ASSETS-131) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-132"
+   ],
+   "line_starts": "| Services expense | | 5,000 | (E-ASSETS-132) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-133"
+   ],
+   "line_starts": "| Target asset or work-in-progress account | 36,500 | | (E-ASSETS-133) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 8: capitalisation",
+   "changed": [
+    "E-ASSETS-116"
+   ],
+   "line_starts": "Grouped stock rate: two rows of 5 of one item and warehouse, rate 100 for 5 and 110 for 10. Row 1 = 100; row 2"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 9: capitalised repair",
+   "changed": [
+    "E-ASSETS-223",
+    "E-ASSETS-228",
+    "E-ASSETS-226",
+    "E-ASSETS-232",
+    "E-ASSETS-230",
+    "E-ASSETS-231"
+   ],
+   "line_starts": "Spares 2 units at valuation 1,500 = 3,000; allocated service invoice 5,000; total 8,000 (E-ASSETS-223, E-ASSET"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 10: timesheet and billing",
+   "changed": [
+    "E-PROJECTS-286",
+    "E-PROJECTS-287"
+   ],
+   "line_starts": "- Hours 3.5 and 2 (E-PROJECTS-286); billing hours 3.5 and 0 (E-PROJECTS-287)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 10: timesheet and billing",
+   "changed": [
+    "E-PROJECTS-306"
+   ],
+   "line_starts": "- Row A billing 350 (base 28,000), costing 140 (base 11,200). Row B costing 80 (base 6,400) (E-PROJECTS-306, E"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 10: timesheet and billing",
+   "changed": [
+    "E-PROJECTS-288"
+   ],
+   "line_starts": "- Header: hours 5.5; billable hours 3.5; billable 350; costing 220 (E-PROJECTS-288)."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 10: timesheet and billing",
+   "changed": [
+    "E-PROJECTS-312",
+    "E-PROJECTS-290"
+   ],
+   "line_starts": "- Invoice rate = (350 − 0) / (3.5 − 0) = 100 (E-PROJECTS-312). After row A is invoiced, billed 350, percent bi"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 11: percent complete",
+   "changed": [
+    "E-PROJECTS-164",
+    "E-PROJECTS-165"
+   ],
+   "line_starts": "Three tasks: A Completed weight 2; B progress 50 weight 3; C progress 0 weight 5. Task Completion: 1 / 3 = 33."
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 12: costing headline",
+   "changed": [
+    "E-PROJECTS-133"
+   ],
+   "line_starts": "Estimate 500,000; contract 400,000; cost 240,000; billed 300,000; 40 percent complete; status Open. Used 48.0;"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 13: budget status",
+   "changed": [
+    "E-PROJECTS-113",
+    "E-PROJECTS-115",
+    "E-PROJECTS-116",
+    "E-PROJECTS-118"
+   ],
+   "line_starts": "Annual 100,000; expense and purchase order checked with annual Stop and monthly Ignore; distribution to date 5"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Example 14: dates",
+   "changed": [
+    "E-PROJECTS-155",
+    "E-PROJECTS-260",
+    "E-PROJECTS-304"
+   ],
+   "line_starts": "Template task offset 2, duration 3, project start Friday 1 January 2027, Sunday 3 January a holiday: start 4 J"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-001"
+   ],
+   "line_starts": "| Rounding method (`rounding_method`) | legacy banker's (fallback), modern banker's, commercial | all rounding"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-052",
+    "E-ASSETS-053"
+   ],
+   "line_starts": "| Float precision (`float_precision`) | number; 2 for rate calculation when unset | derived rates | (E-ASSETS-"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-079",
+    "E-ASSETS-248"
+   ],
+   "line_starts": "| Automatic depreciation booking (`book_asset_depreciation_entry_automatically`) | on (default) or off | daily"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-091"
+   ],
+   "line_starts": "| Failure mail role (`role_to_notify_on_depreciation_failure`) | role | failure recipients | (E-ASSETS-091) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-178",
+    "E-ASSETS-189"
+   ],
+   "line_starts": "| Total days method (`calculate_depr_using_total_days`) | off (default) | daily divisor | (E-ASSETS-178, E-ASS"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-082"
+   ],
+   "line_starts": "| Frozen date and exempt role (`accounts_frozen_till_date`, `role_allowed_for_frozen_entries`) | date, role | "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-046",
+    "E-ASSETS-268"
+   ],
+   "line_starts": "| Default finance book (`default_finance_book`) | book | header value and report | (E-ASSETS-046, E-ASSETS-268"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-015",
+    "E-ASSETS-083",
+    "E-ASSETS-106"
+   ],
+   "line_starts": "| Depreciation cost center, series (`depreciation_cost_center`) | | journals, assets without cost center | (E-"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-066",
+    "E-ASSETS-105",
+    "E-ASSETS-106",
+    "E-ASSETS-231"
+   ],
+   "line_starts": "| Company disposal, depreciation, expense accounts | | posting fallbacks | (E-ASSETS-066, E-ASSETS-105, E-ASSE"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-010",
+    "E-ASSETS-055",
+    "E-ASSETS-129",
+    "E-ASSETS-152"
+   ],
+   "line_starts": "| Category work in progress (`enable_cwip_accounting`) | on or off | purchase checks, target account, delayed "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-105",
+    "E-ASSETS-148"
+   ],
+   "line_starts": "| Category non-depreciable | on or off | no depreciation accounts; blocked while assets depreciate | (E-ASSETS"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-098",
+    "E-ASSETS-193"
+   ],
+   "line_starts": "| Tax book flag (`for_income_tax`) [India] | on or off | tax calculation and restore cancellation | (E-ASSETS-"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-ASSETS-086",
+    "E-ASSETS-095",
+    "E-ASSETS-100"
+   ],
+   "line_starts": "| Workflow on journals | present or not | journals left as drafts | (E-ASSETS-086, E-ASSETS-095, E-ASSETS-100)"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-PROJECTS-163",
+    "E-PROJECTS-164"
+   ],
+   "line_starts": "| Project progress method (`percent_complete_method`) | Manual, Task Completion (default), Task Progress, Task"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-PROJECTS-155",
+    "E-PROJECTS-182",
+    "E-PROJECTS-195"
+   ],
+   "line_starts": "| Project holiday list; company default holiday list | list | task dates, reminder suppression | (E-PROJECTS-1"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-PROJECTS-187"
+   ],
+   "line_starts": "| Sales update frequency (`sales_update_frequency`) | each transaction, monthly, other | daily project refresh"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-PROJECTS-196"
+   ],
+   "line_starts": "| Purchase update frequency (`project_update_frequency`) | each transaction or other | immediate purchase cost"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Settings",
+   "changed": [
+    "E-PROJECTS-328"
+   ],
+   "line_starts": "| Report include drafts (`include_draft_timesheets`) | off or on | billing summary | (E-PROJECTS-328) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-034",
+    "E-ASSETS-092",
+    "E-ASSETS-096",
+    "E-ASSETS-074",
+    "E-ASSETS-113",
+    "E-ASSETS-224",
+    "E-ASSETS-252"
+   ],
+   "line_starts": "| Atomicity | Architecture-neutral requirement: asset submit, scrap, restore, split, capitalisation, repair su"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-056",
+    "E-ASSETS-080"
+   ],
+   "line_starts": "| Isolation of batches | Architecture-neutral requirement: depreciation per schedule and delayed posting per a"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-050",
+    "E-ASSETS-055",
+    "E-ASSETS-086",
+    "E-ASSETS-100"
+   ],
+   "line_starts": "| Idempotency | Architecture-neutral requirement: a retried or repeated job must not book a row, capitalise an"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-212",
+    "E-ASSETS-093",
+    "E-ASSETS-246",
+    "E-ASSETS-113"
+   ],
+   "line_starts": "| Ordering | Architecture-neutral requirement: movements apply in timestamp order; disposal and adjustment mus"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-215",
+    "E-ASSETS-043",
+    "E-ASSETS-031",
+    "E-PROJECTS-169"
+   ],
+   "line_starts": "| Derived state | Architecture-neutral requirement: location, custodian, status, booked counts and project tot"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-135",
+    "E-PROJECTS-197"
+   ],
+   "line_starts": "| Back-dating | Architecture-neutral requirement: a stock repost must update capitalisation totals (or refuse "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-006",
+    "E-ASSETS-237",
+    "E-ASSETS-222",
+    "E-PROJECTS-196",
+    "E-PROJECTS-197"
+   ],
+   "line_starts": "| Concurrency | Architecture-neutral requirement: serialise purchase quantity allocation, repair expense alloc"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-163",
+    "E-ASSETS-169",
+    "E-ASSETS-243"
+   ],
+   "line_starts": "| Versioning | Architecture-neutral requirement: active schedules are immutable and replaced; booked rows surv"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "E-ASSETS-109",
+    "E-ASSETS-163",
+    "E-ASSETS-255"
+   ],
+   "line_starts": "| Audit trail | Architecture-neutral requirement: every asset event keeps user and time; schedule replacements"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-193"
+   ],
+   "line_starts": "| Income tax unit | each asset has its own tax book schedule (E-ASSETS-193) | blocks of assets at prescribed w"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-193",
+    "E-ASSETS-194"
+   ],
+   "line_starts": "| Half rate | halved when used at most 180 days in the first year (E-ASSETS-193, E-ASSETS-194) | limited to ha"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-065"
+   ],
+   "line_starts": "| Tax rates | rate is entered on the category or asset (E-ASSETS-065) | buildings 5, 10, 40; furniture 10; pla"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-174"
+   ],
+   "line_starts": "| Start of depreciation | first period prorated from availability (E-ASSETS-174) | begins when available for u"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-003",
+    "E-ASSETS-126",
+    "E-ASSETS-226"
+   ],
+   "line_starts": "| Cost of an asset | net purchase plus additional cost, capitalisation, repair (E-ASSETS-003, E-ASSETS-126, E-"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-103"
+   ],
+   "line_starts": "| Disposal | gain or loss = proceeds less carrying value (E-ASSETS-103) | same comparison under AS 10 (claim 0"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-ASSETS-050",
+    "E-ASSETS-129"
+   ],
+   "line_starts": "| Capital work in progress | account postings (E-ASSETS-050, E-ASSETS-129) | Schedule III shows it with ageing"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "India",
+   "changed": [
+    "E-PROJECTS-171"
+   ],
+   "line_starts": "| Construction and service projects | project module has billing and cost totals but no revenue recognition (E"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-095",
+    "E-ASSETS-103"
+   ],
+   "line_starts": "| Scrap passes the date where sale proceeds are expected, which converts to zero | correct only by accident | "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-112"
+   ],
+   "line_starts": "| Capitalisation's inventory dimension check skips stock rows | mandatory dimensions can be missed | (E-ASSETS"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-161"
+   ],
+   "line_starts": "| A draft schedule helper passes arguments in an order its target does not expect | broken or dead code | (E-A"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-053",
+    "E-ASSETS-188",
+    "E-ASSETS-108"
+   ],
+   "line_starts": "| Rate and straight line formulas have no zero guard; preview has no empty guard | crashes | (E-ASSETS-053, E-"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-006",
+    "E-ASSETS-236",
+    "E-ASSETS-237"
+   ],
+   "line_starts": "| No lock on purchase quantity ceiling or invoice allocation | over-allocation | (E-ASSETS-006, E-ASSETS-236, "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-005"
+   ],
+   "line_starts": "| Cancelled purchase documents pass the linked-draft test | asset can rest on a cancelled purchase | (E-ASSETS"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-009"
+   ],
+   "line_starts": "| Composite may have zero amount and negative amounts are not rejected | negative cost | (E-ASSETS-009) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-221",
+    "E-ASSETS-236"
+   ],
+   "line_starts": "| Invoice allocation has no positive check; available amount not clamped | negative allocation | (E-ASSETS-221"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-219"
+   ],
+   "line_starts": "| Same-day negative downtime is stored | wrong data | (E-ASSETS-219) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-078"
+   ],
+   "line_starts": "| Split rewrites posted journal lines and reposts | breaks an immutable ledger | (E-ASSETS-078) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-048",
+    "E-ASSETS-051"
+   ],
+   "line_starts": "| Posting eligibility searches ledger rows including cancelled ones | a cancelled posting can suppress or allo"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-044",
+    "E-ASSETS-239"
+   ],
+   "line_starts": "| Status and header value use the default or first book; unmatched shift book uses the last row | arbitrary bo"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-042"
+   ],
+   "line_starts": "| A supplied status is stored unchecked | status can contradict data | (E-ASSETS-042) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-256",
+    "E-ASSETS-138"
+   ],
+   "line_starts": "| Dimension projection has no document permission check; a lookup ignores its company argument | information e"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-063"
+   ],
+   "line_starts": "| Immediate transfer commits explicitly | breaks the caller's transaction | (E-ASSETS-063) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-ASSETS-267"
+   ],
+   "line_starts": "| Register status filter matches substrings of \"In Location\" | fragile | (E-ASSETS-267) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-143"
+   ],
+   "line_starts": "| Purchase cost subtracts capitalised landed cost before the goods are consumed | understated or negative cost"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-171",
+    "E-PROJECTS-210"
+   ],
+   "line_starts": "| Stored margin excludes expense claims; costing view includes them | two margins for one project | (E-PROJECT"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-322",
+    "E-PROJECTS-324"
+   ],
+   "line_starts": "| Project summary counts and stock tracking report ignore permissions | exposure | (E-PROJECTS-322, E-PROJECTS"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-258",
+    "E-PROJECTS-194"
+   ],
+   "line_starts": "| Cycle check expands only 15 entries each way; a cycle then breaks bulk status ordering | cycles accepted | ("
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-227",
+    "E-PROJECTS-228"
+   ],
+   "line_starts": "| Reminder mail stops on any holiday record today and ignores status and frequency | wrong recipients or silen"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-311"
+   ],
+   "line_starts": "| Billable figures read an amount the query does not return | wrong amount | (E-PROJECTS-311) |"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "E-PROJECTS-287"
+   ],
+   "line_starts": "| Browser resets billing hours to worked hours on any hours change, losing a manual reduction; the server rule"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-088",
+    "E-ASSETS-089"
+   ],
+   "line_starts": "1. When the depreciation expense account has root type Income, the posting swaps sides (E-ASSETS-088), but wri"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-182",
+    "E-ASSETS-170"
+   ],
+   "line_starts": "2. The date of the last prorated row: one rule says the posting date moves by the used days minus one and its "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-074",
+    "E-ASSETS-034"
+   ],
+   "line_starts": "3. Whether a split copy keeps the booked flag, so that submitting it neither posts capital entries again nor c"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-058"
+   ],
+   "line_starts": "4. Further defaults added by the sales invoice to a sale draft, and the sale posting itself, are outside these"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-112",
+    "E-ASSETS-143",
+    "E-ASSETS-263"
+   ],
+   "line_starts": "5. Inherited time and bundle restrictions on capitalisation, stock valuation on equal timestamps, and fields d"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-PROJECTS-151",
+    "E-PROJECTS-234"
+   ],
+   "line_starts": "6. The exact comparison of the project and task from/to date check lives in the framework (E-PROJECTS-151, E-P"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-PROJECTS-306"
+   ],
+   "line_starts": "8. Rounding: server time-log base amounts are rounded to field precision, the browser computes unrounded (E-PR"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-PROJECTS-115",
+    "E-PROJECTS-101"
+   ],
+   "line_starts": "9. The order-stage budget check compares ordered amounts, which the account view limits to the current fiscal "
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-247"
+   ],
+   "line_starts": "10. A value adjustment is blocked from cancellation only by a split created after it was last modified (E-ASSE"
+  },
+  {
+   "file": "assets-projects-5.md",
+   "section": "Open questions",
+   "changed": [
+    "E-ASSETS-098",
+    "E-ASSETS-193"
+   ],
+   "line_starts": "11. Under the India override, tax-book cancellation on restore has no upper date and reads the fiscal year wit"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-445"
+   ],
+   "line_starts": "| Staffing plan and row | Hiring budget for a period by designation | Staffing Plan, Staffing Plan Detail (H-R"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-424",
+    "H-RECRUIT-PERF-433"
+   ],
+   "line_starts": "| Opening and template | A vacancy, optionally public | Job Opening, Job Opening Template (H-RECRUIT-PERF-424,"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-331"
+   ],
+   "line_starts": "| Referral | Employee recommends a candidate | Employee Referral (H-RECRUIT-PERF-331) |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-358"
+   ],
+   "line_starts": "| Interview, type, feedback | Scheduled interview and verdicts | Interview, Interview Type, Interview Feedback"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-305"
+   ],
+   "line_starts": "| Appraisal cycle, template, appraisal | Review period and reviews | Appraisal Cycle, Appraisal Template, Appr"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-453",
+    "H-RECRUIT-PERF-456",
+    "H-RECRUIT-PERF-458"
+   ],
+   "line_starts": "| Training event, feedback, result | Sessions and outcomes | Training Event, Training Feedback, Training Resul"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Concepts and records",
+   "changed": [
+    "H-RECRUIT-PERF-442"
+   ],
+   "line_starts": "| Notification | Mobile message | PWA Notification (H-RECRUIT-PERF-442) |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-430"
+   ],
+   "line_starts": "| Requisition | Pending, Open and Approved, Rejected, Filled, On Hold, Cancelled | Set by users; closing a lin"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-432"
+   ],
+   "line_starts": "| Opening | Open, Closed | User or daily close after closing date (H-RECRUIT-PERF-425, H-RECRUIT-PERF-432) |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-405"
+   ],
+   "line_starts": "| Applicant | Open, Replied, Shortlisted, Rejected, Hold, Accepted | Actions, interview outcome on request, of"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-335",
+    "H-RECRUIT-PERF-389"
+   ],
+   "line_starts": "| Referral | Pending, In Process, Accepted, Rejected, Cancelled | Applicant creation and status copy (H-RECRUI"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-310"
+   ],
+   "line_starts": "| Appraisal cycle | Not Started, In Progress, Completed | Started, completed with no draft appraisals, reopene"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-460"
+   ],
+   "line_starts": "| Training event | Scheduled, Completed, Cancelled | A submitted result completes it (H-RECRUIT-PERF-460) |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Lifecycles",
+   "changed": [
+    "H-RECRUIT-PERF-455",
+    "H-RECRUIT-PERF-457"
+   ],
+   "line_starts": "| Training attendee | Open, Invited, Completed, Feedback Submitted | Event status and feedback (H-RECRUIT-PERF"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Appraisal (H-RECRUIT-PERF-293 to H-RECRUIT-PERF-299) [single pass]",
+   "changed": [
+    "H-RECRUIT-PERF-293",
+    "H-RECRUIT-PERF-299"
+   ],
+   "line_starts": "### Appraisal (H-RECRUIT-PERF-293 to H-RECRUIT-PERF-299) [single pass]"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Appraisal (H-RECRUIT-PERF-293 to H-RECRUIT-PERF-299) [single pass]",
+   "changed": [
+    "H-RECRUIT-PERF-295",
+    "H-RECRUIT-PERF-297",
+    "H-RECRUIT-PERF-299"
+   ],
+   "line_starts": "Example (H-RECRUIT-PERF-294, H-RECRUIT-PERF-295, H-RECRUIT-PERF-296, H-RECRUIT-PERF-297, H-RECRUIT-PERF-299, H"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Offer base solver (H-RECRUIT-PERF-416, H-RECRUIT-PERF-417) [single pass]",
+   "changed": [
+    "H-RECRUIT-PERF-416"
+   ],
+   "line_starts": "### Offer base solver (H-RECRUIT-PERF-416, H-RECRUIT-PERF-417) [single pass]"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Settings",
+   "changed": [
+    "H-RECRUIT-PERF-370"
+   ],
+   "line_starts": "| send_interview_reminder, remind_before, interview_reminder_template | Pre-interview mail | off; 00:15:00 dec"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Settings",
+   "changed": [
+    "H-RECRUIT-PERF-371"
+   ],
+   "line_starts": "| send_interview_feedback_reminder | Daily feedback reminder | off | H-RECRUIT-PERF-371, H-RECRUIT-PERF-069 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Settings",
+   "changed": [
+    "H-RECRUIT-PERF-353"
+   ],
+   "line_starts": "| emp_created_by | Employee naming | Naming Series | H-RECRUIT-PERF-353, H-RECRUIT-PERF-067 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Settings",
+   "changed": [
+    "H-RECRUIT-PERF-278"
+   ],
+   "line_starts": "| retirement_age | Printed in letters, capped at 100 | none | H-RECRUIT-PERF-278, H-RECRUIT-PERF-354 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Settings",
+   "changed": [
+    "H-RECRUIT-PERF-297"
+   ],
+   "line_starts": "| kra_evaluation_method, calculate_final_score_based_on_formula | Scoring method | per cycle | H-RECRUIT-PERF-"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Settings",
+   "changed": [
+    "H-RECRUIT-PERF-387"
+   ],
+   "line_starts": "| publish, prevent_duplicate_applicant | Public opening behaviour | per opening | H-RECRUIT-PERF-270, H-RECRUI"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "H-RECRUIT-PERF-446",
+    "H-RECRUIT-PERF-459"
+   ],
+   "line_starts": "- Architecture-neutral requirement: uniqueness and limit checks (appraisal, offer, feedback, result, staffing "
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "H-RECRUIT-PERF-300",
+    "H-RECRUIT-PERF-344"
+   ],
+   "line_starts": "- Architecture-neutral requirement: roll-ups (goal to parent to appraisal, feedback to appraisal and interview"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "H-RECRUIT-PERF-362",
+    "H-RECRUIT-PERF-389",
+    "H-RECRUIT-PERF-436",
+    "H-RECRUIT-PERF-455"
+   ],
+   "line_starts": "- Status changes written directly in the source must be explicit audited transitions. (H-RECRUIT-PERF-362, H-R"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Architecture-neutral requirements",
+   "changed": [
+    "H-RECRUIT-PERF-269"
+   ],
+   "line_starts": "- One-time flags must be per request, not shared process state. (H-RECRUIT-PERF-269)"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-404"
+   ],
+   "line_starts": "| Vacancy check counts offers of every status; plan picked in no defined order | Wrong refusals | H-RECRUIT-PE"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-300",
+    "H-RECRUIT-PERF-344"
+   ],
+   "line_starts": "| Goal roll-up writes submitted appraisals | Alters finalised review | H-RECRUIT-PERF-300, H-RECRUIT-PERF-344 "
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-295",
+    "H-RECRUIT-PERF-293"
+   ],
+   "line_starts": "| Feedback fixes 5 stars while self rating reads the field; browser limit 5 | Scales disagree | H-RECRUIT-PERF"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-331"
+   ],
+   "line_starts": "| Referral save resets status to Pending | Loses state | H-RECRUIT-PERF-331 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-335"
+   ],
+   "line_starts": "| Referral-to-applicant checks no status or earlier applicant | Duplicates | H-RECRUIT-PERF-335 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-382"
+   ],
+   "line_starts": "| Interview Round callable without such a record; no permission check | Dead and unsafe | H-RECRUIT-PERF-382 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-269"
+   ],
+   "line_starts": "| Frequency-warning flag is shared in one process; setter has no permission check | Unreliable | H-RECRUIT-PER"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-309"
+   ],
+   "line_starts": "| Appraisal creation stops midway on any other error | Partial batch | H-RECRUIT-PERF-309 |"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Do not copy without a decision",
+   "changed": [
+    "H-RECRUIT-PERF-455",
+    "H-RECRUIT-PERF-457"
+   ],
+   "line_starts": "| Attendee statuses overwritten on feedback cancel and reschedule | Loses history | H-RECRUIT-PERF-455, H-RECR"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Open questions",
+   "changed": [
+    "H-RECRUIT-PERF-297"
+   ],
+   "line_starts": "2. What should a ticked formula with an empty formula do? (H-RECRUIT-PERF-297)"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Open questions",
+   "changed": [
+    "H-RECRUIT-PERF-274"
+   ],
+   "line_starts": "3. Which date does the letter's shift lookup use when the appointment date is empty? (H-RECRUIT-PERF-274)"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Open questions",
+   "changed": [
+    "H-RECRUIT-PERF-335"
+   ],
+   "line_starts": "4. Can saving an applicant fail when a referral status is not an applicant status? (H-RECRUIT-PERF-335)"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Open questions",
+   "changed": [
+    "H-RECRUIT-PERF-370"
+   ],
+   "line_starts": "5. Reminder time default is 00:15:00 in settings but 01:00:00 in the job fallback; which applies? (H-RECRUIT-P"
+  },
+  {
+   "file": "hr-4.md",
+   "section": "Not covered in this part",
+   "changed": [
+    "H-RECRUIT-PERF-265",
+    "H-RECRUIT-PERF-375",
+    "H-RECRUIT-PERF-391"
+   ],
+   "line_starts": "Form presentation only (list colours, previews, email wording, calendar views, pay recalculation triggers) amo"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "5.11 Subcontract order cost and process loss",
+   "changed": [
+    "E-SUBCON-166",
+    "E-SUBCON-167"
+   ],
+   "line_starts": "Line 10 units. BOM for 1 unit: materials 2 x 30 and 1 x 15, so material cost per unit 75. Service base amount "
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "5.11 Subcontract order cost and process loss",
+   "changed": [
+    "E-SUBCON-189"
+   ],
+   "line_starts": "Whole-unit loss at 3%: first receipt 50 gives round(1.5) = 2 under legacy banker's at zero precision (nearest "
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "6. Settings",
+   "changed": [
+    "E-SUBCON-247"
+   ],
+   "line_starts": "| Corrective cost in finished valuation | off (default) | adds corrective cost (E-STK-ENTRY-154, E-SUBCON-247)"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "6. Settings",
+   "changed": [
+    "E-SUBCON-281"
+   ],
+   "line_starts": "| Auto create service receipt | on / off | purchase receipt from subcontract receipt (E-SUBCON-281) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "7. Architecture-neutral requirements",
+   "changed": [
+    "E-SUBCON-204"
+   ],
+   "line_starts": "- Atomicity: a submit or cancel must apply completely or not at all. Several checks run after writes and rely "
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "7. Architecture-neutral requirements",
+   "changed": [
+    "E-SUBCON-189"
+   ],
+   "line_starts": "- Idempotency and partial processing: cumulative figures (disassembly shares, by-product quantities, process l"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "E-STK-REST-070"
+   ],
+   "line_starts": "| Capacity occupancy divides by the capacity without a zero guard, and rules are read without a permission che"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "E-SUBCON-290"
+   ],
+   "line_starts": "| A purchase receipt built from orders can receive negative lines | (E-SUBCON-290) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "E-SUBCON-172"
+   ],
+   "line_starts": "| Recomputing a status can silently leave Closed | (E-SUBCON-132, E-SUBCON-172) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "E-SUBCON-131"
+   ],
+   "line_starts": "| Some progress percentages have no zero guard | (E-SUBCON-131) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "10. Do not copy without a decision",
+   "changed": [
+    "E-SUBCON-277"
+   ],
+   "line_starts": "| A warehouse without an inventory account silently skips finished goods postings | (E-SUBCON-277) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "11. Open questions",
+   "changed": [
+    "E-SUBCON-262"
+   ],
+   "line_starts": "| Exact ledger filters for the return rate of a by-product | (E-SUBCON-262) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "11. Open questions",
+   "changed": [
+    "E-SUBCON-290"
+   ],
+   "line_starts": "| Outcome for receipt rows without a purchase order when building the service receipt | (E-SUBCON-290) |"
+  },
+  {
+   "file": "inventory-documents-4.md",
+   "section": "11. Open questions",
+   "changed": [
+    "E-SUBCON-135"
+   ],
+   "line_starts": "| A production line with no customer material requirement has nothing to take the minimum of | (E-SUBCON-135) "
+  }
+ ]
+}

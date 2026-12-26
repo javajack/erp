@@ -7,7 +7,7 @@ sidebar:
 
 <!-- parts:start -->
 :::note[This specification has 3 parts]
-1. [Trade cycles: order documents, fulfilment, billing status and returns](/domain-specs/trade-cycles/): 100 requirements, TRD-R-001 to TRD-R-100
+1. [Trade cycles: order documents, fulfilment, billing status and returns](/domain-specs/trade-cycles/): 105 requirements, TRD-R-001 to TRD-R-100
 2. [Trade cycles: order documents, fulfilment, billing status and returns (part 2)](/domain-specs/trade-cycles-2/): 51 requirements, TRD-R-101 to TRD-R-151
 3. [Trade cycles (part 3: further requirements for buying, selling, returns and status tracking controllers)](/domain-specs/trade-cycles-3/): 136 requirements, TRD-R-201 to TRD-R-336
 
@@ -26,7 +26,7 @@ The specification has two parts. Requirement ids are unique across them.
 | 1 (this page) | trade-cycles.md | Quotations, orders, sourcing, fulfilment, billing status, limits, returns, drop shipment, holds and credit | TRD-R-001 onwards |
 | 2 | trade-cycles-2.md | Item prices, pricing rules, promotions, coupons, loyalty, shipping charges, tax templates and tax rules, tax withholding | TRD-R-101 onwards |
 
-How to read the citations: ids in round brackets are rule records in the knowledge base. The tag [single pass] marks a requirement that rests only on packages that were read once and not re-read line by line (sales orders, other selling documents and buying). The tag [India] marks an India-specific item. "Architecture-neutral requirement" marks an ordering, atomicity or concurrency property.
+How to read the citations: ids in round brackets are rule records in the knowledge base. All five rule packages behind this page have been re-read line by line against the code. The tag [India] marks an India-specific item. "Architecture-neutral requirement" marks an ordering, atomicity or concurrency property.
 
 Not covered here: customer and supplier master maintenance except holds, credit limits and the checks an order makes on them; serial and batch allocation and valuation; budget checking; payment schedules, advances and journals; manufacturing, subcontracting production, projects and maintenance beyond the point where an order creates their documents; selling and buying reports except where a rule changes a document; browser-only form behaviour.
 
@@ -151,7 +151,7 @@ stateDiagram-v2
   ToReceiveAndBill --> Cancelled
 ~~~
 
-| Priority | Status | Condition (E-CTL-TRADE-240, E-BUY-027) |
+| Priority | Status | Condition; a requested state, when given, is applied first (E-CTL-TRADE-240, E-BUY-027) |
 |---|---|---|
 | 1 | Closed | Stored status Closed and not cancelled |
 | 2 | On Hold | Stored status On Hold |
@@ -162,7 +162,7 @@ stateDiagram-v2
 | 7 | To Receive and Bill | Received below 100 and billed below 100 |
 | 8 | To Receive | Received below 100 and billed exactly 100 |
 | 9 | To Bill | Received at least 100 and billed below 100 |
-| 10 | Draft | Nothing above matched, which includes billing above 100 |
+| 10 | Draft | Nothing above matched, which includes billing above 100 without an initiated advance |
 
 ### 3.4 Delivery note, goods receipt, supplier quotation, material request
 
@@ -250,7 +250,7 @@ The system must create an unsaved order from a submitted quotation with, per row
 - Only rows with unordered quantity are taken, plus zero-quantity unit-price rows not already on the target. Taxes are copied from the quotation and taxes and totals are recalculated on the unsaved order. (E-SELL-ORDER-313, E-SELL-ORDER-314, E-SELL-ORDER-315)
 
 ### TRD-R-016 Customer creation during conversion
-When the quotation party is a lead or prospect without a customer, conversion must create the customer and report missing mandatory fields. [single pass] (E-SELL-ORDER-318, E-SELL-ORDER-319, E-SELL-ORDER-320)
+When the quotation party is a lead or prospect without a customer, conversion must create the customer and report missing mandatory fields. (E-SELL-ORDER-318, E-SELL-ORDER-319, E-SELL-ORDER-320)
 
 ### TRD-R-017 Invoice directly from a quotation
 A submitted quotation that is not Lost and not expired (unless the setting of TRD-R-015 allows expired ones) may be turned into an unsaved sales invoice with all non-alternative rows at full quoted quantity. Already ordered or invoiced quantities are not subtracted (see section 10). (E-SELL-ORDER-312, E-SELL-ORDER-317)
@@ -263,10 +263,10 @@ The period of the lost quotations report must follow the calendar, not the fisca
 ### 4.3 Sales orders
 
 ### TRD-R-018 Order dates
-For an order of type Sales that ships goods, the header delivery date is set to the latest row date, rows without a date inherit it, no row date may precede the order date (same day allowed), and an order with no delivery date is refused. When a customer purchase order date is given and delivery is not skipped, no expected delivery date may precede it. Both checks also run on changes after submission. [single pass] (E-SELL-ORDER-334, E-SELL-ORDER-339, E-SELL-ORDER-378)
+For an order of type Sales that ships goods, the header delivery date is set to the latest row date, rows without a date inherit it, no row date may precede the order date (same day allowed), and an order with no delivery date is refused. When a customer purchase order date is given and delivery is not skipped, no expected delivery date may precede it. Both checks also run on changes after submission. (E-SELL-ORDER-334, E-SELL-ORDER-339, E-SELL-ORDER-378)
 
 ### TRD-R-019 Customer purchase order number
-The system must refuse, or only warn when several orders per customer purchase order are allowed, a second draft or submitted order of the same customer with the same purchase order number. Orders that skip delivery are not checked and cancelled orders are ignored. [single pass] (E-SELL-ORDER-335)
+The system must refuse, or only warn when several orders per customer purchase order are allowed, a second draft or submitted order of the same customer with the same purchase order number. Orders that skip delivery are not checked and cancelled orders are ignored. (E-SELL-ORDER-335)
 
 ### TRD-R-020 Order validation
 An order must refuse: a header project of another customer; a stock row (or bundle with a stock component) without source warehouse unless the supplier ships it; a drop-ship row without a supplier; fractional quantities in whole-number units. A row taken from a quotation must keep company, item, unit and conversion factor. A mismatch of order type with the quotation warns. (E-SELL-ORDER-328, E-SELL-ORDER-337, E-SELL-ORDER-338, E-SELL-ORDER-340, E-SELL-ORDER-341, E-SELL-ORDER-346)
@@ -286,7 +286,7 @@ Submission must, atomically and in this order, update quotation ordered quantiti
 - The order's customer must pass the inter-company party check. On cancellation the link on a cancelled counterpart is blanked and a purchase order still pointing at this order is re-pointed to another submitted order with the same reference, or blanked when there is none; the cancelled order keeps its own reference for an amendment. (E-SELL-ORDER-350)
 
 ### TRD-R-025 Coupon use
-An order coupon must be inside its validity dates, not used up and, for a gift card, belong to the order customer. Submission adds one use and is refused at the maximum; cancellation subtracts one, never below zero. The coupon rules are in part 2. [single pass] (E-SELL-ORDER-348, E-SELL-ORDER-349)
+An order coupon must be inside its validity dates, not used up and, for a gift card, belong to the order customer. Submission adds one use and is refused at the maximum; cancellation subtracts one, never below zero. The coupon rules are in part 2. (E-SELL-ORDER-348, E-SELL-ORDER-349)
 
 ### TRD-R-026 Cancelling a sales order
 A Closed order must be reopened first. Cancellation must be refused while a draft sales invoice refers to the order. It reverses quotation quantities, deletes delivery schedules, releases reserved quantity, cancels stock reservations, unlinks the inter-company order, returns the coupon use and updates projects, quotation status and blanket agreements. Cancelling the stock reservations requires write permission on the order, otherwise it is blocked. (E-SELL-ORDER-352, E-SELL-ORDER-353, E-SELL-ORDER-354, E-SELL-ORDER-355, E-SELL-ORDER-377)
@@ -299,7 +299,7 @@ With submit permission on a submitted order a user may set On Hold, Closed or Dr
 - A bulk close must attempt only orders whose delivered or billed percentage is below 100, and each bulk change must go through the same status change as a single one, with the same reserved-stock, blanket room and credit checks. (E-SELL-ORDER-450, E-SELL-ORDER-385)
 
 ### TRD-R-028 Changing items after submission
-Changing items of a submitted order must rerun selling validations (commission, purchase order, drop ship, supplier and delivery date checks, price floor, discount cap, duplicates), then credit limit and project totals, and recompute quotation quantities and overflow limits (a quantity above the quoted one is not refused; a cancelled quotation stops the change). The supplier of a row already purchased must not change. Items of a subcontracted order may be changed only while no submitted inward order refers to it. [single pass] (E-SELL-ORDER-326, E-SELL-ORDER-344, E-SELL-ORDER-363, E-SELL-ORDER-364, E-SELL-ORDER-269, E-CTL-TRADE-181, E-CTL-TRADE-183, E-CTL-TRADE-184, E-CTL-TRADE-207)
+Changing items of a submitted order must rerun selling validations (commission, purchase order, drop ship, supplier and delivery date checks, price floor, discount cap, duplicates), then credit limit and project totals, and recompute quotation quantities and overflow limits (a quantity above the quoted one is not refused; a cancelled quotation stops the change). The supplier of a row already purchased must not change. Items of a subcontracted order may be changed only while no submitted inward order refers to it. (E-SELL-ORDER-326, E-SELL-ORDER-344, E-SELL-ORDER-363, E-SELL-ORDER-364, E-SELL-ORDER-269, E-CTL-TRADE-181, E-CTL-TRADE-183, E-CTL-TRADE-184, E-CTL-TRADE-207)
 
 ### TRD-R-029 Reserved quantity on the order side
 After submit, cancel, status change or item change the system must recompute the reserved quantity of each affected stock item and warehouse (component rows for bundles, drop-ship rows excluded): sum over submitted orders that are not Closed or On Hold of stock quantity (component quantity for bundles) x max(ordered - delivered - returned, 0) / ordered, where, for a bundle component, ordered, delivered and returned are those of the parent order row, and returns are deducted only when the setting says returned units are not reserved again. (E-SELL-ORDER-362, E-CTL-TRADE-439)
@@ -318,10 +318,10 @@ The customer and item choices offered as filters of the payment terms status rep
 A customer on hold must block selling transactions while there is no release date or today is strictly before it; the release date itself is allowed. Quotations, consolidated documents and returns are not blocked. Clearing the hold clears the date. (E-SELL-ORDER-003, E-SELL-ORDER-273, E-CTL-TRADE-190)
 
 ### TRD-R-032 Supplier hold
-A supplier on hold must block a transaction when the hold type is All or matches the transaction, with no release date or today strictly before it. Purchase orders and invoices are blocked by the types All and Invoices; receipts, supplier quotations and requests for quotation by All; payments by All and Payments. A hold without type becomes All. [single pass] (E-BUY-254, E-BUY-255, E-BUY-224)
+A supplier on hold must block a transaction when the hold type is All or matches the transaction, with no release date or today strictly before it. Purchase orders and invoices are blocked by the types All and Invoices; receipts, supplier quotations and requests for quotation by All; payments by All and Payments. A hold without type becomes All. (E-BUY-254, E-BUY-255, E-BUY-224)
 
 ### TRD-R-033 Effective credit limit
-The limit must be the customer's limit for the company; if zero or missing the customer group's; if still zero the company default. The order-bypass flag is true when the customer row or a consulted group row sets it. One row per company is allowed. When the limits of an existing record change, every nonzero limit must be at least the current exposure for its company (equality is accepted). [single pass] (E-SELL-ORDER-042, E-SELL-ORDER-032, E-SELL-ORDER-033)
+The limit must be the customer's limit for the company; if zero or missing the customer group's; if still zero the company default. The order-bypass flag is true when the customer row or a consulted group row sets it. One row per company is allowed. When the limits of an existing record change, every nonzero limit must be at least the current exposure for its company (equality is accepted). (E-SELL-ORDER-042, E-SELL-ORDER-032, E-SELL-ORDER-033)
 
 ### TRD-R-034 Credit exposure
 Exposure = customer debit minus credit in the company ledger (not cancelled), plus the unbilled share of submitted, not Closed orders below 100 percent billed (base grand total x (100 - billed percentage) / 100), plus the unbilled and unreturned share of the lines with no order or invoice reference on submitted delivery notes (not Closed or Stopped, with a positive net total). When the customer bypasses the order check, the order term counts only delivered and unbilled value. (E-SELL-ORDER-043, E-SELL-ORDER-044, E-SELL-ORDER-045, E-SELL-ORDER-046, E-SELL-ORDER-047)
@@ -472,10 +472,10 @@ A supplier quotation may be created from a submitted request, or by the supplier
 - Creating from the request at the desk does not require the chosen supplier to be one invited, and choosing the same request twice adds its rows twice. (E-BUY-243)
 
 ### TRD-R-061 Supplier quotation validation and reply state
-The validity date must not precede the transaction date. On submit and cancel each referenced request's supplier row becomes Received only when every request item has at least one submitted quotation line from the supplier, otherwise Pending; quantities are ignored and a supplier not invited is refused. [single pass] (E-BUY-313, E-BUY-314, E-BUY-315, E-BUY-317, E-BUY-318, E-BUY-321)
+The validity date must not precede the transaction date. On submit and cancel each referenced request's supplier row becomes Received only when every request item has at least one submitted quotation line from the supplier, otherwise Pending; quantities are ignored and a supplier not invited is refused. (E-BUY-313, E-BUY-314, E-BUY-315, E-BUY-317, E-BUY-318, E-BUY-321)
 
 ### TRD-R-062 Supplier quotation progress and expiry
-Status follows section 3.4: ordered quantity (stock units) comes from submitted purchase order lines referencing the quotation line; a daily job expires submitted quotations past validity that are not Stopped and have no submitted order line. [single pass] (E-BUY-319, E-BUY-320, E-BUY-328, E-CTL-TRADE-238)
+Status follows section 3.4: ordered quantity (stock units) comes from submitted purchase order lines referencing the quotation line; a daily job expires submitted quotations past validity that are not Stopped and have no submitted order line. (E-BUY-319, E-BUY-320, E-BUY-328, E-CTL-TRADE-238)
 
 ### TRD-R-063 Ordering from a supplier quotation
 A purchase order may be drafted only from a submitted quotation whose derived status is not Expired (a partly or fully ordered or Stopped quotation does not derive as Expired), with remaining quantity per line (quantity less the stock quantity on submitted purchase orders divided by the line factor, floor zero), keeping material request and sales order links and filling missing schedule dates from the request. A selling quotation may also be drafted from a supplier quotation using its sale-enabled items. (E-BUY-021, E-BUY-323, E-BUY-324, E-BUY-325, E-BUY-327)
@@ -517,7 +517,7 @@ A purchase order must: run the shared buying validation; check supplier holds; r
 - Validation must also resolve the payable currency and check the inter-company pairing. (E-BUY-026, E-BUY-030)
 
 ### TRD-R-069 Minimum order quantity
-The summed stock quantity of each item across all rows must reach the item's minimum (compared after rounding, equality passes), else the order is refused. On a new order a warning is shown when the item has one stock increment, a non-zero minimum and a positive excess over it below that increment. [single pass] (E-BUY-036, E-BUY-037)
+The summed stock quantity of each item across all rows must reach the item's minimum (compared after rounding, equality passes), else the order is refused. On a new order a warning is shown when the item has one stock increment, a non-zero minimum and a positive excess over it below that increment. (E-BUY-036, E-BUY-037)
 
 ### TRD-R-070 References must agree with their sources
 Rows from a supplier quotation must match it on supplier, company, currency, project, item, unit and conversion factor; rows from a material request on company and project (and item unless subcontracted); returns skip unit checks. Ordering above a quotation quantity on a draft only warns. (E-BUY-034, E-BUY-046)
@@ -525,7 +525,7 @@ Rows from a supplier quotation must match it on supplier, company, currency, pro
 - The same warning is raised when items, quantities or unit factors of a submitted order are changed. (E-BUY-046)
 
 ### TRD-R-071 Blanket agreements on buying
-Linked rows must use a purchasing agreement of the same supplier and currency containing the item. Ordered quantity must not exceed contract quantity x (1 + allowance / 100) less previously ordered; the agreement is locked while checking and the order rate differing from the agreement rate only warns. A zero contract quantity sets no cap, and a row not ticked as against a blanket order has its agreement link and rate cleared. Closed or stopped orders count only received quantity. [single pass] (E-BUY-025, E-BUY-043, E-BUY-044, E-BUY-045, E-BUY-064)
+Linked rows must use a purchasing agreement of the same supplier and currency containing the item. Ordered quantity must not exceed contract quantity x (1 + allowance / 100) less previously ordered; the agreement is locked while checking and the order rate differing from the agreement rate only warns. A zero contract quantity sets no cap, and a row not ticked as against a blanket order has its agreement link and rate cleared. Closed or stopped orders count only received quantity. (E-BUY-025, E-BUY-043, E-BUY-044, E-BUY-045, E-BUY-064)
 
 ### TRD-R-072 Blanket agreements on both sides
 Submitted linked orders must update agreement ordered quantities by item under a lock taken in a fixed order, counting delivered or received quantity only for Stopped or Closed orders. Only a permitted, submitted agreement of matching type, party, company, item and currency may be chosen for a quotation or order. (E-CTL-TRADE-450, E-CTL-TRADE-461)
@@ -539,10 +539,10 @@ Submission must update source and planning quantities, recompute requested and o
 - Automatic creation is refused when nothing is left to subcontract, and saves the subcontracting order only if the user may create one. (E-BUY-066, E-BUY-088)
 
 ### TRD-R-074 Cancelling a purchase order
-Cancellation must reverse those quantities, clear supplier-delivered received quantities and the reciprocal inter-company links. A referenced material request on hold or closed refuses the cancellation. Ledger entries of other documents must not block it. [single pass] (E-BUY-053, E-BUY-054, E-BUY-060, E-BUY-065)
+Cancellation must reverse those quantities, clear supplier-delivered received quantities and the reciprocal inter-company links. A referenced material request on hold or closed refuses the cancellation. Ledger entries of other documents must not block it. (E-BUY-053, E-BUY-054, E-BUY-060, E-BUY-065)
 
 ### TRD-R-075 Material request progress and demand
-Purchase order submit and cancel must write ordered quantity on each referenced request and quotation row from all submitted order lines (stock units), then request percentage = 100 x sum(min(abs(ordered), abs(requested))) / sum(abs(requested)), 6 places, and request status. Requested bin quantity is the outstanding stock quantity of submitted, not Stopped requests (Material Issue balances are subtracted). [single pass] (E-BUY-020, E-BUY-054, E-BUY-055, E-BUY-061)
+Purchase order submit and cancel must write ordered quantity on each referenced request and quotation row from all submitted order lines (stock units), then request percentage = 100 x sum(min(abs(ordered), abs(requested))) / sum(abs(requested)), 6 places, and request status. Requested bin quantity is the outstanding stock quantity of submitted, not Stopped requests (Material Issue balances are subtracted). (E-BUY-020, E-BUY-054, E-BUY-055, E-BUY-061)
 
 ### TRD-R-076 Hold, close and reopen a purchase order
 Status changes need submit permission and a submitted order, and must be refused if the document changed since loading. The order form asks for a reason before holding and records it as a comment (the status action itself does not require one); closing closes linked new-flow subcontracting orders; leaving Closed rechecks blanket room; bulk close applies only to orders not yet fully received and billed. (E-BUY-073, E-BUY-074, E-BUY-075, E-BUY-076, E-BUY-100)
@@ -551,10 +551,10 @@ Status changes need submit permission and a submitted order, and must be refused
 - Bulk action needs write permission on purchase orders and submit permission on each one; it closes orders not Cancelled or Closed and reopens only Closed ones. A status change refreshes requested, ordered and old-flow reserved quantities; reopening does not reopen subcontracting orders. (E-BUY-074, E-BUY-075)
 
 ### TRD-R-077 Changing items of a submitted purchase order
-The last-purchase rate, progress quantities and limits (including minimum order quantity and budget) must be recalculated after an item change. A subcontracted new-flow order cannot be changed once a subcontracting order that is not cancelled (a draft counts) exists. [single pass] (E-BUY-012, E-BUY-050, E-BUY-067, E-CTL-ACC-257, E-CTL-ACC-258)
+The last-purchase rate, progress quantities and limits (including minimum order quantity and budget) must be recalculated after an item change. A subcontracted new-flow order cannot be changed once a subcontracting order that is not cancelled (a draft counts) exists. (E-BUY-012, E-BUY-050, E-BUY-067, E-CTL-ACC-257, E-CTL-ACC-258)
 
 ### TRD-R-078 Last purchase rate
-Unless disabled, after submit or cancel of a purchase order, receipt or invoice, and after an item change of a submitted purchase order (not returns, internal suppliers or free rows), the system must set each item's last purchase rate: from the newest other purchase when cancelling or when it is strictly later than this document, otherwise this line's company net rate per stock unit, and 0 when cancelling leaves no other purchase. A coded line that needs its own rate but has no conversion factor refuses the submission or item change. Orders are preferred over receipts over invoices on equal dates. [single pass] (E-BUY-010, E-BUY-011, E-BUY-012, E-CTL-TRADE-079, E-CTL-TRADE-080, E-CTL-TRADE-389)
+Unless disabled, after submit or cancel of a purchase order, receipt or invoice, and after an item change of a submitted purchase order (not returns, internal suppliers or free rows), the system must set each item's last purchase rate: from the newest other purchase when cancelling or when it is strictly later than this document, otherwise this line's company net rate per stock unit, and 0 when cancelling leaves no other purchase. A coded line that needs its own rate but has no conversion factor refuses the submission or item change. Orders are preferred over receipts over invoices on equal dates. (E-BUY-010, E-BUY-011, E-BUY-012, E-CTL-TRADE-079, E-CTL-TRADE-080, E-CTL-TRADE-389)
 
 - When an item is on several rows, the later row's value is kept. (E-BUY-012)
 
@@ -578,7 +578,7 @@ On receipts and stock-updating invoices: none of the three may be negative outsi
 Posting date must not precede any referenced order date. A stock-updating invoice must not repeat a receipt already made. When a putaway capacity rule exists, the net receipt must fit the free space. (E-CTL-TRADE-007, E-CTL-TRADE-383, E-CTL-TRADE-387)
 
 ### TRD-R-083 Receipt and invoice from a purchase order
-A submitted order maps to a receipt with rows still open (absolute received plus already mapped below ordered): pending = ordered - received - mapped, excluding supplier-delivered rows. It maps to an invoice with quantity = ordered - billed - already mapped (not below zero) and excludes returns unless they update order billing; a row billed in full quantity but below its amount is still mapped. The exchange rate is replaced by the posting-date rate when that setting is on and no row already comes from a receipt or invoice. Both return unsaved documents and need a submitted order. [single pass] (E-BUY-077, E-BUY-078, E-BUY-079, E-BUY-080, E-BUY-081, E-BUY-082, E-CTL-TRADE-023)
+A submitted order maps to a receipt with rows still open (absolute received plus already mapped below ordered): pending = ordered - received - mapped, excluding supplier-delivered rows. It maps to an invoice with quantity = ordered - billed - already mapped (not below zero) and excludes returns unless they update order billing; a row billed in full quantity but below its amount is still mapped. The exchange rate is replaced by the posting-date rate when that setting is on and no row already comes from a receipt or invoice. Both return unsaved documents and need a submitted order. (E-BUY-077, E-BUY-078, E-BUY-079, E-BUY-080, E-BUY-081, E-BUY-082, E-CTL-TRADE-023)
 
 - A zero-quantity unit-price row maps only while absent from the target, at quantity zero; a short-billed row whose quantity is already covered also maps at quantity zero. The mapping itself does not refuse a Closed or On Hold order and does not copy the payment terms template to the invoice. (E-BUY-077, E-BUY-078, E-BUY-080, E-BUY-081)
 
@@ -616,7 +616,7 @@ A limit must be checked only for submitted target rows where achieved exceeds re
 The allowance is the item's percentage when non-zero, else the global one: delivery or receipt allowance (stock setting) for quantities, over-billing allowance (accounts setting) for amounts. Overflow = (target - reference) / reference x 100. Refuse only when overflow exceeds the allowance by more than 0.01; maximum = reference x (100 + allowance) / 100. A holder of the configured quantity or billing bypass role gets a warning instead. Amount violations are exempt for internal customers on sales invoices and deliveries and internal suppliers on purchase invoices and receipts; quantity violations never are. A configuration without allowances refuses any excess above 0.01. (E-CTL-TRADE-254, E-CTL-TRADE-255, E-CTL-TRADE-256, E-CTL-TRADE-257)
 
 ### TRD-R-091 Over-ordering against material requests
-Ordering beyond a material request follows the item's over-order allowance or the buying setting, with no bypass role; an excess more than 0.01 percentage points above the allowance is refused. [single pass] (E-BUY-057)
+Ordering beyond a material request follows the item's over-order allowance or the buying setting, with no bypass role; an excess more than 0.01 percentage points above the allowance is refused. (E-BUY-057)
 
 ### TRD-R-092 Picking and installation allowances
 Over-picking is limited by the over-picking allowance and over-installation by the item or global quantity allowance, without bypass. (E-SELL-ORDER-367, E-SELL-ORDER-084)
@@ -761,7 +761,7 @@ The research files hold no usable (confirmed or high-confidence) user complaint 
 | Quotation expiry is checked only at the user entry point, not on conversion internals or order validation | Other paths can order from an expired quotation | E-SELL-ORDER-312 |
 | An Expired quotation can be recomputed back to Open | Expired is not a computed status | E-SELL-ORDER-321 |
 | Sales order On Hold status persists after cancellation | Cancelled order shows On Hold | E-CTL-TRADE-239 |
-| Purchase order billed above 100 percent falls back to Draft; Completed needs exactly 100 billed | Wrong status on legitimate over-billing | E-CTL-TRADE-240, E-BUY-027 |
+| Purchase order billed above 100 percent without an initiated advance falls back to Draft; Completed needs exactly 100 billed | Wrong status on legitimate over-billing | E-CTL-TRADE-240, E-BUY-027 |
 | Percentage rounding ignores the configured rounding method | Inconsistent rounding | E-CTL-TRADE-261 |
 | Return party check compares supplier for point-of-sale invoices, and they have no price ceiling | Customer mismatch passes | E-CTL-TRADE-097, E-CTL-TRADE-104 |
 | An unmatched unlinked return row is price-checked against the previous row, or fails with a program error | Wrong comparison | E-CTL-TRADE-103, E-CTL-TRADE-104 |
@@ -771,7 +771,7 @@ The research files hold no usable (confirmed or high-confidence) user complaint 
 | An increased row quantity is not added to the delivery schedule | Silent under-scheduling | E-SELL-ORDER-382 |
 | Proforma quantities are not limited to the open order | Over-requesting payment | E-SELL-ORDER-253 |
 | The old-flow bill of materials check on receipts never fires | Dead check | E-CTL-TRADE-053 |
-| The raw-material purchase request checks only type-level write permission and submits at once | Weak authorisation | E-SELL-ORDER-419 |
+| The raw-material purchase request tests only type-level write permission on the sales order (create permission on the request is still needed to insert it) and submits at once | Weak authorisation | E-SELL-ORDER-419 |
 | Work orders from an order do not recheck status or pending quantity | Stale input accepted | E-SELL-ORDER-416 |
 | Server does not refuse a Stopped supplier quotation when ordering; purchase invoice from quotation has no checks | Client-only control | E-BUY-323, E-BUY-326 |
 | Supplier quotation comparison with its material request checks nothing | Dead check | E-BUY-316 |

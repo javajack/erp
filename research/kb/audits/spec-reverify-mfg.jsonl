@@ -113,3 +113,7 @@
 {"id":"E-MFG-REST-398","requirement":"MFG-R-081","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"scanned card refusal"}
 {"id":"E-MFG-REST-400","requirement":"MFG-R-114","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"partial month handling"}
 {"id":"E-MFG-REST-403","requirement":"MFG-R-093","file":"manufacturing.md","rules_opened":1,"result":"cited","note":"nothing to order; creation order"}
+{"id":"MFG-R-103","file":"manufacturing.md","rules_opened":1,"result":"corrected-and-extended","note":"alternative-item lines, not the whole check, are exempt; exploded lines, rounding, job card restriction"}
+{"id":"MFG-R-106","file":"manufacturing.md","rules_opened":2,"result":"extended","note":"posted source, quantities and warehouse of each return kind"}
+{"id":"MFG-R-109","file":"manufacturing.md","rules_opened":1,"result":"extended","note":"one-only rule also enforced on the purchase receipt itself"}
+{"id":"MFG-R-114","file":"manufacturing.md","rules_opened":4,"result":"ok","note":"opened all four listed rules; none bears on this reporting requirement"}

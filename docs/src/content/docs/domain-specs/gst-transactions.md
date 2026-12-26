@@ -7,7 +7,7 @@ sidebar:
 
 &lt;!-- parts:start -->
 :::note[This specification has 5 parts]
-1. [GST on transactions](/domain-specs/gst-transactions/): 54 requirements, GST-R-001 to GST-R-054
+1. [GST on transactions](/domain-specs/gst-transactions/): 56 requirements, GST-R-001 to GST-R-054
 2. [GST on transactions (part 2)](/domain-specs/gst-transactions-2/): 46 requirements, GST-R-055 to GST-R-100
 3. [GST on transactions (part 3)](/domain-specs/gst-transactions-3/)
 4. [GST on transactions (part 4: further requirements for setup, movements, payments and portal hand-off)](/domain-specs/gst-transactions-4/): 54 requirements, GST-R-201 to GST-R-254
@@ -28,7 +28,7 @@ It leaves to other pages:
 - Stock movements and valuation (inventory pages). This page says only what GST adds to them.
 - The design view of the GST pack is in [GST pack](/compliance/gst/). This page is the detailed behaviour behind it.
 
-Rule packages used: I-TXN and I-EINV-EWB (re-read line by line) and I-CONST-SETUP (single pass). A requirement that rests only on I-CONST-SETUP rules carries [single pass]: confirm it before building on it.
+Rule packages used: I-TXN, I-EINV-EWB and I-CONST-SETUP, all re-read line by line.
 
 The page is in three parts:
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 |---|---|---|---|
 | to Not Applicable or Pending | validation and submission of the invoice | applicability (GST-R-066) | status only ([I-TXN-194](/kb/rules/i-txn-2/#i-txn-194)) |
 | to Generated | portal success, or duplicate reply matched | payload checks (GST-R-069 to GST-R-072) | IRN, log, QR data stored ([I-EINV-EWB-180](/kb/rules/i-einv-ewb-2/#i-einv-ewb-180), [I-EINV-EWB-190](/kb/rules/i-einv-ewb-2/#i-einv-ewb-190)) |
-| to Auto-Retry or Failed | portal error | retry eligibility (GST-R-097) | status saved without changing the modification time ([I-CONST-SETUP-018](/kb/rules/i-const-setup-1/#i-const-setup-018), [I-CONST-SETUP-019](/kb/rules/i-const-setup-1/#i-const-setup-019)) |
+| to Auto-Retry or Failed | portal error | retry eligibility (GST-R-097) | status written with a new version and the user told; for Auto-Retry the retry-pending flag is also set, without changing the modification time ([I-CONST-SETUP-018](/kb/rules/i-const-setup-1/#i-const-setup-018), [I-CONST-SETUP-019](/kb/rules/i-const-setup-1/#i-const-setup-019)) |
 | to Cancelled | cancel call accepted | 24-hour window, IRN present (GST-R-078) | log updated, IRN cleared ([I-EINV-EWB-191](/kb/rules/i-einv-ewb-2/#i-einv-ewb-191), [I-EINV-EWB-192](/kb/rules/i-einv-ewb-2/#i-einv-ewb-192)) |
 | to Manually Cancelled | user records a cancellation done outside | permission, IRN present | as above without a portal call ([I-EINV-EWB-206](/kb/rules/i-einv-ewb-2/#i-einv-ewb-206)) |
 | to Manually Generated | user enters IRN and acknowledgement | permission | stored without a portal call ([I-EINV-EWB-199](/kb/rules/i-einv-ewb-2/#i-einv-ewb-199)) |
@@ -173,7 +173,7 @@ The system must normalise a GSTIN (trim, uppercase) on parties, addresses and tr
 - Refusals: wrong length (state the required length); wrong check character. ([I-TXN-001](/kb/rules/i-txn-1/#i-txn-001), [I-CONST-SETUP-027](/kb/rules/i-const-setup-1/#i-const-setup-027), [I-CONST-SETUP-028](/kb/rules/i-const-setup-1/#i-const-setup-028))
 - A form must refuse input longer than 15 characters and act only at exactly 15. ([I-CONST-SETUP-459](/kb/rules/i-const-setup-4/#i-const-setup-459))
 
-#### GST-R-002 GSTIN format by category [single pass] [India]
+#### GST-R-002 GSTIN format by category [India]
 The system must hold these formats and use them for category checks: ([I-CONST-SETUP-030](/kb/rules/i-const-setup-1/#i-const-setup-030), [I-CONST-SETUP-031](/kb/rules/i-const-setup-1/#i-const-setup-031))
 
 | Format | Shape (in order) |
@@ -209,7 +209,7 @@ Compatibility, refused on save: a category other than Unregistered or Overseas w
 A GSTIN must set the party PAN to characters 3 to 12 when they form 5 letters, 4 digits and 1 letter, and to empty otherwise. Without a GSTIN a typed PAN is trimmed, uppercased and refused if malformed; an empty PAN is left alone. ([I-TXN-005](/kb/rules/i-txn-1/#i-txn-005), [I-CONST-SETUP-034](/kb/rules/i-const-setup-1/#i-const-setup-034), [I-CONST-SETUP-543](/kb/rules/i-const-setup-5/#i-const-setup-543))
 
 - For Customer and Supplier forms the fourth PAN character suggests the party type: F is Partnership, C is Company, anything else Individual. ([I-CONST-SETUP-461](/kb/rules/i-const-setup-4/#i-const-setup-461))
-- A duplicate PAN on other parties of the same type, or a duplicate GSTIN on those parties or their linked addresses, must be shown as a warning that does not block saving. ([I-CONST-SETUP-081](/kb/rules/i-const-setup-1/#i-const-setup-081), [I-CONST-SETUP-082](/kb/rules/i-const-setup-1/#i-const-setup-082), [I-CONST-SETUP-083](/kb/rules/i-const-setup-1/#i-const-setup-083))
+- A duplicate PAN on other parties of the same type, or a duplicate GSTIN on those parties or their linked addresses, must be shown as a warning that does not block saving. The check covers customers, suppliers and companies only and needs permission on that party type. ([I-CONST-SETUP-081](/kb/rules/i-const-setup-1/#i-const-setup-081), [I-CONST-SETUP-082](/kb/rules/i-const-setup-1/#i-const-setup-082), [I-CONST-SETUP-083](/kb/rules/i-const-setup-1/#i-const-setup-083))
 
 #### GST-R-005 Address state, state code and postal code [India]
 An address outside India must be Overseas, and its GST state and state number must be cleared. An Indian address must have a state from the official list, the state number is taken from that list (leading zero kept), and it must equal the first two characters of any GSTIN. An Indian address may be Overseas (high seas sale). An address with an empty country counts as outside India. ([I-TXN-009](/kb/rules/i-txn-1/#i-txn-009), [I-TXN-010](/kb/rules/i-txn-1/#i-txn-010), [I-CONST-SETUP-544](/kb/rules/i-const-setup-5/#i-const-setup-544))
@@ -253,7 +253,7 @@ Postal prefix intervals (first three digits, inclusive): ([I-CONST-SETUP-036](/k
 When a party or address changes its GSTIN, the system must find the other addresses, suppliers, customers and companies still carrying the old number (subject to the user's read permission), show them, and update them only on confirmation, saving each with normal checks. Removing the number also counts as a change. ([I-TXN-006](/kb/rules/i-txn-1/#i-txn-006), [I-TXN-007](/kb/rules/i-txn-1/#i-txn-007), [I-CONST-SETUP-546](/kb/rules/i-const-setup-5/#i-const-setup-546))
 
 - Refusal: the lookup needs select or read permission on Address, Supplier, Customer and Company; a user without it on any one gets a permission error that interrupts the save. ([I-TXN-006](/kb/rules/i-txn-1/#i-txn-006))
-- When an address gets a new non-empty GSTIN, linked customers and suppliers that are Unregistered and have no PAN or the same PAN must receive the GSTIN, category and PAN. Clearing a GSTIN does not propagate. ([I-TXN-012](/kb/rules/i-txn-1/#i-txn-012), [I-CONST-SETUP-545](/kb/rules/i-const-setup-5/#i-const-setup-545))
+- When an address gets a new non-empty GSTIN, linked customers and suppliers that are Unregistered and have no PAN or the same PAN must receive the address GSTIN, category and PAN, written directly without the party's save checks. Clearing a GSTIN does not propagate. ([I-TXN-012](/kb/rules/i-txn-1/#i-txn-012), [I-CONST-SETUP-545](/kb/rules/i-const-setup-5/#i-const-setup-545))
 - A transporter with a GSTIN and no transporter identifier gets the GSTIN as identifier. A separately entered identifier must share the PAN part of the GSTIN and match the registered format (no check character). ([I-TXN-013](/kb/rules/i-txn-1/#i-txn-013), [I-TXN-014](/kb/rules/i-txn-1/#i-txn-014))
 - A supplier with a tax category takes its reverse charge flag from that category on every save. ([I-TXN-015](/kb/rules/i-txn-1/#i-txn-015))
 - Design decision: apply the confirmed propagation as one atomic batch, because the source leaves earlier saves in place or not depending on the framework. ([I-TXN-007](/kb/rules/i-txn-1/#i-txn-007))
@@ -268,8 +268,8 @@ When status validation is on, the system must check the party GSTIN against its 
 #### GST-R-008 Company GST accounts [India]
 The system must keep, per company, rows that map an account type (Input, Output, Purchase Reverse Charge, Sales Reverse Charge, Output Refund) to a central, state and integrated tax account, and optionally a cess and a per-quantity cess account. ([I-CONST-SETUP-104](/kb/rules/i-const-setup-1/#i-const-setup-104))
 
-- Lookup takes the first row for the company and type. A missing row is an error that names company, type and settings, except Sales Reverse Charge when reverse charge on sales is off. ([I-CONST-SETUP-047](/kb/rules/i-const-setup-1/#i-const-setup-047), [I-TXN-048](/kb/rules/i-txn-1/#i-txn-048))
-- Each account is classed by component with the suffix for reverse charge or refund; this class drives every later check. ([I-CONST-SETUP-051](/kb/rules/i-const-setup-1/#i-const-setup-051), [I-TXN-051](/kb/rules/i-txn-1/#i-txn-051))
+- Lookup takes the first row for the company and type. A missing row is an error that names company, type and settings, except Sales Reverse Charge when reverse charge on sales is off. A lookup without a company is refused. ([I-CONST-SETUP-047](/kb/rules/i-const-setup-1/#i-const-setup-047), [I-TXN-048](/kb/rules/i-txn-1/#i-txn-048))
+- Each account is classed by component with the suffix for reverse charge or refund; this class drives every later check. The class is held once per account across all companies, so an account listed in more than one row takes the class of the last one. ([I-CONST-SETUP-051](/kb/rules/i-const-setup-1/#i-const-setup-051), [I-TXN-051](/kb/rules/i-txn-1/#i-txn-051))
 - Posting any ledger row to a configured GST account without a company GSTIN must be refused (except cancellations, non-Indian and unregistered companies), with a pointer to repair the registration. A journal with GST accounts takes the single registration of the company if there is exactly one, else requires the user to choose. ([I-TXN-036](/kb/rules/i-txn-1/#i-txn-036), [I-TXN-037](/kb/rules/i-txn-1/#i-txn-037), [I-TXN-038](/kb/rules/i-txn-1/#i-txn-038), [I-TXN-039](/kb/rules/i-txn-1/#i-txn-039), [I-CONST-SETUP-475](/kb/rules/i-const-setup-4/#i-const-setup-475))
 
 #### GST-R-009 Default tax setup [India]
@@ -282,8 +282,11 @@ When a company is created for India (or changes country to India) the system mus
 - Refusal: caller without write access on the company. ([I-TXN-021](/kb/rules/i-txn-1/#i-txn-021))
 - Deleting an Indian company removes its accounts, credentials and applicability rows, and switches e-invoicing off if the restricted company list thereby becomes empty (with the API, e-invoicing and the company restriction all on). ([I-TXN-017](/kb/rules/i-txn-1/#i-txn-017), [I-TXN-018](/kb/rules/i-txn-1/#i-txn-018))
 
-#### GST-R-010 Installation defaults [single pass] [India]
-Installing the India module must seed classification codes (only into an empty table), unit mappings and these settings: validate HSN on with minimum 6 digits, reverse charge in sales off, e-way bill on with threshold 50,000, supplier invoice number required, no e-invoice for nil-rated or exempt supplies, API, autofill, automatic generation and retry on, registration status validation off, e-invoice applicability from the install date, reporting time limit 30 days, sandbox only in developer mode. ([I-CONST-SETUP-127](/kb/rules/i-const-setup-2/#i-const-setup-127), [I-CONST-SETUP-129](/kb/rules/i-const-setup-2/#i-const-setup-129), [I-CONST-SETUP-130](/kb/rules/i-const-setup-2/#i-const-setup-130), [I-CONST-SETUP-131](/kb/rules/i-const-setup-2/#i-const-setup-131), [I-CONST-SETUP-132](/kb/rules/i-const-setup-2/#i-const-setup-132), [I-CONST-SETUP-133](/kb/rules/i-const-setup-2/#i-const-setup-133))
+#### GST-R-010 Installation defaults [India]
+Installing the India module must seed classification codes (only into an empty table), unit mappings and these settings: validate HSN on with minimum 6 digits, tax breakup by classification code on, reverse charge in sales off, e-way bill on with threshold 50,000, supplier invoice number required, no e-invoice for nil-rated or exempt supplies, API, autofill, automatic generation and retry on, registration status validation off, e-invoice applicability from the install date, reporting time limit 30 days, sandbox only in developer mode. ([I-CONST-SETUP-127](/kb/rules/i-const-setup-2/#i-const-setup-127), [I-CONST-SETUP-129](/kb/rules/i-const-setup-2/#i-const-setup-129), [I-CONST-SETUP-130](/kb/rules/i-const-setup-2/#i-const-setup-130), [I-CONST-SETUP-131](/kb/rules/i-const-setup-2/#i-const-setup-131), [I-CONST-SETUP-132](/kb/rules/i-const-setup-2/#i-const-setup-132), [I-CONST-SETUP-133](/kb/rules/i-const-setup-2/#i-const-setup-133))
+
+- Unit mappings are added only for existing units that have none. ([I-CONST-SETUP-133](/kb/rules/i-const-setup-2/#i-const-setup-133))
+- Where an Indian company already exists at installation, a later patch adjusts the settings from history dated after 1 April 2019: it turns reverse charge in sales on (and shows its fields) if a reverse charge sales invoice exists, and turns e-way bill from delivery note on unless some delivery note already carries an e-way bill number. ([I-CONST-SETUP-129](/kb/rules/i-const-setup-2/#i-const-setup-129))
 
 #### GST-R-011 Classification codes on items and lines [India]
 With HSN validation on, a sales item must carry a code of length 4, 6 or 8 that is at least the configured minimum (default 6). An item with no tax rows copies the tax templates of its code; a code with no master record then stops the item save. ([I-TXN-030](/kb/rules/i-txn-1/#i-txn-030), [I-TXN-031](/kb/rules/i-txn-1/#i-txn-031))
@@ -296,6 +299,21 @@ With HSN validation on, a sales item must carry a code of length 4, 6 or 8 that 
 A template has a treatment (Taxable, Nil-Rated, Exempted, Non-GST) and a GST rate. A non-Taxable treatment forces rate 0; Taxable needs a rate above 0 and at most 100. Each account rate, ignoring its sign, must equal the full GST rate on integrated accounts and half of it on central and state accounts, compared exactly; other accounts are ignored. Refusal lists all offending rows and the expected percentages. ([I-TXN-032](/kb/rules/i-txn-1/#i-txn-032), [I-TXN-033](/kb/rules/i-txn-1/#i-txn-033))
 
 - A form rescales template rows when the rate changes: full for integrated, half for central and state, negative for sales reverse charge and output refund accounts (and purchase reverse charge accounts only when a purchase template tax row using one of them is of type Add), unrounded. ([I-CONST-SETUP-471](/kb/rules/i-const-setup-4/#i-const-setup-471), [I-CONST-SETUP-472](/kb/rules/i-const-setup-4/#i-const-setup-472), [I-TXN-034](/kb/rules/i-txn-1/#i-txn-034))
+
+#### GST-R-443 Repairing the classification code master [India]
+When the India module is installed or upgraded over existing data, the system must repair the classification code master once, unless the master was freshly seeded in the same run. ([I-CONST-SETUP-553](/kb/rules/i-const-setup-5/#i-const-setup-553), [I-CONST-SETUP-127](/kb/rules/i-const-setup-2/#i-const-setup-127))
+
+- Keep the master codes that items use, delete every other master code and load the standard list again. ([I-CONST-SETUP-553](/kb/rules/i-const-setup-5/#i-const-setup-553))
+- Then give each used code of 3, 5 or 7 characters one leading zero, merging into the padded code when it already exists. ([I-CONST-SETUP-553](/kb/rules/i-const-setup-5/#i-const-setup-553))
+- A custom code that no item uses is lost unless the standard list holds it, and a code used only on transactions is not preserved. ([I-CONST-SETUP-553](/kb/rules/i-const-setup-5/#i-const-setup-553))
+- The source saves the renames in batches of 100, so an interrupted repair is left partly applied. ([I-CONST-SETUP-553](/kb/rules/i-const-setup-5/#i-const-setup-553))
+
+#### GST-R-444 One-time migration reminders [India]
+The system must keep two one-time reminders, each set for every user with the Accounts Manager role. ([I-CONST-SETUP-555](/kb/rules/i-const-setup-5/#i-const-setup-555))
+
+- Item tax templates: set only when the migration from the old nil-rated or exempt item flag created at least one new template. The migration runs only where items still have that flag. ([I-CONST-SETUP-555](/kb/rules/i-const-setup-5/#i-const-setup-555))
+- GST category: set only when a company in India exists and some purchase invoice has the credit class Input Service Distributor. ([I-CONST-SETUP-555](/kb/rules/i-const-setup-5/#i-const-setup-555))
+- Dismissing a reminder clears it for the current user only; other users keep it until each dismisses it. ([I-CONST-SETUP-555](/kb/rules/i-const-setup-5/#i-const-setup-555), [I-CONST-SETUP-067](/kb/rules/i-const-setup-1/#i-const-setup-067), [I-CONST-SETUP-068](/kb/rules/i-const-setup-1/#i-const-setup-068))
 
 ### Party and transaction gates
 
@@ -324,7 +342,7 @@ The system must refuse: outward supply from an Input Service Distributor address
 - Repeat the place of supply, overseas, OIDAR, registration status, category and GST account checks on a submitted sales document when its party address or place changes. ([I-TXN-121](/kb/rules/i-txn-1/#i-txn-121), [I-TXN-122](/kb/rules/i-txn-2/#i-txn-122))
 
 #### GST-R-017 Numbering for GST documents [India]
-A GST document number must be at most 16 characters, start with a letter or digit and contain only letters, digits, hyphen and slash. Sales invoices are checked at validation; self-invoices too. Electronic requests also refuse a bad number, while a purchase under reverse charge without a supplier GSTIN and the qualifying stock movements only get a warning. ([I-TXN-182](/kb/rules/i-txn-2/#i-txn-182), [I-CONST-SETUP-069](/kb/rules/i-const-setup-1/#i-const-setup-069))
+A GST document number must be at most 16 characters, start with a letter or digit and contain only letters, digits, hyphen and slash. Sales invoices are checked at validation; self-invoices too. Electronic requests also refuse a bad number, while a purchase under reverse charge without a supplier GSTIN, the qualifying stock movements and the input service distribution invoice only get a warning. ([I-TXN-182](/kb/rules/i-txn-2/#i-txn-182), [I-CONST-SETUP-069](/kb/rules/i-const-setup-1/#i-const-setup-069))
 
 ### Place of supply and direction
 
@@ -332,7 +350,7 @@ A GST document number must be at most 16 characters, start with a letter or digi
 Keep a place already on the document unless a refresh is asked for. Otherwise: ([I-TXN-083](/kb/rules/i-txn-1/#i-txn-083), [I-TXN-084](/kb/rules/i-txn-1/#i-txn-084), [I-CONST-SETUP-044](/kb/rules/i-const-setup-1/#i-const-setup-044), [I-CONST-SETUP-045](/kb/rules/i-const-setup-1/#i-const-setup-045))
 
 1. If the customer is Overseas: 96-Other Countries, unless the shipping address is Indian with a state number, then that state.
-2. Else start with the customer billing address. When the configuration says taxes follow the shipping address (not for payments) use the shipping address and prefer its GSTIN.
+2. Else start with the customer billing address. When the configuration says taxes follow the shipping address (not for payments) use the shipping address, if the document names one, and prefer its GSTIN.
 3. With no customer GSTIN, use the chosen address's state number and name, when filled.
 4. Else use the first two characters of the customer GSTIN, or when there is none (and no address state) of the company GSTIN, mapped to a state.
 
@@ -341,10 +359,14 @@ The result is "code-state"; an unresolved prefix gives no value.
 #### GST-R-019 Place of supply for purchases and movements [India]
 Purchases and subcontracting documents use the company GSTIN state, else the supplier GSTIN state. Stock entries and asset movements without a destination GSTIN use the destination address state; otherwise the destination GSTIN, else the source GSTIN. ([I-TXN-085](/kb/rules/i-txn-1/#i-txn-085), [I-CONST-SETUP-046](/kb/rules/i-const-setup-1/#i-const-setup-046))
 
+- Only the first number that is filled is tried; if it resolves to no state, no place of supply is set. ([I-CONST-SETUP-046](/kb/rules/i-const-setup-1/#i-const-setup-046))
+
 #### GST-R-020 Interstate test [India]
 A supply is interstate if the party category is SEZ (for movements: the source category when inward, the destination category otherwise), even with no place of supply. Else it is interstate exactly when a place of supply exists and its first two characters differ from the source state code. ([I-TXN-089](/kb/rules/i-txn-1/#i-txn-089), [I-TXN-090](/kb/rules/i-txn-1/#i-txn-090), [I-CONST-SETUP-097](/kb/rules/i-const-setup-1/#i-const-setup-097))
 
 Source code: company GSTIN for sales and payments; for movements the source address state when the sender is Unregistered, else the source GSTIN, else destination GSTIN; for purchases 96 for Overseas, the supplier address state for Unregistered, else supplier GSTIN, else company GSTIN. ([I-TXN-090](/kb/rules/i-txn-1/#i-txn-090))
+
+- If the number needed for the source code is missing altogether, there is no further fallback and the check fails with an error. ([I-CONST-SETUP-097](/kb/rules/i-const-setup-1/#i-const-setup-097), [I-TXN-090](/kb/rules/i-txn-1/#i-txn-090))
 
 #### GST-R-021 Refreshing GST details [India]
 The lookup that fills place of supply, category, reverse charge and tax template must run only for a company that is GST-registered. A missing party address falls back to the party master's category and GSTIN. Purchases take the supplier's reverse charge flag unless the request already states one. ([I-TXN-082](/kb/rules/i-txn-1/#i-txn-082), [I-TXN-083](/kb/rules/i-txn-1/#i-txn-083), [I-TXN-080](/kb/rules/i-txn-1/#i-txn-080), [I-TXN-081](/kb/rules/i-txn-1/#i-txn-081))
@@ -352,8 +374,8 @@ The lookup that fills place of supply, category, reverse charge and tax template
 #### GST-R-022 Overseas and export definition [India]
 A document is overseas when the category is SEZ, or when it is Overseas and (on sales and payments) the place is 96-Other Countries. An overseas sale without export-with-tax is an export without payment of tax. ([I-TXN-058](/kb/rules/i-txn-1/#i-txn-058), [I-CONST-SETUP-039](/kb/rules/i-const-setup-1/#i-const-setup-039))
 
-#### GST-R-023 Ship-to rollout date [single pass] [India]
-The distinct ship-to GSTIN requirement for e-invoice and e-way bill must be switchable by date. The source enables it at once in sandbox and from 2099-12-31 in production, which means not yet in production. Make this date a dated configuration value. ([I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040))
+#### GST-R-023 Ship-to rollout date [India]
+The distinct ship-to GSTIN requirement for e-invoice and e-way bill must be switchable by date. The source enables it at once in sandbox and from 2099-12-31 in production, which means not yet in production. The date is compared with today's date in India, not the document date. Make this date a dated configuration value. ([I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040))
 
 ### Tax determination
 
@@ -370,6 +392,8 @@ Design decision: a disabled template must never be picked, because the explicit-
 
 #### GST-R-025 Treatment of each line [India]
 Set one treatment per line, first match wins: excluded document gives Out of Scope; overseas sale gives Zero-Rated; import purchase gives Taxable even without GST rows; with no GST rows, keep Exempted or Non-GST from the template or line and otherwise set Nil-Rated; with GST rows use the template treatment, else Taxable, or Nil-Rated when the first ordinary GST row (not Actual, not per quantity) has rate exactly 0. ([I-TXN-099](/kb/rules/i-txn-1/#i-txn-099), [I-TXN-100](/kb/rules/i-txn-1/#i-txn-100), [I-TXN-101](/kb/rules/i-txn-1/#i-txn-101), [I-CONST-SETUP-041](/kb/rules/i-const-setup-1/#i-const-setup-041))
+
+- An import purchase is a material request, supplier quotation, purchase order, purchase receipt or purchase invoice that has goods and an Overseas or SEZ supplier, or has no goods and an Overseas supplier. It has goods when any line has a classification code not starting with 99 and a quantity other than zero (negative counts). ([I-CONST-SETUP-041](/kb/rules/i-const-setup-1/#i-const-setup-041))
 
 After calculation, refuse GST on a line that is not Taxable or Zero-Rated, and refuse missing GST on a Taxable line, or a Zero-Rated line with export-with-tax, of a non-import. Lines with zero value, and zero-rated lines without export-with-tax, are excluded from this test. Cess alone does not count as GST. ([I-TXN-110](/kb/rules/i-txn-1/#i-txn-110))
 
@@ -399,7 +423,7 @@ Start from the line net amount. If there are charges before tax, spread them ove
 - Charges are: the base total of the row referenced by the first GST row that is based on a previous row total (only GST rows with a nonzero amount count, unless all are zero; if none qualifies, charges are zero), minus the net total, minus withholding; with no GST rows, use the last tax row's base total, less the net total and signed withholding. ([I-TXN-096](/kb/rules/i-txn-1/#i-txn-096))
 - Weight: line net amount over net total; if net total is zero, quantity over total quantity; else equal. Round each share to the taxable value precision; add the leftover to the last line. ([I-TXN-097](/kb/rules/i-txn-1/#i-txn-097))
 - Refusal: a fixed-amount (Actual) GST row whose line has an amount and no rate. ([I-TXN-098](/kb/rules/i-txn-1/#i-txn-098))
-- Stock and subcontracting lines: quantity times rate rounded to the line precision, plus for stock entries the separately rounded additional value. ([I-CONST-SETUP-490](/kb/rules/i-const-setup-5/#i-const-setup-490))
+- Stock and subcontracting lines: quantity times rate rounded to the line precision, plus for stock entries the separately rounded additional value. The source recomputes this only when the quantity or item changes, so a later change of rate or additional value alone leaves the old taxable value. ([I-CONST-SETUP-490](/kb/rules/i-const-setup-5/#i-const-setup-490))
 
 #### GST-R-028 Component amounts per line [India]
 Each line stores rate and amount for central, state, integrated, cess and per-quantity cess, reset to zero before every calculation. Reverse charge and refund rows are not allocated. ([I-TXN-102](/kb/rules/i-txn-1/#i-txn-102))
@@ -414,7 +438,7 @@ Each line stores rate and amount for central, state, integrated, cess and per-qu
 #### GST-R-029 Stored data used later [India]
 The line's taxable value, treatment, rates and amounts and the header's GSTINs, category, place of supply and flags are the source for returns, portal payloads and print. Bulk reconstruction uses the same diffusion method as live calculation. ([I-TXN-108](/kb/rules/i-txn-1/#i-txn-108), [I-TXN-123](/kb/rules/i-txn-2/#i-txn-123), [I-TXN-124](/kb/rules/i-txn-2/#i-txn-124))
 
-- A print breakup groups by HSN and first non-zero rate (or by item when HSN grouping is off), adding each line's amount rounded first and keeping the first line's rate. ([I-CONST-SETUP-099](/kb/rules/i-const-setup-1/#i-const-setup-099), [I-CONST-SETUP-100](/kb/rules/i-const-setup-1/#i-const-setup-100), [I-CONST-SETUP-101](/kb/rules/i-const-setup-1/#i-const-setup-101), [I-CONST-SETUP-102](/kb/rules/i-const-setup-1/#i-const-setup-102))
+- A print breakup groups by HSN and first non-zero rate (or by item when HSN grouping is off; the source also groups stock entry lines by item), adding each line's amount rounded first and keeping the first line's rate. ([I-CONST-SETUP-099](/kb/rules/i-const-setup-1/#i-const-setup-099), [I-CONST-SETUP-100](/kb/rules/i-const-setup-1/#i-const-setup-100), [I-CONST-SETUP-101](/kb/rules/i-const-setup-1/#i-const-setup-101), [I-CONST-SETUP-102](/kb/rules/i-const-setup-1/#i-const-setup-102))
 - On sales orders, delivery notes and sales invoices with an operator GSTIN and company GSTIN, the e-commerce supply type is the section 9(5) payment category under reverse charge, and section 52 collection otherwise. ([I-TXN-125](/kb/rules/i-txn-2/#i-txn-125))
 
 #### GST-R-030 Whole-rupee tax rounding [India]
@@ -455,7 +479,7 @@ After shared validation: import codes, ineligibility reason, credit class, custo
 Excluded documents get none. Otherwise the first that applies: Import Of Goods, Import Of Service, ITC on Reverse Charge, Input Service Distributor, All Other ITC. Goods are lines with a code not starting with 99 and a non-zero quantity; goods win in mixed imports. ([I-TXN-130](/kb/rules/i-txn-2/#i-txn-130), [I-TXN-099](/kb/rules/i-txn-1/#i-txn-099), [I-CONST-SETUP-041](/kb/rules/i-const-setup-1/#i-const-setup-041))
 
 #### GST-R-039 Supplier bill number [India]
-When required by setting (default on), a purchase from a registered supplier needs the supplier's bill number; only an unsubmitted draft saved with mandatory checks suppressed may omit it. Under the same setting, with a company GSTIN, the form also requires the supplier delivery note on a subcontracting receipt. ([I-TXN-136](/kb/rules/i-txn-2/#i-txn-136), [I-CONST-SETUP-137](/kb/rules/i-const-setup-2/#i-const-setup-137))
+When required by setting (default on), a purchase from a registered supplier needs the supplier's bill number; only an unsubmitted draft saved with mandatory checks suppressed may omit it. Under the same setting, with a company GSTIN, the form also requires the supplier delivery note on a subcontracting receipt, whatever the supplier's category. ([I-TXN-136](/kb/rules/i-txn-2/#i-txn-136), [I-CONST-SETUP-137](/kb/rules/i-const-setup-2/#i-const-setup-137))
 
 #### GST-R-040 Claim period [India]
 Every in-scope purchase carries a claim period as MMYYYY or Deferred, defaulting to the posting month. Refuse an invalid value. Warn, without blocking, when the period already has a filed GSTR-3B. Excluded documents have none. ([I-TXN-138](/kb/rules/i-txn-2/#i-txn-138), [I-TXN-139](/kb/rules/i-txn-2/#i-txn-139))

@@ -353,7 +353,7 @@ Allocation total 20, carried out 0, usage to date -8, balance 12. Protected 5 le
 | pay_via_payment_entry (on the encashment) | Payable posting instead of payroll earning | off | H-LEAVE-222 |
 | float_precision, rounding_method, currency_precision | Rounding of days and money | 3 or 2 by function; legacy bankers rounding | H-LEAVE-001, H-LEAVE-099, H-LEAVE-383 |
 
-Defaults cited to H-RECRUIT-PERF rules come from a single-pass package [single pass].
+Defaults cited to H-RECRUIT-PERF rules come from a package that has since been re-read line by line.
 
 ## Architecture-neutral requirements
 
