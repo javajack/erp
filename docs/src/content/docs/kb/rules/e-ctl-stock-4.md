@@ -1690,82 +1690,6 @@ Use the first movement company or its cached warehouse company. Find the latest 
 
 ---
 
-<a id="e-ctl-stock-436"></a>
-
-### E-CTL-STOCK-436 · Recognize serial or batch tracked items
-
-`validation` · trigger `called-by:StockController.is_serial_batch_item` · applies to Delivery Note, Sales Invoice, POS Invoice, Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Stock Entry, Stock Reconciliation, Asset Capitalization · confidence high
-
-Before serial or batch bundle work on a row, the controller checks that the item code names an existing Item and then reads its serial and batch flags. The item is tracked when `has_serial_no` or `has_batch_no` is set, and only tracked items take part in bundle conversion and in collecting return references. The answer is remembered per item for the rest of the request.
-
-**Conditions**
-
-- A caller passes an item code.
-
-**Refused when**
-
-- When no Item has that code, processing stops and the message names the missing item.
-
-**Edge cases**
-
-- An item with neither flag is silently skipped by the callers.
-
-**Porting notes**
-
-- The result is cached for the request, so a flag changed during the same request is not seen.
-
-**Evidence** [stock_controller.py L863–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L863-L873) `StockController.is_serial_batch_item`; [stock_controller.py L533–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L533-L534) `StockController.make_bundle_using_old_serial_batch_fields`; [stock_controller.py L823–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L823-L824) `StockController.get_reference_ids`
-
----
-
-<a id="e-ctl-stock-437"></a>
-
-### E-CTL-STOCK-437 · Accounting ledger preview request
-
-`permission` · trigger `api:erpnext.controllers.stock_controller.show_accounting_ledger_preview` · applies to Stock transactions, Ledger previews · confidence high
-
-A user may preview the accounting entries of a saved document without submitting it. The request names a company, a document type and a document name. The user must have read permission on that document and read permission on GL Entry. The document then receives its `before_gl_preview` hook, the preview is built with dimensions included, the database transaction is rolled back, and the columns and rows are returned as `gl_columns` and `gl_data`. The company only supplies the preview filters and is not compared with the company of the document.
-
-**Steps**
-
-1. Load the document and check read permission on it and on GL Entry.
-2. Run the preview hook and build the preview.
-3. Roll back every change and return the table.
-
-**Refused when**
-
-- The request is refused when the user may not read the document.
-- The request is refused when the user may not read GL Entry.
-
-**Porting notes**
-
-- The preview runs the real posting code and relies on a transaction rollback to discard everything, so posting code must not commit or cause effects outside the transaction.
-
-**Evidence** [stock_controller.py L2897–2909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2897-L2909) `show_accounting_ledger_preview`
-
----
-
-<a id="e-ctl-stock-438"></a>
-
-### E-CTL-STOCK-438 · Stock ledger preview request
-
-`permission` · trigger `api:erpnext.controllers.stock_controller.show_stock_ledger_preview` · applies to Stock transactions, Ledger previews · confidence high
-
-A user may preview the stock movements of a saved document without submitting it. The user must have read permission on the document and on Stock Ledger Entry. The document receives its `before_sl_preview` hook, the preview is built with `valuation_field_type` set to Currency and the supplied company, the database transaction is rolled back, and the result is returned as `sl_columns` and `sl_data`.
-
-**Refused when**
-
-- The request is refused when the user may not read the document.
-- The request is refused when the user may not read Stock Ledger Entry.
-
-**Porting notes**
-
-- Nothing the preview writes may survive; the rollback happens after the table has been built.
-
-**Evidence** [stock_controller.py L2912–2927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2912-L2927) `show_stock_ledger_preview`
-
----
-
 <a id="e-ctl-stock-439"></a>
 
 ### E-CTL-STOCK-439 · Preview buttons on draft forms
@@ -1799,30 +1723,6 @@ Before either preview of a Stock Entry, the entry releases the reservation held 
 - Work Order `reserve_stock` enables the release.
 
 **Evidence** [stock_entry.py L4031–4038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4031-L4038) `StockEntry.is_stock_reserve_for_work_order`; [stock_entry.py L4040–4052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4040-L4052) `StockEntry.release_work_order_reservation_for_preview`; [stock_controller.py L2903–2903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2903-L2903) `show_accounting_ledger_preview`; [stock_controller.py L2918–2918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2918-L2918) `show_stock_ledger_preview`
-
----
-
-<a id="e-ctl-stock-441"></a>
-
-### E-CTL-STOCK-441 · Choose rows eligible for quality inspection
-
-`validation` · trigger `api:erpnext.controllers.stock_controller.check_item_quality_inspection` · applies to Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Sales Invoice, Delivery Note, Stock Entry, Quality Inspection · confidence high
-
-The server narrows the rows offered for quality inspection. Purchase Receipt, Purchase Invoice and Subcontracting Receipt require the item flag `inspection_required_before_purchase`; Sales Invoice and Delivery Note require `inspection_required_before_delivery`. A Stock Entry gets all its rows back unchanged, and any other document type gets an empty list. For the five mapped types, a submitted document (docstatus 1) returns all rows without testing the item flag when the Stock Settings option allowing inspection after purchase or delivery is on. Otherwise only rows whose item has the mapped flag equal to 1 are returned, in their original order.
-
-**Conditions**
-
-- Items may be sent as a list or as JSON text.
-
-**Settings**
-
-- Stock Settings `allow_to_make_quality_inspection_after_purchase_or_delivery`: for submitted documents it returns every row without the item flag test.
-
-**Edge cases**
-
-- The function has no permission check of its own.
-
-**Evidence** [stock_controller.py L3105–3141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3105-L3141) `check_item_quality_inspection`
 
 ---
 
@@ -1909,7 +1809,7 @@ The user can rebuild the raw materials of a Subcontracting Receipt. The form cle
 
 `posting` · trigger `called-by: SubcontractingController.update_stock_ledger` · applies to Subcontracting Receipt · confidence high
 
-Each movement row carries the posting date and time, fiscal year, voucher type, number and row, stock unit, company, project (row, else header) and a cancelled marker for a cancelled document. For a nonempty set the ledger service checks closed stock periods, marks closing balances outdated and checks Standard Cost posting dates. When the first row is marked cancelled it also validates cancellation and marks the voucher's active entries cancelled, then negates every quantity; a missing rate for the new direction is taken from the most recently created entry of the same item, voucher and row (absolute value change over quantity, zero when there is none) and the opposite rate is set to zero. Zero quantity rows are skipped except for Stock Reconciliation; each other row is written, revalued and reflected in the Bin. Afterwards batch balances are updated by the voucher's batch quantities, negated on cancellation.
+Each movement row carries the posting date and time, fiscal year, voucher type, number and row, stock unit, company, project (row, else header) and a cancelled marker for a cancelled document. For a nonempty set the ledger service checks closed stock periods, marks closing balances outdated and checks Standard Cost posting dates. When the first row is marked cancelled it also validates cancellation and marks the voucher's active entries cancelled, then negates every quantity; a missing rate for the new direction is taken from the most recently created entry of the same item, voucher and row (absolute value change over quantity, zero when there is none) and the opposite rate is set to zero. Zero quantity rows are skipped except for Stock Reconciliation; each other row is written to the ledger and, when its Item is a stock item, revalued and reflected in the Bin. Afterwards batch balances are updated by the voucher's batch quantities, negated on cancellation.
 
 **Conditions**
 
@@ -1919,39 +1819,19 @@ Each movement row carries the posting date and time, fiscal year, voucher type, 
 
 - Cancellation is refused while a submitted valuation repost for the voucher, without ledger recreation, is in progress.
 - A batch balance that would become negative is refused, unless the posting comes from a Landed Cost Voucher.
+- Submitting a ledger row that is not cancelled is refused when its Item is not a stock item (`is_stock_item`).
 
 **Edge cases**
 
 - A submitted repost of the voucher that is still queued is set to Skipped and cancelled, ignoring permissions.
-- A non-stock item reaching the ledger service only raises a notice for that row.
+- For a non-stock item the row insert itself is normally refused on submission; a cancelled row skips that item check (`is_cancelled` equal to 1), is written, and then only raises a notice without revaluation or a Bin update.
 - The closed-period and Standard Cost date checks can also refuse the posting through their own helpers.
 
 **Porting notes**
 
 - Batch balance rows are read with a row lock before being rewritten.
 
-**Evidence** [stock_controller.py L1567–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1567-L1592) `StockController.get_sl_entries`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [stock_ledger.py L275–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L353) `make_sl_entries`; [stock_ledger.py L401–426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L401-L426) `validate_cancellation`; [utils.py L761–773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L761-L773) `get_incoming_outgoing_rate_for_cancel`; [serial_batch_bundle.py L1777–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1777-L1790) `update_batch_qty`; [serial_batch_bundle.py L1793–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1793-L1798) `get_batch_current_qty`
-
----
-
-<a id="e-ctl-stock-447"></a>
-
-### E-CTL-STOCK-447 · Show current supplier stock on supplied rows
-
-`defaulting` · trigger `validate of Subcontracting Receipt and Purchase Receipt; api:get_current_stock (form button)` · applies to Subcontracting Receipt, Purchase Receipt · confidence high
-
-For a Purchase Receipt or Subcontracting Receipt, each supplied material row gets `current_stock` set to the `actual_qty` of the Bin for its raw material in the header `supplier_warehouse`, or zero when there is no such Bin. This is the present balance, not the balance at the posting date and time. Other document types are left unchanged.
-
-**Conditions**
-
-- The document is a Purchase Receipt or a Subcontracting Receipt.
-- Rows are written only when `supplier_warehouse` is set; otherwise their previous value stays.
-
-**Refused when**
-
-- When there are supplied rows and the supplier warehouse belongs to a company other than the document company, the operation is refused.
-
-**Evidence** [subcontracting_controller.py L1933–1946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1933-L1946) `SubcontractingController.get_current_stock`; [utils.py L644–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L644-L650) `validate_warehouse_company`; [subcontracting_receipt.py L228–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L228-L228) `SubcontractingReceipt.validate`; [purchase_receipt.py L310–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L310-L310) `PurchaseReceipt.validate`
+**Evidence** [stock_controller.py L1567–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1567-L1592) `StockController.get_sl_entries`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [stock_ledger.py L275–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L353) `make_sl_entries`; [stock_ledger.py L401–426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L401-L426) `validate_cancellation`; [utils.py L761–773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L761-L773) `get_incoming_outgoing_rate_for_cancel`; [serial_batch_bundle.py L1777–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1777-L1790) `update_batch_qty`; [serial_batch_bundle.py L1793–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1793-L1798) `get_batch_current_qty`; [stock_ledger_entry.py L298–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L298-L317) `StockLedgerEntry.on_submit`; [stock_ledger_entry.py L328–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L328-L330) `StockLedgerEntry.validate_serial_batch_no_bundle`; [stock_ledger_entry.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py#L358-L359) `StockLedgerEntry.validate_serial_batch_no_bundle`
 
 ---
 

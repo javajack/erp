@@ -1,6 +1,6 @@
 ---
-title: "E-CTL-ACC: rules 365 to 502"
-description: "Rule catalogue for Accounts controller and tax totals, part 4 of 5."
+title: "E-CTL-ACC: rules 365 to 505"
+description: "Rule catalogue for Accounts controller and tax totals, part 4 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 4 of 5 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 4 of 4 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-ctl-acc-365"></a>
 
@@ -2383,13 +2383,13 @@ After the header discount step, when `apply_discount_on` is `Grand Total` and `i
 
 `calculation` · trigger `client` · applies to Sales and purchase transaction forms (browser preview) · confidence high
 
-Every browser conversion of a transaction-currency field to its `base_` counterpart first rounds the source value at the source field precision, multiplies by the document `conversion_rate`, and rounds the product at the precision of the `base_` field.
+Every browser conversion made through the shared helper `set_in_company_currency` from a transaction-currency field to its `base_` counterpart first rounds the source value at the source field precision, multiplies by the document `conversion_rate`, and rounds the product at the precision of the `base_` field. Not every company-currency value goes through this helper: for example `base_grand_total` is multiplied out from `grand_total` in the totals step without first rounding the source at its field precision ([E-CTL-ACC-382](/kb/rules/e-ctl-acc-4/#e-ctl-acc-382)).
 
 **Formula**
 
 company-currency value = round(round(value, its precision) × conversion_rate, base field precision).
 
-**Evidence** [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
+**Evidence** [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`; [taxes_and_totals.js L885–919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L885-L919) `TaxesAndTotals.calculate_totals`
 
 ---
 
@@ -2734,30 +2734,6 @@ With a posting date, the fiscal year list of the company (years restricted to it
 
 ---
 
-<a id="e-ctl-acc-485"></a>
-
-### E-CTL-ACC-485 · Filling the account-currency side of a ledger row
-
-`calculation` · trigger `called-by:AccountsController.get_gl_dict, used by every document that builds general ledger rows` · applies to all transactions · confidence high
-
-The row is refused when no exchange rate is available and the account currency differs from the company currency. Otherwise the account currency is stored on the row. A debit that is nonzero in company currency and zero in account currency is copied to the account side when the account is in company currency, and otherwise divided by the exchange rate and rounded to 2 decimals. Credits are treated the same way. An account amount already supplied is not changed.
-
-**Conditions**
-
-- The row has an `account` and the document is not a Journal Entry, Period Closing Voucher or Payment Entry.
-
-**Refused when**
-
-- The row is refused, naming the account and its currency, when there is no exchange rate and the account is not in company currency.
-
-**Formula**
-
-`debit_in_account_currency` = `debit` (company-currency account) or round(`debit` / exchange rate, 2)
-
-**Evidence** [accounts_controller.py L4099–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4099-L4117) `set_balance_in_account_currency`; [accounts_controller.py L1761–1766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1761-L1766) `AccountsController.get_gl_dict`
-
----
-
 <a id="e-ctl-acc-486"></a>
 
 ### E-CTL-ACC-486 · Against-voucher inherited from the document
@@ -2803,51 +2779,6 @@ The party account lookup, asked to include the advance account, returns a list w
 The exchange booking routine has work only for a Journal Entry and a Payment Entry. Called after posting a Sales Invoice or Purchase Invoice it derives dimension values and creates no journal. Exchange differences on invoice advances are booked through the reconciliation of the advance voucher.
 
 **Evidence** [accounts_controller.py L2163–2175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2163-L2175) `AccountsController.make_exchange_gain_loss_journal`; [accounts_controller.py L2229–2229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2229-L2229) `AccountsController.make_exchange_gain_loss_journal`; [sales_invoice.py L1991–1991](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1991-L1991) `SalesInvoice.make_gl_entries`; [purchase_invoice.py L1062–1062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1062-L1062) `PurchaseInvoice.make_gl_entries`
-
----
-
-<a id="e-ctl-acc-490"></a>
-
-### E-CTL-ACC-490 · Form-side tax row reference checks
-
-`validation` · trigger `client: change of the row reference, rate, tax amount, charge type or inclusive flag on a tax row` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template · confidence high
-
-The form runs its own version of the tax row checks and repairs the row as well as refusing. A row with an account but no description gets the account name without its last dash-separated part. Without a charge type, a row reference, rate or tax amount is cleared. A reference on a charge type that does not take one is cleared. For previous-row charge types with a reference: on the first row the charge type is cleared, and a reference not before the current row is cleared.
-
-**Conditions**
-
-- The previous-row checks only run when a `row_id` is already entered, so a missing reference is not flagged by the form (the server check in [E-CTL-ACC-190](/kb/rules/e-ctl-acc-2/#e-ctl-acc-190) catches it).
-
-**Refused when**
-
-- Ask for the charge type first when a reference, rate or tax amount is entered without one.
-- Refuse a row reference on Actual, On Net Total or On Paid Amount.
-- Refuse a previous-row charge type on the first row.
-- Refuse a reference at or after the current row.
-
-**Evidence** [accounts.js L81–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L81-L128) `<module>`; [accounts.js L158–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L158-L168) `<module>`
-
----
-
-<a id="e-ctl-acc-491"></a>
-
-### E-CTL-ACC-491 · Form-side inclusive tax check
-
-`validation` · trigger `client: change of the inclusive flag on a tax row` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template · confidence high
-
-When the user changes the inclusive flag on a tax row, the form runs the reference checks and then the inclusive checks. An inclusive Actual row is refused; an inclusive previous-row charge is refused unless the referenced row, or every row up to the reference for a previous-total charge, is also inclusive; an inclusive Valuation charge is refused. On any refusal the form unticks the inclusive flag before showing the error.
-
-**Conditions**
-
-- Checks apply only when `included_in_print_rate` is set.
-
-**Refused when**
-
-- Refuse an inclusive Actual charge.
-- Refuse when the referenced row or rows are not inclusive, naming the required rows.
-- Refuse an inclusive Valuation charge.
-
-**Evidence** [accounts.js L177–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L177-L186) `<module>`; [accounts.js L207–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L207-L229) `<module>`
 
 ---
 
@@ -2939,40 +2870,13 @@ After the deletion step, a parent other than a Quotation or Supplier Quotation r
 
 ---
 
-<a id="e-ctl-acc-498"></a>
-
-### E-CTL-ACC-498 · Update company details and address
-
-`permission` · trigger `api:erpnext.controllers.accounts_controller.update_company_master_and_address (POST only)` · applies to Company, Address, transactions that print company details · confidence high
-
-The save call for company details takes a document type and name, a company and a details map (or its JSON text). It refuses a caller without write permission on that document, then one without write permission on that company. A supplied `email` must be a valid address. Of `company_logo`, `website`, `phone_no` and `email`, only those with a non-empty value are written directly to the Company record; the address part ([E-CTL-ACC-272](/kb/rules/e-ctl-acc-3/#e-ctl-acc-272)) and the document update ([E-CTL-ACC-273](/kb/rules/e-ctl-acc-3/#e-ctl-acc-273)) follow.
-
-**Refused when**
-
-- No write permission on the named document.
-- No write permission on the company.
-- The supplied email is not a valid email address.
-
-**Edge cases**
-
-- Empty inputs cannot clear a stored company value.
-- The company is taken from the request and is not compared with the document's company in these lines.
-
-**Porting notes**
-
-- The company values are written by a direct database update; a later address refusal relies on transaction rollback.
-
-**Evidence** [accounts_controller.py L5648–5674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5648-L5674) `update_company_master_and_address`
-
----
-
 <a id="e-ctl-acc-499"></a>
 
 ### E-CTL-ACC-499 · No document status gate on item edit
 
 `state` · trigger `api:erpnext.controllers.accounts_controller.update_child_qty_rate` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence medium
 
-The Update Items server call does not test the parent's `docstatus`. Only the status lists of [E-CTL-ACC-234](/kb/rules/e-ctl-acc-2/#e-ctl-acc-234) and [E-CTL-ACC-235](/kb/rules/e-ctl-acc-2/#e-ctl-acc-235), permissions, workflow and the row checks limit it; restricting the action to submitted documents is done by the form buttons ([E-CTL-ACC-503](/kb/rules/e-ctl-acc-5/#e-ctl-acc-503)). The same call saves the parent with the check on changes after submission bypassed.
+The Update Items server call does not test the parent's `docstatus`. Only the status lists of [E-CTL-ACC-234](/kb/rules/e-ctl-acc-2/#e-ctl-acc-234) and [E-CTL-ACC-235](/kb/rules/e-ctl-acc-2/#e-ctl-acc-235), permissions, workflow and the row checks limit it; restricting the action to submitted documents is done by the form buttons ([E-CTL-ACC-503](/kb/rules/e-ctl-acc-4/#e-ctl-acc-503)). The same call saves the parent with the check on changes after submission bypassed.
 
 **Open questions**
 
@@ -3036,5 +2940,61 @@ The dialog lists the current rows; the item of an existing row and its warehouse
 - These filters and the confirmation have no identical server check.
 
 **Evidence** [utils.js L840–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L840-L866) `erpnext.utils.update_child_items`; [utils.js L871–897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L871-L897) `erpnext.utils.update_child_items`; [utils.js L922–940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L922-L940) `erpnext.utils.update_child_items`; [utils.js L999–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L999-L1016) `erpnext.utils.update_child_items`; [utils.js L1072–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1072-L1095) `erpnext.utils.update_child_items`; [utils.js L1090–1094](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1090-L1094) `erpnext.utils.update_child_items`; [accounts_controller.py L4938–4940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4938-L4940) `update_child_qty_rate`
+
+---
+
+<a id="e-ctl-acc-503"></a>
+
+### E-CTL-ACC-503 · When the Update Items button is offered
+
+`permission` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+Forms offer Update Items only on submitted documents. A non-subcontracted Sales Order needs write permission, a status other than Closed, and delivered and billed percentages below 100; a subcontracted one gets it through the onload flag `can_update_items`, with status not Closed or Completed and the same percentages. A Purchase Order needs status not Closed or Delivered, received and billed percentages below 100, and that flag when onload data exists. A Quotation needs status not Lost or Ordered, permission to create a Sales Order, and an unexpired `valid_till` unless expired-quotation orders are allowed. A Supplier Quotation needs status not Stopped, Ordered or Expired.
+
+**Conditions**
+
+- The document is submitted.
+
+**Settings**
+
+- The default `allow_sales_order_creation_for_expired_quotation` also shows the button on an expired quotation, although the server still refuses the edit.
+
+**Evidence** [sales_order.js L90–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L90-L106) `<module>`; [sales_order.js L989–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L989-L1003) `<module>`; [purchase_order.js L310–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L310-L331) `<module>`; [quotation.js L127–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L127-L142) `<module>`; [supplier_quotation.js L37–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L37-L52) `<module>`; [accounts_controller.py L4959–4986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4959-L4986) `update_child_qty_rate.validate_parent_status`
+
+---
+
+<a id="e-ctl-acc-504"></a>
+
+### E-CTL-ACC-504 · Prompt for company details at print preview
+
+`automation` · trigger `client` · applies to Sales Order, Sales Invoice, Delivery Note, Purchase Order, Purchase Invoice, POS Invoice, Quotation, Request for Quotation · confidence high
+
+Opening a print preview of one of these documents asks the server for missing company details when the selected print format is one of the listed type-and-style formats or the letterhead is a Company Letterhead variant, and only once per document per browser session. A non-false answer opens a dialog that requires only the values that are missing (logo and website stay optional). Saving calls the update and reloads the page; Skip records the company in the user's `skipped_print_details` so optional details are not asked again.
+
+**Evidence** [print.js L1–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/print.js#L1-L15) `<module>`; [print.js L23–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/print.js#L23-L31) `check_company_details`; [print.js L71–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/print.js#L71-L100) `build_dialog_fields`; [print.js L138–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/print.js#L138-L153) `skip_company_details`; [accounts_controller.py L5621–5632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5621-L5632) `get_missing_company_details`
+
+---
+
+<a id="e-ctl-acc-505"></a>
+
+### E-CTL-ACC-505 · Actual charges skip detail reconciliation
+
+`calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_taxes` · applies to transactions with Actual tax rows · confidence medium
+
+The item tax map lists every tax row of the document that was not added by a template, with that row's `rate`, and the effective rate for a mapped account is that value converted to a number. An Actual row with an empty or zero rate therefore records its item details with rate 0, and reconciliation skips them: no difference is pushed to the last detail and no mismatch is raised for that row. Item details of such a row can differ from the row's base amount by the rounding left after proportional allocation.
+
+**Conditions**
+
+- The Actual row's account is in the item's tax map with an empty or zero rate.
+
+**Edge cases**
+
+- An Actual row whose account is missing from the map keeps the row's own rate value, and an empty value is not equal to zero, so it is reconciled.
+
+**Open questions**
+
+- The value an empty Actual rate takes when the map is built depends on how the row was loaded or validated on an earlier pass.
+
+**Evidence** [taxes_and_totals.py L525–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L525-L532) `calculate_taxes_and_totals._get_tax_rate`; [get_item_details.py L1117–1118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1117-L1118) `_get_item_tax_map`; [taxes_and_totals.py L692–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L692-L698) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L861–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L861-L866) `calculate_taxes_and_totals.set_item_wise_tax`; [data.py L1148–1149](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1149) `flt`
 
 ---

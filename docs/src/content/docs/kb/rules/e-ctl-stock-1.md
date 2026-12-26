@@ -869,7 +869,7 @@ Classify it as legacy only if no source Packed Item with that parent detail and 
 
 ### E-CTL-STOCK-044 · Tracking eligibility
 
-`validation` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields and StockController.get_reference_ids` · applies to Stock transactions · confidence high
+`validation` · trigger `called-by:StockController.make_bundle_using_old_serial_batch_fields and StockController.get_reference_ids` · applies to Stock transactions, Delivery Note, Sales Invoice, POS Invoice, Purchase Receipt, Purchase Invoice, Subcontracting Receipt, Stock Entry, Stock Reconciliation, Asset Capitalization · confidence high
 
 The controller decides whether an item is tracked by serial number or batch. It first refuses an item code for which no Item record exists. Otherwise it reads `has_serial_no` and `has_batch_no` from the Item and returns true when either is set and false when neither is. The callers skip rows whose item is not tracked, so no bundle work is done for them.
 
@@ -887,7 +887,7 @@ The controller decides whether an item is tracked by serial number or batch. It 
 
 **Porting notes**
 
-- The function is decorated with `request_cache`, so its answer is reused within one request. The cache key is built from all arguments, including the controller object itself, so a different voucher object asks again.
+- The function is decorated with `request_cache`, so its answer is reused within one request. The cache key is built from all arguments, including the controller object itself, so a different voucher object asks again. A flag changed later in the same request is therefore not seen by a voucher object that has already asked.
 
 **Evidence** [stock_controller.py L863–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L863-L873) `StockController.is_serial_batch_item`; [stock_controller.py L531–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L531-L534) `StockController.make_bundle_using_old_serial_batch_fields`; [stock_controller.py L822–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L822-L824) `StockController.get_reference_ids`; [caching.py L17–23](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/caching.py#L17-L23) `__generate_request_cache_key`
 
@@ -1567,9 +1567,9 @@ Default actual quantity = numeric stock quantity × (1 when submitted, −1 othe
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| stock | Receiving warehouse for positive quantity | Issuing warehouse for negative quantity | Signed stock units with rates subject to overrides | Cancellation defaults to negated stock quantity and sets the cancellation flag. |
+| stock | Receiving warehouse for positive quantity | Issuing warehouse for negative quantity | Signed stock units with rates subject to overrides | A cancelled document is built with the cancellation flag and, unless overridden, the negated stock quantity. The ledger service negates the quantity of a cancelled set once more (E-CTL-STOCK-446), so the set reverses only when the caller overrides `actual_qty` with the quantity signed as at submission. |
 
-**Evidence** [stock_controller.py L1567–1591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1567-L1591) `StockController.get_sl_entries`
+**Evidence** [stock_controller.py L1567–1591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1567-L1591) `StockController.get_sl_entries`; [stock_ledger.py L287–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L287-L303) `make_sl_entries`
 
 **Audit** round 1: faithful, then none-needed
 

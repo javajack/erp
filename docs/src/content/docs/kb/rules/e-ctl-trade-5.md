@@ -402,22 +402,6 @@ Submitted purchase documents are revalued without validation, keeping old-flow r
 
 ---
 
-<a id="e-ctl-trade-505"></a>
-
-### E-CTL-TRADE-505 · Which package an internal transfer row keeps
-
-`defaulting` · trigger `called-by:BuyingController.keeps_transit_package` · applies to buying transactions · confidence high
-
-A row keeps the serial and batch package of the in-transit warehouse when the document is an internal transfer and the row has no rejected stock. Rejected stock exists only for an internal receipt whose `rejected_qty` does not round to zero in stock units. A kept package is copied as an outward movement from `from_warehouse`; otherwise a row with `stock_qty` gets an inward package at the accepted warehouse, excluding the rejected serial numbers, and a row without it gets none.
-
-**Conditions**
-
-- The accepted package of a buying row is being prepared.
-
-**Evidence** [buying_controller.py L1417–1419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1417-L1419) `BuyingController.keeps_transit_package`; [buying_controller.py L1421–1423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1421-L1423) `BuyingController.has_rejected_stock`; [buying_controller.py L267–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L267-L288) `BuyingController.make_accepted_package`
-
----
-
 <a id="e-ctl-trade-506"></a>
 
 ### E-CTL-TRADE-506 · Row quantity in stock units
@@ -491,30 +475,6 @@ For the given purchase detail links, sum `asset_quantity` of assets per link, co
 Linked quantity equals the sum of `asset_quantity` grouped by the link field where `docstatus` is below 2.
 
 **Evidence** [buying_controller.py L2203–2213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2203-L2213) `get_linked_asset_qty`; [buying_controller.py L719–721](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L719-L721) `BuyingController.validate_assets_left_after_return`; [asset.py L338–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L338-L342) `Asset.get_linked_item`; [asset.py L1654–1664](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1654-L1664) `get_values_from_purchase_doc`
-
----
-
-<a id="e-ctl-trade-510"></a>
-
-### E-CTL-TRADE-510 · Purchase expense account defaults
-
-`defaulting` · trigger `called-by:get_purchase_expense_account` · applies to buying transactions · confidence high
-
-Find the purchase expense account and its contra account for an item and company. Start from the item company defaults. If they give no expense account, take the item group company defaults; if that still gives none, take the brand company defaults. Each fallback replaces both accounts, decided only by the expense account. The result is cached for the request, and the caller then fills each empty account from the company and refuses if one is still missing.
-
-**Conditions**
-
-- A purchase expense account is needed for an item of the company.
-
-**Refused when**
-
-- Request the missing account in the Company or the item defaults when no level supplies it.
-
-**Edge cases**
-
-- A contra account set on the item is dropped when the item has no expense account. Only the direct item group is read, not its parents.
-
-**Evidence** [buying_controller.py L2216–2241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2216-L2241) `get_purchase_expense_account`; [buying_controller.py L810–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L810-L824) `BuyingController.get_validated_purchase_expense_details`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`
 
 ---
 

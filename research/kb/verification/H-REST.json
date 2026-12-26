@@ -1,22 +1,22 @@
 {
  "package": "H-REST",
  "source": "hrms",
- "rules": 208,
+ "rules": 219,
  "by_kind": {
-  "automation": 22,
-  "defaulting": 32,
-  "integration": 33,
+  "automation": 23,
+  "defaulting": 33,
+  "integration": 37,
   "data-model": 10,
-  "permission": 22,
+  "permission": 25,
   "validation": 19,
   "calculation": 31,
-  "state": 13,
+  "state": 15,
   "report": 26
  },
- "india_specific": 25,
+ "india_specific": 26,
  "confidence": {
-  "high": 205,
-  "medium": 3
+  "high": 215,
+  "medium": 4
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -28,7 +28,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 505,
+ "citations": 576,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

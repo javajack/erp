@@ -1,6 +1,6 @@
 ---
 title: "E-CTL-ACC: rules 244 to 364"
-description: "Rule catalogue for Accounts controller and tax totals, part 3 of 5."
+description: "Rule catalogue for Accounts controller and tax totals, part 3 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 3 of 5 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 3 of 4 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-ctl-acc-244"></a>
 
@@ -693,7 +693,7 @@ Only request optional details when logo or website is absent, this company is wr
 
 ### E-CTL-ACC-271 · Update company details from a transaction
 
-`permission` · trigger `api:erpnext.controllers.accounts_controller.update_company_master_and_address` · applies to Company, transactions that call the company details prompt · confidence high
+`permission` · trigger `api:erpnext.controllers.accounts_controller.update_company_master_and_address` · applies to Company, Address, transactions that call the company details prompt, transactions that print company details · confidence high
 
 The server method `update_company_master_and_address` (POST only) first requires write permission on the named document and, separately, write permission on the supplied Company. It then parses `details` when it arrives as a string, validates a truthy email address, and writes only the truthy values among `company_logo`, `website`, `phone_no` and `email` directly to the Company record. Empty values are never written, so this method cannot clear any of the four fields. Address creation and the document address update that follow are [E-CTL-ACC-272](/kb/rules/e-ctl-acc-3/#e-ctl-acc-272) and [E-CTL-ACC-273](/kb/rules/e-ctl-acc-3/#e-ctl-acc-273).
 
@@ -718,8 +718,9 @@ The server method `update_company_master_and_address` (POST only) first requires
 
 - The write bypasses Company document validation and hooks because it sets values directly.
 - The method does not check that the supplied company is the company of the named document.
+- A later refusal to create the company address happens after the Company values have already been written, so undoing them relies on the request transaction being rolled back.
 
-**Evidence** [accounts_controller.py L5648–5674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5648-L5674) `update_company_master_and_address`; [__init__.py L257–296](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/__init__.py#L257-L296) `validate_email_address`
+**Evidence** [accounts_controller.py L5648–5684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5648-L5684) `update_company_master_and_address`; [__init__.py L257–296](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/__init__.py#L257-L296) `validate_email_address`
 
 **Audit** round 2: inaccurate
 
@@ -3195,7 +3196,7 @@ When a form with a `taxes` field loads, the browser limits the tax row `account_
 
 ### E-CTL-ACC-357 · Browser check of charge type and reference row
 
-`validation` · trigger `client` · applies to Tax rows in forms that call setup_tax_filters, transaction previews · confidence high
+`validation` · trigger `client` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template, transaction previews · confidence high
 
 When `row_id`, `rate`, `tax_amount`, `charge_type` or `included_in_print_rate` of a tax row changes, the browser checks the row. A row with an `account_head` but no description first gets the account name with its last segment after a spaced hyphen removed. Then only the first matching case below applies, and a failing case clears the offending field, marks the form invalid, refreshes the taxes table and raises the message.
 
@@ -3204,6 +3205,7 @@ When `row_id`, `rate`, `tax_amount`, `charge_type` or `included_in_print_rate` o
 - No `charge_type` while `row_id`, `rate` or `tax_amount` is truthy.
 - `charge_type` is `Actual`, `On Net Total` or `On Paid Amount` and `row_id` is set.
 - `charge_type` is `On Previous Row Amount` or `On Previous Row Total` and `row_id` is set: row index 1 is rejected, and a `row_id` greater than or equal to the current index is rejected.
+- The form-side change handlers apply only on forms whose scripts call `setup_tax_filters` for their tax row type.
 
 **Refused when**
 
@@ -3214,12 +3216,12 @@ When `row_id`, `rate`, `tax_amount`, `charge_type` or `included_in_print_rate` o
 
 **Edge cases**
 
-- A previous-row type with no `row_id`, even on the first row, passes this check; the calculation later defaults the reference ([E-CTL-ACC-377](/kb/rules/e-ctl-acc-4/#e-ctl-acc-377)).
+- A previous-row type with no `row_id`, even on the first row, passes this check, so the form does not flag a missing reference. The preview calculation later fills in the preceding row below the first row and refuses the first row ([E-CTL-ACC-377](/kb/rules/e-ctl-acc-4/#e-ctl-acc-377)), while the server check requires a populated earlier `row_id` ([E-CTL-ACC-190](/kb/rules/e-ctl-acc-2/#e-ctl-acc-190)).
 - The internal branch for a missing reference can never run because it sits inside a test that already requires a reference.
 - `On Item Quantity` with a `row_id` is not rejected here.
 - An account name without a spaced hyphen yields an empty default description.
 
-**Evidence** [accounts.js L81–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L81-L128) `erpnext.accounts.taxes.validate_taxes_and_charges`; [accounts.js L158–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L158-L176) `erpnext.accounts.taxes.setup_tax_filters`; [accounts.js L177–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L177-L187) `erpnext.accounts.taxes.setup_tax_filters`
+**Evidence** [accounts.js L81–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L81-L128) `erpnext.accounts.taxes.validate_taxes_and_charges`; [accounts.js L158–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L158-L176) `erpnext.accounts.taxes.setup_tax_filters`; [accounts.js L177–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L177-L187) `erpnext.accounts.taxes.setup_tax_filters`; [sales_invoice.js L8–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L8-L11) `<module>`; [purchase_invoice.js L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L9-L10) `<module>`; [sales_order.js L6–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L6-L7) `<module>`; [purchase_order.js L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L9-L10) `<module>`; [quotation.js L6–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L6-L7) `<module>`; [delivery_note.js L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L12-L13) `<module>`; [purchase_receipt.js L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L8-L9) `<module>`; [payment_entry.js L7–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L7-L8) `<module>`; [sales_taxes_and_charges_template.js L5–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.js#L5-L6) `<module>`; [purchase_taxes_and_charges_template.js L5–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js#L5-L6) `<module>`; [accounts_controller.py L3980–3994](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3980-L3994) `validate_taxes_and_charges`
 
 ---
 
@@ -3249,7 +3251,7 @@ When `account_head` changes on a tax row of a document that is not submitted, th
 
 ### E-CTL-ACC-359 · Browser checks for a tax included in the item price
 
-`validation` · trigger `client` · applies to Tax rows, transaction previews · confidence high
+`validation` · trigger `client` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template, transaction previews · confidence high
 
 For a tax row with `included_in_print_rate` set, the browser applies the first matching case: an `Actual` charge is rejected; an `On Previous Row Amount` charge whose referenced row is not itself inclusive is rejected; an `On Previous Row Total` charge is rejected when any row from the first through the referenced row is exclusive; otherwise a row with category `Valuation` is rejected. The two previous-row tests need the form object. When the user toggles the flag, the reference checks of [E-CTL-ACC-357](/kb/rules/e-ctl-acc-3/#e-ctl-acc-357) run first, and on any failure the flag is reset to off, refreshed and the error passed on. The same checks run for every tax row at the start of a preview calculation ([E-CTL-ACC-371](/kb/rules/e-ctl-acc-4/#e-ctl-acc-371)).
 
@@ -3269,7 +3271,7 @@ For a tax row with `included_in_print_rate` set, the browser applies the first m
 - Because the previous-total case consumes the whole branch, a passing or failing `On Previous Row Total` row is never tested for the `Valuation` category, while a previous-amount row with an inclusive reference still is.
 - A previous-amount row with an empty `row_id` makes the lookup of the referenced row fail with a script error instead of a message.
 
-**Evidence** [accounts.js L177–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L177-L231) `erpnext.accounts.taxes.validate_inclusive_tax`; [taxes_and_totals.js L330–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L330-L337) `TaxesAndTotals.initialize_taxes`
+**Evidence** [accounts.js L177–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L177-L231) `erpnext.accounts.taxes.validate_inclusive_tax`; [taxes_and_totals.js L330–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L330-L337) `TaxesAndTotals.initialize_taxes`; [sales_invoice.js L8–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L8-L11) `<module>`; [purchase_invoice.js L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L9-L10) `<module>`; [sales_order.js L6–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L6-L7) `<module>`; [purchase_order.js L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L9-L10) `<module>`; [quotation.js L6–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L6-L7) `<module>`; [delivery_note.js L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L12-L13) `<module>`; [purchase_receipt.js L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L8-L9) `<module>`; [payment_entry.js L7–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L7-L8) `<module>`; [sales_taxes_and_charges_template.js L5–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.js#L5-L6) `<module>`; [purchase_taxes_and_charges_template.js L5–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js#L5-L6) `<module>`
 
 ---
 

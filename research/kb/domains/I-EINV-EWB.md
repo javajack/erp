@@ -69,15 +69,15 @@ After the update, skipped GST checks, an existing IRN, either cancelled invoice 
 ### Check identities and filing information
 
 1. Desk autofill normalizes and validates the registration, consults recent integration history, then calls the public search service if necessary. It formats party names, category and addresses and queues status persistence for live results (I-EINV-EWB-155 through I-EINV-EWB-162).
-2. Backend checks use transaction date before posting date and apply refresh policy with draft status even for submitted input. They validate cached information strictly or pass the registration and original document to a short after-commit job for validation by logging. The interactive endpoint uses the supplied document status and supports forced refresh. Strict lookups use public search. Non-strict lookups can use the invoice master with invoicing enabled and a registration on the first combined credential. Validation precedes service error handling (I-EINV-EWB-121 through I-EINV-EWB-126, I-EINV-EWB-163, I-EINV-EWB-164, I-EINV-EWB-122).
+2. Backend checks use transaction date before posting date and apply refresh policy with draft status even for submitted input. They validate cached information strictly or pass the registration and original document to a short after-commit job for validation by logging. The interactive endpoint uses the supplied document status and supports forced refresh. Strict lookups use public search. Non-strict lookups can use the invoice master with invoicing enabled and a registration on the first combined credential. Validation precedes service error handling (I-EINV-EWB-121, I-EINV-EWB-122, I-EINV-EWB-124 through I-EINV-EWB-126, I-EINV-EWB-475, I-EINV-EWB-163, I-EINV-EWB-164, I-EINV-EWB-122).
 3. Transporter verification can use the waybill service even for an identifier that fails the GSTIN checksum. Either active status suffices. PAN reads can return a cached pair. A forced PAN lookup currently yields empty values because the network routine exits immediately (I-EINV-EWB-127 through I-EINV-EWB-136, I-EINV-EWB-165).
 4. Return tracking and filing preference use different access paths. Public tracking queues history after commit. Outward filings update existing logs only on a changed acknowledgement, but all Filed periods can advance the cutoff. Filed summary returns save even with an unchanged acknowledgement. Preference lookup checks company and log permissions, handles OTP and synchronizes monthly records for both return types. Filing cutoffs only advance (I-EINV-EWB-120, I-EINV-EWB-166 through I-EINV-EWB-173, I-EINV-EWB-421, I-EINV-EWB-432, I-EINV-EWB-433).
 
 ### Connect to the services
 
 1. Resolve service, feature gate, scheduler and credentials before constructing the route. Either sandbox or the fallback switch selects enriched NIC service by default. Use the first matching registration and service credential. Persist a missing application key before password retrieval. Standard login writes returned credentials even on repeated values. Standard invoice and waybill authentication have different key casing and invalid-token codes (I-EINV-EWB-001 through I-EINV-EWB-004, I-EINV-EWB-018 through I-EINV-EWB-041, I-EINV-EWB-022).
-2. Preserve envelope order, key encoding, session expiry and integrity checks. Returns login binds a public IP and has separate challenge, renewal and session-reset paths. A missing OTP in a background job schedules reset after the job. Failed renewal authorization resets directly. Both clear token and IP only for the matching Returns login and token, protecting newer sessions (I-EINV-EWB-044 through I-EINV-EWB-064, I-EINV-EWB-077 through I-EINV-EWB-079, I-EINV-EWB-399).
-3. Classify HTTP failures before domain errors. Record separate integration requests with section-specific masking. Taxpayer downloads send an OTP to authentication separately. File metadata requests pass through queued and no-document outcomes. Downloads check each archive digest before decrypting and merging. Request and action codes for invoice downloads, outward returns, summaries, inward statements and IMS are in I-EINV-EWB-005 through I-EINV-EWB-017, I-EINV-EWB-047, I-EINV-EWB-048 and I-EINV-EWB-065 through I-EINV-EWB-076.
+2. Preserve envelope order, key encoding, session expiry and integrity checks. Returns login binds a public IP and has separate challenge, renewal and session-reset paths. A missing OTP in a background job schedules reset after the job. Failed renewal authorization resets directly. Both clear token and IP only for the matching Returns login and token, protecting newer sessions (I-EINV-EWB-044, I-EINV-EWB-046 through I-EINV-EWB-055, I-EINV-EWB-057 through I-EINV-EWB-063, I-EINV-EWB-462, I-EINV-EWB-463, I-EINV-EWB-467, I-EINV-EWB-077 through I-EINV-EWB-079, I-EINV-EWB-399).
+3. Classify HTTP failures before domain errors. Record separate integration requests with section-specific masking. Taxpayer downloads send an OTP to authentication separately. File metadata requests pass through queued and no-document outcomes. Downloads check each archive digest before decrypting and merging. Request and action codes for invoice downloads, outward returns, summaries, inward statements and IMS are in I-EINV-EWB-005 through I-EINV-EWB-011, I-EINV-EWB-013 through I-EINV-EWB-017, I-EINV-EWB-466, I-EINV-EWB-047, I-EINV-EWB-048 and I-EINV-EWB-065 through I-EINV-EWB-069, I-EINV-EWB-071 through I-EINV-EWB-076, I-EINV-EWB-470.
 
 ### Further request checks
 
@@ -144,8 +144,8 @@ These settings belong to GST Settings unless a different source is named. The sc
 | Setting | Effect | Rule IDs |
 |---|---|---|
 | `enable_api`, `api_secret`, site `ic_api_secret` | API starts disabled. Use the settings secret before site fallback. Changing to a populated secret clears the account session. | I-EINV-EWB-001, I-EINV-EWB-092, I-EINV-EWB-105 |
-| `sandbox_mode`, `use_fallback_for_nic` | Sandbox starts off and fallback on. Either routes NIC through enriched access. Public and taxpayer clients restrict sandbox. | I-EINV-EWB-024, I-EINV-EWB-033, I-EINV-EWB-042, I-EINV-EWB-056, I-EINV-EWB-368 |
-| `credentials`, `gstn_public_certificate`, `nic_public_key` | Supply service login and separate public materials. | I-EINV-EWB-002, I-EINV-EWB-021, I-EINV-EWB-045, I-EINV-EWB-046, I-EINV-EWB-103 |
+| `sandbox_mode`, `use_fallback_for_nic` | Sandbox starts off and fallback on. Either routes NIC through enriched access. Public and taxpayer clients restrict sandbox. | I-EINV-EWB-024, I-EINV-EWB-033, I-EINV-EWB-042, I-EINV-EWB-463, I-EINV-EWB-368 |
+| `credentials`, `gstn_public_certificate`, `nic_public_key` | Supply service login and separate public materials. | I-EINV-EWB-002, I-EINV-EWB-021, I-EINV-EWB-462, I-EINV-EWB-046, I-EINV-EWB-103 |
 | `enable_e_invoice`, `e_invoice_applicable_from` | Invoice enablement starts off. With API and invoicing enabled a supplied global start cannot precede 1 January 2021. | I-EINV-EWB-101, I-EINV-EWB-355 |
 | `apply_e_invoice_only_for_selected_companies`, `e_invoice_applicable_companies`, `e_invoice_from_pi_applicable_from` | Select company dates and take the later purchase date. A missing purchase date defaults no earlier than 15 December 2026. | I-EINV-EWB-094, I-EINV-EWB-102, I-EINV-EWB-114 |
 | `e_invoice_reporting_time_limit_days`, `fetch_e_invoice_details_from_gst_portal` | Default age is 30 days. Zero disables this check. Taxpayer fallback for duplicate error 2283 starts enabled. | I-EINV-EWB-178, I-EINV-EWB-186, I-EINV-EWB-366, I-EINV-EWB-368 |
@@ -174,24 +174,24 @@ Two limits of these switches matter when porting. The per-document switches for 
 | Daily at 01:00 | `extend_scheduled_e_waybills` selects uncancelled scheduled logs expiring from one day ago through now inclusive. The requested time appears in history. The worker clears the flag before protected decoding and execution, logs failures and continues without restoring the flag. A selected log can already exceed the eight-hour execution window. | I-EINV-EWB-279 through I-EINV-EWB-281, I-EINV-EWB-449 |
 | Every ten minutes | Production API access permits renewal from 08:00 inclusive to 20:00 exclusive or all day with retained login. Select distinct Returns registrations with token expiry from now inclusive to one hour ahead exclusive. Actual renewal requires a future expiry. Commit per registration outside tests. | I-EINV-EWB-052, I-EINV-EWB-055, I-EINV-EWB-399 |
 | Settings validation | Changes to dates, company selection or invoice enablement can enqueue reclassification after commit. Only an isolated purchase date edit narrows it to purchases. | I-EINV-EWB-090, I-EINV-EWB-113 through I-EINV-EWB-116 |
-| User maintenance | Category repair and HSN tax replacement run on the long queue. Replacement deletes existing tax rows even if no replacement rows are supplied. | I-EINV-EWB-083 through I-EINV-EWB-086, I-EINV-EWB-111, I-EINV-EWB-112 |
+| User maintenance | Category repair and HSN tax replacement run on the long queue. Replacement deletes existing tax rows even if no replacement rows are supplied. | I-EINV-EWB-084 through I-EINV-EWB-086, I-EINV-EWB-472, I-EINV-EWB-474, I-EINV-EWB-112 |
 | Status and history | Backend verification uses a short, after-commit job. Live autofill queues a long update. Public filing history schedules log processing after commit. | I-EINV-EWB-122, I-EINV-EWB-156, I-EINV-EWB-167 |
 | Portal and print work | Deferred actions run after commit, after the response for responsive AJAX or on the GST or short queue otherwise. Bulk workers log unhandled failures and commit each attempt outside tests. Bulk mode suppresses individual alerts and direct form pushes but still permits document update notifications. | I-EINV-EWB-175, I-EINV-EWB-208, I-EINV-EWB-259, I-EINV-EWB-293, I-EINV-EWB-294, I-EINV-EWB-401 |
 
 ## Callable methods
 
-The table covers each whitelisted method and the shared classification search used with the master. Document methods operate on the open record. The rule triggers give the module paths. The internal clients and their protocol operations are described in I-EINV-EWB-001 through I-EINV-EWB-079.
+The table covers each whitelisted method and the shared classification search used with the master. Document methods operate on the open record. The rule triggers give the module paths. The internal clients and their protocol operations are described in I-EINV-EWB-001 through I-EINV-EWB-011, I-EINV-EWB-013 through I-EINV-EWB-044, I-EINV-EWB-046 through I-EINV-EWB-055, I-EINV-EWB-057 through I-EINV-EWB-063, I-EINV-EWB-065 through I-EINV-EWB-069, I-EINV-EWB-071 through I-EINV-EWB-079, I-EINV-EWB-466, I-EINV-EWB-462, I-EINV-EWB-463, I-EINV-EWB-467, I-EINV-EWB-470.
 
 | Method | Purpose and caller requirements | Rule IDs |
 |---|---|---|
 | `get_hsn_code_list` | Search public classification names and descriptions with the configured length filter. | I-EINV-EWB-424 |
 | `fetch_latest_data` | POST with log read and source print access to refresh a waybill. | I-EINV-EWB-081 |
-| `update_taxes_in_item_master` | Queue replacement for an HSN with Item write permission. | I-EINV-EWB-083, I-EINV-EWB-084 |
-| `disable_api_promo` | Dismiss the account offer for settings writers. | I-EINV-EWB-110 |
-| `enqueue_update_gst_category` | Start missing-category repair with settings write access. | I-EINV-EWB-111 |
+| `update_taxes_in_item_master` | Queue replacement for an HSN with Item write permission. | I-EINV-EWB-472, I-EINV-EWB-084 |
+| `disable_api_promo` | Dismiss the account offer for settings writers. | I-EINV-EWB-473 |
+| `enqueue_update_gst_category` | Start missing-category repair with settings write access. | I-EINV-EWB-474 |
 | `GSTIN.update_gstin_status` | Strict registration refresh. | I-EINV-EWB-119, I-EINV-EWB-163 |
 | `GSTIN.update_transporter_id_status` | Refresh the document as a transporter. | I-EINV-EWB-419, I-EINV-EWB-165 |
-| `get_gstin_status` | Read or refresh synchronously based on date, status and force. | I-EINV-EWB-123 |
+| `get_gstin_status` | Read or refresh synchronously based on date, status and force. | I-EINV-EWB-475 |
 | `validate_gst_transporter_id` | Advise on transporter identity without enforcing the warning. | I-EINV-EWB-127, I-EINV-EWB-128 |
 | `PAN.update_pan_status` | Invoke the disabled refresh and display completion. | I-EINV-EWB-131 |
 | `get_pan_status` | Read cached status and timestamp or return an empty pair. | I-EINV-EWB-133 |
@@ -205,7 +205,7 @@ The table covers each whitelisted method and the shared classification search us
 | `mark_e_invoice_as_cancelled` | Record external cancellation with cancel permission. | I-EINV-EWB-194 |
 | `generate_e_waybill_json` | Export selected records with submit access. | I-EINV-EWB-254 |
 | `bulk_update_transporter_in_docs` | Update unlinked, uncancelled records with type submit permission. | I-EINV-EWB-255 through I-EINV-EWB-257 |
-| `enqueue_bulk_e_waybill_generation` | Schedule a batch after type submit and feature checks. | I-EINV-EWB-258 |
+| `enqueue_bulk_e_waybill_generation` | Schedule a batch after type submit and feature checks. | I-EINV-EWB-489 |
 | `generate_e_waybill` | Submit-authorized direct or IRN generation. Supplying truthy values selects strict handling. | I-EINV-EWB-260 through I-EINV-EWB-270 |
 | `cancel_e_waybill` | Send cancellation with cancel permission. | I-EINV-EWB-272, I-EINV-EWB-273 |
 | `update_vehicle_info` | Change transport details with submit permission. | I-EINV-EWB-274, I-EINV-EWB-275 |

@@ -1,5 +1,5 @@
 ---
-title: "H-CLAIMS-LIFECYCLE: rules 601 to 614"
+title: "H-CLAIMS-LIFECYCLE: rules 601 to 653"
 description: "Rule catalogue for Expense claims, advances, full and final settlement and employee lifecycle, part 6 of 6."
 sidebar:
   hidden: true
@@ -460,5 +460,295 @@ Validation calls the status override before recalculating totals and billed perc
 Percentage billed = 100 × billed / billable using the selected pair of totals.
 
 **Evidence** [employee_timesheet.py L9–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_timesheet.py#L9-L23) `EmployeeTimesheet.set_status`; [timesheet.py L71–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L84) `Timesheet.validate`; [timesheet.py L150–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L150-L171) `Timesheet.calculate_total_amounts`; [timesheet.py L173–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L173-L178) `Timesheet.calculate_percentage_billed`; [timesheet.py L208–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L208-L209) `Timesheet.before_cancel`; [timesheet.py L426–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L426-L434) `Timesheet.unlink_sales_invoice`
+
+---
+
+<a id="h-claims-lifecycle-615"></a>
+
+### H-CLAIMS-LIFECYCLE-615 · Expense claim list carries company
+
+`defaulting` · trigger `client` · applies to Expense Claim · confidence high
+
+The Expense Claim list view additionally loads `company` with each listed row, through `add_fields`, even when it is not a visible column.
+
+**Evidence** [expense_claim_list.js L1–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim_list.js#L1-L3) `<module>`
+
+---
+
+<a id="h-claims-lifecycle-616"></a>
+
+### H-CLAIMS-LIFECYCLE-616 · Refusals while generating boarding tasks
+
+`validation` · trigger `called-by:create_task_and_notify_user` · applies to Employee Onboarding, Employee Separation · confidence high
+
+Each generated boarding task is validated by the Task document itself, and a refusal aborts the whole submission or save. The expected end date must not be earlier than the expected start date, which a negative `duration` can cause. Outside test runs, neither task date may be before the Project's `expected_start_date`, which is the joining date for onboarding or the resignation letter date for separation, and neither may be after the Project's `expected_end_date` when one is set.
+
+**Conditions**
+
+- A boarding task is being inserted with a project link.
+- A date check is skipped when the date it compares is empty.
+
+**Refused when**
+
+- The save is refused when the task's expected end date is before its expected start date.
+- The save is refused, outside test runs, when a task date is before the project's expected start date, for example when `boarding_begins_on` precedes the joining date or resignation letter date.
+- The save is refused, outside test runs, when a task date is after the project's expected end date.
+
+**Porting notes**
+
+- The automated tests run with the project date check switched off, so they do not show this refusal.
+
+**Evidence** [employee_boarding_controller.py L59–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/controllers/employee_boarding_controller.py#L59-L73) `EmployeeBoardingController.create_task_and_notify_user`; [employee_boarding_controller.py L38–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/controllers/employee_boarding_controller.py#L38-L40) `EmployeeBoardingController.on_submit`; [task.py L115–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L115-L120) `Task.validate_dates`; [task.py L169–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/task/task.py#L169-L203) `Task.validate_parent_project_dates`; [document.py L2272–2279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2279) `Document.validate_from_to_dates`; [employee_boarding_controller.py L117–123](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/controllers/employee_boarding_controller.py#L117-L123) `EmployeeBoardingController.get_task_dates`
+
+---
+
+<a id="h-claims-lifecycle-617"></a>
+
+### H-CLAIMS-LIFECYCLE-617 · Effects of assigning a boarding task
+
+`automation` · trigger `called-by:assign_task_to_users` · applies to Employee Onboarding, Employee Separation · confidence high
+
+Each boarding assignment goes through the framework assignment service with the session user's permissions. The session user must be able to read the Task. If the assignee already has an open ToDo on the Task, nothing new is created and a message says so. Otherwise a ToDo is inserted with status Open, priority Medium, today's date and the session user as assigner. An assignee without access to the Task is given a document share, the assignee follows the Task if their user setting asks for it, and an assignment notification is raised. The boarding document's `notify_users_by_email` value is sent as `notify`, which this service does not read.
+
+**Conditions**
+
+- The recipient list for a new boarding task is not empty.
+
+**Refused when**
+
+- Assignment fails, and with it the save, when the session user may not access the Task.
+- Assignment fails when the assignee lacks access to the Task and document sharing is disabled in System Settings.
+
+**Edge cases**
+
+- No assignment notification is raised when the assigner assigns themself or the assignee is disabled.
+
+**Porting notes**
+
+- A re-implementation must decide whether `notify_users_by_email` should suppress notifications; here the controller path does not apply it.
+
+**Evidence** [employee_boarding_controller.py L132–141](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/controllers/employee_boarding_controller.py#L132-L141) `EmployeeBoardingController.assign_task_to_users`; [assign_to.py L45–60](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/assign_to.py#L45-L60) `add`; [assign_to.py L79–115](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/assign_to.py#L79-L115) `_add`; [assign_to.py L123–149](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/assign_to.py#L123-L149) `_add`; [assign_to.py L311–318](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/assign_to.py#L311-L318) `notify_assignment`
+
+---
+
+<a id="h-claims-lifecycle-620"></a>
+
+### H-CLAIMS-LIFECYCLE-620 · Publishing a planning change and listing assignees
+
+`integration` · trigger `called-by:publish_change` · applies to Employee Onboarding · confidence medium
+
+Planning changes that do not recalculate state (assigning on a draft, setting a due date, reordering) refresh the onboarding's modification timestamp and notify listeners of the document. A separate helper returns display information for the distinct users named on activity rows.
+
+**Porting notes**
+
+- Not reachable in this snapshot, as [H-CLAIMS-LIFECYCLE-071](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-071) explains.
+
+**Evidence** [onboarding_activities.py L197–199](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L197-L199) `OnboardingActivities.publish_change`; [onboarding_activities.py L212–215](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L212-L215) `OnboardingActivities.get_assignee_info`; [onboarding_activities.py L320–323](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L320-L323) `OnboardingActivities.assign_activity`; [onboarding_activities.py L335–336](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L335-L336) `OnboardingActivities.set_activity_due_date`; [onboarding_activities.py L370–375](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L370-L375) `OnboardingActivities.reorder_activities`
+
+---
+
+<a id="h-claims-lifecycle-633"></a>
+
+### H-CLAIMS-LIFECYCLE-633 · Other actions keep the supplied reference type
+
+`defaulting` · trigger `called-by:set_activity_defaults` · applies to Employee Onboarding · confidence medium
+
+Beyond [H-CLAIMS-LIFECYCLE-073](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-073), `set_action_defaults` changes `reference_doctype` only for actions with a fixed target and for Manual. For any other action, such as `Assign`, the supplied value is kept unchanged and is not validated.
+
+**Porting notes**
+
+- This declaration belongs to the separate activity mixin. See [H-CLAIMS-LIFECYCLE-071](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-071) before enabling it.
+
+**Evidence** [onboarding_activities.py L538–543](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L538-L543) `set_action_defaults`; [onboarding_activities.py L54–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/onboarding_activities.py#L54-L60) `make_assign_activity`
+
+---
+
+<a id="h-claims-lifecycle-637"></a>
+
+### H-CLAIMS-LIFECYCLE-637 · Row defaults fail without an account mapping
+
+`validation` · trigger `api:hrms.hr.doctype.expense_claim.expense_claim.get_expense_claim_account_and_cost_center` · applies to Expense Claim · confidence high
+
+Beyond [H-CLAIMS-LIFECYCLE-168](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-168), `get_expense_claim_account_and_cost_center` resolves the account first through `get_expense_claim_account`. When the claim type has no `default_account` for the company, the whole request is refused and no cost center is returned.
+
+**Refused when**
+
+- Ask to set the default account on the Expense Claim Type.
+
+**Evidence** [expense_claim.py L693–700](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L693-L700) `get_expense_claim_account_and_cost_center`; [expense_claim.py L703–715](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L703-L715) `get_expense_claim_account`
+
+---
+
+<a id="h-claims-lifecycle-638"></a>
+
+### H-CLAIMS-LIFECYCLE-638 · Record submission telemetry
+
+`integration` · trigger `on_submit` · applies to Expense Claim · confidence high
+
+A document hook on Expense Claim submission calls `on_expense_claim_submit`, which records a usage event with the number of expense rows and whether the claim is paid and has advances and taxes, then records a first-claim milestone. Amounts and employee data are not among the properties. Nothing is recorded in install, migrate, patch, test or import contexts or when telemetry is not enabled.
+
+**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `ExpenseClaim`; [hooks.py L238–238](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L238-L238) `<module>`; [telemetry.py L171–181](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/telemetry.py#L171-L181) `on_expense_claim_submit`; [telemetry.py L43–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/telemetry.py#L43-L51) `_skip_context`; [telemetry.py L54–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/telemetry.py#L54-L55) `_should_skip`
+
+---
+
+<a id="h-claims-lifecycle-639"></a>
+
+### H-CLAIMS-LIFECYCLE-639 · Deliver claim notifications
+
+`integration` · trigger `called-by:notify_approver` · applies to Expense Claim, PWA Notification · confidence high
+
+Each PWA Notification created for a claim, by `notify_approver` or `notify_approval_status`, also attempts a push message to `to_user` after insert when the `hrms` push service is enabled, linking to the claim page. A missing push module is ignored and other push errors are only logged, so delivery never blocks the claim. Updating a notification refreshes the recipient's notification list.
+
+**Evidence** [pwa_notification.py L16–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/pwa_notification/pwa_notification.py#L16-L33) `PWANotification.send_push_notification`; [pwa_notification.py L35–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/pwa_notification/pwa_notification.py#L35-L43) `PWANotification.get_notification_link`; [pwa_notification.py L10–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/pwa_notification/pwa_notification.py#L10-L14) `PWANotification.on_update`; [pwa_notifications.py L10–31](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/mixins/pwa_notifications.py#L10-L31) `PWANotificationsMixin.notify_approval_status`; [pwa_notifications.py L33–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/mixins/pwa_notifications.py#L33-L50) `PWANotificationsMixin.notify_approver`; [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `ExpenseClaim`
+
+---
+
+<a id="h-claims-lifecycle-641"></a>
+
+### H-CLAIMS-LIFECYCLE-641 · Offer an expense claim from a delivery trip
+
+`integration` · trigger `client` · applies to Delivery Trip, Expense Claim · confidence high
+
+The Delivery Trip form offers a button to create an Expense Claim only when the trip is submitted and has an `employee`. The button calls the mapping method of [H-CLAIMS-LIFECYCLE-199](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-199) and opens the result. The server method itself does not impose these two conditions. The method needs no other input than the trip name (and an optional target) and maps that name into `delivery_trip`.
+
+**Evidence** [delivery_trip.js L4–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/delivery_trip.js#L4-L18) `<module>`; [expense_claim.py L982–989](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L982-L989) `make_expense_claim_for_delivery_trip`
+
+---
+
+<a id="h-claims-lifecycle-642"></a>
+
+### H-CLAIMS-LIFECYCLE-642 · Statement cancellation keeps its status and waits for journals
+
+`state` · trigger `on_cancel` · applies to Full and Final Statement · confidence high
+
+The cancel handler of a statement does not change `status`, so a cancelled statement keeps the value Paid or Unpaid; only discarding a draft writes Cancelled ([H-CLAIMS-LIFECYCLE-240](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-240)). After the handler, the framework refuses the cancellation while a submitted document, such as a settlement Journal Entry that references the statement, still links to it; only GL Entry links are excluded. The journal must therefore be cancelled first.
+
+**Refused when**
+
+- A submitted document still references the statement: cancellation is refused and the linking document is named.
+
+**Evidence** [full_and_final_statement.py L34–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L34-L36) `FullandFinalStatement.on_cancel`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [delete_doc.py L479–498](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L479-L498) `get_dynamic_linked_docs`; [journal_entry_account.json L192–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json#L192-L200) `<module>`
+
+---
+
+<a id="h-claims-lifecycle-646"></a>
+
+### H-CLAIMS-LIFECYCLE-646 · Show an empty overview without activity
+
+`automation` · trigger `client:hrms/public/js/erpnext/employee_overview.js check_activity` · applies to Employee · confidence high
+
+The overview tab first asks whether the employee has any activity ([H-CLAIMS-LIFECYCLE-298](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-298)). If not, it shows the no-activity state and loads neither the overview figures nor the transaction list; if so, it loads both. If the check fails it marks the tab for another refresh and shows an activity error. Answers that arrive after the form moved to another employee are ignored.
+
+**Conditions**
+
+- The check covers no date range or company.
+
+**Evidence** [employee_overview.js L162–186](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L162-L186) `check_activity`; [employee_overview.py L379–385](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L379-L385) `has_activity`
+
+**Tests cited** `TestEmployeeOverview.test_activity_and_transactions`
+
+---
+
+<a id="h-claims-lifecycle-648"></a>
+
+### H-CLAIMS-LIFECYCLE-648 · Offer assignment actions on the Employee form
+
+`permission` · trigger `client` · applies to Employee · confidence high
+
+On a saved Employee whose `status` is Active the form asks which gated masters exist for the company ([H-CLAIMS-LIFECYCLE-281](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-281)) and offers each assignment action only when its master, if it has one, is available and the user may create the action's document type. The answer is cached per company in the browser; a failed request is dropped from the cache and treated as no master available.
+
+**Conditions**
+
+- The Employee is not new and its `status` is Active.
+
+**Edge cases**
+
+- Actions without a master are offered on create permission alone.
+
+**Evidence** [employee.js L254–269](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee.js#L254-L269) `add_assignment_actions`; [employee.js L62–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee.js#L62-L73) `get_assignable_masters`; [employee_master.py L229–241](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L229-L241) `get_assignable_masters`
+
+---
+
+<a id="h-claims-lifecycle-649"></a>
+
+### H-CLAIMS-LIFECYCLE-649 · Fill retirement date when birth date changes
+
+`defaulting` · trigger `client` · applies to Employee · confidence high
+
+When `date_of_birth` changes on the Employee form, the suggested date from [H-CLAIMS-LIFECYCLE-282](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-282) is written to `date_of_retirement` only if a value is returned. When the birth date is changed through the employee profile page, `date_of_retirement` is overwritten with the result of the same function.
+
+**Edge cases**
+
+- Clearing the birth date on the form leaves the earlier retirement date in place.
+
+**Evidence** [employee.js L271–280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee.js#L271-L280) `date_of_birth`; [employee_profile.py L587–592](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L587-L592) `clean_value`; [employee_master.py L245–253](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L245-L253) `get_retirement_date`
+
+---
+
+<a id="h-claims-lifecycle-650"></a>
+
+### H-CLAIMS-LIFECYCLE-650 · Allocate a picked reference in the payment form
+
+`defaulting` · trigger `validate:references.reference_name` · applies to Payment Entry · confidence high
+
+When a reference name is chosen on a Payment Entry row, the form requests its details with the paid-from account currency for Receive and the paid-to account currency otherwise, copies every returned field to the row, then allocates the smaller of the document's `unallocated_amount` and the row's `outstanding_amount`.
+
+**Conditions**
+
+- The row has both a reference type and a reference name.
+
+**Edge cases**
+
+- The lookup is used for every party type; no party account is sent (see [H-CLAIMS-LIFECYCLE-310](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-310)).
+
+**Formula**
+
+allocated_amount = minimum of unallocated_amount and outstanding_amount.
+
+**Evidence** [payment_entry.js L73–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/payment_entry.js#L73-L107) `reference_name`; [employee_payment_entry.py L249–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L249-L262) `get_payment_reference_details`
+
+---
+
+<a id="h-claims-lifecycle-652"></a>
+
+### H-CLAIMS-LIFECYCLE-652 · Advance rate write-back is not wired to events
+
+`integration` · trigger `api:hrms.overrides.employee_payment_entry.set_exchange_rate_in_advance` · applies to Payment Entry, Employee Advance · confidence high
+
+The write-back of [H-CLAIMS-LIFECYCLE-313](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-313) is exposed only as a POST method. The Payment Entry document events registered by HRMS call the expense claim payment update and not this function, so submitting or cancelling a payment does not itself run it.
+
+**Conditions**
+
+- An API caller supplies a payment document with references.
+
+**Refused when**
+
+- A user without write permission on a referenced Employee Advance is refused.
+
+**Porting notes**
+
+- Do not assume the advance `exchange_rate` follows the payment rate automatically.
+
+**Open questions**
+
+- No caller of this method was found in the HRMS or ERPNext sources; external clients may call it.
+
+**Evidence** [employee_payment_entry.py L341–353](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L341-L353) `set_exchange_rate_in_advance`; [hooks.py L196–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L196-L200) `<module>`
+
+---
+
+<a id="h-claims-lifecycle-653"></a>
+
+### H-CLAIMS-LIFECYCLE-653 · Filter payment reference pickers for employees
+
+`validation` · trigger `refresh` · applies to Payment Entry · confidence high
+
+For an Employee party the form offers only Expense Claim, Employee Advance, Leave Encashment and Journal Entry as reference types; Gratuity is accepted by the server list but not offered. Reference names are limited to submitted documents of the payment company; Expense Claims and Leave Encashments also to the chosen party, Expense Claims to `is_paid` 0, Leave Encashments to status Unpaid, and Employee Advances to status Unpaid or Partially Paid. The order and invoice type lists used by the form both include Expense Claim.
+
+**Edge cases**
+
+- Employee Advances are not filtered by the chosen employee in the picker; the server party check rejects a mismatch when allocated.
+
+**Evidence** [payment_entry.js L5–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/payment_entry.js#L5-L70) `refresh`; [employee_payment_entry.py L29–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L29-L30) `EmployeePaymentEntry.get_valid_reference_doctypes`; [payment_entry.py L813–819](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L813-L819) `PaymentEntry.validate_reference_documents`
 
 ---

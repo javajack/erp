@@ -1,5 +1,5 @@
 ---
-title: "I-EINV-EWB: rules 001 to 120"
+title: "I-EINV-EWB: rules 001 to 129"
 description: "Rule catalogue for E-invoice, e-way bill, GSTIN and PAN checks and the government API clients, part 1 of 4."
 sidebar:
   hidden: true
@@ -293,7 +293,7 @@ Whether the call succeeds or fails, a final step fills the audit record's output
 
 `validation` · trigger `called-by:BaseAPI.handle_error_response` · applies to GST API clients · India-specific · confidence high
 
-In the base error check, a reply without a `success` member counts as successful. A string value is converted to a Boolean, ignoring case: true or one mean success and false or zero mean failure, while any other string is judged by its own truthiness. On failure the client first looks for provider outage or limit patterns in the reply message ([I-EINV-EWB-012](/kb/rules/i-einv-ewb-1/#i-einv-ewb-012)) and then asks the subclass whether the error may be ignored; the default implementation ignores nothing. An error not ignored is raised with the reply message, or the whole reply as indented JSON when there is no message.
+In the base error check, a reply without a `success` member counts as successful. A string value is converted to a Boolean, ignoring case: true or one mean success and false or zero mean failure, while any other string is judged by its own truthiness. On failure the client first looks for provider outage or limit patterns in the reply message ([I-EINV-EWB-466](/kb/rules/i-einv-ewb-4/#i-einv-ewb-466)) and then asks the subclass whether the error may be ignored; the default implementation ignores nothing. An error not ignored is raised with the reply message, or the whole reply as indented JSON when there is no message.
 
 **Conditions**
 
@@ -304,30 +304,6 @@ In the base error check, a reply without a `success` member counts as successful
 - An unignored failure reports the provider message or the formatted response if missing.
 
 **Evidence** [base.py L272–287](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L272-L287) `BaseAPI.handle_error_response`; [data.py L1218–1239](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1218-L1239) `sbool`; [base.py L328–330](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L328-L330) `BaseAPI.is_ignored_error`
-
----
-
-<a id="i-einv-ewb-012"></a>
-
-### I-EINV-EWB-012 · Provider error precedence
-
-`validation` · trigger `called-by:BaseAPI.handle_server_error` · applies to GST API clients · India-specific · confidence high
-
-The client searches nonempty error texts by substring in pattern order. `GSPGSTDOWN`, `GSPERR300`, a connection reset or a missing route to the host take precedence over `GEN5005`. No match leaves handling to the caller.
-
-**Conditions**
-
-- At least one nonempty error message must contain one of the patterns.
-
-**Refused when**
-
-- A matching connectivity pattern raises the provider outage notice, while `GEN5005` raises the usage limit notice.
-
-**Edge cases**
-
-- Matching is by substring, and the outage patterns are tried before the usage limit pattern.
-
-**Evidence** [base.py L289–307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L289-L307) `BaseAPI.handle_server_error`
 
 ---
 
@@ -749,7 +725,7 @@ Enriched access matches a trimmed message prefix and retains the message. Standa
 
 `validation` · trigger `called-by:StandardEInvoiceAPI.handle_error_response` · applies to e-Invoice API · India-specific · confidence high
 
-The standard e-invoice client replaces the base error check: only a reply whose `Status` equals numeric zero is a failure, and a missing status counts as success. Each entry of `ErrorDetails` is formatted as code and message. Those texts are first checked for provider outage or limit patterns ([I-EINV-EWB-012](/kb/rules/i-einv-ewb-1/#i-einv-ewb-012)), and only then may the error be ignored as recoverable ([I-EINV-EWB-028](/kb/rules/i-einv-ewb-1/#i-einv-ewb-028)).
+The standard e-invoice client replaces the base error check: only a reply whose `Status` equals numeric zero is a failure, and a missing status counts as success. Each entry of `ErrorDetails` is formatted as code and message. Those texts are first checked for provider outage or limit patterns ([I-EINV-EWB-466](/kb/rules/i-einv-ewb-4/#i-einv-ewb-466)), and only then may the error be ignored as recoverable ([I-EINV-EWB-028](/kb/rules/i-einv-ewb-1/#i-einv-ewb-028)).
 
 **Conditions**
 
@@ -1143,32 +1119,6 @@ The wrapper returns the attached service response for a requested or invalid OTP
 
 ---
 
-<a id="i-einv-ewb-045"></a>
-
-### I-EINV-EWB-045 · GSTN certificate replacement
-
-`state` · trigger `called-by:StaticResourcesAPI.get_gstn_public_certificate` · applies to GST Credential · India-specific · confidence high
-
-The static client retrieves `gstn_public_certificate` and persists the message in settings only on change, returning the new value.
-
-**Conditions**
-
-- The certificate is saved only when the retrieved message differs from the stored `gstn_public_certificate`.
-
-**Settings**
-
-- GST Settings `gstn_public_certificate` is compared with the response and overwritten when different.
-
-**Refused when**
-
-- An unchanged certificate raises the supplied error or reports that the stored certificate is current.
-
-**Evidence** [taxpayer_base.py L51–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L51-L62) `StaticResourcesAPI.get_gstn_public_certificate`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
 <a id="i-einv-ewb-046"></a>
 
 ### I-EINV-EWB-046 · NIC key replacement
@@ -1452,32 +1402,6 @@ A background request lacking the required OTP registers a reset after the job. T
 
 ---
 
-<a id="i-einv-ewb-056"></a>
-
-### I-EINV-EWB-056 · Returns headers
-
-`integration` · trigger `called-by:TaxpayerBaseAPI.setup` · applies to GST Credential · India-specific · confidence high
-
-The standard/gstn_ service loads Returns credentials without requiring a password. Headers include registration, its first two characters as state-cd, username, a 32-character transaction identifier and saved session IP. This class also adds RT-`R1R3BAV`-1007 to the handled codes as an authorization failure, under [I-EINV-EWB-061](/kb/rules/i-einv-ewb-1/#i-einv-ewb-061).
-
-**Conditions**
-
-- Sandbox mode is off.
-
-**Settings**
-
-- GST Settings sandbox mode, when on, refuses Returns access.
-
-**Refused when**
-
-- Sandbox mode prevents Returns access.
-
-**Evidence** [taxpayer_base.py L329–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L329-L353) `TaxpayerBaseAPI.setup`
-
-**Tests cited** `TestStandardAuth.test_ip_usr_header_included_when_session_ip_set`
-
----
-
 <a id="i-einv-ewb-057"></a>
 
 ### I-EINV-EWB-057 · Authenticated request routing
@@ -1657,34 +1581,6 @@ Before interactive Returns work, the client checks the cache marker saying this 
 
 ---
 
-<a id="i-einv-ewb-064"></a>
-
-### I-EINV-EWB-064 · Financial year label
-
-`calculation` · trigger `called-by:TaxpayerBaseAPI.get_fy` · applies to GST Credential · India-specific · confidence high
-
-The taxpayer client derives the financial year label from the current date. Before April it uses the preceding year as the start, otherwise the current year. It joins the full start year and the last two digits of the following year with a hyphen.
-
-**Steps**
-
-1. Take today’s date.
-2. Choose the preceding year when the month is before April, otherwise the current year.
-3. Join that year, a hyphen and the last two digits of the next year.
-
-**Edge cases**
-
-- The first day of April already belongs to the new year label.
-
-**Formula**
-
-Start year is current year minus one when month is below 4, otherwise current year.
-
-**Evidence** [taxpayer_base.py L527–535](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L527-L535) `TaxpayerBaseAPI.get_fy`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
 <a id="i-einv-ewb-065"></a>
 
 ### I-EINV-EWB-065 · Taxpayer invoice scope
@@ -1785,30 +1681,6 @@ GSTR-2A sends the caller action and `ret_period` to returns/gstr2a. GSTR-2B uses
 - Regeneration is a PUT, so it is also marked for GSTR Action linking ([I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057)).
 
 **Evidence** [taxpayer_returns.py L66–69](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L66-L69) `<module>`; [taxpayer_returns.py L70–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L70-L81) `GSTR2bAPI.get_data`; [taxpayer_returns.py L83–90](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L83-L90) `GSTR2bAPI.regenerate`; [taxpayer_returns.py L92–100](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L92-L100) `GSTR2bAPI.generation_status`; [taxpayer_returns.py L101–105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L101-L105) `<module>`; [taxpayer_returns.py L106–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L106-L113) `GSTR2aAPI.get_data`; [taxpayer_base.py L401–403](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L401-L403) `TaxpayerBaseAPI.put`
-
----
-
-<a id="i-einv-ewb-070"></a>
-
-### I-EINV-EWB-070 · Outward filing scope
-
-`validation` · trigger `called-by:GSTR1API.setup` · applies to GST returns · India-specific · confidence high
-
-For GSTR-1 a supplied document overrides the explicit registration with its `gstin` and sets the audit reference. A valid selection passes to taxpayer setup.
-
-**Conditions**
-
-- A registration is available from the document `gstin` or the explicit argument.
-
-**Refused when**
-
-- No registration stops access and requests the company GSTIN.
-
-**Edge cases**
-
-- A supplied document with an empty `gstin` replaces an explicit registration and is therefore refused.
-
-**Evidence** [taxpayer_returns.py L116–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L116-L130) `GSTR1API.setup`
 
 ---
 
@@ -2108,28 +1980,6 @@ When `validate_hsn_code` is off, validation skips both checks. Otherwise the cha
 **Tests cited** `TestGSTHSNCode.test_validate_hsn_when_validate_hsn_code_disabled`, `TestGSTHSNCode.test_validate_hsn_with_invalid_hsn_length`, `TestGSTHSNCode.test_validate_hsn_with_8_digit_setting`
 
 **Audit** round 1: faithful, then none-needed
-
----
-
-<a id="i-einv-ewb-083"></a>
-
-### I-EINV-EWB-083 · Authorize tax overwrite
-
-`permission` · trigger `api:india_compliance.gst_india.doctype.gst_hsn_code.gst_hsn_code.update_taxes_in_item_master` · applies to GST HSN Code · India-specific · confidence high
-
-The endpoint requires Item write permission before queuing the supplied taxes and HSN on the long queue. It returns 1 upon scheduling.
-
-**Conditions**
-
-- The caller has write permission on Item.
-
-**Refused when**
-
-- Missing Item write permission denies the request.
-
-**Evidence** [gst_hsn_code.py L20–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L20-L25) `update_taxes_in_item_master`
-
-**Tests cited** `TestGSTHSNCode.test_update_taxes_in_item_master`
 
 ---
 
@@ -2831,42 +2681,6 @@ Only production API access, `enable_gstr_1_api` and matching Returns credentials
 
 ---
 
-<a id="i-einv-ewb-110"></a>
-
-### I-EINV-EWB-110 · Dismiss API offer
-
-`permission` · trigger `api:india_compliance.gst_india.doctype.gst_settings.gst_settings.disable_api_promo` · applies to GST Settings · India-specific · confidence high
-
-The endpoint sets the global `ic_api_promo_dismissed` flag only for callers with GST Settings write permission. Other requests do nothing.
-
-**Conditions**
-
-- The caller has write permission on GST Settings.
-
-**Evidence** [gst_settings.py L466–469](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L466-L469) `disable_api_promo`; [__init__.py L76–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/page/india_compliance_account/__init__.py#L76-L77) `<module>`
-
----
-
-<a id="i-einv-ewb-111"></a>
-
-### I-EINV-EWB-111 · Launch category repair
-
-`permission` · trigger `api:india_compliance.gst_india.doctype.gst_settings.gst_settings.enqueue_update_gst_category` · applies to GST Settings · India-specific · confidence high
-
-With GST Settings write access the endpoint schedules category repair on the long queue with timeout 6000 and alerts the user about background work.
-
-**Conditions**
-
-- The caller has write permission on GST Settings.
-
-**Refused when**
-
-- Without settings write permission the endpoint refuses scheduling.
-
-**Evidence** [gst_settings.py L472–479](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L472-L479) `enqueue_update_gst_category`
-
----
-
 <a id="i-einv-ewb-112"></a>
 
 ### I-EINV-EWB-112 · Missing address categories
@@ -3130,5 +2944,281 @@ The filed-up-to date of a GSTIN is read as nothing when no GSTIN is given. To ad
 - The read lock does not by itself guarantee serialization of concurrent inserts.
 
 **Evidence** [gstin.py L50–54](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L50-L54) `get_gstr_1_filed_upto`; [gstin.py L57–73](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L57-L73) `update_gstr_1_filed_upto`; [__init__.py L1482–1488](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1482-L1488) `<module>`; [gstin.py L26–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L26-L32) `GSTIN.before_save`
+
+---
+
+<a id="i-einv-ewb-121"></a>
+
+### I-EINV-EWB-121 · Store status reply
+
+`state` · trigger `called-by:create_or_update_gstin_status` · applies to GSTIN · India-specific · confidence high
+
+Imports skip all work. A truthy supplied response wins, otherwise the transporter flag selects transporter lookup and the default is GSTIN lookup, both non-strict unless requested. With no result nothing changes. For an existing record the service removes the GSTIN from the input and loads by that key, while an insert retains it. Saving without permission checks applies status expansion under [I-EINV-EWB-118](/kb/rules/i-einv-ewb-1/#i-einv-ewb-118), sets blocked only for B, timestamps the record and defaults a missing cancellation date on Cancelled records to registration date. The optional callback receives the saved record and transaction date, posting date or null in that order before the record is returned. If a lookup is needed, GSTIN normalization and length and checksum checks precede the GSTIN service error handler, even in non-strict mode. The transporter route follows [I-EINV-EWB-165](/kb/rules/i-einv-ewb-2/#i-einv-ewb-165).
+
+**Conditions**
+
+- A truthy supplied response wins, otherwise the transporter flag selects transporter lookup and the default is GSTIN lookup, both non-strict unless requested.
+- With no result nothing changes.
+- For an existing record the service removes the GSTIN from the input and loads by that key, while an insert retains it.
+- Saving without permission checks applies status expansion under [I-EINV-EWB-118](/kb/rules/i-einv-ewb-1/#i-einv-ewb-118), sets blocked only for B, timestamps the record and defaults a missing cancellation date on Cancelled records to registration date.
+- The optional callback receives the saved record and transaction date, posting date or null in that order before the record is returned.
+- Imports bypass the operation. Only a successful save can reach the optional callback.
+
+**Steps**
+
+1. Imports skip all work.
+2. A truthy supplied response wins, otherwise the transporter flag selects transporter lookup and the default is GSTIN lookup, both non-strict unless requested.
+3. With no result nothing changes.
+4. For an existing record the service removes the GSTIN from the input and loads by that key, while an insert retains it.
+5. Saving without permission checks applies status expansion under [I-EINV-EWB-118](/kb/rules/i-einv-ewb-1/#i-einv-ewb-118), sets blocked only for B, timestamps the record and defaults a missing cancellation date on Cancelled records to registration date.
+6. The optional callback receives the saved record and transaction date, posting date or null in that order before the record is returned.
+7. If a lookup is needed, GSTIN normalization and length and checksum checks precede the GSTIN service error handler, even in non-strict mode.
+8. The transporter route follows [I-EINV-EWB-165](/kb/rules/i-einv-ewb-2/#i-einv-ewb-165).
+
+**Refused when**
+
+- A nonempty GSTIN with normalized length other than 15 fails before the service error handler.
+- A bad check digit also fails before non-strict error handling.
+
+**Edge cases**
+
+- The block flag is recalculated on every save ([I-EINV-EWB-468](/kb/rules/i-einv-ewb-4/#i-einv-ewb-468)), so a reply without `is_blocked` clears an existing block.
+- A new record created from a transporter lookup has only the transporter status, with no registration status.
+
+**Evidence** [gstin.py L76–114](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L76-L114) `create_or_update_gstin_status`; [gstin.py L14–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L14-L32) `GSTIN.before_save`; [gstin_info.py L217–230](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L217-L230) `fetch_gstin_status`; [__init__.py L393–406](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L393-L406) `<module>`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`
+
+**Audit** round 1: incomplete, then corrected
+
+---
+
+<a id="i-einv-ewb-122"></a>
+
+### I-EINV-EWB-122 · Backend status check
+
+`automation` · trigger `called-by:get_and_validate_gstin_status from transaction validation and other GST document controllers when validate_gstin_status is on` · applies to GSTIN · India-specific · confidence high
+
+Given a GSTIN and a document, the backend check takes `transaction_date`, else `posting_date`, and asks the refresh policy ([I-EINV-EWB-126](/kb/rules/i-einv-ewb-1/#i-einv-ewb-126)) with document status 0, even for a submitted document. When no refresh is due it reads `gstin`, `status`, `registration_date` and `cancelled_date` of the stored record and validates strictly. This includes the cases where the policy says no because API access is off or sandbox mode is on. When a refresh is due it queues, after commit on the short queue, a job that refreshes the record with the GSTIN and the original document; its job id combines GSTIN, date and hour. The job then takes the document's transaction or posting date and validates non-strictly, so it only logs problems.
+
+**Conditions**
+
+- Without GSTIN the backend stops.
+- It prefers transaction date to posting date and applies [I-EINV-EWB-126](/kb/rules/i-einv-ewb-1/#i-einv-ewb-126) with document status zero, even for a submitted input.
+- When no refresh is due, it reads GSTIN, status, registration and cancellation dates and validates strictly unless the row or date is missing.
+- Otherwise it queues a short job after commit with the GSTIN and original document, keyed by registration, current date and hour.
+
+**Steps**
+
+1. Without GSTIN the backend stops.
+2. It prefers transaction date to posting date and applies [I-EINV-EWB-126](/kb/rules/i-einv-ewb-1/#i-einv-ewb-126) with document status zero, even for a submitted input.
+3. When no refresh is due, it reads GSTIN, status, registration and cancellation dates and validates strictly unless the row or date is missing.
+4. Otherwise it queues a short job after commit with the GSTIN and original document, keyed by registration, current date and hour.
+5. The callback uses non-strict validation.
+
+**Refused when**
+
+- Strict validation rejects a missing registration date or a date before registration under [I-EINV-EWB-124](/kb/rules/i-einv-ewb-1/#i-einv-ewb-124).
+- Strict validation rejects cancellation on or before the transaction or another unacceptable status under [I-EINV-EWB-125](/kb/rules/i-einv-ewb-1/#i-einv-ewb-125).
+
+**Edge cases**
+
+- With no stored record or no date, strict validation does nothing.
+- A missing date in the job makes the validator return at once.
+
+**Porting notes**
+
+- The job id is set without a deduplication flag, so it does not by itself prevent the same refresh being queued again.
+
+**Evidence** [gstin.py L120–153](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L120-L153) `get_and_validate_gstin_status`; [gstin.py L184–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L184-L186) `validate_gstin_status`; [gstin.py L226–236](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L236) `is_status_refresh_required`; [gstin.py L103–112](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L103-L112) `create_or_update_gstin_status`; [transaction.py L1690–1695](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L1690-L1695) `validate_gstin_status`
+
+---
+
+<a id="i-einv-ewb-124"></a>
+
+### I-EINV-EWB-124 · Registration date boundary
+
+`validation` · trigger `called-by:validate_gstin_status` · applies to GSTIN · India-specific · confidence high
+
+Validation skips a missing record or transaction date. It checks registration presence before comparing dates and stops on the first defect. Non-strict mode logs the issue instead of raising it.
+
+**Conditions**
+
+- Validation skips a missing record or transaction date.
+- It checks registration presence before comparing dates and stops on the first defect.
+- Strict mode reports an unregistered or undated party when the registration date is missing.
+- Strict mode rejects an earlier transaction date and supplies the registration date.
+
+**Refused when**
+
+- Strict mode reports an unregistered or undated party when the registration date is missing.
+- Strict mode rejects an earlier transaction date and supplies the registration date.
+
+**Edge cases**
+
+- Validation skips a missing record or transaction date.
+- Non-strict mode logs the issue instead of raising it.
+
+**Evidence** [gstin.py L184–213](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L184-L213) `validate_gstin_status`; [gstin.py L188–196](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L188-L196) `validate_gstin_status._throw`
+
+---
+
+<a id="i-einv-ewb-125"></a>
+
+### I-EINV-EWB-125 · Cancellation date boundary
+
+`validation` · trigger `called-by:validate_gstin_status` · applies to GSTIN · India-specific · confidence high
+
+After passing registration checks, Cancelled status is acceptable only strictly before cancellation. If the stored cancellation date is missing the date comparison substitutes today. Active passes this stage and non-strict mode logs the first defect.
+
+**Conditions**
+
+- Record and transaction date exist. Registration must exist and be no later than the transaction.
+
+**Refused when**
+
+- Strict mode rejects transactions on or after cancellation with the cancellation date.
+- Strict mode reports any status other than Active or Cancelled as unacceptable.
+
+**Evidence** [gstin.py L184–199](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L184-L199) `validate_gstin_status`; [gstin.py L188–196](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L188-L196) `validate_gstin_status._throw`; [gstin.py L215–223](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L215-L223) `validate_gstin_status`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `<module>`; [data.py L340–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L340-L347) `<module>`; [gstin.py L201–213](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L201-L213) `validate_gstin_status`
+
+---
+
+<a id="i-einv-ewb-126"></a>
+
+### I-EINV-EWB-126 · Registration refresh policy
+
+`validation` · trigger `called-by:get_and_validate_gstin_status, get_gstin_status` · applies to GSTIN · India-specific · confidence high
+
+A GSTIN status refresh is needed only when `validate_gstin_status` is on, API access is enabled, sandbox mode is off, a transaction date is given and the document status is not above zero. A missing GSTIN record, or a status other than Active or Cancelled, then forces a refresh. Otherwise a refresh is needed once the calendar days since `last_updated_on` reach `gstin_status_refresh_interval`. A missing update timestamp counts as today, giving zero days.
+
+**Conditions**
+
+- Status validation is on, API access is enabled and sandbox mode is off.
+- A transaction date exists and the document status is not above zero.
+
+**Steps**
+
+1. Return false when any gate fails.
+2. Read the status and last update of the GSTIN record.
+3. Force a refresh for a missing record or an unsettled status, else compare the age in days with the interval.
+
+**Settings**
+
+- GST Settings controls status validation, API access, sandbox mode and the refresh interval.
+
+**Edge cases**
+
+- The backend validation caller passes no document status, so a submitted document with a date can still ask for a refresh.
+- The interactive status endpoint skips this check entirely when a forced update is requested.
+
+**Evidence** [gstin.py L226–245](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L226-L245) `is_status_refresh_required`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `<module>`; [data.py L340–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L340-L347) `<module>`; [gstin.py L128–139](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L128-L139) `get_and_validate_gstin_status`; [gstin.py L171–181](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L171-L181) `get_gstin_status`
+
+---
+
+<a id="i-einv-ewb-127"></a>
+
+### I-EINV-EWB-127 · Transporter lookup route
+
+`integration` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.validate_gst_transporter_id; client (transporter id change on transaction forms, supplier form and e-Waybill dialogs)` · applies to GSTIN · India-specific · confidence high
+
+An empty transporter identifier returns at once. The endpoint parses a serialized document context and requires `validate_gstin_status`, enabled API access and no sandbox mode. It prefers an existing GSTIN record. Otherwise an identifier starting with 88 or failing the check digit is looked up as a transporter identifier and any other one as a registration. A lookup that returns data creates or updates the GSTIN record, bypassing permissions.
+
+**Conditions**
+
+- The identifier is non-empty.
+- Status validation is on, API access is enabled and sandbox mode is off.
+- The browser helper calls the endpoint only for an identifier of exactly 15 characters.
+
+**Steps**
+
+1. Parse the context.
+2. Use the stored record when present.
+3. Otherwise choose the transporter or registration lookup.
+4. Save the returned data on the GSTIN record.
+
+**Settings**
+
+- GST Settings `validate_gstin_status`, `sandbox_mode` and the API credentials gate the lookup.
+
+**Edge cases**
+
+- No lookup is made and no record is written while a data import is running.
+- An existing record is used without a freshness check.
+
+**Porting notes**
+
+- The endpoint has no permission check of its own and can write a GSTIN record.
+
+**Evidence** [gstin.py L251–288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L251-L288) `validate_gst_transporter_id`; [gstin.py L311–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L311-L318) `has_gstin_check_digit_failed`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [utils.js L281–289](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L281-L289) `validate_gst_transporter_id`; [gstin.py L84–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L84-L104) `create_or_update_gstin_status`
+
+**Tests cited** `TestGSTIN.test_validate_gst_transporter_id`
+
+---
+
+<a id="i-einv-ewb-128"></a>
+
+### I-EINV-EWB-128 · Transporter advisory
+
+`validation` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.validate_gst_transporter_id` · applies to GSTIN · India-specific · confidence medium
+
+When the first lookup gives no record, nothing is shown. A record that is not Active and has no transporter status is refreshed through the transporter lookup. If either the registration status or the transporter status is then Active, nothing is shown, else an orange message says the identifier seems invalid. The message never blocks saving. The second result is used without a missing-value check, so a second lookup that returns nothing raises an error.
+
+**Conditions**
+
+- A first lookup result exists.
+
+**Steps**
+
+1. Stop when there is no result.
+2. Refresh as transporter when the status is not Active and no transporter status is stored.
+3. Warn unless one of the two statuses is Active.
+
+**Refused when**
+
+- An empty second lookup fails when its status is read.
+
+**Porting notes**
+
+- The second refresh result is dereferenced without a missing-result check.
+
+**Evidence** [gstin.py L290–308](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L290-L308) `validate_gst_transporter_id`; [gstin.py L262–288](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L262-L288) `validate_gst_transporter_id`; [gstin.py L95–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L95-L96) `create_or_update_gstin_status`
+
+**Tests cited** `TestGSTIN.test_validate_gst_transporter_id`
+
+---
+
+<a id="i-einv-ewb-129"></a>
+
+### I-EINV-EWB-129 · Registration checksum
+
+`calculation` · trigger `called-by:has_gstin_check_digit_failed` · applies to GSTIN · India-specific · confidence high
+
+The helper assigns zero-based indices to digits followed by uppercase letters. An unknown body character gets minus one. Excluding the last character, weights alternate one and two from the left. For each product add its floor quotient and nonnegative remainder on division by the alphabet size. Compare the final character with the alphabet entry at the modular negative total. A validation error returns true and success returns false, while empty input raises an uncaught indexing error. The wrapper catches only the validation error, so an unexpected character in the body participates in the calculation and need not cause immediate rejection.
+
+**Conditions**
+
+- The final character is used as the check digit. All earlier characters contribute to the sum.
+
+**Steps**
+
+1. The helper assigns zero-based indices to digits followed by uppercase letters.
+2. An unknown body character gets minus one.
+3. Excluding the last character, weights alternate one and two from the left.
+4. For each product add its floor quotient and nonnegative remainder on division by the alphabet size.
+5. Compare the final character with the alphabet entry at the modular negative total.
+6. A validation error returns true and success returns false, while empty input raises an uncaught indexing error.
+7. The wrapper catches only the validation error, so an unexpected character in the body participates in the calculation and need not cause immediate rejection.
+
+**Refused when**
+
+- An incorrect final character raises a check-digit validation error which the helper catches.
+- Empty input fails when reading the last character.
+
+**Formula**
+
+The expected index is the negative sum modulo the alphabet length.
+
+**Evidence** [gstin.py L311–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L311-L318) `has_gstin_check_digit_failed`; [__init__.py L558–577](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L558-L577) `<module>`
+
+**Audit** round 1: incomplete, then corrected
 
 ---

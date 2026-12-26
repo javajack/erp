@@ -1645,7 +1645,7 @@ Show a warning icon, titled as 2A/2B status Unreconciled, beside each Purchase I
 
 `defaulting` · trigger `client:party, client:customer_address` · applies to Payment Entry · India-specific · confidence high
 
-Only for a Customer party with no refresh already running, a party change replaces the address with the customer default and forces the place of supply to be derived again through `update_party_details`. A later address change calls the general detail lookup, which keeps a supplied place of supply. For Payment Entry the lookup is treated as a sales lookup and returns before any tax template or tax rows are chosen. It returns nothing when no company registration is passed and the company is not Indian registered.
+Only for a Customer party with no refresh already running, a party change replaces the address with the customer default and forces the place of supply to be derived again through `update_party_details`. A later change of `customer_address` calls the general detail lookup without `update_place_of_supply`. That lookup would keep a supplied `place_of_supply`, but the form sends no `place_of_supply` among its arguments, so the server derives it again. For Payment Entry the lookup is treated as a sales lookup and returns before any tax template or tax rows are chosen. It returns nothing when no company registration is passed and the company is not Indian registered.
 
 **Conditions**
 

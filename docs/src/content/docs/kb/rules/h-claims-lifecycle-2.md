@@ -50,19 +50,18 @@ Require assignment creation and promotion read rights then check eligibility. Re
 
 `state` · trigger `on_cancel` · applies to Employee Promotion · confidence high
 
-Reverse employee history without passing a date, restoring current cost only if revised cost was truthy. Save employee then cancel every linked submitted assignment and delete each linked draft. Already cancelled assignments are excluded.
+On cancellation the history update runs in reverse mode without a date. When `revised_ctc` is nonzero, Employee `ctc` is set to the promotion's `current_ctc`. That is the CTC captured from the current salary structure assignment when one existed, not necessarily the value the Employee held before submission. The Employee is saved first. Then every linked assignment below cancelled status is processed: submitted ones are cancelled and the others are deleted, both with normal permission checks.
 
 **Conditions**
 
-- Reverse employee history without passing a date, restoring current cost only if revised cost was truthy.
+- Employee `ctc` is restored only for a truthy `revised_ctc`.
 
-**Steps**
+**Edge cases**
 
-1. Reverse employee history without passing a date, restoring current cost only if revised cost was truthy.
-2. Save employee then cancel every linked submitted assignment and delete each linked draft.
-3. Already cancelled assignments are excluded.
+- If `current_ctc` was empty, the Employee cost is overwritten with that empty value.
+- Already cancelled assignments are left alone.
 
-**Evidence** [employee_promotion.py L178–186](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L178-L186) `EmployeePromotion.on_cancel`; [employee_promotion.py L188–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L188-L193) `EmployeePromotion.cancel_salary_structure_assignments`; [salary_structure_assignment.py L574–587](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L574-L587) `get_promotion_assignments`
+**Evidence** [employee_promotion.py L178–186](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L178-L186) `EmployeePromotion.on_cancel`; [employee_promotion.py L188–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L188-L193) `EmployeePromotion.cancel_salary_structure_assignments`; [salary_structure_assignment.py L574–587](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L574-L587) `get_promotion_assignments`; [employee_promotion.py L289–300](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L289-L300) `get_salary_on`; [employee_promotion.py L31–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L31-L38) `EmployeePromotion.set_current_salary`
 
 **Tests cited** `TestEmployeePromotion.test_button_opens_unsaved_assignment_and_cancel_cancels_it`, `TestEmployeePromotion.test_cancel_deletes_draft_assignment`
 
@@ -111,28 +110,30 @@ With no detail return unchanged. Otherwise on application seed empty history wit
 
 <a id="h-claims-lifecycle-124"></a>
 
-### H-CLAIMS-LIFECYCLE-124 · Delete matching history
+### H-CLAIMS-LIFECYCLE-124 · Delete history rows on reversal
 
 `state` · trigger `on_cancel` · applies to Employee Promotion, Employee Transfer · confidence high
 
-On reversal with details, accumulate filters for Department, Designation and Branch property labels whose new value matches any corresponding history row. Include supplied date only if it matches a start date. If any filters exist delete matching internal history and save the employee before fixing end dates.
+On reversal, filters are collected from the detail rows whose `property` is Department, Designation or Branch and whose `new` value equals a value in this employee's history. A from-date filter is added when the supplied date equals a history start date. If any filter was collected, every Employee Internal Work History row matching all filters is deleted by a direct database delete and the Employee is saved. The filters carry no parent employee, so matching history rows of other employees are deleted too.
 
 **Conditions**
 
-- Include supplied date only if it matches a start date.
-- If any filters exist delete matching internal history and save the employee before fixing end dates.
+- At least one detail value or the date must match this employee's history before anything is deleted.
 
-**Steps**
+**Edge cases**
 
-1. On reversal with details, accumulate filters for Department, Designation and Branch property labels whose new value matches any corresponding history row.
-2. Include supplied date only if it matches a start date.
-3. If any filters exist delete matching internal history and save the employee before fixing end dates.
+- Promotion cancellation passes no date, so the delete is restricted only by the new property values.
+- Transfer cancellation passes `transfer_date`, so other employees lose rows only when the start date also matches.
 
 **Porting notes**
 
-- The database deletion lacks a parent filter and can match other employees. Promotion supplies no date.
+- Do not copy this: restrict the delete to the history rows of the employee being reversed.
 
-**Evidence** [employee_promotion.py L178–185](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L178-L185) `EmployeePromotion.on_cancel`; [employee_transfer.py L62–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L62-L68) `EmployeeTransfer.on_cancel`; [utils.py L92–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L92-L97) `update_employee_work_history`; [utils.py L128–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L128-L146) `delete_employee_work_history`
+**Open questions**
+
+- Was the missing parent restriction intended? It is read from the code and was not run.
+
+**Evidence** [employee_promotion.py L178–185](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L178-L185) `EmployeePromotion.on_cancel`; [employee_transfer.py L62–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L62-L68) `EmployeeTransfer.on_cancel`; [utils.py L92–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L92-L97) `update_employee_work_history`; [utils.py L128–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L128-L146) `delete_employee_work_history`; [utils.py L92–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L92-L97) `update_employee_work_history`; [employee_promotion.py L178–186](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L178-L186) `EmployeePromotion.on_cancel`; [employee_transfer.py L62–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L62-L65) `EmployeeTransfer.on_cancel`
 
 **Tests cited** `TestEmployeeTransfer.test_employee_history`
 
@@ -192,6 +193,10 @@ For a selected recognized property load the authorized Employee, enforce field v
 - For an absent field identifier report missing input.
 - For a repeated identifier report duplication.
 - For unchanged input report no difference and re-enable addition.
+
+**Edge cases**
+
+- A duplicate property or a missing property identifier leaves the Add button disabled; only the unchanged-value case re-enables it, so another property must be selected before adding again.
 
 **Evidence** [employee_promotion.js L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.js#L4-L4) `<module>`; [employee_transfer.js L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.js#L4-L4) `<module>`; [employee_property_update.js L119–226](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/employee_property_update.js#L119-L226) `<module>`; [utils.py L164–188](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L164-L188) `get_employee_field_property`
 
@@ -382,19 +387,11 @@ Compare transfer date to today and permit submission on the effective date or la
 
 `state` · trigger `on_submit` · applies to Employee Transfer · confidence high
 
-When `create_new_employee_id` is enabled copy the employee, clear name and employee number and apply history changes. For a supplied different company clear copied history and set new company and joining date to transfer date. If original has a user and no detail changes `user_id` move it and blank the original link before insertion. Insert, persist `new_employee_id` then mark the original Left with transfer date as relieving date.
+When `create_new_employee_id` is set, the Employee is copied, the copy's name and `employee_number` are cleared and `update_employee_work_history` applies the changes as of `transfer_date`. For a supplied `new_company` different from the transfer's `company`, the copied history is emptied, and company and joining date become the new company and `transfer_date`. If the original has a `user_id` and no detail row changes `user_id` to a different value, the user moves to the copy and is blanked on the original by a direct write. The copy is inserted with normal permissions and validations, `new_employee_id` is stored, and the original gets `relieving_date` equal to `transfer_date` and status `Left` by direct writes that skip Employee validation.
 
 **Conditions**
 
-- When `create_new_employee_id` is enabled copy the employee, clear name and employee number and apply history changes.
-- If original has a user and no detail changes `user_id` move it and blank the original link before insertion.
-
-**Steps**
-
-1. When `create_new_employee_id` is enabled copy the employee, clear name and employee number and apply history changes.
-2. For a supplied different company clear copied history and set new company and joining date to transfer date.
-3. If original has a user and no detail changes `user_id` move it and blank the original link before insertion.
-4. Insert, persist `new_employee_id` then mark the original Left with transfer date as relieving date.
+- `create_new_employee_id` is set.
 
 **Settings**
 
@@ -402,7 +399,8 @@ When `create_new_employee_id` is enabled copy the employee, clear name and emplo
 
 **Edge cases**
 
-- If original has a user and no detail changes `user_id` move it and blank the original link before insertion.
+- When a detail row changes `user_id`, the original keeps its user link.
+- A new company also discards the history rows added by this transfer.
 
 **Evidence** [employee_transfer.py L21–42](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L21-L42) `EmployeeTransfer.on_submit`; [employee_transfer.py L70–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L70-L74) `EmployeeTransfer.validate_user_in_details`
 
@@ -416,20 +414,13 @@ When `create_new_employee_id` is enabled copy the employee, clear name and emplo
 
 `state` · trigger `on_submit` · applies to Employee Transfer · confidence high
 
-Without replacement apply dated history to the employee. Only for a supplied different company also replace company and reset joining date to transfer date. Save that employee.
+Without a replacement identifier, `update_employee_work_history` applies the changes to the same Employee as of `transfer_date`. When `new_company` is supplied and differs from the transfer's `company` (not the Employee's current value), the Employee company is replaced and `date_of_joining` is reset to `transfer_date`. The Employee is saved with its normal permission checks and validations.
 
 **Conditions**
 
-- Without replacement apply dated history to the employee.
-- Only for a supplied different company also replace company and reset joining date to transfer date.
+- `create_new_employee_id` is not set.
 
-**Steps**
-
-1. Without replacement apply dated history to the employee.
-2. Only for a supplied different company also replace company and reset joining date to transfer date.
-3. Save that employee.
-
-**Evidence** [employee_transfer.py L43–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L43-L48) `EmployeeTransfer.on_submit`
+**Evidence** [employee_transfer.py L43–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L43-L48) `EmployeeTransfer.on_submit`; [employee_transfer.py L21–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L21-L23) `EmployeeTransfer.on_submit`
 
 **Tests cited** `TestEmployeeTransfer.test_employee_history`, `TestEmployeeTransfer.test_data_formatting_in_history`
 
@@ -441,28 +432,24 @@ Without replacement apply dated history to the employee. Only for a supplied dif
 
 `state` · trigger `on_cancel` · applies to Employee Transfer · confidence high
 
-In replacement mode require the new employee link cleared, then restore Active and blank relieving date without moving the user back here. Otherwise reverse history with transfer date and restore original company when company fields differ. Save the original employee. No explicit joining date restoration occurs.
+On cancellation in replacement mode, a populated `new_employee_id` blocks cancellation. With it empty, the original Employee is set `Active` and its `relieving_date` blanked, and the user link is not moved back. Without replacement, history and properties are reversed using `transfer_date`. In both modes, whenever `new_company` differs from `company`, including when `new_company` is empty, the Employee company is set to the transfer's `company`. The Employee is then saved. The joining date is not restored.
 
 **Conditions**
 
 - In replacement mode require the new employee link cleared, then restore Active and blank relieving date without moving the user back here.
 - Otherwise reverse history with transfer date and restore original company when company fields differ.
 
-**Steps**
-
-1. In replacement mode require the new employee link cleared, then restore Active and blank relieving date without moving the user back here.
-2. Otherwise reverse history with transfer date and restore original company when company fields differ.
-3. Save the original employee.
-4. No explicit joining date restoration occurs.
-
 **Refused when**
 
-- While a replacement link remains request deletion of that employee before cancellation.
+- While a replacement link remains, ask for that employee to be deleted before cancellation.
 
 **Edge cases**
 
-- Otherwise reverse history with transfer date and restore original company when company fields differ.
-- No explicit joining date restoration occurs.
+- A company changed after the transfer is overwritten even when the transfer named no new company.
+
+**Open questions**
+
+- Deleting the replacement Employee while the submitted transfer still links to it may be refused by the framework link check; how `new_employee_id` gets cleared was not established.
 
 **Evidence** [employee_transfer.py L50–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L50-L68) `EmployeeTransfer.on_cancel`
 
@@ -502,11 +489,11 @@ First check that Employee has a relieving date. There is no comparison to the in
 
 `validation` · trigger `validate` · applies to Exit Interview · confidence high
 
-Find another interview for this employee with a different name and status other than cancelled. Cancelled records permit another interview.
+An interview is refused when another Exit Interview exists for the same employee whose document status is not cancelled (`docstatus` not 2). Drafts and submitted records both count, and the `status` field is not consulted. Cancelled or discarded documents permit a new one.
 
 **Conditions**
 
-- A different noncancelled interview for this employee must not exist.
+- No other Exit Interview for this employee has a `docstatus` other than 2.
 
 **Refused when**
 
@@ -540,23 +527,21 @@ Load Employee and replace interview email with user identifier, then personal em
 
 `state` · trigger `on_submit` · applies to Exit Interview · confidence high
 
-Only Completed interviews may submit. Submission writes interview date to Employee `held_on`. Cancellation clears that field then marks the interview Cancelled. Discard only writes Cancelled.
+Submission requires `status` Completed and then writes the interview `date` to Employee `held_on`. Cancellation sets `held_on` to empty and then sets the interview status to Cancelled. Discarding a draft only sets the status to Cancelled. All these are direct database writes that bypass Employee validation and permissions.
 
 **Conditions**
 
 - Only Completed interviews may submit.
 - Discard only writes Cancelled.
 
-**Steps**
-
-1. Only Completed interviews may submit.
-2. Submission writes interview date to Employee `held_on`.
-3. Cancellation clears that field then marks the interview Cancelled.
-4. Discard only writes Cancelled.
-
 **Refused when**
 
 - When status differs require completion before submission.
+
+**Edge cases**
+
+- A Completed interview without a `date` empties `held_on`.
+- Cancellation clears `held_on` without checking whether it still holds this interview's date.
 
 **Evidence** [exit_interview.py L43–47](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L43-L47) `ExitInterview.on_submit`; [exit_interview.py L49–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L49-L51) `ExitInterview.on_cancel`; [exit_interview.py L53–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L53-L54) `ExitInterview.on_discard`; [exit_interview.py L56–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L56-L60) `ExitInterview.update_interview_date_in_employee`
 
@@ -588,7 +573,7 @@ Parse serialized interview selection and require at least one record. Check writ
 
 **Edge cases**
 
-- No document status filter is applied.
+- `exit_questionnaire_web_form` is only required to be set; the sending code itself does not read it again.
 
 **Evidence** [exit_interview.py L63–69](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L63-L69) `send_exit_questionnaire`; [exit_interview.py L104–113](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L104-L113) `get_interviews`; [exit_interview.py L116–132](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L116-L132) `validate_questionnaire_settings`
 
@@ -602,29 +587,21 @@ Parse serialized interview selection and require at least one record. Check writ
 
 `automation` · trigger `called-by:send_exit_questionnaire` · applies to Exit Interview · confidence high
 
-Reload each selected interview and skip already sent rows. Resolve current employee user then personal then company email, overlay employee fields onto interview context and load configured Email Template. With an address send its subject and rendered response referencing the interview, persist `questionnaire_email_sent`, notify and collect the address. Otherwise collect an Employee link without marking sent. Display summary afterward.
+Each selected interview is reloaded and skipped when `questionnaire_email_sent` is set; there is no status or document status filter. The recipient is the employee's `user_id`, else personal email, else company email. The template context is the interview fields overlaid with the employee fields, so shared names take the employee value. With an address, the configured Email Template's stored `subject` is used as is and its `response` is rendered, the mail references the interview, `questionnaire_email_sent` is set and listeners are notified. Without one, a link to the Employee is collected and nothing is marked.
 
 **Conditions**
 
 - Reload each selected interview and skip already sent rows.
 - Otherwise collect an Employee link without marking sent.
 
-**Steps**
-
-1. Reload each selected interview and skip already sent rows.
-2. Resolve current employee user then personal then company email, overlay employee fields onto interview context and load configured Email Template.
-3. With an address send its subject and rendered response referencing the interview, persist `questionnaire_email_sent`, notify and collect the address.
-4. Otherwise collect an Employee link without marking sent.
-5. Display summary afterward.
-
 **Settings**
 
-- HR Settings `exit_questionnaire_notification_template` chooses content.
+- HR Settings `exit_questionnaire_notification_template` chooses the Email Template.
 
 **Edge cases**
 
-- Reload each selected interview and skip already sent rows.
-- Otherwise collect an Employee link without marking sent.
+- The overlay includes `name`, so the rendering context carries the employee identifier.
+- Only `response` is used as the message body.
 
 **Evidence** [exit_interview.py L71–101](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L71-L101) `send_exit_questionnaire`; [employee.py L421–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L421-L424) `get_employee_email`
 
@@ -638,20 +615,23 @@ Reload each selected interview and skip already sent rows. Resolve current emplo
 
 `integration` · trigger `called-by:send_exit_questionnaire` · applies to Exit Interview · confidence high
 
-Join successful addresses with commas and attempt to append missing-address employee links after a blank line when both groups exist. Even an empty summary goes to the notification dialog.
+Successful addresses are joined with commas into a success line, followed by a blank line when there are also failures. The failure line is formatted with a numbered placeholder 1 while only one argument is supplied, so whenever any selected employee lacks an address the formatting itself raises an error instead of showing the summary. Without failures the summary, possibly empty when everything was skipped, is shown in a dialog.
 
 **Conditions**
 
-- Join successful addresses with commas and attempt to append missing-address employee links after a blank line when both groups exist.
+- The summary is shown normally only when `email_failure` is empty.
 
 **Edge cases**
 
-- Join successful addresses with commas and attempt to append missing-address employee links after a blank line when both groups exist.
-- Even an empty summary goes to the notification dialog.
+- The error happens after the other mails were handed to the mail function in the same request.
 
 **Porting notes**
 
-- The failure branch uses the second positional placeholder with only one argument and can raise before display.
+- Fix the placeholder so that missing addresses are reported rather than crashing.
+
+**Open questions**
+
+- Whether queued mails and `questionnaire_email_sent` flags roll back on this error depends on framework transaction and mail queue behaviour; not run.
 
 **Evidence** [exit_interview.py L135–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L135-L146) `show_email_summary`
 
@@ -1019,7 +999,7 @@ Total claimed = sum of rounded row amounts. Total sanctioned = sum of resulting 
 
 ### H-CLAIMS-LIFECYCLE-158 · Convert to company currency
 
-`calculation` · trigger `called-by:set_base_fields_amount` · applies to Expense Claim · confidence high
+`calculation` · trigger `called-by:validate` · applies to Expense Claim · confidence high
 
 For each selected field round its numeric value at that document’s field precision first. Multiply by numeric supplied rate when truthy, otherwise the claim rate, then round at the corresponding base field precision and write that base field. Missing numeric values become zero.
 
@@ -1027,17 +1007,6 @@ For each selected field round its numeric value at that document’s field preci
 
 - For each selected field round its numeric value at that document’s field precision first.
 - Multiply by numeric supplied rate when truthy, otherwise the claim rate, then round at the corresponding base field precision and write that base field.
-
-**Steps**
-
-1. For each selected field round its numeric value at that document’s field precision first.
-2. Multiply by numeric supplied rate when truthy, otherwise the claim rate, then round at the corresponding base field precision and write that base field.
-3. Missing numeric values become zero.
-
-**Edge cases**
-
-- Multiply by numeric supplied rate when truthy, otherwise the claim rate, then round at the corresponding base field precision and write that base field.
-- Missing numeric values become zero.
 
 **Porting notes**
 
@@ -1113,26 +1082,25 @@ Fetch employee, currency, account and paid amount by advance name for each row, 
 
 ### H-CLAIMS-LIFECYCLE-161 · Match advance currency
 
-`validation` · trigger `called-by:validate_employee_advance_currency_and_account` · applies to Expense Claim · confidence high
+`validation` · trigger `called-by:ExpenseClaim.validate_advance_row (validate) and called-by:get_advances when an advance identifier is passed` · applies to Expense Claim · confidence high
 
-When details were not passed look up by employee and advance name and silently return if absent. When claim currency exists require the advance currency to equal it. Blank claim currency bypasses comparison.
+Before an Employee Advance is used on an Expense Claim, its currency is checked. When the caller supplies no advance details, the currency, advance account and paid amount are looked up by the advance name together with the claim's employee, and the whole check ends silently if no such record exists. When the claim has a currency, the advance currency must equal it exactly; a claim with a blank currency skips the comparison. The account and payment checks ([H-CLAIMS-LIFECYCLE-162](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-162) and [H-CLAIMS-LIFECYCLE-163](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-163)) run only after this one passes.
 
 **Conditions**
 
-- When details were not passed look up by employee and advance name and silently return if absent.
-- When claim currency exists require the advance currency to equal it.
-
-**Steps**
-
-1. When details were not passed look up by employee and advance name and silently return if absent.
-2. When claim currency exists require the advance currency to equal it.
-3. Blank claim currency bypasses comparison.
+- The claim currency is not blank.
+- Row validation passes the details it has already read; the advance search passes none.
 
 **Refused when**
 
-- On mismatch report both currencies and require a same-currency claim.
+- The advance currency differs from the claim currency: the user is told both currencies and that the advance can only be claimed in a claim of the same currency.
+- When row validation is the caller, the row is refused before this check if the advance details are missing or the advance belongs to another employee than the claim's.
 
-**Evidence** [expense_claim.py L718–740](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L718-L740) `validate_employee_advance_currency_and_account`
+**Edge cases**
+
+- An advance belonging to another employee, looked up without details, is not reported here.
+
+**Evidence** [expense_claim.py L718–740](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L718-L740) `validate_employee_advance_currency_and_account`; [expense_claim.py L575–578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L575-L578) `ExpenseClaim.validate_advance_row`; [expense_claim.py L816–818](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L816-L818) `get_advances`
 
 **Tests cited** `TestExpenseClaim.test_advance_in_different_currency_excluded_from_claim`
 
@@ -1144,11 +1112,11 @@ When details were not passed look up by employee and advance name and silently r
 
 `validation` · trigger `called-by:validate_employee_advance_currency_and_account` · applies to Expense Claim · confidence high
 
-Look up account type using the stored advance account. If not Receivable distinguish numeric nonzero payment from no payment to determine corrective action.
+The `account_type` of the advance account stored on the Employee Advance (not the account on the claim row) must be Receivable. This applies whether or not the claim row allocates any amount. If the type differs, the refusal depends on the numerically coerced paid amount of the advance: when it is non-zero the user must cancel the Payment Entry, correct the account type and pay again; when it is zero the user must correct the account type before paying.
 
 **Conditions**
 
-- If not Receivable distinguish numeric nonzero payment from no payment to determine corrective action.
+- The currency check of [H-CLAIMS-LIFECYCLE-161](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-161) has passed and advance details exist.
 
 **Refused when**
 
@@ -1157,7 +1125,7 @@ Look up account type using the stored advance account. If not Receivable disting
 
 **Edge cases**
 
-- If not Receivable distinguish numeric nonzero payment from no payment to determine corrective action.
+- A negative paid amount counts as paid.
 
 **Evidence** [expense_claim.py L742–763](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L742-L763) `validate_employee_advance_currency_and_account`
 
@@ -1231,31 +1199,21 @@ Both advance validation and ledger preparation check each nonzero allocation for
 
 `validation` · trigger `validate` · applies to Expense Claim · confidence high
 
-Round every numeric Currency, Float and Percent child field to field precision. Only for a truthy allocation compare numeric allocation with numeric unclaimed less returned rounded at total advance precision. No lower bound is enforced.
+Each advance row has its Currency, Float and Percent values rounded to field precision. For a nonzero `allocated_amount`, it must not exceed the row's `unclaimed_amount` less `return_amount`, rounded at total advance precision. Both figures are the values carried on the claim row; the advance lookup made here reads `employee`, `currency`, `advance_account` and `paid_amount` only and does not refresh them. No lower bound is enforced.
 
 **Conditions**
 
 - Only for a truthy allocation compare numeric allocation with numeric unclaimed less returned rounded at total advance precision.
 
-**Steps**
-
-1. Round every numeric Currency, Float and Percent child field to field precision.
-2. Only for a truthy allocation compare numeric allocation with numeric unclaimed less returned rounded at total advance precision.
-3. No lower bound is enforced.
-
 **Refused when**
 
-- When allocation exceeds the adjusted limit report the row, allocation and unclaimed amount.
-
-**Edge cases**
-
-- No lower bound is enforced.
+- When the allocation exceeds the limit, report the row, the allocation and the unclaimed amount.
 
 **Porting notes**
 
 - Use the server number and precision conventions in [H-CLAIMS-LIFECYCLE-030](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-030) and [H-CLAIMS-LIFECYCLE-031](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-031) for field rounding.
 
-**Evidence** [expense_claim.py L581–589](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L581-L589) `ExpenseClaim.validate_advance_row`; [document.py L2056–2080](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2056-L2080) `Document.round_floats_in`
+**Evidence** [expense_claim.py L581–589](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L581-L589) `ExpenseClaim.validate_advance_row`; [document.py L2056–2080](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2056-L2080) `Document.round_floats_in`; [expense_claim.py L568–574](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L568-L574) `ExpenseClaim.validate_advance_row`
 
 **Tests cited** `TestExpenseClaim.test_expense_claim_with_deducted_returned_advance`
 
@@ -1267,30 +1225,26 @@ Round every numeric Currency, Float and Percent child field to field precision. 
 
 `validation` · trigger `validate` · applies to Expense Claim · confidence high
 
-Only when total advance is nonzero round that field at its precision. Round sanctioned total and existing tax total individually at that precision, add and round again there. Compute base total advance before comparison. This uses taxes before the later recalculation.
+Only when the total advance is nonzero, it is rounded at its precision, the sanctioned total and the existing tax total are each rounded and added at that precision, the base total advance is computed, and the advance total must not exceed that sum. The tax total used is the one already on the document, because taxes are recalculated later in validation.
 
 **Conditions**
 
-- Only when total advance is nonzero round that field at its precision.
-- Compute base total advance before comparison.
-- This uses taxes before the later recalculation.
-
-**Steps**
-
-1. Only when total advance is nonzero round that field at its precision.
-2. Round sanctioned total and existing tax total individually at that precision, add and round again there.
-3. Compute base total advance before comparison.
-4. This uses taxes before the later recalculation.
+- The check runs only for a nonzero total advance.
 
 **Refused when**
 
-- When rounded advances exceed this inclusive tax-adjusted limit reject excessive advances.
+- When rounded advances exceed this inclusive limit, reject the excessive advances.
+
+**Edge cases**
+
+- A claim set to Rejected has its sanctioned total zeroed first, so allocations above the old tax total make it fail this check.
+- A new claim whose taxes were not yet calculated cannot allocate advance against the tax part.
 
 **Porting notes**
 
 - Use the server number and precision conventions in [H-CLAIMS-LIFECYCLE-030](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-030) and [H-CLAIMS-LIFECYCLE-031](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-031) for field rounding.
 
-**Evidence** [expense_claim.py L60–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L60-L65) `ExpenseClaim.validate`; [expense_claim.py L565–566](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L565-L566) `ExpenseClaim.validate_advances`; [expense_claim.py L605–614](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L605-L614) `ExpenseClaim.validate_total_advance_amount`
+**Evidence** [expense_claim.py L60–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L60-L65) `ExpenseClaim.validate`; [expense_claim.py L565–566](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L565-L566) `ExpenseClaim.validate_advances`; [expense_claim.py L605–614](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L605-L614) `ExpenseClaim.validate_total_advance_amount`; [expense_claim.py L509–513](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L509-L513) `ExpenseClaim.calculate_total_amount`
 
 **Tests cited** `TestExpenseClaim.test_advance_amount_allocation_against_claim_with_taxes`
 
@@ -1386,7 +1340,7 @@ Use cached enabled Accounting Dimension records joined to details by parent for 
 
 `calculation` · trigger `api:hrms.hr.doctype.expense_claim.expense_claim.ExpenseClaim.calculate_taxes` · applies to Expense Claim · confidence high
 
-During validation or direct calls reset tax total and round every Currency, Float and Percent tax field at its precision. For a truthy rate replace tax amount with sanctioned total times rate divided by 100 rounded at tax amount precision, otherwise retain the rounded manual amount. Write each row total as sanction plus that row tax, accumulate tax and convert row tax and total to base. Round summed tax at its field precision.
+During validation or direct calls reset tax total and round every Currency, Float and Percent tax field at its precision. For a truthy rate replace tax amount with sanctioned total times rate divided by 100 rounded at tax amount precision, otherwise retain the rounded manual amount. Write each row total as sanction plus that row tax, accumulate tax and convert row tax and total to base. Round summed tax at its field precision. The row-field rounding uses the system setting `rounding_method`.
 
 **Conditions**
 
@@ -1399,10 +1353,16 @@ During validation or direct calls reset tax total and round every Currency, Floa
 2. For a truthy rate replace tax amount with sanctioned total times rate divided by 100 rounded at tax amount precision, otherwise retain the rounded manual amount.
 3. Write each row total as sanction plus that row tax, accumulate tax and convert row tax and total to base.
 4. Round summed tax at its field precision.
+5. The row-field rounding uses the system setting `rounding_method`.
+
+**Settings**
+
+- System Settings `rounding_method` selects how the tax row fields are rounded.
 
 **Edge cases**
 
 - For a truthy rate replace tax amount with sanctioned total times rate divided by 100 rounded at tax amount precision, otherwise retain the rounded manual amount.
+- Each row `total` is that row tax plus the sanctioned total, not a running total, and the sum is written to the row without a further rounding call.
 
 **Porting notes**
 
@@ -1558,20 +1518,18 @@ Compare prior and current header dimensions, cost center and project, then prior
 
 `state` · trigger `on_cancel` · applies to Expense Claim · confidence high
 
-Refresh task and projects first and ignore general, stock, payment and advance payment ledger links. Request ledger reversal only with a payable account. Recompute reimbursement then reload every listed advance and rebuild its claimed total from positive allocations on approved submitted claims as also done on submission. Publish changes and finally unlink payments.
+Cancellation first refreshes task and project costs and ignores general, stock, payment and advance payment ledger links. Ledger reversal is requested only when `payable_account` is set. Reimbursement and status are then recomputed, each listed advance has its claimed total rebuilt, changes are published and payment references are unlinked last. The handler does not call the inherited accounting cancellation handler.
 
 **Conditions**
 
 - Request ledger reversal only with a payable account.
 
-**Steps**
+**Edge cases**
 
-1. Refresh task and projects first and ignore general, stock, payment and advance payment ledger links.
-2. Request ledger reversal only with a payable account.
-3. Recompute reimbursement then reload every listed advance and rebuild its claimed total from positive allocations on approved submitted claims as also done on submission.
-4. Publish changes and finally unlink payments.
+- Reimbursement is recomputed before the references are unlinked, so a cancelled claim can keep the total of payments that are unlinked afterwards.
+- Ledger reversal is also skipped when the sanctioned total is not positive.
 
-**Evidence** [expense_claim.py L210–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L210-L225) `ExpenseClaim.on_cancel`; [expense_claim.py L227–229](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L227-L229) `ExpenseClaim.update_claimed_amount_in_employee_advance`; [expense_claim.py L202–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L202-L202) `ExpenseClaim.on_submit`; [employee_advance.py L220–238](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L220-L238) `EmployeeAdvance.update_claimed_amount`
+**Evidence** [expense_claim.py L210–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L210-L225) `ExpenseClaim.on_cancel`; [expense_claim.py L227–229](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L227-L229) `ExpenseClaim.update_claimed_amount_in_employee_advance`; [expense_claim.py L202–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L202-L202) `ExpenseClaim.on_submit`; [employee_advance.py L220–238](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L220-L238) `EmployeeAdvance.update_claimed_amount`; [expense_claim.py L258–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L258-L261) `ExpenseClaim.make_gl_entries`
 
 **Tests cited** `TestEmployeeAdvance.test_claimed_status`, `TestExpenseClaim.test_expense_claim_advance_payment_via_journal_entry`
 
@@ -1583,7 +1541,7 @@ Refresh task and projects first and ignore general, stock, payment and advance p
 
 `state` · trigger `on_cancel` · applies to Expense Claim · confidence high
 
-If any noncancelled journal rows reference the claim, blank reference and advance voucher fields on matching journal rows, stamp them and announce affected journals. Release payment allocations as for advance cancellation without a setting guard. Clear general ledger against references, reset linked payment ledger references to their own voucher and delink active advance ledger matches on either side. The invoice-only advance child cleanup skips claims.
+Cancellation removes references to the claim. Journal Entry account rows referring to it lose their reference and advance voucher fields, and the affected journals are announced. Payment Entry reference rows below cancelled status have their allocation set to zero, after which each payment recalculates its amounts, reverses the advance ledger effect of the removed rows, drops unallocated rows, checks its payment direction and stores new allocated and unallocated totals. General ledger against references are cleared, payment ledger references are reset to their own voucher and matching advance ledger entries are delinked.
 
 **Conditions**
 
@@ -1591,16 +1549,13 @@ If any noncancelled journal rows reference the claim, blank reference and advanc
 - Release payment allocations as for advance cancellation without a setting guard.
 - The invoice-only advance child cleanup skips claims.
 
-**Steps**
-
-1. If any noncancelled journal rows reference the claim, blank reference and advance voucher fields on matching journal rows, stamp them and announce affected journals.
-2. Release payment allocations as for advance cancellation without a setting guard.
-3. Clear general ledger against references, reset linked payment ledger references to their own voucher and delink active advance ledger matches on either side.
-4. The invoice-only advance child cleanup skips claims.
-
 **Refused when**
 
-- If recalculation, advance reversal, cleanup or payment direction validation fails request manual payment cancellation.
+- If recalculating or unlinking a payment fails, ask for that payment to be cancelled manually first.
+
+**Edge cases**
+
+- The invoice-only advance child cleanup does nothing for claims.
 
 **Evidence** [expense_claim.py L225–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L225-L225) `ExpenseClaim.on_cancel`; [utils.py L989–1040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L989-L1040) `update_accounting_ledgers_after_reference_removal`; [utils.py L1043–1057](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1043-L1057) `remove_ref_from_advance_section`; [utils.py L1060–1064](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1060-L1064) `unlink_ref_doc_from_payment_entries`; [utils.py L1067–1100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1067-L1100) `remove_ref_doc_link_from_jv`; [utils.py L1109–1205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1109-L1205) `remove_ref_doc_link_from_pe`; [utils.py L1207–1272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1207-L1272) `remove_ref_doc_link_from_pe`
 
@@ -1612,15 +1567,11 @@ If any noncancelled journal rows reference the claim, blank reference and advanc
 
 `calculation` · trigger `on_submit` · applies to Expense Claim · confidence high
 
-On submit and cancel with header task, save its total as the sum of sanctioned totals of all submitted claims matching both header project and task, with no approval filter or null fallback. Independently refresh each distinct nonempty project from header and expense lines once.
+On submission and cancellation, a linked task has `total_expense_claim` set to the sum of `total_sanctioned_amount` of all submitted claims with the same header project and task, with no approval filter and no fallback for an empty sum. The task is saved with normal permission checks and task validations. Then each distinct nonempty project from the header and expense rows recalculates itself once.
 
 **Conditions**
 
-- A task is updated only when linked. Each nonempty project is updated once.
-
-**Edge cases**
-
-- On submit and cancel with header task, save its total as the sum of sanctioned totals of all submitted claims matching both header project and task, with no approval filter or null fallback.
+- A task is updated only when linked.
 
 **Formula**
 
@@ -1666,20 +1617,12 @@ Build entries only for positive numeric total sanction including when reversal i
 
 `defaulting` · trigger `called-by:get_gl_entries` · applies to Expense Claim · confidence high
 
-Populate company, posting date, fiscal year, voucher identity, remarks, opening flag default No and header dimensions with truthy item overrides, skipping structured dimension values. Explicit arguments override defaults. Use claim currency as passed account currency or resolve account currency when absent. For missing numeric account amounts with nonzero base use base directly in domestic currency or divide by transaction rate falling back to conversion rate and round to two decimals. Transaction amounts use account amounts when account and claim currencies agree, else divide base by conversion rate default one.
+Populate company, posting date, fiscal year, voucher identity, remarks, opening flag default No and header dimensions with truthy item overrides, skipping structured dimension values. Explicit arguments override defaults. Use claim currency as passed account currency or resolve account currency when absent. For missing numeric account amounts with nonzero base use base directly in domestic currency or divide by transaction rate falling back to conversion rate and round to two decimals. Transaction amounts use account amounts when account and claim currencies agree, else divide base by conversion rate default one. Every claim ledger leg passes the claim `currency` as its account currency, so the recorded account currency and amounts are the claim ones and the transaction amounts equal them, whatever currency the account itself has.
 
 **Conditions**
 
 - Use claim currency as passed account currency or resolve account currency when absent.
 - Transaction amounts use account amounts when account and claim currencies agree, else divide base by conversion rate default one.
-
-**Steps**
-
-1. Populate company, posting date, fiscal year, voucher identity, remarks, opening flag default No and header dimensions with truthy item overrides, skipping structured dimension values.
-2. Explicit arguments override defaults.
-3. Use claim currency as passed account currency or resolve account currency when absent.
-4. For missing numeric account amounts with nonzero base use base directly in domestic currency or divide by transaction rate falling back to conversion rate and round to two decimals.
-5. Transaction amounts use account amounts when account and claim currencies agree, else divide base by conversion rate default one.
 
 **Refused when**
 
@@ -1687,12 +1630,7 @@ Populate company, posting date, fiscal year, voucher identity, remarks, opening 
 - Reject a currency outside company and transaction currencies.
 - For foreign account currency without conversion rate reject that account.
 
-**Edge cases**
-
-- Populate company, posting date, fiscal year, voucher identity, remarks, opening flag default No and header dimensions with truthy item overrides, skipping structured dimension values.
-- For missing numeric account amounts with nonzero base use base directly in domestic currency or divide by transaction rate falling back to conversion rate and round to two decimals.
-
-**Evidence** [expense_claim.py L270–287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L270-L287) `ExpenseClaim.get_gl_entries`; [accounts_controller.py L1688–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1688-L1790) `AccountsController.get_gl_dict`; [accounts_controller.py L1821–1825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1821-L1825) `AccountsController.get_value_in_transaction_currency`; [accounts_controller.py L1862–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1862-L1872) `AccountsController.validate_account_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`
+**Evidence** [expense_claim.py L270–287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L270-L287) `ExpenseClaim.get_gl_entries`; [accounts_controller.py L1688–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1688-L1790) `AccountsController.get_gl_dict`; [accounts_controller.py L1821–1825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1821-L1825) `AccountsController.get_value_in_transaction_currency`; [accounts_controller.py L1862–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1862-L1872) `AccountsController.validate_account_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`; [expense_claim.py L290–307](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L290-L307) `ExpenseClaim.get_gl_entries`
 
 **Tests cited** `TestExpenseClaim.test_accounting_dimension_mapping`, `TestExpenseClaim.test_multicurrency_claim`
 
@@ -1907,20 +1845,13 @@ For a nonempty forward batch apply the nonlegacy budget check when enabled, add 
 
 `posting` · trigger `on_cancel` · applies to Expense Claim · confidence high
 
-With payable account and positive sanction reverse the supplied rows, processing payment ledger cancellation before accounting period, freeze and closing checks. Mutable ledgers mark original voucher entries cancelled when row names are unavailable and mark reversals cancelled. Immutable ledgers retain active rows and post active reversals today. Exchange debit and credit in base, account and transaction currency and insert only where base or account amounts are nonzero.
+With payable account and positive sanction reverse the supplied rows, processing payment ledger cancellation before accounting period, freeze and closing checks. Mutable ledgers mark original voucher entries cancelled when row names are unavailable and mark reversals cancelled. Immutable ledgers retain active rows and post active reversals today. Exchange debit and credit in base, account and transaction currency and insert only where base or account amounts are nonzero. The rows reversed are rebuilt from the claim at cancellation time and are not passed through merging, cost center distribution, offsetting or rounding, so they can differ row for row from the entries originally posted.
 
 **Conditions**
 
 - With payable account and positive sanction reverse the supplied rows, processing payment ledger cancellation before accounting period, freeze and closing checks.
 - Mutable ledgers mark original voucher entries cancelled when row names are unavailable and mark reversals cancelled.
 - Exchange debit and credit in base, account and transaction currency and insert only where base or account amounts are nonzero.
-
-**Steps**
-
-1. With payable account and positive sanction reverse the supplied rows, processing payment ledger cancellation before accounting period, freeze and closing checks.
-2. Mutable ledgers mark original voucher entries cancelled when row names are unavailable and mark reversals cancelled.
-3. Immutable ledgers retain active rows and post active reversals today.
-4. Exchange debit and credit in base, account and transaction currency and insert only where base or account amounts are nonzero.
 
 **Settings**
 
@@ -1937,7 +1868,7 @@ With payable account and positive sanction reverse the supplied rows, processing
 |---|---|---|---|---|
 | general | Previous credit accounts | Previous debit accounts | Original amounts in all three currencies | This batch is the reversal. |
 
-**Evidence** [expense_claim.py L218–219](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L218-L219) `ExpenseClaim.on_cancel`; [expense_claim.py L258–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L258-L261) `ExpenseClaim.make_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [general_ledger.py L849–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L870) `check_freezing_date`; [accounts_settings.json L484–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L484-L490) `<module>`; [utils.py L2944–2945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2944-L2945) `is_immutable_ledger_enabled`; [general_ledger.py L902–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L902-L911) `set_as_cancel`
+**Evidence** [expense_claim.py L218–219](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L218-L219) `ExpenseClaim.on_cancel`; [expense_claim.py L258–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L258-L261) `ExpenseClaim.make_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [general_ledger.py L849–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L870) `check_freezing_date`; [accounts_settings.json L484–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L484-L490) `<module>`; [utils.py L2944–2945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2944-L2945) `is_immutable_ledger_enabled`; [general_ledger.py L902–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L902-L911) `set_as_cancel`; [expense_claim.py L258–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L258-L261) `ExpenseClaim.make_gl_entries`
 
 ---
 
@@ -1989,35 +1920,20 @@ Total exchange adjustment = sum of successive cumulative rounded differences.
 
 `posting` · trigger `on_submit` · applies to Expense Claim · confidence medium
 
-Only for nonzero total persist that total and cached company gain or loss account. Save and submit a system-generated multi-currency Exchange Gain Or Loss journal dated today referencing the claim and first detail on both rows. Use Employee party on payable, rate zero there and one on the exchange account, zero account amounts on both, claim or default cost center, no project or additional dimensions. Show a link afterward.
+Only for a nonzero total exchange difference, the total and the company `exchange_gain_loss_account` are stored on the claim. A system-generated multi-currency Exchange Gain Or Loss Journal Entry dated today is saved and submitted with normal permission checks. A positive total credits the employee payable and debits the gain or loss account; a negative total does the opposite, each for the absolute amount in company currency with zero account-currency amounts. Both rows reference the claim, the party row has exchange rate 0 and the other 1, the claim or default cost center is used and no dimensions or project. A link is shown afterwards.
 
 **Conditions**
 
 - Only for nonzero total persist that total and cached company gain or loss account.
 
-**Steps**
-
-1. Only for nonzero total persist that total and cached company gain or loss account.
-2. Save and submit a system-generated multi-currency Exchange Gain Or Loss journal dated today referencing the claim and first detail on both rows.
-3. Use Employee party on payable, rate zero there and one on the exchange account, zero account amounts on both, claim or default cost center, no project or additional dimensions.
-4. Show a link afterward.
-
 **Settings**
 
-- Company `exchange_gain_loss_account` must be denominated in company currency.
+- Company `exchange_gain_loss_account` must be set and denominated in company currency.
 
 **Refused when**
 
-- When account is absent require a company exchange account.
-- For wrong currency require company currency.
-
-**Edge cases**
-
-- Use Employee party on payable, rate zero there and one on the exchange account, zero account amounts on both, claim or default cost center, no project or additional dimensions.
-
-**Open questions**
-
-- Can an external cancellation workflow cancel the journal separately before the claim handler runs?
+- Without a gain or loss account, require the company default exchange account.
+- If that account is not in company currency, require company currency.
 
 **Ledger effects**
 
@@ -2096,27 +2012,20 @@ Outstanding = sanctioned + taxes − reimbursed − advance total.
 
 ### H-CLAIMS-LIFECYCLE-191 · Refresh payment references
 
-`automation` · trigger `on_submit` · applies to Expense Claim · confidence high
+`automation` · trigger `on_submit, on_cancel and on_update_after_submit of Journal Entry and Payment Entry; on_submit of Unreconcile Payment` · applies to Expense Claim · confidence high
 
-Run on submission, cancellation and post-submit update of Journal Entry and Payment Entry and submission of Unreconcile Payment. Skip Payment Entry unless Pay with a party. Inspect journal accounts by `reference_type` or payment references and unreconciliation allocations by `reference_doctype`. For each named Expense Claim reference reload and recompute reimbursement. Only for Payment Entry write resulting claim outstanding to that reference by row name.
+These accounting events refresh the Expense Claims they touch. A Payment Entry is processed only when its payment type is Pay and it has a party; other payment types are ignored. Journal Entry account rows (`reference_type`), Payment Entry references and Unreconcile Payment allocations (`reference_doctype`) that name an Expense Claim and have a `reference_name` each cause the claim to be loaded and its reimbursed total and status to be recomputed and saved ([H-CLAIMS-LIFECYCLE-189](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-189)). For a Payment Entry only, the claim's new outstanding amount ([H-CLAIMS-LIFECYCLE-190](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-190)) is then written to the `outstanding_amount` of that Payment Entry Reference row.
 
 **Conditions**
 
-- Skip Payment Entry unless Pay with a party.
-- For each named Expense Claim reference reload and recompute reimbursement.
-- Only for Payment Entry write resulting claim outstanding to that reference by row name.
-
-**Steps**
-
-1. Run on submission, cancellation and post-submit update of Journal Entry and Payment Entry and submission of Unreconcile Payment.
-2. Skip Payment Entry unless Pay with a party.
-3. Inspect journal accounts by `reference_type` or payment references and unreconciliation allocations by `reference_doctype`.
-4. For each named Expense Claim reference reload and recompute reimbursement.
-5. Only for Payment Entry write resulting claim outstanding to that reference by row name.
+- A Payment Entry has payment type Pay and a party.
+- The row references an Expense Claim by name.
 
 **Edge cases**
 
-- Skip Payment Entry unless Pay with a party.
+- Several rows naming the same claim recompute it once per row.
+- On cancellation the outstanding amount is still written to the reference row of the cancelled Payment Entry.
+- A refund recorded as a Receive Payment Entry does not trigger recomputation here.
 
 **Evidence** [expense_claim.py L930–952](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L930-L952) `update_payment_for_expense_claim`; [expense_claim.py L955–959](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L955-L959) `update_outstanding_amount_in_payment_entry`; [hooks.py L196–215](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L196-L215) `<module>`
 
@@ -2130,18 +2039,11 @@ Run on submission, cancellation and post-submit update of Journal Entry and Paym
 
 `validation` · trigger `validate` · applies to Expense Claim · confidence high
 
-Skip Exchange Gain Or Loss journals. For each other journal row referencing Expense Claim calculate current outstanding and compare the individual debit only when nonzero. Credits and cumulative debits are not checked here.
+On validation of a Journal Entry whose voucher type is not Exchange Gain Or Loss, every account row whose `reference_type` is Expense Claim is compared with that claim's current outstanding amount. The outstanding amount is sanctioned total plus taxes minus amount reimbursed minus advance total, rounded at the claim's grand total precision ([H-CLAIMS-LIFECYCLE-190](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-190)). The row is refused when its `debit` is non-zero and greater than that amount. Each row is checked on its own, so several rows for one claim can together exceed the balance, and credit amounts are not checked.
 
 **Conditions**
 
-- Skip Exchange Gain Or Loss journals.
-- For each other journal row referencing Expense Claim calculate current outstanding and compare the individual debit only when nonzero.
-
-**Steps**
-
-1. Skip Exchange Gain Or Loss journals.
-2. For each other journal row referencing Expense Claim calculate current outstanding and compare the individual debit only when nonzero.
-3. Credits and cumulative debits are not checked here.
+- The voucher type is not Exchange Gain Or Loss.
 
 **Refused when**
 
@@ -2149,9 +2051,11 @@ Skip Exchange Gain Or Loss journals. For each other journal row referencing Expe
 
 **Edge cases**
 
-- Skip Exchange Gain Or Loss journals.
+- The compared `debit` is the company-currency column of the journal row, while the claim totals are in the claim currency; no conversion is applied, so a multi-currency claim is compared across currencies.
+- A claim whose reimbursed amount already equals its total has no outstanding amount, so any positive debit is refused.
+- The check does not require the claim to be submitted or approved.
 
-**Evidence** [expense_claim.py L962–975](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L962-L975) `validate_expense_claim_in_jv`; [hooks.py L205–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L205-L205) `<module>`
+**Evidence** [expense_claim.py L962–975](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L962-L975) `validate_expense_claim_in_jv`; [hooks.py L205–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L205-L205) `<module>`; [expense_claim.py L667–690](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L667-L690) `get_outstanding_amount_for_claim`
 
 **Tests cited** `TestExpenseClaim.test_journal_entry_against_expense_claim`
 
@@ -2199,28 +2103,29 @@ Parse serialized claims if needed, construct a document, require employee read r
 
 `defaulting` · trigger `api:hrms.hr.doctype.expense_claim.expense_claim.get_expense_claim` · applies to Expense Claim · confidence high
 
-Require advance read access and load by name for string input. Initialize an unsaved claim with advance company, currency and employee and cached company cost center. Use default payable only for company currency, otherwise null. Set `is_paid` from numeric paid truthiness then expand advance payments.
+Drafting a claim from an advance requires read permission on the Employee Advance and loads it when only its name is given. The unsaved claim takes the advance's `company`, `currency` and `employee` and the company's cost center. `payable_account` is looked up only when the advance currency is the company currency, and that lookup also requires read permission on the Company; for another currency it is left empty and the Company check is not reached. `is_paid` is 1 when the numeric `paid_amount` is nonzero, else 0, and the advance payments are then expanded into advance rows. The method does not test the advance's document status, status, employee eligibility or remaining balance. When there is no positive, still linked payment record the draft has no advance rows.
 
 **Conditions**
 
-- Use default payable only for company currency, otherwise null.
+- The caller can read the advance.
 
 **Steps**
 
-1. Require advance read access and load by name for string input.
-2. Initialize an unsaved claim with advance company, currency and employee and cached company cost center.
-3. Use default payable only for company currency, otherwise null.
-4. Set `is_paid` from numeric paid truthiness then expand advance payments.
+1. Check read permission and load the advance.
+2. Fill company, currency, employee and cost center.
+3. Set the payable account for company currency only.
+4. Set `is_paid` and add the advance rows.
 
 **Refused when**
 
-- Deny an unreadable advance.
+- Refused when the caller cannot read the advance.
+- For an advance in company currency, refused when the caller cannot read the company.
 
 **Edge cases**
 
-- Use default payable only for company currency, otherwise null.
+- A foreign-currency advance leaves the payable account empty.
 
-**Evidence** [expense_claim.py L827–848](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L827-L848) `get_expense_claim`
+**Evidence** [expense_claim.py L827–848](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L827-L848) `get_expense_claim`; [expense_claim.py L851–856](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L851-L856) `get_default_payable_account`; [expense_claim.py L828–848](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L828-L848) `get_expense_claim`; [expense_claim.py L853–853](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L853-L853) `get_default_payable_account`; [expense_claim.py L873–874](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L873-L874) `get_expense_claim_advances`; [expense_claim.py L860–874](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L860-L874) `get_expense_claim_advances`
 
 **Tests cited** `TestExpenseClaim.test_expense_claim_against_fully_paid_advances`, `TestExpenseClaim.test_multicurrency_claim`, `TestExpenseClaim.test_expense_claim_advance_payment_via_journal_entry`
 
@@ -2260,27 +2165,21 @@ Require company read permission. Return the cached expense payable or fall back 
 
 `calculation` · trigger `called-by:get_advances` · applies to Expense Claim · confidence high
 
-Find all positive Submit advance ledger events for the claim company against the given Employee Advance. Exclude delinked rows. Return without rows if none, otherwise sort by creation ascending. Join submitted Approved claims to allocations for this advance with matching payment numbers or blank or null references. Sum allocations by reference type and name and separately pool all unnamed totals.
+To build advance rows for a claim, all Advance Payment Ledger Entry records are read that belong to the claim's company, point to the given Employee Advance, have event Submit, are not delinked and have an amount above zero. If there are none, no row is added. Otherwise they are sorted by creation time ascending. The amounts already used are then read from the advance rows of submitted Expense Claims with approval status Approved for this advance, where the row's reference name is one of these payment vouchers or is blank; they are summed per pair of reference type and reference name. The sum of all groups with no reference name forms a legacy pool (claims made before payment references were recorded).
 
 **Conditions**
 
-- Return without rows if none, otherwise sort by creation ascending.
-
-**Steps**
-
-1. Find all positive Submit advance ledger events for the claim company against the given Employee Advance.
-2. Exclude delinked rows.
-3. Return without rows if none, otherwise sort by creation ascending.
-4. Join submitted Approved claims to allocations for this advance with matching payment numbers or blank or null references.
-5. Sum allocations by reference type and name and separately pool all unnamed totals.
+- At least one positive, linked Submit ledger record exists for the claim company.
 
 **Edge cases**
 
-- Return without rows if none, otherwise sort by creation ascending.
+- Claims of any company are counted, because the used-amount query filters only by advance, reference name, approval status and submitted state.
+- If one payment voucher has two ledger records for the same advance, each of them is later reduced by the whole amount claimed against that voucher.
+- Claim rows that reference a voucher not in the list, for example a delinked payment, are ignored.
 
 **Formula**
 
-Legacy pool = sum of grouped amounts with no reference name.
+Legacy pool = sum of grouped claimed amounts with no reference name.
 
 **Evidence** [expense_claim.py L859–898](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L859-L898) `get_expense_claim_advances`
 
@@ -2294,31 +2193,27 @@ Legacy pool = sum of grouped amounts with no reference name.
 
 `calculation` · trigger `called-by:get_advances` · applies to Expense Claim · confidence high
 
-For each payment get numeric paid and claims for its voucher pair or zero. Consume the smaller of paid less referenced claims and remaining unnamed pool. Reduce the pool and compute unclaimed before returns. Append even exhausted payments with advance account, identifier, posting date, paid and base paid, unclaimed, allocation, full advance return amount, payment rate, type and number. The same return is deducted on each payment without a floor.
+The payment records from [H-CLAIMS-LIFECYCLE-196](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-196) are processed oldest first. For each, the paid amount is the ledger amount and the claimed amount is the total referenced to its voucher type and number, or zero. The smaller of (paid minus referenced claims) and the remaining legacy pool is added to the claimed amount and taken out of the pool. The unclaimed amount is paid minus claimed. A claim advance row is then appended even when nothing remains, with the advance account, advance name and advance posting date, paid amount, base paid amount, unclaimed amount, allocated amount, return amount, exchange rate and payment voucher type and number. The return amount is the whole `return_amount` of the advance, repeated on every payment row, and the allocated amount is paid minus (claimed plus that return amount).
 
 **Conditions**
 
-- For each payment get numeric paid and claims for its voucher pair or zero.
-- Reduce the pool and compute unclaimed before returns.
-- The same return is deducted on each payment without a floor.
-
-**Steps**
-
-1. For each payment get numeric paid and claims for its voucher pair or zero.
-2. Consume the smaller of paid less referenced claims and remaining unnamed pool.
-3. Reduce the pool and compute unclaimed before returns.
-4. Append even exhausted payments with advance account, identifier, posting date, paid and base paid, unclaimed, allocation, full advance return amount, payment rate, type and number.
-5. The same return is deducted on each payment without a floor.
+- Payment records exist for the advance.
 
 **Edge cases**
 
-- For each payment get numeric paid and claims for its voucher pair or zero.
+- No rounding and no floor at zero is applied, so the allocated amount can be negative, and with several payments the same return is deducted several times.
+- If referenced claims already exceed the paid amount, the legacy share is negative: the claimed amount drops to the paid amount and the pool grows by the difference.
+- The base paid amount is the full ledger base amount and is not reduced for amounts already claimed.
+
+**Open questions**
+
+- Whether deducting the full return amount from every payment of one advance is intended.
 
 **Formula**
 
-Unclaimed = paid − referenced claims − consumed legacy share. Allocation = unclaimed − returned.
+Unclaimed = paid − (referenced claims + legacy share). Allocation = paid − (claimed + returned).
 
-**Evidence** [expense_claim.py L900–927](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L900-L927) `get_expense_claim_advances`
+**Evidence** [expense_claim.py L900–927](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L900-L927) `get_expense_claim_advances`; [expense_claim.py L999–1002](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L999-L1002) `get_allocation_amount`
 
 **Tests cited** `TestExpenseClaim.test_expense_claim_with_deducted_returned_advance`, `TestExpenseClaim.test_unclaimed_amount_of_advances_paid_in_one_journal_entry`, `TestExpenseClaim.test_unreferenced_advance_claim`, `TestExpenseClaim.test_unreferenced_claims_across_payments`
 
@@ -2330,31 +2225,29 @@ Unclaimed = paid − referenced claims − consumed legacy share. Allocation = u
 
 `calculation` · trigger `api:hrms.hr.doctype.expense_claim.expense_claim.get_allocation_amount` · applies to Expense Claim · confidence high
 
-Prefer non-null unclaimed and returned inputs even when paid and claimed are also supplied. Otherwise require non-null paid, claimed and returned. Coerce numerically with no precision or positivity limit.
+The allocation helper only computes from the values passed: it reads no document and has no permission check of its own. When both `unclaimed_amount` and `return_amount` are present it returns their difference, even if paid and claimed amounts are also given. Otherwise it needs `paid_amount`, `claimed_amount` and `return_amount` together and returns paid minus the sum of claimed and returned. Without a return amount neither form is complete, so the call is refused even when the unclaimed amount was given. Values are converted to numbers with no rounding and no floor.
 
 **Conditions**
 
-- Prefer non-null unclaimed and returned inputs even when paid and claimed are also supplied.
-- Otherwise require non-null paid, claimed and returned.
+- One of the two complete sets of arguments is supplied.
 
 **Steps**
 
-1. Prefer non-null unclaimed and returned inputs even when paid and claimed are also supplied.
-2. Otherwise require non-null paid, claimed and returned.
-3. Coerce numerically with no precision or positivity limit.
+1. Use unclaimed minus returned when both are present.
+2. Otherwise use paid minus claimed and returned when all three are present.
+3. Otherwise refuse.
 
 **Refused when**
 
-- For neither complete combination reject insufficient parameters.
+- Refused as invalid parameters when `return_amount` is missing, or when neither an unclaimed amount nor both paid and claimed amounts are supplied.
 
 **Edge cases**
 
-- Otherwise require non-null paid, claimed and returned.
-- Coerce numerically with no precision or positivity limit.
+- The result can be zero or negative.
 
 **Formula**
 
-Allocation = unclaimed − returned or paid − (claimed + returned).
+allocation = unclaimed_amount - return_amount, or paid_amount - (claimed_amount + return_amount)
 
 **Evidence** [expense_claim.py L992–1004](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L992-L1004) `get_allocation_amount`
 
@@ -2390,9 +2283,9 @@ Map a Delivery Trip into a new or supplied Expense Claim with source name as `de
 
 ### H-CLAIMS-LIFECYCLE-200 · Claim navigation
 
-`integration` · trigger `called-by:get_data` · applies to Expense Claim · confidence high
+`integration` · trigger `client (form dashboard data)` · applies to Expense Claim · confidence high
 
-Use `reference_name` for payment and journal links and resolve Employee Advance internally from `employee_advance` on advances.
+The Expense Claim form dashboard lists Payment Entry and Journal Entry documents under a payment group, found through their `reference_name` link to the claim. It lists Employee Advance under a reference group, found from the claim's own `advances` table through the `employee_advance` column.
 
 **Evidence** [expense_claim_dashboard.py L4–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim_dashboard.py#L4-L12) `get_data`
 
@@ -2404,15 +2297,19 @@ Use `reference_name` for payment and journal links and resolve Employee Advance 
 
 `validation` · trigger `validate` · applies to Expense Claim Type · confidence high
 
-First check each mapped account’s stored company against the company on its row. Require exact equality.
+When an Expense Claim Type is validated, each row of its accounts table is checked in order: the company stored on the row's `default_account` must equal the company on the row. This check runs before the duplicate-company check of [H-CLAIMS-LIFECYCLE-202](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-202).
 
 **Conditions**
 
-- The company on each account must match its row.
+- Runs for every account row; a type with no rows passes.
 
 **Refused when**
 
-- On mismatch identify the incompatible account and company.
+- The account belongs to a different company than the row: the user is told the account and company do not match.
+
+**Edge cases**
+
+- The row company is not a mandatory field, so a row with an account and a blank company is refused because the account's company differs from blank.
 
 **Evidence** [expense_claim_type.py L11–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim_type/expense_claim_type.py#L11-L12) `ExpenseClaimType.validate`; [expense_claim_type.py L24–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim_type/expense_claim_type.py#L24-L32) `ExpenseClaimType.validate_accounts`
 
@@ -2507,6 +2404,10 @@ Require a valid employee. Include the employee’s enabled direct expense approv
 - Deny callers outside the authorized groups.
 - If none found require configuring employee or applicable department approvers.
 
+**Edge cases**
+
+- A `department` value passed in the search filters replaces the employee department when choosing which departments supply approvers.
+
 **Evidence** [expense_claim.js L21–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L21-L29) `<module>`; [department_approver.py L18–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L18-L41) `get_approvers`; [department_approver.py L45–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L45-L60) `get_approvers`; [department_approver.py L69–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L69-L74) `get_approvers`; [department_approver.py L88–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L88-L125) `get_approvers`; [department_approver.py L128–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L128-L137) `validate_approver_access`
 
 ---
@@ -2551,7 +2452,7 @@ Set up dimension filters on load. Drafts request mandatory approval and require 
 
 `integration` · trigger `client` · applies to Expense Claim · confidence high
 
-Offer mapped payment by type and name only on submitted claims with status other than Paid and approval other than Rejected and with payment create rights. Show exchange journal list by voucher type and claim reference for truthy advance table and nonzero exchange total. Non-drafts without rejection get ungrouped General Ledger by claim and company from posting through modification day including cancelled entries only for cancellation. Saved submitted claims with integer reimbursement above zero and payment read permission link all employee payments for that company.
+Offer mapped payment by type and name only on submitted claims with status other than Paid and approval other than Rejected and with payment create rights. Show exchange journal list by voucher type and claim reference for truthy advance table and nonzero exchange total. Non-drafts without rejection get ungrouped General Ledger by claim and company from posting through modification day including cancelled entries only for cancellation. Saved submitted claims with integer reimbursement above zero and payment read permission link all employee payments for that company. The form also maps the Payment Entry create action of the connections panel to the same mapped-payment call.
 
 **Conditions**
 
@@ -2564,12 +2465,13 @@ Offer mapped payment by type and name only on submitted claims with status other
 2. Show exchange journal list by voucher type and claim reference for truthy advance table and nonzero exchange total.
 3. Non-drafts without rejection get ungrouped General Ledger by claim and company from posting through modification day including cancelled entries only for cancellation.
 4. Saved submitted claims with integer reimbursement above zero and payment read permission link all employee payments for that company.
+5. The form also maps the Payment Entry create action of the connections panel to the same mapped-payment call.
 
 **Edge cases**
 
 - Saved submitted claims with integer reimbursement above zero and payment read permission link all employee payments for that company.
 
-**Evidence** [expense_claim.js L117–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L117-L149) `<module>`; [expense_claim.js L300–341](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L300-L341) `<module>`; [expense_claim.js L406–418](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L406-L418) `<module>`
+**Evidence** [expense_claim.js L117–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L117-L149) `<module>`; [expense_claim.js L300–341](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L300-L341) `<module>`; [expense_claim.js L406–418](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L406-L418) `<module>`; [expense_claim.js L78–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L78-L80) `<module>`
 
 ---
 
@@ -2603,7 +2505,7 @@ When multi-currency is disabled hide currency controls, child base fields and ad
 
 `defaulting` · trigger `client` · applies to Expense Claim · confidence high
 
-On new form refresh or currency change skip absent currency. For matching company or default-company currency set one and hide rate and description. Otherwise show and store the numeric result for claim to company currency without passing a date or buying side. Select the latest direct stored rate through lookup day then descending name, limited to one, otherwise reciprocal of truthy reverse rate. If still missing and Currency Exchange Settings disables retrieval return zero.
+On new form refresh or currency change skip absent currency. For matching company or default-company currency set one and hide rate and description. Otherwise show and store the numeric result for claim to company currency without passing a date or buying side. Select the latest direct stored rate through lookup day then descending name, limited to one, otherwise reciprocal of truthy reverse rate. If still missing and Currency Exchange Settings disables retrieval return zero. Because the form passes no date, today is used. Unless Accounts Settings `allow_stale` is set, only stored records dated after today minus `stale_days` count, for both the direct and the reverse lookup.
 
 **Conditions**
 
@@ -2619,10 +2521,12 @@ On new form refresh or currency change skip absent currency. For matching compan
 3. Otherwise show and store the numeric result for claim to company currency without passing a date or buying side.
 4. Select the latest direct stored rate through lookup day then descending name, limited to one, otherwise reciprocal of truthy reverse rate.
 5. If still missing and Currency Exchange Settings disables retrieval return zero.
+6. Because the form passes no date, today is used. Unless Accounts Settings `allow_stale` is set, only stored records dated after today minus `stale_days` count, for both the direct and the reverse lookup.
 
 **Settings**
 
 - Unless Accounts Settings `allow_stale` is enabled require dates strictly later than lookup day minus `stale_days`.
+- Accounts Settings `allow_stale` and `stale_days` limit the age of stored exchange rates.
 
 **Refused when**
 
@@ -2635,8 +2539,9 @@ On new form refresh or currency change skip absent currency. For matching compan
 - Otherwise show and store the numeric result for claim to company currency without passing a date or buying side.
 - Select the latest direct stored rate through lookup day then descending name, limited to one, otherwise reciprocal of truthy reverse rate.
 - If still missing and Currency Exchange Settings disables retrieval return zero.
+- The zero returned for disabled retrieval comes before any pegged-currency handling, so pegs are not applied when retrieval is disabled.
 
-**Evidence** [expense_claim.js L134–136](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L134-L136) `<module>`; [expense_claim.js L157–161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L157-L161) `<module>`; [expense_claim.js L200–233](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L200-L233) `<module>`; [utils.py L66–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L66-L97) `get_stored_exchange_rate`; [utils.py L101–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L137) `get_exchange_rate`
+**Evidence** [expense_claim.js L134–136](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L134-L136) `<module>`; [expense_claim.js L157–161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L157-L161) `<module>`; [expense_claim.js L200–233](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L200-L233) `<module>`; [utils.py L66–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L66-L97) `get_stored_exchange_rate`; [utils.py L101–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L137) `get_exchange_rate`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 ---
 
@@ -2716,7 +2621,7 @@ Base = round(round(source, source digits) × rate, base digits).
 
 `calculation` · trigger `client` · applies to Expense Claim · confidence high
 
-Null or empty becomes zero. For text strip a nonnumeric space prefix by keeping the last part, normalize grouping and decimal separators, parse floating prefix or zero. With field precision scale magnitude by ten to that precision. Legacy fixes eight decimals before nearest rounding with half to even at zero precision and up otherwise. Modern banker uses nearest even for ties within epsilon strictly when epsilon below half, otherwise exact halves. Commercial adds epsilon before nearest magnitude rounding unless epsilon reaches a quarter. Restore sign and scale.
+Null or empty becomes zero. For text strip a nonnumeric space prefix by keeping the last part, normalize grouping and decimal separators, parse floating prefix or zero. With field precision scale magnitude by ten to that precision. Legacy fixes eight decimals before nearest rounding with half to even at zero precision and up otherwise. Modern banker uses nearest even for ties within epsilon strictly when epsilon below half, otherwise exact halves. Commercial adds epsilon before nearest magnitude rounding unless epsilon reaches a quarter. Restore sign and scale. The rounding method is the system default `rounding_method`, or the legacy banker method when none is set, unless the caller passes one.
 
 **Conditions**
 
@@ -2733,10 +2638,12 @@ Null or empty becomes zero. For text strip a nonnumeric space prefix by keeping 
 5. Modern banker uses nearest even for ties within epsilon strictly when epsilon below half, otherwise exact halves.
 6. Commercial adds epsilon before nearest magnitude rounding unless epsilon reaches a quarter.
 7. Restore sign and scale.
+8. The rounding method is the system default `rounding_method`, or the legacy banker method when none is set, unless the caller passes one.
 
 **Settings**
 
 - Boot `rounding_method` defaults to legacy banker rounding.
+- System default `rounding_method`, falling back to the legacy banker method.
 
 **Refused when**
 
@@ -2954,12 +2861,14 @@ When account is present and description blank remove the last spaced-hyphen segm
 **Edge cases**
 
 - Rate and tax edits compute row total as numeric sanction plus tax, sum raw taxes from zero, convert each tax and total and refresh grand total.
+- The tax row definition has no `amount` field, so the guard never holds back the overwrite: every rate change replaces `tax_amount`, including a manually entered one.
+- The form does not round the computed tax or the summed tax total; rounding happens in the server calculation.
 
 **Formula**
 
 Tax = numeric sanctioned total × numeric rate / 100.
 
-**Evidence** [expense_claim.js L693–729](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L693-L729) `<module>`
+**Evidence** [expense_claim.js L693–729](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L693-L729) `<module>`; [expense_taxes_and_charges.json L9–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_taxes_and_charges/expense_taxes_and_charges.json#L9-L24) `<module>`
 
 ---
 
@@ -2987,24 +2896,25 @@ Offer only non-group accounts of the row company, with Asset root for a deferred
 
 ### H-CLAIMS-LIFECYCLE-221 · Start final settlement
 
-`validation` · trigger `validate` · applies to Full and Final Statement · confidence high
+`validation` · trigger `before_insert and validate (every save and submit)` · applies to Full and Final Statement · confidence high
 
-Before insert initialize Unpaid and load outstanding items. Validation first requires the statement relieving date, then fills empty assets, computes recovery cost and updates both totals.
+When a Full and Final Statement is first inserted, its status is set to Unpaid, overwriting any supplied or copied value, and the outstanding items are loaded ([H-CLAIMS-LIFECYCLE-222](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-222)). On every validation the statement must have a relieving date (`relieving_date`); then an empty asset table is filled ([H-CLAIMS-LIFECYCLE-227](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-227)), the asset recovery cost is totalled ([H-CLAIMS-LIFECYCLE-228](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-228)) and both header totals are computed ([H-CLAIMS-LIFECYCLE-229](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-229)), in that order.
 
 **Conditions**
 
-- Before insert initialize Unpaid and load outstanding items.
-- Validation first requires the statement relieving date, then fills empty assets, computes recovery cost and updates both totals.
+- The status reset and item loading happen only on insert.
 
 **Refused when**
 
-- When the date is missing request a relieving date for the linked employee.
+- Validation finds no relieving date: the user is asked to set the relieving date for the linked employee.
+- The outstanding items are requested (on insert or from the form) without a relieving date: the user is asked to set it for the employee.
 
 **Edge cases**
 
-- Validation first requires the statement relieving date, then fills empty assets, computes recovery cost and updates both totals.
+- An amended statement also starts as Unpaid.
+- On insert the item loader makes its own relieving date check first ([H-CLAIMS-LIFECYCLE-222](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-222)).
 
-**Evidence** [full_and_final_statement.py L16–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L16-L18) `FullandFinalStatement.before_insert`; [full_and_final_statement.py L20–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L20-L24) `FullandFinalStatement.validate`; [full_and_final_statement.py L41–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L41-L49) `FullandFinalStatement.validate_relieving_date`
+**Evidence** [full_and_final_statement.py L16–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L16-L18) `FullandFinalStatement.before_insert`; [full_and_final_statement.py L20–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L20-L24) `FullandFinalStatement.validate`; [full_and_final_statement.py L41–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L41-L49) `FullandFinalStatement.validate_relieving_date`; [document.py L732–733](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L732-L733) `Document.insert`; [full_and_final_statement.py L76–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L76-L80) `FullandFinalStatement.get_outstanding_statements`
 
 **Tests cited** `TestFullandFinalStatement.test_check_bootstraped_data_asset_movement_and_jv_creation`
 
@@ -3051,15 +2961,15 @@ Require a relieving date. Only when payables are empty append withheld salary sl
 
 `defaulting` · trigger `called-by:get_outstanding_statements` · applies to Full and Final Statement · confidence high
 
-When initializing empty payables take every noncancelled Withheld Salary Slip for the employee without date or company restriction. Append one Unsettled Salary Slip payable per match referencing its name with net pay and `paid_via_salary_slip` enabled.
+When the outstanding items are loaded and the payables table is empty, every Salary Slip of the employee whose status is Withheld and that is not cancelled (drafts included) becomes a payable row. No date or company filter applies. Each row has status Unsettled, component and reference type Salary Slip, the slip name, the slip's `net_pay` as amount and `paid_via_salary_slip` set to 1. No account is filled on these rows.
 
 **Conditions**
 
-- When initializing empty payables take every noncancelled Withheld Salary Slip for the employee without date or company restriction.
+- The payables table is empty.
 
 **Edge cases**
 
-- When initializing empty payables take every noncancelled Withheld Salary Slip for the employee without date or company restriction.
+- These rows count in the payable total but are left out of the settlement journal debits.
 
 **Evidence** [full_and_final_statement.py L82–85](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L82-L85) `FullandFinalStatement.get_outstanding_statements`; [full_and_final_statement.py L117–139](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L117-L139) `FullandFinalStatement.add_withheld_salary_slips`
 
@@ -3071,7 +2981,7 @@ When initializing empty payables take every noncancelled Withheld Salary Slip fo
 
 `defaulting` · trigger `called-by:get_outstanding_statements` · applies to Full and Final Statement · confidence high
 
-Skip components already represented in the target table. Append Unsettled rows for Gratuity, Expense Claim, Bonus then Leave Encashment on payable initialization and Employee Advance then Loan on the receivable side. Use the component as reference type except Bonus uses Additional Salary. Loan requires installed lending.
+After the other rows are prepared, one blank placeholder row with status Unsettled is appended for each expected component that the target table does not yet contain. Payables expect Gratuity, Expense Claim, Bonus and Leave Encashment, in that order, and only when the payables table was empty at the start of loading. Receivables expect Employee Advance and, when the lending application is installed, Loan. The reference type equals the component name, except that Bonus uses Additional Salary. No reference, account or amount is filled; the loader does not search the employee's gratuities, claims, encashments, bonuses or loans.
 
 **Conditions**
 
@@ -3079,20 +2989,14 @@ Skip components already represented in the target table. Append Unsettled rows f
 - Use the component as reference type except Bonus uses Additional Salary.
 - Loan requires installed lending.
 
-**Steps**
-
-1. Skip components already represented in the target table.
-2. Append Unsettled rows for Gratuity, Expense Claim, Bonus then Leave Encashment on payable initialization and Employee Advance then Loan on the receivable side.
-3. Use the component as reference type except Bonus uses Additional Salary.
-4. Loan requires installed lending.
-
 **Settings**
 
 - Installed lending adds Loan.
 
 **Edge cases**
 
-- Skip components already represented in the target table.
+- An Employee Advance placeholder is added only when no receivable row already has that component.
+- A blank placeholder is Unsettled, so it blocks submission until the user marks it Settled or removes it.
 
 **Evidence** [full_and_final_statement.py L84–87](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L84-L87) `FullandFinalStatement.get_outstanding_statements`; [full_and_final_statement.py L195–209](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L195-L209) `FullandFinalStatement.create_component_row`; [full_and_final_statement.py L211–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L211-L217) `FullandFinalStatement.get_payable_component`; [full_and_final_statement.py L219–223](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L219-L223) `FullandFinalStatement.get_receivable_component`
 
@@ -3106,24 +3010,18 @@ Skip components already represented in the target table. Append Unsettled rows f
 
 `calculation` · trigger `called-by:get_outstanding_statements` · applies to Full and Final Statement · confidence high
 
-For all submitted advances of the employee compute numeric paid less claimed less returned with no currency or date filter. Keep only positive balances keyed by name. Preserve non-advance receivables and those referencing these balances. Retain blank advance placeholders only when no positive balance exists.
+When outstanding items are loaded, all submitted Employee Advances of the employee are read with no company, currency or date filter. Each balance is paid amount minus claimed amount minus returned amount, with missing values as zero, and only balances above zero are kept. From the receivables table, a row with component Employee Advance survives only if its reference is one of these advances, or it has no reference and the employee has no outstanding advance at all. Rows of other components are always kept.
 
 **Conditions**
 
 - Keep only positive balances keyed by name.
 - Retain blank advance placeholders only when no positive balance exists.
 
-**Steps**
-
-1. For all submitted advances of the employee compute numeric paid less claimed less returned with no currency or date filter.
-2. Keep only positive balances keyed by name.
-3. Preserve non-advance receivables and those referencing these balances.
-4. Retain blank advance placeholders only when no positive balance exists.
-
 **Edge cases**
 
-- For all submitted advances of the employee compute numeric paid less claimed less returned with no currency or date filter.
-- Retain blank advance placeholders only when no positive balance exists.
+- A row already marked Settled is also removed when its advance has no remaining balance or belongs to another employee.
+- Balances are not rounded before the greater-than-zero test.
+- Balances are refreshed only when outstanding items are loaded (on insert or on request), not on validation or submission.
 
 **Formula**
 
@@ -3141,17 +3039,16 @@ Outstanding = `paid_amount` − `claimed_amount` − `return_amount`.
 
 `state` · trigger `called-by:get_outstanding_statements` · applies to Full and Final Statement · confidence high
 
-For every remaining receivable matching a positive advance by reference mark the advance represented, regardless of component. Unless Settled overwrite account and amount with current advance account and balance. Append each unrepresented advance as Unsettled with component, type, reference, account and amount.
+Every remaining receivable row whose reference is an outstanding advance, whatever its component, counts that advance as already present. Unless the row status is Settled, its account and amount are overwritten with the advance account and the current balance; the status itself is not changed. Each outstanding advance not yet present is appended as an Unsettled row with component and reference type Employee Advance, the advance name, its advance account and its balance.
 
 **Conditions**
 
 - Unless Settled overwrite account and amount with current advance account and balance.
 
-**Steps**
+**Edge cases**
 
-1. For every remaining receivable matching a positive advance by reference mark the advance represented, regardless of component.
-2. Unless Settled overwrite account and amount with current advance account and balance.
-3. Append each unrepresented advance as Unsettled with component, type, reference, account and amount.
+- A row with a blank status is refreshed like an Unsettled one.
+- Changing the employee on a statement and reloading removes the previous employee's advance rows, but existing payable rows and asset rows are not rebuilt ([H-CLAIMS-LIFECYCLE-222](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-222) and [H-CLAIMS-LIFECYCLE-227](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-227)).
 
 **Evidence** [full_and_final_statement.py L168–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L168-L193) `FullandFinalStatement.add_outstanding_employee_advances`
 
@@ -3165,22 +3062,17 @@ For every remaining receivable matching a positive advance by reference mark the
 
 `calculation` · trigger `called-by:get_assets_statements` · applies to Full and Final Statement · confidence high
 
-Only for an empty asset table read all submitted Asset Movement Item rows to or from this employee. Count each direction by asset including both for self transfers. Whenever inward count exceeds outward count append every inward row for that asset with parent movement, asset name, movement transaction date, actual and recoverable cost both from total asset cost, action Return and status Owned.
+The asset table is filled only while it is empty, both when outstanding items are loaded and on each validation. All submitted Asset Movement Item rows that name the employee as sender or receiver are read, with no company filter and no stated order. For each asset, inward and outward rows are counted, a self-transfer counting as both. If the inward count exceeds the outward count, one asset row is appended for each inward row of that asset. It holds the movement name, asset name, the movement's `transaction_date`, the asset's `total_asset_cost` as both actual cost and recoverable cost, action Return and status Owned.
 
 **Conditions**
 
-- Only for an empty asset table read all submitted Asset Movement Item rows to or from this employee.
-- Whenever inward count exceeds outward count append every inward row for that asset with parent movement, asset name, movement transaction date, actual and recoverable cost both from total asset cost, action Return and status Owned.
-
-**Steps**
-
-1. Only for an empty asset table read all submitted Asset Movement Item rows to or from this employee.
-2. Count each direction by asset including both for self transfers.
-3. Whenever inward count exceeds outward count append every inward row for that asset with parent movement, asset name, movement transaction date, actual and recoverable cost both from total asset cost, action Return and status Owned.
+- The statement has no asset rows.
 
 **Edge cases**
 
-- Only for an empty asset table read all submitted Asset Movement Item rows to or from this employee.
+- If the user deletes all asset rows, they are rebuilt on the next save.
+- An asset received twice and returned once produces two rows.
+- Changing the employee does not replace existing asset rows.
 
 **Porting notes**
 
@@ -3313,22 +3205,18 @@ Collect indices and names only for Return rows still Owned. Set every Recover Co
 
 `posting` · trigger `api:hrms.hr.doctype.full_and_final_statement.full_and_final_statement.FullandFinalStatement.create_journal_entry` · applies to Full and Final Statement · confidence high
 
-Start an unsaved Bank Entry journal for the statement company dated today. Debit positive numeric payables unless paid via salary slip, using each account and remark. Assign Employee party for Expense Claim, Gratuity or Leave Encashment reference type or cached Receivable or Payable account type. No submission guard appears in the method.
+The create-journal action builds an unsaved Journal Entry with voucher type Bank Entry, the statement's company and today as posting date. The method itself checks neither document status nor payment status. Each payable row with a numeric amount above zero and not `paid_via_salary_slip` becomes a debit of that amount, rounded at the precision of the journal's account-currency debit field, to the row account with the row remark. Party Employee and the statement's employee are set when the row reference type is Expense Claim, Gratuity or Leave Encashment, or the account type is Receivable or Payable. These debit lines carry no reference to the source document.
 
 **Conditions**
 
-- Debit positive numeric payables unless paid via salary slip, using each account and remark.
-
-**Steps**
-
-1. Start an unsaved Bank Entry journal for the statement company dated today.
-2. Debit positive numeric payables unless paid via salary slip, using each account and remark.
-3. Assign Employee party for Expense Claim, Gratuity or Leave Encashment reference type or cached Receivable or Payable account type.
-4. No submission guard appears in the method.
+- The row amount is above zero.
+- The row is not paid through a salary slip.
 
 **Edge cases**
 
-- No submission guard appears in the method.
+- Because a claim payable has no reference on the journal line, submitting the journal does not mark the Expense Claim reimbursed ([H-CLAIMS-LIFECYCLE-191](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-191) acts only on referencing lines).
+- Rows without an account are still added; the user must complete them.
+- The form offers the action only for a submitted statement with status Unpaid ([H-CLAIMS-LIFECYCLE-245](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-245)), but the server method does not require it.
 
 **Porting notes**
 
@@ -3387,16 +3275,19 @@ For each positive numeric receivable credit its account with row remark. Employe
 
 `posting` · trigger `called-by:create_journal_entry` · applies to Full and Final Statement · confidence high
 
-Append a credit for every Recover Cost asset including zero or negative costs, using row account, Employee party and description as remark. Skip other actions.
+Each asset row with action Recover Cost adds a credit line to the settlement journal: the row account, the cost rounded at the journal's account-currency debit precision, party type Employee with the statement's employee, and the description as remark. No test for a positive cost or a filled account is made. Rows with other actions add nothing.
 
 **Conditions**
 
 - Skip other actions.
 
+**Refused when**
+
+- At ledger posting, a party is set on an account of a type other than Receivable, Payable or Equity.
+
 **Edge cases**
 
-- Append a credit for every Recover Cost asset including zero or negative costs, using row account, Employee party and description as remark.
-- Skip other actions.
+- The party is set whatever the account type. When the ledger is posted, a party on an account whose type is set and is not Receivable, Payable or Equity is refused, so such a recovery account blocks submission of the journal unchanged.
 
 **Porting notes**
 
@@ -3408,7 +3299,7 @@ Append a credit for every Recover Cost asset including zero or negative costs, u
 |---|---|---|---|---|
 | general | Settlement balancing and payable legs | Recovery account | Cost rounded at journal debit account-currency precision | No posting until journal submission. |
 
-**Evidence** [full_and_final_statement.py L264–264](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L264-L264) `FullandFinalStatement.create_journal_entry`; [full_and_final_statement.py L312–323](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L312-L323) `FullandFinalStatement.create_journal_entry`
+**Evidence** [full_and_final_statement.py L264–264](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L264-L264) `FullandFinalStatement.create_journal_entry`; [full_and_final_statement.py L312–323](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L312-L323) `FullandFinalStatement.create_journal_entry`; [party.py L985–992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L985-L992) `validate_account_party_type`; [gl_entry.py L271–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L271-L273) `GLEntry.validate_party`
 
 **Tests cited** `TestFullandFinalStatement.test_journal_entry`
 
@@ -3460,22 +3351,14 @@ Difference = `total_payable_amount` − `total_receivable_amount`.
 
 ### H-CLAIMS-LIFECYCLE-236 · Resolve payroll references
 
-`defaulting` · trigger `api:hrms.hr.doctype.full_and_final_statement.full_and_final_statement.get_account_and_amount` · applies to Full and Final Statement · confidence high
+`defaulting` · trigger `api:hrms.hr.doctype.full_and_final_statement.full_and_final_statement.get_account_and_amount (called by the form when a row reference is chosen)` · applies to Full and Final Statement · confidence high
 
-Return null for missing type or document and require read rights otherwise. Salary Slip returns linked Payroll Entry payable account or null and slip net pay. Gratuity returns its payable account and amount. Leave Encashment uses supplied company’s cached payroll default and encashment amount. Unsupported types fall through without a result.
+The lookup that fills an outstanding row returns nothing when the reference type or name is missing, and otherwise requires read permission on the referenced record. For Salary Slip it returns the payroll payable account of the slip's Payroll Entry (empty if there is no entry) and the net pay. For Gratuity it returns the gratuity's payable account and amount. For Leave Encashment it returns the given company's cached `default_payroll_payable_account` and the encashment amount. Claim, loan and advance types follow [H-CLAIMS-LIFECYCLE-237](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-237). Any other type, including Additional Salary used for bonus rows, returns nothing, so the row is left as the user entered it.
 
 **Conditions**
 
 - Return null for missing type or document and require read rights otherwise.
 - Unsupported types fall through without a result.
-
-**Steps**
-
-1. Return null for missing type or document and require read rights otherwise.
-2. Salary Slip returns linked Payroll Entry payable account or null and slip net pay.
-3. Gratuity returns its payable account and amount.
-4. Leave Encashment uses supplied company’s cached payroll default and encashment amount.
-5. Unsupported types fall through without a result.
 
 **Settings**
 
@@ -3499,18 +3382,11 @@ Return null for missing type or document and require read rights otherwise. Sala
 
 `calculation` · trigger `called-by:get_account_and_amount` · applies to Full and Final Statement · confidence high
 
-For a readable Expense Claim return its payable account and grand total less both reimbursement and advance total. For Loan use payment account and total payment less paid. For Employee Advance use advance account and paid less claimed and returned. No rounding, null fallback or floor is applied here.
+For an Expense Claim the lookup returns its payable account and grand total minus (amount reimbursed plus advance total). For a Loan it returns the payment account and total payment minus total amount paid. For an Employee Advance it returns the advance account and paid amount minus (claimed plus returned amount). No rounding, floor or coercion of missing values is applied.
 
 **Conditions**
 
 - The caller supplies a reference type and document and can read the referenced record.
-
-**Steps**
-
-1. For a readable Expense Claim return its payable account and grand total less both reimbursement and advance total.
-2. For Loan use payment account and total payment less paid.
-3. For Employee Advance use advance account and paid less claimed and returned.
-4. No rounding, null fallback or floor is applied here.
 
 **Refused when**
 
@@ -3518,17 +3394,17 @@ For a readable Expense Claim return its payable account and grand total less bot
 
 **Edge cases**
 
-- No rounding, null fallback or floor is applied here.
+- A claim with an advance is under-stated, and can turn negative, because advances are deducted twice.
 
 **Porting notes**
 
-- The claim calculation deducts advances again from an already net grand total.
+- The claim grand total is already sanctioned amount plus taxes minus advances, so this lookup subtracts the advance total a second time.
 
 **Formula**
 
 Claim = `grand_total` − (`total_amount_reimbursed` + `total_advance_amount`). Loan = `total_payment` − `total_amount_paid`. Advance = `paid_amount` − (`claimed_amount` + `return_amount`).
 
-**Evidence** [full_and_final_statement.py L357–357](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L357-L357) `get_account_and_amount`; [full_and_final_statement.py L375–403](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L375-L403) `get_account_and_amount`
+**Evidence** [full_and_final_statement.py L357–357](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L357-L357) `get_account_and_amount`; [full_and_final_statement.py L375–403](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L375-L403) `get_account_and_amount`; [expense_claim.py L546–550](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L546-L550) `ExpenseClaim.calculate_taxes`
 
 **Tests cited** `TestFullandFinalStatement.test_employee_advance_settlement`
 
@@ -3540,22 +3416,16 @@ Claim = `grand_total` − (`total_amount_reimbursed` + `total_advance_amount`). 
 
 `state` · trigger `on_submit` · applies to Full and Final Statement · confidence high
 
-For journal submission and cancellation process every account line referencing a Full and Final Statement. Write Paid if journal is submitted, otherwise Unpaid, then notify and refresh linked payables. There is no amount, prior status or other journal check.
+When a Journal Entry is submitted or cancelled, each of its account lines that references a Full and Final Statement sets that statement's status to Paid if the journal is now submitted and to Unpaid otherwise, notifies open screens and updates the linked payable documents ([H-CLAIMS-LIFECYCLE-239](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-239)). Neither the amounts, the statement's own state nor other journals against the same statement are checked.
 
 **Conditions**
 
-- Write Paid if journal is submitted, otherwise Unpaid, then notify and refresh linked payables.
-
-**Steps**
-
-1. For journal submission and cancellation process every account line referencing a Full and Final Statement.
-2. Write Paid if journal is submitted, otherwise Unpaid, then notify and refresh linked payables.
-3. There is no amount, prior status or other journal check.
+- A journal line has reference type Full and Final Statement.
 
 **Edge cases**
 
-- Write Paid if journal is submitted, otherwise Unpaid, then notify and refresh linked payables.
-- There is no amount, prior status or other journal check.
+- Cancelling one of several journals marks the statement Unpaid even if another submitted journal remains.
+- A journal submitted against a draft statement still marks it Paid.
 
 **Evidence** [full_and_final_statement.py L415–424](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L415-L424) `update_full_and_final_statement_status`; [hooks.py L205–216](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L205-L216) `<module>`
 

@@ -634,7 +634,7 @@ The Check field `paid_via_salary_slip` holds a boolean choice. Its default is 0.
 
 `naming` · trigger `called-by:DocType` · applies to Full and Final Statement · confidence high
 
-Full and Final Statement is defined as a submittable document. Generate identifiers with the pattern `HR-FNF-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables change tracking. Default ordering is by `creation` descending.
+Full and Final Statement is defined as a submittable document. Generate identifiers with the pattern `HR-FNF-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables change tracking. Default ordering is by `creation` descending. Its connections include Journal Entry records whose `accounts` rows (Journal Entry Account) name this statement in `reference_name`.
 
 **Conditions**
 
@@ -647,8 +647,9 @@ Full and Final Statement is defined as a submittable document. Generate identifi
 3. Use `employee_name` for display.
 4. The definition enables change tracking.
 5. Default ordering is by `creation` descending.
+6. Its connections include Journal Entry records whose `accounts` rows (Journal Entry Account) name this statement in `reference_name`.
 
-**Evidence** [full_and_final_statement.py L15–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L15-L15) `<module>`; [full_and_final_statement.json L204–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L204-L204) `<module>`; [full_and_final_statement.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L3-L3) `<module>`; [full_and_final_statement.json L251–251](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L251-L251) `<module>`; [full_and_final_statement.json L252–253](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L252-L253) `<module>`; [full_and_final_statement.json L191–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L191-L191) `<module>`; [full_and_final_statement.json L248–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L248-L248) `<module>`; [full_and_final_statement.json L249–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L249-L249) `<module>`
+**Evidence** [full_and_final_statement.py L15–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L15-L15) `<module>`; [full_and_final_statement.json L204–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L204-L204) `<module>`; [full_and_final_statement.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L3-L3) `<module>`; [full_and_final_statement.json L251–251](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L251-L251) `<module>`; [full_and_final_statement.json L252–253](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L252-L253) `<module>`; [full_and_final_statement.json L191–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L191-L191) `<module>`; [full_and_final_statement.json L248–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L248-L248) `<module>`; [full_and_final_statement.json L249–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L249-L249) `<module>`; [full_and_final_statement.json L192–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.json#L192-L200) `<module>`
 
 ---
 
@@ -946,7 +947,7 @@ The Small Text field `other_details` holds text or display content.
 
 `naming` · trigger `called-by:DocType` · applies to Travel Request · confidence high
 
-Travel Request is defined as a submittable document. Generate identifiers with the pattern `HR-TRQ-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables import, change tracking. Default ordering is by `creation` descending.
+Travel Request is defined as a submittable document. Generate identifiers with the pattern `HR-TRQ-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables import, change tracking. Default ordering is by `creation` descending. List search uses `employee_name`, and the link display mode is Search.
 
 **Conditions**
 
@@ -959,8 +960,9 @@ Travel Request is defined as a submittable document. Generate identifiers with t
 3. Use `employee_name` for display.
 4. The definition enables import, change tracking.
 5. Default ordering is by `creation` descending.
+6. List search uses `employee_name`, and the link display mode is Search.
 
-**Evidence** [travel_request.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.py#L10-L10) `<module>`; [travel_request.json L236–236](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L236-L236) `<module>`; [travel_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L4-L4) `<module>`; [travel_request.json L258–258](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L258-L258) `<module>`; [travel_request.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L3-L3) `<module>`; [travel_request.json L259–260](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L259-L260) `<module>`; [travel_request.json L230–230](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L230-L230) `<module>`; [travel_request.json L255–255](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L255-L255) `<module>`; [travel_request.json L256–256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L256-L256) `<module>`
+**Evidence** [travel_request.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.py#L10-L10) `<module>`; [travel_request.json L236–236](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L236-L236) `<module>`; [travel_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L4-L4) `<module>`; [travel_request.json L258–258](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L258-L258) `<module>`; [travel_request.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L3-L3) `<module>`; [travel_request.json L259–260](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L259-L260) `<module>`; [travel_request.json L230–230](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L230-L230) `<module>`; [travel_request.json L255–255](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L255-L255) `<module>`; [travel_request.json L256–256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L256-L256) `<module>`; [travel_request.json L231–231](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L231-L231) `<module>`; [travel_request.json L254–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/travel_request/travel_request.json#L254-L254) `<module>`
 
 ---
 
@@ -1717,30 +1719,17 @@ Each merged side equals the sum of that side in that currency.
 
 `calculation` · trigger `called-by:make_gl_entries` · applies to Expense Claim · confidence high
 
-Treat each base, account and transaction pair independently. If both sides are negative and equal, make both positive. Next, for a negative debit subtract it from credit and zero debit, then for a still-negative credit subtract it from debit and zero credit. Only when `post_net_value` is enabled and both values remain nonzero, subtract the smaller from the larger and clear the smaller, clearing both on equality.
+Treat each base, account and transaction pair independently. If both sides are negative and equal, make both positive. Next, for a negative debit subtract it from credit and zero debit, then for a still-negative credit subtract it from debit and zero credit. Only when `post_net_value` is enabled and both values remain nonzero, subtract the smaller from the larger and clear the smaller, clearing both on equality. Claim ledger rows never set `post_net_value`, so for a claim the netting step does not apply.
 
 **Conditions**
 
 - The claim is being posted forward and the row pairs have been merged.
-- Netting requires both sides to be nonzero and the row net posting flag to be enabled.
-
-**Steps**
-
-1. Treat each base, account and transaction pair independently.
-2. If both sides are negative and equal, make both positive.
-3. Next, for a negative debit subtract it from credit and zero debit, then for a still-negative credit subtract it from debit and zero credit.
-4. Only when `post_net_value` is enabled and both values remain nonzero, subtract the smaller from the larger and clear the smaller, clearing both on equality.
-
-**Edge cases**
-
-- If both sides are negative and equal, make both positive.
-- Next, for a negative debit subtract it from credit and zero debit, then for a still-negative credit subtract it from debit and zero credit.
 
 **Formula**
 
 A net debit is the positive part of debit less credit and a net credit is the positive part of credit less debit.
 
-**Evidence** [expense_claim.py L258–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L258-L261) `ExpenseClaim.make_gl_entries`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`
+**Evidence** [expense_claim.py L258–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L258-L261) `ExpenseClaim.make_gl_entries`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`; [expense_claim.py L269–287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L269-L287) `ExpenseClaim.get_gl_entries`
 
 ---
 
@@ -1972,23 +1961,15 @@ For each accepted forward row and each qualifying reversal create and submit a G
 
 `state` · trigger `on_cancel` · applies to Expense Claim · confidence high
 
-The claim cancellation handler unlinks references after refreshing balances. The shared exchange journal cancellation branch accepts Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry only. For a claim with noncancelled journal references the unlink operation clears matching account-row reference and advance fields even on the exchange journal. This operation does not cancel that journal.
+The claim cancellation handler replaces the inherited accounting handler and does not call it, so the shared cancellation of exchange gain or loss journals, which also only covers Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, never runs for a claim. Its unlink step clears the reference and advance fields on the account rows of any journal pointing at the claim, including the exchange journal. The journal itself stays submitted.
 
-**Conditions**
+**Edge cases**
 
-- The claim cancellation handler unlinks references after refreshing balances.
-- The shared exchange journal cancellation branch accepts Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry only.
-
-**Steps**
-
-1. The claim cancellation handler unlinks references after refreshing balances.
-2. The shared exchange journal cancellation branch accepts Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry only.
-3. For a claim with noncancelled journal references the unlink operation clears matching account-row reference and advance fields even on the exchange journal.
-4. This operation does not cancel that journal.
+- A separate caller may arrange linked cancellations before the document handler.
 
 **Porting notes**
 
-- A separate caller may arrange linked cancellations before the document handler.
+- Decide whether cancelling a claim should also reverse its exchange journal.
 
 **Evidence** [expense_claim.py L210–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L210-L225) `ExpenseClaim.on_cancel`; [accounts_controller.py L2410–2427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2410-L2427) `AccountsController.on_cancel`; [utils.py L872–895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L872-L895) `cancel_exchange_gain_loss_journal`; [utils.py L1060–1064](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1060-L1064) `unlink_ref_doc_from_payment_entries`; [utils.py L1067–1099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1067-L1099) `remove_ref_doc_link_from_jv`
 

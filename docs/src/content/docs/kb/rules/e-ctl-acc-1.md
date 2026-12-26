@@ -1,6 +1,6 @@
 ---
 title: "E-CTL-ACC: rules 001 to 122"
-description: "Rule catalogue for Accounts controller and tax totals, part 1 of 5."
+description: "Rule catalogue for Accounts controller and tax totals, part 1 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 5 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 4 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-ctl-acc-001"></a>
 
@@ -1761,7 +1761,7 @@ Regional additions run first, with the company flag set temporarily to the docum
 
 `posting` · trigger `called-by:AccountsController.get_gl_dict, used by every document that builds general ledger rows` · applies to all transactions · confidence high
 
-A missing account currency is read from the account, falling back to the default currency of the company of the account. For a row with an account, the permitted-currency check is skipped for Journal Entry, Period Closing Voucher, Payment Entry, Purchase Receipt, Purchase Invoice and Stock Entry. The account-currency amounts are completed ([E-CTL-ACC-485](/kb/rules/e-ctl-acc-4/#e-ctl-acc-485)) for every document type except Journal Entry, Period Closing Voucher and Payment Entry, using the exchange rate passed as `transaction_exchange_rate`, else the document `conversion_rate`.
+A missing account currency is read from the account, falling back to the default currency of the company of the account. For a row with an account, the permitted-currency check is skipped for Journal Entry, Period Closing Voucher, Payment Entry, Purchase Receipt, Purchase Invoice and Stock Entry. The account-currency amounts are completed ([E-CTL-ACC-197](/kb/rules/e-ctl-acc-2/#e-ctl-acc-197)) for every document type except Journal Entry, Period Closing Voucher and Payment Entry, using the exchange rate passed as `transaction_exchange_rate`, else the document `conversion_rate`.
 
 **Conditions**
 

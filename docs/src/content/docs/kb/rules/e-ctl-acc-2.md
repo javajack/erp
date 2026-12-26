@@ -1,6 +1,6 @@
 ---
 title: "E-CTL-ACC: rules 123 to 242"
-description: "Rule catalogue for Accounts controller and tax totals, part 2 of 5."
+description: "Rule catalogue for Accounts controller and tax totals, part 2 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 2 of 5 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 2 of 4 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-ctl-acc-123"></a>
 
@@ -1796,7 +1796,7 @@ Ignore a missing `cost_center`. Otherwise require its cached company to match th
 
 ### E-CTL-ACC-194 · Inclusive fixed charge
 
-`validation` · trigger `called-by:calculate_taxes_and_totals.initialize_taxes; called-by: tax template validation; called-by:PaymentEntry tax validation; client: inclusive checkbox (E-CTL-ACC-491)` · applies to Accounts transactions · confidence high
+`validation` · trigger `called-by:calculate_taxes_and_totals.initialize_taxes; called-by: tax template validation; called-by:PaymentEntry tax validation; client: inclusive checkbox (E-CTL-ACC-359)` · applies to Accounts transactions · confidence high
 
 Only check rows whose `included_in_print_rate` is numerically enabled. Fixed Actual charges must remain exclusive.
 
@@ -1819,7 +1819,7 @@ Only check rows whose `included_in_print_rate` is numerically enabled. Fixed Act
 
 ### E-CTL-ACC-195 · Inclusive prerequisites
 
-`validation` · trigger `called-by:calculate_taxes_and_totals.initialize_taxes; called-by: tax template validation; called-by:PaymentEntry tax validation; client: inclusive checkbox (E-CTL-ACC-491)` · applies to Accounts transactions · confidence medium
+`validation` · trigger `called-by:calculate_taxes_and_totals.initialize_taxes; called-by: tax template validation; called-by:PaymentEntry tax validation; client: inclusive checkbox (E-CTL-ACC-359)` · applies to Accounts transactions · confidence medium
 
 For inclusive On Previous Row Amount require inclusion on the referenced row. For inclusive On Previous Row Total require inclusion on every row through the reference. Then disallow category Valuation for inclusive taxes.
 
@@ -1885,9 +1885,9 @@ A tax row whose `category` is Valuation and whose `add_deduct_tax` is Deduct is 
 
 ### E-CTL-ACC-197 · Ledger account amounts
 
-`calculation` · trigger `called-by:AccountsController.get_gl_dict` · applies to Accounts transactions · confidence high
+`calculation` · trigger `called-by:AccountsController.get_gl_dict, used by every document that builds general ledger rows` · applies to all transactions · confidence high
 
-While building a general ledger row, the controller prepares account currency amounts when the row has an account and the document is not a Journal Entry, Payment Entry or Period Closing Voucher. The rate is the `transaction_exchange_rate` supplied by the caller, or otherwise the document `conversion_rate`. If the rate is empty or zero and the account currency differs from the company currency, the row is refused, even when account currency amounts were already supplied. Otherwise the account currency is written to the row. A debit or credit in account currency that is empty or zero, while the company currency amount is not zero, is filled from that company amount; a supplied non-zero value is kept.
+While building a general ledger row, the controller prepares account currency amounts when the row has an account and the document is not a Journal Entry, Payment Entry or Period Closing Voucher. The rate is the `transaction_exchange_rate` supplied by the caller, or otherwise the document `conversion_rate`. If the rate is empty or zero and the account currency differs from the company currency, the row is refused, even when account currency amounts were already supplied. Otherwise the account currency is written to the row. A debit or credit in account currency that is empty or zero, while the company currency amount is not zero, is filled from that company amount (`debit_in_account_currency` from `debit`, `credit_in_account_currency` from `credit`): copied unchanged when the account currency equals the company currency, otherwise divided by the rate and rounded to 2 decimals; a supplied non-zero value is kept.
 
 **Conditions**
 

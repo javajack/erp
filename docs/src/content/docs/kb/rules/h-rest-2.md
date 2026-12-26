@@ -1,5 +1,5 @@
 ---
-title: "H-REST: rules 121 to 208"
+title: "H-REST: rules 121 to 220"
 description: "Rule catalogue for India payroll rules, APIs, setup and hooks, part 2 of 2."
 sidebar:
   hidden: true
@@ -29,6 +29,8 @@ Left join Job Applicant by its job title link to opening name. Require Open and 
 **Edge cases**
 
 - Direct calls need a filter mapping, even if empty, because the routine iterates the argument without replacing a null default.
+- Percent and underscore characters in the search text are not escaped and act as pattern wildcards.
+- Openings with the same posting date have no tie-breaking order.
 
 **Evidence** [index.py L25–71](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L25-L71) `get_job_openings`; [data.py L1862–1881](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1862-L1881) `pretty_date`
 
@@ -40,21 +42,28 @@ Left join Job Applicant by its job title link to opening name. Require Open and 
 
 `calculation` · trigger `called-by:get_context` · applies to Job Opening · confidence high
 
-Count open published openings matching all supplied membership filters and, for truthy search text, a contains pattern in title or description. Use no applicant join. Round the quotient upward, yielding zero pages for no matches.
+The jobs page counts the Job Opening records whose `status` is `Open` and whose `publish` flag is 1, and that satisfy every selected field filter (a record must match one of the chosen values of each filtered field). When the search text is non-empty, the record's `job_title` or `description` must also contain it. The number of pages is the count divided by the page length, rounded up to a whole number, so no matches gives zero pages. Job applicants are not joined into this count, and the closing date is not tested.
 
 **Conditions**
 
-- All supplied filters apply.
+- All supplied field filters apply together.
+- The search condition is skipped when the search text is empty.
 
 **Edge cases**
 
-- A direct call with the null filter default can fail because the routine expects a mapping.
+- A direct call that leaves `filters` at its null default fails, because the routine iterates over it.
+- The search text is placed inside a `like` pattern without escaping, so `%` or `_` typed by the visitor act as wildcards.
+- The page number and offset do not influence the count.
+
+**Open questions**
+
+- Whether the text match ignores letter case depends on the database collation, which the code does not set.
 
 **Formula**
 
-Pages = ceiling(matching openings / page length), default length 20.
+pages = ceiling(matching openings / page length); page length defaults to 20, which is also what the jobs page passes.
 
-**Evidence** [index.py L74–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L74-L91) `get_no_of_pages`
+**Evidence** [index.py L74–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L74-L91) `get_no_of_pages`; [index.py L17–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L17-L20) `get_context`
 
 ---
 
@@ -64,17 +73,26 @@ Pages = ceiling(matching openings / page length), default length 20.
 
 `report` · trigger `called-by:get_context` · applies to Job Opening · confidence high
 
-Read company, department, employment type and location from all open published openings. Keep all truthy company values and only truthy other values from selected companies, or all companies when none selected. Return sorted unique values per populated key. Search and other selections do not narrow these lists.
+The jobs page builds its filter choices from `company`, `department`, `employment_type` and `location` of all Job Opening records that are published (`publish` = 1) and `Open`, read without permission checks and without a record limit. Every non-empty `company` value is offered. A non-empty value of another field is offered only when no company is selected or the opening's company is one of the selected ones. Each field's values are de-duplicated and returned in ascending sorted order; a field with no values is left out altogether. The search text and the other selected filters do not narrow these choices.
 
 **Conditions**
 
-- Only company selection restricts non-company choices.
+- Only the company selection restricts the choices of the other fields.
+
+**Steps**
+
+1. Read the four fields of every published open opening, oldest first by creation (the Job Opening default ordering).
+2. Collect the non-empty values per field, applying the company restriction.
+3. Sort each set of values and pass the mapping to the page, which shows one checkbox group per field, both in the desktop sidebar and in the mobile drawer, titled with the field name in title case with underscores as spaces.
 
 **Edge cases**
 
-- A direct call with the null filter default can fail because the routine expects a mapping.
+- A direct call that leaves `filters` at its null default fails, because the routine reads the selected companies from it.
+- The order of the checkbox groups follows the order in which each field first receives a value while the openings are read, so it can differ from the field list when early openings leave a field blank.
+- If the selected companies have no published open opening, only the company group remains.
+- Checkbox element ids are built from the value alone, not the field, so two fields sharing a value produce duplicate ids, which affects label clicks and restoring checks from the URL.
 
-**Evidence** [index.py L94–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L94-L109) `get_all_filters`
+**Evidence** [index.py L94–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L94-L109) `get_all_filters`; [index.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L21-L21) `get_context`; [__init__.py L1426–1429](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1426-L1429) `get_all`; [job_opening.json L335–336](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L335-L336) `<module>`; [query.py L1345–1383](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1383) `Engine._apply_default_order_by`; [index.html L24–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.html#L24-L50) `<module>`; [index.html L321–347](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.html#L321-L347) `<module>`; [index.js L83–90](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.js#L83-L90) `<module>`
 
 ---
 
@@ -174,7 +192,16 @@ On refresh offer claim creation for a submitted trip with an employee. Clicking 
 
 - Document status is 1 and employee is present.
 
-**Evidence** [delivery_trip.js L4–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/delivery_trip.js#L4-L19) `<module>`; [expense_claim.py L979–989](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L979-L989) `make_expense_claim_for_delivery_trip`; [hooks.py L53–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L53-L62) `<module>`
+**Refused when**
+
+- The server refuses the mapping when the user may not read the trip or, without strict user permissions, may not create the claim.
+
+**Edge cases**
+
+- Fields of the trip with the same name as a claim field are also copied, except fields marked no-copy, table fields and empty values.
+- The browser checks submission and the employee. The server mapping does not check either; it checks read permission on the trip and, unless `apply_strict_user_permissions` is enabled, create permission on the claim.
+
+**Evidence** [delivery_trip.js L4–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/delivery_trip.js#L4-L19) `<module>`; [expense_claim.py L979–989](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L979-L989) `make_expense_claim_for_delivery_trip`; [hooks.py L53–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L53-L62) `<module>`; [mapper.py L68–105](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L68-L105) `get_mapped_doc`; [mapper.py L193–234](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L193-L234) `map_fields`
 
 ---
 
@@ -200,7 +227,7 @@ On refresh restrict payroll cost centers to non-group records in the department 
 
 `defaulting` · trigger `client` · applies to Employee · confidence high
 
-On refresh restrict payroll cost center to non-group cost centers belonging to the employee’s company. With salary currency restrict advances to non-group company Asset accounts of Receivable type in that currency. Hide holiday list and show naming series only if HR Settings selects Naming Series. On refresh and tab changes hide sidebar and footer only on the saved employee profile, using active tab or first visible tab.
+On refresh restrict payroll cost center to non-group cost centers belonging to the employee’s company. With a salary currency on the employee, restrict the `employee_advance_account` lookup to non-group company Asset accounts of Receivable type in that currency. Hide holiday list and show naming series only if HR Settings selects Naming Series. On refresh and tab changes hide sidebar and footer only on the saved employee profile, using active tab or first visible tab.
 
 **Conditions**
 
@@ -450,7 +477,7 @@ Set `allocated_amount` to `outstanding_amount` if `unallocated_amount` is greate
 
 ### H-REST-144 · Compute employee reference amounts
 
-`calculation` · trigger `client` · applies to Payment Entry · confidence medium
+`calculation` · trigger `client` · applies to Payment Entry · confidence high
 
 Return due date and floating total, outstanding and rate. Claim total adds sanctioned and taxes. Advance uses advance amount and its rate, multiplying total and outstanding by rate when party currency differs from advance currency. Set advance rate to one when both equal company currency. Gratuity uses amount and leave uses encashment amount. Use document company currency or its company default.
 
@@ -462,20 +489,26 @@ Return due date and floating total, outstanding and rate. Claim total adds sanct
 
 1. If total is falsey use base grand total and rate one for company currency or grand total otherwise.
 2. For a falsey rate prefer conversion rate then the party-to-company rate on reference posting date. Use that resolved rate on advance outstanding. No additional precision is requested.
+3. A missing rate is looked up through `get_exchange_rate`: equal currencies give 1; otherwise the stored rate for the date is used (limited to `stale_days` back unless `allow_stale` is set), then the inverse of the opposite pair; if `Currency Exchange Settings` is `disabled` the result is 0; otherwise a pegged rate or an external provider is used, and a failed fetch shows a message and yields 0.
+
+**Settings**
+
+- Accounts Settings `allow_stale`, `stale_days` and `allow_pegged_currencies_exchange_rates` and Currency Exchange Settings `disabled` control a missing-rate lookup.
 
 **Refused when**
 
 - Employee detail lookup denies a reference lacking read access.
+- A user who is not a system user is refused when the rate has to be fetched from the external provider.
 
-**Open questions**
+**Edge cases**
 
-- Which configured exchange-rate source supplies a missing conversion rate at runtime?
+- Claim, gratuity and leave encashment totals and outstanding amounts are returned in the document amounts even when the party account currency differs; only advance amounts are multiplied by the rate.
 
 **Formula**
 
 Outstanding = original total less paid for advances, gratuities and leave, applying advance conversion afterward. Claim outstanding = sanctioned + taxes − reimbursed − advances, rounded at grand total precision under [H-REST-025](/kb/rules/h-rest-1/#h-rest-025).
 
-**Evidence** [payment_entry.js L73–103](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/payment_entry.js#L73-L103) `<module>`; [employee_payment_entry.py L266–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L266-L303) `get_reference_details_for_employee`; [employee_payment_entry.py L306–337](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L306-L337) `get_total_amount_and_exchange_rate`; [expense_claim.py L667–690](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L667-L690) `get_outstanding_amount_for_claim`
+**Evidence** [payment_entry.js L73–103](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/payment_entry.js#L73-L103) `<module>`; [employee_payment_entry.py L266–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L266-L303) `get_reference_details_for_employee`; [employee_payment_entry.py L306–337](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L306-L337) `get_total_amount_and_exchange_rate`; [expense_claim.py L667–690](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L667-L690) `get_outstanding_amount_for_claim`; [utils.py L109–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L109-L156) `get_exchange_rate`; [utils.py L195–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L195-L210) `get_exchange_rate`
 
 ---
 
@@ -497,6 +530,11 @@ Offer creation on a submitted timesheet only with Salary Slip create rights, emp
 - If no structure qualifies clear the link and refuse for missing active structure.
 - Reject missing configuration or a structure without timesheet pay.
 - Reject a structure without a timesheet salary component.
+
+**Edge cases**
+
+- The server method checks only read permission on the Timesheet. The submitted state, the absence of a linked slip and the right to create a Salary Slip are checked only by the browser before it shows the button.
+- Posting date is the last modification time of the timesheet, not the current date.
 
 **Evidence** [timesheet.js L4–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/timesheet.js#L4-L21) `<module>`; [hooks.py L53–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L53-L62) `<module>`; [salary_slip.py L2709–2740](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2709-L2740) `make_salary_slip_from_timesheet`; [salary_slip.py L2743–2752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2743-L2752) `set_missing_values`; [salary_slip.py L411–450](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L411-L450) `SalarySlip.check_sal_struct`
 
@@ -553,8 +591,9 @@ Load the employee and selected period only when ready, discarding obsolete seque
 **Edge cases**
 
 - Each failing server section is logged, set null and marked erroneous. A failed overall request renders error states.
+- The current fiscal year is searched among enabled fiscal years that are either restricted to this company or restricted to no company; a year restricted to the company is taken before an unrestricted one, then the later start date first, and the first year containing the date is used.
 
-**Evidence** [employee_overview.js L29–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L29-L30) `<module>`; [employee_overview.js L192–218](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L192-L218) `<module>`; [employee_overview.js L277–285](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L277-L285) `<module>`; [employee_overview.py L22–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L22-L55) `get_employee_overview`; [customer_overview.py L132–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L132-L151) `resolve_period`
+**Evidence** [employee_overview.js L29–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L29-L30) `<module>`; [employee_overview.js L192–218](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L192-L218) `<module>`; [employee_overview.js L277–285](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L277-L285) `<module>`; [employee_overview.py L22–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L22-L55) `get_employee_overview`; [customer_overview.py L132–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L132-L151) `resolve_period`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L121–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L121-L131) `get_fiscal_years`
 
 ---
 
@@ -607,11 +646,16 @@ When the currency format contains the Indian grouping marker `,##,`, select the 
 
 1. Test Indian divisors in order of crore, lakh and thousand with symbols Cr, L and K. The default order is trillion, billion, million and thousand with symbols T, B, M and K.
 
+**Edge cases**
+
+- The four-digit test counts every digit of the unrounded value, including decimal places, so a small value with decimals can pass it and is then shown as its rounded integer.
+- When the boot default `hide_currency_symbol` is 1 or Yes, the symbol lookup returns nothing and the compact text is built with the literal word null in front of the number.
+
 **Formula**
 
 Divide original magnitude by the first qualifying scale divisor, fixing to one decimal if more are present, and append the scale symbol. Without a qualifying divisor use the same decimal limit on the original magnitude.
 
-**Evidence** [employee_overview.js L263–275](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L263-L275) `<module>`; [utils.js L1711–1756](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/utils.js#L1711-L1756) `<module>`; [utils.js L1344–1352](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/utils.js#L1344-L1352) `<module>`; [number_systems.js L1–33](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_systems.js#L1-L33) `<module>`
+**Evidence** [employee_overview.js L263–275](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L263-L275) `<module>`; [utils.js L1711–1756](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/utils.js#L1711-L1756) `<module>`; [utils.js L1344–1352](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/utils.js#L1344-L1352) `<module>`; [number_systems.js L1–33](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_systems.js#L1-L33) `<module>`; [number_format.js L165–175](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L165-L175) `<module>`
 
 ---
 
@@ -661,15 +705,19 @@ Worked = present + home + 0.5 × (half days − half days marked absent). Rate =
 
 `calculation` · trigger `client` · applies to Employee · confidence high
 
-With Leave Allocation read, use today’s leave details under [H-REST-052](/kb/rules/h-rest-1/#h-rest-052) through [H-REST-055](/kb/rules/h-rest-1/#h-rest-055), sorting types by descending remaining days. Stack remaining and taken by type and total taken separately. Show total pending if nonzero or type count otherwise. An empty type set shows no balance. Open Employee Leave Balance with company and employee only.
+With Leave Allocation read, use today’s leave details under [H-REST-052](/kb/rules/h-rest-1/#h-rest-052) through [H-REST-054](/kb/rules/h-rest-1/#h-rest-054), sorting types by descending remaining days. Stack remaining and taken by type and total taken separately. Show total pending if nonzero or type count otherwise. An empty type set shows no balance. Open Employee Leave Balance with company and employee only.
 
 **Conditions**
 
 - Use current allocations irrespective of selected period. Pending applications must be Open and have either endpoint within the allocation.
 
+**Settings**
+
+- System Settings `float_precision` sets the rounding of each leave figure, default 2.
+
 **Formula**
 
-Taken negates signed usage. Pending sums full requested days of matching employee and type or zero. Round per type to leave precision before summing remaining, taken and pending separately.
+Taken negates signed usage. Pending sums full requested days of matching employee and type or zero. Round per type to the system `float_precision` (2 when unset or zero) before summing remaining, taken and pending separately.
 
 **Evidence** [employee_overview.js L366–381](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L366-L381) `<module>`; [employee_overview.js L503–543](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L503-L543) `<module>`; [employee_overview.js L795–801](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L795-L801) `<module>`; [employee_overview.py L172–194](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L172-L194) `leave_balances`; [leave_application.py L1017–1043](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1017-L1043) `get_leave_details`; [leave_application.py L1186–1199](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1186-L1199) `get_leaves_pending_approval_for_period`
 
@@ -707,11 +755,15 @@ For readable submitted employee advances in the company use rate one in company 
 
 - Include only positive unsettled values for settlement. Include every Unpaid or Partially Paid row for payment.
 
+**Edge cases**
+
+- When the rate has to be looked up and none is found, the lookup returns 0: that advance then adds nothing to either total but is still counted.
+
 **Formula**
 
 Settlement sums (paid − claimed − returned) × rate. Payment sums (advance − paid) × rate. Round both totals to two decimals using [H-REST-025](/kb/rules/h-rest-1/#h-rest-025).
 
-**Evidence** [employee_overview.js L613–628](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L613-L628) `<module>`; [employee_overview.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L17-L17) `<module>`; [employee_overview.py L197–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L197-L205) `pipeline`; [employee_overview.py L208–214](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L208-L214) `advance_rate`; [employee_overview.py L261–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L261-L288) `advance_tile`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
+**Evidence** [employee_overview.js L613–628](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L613-L628) `<module>`; [employee_overview.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L17-L17) `<module>`; [employee_overview.py L197–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L197-L205) `pipeline`; [employee_overview.py L208–214](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L208-L214) `advance_rate`; [employee_overview.py L261–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L261-L288) `advance_tile`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`; [utils.py L203–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L203-L210) `get_exchange_rate`
 
 ---
 
@@ -731,6 +783,10 @@ When ready request 10 rows without period or company filters, all four types by 
 
 1. For claims show claimed amount and, only on submission, grand total less reimbursed. Multiply both by rate or one when falsey.
 2. Show advance amount and paid less claimed and returned in advance currency. Other monetary rows use company currency. Hide null and nonpositive outstanding.
+
+**Edge cases**
+
+- Called directly, the transaction method takes a `limit` that defaults to 20 (also when zero or not numeric) and is capped at 100; the browser passes 10.
 
 **Evidence** [employee_overview.js L29–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L29-L51) `<module>`; [employee_overview.js L651–734](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/employee_overview.js#L651-L734) `<module>`; [employee_overview.py L292–304](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L292-L304) `get_employee_transactions`; [employee_overview.py L307–351](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L307-L351) `transaction_rows`; [employee_overview.py L354–357](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L354-L357) `row_currency`; [employee_overview.py L360–367](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L360-L367) `row_amount`; [employee_overview.py L370–375](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L370-L375) `row_outstanding`
 
@@ -789,7 +845,12 @@ Load template rating criteria in order with percentage weights. Require rich fee
 
 Require company, month and year. Default to user company and current calendar month numbered 1 through 12. Allow optional department and branch. On load request distinct slip end years descending without company or status filters, falling back to current year for no rows. Set the newline-separated options and first year default, refresh and select it.
 
-**Evidence** [salary_slip_deductions_report_filters.js L1–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/salary_slip_deductions_report_filters.js#L1-L65) `<module>`; [utils.py L348–360](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L348-L360) `get_years`
+**Edge cases**
+
+- The year options are the end-date years of all slips, drafts and cancelled ones included, while the reports that use these filters match the chosen month and year against the slip start date. A slip that starts in one year and ends in the next is therefore selected under its start year.
+- The year-list method itself makes no permission check.
+
+**Evidence** [salary_slip_deductions_report_filters.js L1–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/salary_slip_deductions_report_filters.js#L1-L65) `<module>`; [utils.py L348–360](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L348-L360) `get_years`; [utils.py L337–340](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L337-L340) `get_conditions`
 
 ---
 
@@ -1022,13 +1083,17 @@ For saved submitted documents offer Leave Ledger filtered by start, end, company
 
 `defaulting` · trigger `client` · applies to Salary Component, Salary Structure · confidence high
 
-Collect value-bearing metadata field names from Employee, Salary Structure, Salary Structure Assignment and Salary Slip with score 8. Append listed Salary Component abbreviations at 9 and base and variable at 10. Install suggestions for both condition and formula. With a child row target its table and row and refresh that table, otherwise update parent fields.
+Collect value-bearing metadata field names from Employee, Salary Structure, Salary Structure Assignment and Salary Slip with score 8. Append the abbreviations of the Salary Components returned by a list request with no explicit limit (20 rows by default) at 9 and base and variable at 10. Install suggestions for both condition and formula. With a child row target its table and row and refresh that table, otherwise update parent fields.
 
 **Conditions**
 
 - Child targeting requires a truthy row.
 
-**Evidence** [index.js L244–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/index.js#L244-L259) `<module>`; [payroll_utils.js L1–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/payroll_utils.js#L1-L57) `<module>`
+**Edge cases**
+
+- Components beyond the first 20 returned by the list request are not suggested.
+
+**Evidence** [index.js L244–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/index.js#L244-L259) `<module>`; [payroll_utils.js L1–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/payroll_utils.js#L1-L57) `<module>`; [db.js L13–15](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/db.js#L13-L15) `<module>`
 
 ---
 
@@ -1424,7 +1489,11 @@ For URLs ending in .frappehr.com make Home, Assets, Accounting, Buying, CRM, Man
 1. Collect roles from metadata permissions for all document types in each app’s modules. Subtract HRMS roles from ERPNext roles.
 2. Also preserve Administrator, All, Guest, Accounts Manager, Accounts User, Projects User, Projects Manager, Blogger, Dashboard Manager, Inbox User, Newsletter Manager, Prepared Report User, Report Manager, Script Manager, System Manager, Website Manager and Workspace Manager.
 
-**Evidence** [hooks.py L109–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L109-L109) `<module>`; [subscription_utils.py L82–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L82-L93) `update_erpnext_access`; [subscription_utils.py L96–118](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L96-L118) `update_erpnext_workspaces`; [subscription_utils.py L121–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L121-L130) `update_erpnext_roles`; [subscription_utils.py L133–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L133-L134) `set_app_logo`; [subscription_utils.py L137–140](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L137-L140) `get_erpnext_roles`; [subscription_utils.py L143–148](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L143-L148) `get_roles_for_app`; [subscription_utils.py L151–152](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L151-L152) `get_modules_by_app`; [subscription_utils.py L155–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L155-L156) `get_doctypes_by_modules`; [subscription_utils.py L159–167](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L159-L167) `roles_by_doctype`; [subscription_utils.py L6–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L6-L28) `<module>`
+**Edge cases**
+
+- The workspace and role routine takes a required `user_input` argument. The `subscription_updated` method (POST, for app hrms or erpnext with a plan) calls it without that argument, so that route fails with an argument error instead of applying the restrictions.
+
+**Evidence** [hooks.py L109–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L109-L109) `<module>`; [subscription_utils.py L82–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L82-L93) `update_erpnext_access`; [subscription_utils.py L96–118](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L96-L118) `update_erpnext_workspaces`; [subscription_utils.py L121–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L121-L130) `update_erpnext_roles`; [subscription_utils.py L133–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L133-L134) `set_app_logo`; [subscription_utils.py L137–140](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L137-L140) `get_erpnext_roles`; [subscription_utils.py L143–148](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L143-L148) `get_roles_for_app`; [subscription_utils.py L151–152](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L151-L152) `get_modules_by_app`; [subscription_utils.py L155–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L155-L156) `get_doctypes_by_modules`; [subscription_utils.py L159–167](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L159-L167) `roles_by_doctype`; [subscription_utils.py L6–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L6-L28) `<module>`; [subscription_utils.py L67–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/subscription_utils.py#L67-L70) `subscription_updated`
 
 ---
 
@@ -1550,6 +1619,11 @@ Salary Payments Based On Payment Mode takes the shared filters in [H-REST-159](/
 2. Sum each branch across modes and each mode across populated branches. Draw a bar per mode using the mode sums even when all sums are zero.
 3. With data append the total row, a spacer and gross, deductions and net under the first mode. Summarize these in company currency with green, red and blue indicators respectively. The browser bolds the formatted cell at column index 1 when the branch contains Total.
 
+**Edge cases**
+
+- The mode list includes an empty value when a submitted slip has no `mode_of_payment`, giving a column and chart bar without a mode name.
+- The mode columns come from all submitted slips, so a mode with no slip in the filtered set still appears as an empty column.
+
 **Formula**
 
 Grand net = sum of mode totals. Deductions = aggregate gross − grand net.
@@ -1590,7 +1664,7 @@ For readable references outside the employee cases in [H-REST-143](/kb/rules/h-r
 
 `calculation` · trigger `called-by:get_payment_reference_details` · applies to Payment Entry · confidence high
 
-For a submitted Journal Entry sum linked Payment Ledger Entry amounts in account currency for the party type and party. Match the journal as voucher for total and as opposing voucher for outstanding. Use a unit rate for a single currency. For an unsubmitted or cancelled journal leave both amounts unset before floating conversion and request the posting-date party-to-company rate.
+For a submitted Journal Entry sum linked Payment Ledger Entry amounts in account currency for the party type and party, counting only entries whose `delinked` flag is 0; a missing sum becomes 0 in the response. Match the journal as voucher for total and as opposing voucher for outstanding. Use a unit rate for a single currency. For an unsubmitted or cancelled journal leave both amounts unset before floating conversion and request the posting-date party-to-company rate.
 
 **Conditions**
 
@@ -1611,7 +1685,7 @@ For a submitted Journal Entry sum linked Payment Ledger Entry amounts in account
 
 Booked rate = sum of debit less credit divided by sum of account-currency debit less credit. A zero denominator gives 1.
 
-**Evidence** [payment_entry.js L73–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/payment_entry.js#L73-L108) `<module>`; [employee_payment_entry.py L249–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L249-L262) `get_payment_reference_details`; [payment_entry.py L3076–3100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3076-L3100) `get_reference_details`; [payment_entry.py L3153–3170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3153-L3170) `get_reference_details`; [payment_entry.py L3018–3040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3018-L3040) `get_journal_entry_exchange_rate`; [payment_entry.py L3043–3072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3043-L3072) `get_outstanding_on_journal_entry`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`
+**Evidence** [payment_entry.js L73–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/payment_entry.js#L73-L108) `<module>`; [employee_payment_entry.py L249–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L249-L262) `get_payment_reference_details`; [payment_entry.py L3076–3100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3076-L3100) `get_reference_details`; [payment_entry.py L3153–3170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3153-L3170) `get_reference_details`; [payment_entry.py L3018–3040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3018-L3040) `get_journal_entry_exchange_rate`; [payment_entry.py L3043–3072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3043-L3072) `get_outstanding_on_journal_entry`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [payment_entry.py L3157–3163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3157-L3163) `get_reference_details`
 
 ---
 
@@ -1645,7 +1719,7 @@ Add (the lesser of earnings and effective upper bound − adjusted lower bound) 
 
 **Evidence** [utils.py L207–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L207-L222) `calculate_tax_with_marginal_relief`; [income_tax_slab.py L22–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L22-L43) `calculate_tax_by_tax_slab`; [income_tax_slab.py L46–66](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L46-L66) `calculate_base_tax_from_tax_slabs`; [income_tax_slab.py L84–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L84-L109) `eval_tax_slab_condition`
 
-**Tests cited** `TestSalarySlip.test_tax_payable_with_tax_relief_and_marginal_relief_limits`
+**Tests cited** `TestIncomeTaxSlab.test_shared_boundaries_do_not_tax_the_boundary_twice`, `TestIncomeTaxSlab.test_plus_one_boundaries_match_shared_boundaries`, `TestIncomeTaxSlab.test_fractional_income_is_taxed_in_plus_one_gap`, `TestIncomeTaxSlab.test_slabs_are_applied_in_amount_order_after_conditions`
 
 ---
 
@@ -1668,7 +1742,7 @@ Each charge = current tax × numeric percentage divided by 100. Add that amount 
 
 **Evidence** [utils.py L207–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L207-L222) `calculate_tax_with_marginal_relief`; [income_tax_slab.py L22–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L22-L43) `calculate_tax_by_tax_slab`; [income_tax_slab.py L69–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L69-L81) `calculate_other_charges`; [income_tax_slab.py L112–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/income_tax_slab/income_tax_slab.py#L112-L116) `apply_surcharge_with_marginal_relief`
 
-**Tests cited** `TestSalarySlip.test_tax_payable_with_tax_relief_and_marginal_relief_limits`
+**Tests cited** `TestIncomeTaxSlab.test_other_charges_applied_as_flat_rate`, `TestIncomeTaxSlab.test_other_charges_skipped_outside_income_range`, `TestIncomeTaxSlab.test_cess_computed_on_base_tax`
 
 ---
 
@@ -1692,6 +1766,7 @@ Show the count of openings on the returned page. Each card uses the opening rout
 **Edge cases**
 
 - A zero pay bound is hidden. The underlying query still selects both bounds and the application count regardless of publication choices.
+- When pay is published the template assumes a pay interval (`salary_per`) is stored; a missing one makes the lower-casing step fail.
 
 **Evidence** [index.py L25–71](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L25-L71) `get_job_openings`; [index.html L117–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.html#L117-L204) `<module>`; [index.html L206–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.html#L206-L248) `<module>`
 
@@ -1703,20 +1778,231 @@ Show the count of openings on the returned page. Each card uses the opening rout
 
 `calculation` · trigger `called-by:get_context` · applies to Job Opening · confidence high
 
-Render pagination only for more than one page. For button display use the first page when the requested page is absent or its integer value lies outside the available pages. This does not change the query offset. Number buttons consecutively from the calculated start. Show an ellipsis on a first button that is not page one and on a last button that is not the final page, preserving their numeric destinations.
+The jobs page shows the pagination bar, with a previous button, numbered buttons and a next button, only when there is more than one page. For drawing the buttons, the current page is taken as 1 when the `page` parameter is absent or its integer value is below 1 or above the page count; this substitution does not change the query offset. The numbered buttons run consecutively from a calculated starting number, and the button whose number, as text, equals the current page text is highlighted. The first numbered button shows an ellipsis instead of its number when it is not page 1, and the last one shows an ellipsis when it is not the final page; both still lead to their own page number.
 
 **Conditions**
 
-- The total page count exceeds 1. The first page uses a starting button of 1.
+- The total page count exceeds 1.
 
 **Edge cases**
 
-- A difference of exactly five produces six buttons.
+- When the page count minus the starting number is exactly 5, six buttons are drawn; when it is larger, five are drawn.
+- A `page` value written in a non-canonical way, such as with a leading zero, passes the range test but highlights no button.
 
 **Formula**
 
-For other pages the first button is 3 × floor(page / 3 + 0.5) − 2. If total pages minus first button exceeds 5, show 5 buttons. Otherwise show total pages minus first button plus 1.
+start = 1 when the current page is 1, otherwise 3 × floor(page / 3 + 0.5) − 2. Buttons drawn = 5 if page count − start &gt; 5, else page count − start + 1.
 
 **Evidence** [index.py L74–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.py#L74-L91) `get_no_of_pages`; [index.html L254–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.html#L254-L303) `<module>`; [index.js L58–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/jobs/index.js#L58-L73) `<module>`
+
+---
+
+<a id="h-rest-209"></a>
+
+### H-REST-209 · Add Indian fields to existing India sites by patch
+
+`automation` · trigger `called-by:migration patches create_marginal_relief_field_for_india_localisation (v14_0 and v15_0)` · applies to Company, Salary Component, Employee, Income Tax Slab · India-specific · confidence high
+
+When either of the two marginal relief data patches runs and at least one Company has country India, create or update the whole set of Indian custom fields (not only the marginal relief threshold) and then reload the Income Tax Slab definition. When no India company exists the patch does nothing. These patches do not create the report role assignment or the gratuity rule.
+
+**Conditions**
+
+- At least one Company record has `country` equal to India.
+
+**Porting notes**
+
+- A patch runs once per site as part of migration, outside the company country-change path.
+
+**Evidence** [create_marginal_relief_field_for_india_localisation.py L9–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/patches/v14_0/create_marginal_relief_field_for_india_localisation.py#L9-L16) `execute`; [create_marginal_relief_field_for_india_localisation.py L9–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/patches/v15_0/create_marginal_relief_field_for_india_localisation.py#L9-L16) `execute`; [setup.py L22–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L22-L24) `make_custom_fields`
+
+---
+
+<a id="h-rest-210"></a>
+
+### H-REST-210 · Bulk mark-read skips notification events
+
+`state` · trigger `api:hrms.api.mark_all_notifications_as_read (called by the mobile Notifications page)` · applies to PWA Notification · confidence high
+
+The bulk marking of [H-REST-033](/kb/rules/h-rest-1/#h-rest-033) is a direct database update of all matching rows, so the PWA Notification `on_update` handler does not run and no `hrms:notifications` refetch event is published for it. The mobile page compensates by reloading its notification list after success.
+
+**Conditions**
+
+- Applies to the bulk call only; saving a single notification runs `on_update`.
+
+**Porting notes**
+
+- Other open sessions of the same user are not told by this call that the notifications were read.
+
+**Evidence** [__init__.py L123–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/__init__.py#L123-L130) `mark_all_notifications_as_read`; [pwa_notification.py L10–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/pwa_notification/pwa_notification.py#L10-L11) `PWANotification.on_update`; [Notifications.vue L127–132](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/frontend/src/views/Notifications.vue#L127-L132) `<module>`
+
+---
+
+<a id="h-rest-211"></a>
+
+### H-REST-211 · File delete permission still applies to attachments
+
+`permission` · trigger `api:hrms.api.delete_attachment (called by the mobile attachment helper)` · applies to File · confidence high
+
+In addition to the target write check of [H-REST-069](/kb/rules/h-rest-1/#h-rest-069), the deletion itself is an ordinary document deletion that does not ignore permissions. A user other than Administrator therefore also needs delete permission on the File record, whether or not it is linked to a target.
+
+**Conditions**
+
+- The delete call passes no option to ignore permissions.
+
+**Refused when**
+
+- The deletion is refused when the user lacks delete permission on the File record.
+- The call is refused when the File is linked to a target the user may not write.
+
+**Evidence** [__init__.py L797–802](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/__init__.py#L797-L802) `delete_attachment`; [delete_doc.py L306–312](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L306-L312) `check_permission_and_not_submitted`
+
+---
+
+<a id="h-rest-213"></a>
+
+### H-REST-213 · Mobile login hides the password form by default
+
+`defaulting` · trigger `client` · applies to System Settings · confidence high
+
+The mobile login page asks for the password login switch ([H-REST-072](/kb/rules/h-rest-1/#h-rest-072)) on load and treats it as on until an answer arrives. The email and password form, including the forgotten password link, is shown only when the returned value is falsey. While the request is still running the form is hidden.
+
+**Conditions**
+
+- The page starts with the initial value 1.
+
+**Settings**
+
+- System Settings `disable_user_pass_login` hides the password form when set.
+
+**Edge cases**
+
+- The hiding is done in the browser; this endpoint only reports the setting and does not itself block a password login.
+
+**Open questions**
+
+- What the client resource library keeps as the value after a failed request was not established.
+
+**Evidence** [Login.vue L43–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/frontend/src/views/Login.vue#L43-L74) `<module>`; [Login.vue L184–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/frontend/src/views/Login.vue#L184-L189) `<module>`; [system_settings.py L5–6](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/system_settings.py#L5-L6) `get_user_pass_login_disabled`
+
+---
+
+<a id="h-rest-214"></a>
+
+### H-REST-214 · Reapplying custom fields updates existing ones
+
+`state` · trigger `called-by:after_install, after_app_install and the profile patches` · applies to all transactions · confidence high
+
+When the application applies its custom field definitions, a field that does not yet exist on the document type is created as a system-generated field owned by Administrator. A field that already exists is updated with the listed properties and saved only if this changes it, so a site's edits to those properties are overwritten while unlisted properties stay. A duplicate-entry error on creation is ignored. Each changed document type then has its cache cleared and its database table updated.
+
+**Porting notes**
+
+- These callers pass `ignore_validate`, so the custom field controller's own validation is skipped.
+
+**Evidence** [setup.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L17-L17) `after_install`; [setup.py L176–177](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L176-L177) `after_app_install`; [custom_field.py L346–390](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L346-L390) `create_custom_fields`; [custom_field.py L305–323](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L305-L323) `create_custom_field`; [add_employee_profile_fields.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/patches/v16_0/add_employee_profile_fields.py#L16-L19) `execute`
+
+---
+
+<a id="h-rest-215"></a>
+
+### H-REST-215 · Saving a user type rewrites its role permissions
+
+`permission` · trigger `on_update of a non-standard User Type (reached from installation, the lending integration and migration)` · applies to User Type · confidence high
+
+Saving a non-standard User Type writes the role's permission rules from the user type. Each listed document type gets a level-zero custom permission rule for the role whose read, write, create, submit, cancel, amend, delete, print, email and share flags are set to the row's values, zero where absent. Link targets of the listed document types and of their child tables that are not themselves listed are collected as select-only types: the role gets select on them with read, create and write off; the same applies to the custom select rows. The role also gets read, create and write on File. Finally every custom permission of that role on any other document type is deleted.
+
+**Settings**
+
+- The `ignore_select_perm` flag, when set, keeps the existing select list instead of rebuilding it.
+
+**Evidence** [setup.py L902–903](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L902-L903) `create_user_type`; [user_type.py L47–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L47-L55) `UserType.on_update`; [user_type.py L37–39](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L37-L39) `UserType.validate`; [user_type.py L97–103](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L97-L103) `UserType.add_role_permissions_for_user_doctypes`; [user_type.py L105–137](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L105-L137) `UserType.add_select_perm_doctypes`; [user_type.py L139–164](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L139-L164) `UserType.add_role_permissions_for_file`
+
+---
+
+<a id="h-rest-216"></a>
+
+### H-REST-216 · Saving a user type resets its users
+
+`permission` · trigger `on_update of a non-standard User Type` · applies to User Type, User · confidence high
+
+Saving a non-standard User Type also resets every user of that type: the user's roles are replaced by the user type's role alone, and the blocked modules are set to all modules outside those of the listed document types (the module list is rebuilt from those document types during validation). Any other role given to such a user by hand is removed.
+
+**Edge cases**
+
+- When no module would be blocked, the user's existing blocked list is left unchanged.
+
+**Evidence** [setup.py L902–903](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L902-L903) `create_user_type`; [user_type.py L47–55](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L47-L55) `UserType.on_update`; [user_type.py L61–95](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/user_type/user_type.py#L61-L95) `UserType.set_modules`
+
+---
+
+<a id="h-rest-217"></a>
+
+### H-REST-217 · Failed IP lookups are cached and a missing key is not detected
+
+`integration` · trigger `api:hrms.utils.get_country` · applies to all transactions · confidence high
+
+This adds to [H-REST-110](/kb/rules/h-rest-1/#h-rest-110). The lookup does not check that the `ip-api-key` site setting exists or look at the HTTP status: a missing key is not left out of the request but formatted into the address as the textual form of an empty (null) value, and any reply that parses as JSON, including an error reply, is cached for that IP address. A reply that does not parse is cached as an empty mapping. The cache lives in the worker process, so such a result is served until that process ends.
+
+**Evidence** [__init__.py L9–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/__init__.py#L9-L30) `get_country`
+
+---
+
+<a id="h-rest-218"></a>
+
+### H-REST-218 · The mobile shell creates the session token and builds its own page data
+
+`integration` · trigger `called-by:website route of the mobile app page` · applies to all transactions · confidence high
+
+This adds to [H-REST-115](/kb/rules/h-rest-1/#h-rest-115). Asking the framework for the CSRF token generates one and saves it into the session when the session has none, which is why the page handler commits before returning. The handler does not use the context it was given: it returns a new mapping holding only `csrf_token`, `boot` and `site_name`, which the website renderer merges into its existing page context through `update`.
+
+**Evidence** [hrms.py L8–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/hrms.py#L8-L15) `get_context`; [sessions.py L233–237](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/sessions.py#L233-L237) `get_csrf_token`; [template_page.py L161–164](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/page_renderers/template_page.py#L161-L164) `TemplatePage.update_context`
+
+---
+
+<a id="h-rest-219"></a>
+
+### H-REST-219 · Development builds of the mobile app fetch boot data themselves
+
+`integration` · trigger `client; api:hrms.www.hrms.get_context_for_dev` · applies to all transactions · confidence high
+
+This adds to [H-REST-116](/kb/rules/h-rest-1/#h-rest-116). Only a development build of the mobile front end calls `get_context_for_dev`, once the router is ready and before the application is mounted, and stores the reply as `window.frappe.boot`. The reply is the boot mapping alone: unlike the served page, it carries no CSRF token or separate site context. When developer mode is off the call is refused.
+
+**Refused when**
+
+- The request is refused when developer mode is off.
+
+**Evidence** [main.js L97–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/frontend/src/main.js#L97-L110) `<module>`; [hrms.py L18–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/hrms.py#L18-L22) `get_context_for_dev`
+
+---
+
+<a id="h-rest-220"></a>
+
+### H-REST-220 · Caching of the roster page HTML
+
+`integration` · trigger `called-by:website route` · applies to HRMS · confidence medium
+
+The roster page handler sets no no-cache marker, unlike the handler of the mobile page. The framework can therefore store the rendered roster HTML, which may carry a CSRF token, under a key made of the page path and the language, not the user or session, for 30 minutes. A request through the nested `/hr` route is not cached, because matching a route that captures a path argument marks the request as not cacheable. A direct request for the `roster` page without such an argument is eligible for caching.
+
+**Conditions**
+
+- Caching is off when `developer_mode` or `disable_website_cache` is set or the request has a query string, unless the `force_website_cache` flag overrides these. A request that asks for no caching skips reading the cached copy, but the freshly rendered page can still be stored.
+- The request is already marked as not cacheable when a dynamic route captured arguments.
+
+**Settings**
+
+- Site configuration `developer_mode` and `disable_website_cache` switch this page cache off.
+
+**Edge cases**
+
+- When a cached copy is served, the roster page handler does not run, so no token is generated and no commit is made for that request.
+
+**Porting notes**
+
+- Do not cache HTML that embeds a session-bound token under a key shared between users; serve the roster page as uncached, as the mobile page is.
+
+**Open questions**
+
+- The built roster template is not in the source tree, so it was inferred from the front-end entry page that the rendered HTML contains the token. Whether another layer of a deployment prevents caching of `/roster` could not be established.
+
+**Evidence** [roster.py L4–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/roster.py#L4-L9) `get_context`; [hrms.py L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/www/hrms.py#L5-L5) `<module>`; [hooks.py L86–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L86-L89) `<module>`; [utils.py L51–60](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/utils.py#L51-L60) `can_cache`; [utils.py L556–580](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/utils.py#L556-L580) `cache_html`; [template_page.py L86–87](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/page_renderers/template_page.py#L86-L87) `TemplatePage.get_html`; [router.py L70–75](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/website/router.py#L70-L75) `evaluate_dynamic_routes`
 
 ---

@@ -1,23 +1,23 @@
 {
  "package": "H-CLAIMS-LIFECYCLE",
  "source": "hrms",
- "rules": 614,
+ "rules": 630,
  "by_kind": {
-  "state": 56,
-  "automation": 32,
-  "defaulting": 65,
+  "state": 57,
+  "automation": 34,
+  "defaulting": 69,
   "calculation": 70,
-  "permission": 38,
-  "validation": 64,
-  "integration": 30,
+  "permission": 39,
+  "validation": 67,
+  "integration": 35,
   "posting": 17,
   "naming": 26,
   "data-model": 216
  },
- "india_specific": 4,
+ "india_specific": 3,
  "confidence": {
   "high": 606,
-  "medium": 8
+  "medium": 24
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -29,7 +29,7 @@
  "doctypes": 29,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1572,
+ "citations": 1709,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

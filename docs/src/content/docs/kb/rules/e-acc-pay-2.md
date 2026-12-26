@@ -1622,10 +1622,12 @@ A gateway callback settles a request only when the reported status is Authorized
 **Porting notes**
 
 - There is no row lock around the status test, so two concurrent callbacks can both pass it.
+- A gateway callback may arrive as a user without accounting rights, so the elevation is deliberate and must be limited to this block.
+- The guard around the elevation copies the session values and keeps the request form data before switching the user, and puts both back on leaving (`run_as_administrator`); a re-implementation needs the same restore on every exit path.
 
 **Evidence** [payment_request.py L450–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L450-L452) `PaymentRequest.on_payment_authorized`; [payment_request.py L454–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L454-L464) `PaymentRequest.set_as_paid`; [payment_request.py L40–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L40-L51) `run_as_administrator`
 
-**Tests cited** `TestPaymentRequest.test_gateway_payment_authorization_books_payment`, `TestPaymentRequest.test_gateway_payment_authorization_as_guest_books_payment`, `TestPaymentRequest.test_repeated_gateway_payment_authorization_is_ignored`, `TestPaymentRequest.test_gateway_payment_authorization_books_payment`, `TestPaymentRequest.test_gateway_payment_authorization_as_guest_books_payment`, `TestPaymentRequest.test_repeated_gateway_payment_authorization_is_ignored`
+**Tests cited** `TestPaymentRequest.test_gateway_payment_authorization_books_payment`, `TestPaymentRequest.test_gateway_payment_authorization_as_guest_books_payment`, `TestPaymentRequest.test_repeated_gateway_payment_authorization_is_ignored`
 
 ---
 

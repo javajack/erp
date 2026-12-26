@@ -1,11 +1,11 @@
 {
  "package": "E-CTL-TRADE",
  "source": "erpnext",
- "rules": 515,
+ "rules": 513,
  "by_kind": {
   "permission": 11,
   "validation": 98,
-  "defaulting": 119,
+  "defaulting": 117,
   "integration": 39,
   "calculation": 142,
   "state": 75,
@@ -15,7 +15,7 @@
  },
  "india_specific": 2,
  "confidence": {
-  "high": 513,
+  "high": 511,
   "medium": 2
  },
  "dispositions": 0,
@@ -28,7 +28,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1788,
+ "citations": 1782,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

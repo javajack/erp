@@ -217,12 +217,12 @@ Each packed row key maps to its own `incoming_rate`.
 
 `defaulting` · trigger `called-by:BuyingController.create_package_for_transfer and BuyingController.sync_accepted_packages` · applies to buying transactions · confidence high
 
-A purchase transfer is internal when the supplier is internal and `represents_company` matches company. Only an internal stock receipt with nonzero converted rejected quantity counts as rejecting stock here. For internal transfers without such rejection, request an unsubmitted outward package at `from_warehouse`. Otherwise return an empty link for zero `stock_qty`, or request an unsubmitted inward package at the accepted warehouse excluding rejected serials. Both requests use converted accepted quantity and exclude prior batch consumption. A stock receipt means a Purchase Receipt or a Purchase Invoice with `update_stock` enabled.
+A purchase transfer is internal when the supplier is internal and `represents_company` matches company. Only an internal stock receipt counts as rejecting stock here, and only when `rejected_qty` times `conversion_factor`, rounded at the precision of `stock_qty`, is not zero. An internal transfer row without such rejection keeps the package of the in-transit warehouse it came out of: the system requests an unsubmitted outward copy of it at `from_warehouse`. Otherwise return an empty link for zero `stock_qty`, or request an unsubmitted inward package at the accepted warehouse excluding rejected serials. Both requests use converted accepted quantity and exclude prior batch consumption. A stock receipt means a Purchase Receipt or a Purchase Invoice with `update_stock` enabled.
 
 **Conditions**
 
 - A purchase transfer is internal when the supplier is internal and `represents_company` matches company.
-- Only an internal stock receipt with nonzero converted rejected quantity counts as rejecting stock here.
+- Only an internal stock receipt whose `rejected_qty` does not round to zero in stock units counts as rejecting stock.
 - A stock receipt means a Purchase Receipt or a Purchase Invoice with `update_stock` enabled.
 
 **Edge cases**
@@ -230,7 +230,7 @@ A purchase transfer is internal when the supplier is internal and `represents_co
 - The outward transit branch has no zero-quantity skip and excludes no rejected serial numbers.
 - The inward branch tests the stored `stock_qty` for zero, while the copied quantity is recomputed from the accepted quantity and the factor.
 
-**Evidence** [buying_controller.py L258–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L258-L288) `BuyingController.make_accepted_package`; [buying_controller.py L1414–1415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1414-L1415) `BuyingController.is_internal_receipt`; [buying_controller.py L1417–1419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1417-L1419) `BuyingController.keeps_transit_package`; [buying_controller.py L1421–1423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1421-L1423) `BuyingController.has_rejected_stock`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`
+**Evidence** [buying_controller.py L258–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L258-L288) `BuyingController.make_accepted_package`; [buying_controller.py L1414–1415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1414-L1415) `BuyingController.is_internal_receipt`; [buying_controller.py L1417–1419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1417-L1419) `BuyingController.keeps_transit_package`; [buying_controller.py L1421–1423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1421-L1423) `BuyingController.has_rejected_stock`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`; [accounts_controller.py L1839–1843](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1839-L1843) `AccountsController.is_stock_receipt`; [buying_controller.py L2257–2259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2257-L2259) `get_stock_qty`
 
 ---
 
@@ -748,7 +748,7 @@ A supplier, shipping, dispatch or billing address is selected. Render each selec
 
 ### E-CTL-TRADE-033 · Expense and contra resolution
 
-`validation` · trigger `called-by:BuyingController.set_gl_entry_for_purchase_expense` · applies to buying transactions · confidence high
+`validation` · trigger `called-by:BuyingController.set_gl_entry_for_purchase_expense, which resolves the accounts through get_validated_purchase_expense_details and get_purchase_expense_account` · applies to buying transactions · confidence high
 
 Resolve both accounts for the item and company before preparing an expense pair. Start with item defaults. Replace the pair with group and then brand defaults while `purchase_expense_account` is missing. Fill each remaining gap independently from Company and check `purchase_expense_account` before `purchase_expense_contra_account`.
 
@@ -767,13 +767,13 @@ Resolve both accounts for the item and company before preparing an expense pair.
 
 **Edge cases**
 
-- The group lookup reads only the item's direct Item Group and the brand lookup only its brand. An item default that names only a contra account is discarded when the group or brand pair replaces it.
+- The group lookup reads only the item's direct Item Group and the brand lookup only its brand. A contra account set on the item is discarded whenever the item has no expense account, because the pair is then replaced even when the group or brand has no row for the company.
 
 **Porting notes**
 
 - The item and company lookup uses request caching.
 
-**Evidence** [buying_controller.py L810–826](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L810-L826) `BuyingController.get_validated_purchase_expense_details`; [buying_controller.py L2216–2241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2216-L2241) `get_purchase_expense_account`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`
+**Evidence** [buying_controller.py L810–826](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L810-L826) `BuyingController.get_validated_purchase_expense_details`; [buying_controller.py L2216–2241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2216-L2241) `get_purchase_expense_account`; [item_group.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L90-L100) `get_item_group_defaults`; [brand.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L34-L45) `get_brand_defaults`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`
 
 ---
 

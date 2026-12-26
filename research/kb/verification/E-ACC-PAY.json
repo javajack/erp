@@ -1,7 +1,7 @@
 {
  "package": "E-ACC-PAY",
  "source": "erpnext",
- "rules": 545,
+ "rules": 544,
  "by_kind": {
   "data-model": 36,
   "state": 48,
@@ -9,7 +9,7 @@
   "validation": 111,
   "defaulting": 104,
   "naming": 1,
-  "permission": 24,
+  "permission": 23,
   "calculation": 119,
   "report": 4,
   "automation": 18,
@@ -17,7 +17,7 @@
  },
  "india_specific": 4,
  "confidence": {
-  "high": 527,
+  "high": 526,
   "medium": 18
  },
  "dispositions": 1,
@@ -32,7 +32,7 @@
  "doctypes": 25,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.4,
- "citations": 1509,
+ "citations": 1507,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

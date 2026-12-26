@@ -1,0 +1,1993 @@
+{
+ "package": "H-PAY-RUN-TAX",
+ "round": 3,
+ "population": {
+  "rules": 619,
+  "money_rules": 112,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "H-PAY-RUN-TAX-354",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Tax Exemption Proof Submission \u00b7 attachments",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Tax Exemption Proof Submission"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Tax Exemption Proof Submission, the attach field `attachments` is optional.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 17,
+     "anchors": [
+      "EmployeeTaxExemptionProofSubmission",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.json",
+     "symbol": "<module>",
+     "start": 117,
+     "end": 121,
+     "anchors": [
+      "attachments",
+      "Attachments"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-303",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Incentive \u00b7 employee",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Incentive"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Incentive, the link field `employee` is required. It refers to `Employee`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The document requires a value for `employee` and rejects a missing value."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_incentive/employee_incentive.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "EmployeeIncentive",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_incentive/employee_incentive.json",
+     "symbol": "<module>",
+     "start": 25,
+     "end": 32,
+     "anchors": [
+      "in_list_view",
+      "employee"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-110",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Replace employee table",
+   "kind": "permission",
+   "applies_to": [
+    "Payroll Entry"
+   ],
+   "trigger": "api:hrms.payroll.doctype.payroll_entry.payroll_entry.PayrollEntry.fill_employee_details",
+   "statement": "The method requires Company select access on the run company, builds the run filters and asks for candidate employees as records, bypassing employee match conditions. The candidate lookup drops employees already covered for these dates. It clears the employee table and, when candidates exist, fills it, recounts `number_of_employees`, marks withheld salaries and returns the unmarked attendance result, which is empty unless `validate_attendance` is on. When there are none it refuses, listing company, currency and payable account plus any branch, department, designation and dates.",
+   "conditions": [
+    "The company must be selectable and candidates must exist."
+   ],
+   "steps": [
+    "Require Company select access.",
+    "Query candidates without match conditions and clear the table.",
+    "Refuse when empty; otherwise set rows, count, withholding flags and return attendance gaps."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Deny access without Company select permission.",
+    "An empty result stops filling with the applied criteria."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "This method changes the loaded document only; it does not itself save the Payroll Entry."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.fill_employee_details",
+     "start": 232,
+     "end": 262,
+     "anchors": [
+      "update_employees_with_withheld_salaries",
+      "get_employees_with_unmarked_attendance"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "get_employee_list",
+     "start": 1921,
+     "end": 1926,
+     "anchors": [
+      "remove_payrolled_employees",
+      "start_date"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.get_employees_with_unmarked_attendance",
+     "start": 1276,
+     "end": 1278,
+     "anchors": [
+      "validate_attendance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/test_payroll_entry.py",
+     "symbol": "TestPayrollEntry.test_validate_attendance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-459",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Payroll Period lifecycle",
+   "kind": "naming",
+   "applies_to": [
+    "Payroll Period"
+   ],
+   "trigger": "metadata",
+   "statement": "Payroll Period is a standalone record without submission. The user supplies its name. The definition enables import. The definition enables change tracking.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_period/payroll_period.py",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 14,
+     "anchors": [
+      "PayrollPeriod",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_period/payroll_period.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "section_break_5",
+      "column_break_2"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_period/payroll_period.json",
+     "symbol": "<module>",
+     "start": 50,
+     "end": 114,
+     "anchors": [
+      "track_changes",
+      "modified_by"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-511",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Salary Payments via ECS access",
+   "kind": "permission",
+   "applies_to": [
+    "Salary Payments via ECS"
+   ],
+   "trigger": "report:Salary Payments via ECS",
+   "statement": "The report is enabled against Salary Slip. Its registered roles are HR Manager and HR User. The report definition omits an automatic total row and does not request prepared execution.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/salary_payments_via_ecs/salary_payments_via_ecs.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 9,
+     "anchors": [
+      "salary_slip_deductions_report_filters",
+      "query_reports"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/salary_payments_via_ecs/salary_payments_via_ecs.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 28,
+     "anchors": [
+      "disable_prepared_report",
+      "documentation_url"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-494",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Retention Bonus \u00b7 amended from",
+   "kind": "data-model",
+   "applies_to": [
+    "Retention Bonus"
+   ],
+   "trigger": "metadata",
+   "statement": "On Retention Bonus, the link field `amended_from` is optional. It refers to `Retention Bonus`. It is read only. Exclude it when copying. Hide this field in print.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/retention_bonus/retention_bonus.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 13,
+     "anchors": [
+      "RetentionBonus",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/retention_bonus/retention_bonus.json",
+     "symbol": "<module>",
+     "start": 58,
+     "end": 66,
+     "anchors": [
+      "amended_from",
+      "print_hide"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-204",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Category proof precedence",
+   "kind": "calculation",
+   "applies_to": [
+    "Income Tax Computation"
+   ],
+   "trigger": "report:Income Tax Computation",
+   "statement": "Add active category columns. Group submitted proof detail amounts by employee and category in the period. Optionally repeat for declarations, skipping all declarations for employees with any accepted proof group. For exemption enabled employees cap each sum at a truthy active category maximum only. Preserve existing display keys but add each accepted value to total relief even for inactive categories without limits. The grouped query has no company filter and does not apply subcategory limits. A zero proof group also blocks declarations for that employee.",
+   "conditions": [
+    "The slab allows exemptions. Declaration fallback requires `consider_tax_exemption_declaration` and no proof group for that employee."
+   ],
+   "steps": [
+    "Add active category columns.",
+    "Group submitted proof detail amounts by employee and category in the period.",
+    "Optionally repeat for declarations, skipping all declarations for employees with any accepted proof group.",
+    "For exemption enabled employees cap each sum at a truthy active category maximum only.",
+    "Preserve existing display keys but add each accepted value to total relief even for inactive categories without limits."
+   ],
+   "formula": "Category contribution = lesser of numeric sum and a truthy maximum, otherwise numeric sum.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/income_tax_computation/income_tax_computation.py",
+     "symbol": "IncomeTaxComputationReport.get_employee_tax_exemptions",
+     "start": 304,
+     "end": 313,
+     "anchors": [
+      "consider_tax_exemption_declaration",
+      "get_employee_tax_exemptions"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/income_tax_computation/income_tax_computation.py",
+     "symbol": "IncomeTaxComputationReport.get_tax_exemptions",
+     "start": 315,
+     "end": 357,
+     "anchors": [
+      "get_max_exemptions_based_on_category",
+      "employees_with_proofs"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/income_tax_computation/income_tax_computation.py",
+     "symbol": "IncomeTaxComputationReport.get_max_exemptions_based_on_category",
+     "start": 359,
+     "end": 367,
+     "anchors": [
+      "get_max_exemptions_based_on_category",
+      "max_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/income_tax_computation/test_income_tax_computation.py",
+     "symbol": "TestIncomeTaxComputation.test_report"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-597",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Select a stored payroll exchange rate",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payroll Entry"
+   ],
+   "trigger": "called-by:get_exchange_rate",
+   "statement": "For differing populated currencies the browser requests the run-to-company rate. A missing currency gives no result. Validate each supplied currency against the cached master. The service returns one for identical valid currencies. For the payroll request use today, independently of the posting date.",
+   "conditions": [
+    "Lookup requires both currencies. The browser supplies neither a date nor a buying or selling purpose."
+   ],
+   "steps": [
+    "For the ordered pair select one Currency Exchange dated through today, sorting by date then name, both descending. When stale rates are forbidden require the date to be strictly later than today less the allowed days.",
+    "Accept a non-null direct numeric rate including zero. Otherwise repeat in reverse and use the reciprocal only for a truthy result. If neither resolves continue to H-PAY-RUN-TAX-598."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `allow_stale` defaults on. When off use `stale_days`, default one."
+   ],
+   "errors": [
+    "A non-string or unknown currency is rejected with its value.",
+    "A date that cannot be resolved stops the rate lookup as invalid."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.js",
+     "symbol": "<module>",
+     "start": 328,
+     "end": 359,
+     "anchors": [
+      "get_exchange_rate",
+      "company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_stored_exchange_rate",
+     "start": 66,
+     "end": 97,
+     "anchors": [
+      "get_stored_exchange_rate",
+      "transaction_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_exchange_rate",
+     "start": 100,
+     "end": 135,
+     "anchors": [
+      "get_stored_exchange_rate",
+      "get_exchange_rate"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "getdate",
+     "start": 119,
+     "end": 127,
+     "anchors": [
+      "DateTimeLikeObject",
+      "parse_day_first"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+     "symbol": "<module>",
+     "start": 202,
+     "end": 216,
+     "anchors": [
+      "show_description_on_click",
+      "in_list_view"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-520",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Purge queued slip mail",
+   "kind": "state",
+   "applies_to": [
+    "Payroll Entry",
+    "Salary Slip"
+   ],
+   "trigger": "on_cancel, on_trash",
+   "statement": "On salary slip cancellation or deletion find unsent mail by exact slip reference and Not Sent status. Delete queue recipients before deleting those queue entries. On deletion attempt to reclaim the final series number only for the default naming series.",
+   "conditions": [
+    "Only unsent matching mail is removed. A custom series skips series recovery."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.delete_linked_salary_slips",
+     "start": 162,
+     "end": 169,
+     "anchors": [
+      "delete_linked_salary_slips",
+      "get_linked_salary_slips"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.on_trash",
+     "start": 281,
+     "end": 288,
+     "anchors": [
+      "delete_employee_benefit_ledger_entry",
+      "has_custom_naming_series"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.on_cancel",
+     "start": 246,
+     "end": 254,
+     "anchors": [
+      "delete_unsent_emails"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.delete_unsent_emails",
+     "start": 256,
+     "end": 267,
+     "anchors": [
+      "delete_unsent_emails",
+      "Email Queue",
+      "Not Sent"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-259",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Benefit Application \u00b7 currency",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Benefit Application"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Benefit Application, the link field `currency` is required. It refers to `Currency`. Show it when `docstatus` equals 1 or `employee` is set. It is read only.",
+   "conditions": [
+    "The display condition is met when `docstatus` equals 1 or `employee` is set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The document requires a value for `currency` and rejects a missing value."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "EmployeeBenefitApplication",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json",
+     "symbol": "<module>",
+     "start": 122,
+     "end": 130,
+     "anchors": [
+      "currency",
+      "depends_on",
+      "read_only"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-554",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Claim search period miss",
+   "kind": "defaulting",
+   "applies_to": [
+    "Employee Benefit Claim"
+   ],
+   "trigger": "api:hrms.payroll.doctype.employee_benefit_claim.employee_benefit_claim.get_benefit_components",
+   "statement": "After resolving the assignment, pass the supplied company through without requiring it or filling a default. Use the first company period containing the date inclusively, without explicit ordering. A missing period causes the name lookup to fail inside the handler, which logs the exception and returns no choices.",
+   "conditions": [
+    "Employee and date are present and the assignment lookup succeeded."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py",
+     "symbol": "get_benefit_components",
+     "start": 180,
+     "end": 189,
+     "anchors": [
+      "get_salary_structure_assignment",
+      "salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py",
+     "symbol": "get_benefit_components",
+     "start": 213,
+     "end": 215,
+     "anchors": [
+      "components",
+      "Exception"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_period/payroll_period.py",
+     "symbol": "get_payroll_period",
+     "start": 82,
+     "end": 96,
+     "anchors": [
+      "get_payroll_period",
+      "payroll_period"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-545",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Salary loan schedule",
+   "kind": "calculation",
+   "applies_to": [
+    "Payroll Entry",
+    "Salary Slip",
+    "Loan Repayment"
+   ],
+   "trigger": "called-by:calculate_net_pay",
+   "statement": "With lending installed reset repayment, principal and interest totals. If the slip has no loan rows load submitted nonclosed employee loans in this company flagged for salary repayment. Request balances at slip end and append rows for truthy payable amounts including interest, principal and accounts. Recompute the payable for every retained row at slip end and sum the three respective row amounts separately.",
+   "conditions": [
+    "The lending integration is installed. Existing loan rows skip initial population but still undergo the balance check."
+   ],
+   "steps": [],
+   "formula": "Total repayment = sum of `total_payment`. Interest and principal each sum their own fields.",
+   "settings": [],
+   "errors": [
+    "If a row pays more than due, refuse with the row, loan, proposed amount and payable balance."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The interest and principal totals are summed from the row fields as they stand; lowering `total_payment` on a row does not recompute that row interest or principal.",
+    "The comparison of `total_payment` with the payable balance applies no rounding."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.process_loan_repayments_for_bank_entry",
+     "start": 1152,
+     "end": 1167,
+     "anchors": [
+      "set_employee_based_payroll_payable_entries",
+      "process_loan_repayments_for_bank_entry"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_net_pay",
+     "start": 944,
+     "end": 947,
+     "anchors": [
+      "calculate_component_amounts",
+      "set_loan_repayment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "set_loan_repayment",
+     "start": 24,
+     "end": 71,
+     "anchors": [
+      "if_lending_app_installed",
+      "payable_principal_amount"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "_get_loan_details",
+     "start": 74,
+     "end": 86,
+     "anchors": [
+      "interest_income_account",
+      "_get_loan_details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/test_payroll_entry.py",
+     "symbol": "TestPayrollEntry.test_loan_with_settings_enabled"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/test_payroll_entry.py",
+     "symbol": "TestPayrollEntry.test_loan_repayment_from_salary"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/test_payroll_entry.py",
+     "symbol": "TestPayrollEntry.test_loan_repayment_from_salary_with_employee_tagging"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-304",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Incentive \u00b7 incentive amount",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Incentive"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Incentive, the currency field `incentive_amount` is required. It uses `currency` as its currency source. It cannot be negative.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The document requires a value for `incentive_amount` and rejects a missing value.",
+    "A value below zero violates the field\u2019s nonnegative constraint."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_incentive/employee_incentive.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "EmployeeIncentive",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_incentive/employee_incentive.json",
+     "symbol": "<module>",
+     "start": 33,
+     "end": 40,
+     "anchors": [
+      "incentive_amount",
+      "non_negative"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-599",
+   "package": "H-PAY-RUN-TAX",
+   "title": "External payroll rate fallback",
+   "kind": "integration",
+   "applies_to": [
+    "Payroll Entry"
+   ],
+   "trigger": "called-by:get_exchange_rate",
+   "statement": "After stored and applicable pegged lookups fail with the service enabled, check the cache by date and original ordered pair. A falsy cached value requires a system user to request the configured endpoint. Substitute date and currency codes into parameters and URL, replacing pegged codes by their bases and escaping URL substitutions. Apply the configured timeout or ten seconds.",
+   "conditions": [
+    "Exchange service is enabled. Only a cache miss requires provider access."
+   ],
+   "steps": [
+    "Require HTTP success and traverse the configured result keys in order. Reject a boolean or any value that fails conversion to a positive finite number. Cache the converted rate before peg adjustment for six hours.",
+    "Recheck positive finiteness on use. With pegging enabled multiply by the target ratio then divide by the source ratio where present. Return the numeric result."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A non-system user needing provider access receives a permission error. Permission errors propagate.",
+    "Other provider or conversion exceptions are logged and yield zero with a request for a manual exchange record."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.js",
+     "symbol": "<module>",
+     "start": 328,
+     "end": 359,
+     "anchors": [
+      "get_exchange_rate",
+      "company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_exchange_rate",
+     "start": 136,
+     "end": 210,
+     "anchors": [
+      "allow_pegged_currencies_exchange_rates",
+      "currency_exchange_request_timeout"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-274",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Benefit Claim \u00b7 attachments",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Benefit Claim"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Benefit Claim, the attach field `attachments` is optional.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "EmployeeBenefitClaim",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.json",
+     "symbol": "<module>",
+     "start": 100,
+     "end": 104,
+     "anchors": [
+      "attachments",
+      "Attachments"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-114",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Block duplicate salary dates",
+   "kind": "validation",
+   "applies_to": [
+    "Payroll Entry"
+   ],
+   "trigger": "before_submit",
+   "statement": "Skip an empty employee list. Otherwise check all selected employees for noncancelled slips with both dates exactly equal to the run, without restricting company or payroll entry.",
+   "conditions": [
+    "Any employee already has a matching draft or submitted slip."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Block submission with affected employees and links to duplicate slips."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.validate_existing_salary_slips",
+     "start": 85,
+     "end": 114,
+     "anchors": [
+      "validate_existing_salary_slips",
+      "existing_salary_slips"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-600",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Full cycle for assignment formulas",
+   "kind": "report",
+   "applies_to": [
+    "Employee CTC Break-up"
+   ],
+   "trigger": "report:Employee CTC Break-up",
+   "statement": "Build the assignment context under H-PAY-RUN-TAX-531 before the slip overlay. Read the structure frequency from cache. For Monthly or empty frequency use the calendar month containing the assignment start. Bimonthly uses days one through fifteen for starts through day fifteen and day sixteen through month end otherwise. Other frequencies use the payroll date helper with assignment start and no company.",
+   "conditions": [
+    "Use assignment evaluation when the report has no evaluated preview mapping or the slip needs its evaluated components."
+   ],
+   "steps": [
+    "Set posting date to cycle end, working and paid days to the inclusive length, and unpaid leave, absence and unmarked days to zero. Evaluate earnings, deductions and employer contributions in order using one shared context. After earnings store gross excluding statistical and total-excluded rows. Run the regional contribution hook last."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py",
+     "symbol": "SalaryBreakupReport.set_employer_contribution_details",
+     "start": 114,
+     "end": 132,
+     "anchors": [
+      "set_employer_contribution_details",
+      "salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "SalaryStructureAssignment.get_evaluated_components",
+     "start": 278,
+     "end": 297,
+     "anchors": [
+      "get_evaluated_components",
+      "_evaluate_all_components"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "SalaryStructureAssignment._evaluate_all_components",
+     "start": 352,
+     "end": 383,
+     "anchors": [
+      "apply_regional_ctc_components",
+      "_get_component_eval_context"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "SalaryStructureAssignment._get_component_eval_context",
+     "start": 438,
+     "end": 456,
+     "anchors": [
+      "_get_component_eval_context",
+      "get_component_eval_context"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "SalaryStructureAssignment._get_full_cycle_dates",
+     "start": 458,
+     "end": 474,
+     "anchors": [
+      "_get_full_cycle_dates",
+      "get_start_end_dates"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_component_amounts",
+     "start": 1263,
+     "end": 1266,
+     "anchors": [
+      "_set_evaluated_components",
+      "add_structure_components"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip._set_evaluated_components",
+     "start": 1278,
+     "end": 1283,
+     "anchors": [
+      "_set_evaluated_components",
+      "get_evaluated_components"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip._get_ssa_doc",
+     "start": 1285,
+     "end": 1292,
+     "anchors": [
+      "set_salary_structure_assignment",
+      "_salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_structure_components",
+     "start": 1294,
+     "end": 1298,
+     "anchors": [
+      "add_structure_components",
+      "add_structure_component"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/test_employee_ctc_breakup.py",
+     "symbol": "TestEmployeeCTCBreakup.test_employer_contributions_section"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-046",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Repeated exemption subcategory",
+   "kind": "validation",
+   "applies_to": [
+    "Employee Tax Exemption Declaration",
+    "Employee Tax Exemption Proof Submission"
+   ],
+   "trigger": "validate",
+   "statement": "After employee validation scan declaration or proof lines in order. Multiple subcategories in the same category are allowed, but each subcategory may occur only once.",
+   "conditions": [
+    "A subcategory has already occurred in this document."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Stop at the repeated subcategory and identify it."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.py",
+     "symbol": "EmployeeTaxExemptionDeclaration.validate",
+     "start": 20,
+     "end": 28,
+     "anchors": [
+      "validate_duplicate_exemption_for_payroll_period",
+      "set_total_exemption_amount"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py",
+     "symbol": "EmployeeTaxExemptionProofSubmission.validate",
+     "start": 18,
+     "end": 26,
+     "anchors": [
+      "validate_duplicate_exemption_for_payroll_period",
+      "set_total_exemption_amount"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/utils.py",
+     "symbol": "validate_tax_declaration",
+     "start": 284,
+     "end": 289,
+     "anchors": [
+      "validate_tax_declaration",
+      "exemption_sub_category"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_declaration/test_employee_tax_exemption_declaration.py",
+     "symbol": "TestEmployeeTaxExemptionDeclaration.test_duplicate_category_in_declaration"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_proof_submission/test_employee_tax_exemption_proof_submission.py",
+     "symbol": "TestEmployeeTaxExemptionProofSubmission.test_duplicate_category_in_proof_submission"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-190",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Organize cost breakdown",
+   "kind": "report",
+   "applies_to": [
+    "Employee CTC Break-up"
+   ],
+   "trigger": "report:Employee CTC Break-up",
+   "statement": "Display components indented under earnings, nontax deductions, variable tax components and employer contributions in that order, followed by net and gross. For ordinary earnings, nontax deductions and contributions append the abbreviation, mark fixed or formula and display cycle amount or expression respectively, substituting a dash for falsy values. Include cycle currency amount, annual, percentage and hidden assignment currency. A variable earning belongs to both earnings and tax because the groups are selected independently. The same record carries its formatted component name into both sections. The hidden currency link supplies assignment currency and both amount columns refer to that key.",
+   "conditions": [
+    "Tax grouping uses the variable taxable salary flag. Only nonvariable deductions enter ordinary deductions."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py",
+     "symbol": "SalaryBreakupReport.get_data",
+     "start": 66,
+     "end": 83,
+     "anchors": [
+      "calculate_yearly_amounts_and_percent_of_ctc",
+      "separate_salary_components_by_type"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py",
+     "symbol": "SalaryBreakupReport.separate_salary_components_by_type",
+     "start": 144,
+     "end": 160,
+     "anchors": [
+      "separate_salary_components_by_type",
+      "employer_contribution_components"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py",
+     "symbol": "SalaryBreakupReport.set_abbr_type_and_formula",
+     "start": 162,
+     "end": 172,
+     "anchors": [
+      "employer_contribution_components",
+      "set_abbr_type_and_formula"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py",
+     "symbol": "SalaryBreakupReport.indent_salary_components",
+     "start": 232,
+     "end": 234,
+     "anchors": [
+      "indent_salary_components",
+      "salary_components"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py",
+     "symbol": "SalaryBreakupReport.get_columns",
+     "start": 239,
+     "end": 297,
+     "anchors": [
+      "payroll_frequency",
+      "salary_component"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/test_employee_ctc_breakup.py",
+     "symbol": "TestEmployeeCTCBreakup.test_report"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/report/employee_ctc_break_up/test_employee_ctc_breakup.py",
+     "symbol": "TestEmployeeCTCBreakup.test_employer_contributions_section"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-060",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Exemption form selection",
+   "kind": "defaulting",
+   "applies_to": [
+    "Employee Tax Exemption Declaration"
+   ],
+   "trigger": "client",
+   "statement": "Offer active employees and active subcategories and fetch currency on employee selection. Restrict payroll periods by company when employee and company are set. Otherwise prompt separately for missing values on declarations and prompt for employee on proofs. Submitted declarations offer proof creation. Refresh proof fields on currency change.",
+   "conditions": [
+    "Both employee and company are required for the period filter. Only submitted declarations expose the creation action."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 77,
+     "anchors": [
+      "employee_tax_exemption_declaration",
+      "salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 33,
+     "anchors": [
+      "exemption_sub_category",
+      "tax_exemption_proofs"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.js",
+     "symbol": "<module>",
+     "start": 62,
+     "end": 86,
+     "anchors": [
+      "salary_structure_assignment",
+      "get_employee_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-068",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Compose tax and charges",
+   "kind": "calculation",
+   "applies_to": [
+    "Income Tax Slab"
+   ],
+   "trigger": "called-by:get_applicable_tax",
+   "statement": "Replace base tax only with a truthy regional relief result. Then apply the regional surcharge routine and compute other charges on its returned tax. Default relief supplies nothing and default surcharge leaves tax unchanged with zero surcharge. Return final inclusive tax and combined supplementary charges.",
+   "conditions": [
+    "This stage follows base tax calculation. Falsy relief leaves base tax unchanged."
+   ],
+   "steps": [
+    "Replace base tax only with a truthy regional relief result.",
+    "Then apply the regional surcharge routine and compute other charges on its returned tax.",
+    "Default relief supplies nothing and default surcharge leaves tax unchanged with zero surcharge.",
+    "Return final inclusive tax and combined supplementary charges."
+   ],
+   "formula": "Reported extras = surcharge + other taxes.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/income_tax_slab/income_tax_slab.py",
+     "symbol": "calculate_tax_by_tax_slab",
+     "start": 29,
+     "end": 43,
+     "anchors": [
+      "apply_surcharge_with_marginal_relief",
+      "calculate_tax_with_marginal_relief"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/income_tax_slab/income_tax_slab.py",
+     "symbol": "apply_surcharge_with_marginal_relief",
+     "start": 112,
+     "end": 116,
+     "anchors": [
+      "apply_surcharge_with_marginal_relief",
+      "annual_taxable_earning"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/utils.py",
+     "symbol": "calculate_tax_with_marginal_relief",
+     "start": 781,
+     "end": 785,
+     "anchors": [
+      "calculate_tax_with_marginal_relief",
+      "annual_taxable_earning"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/income_tax_slab/test_income_tax_slab.py",
+     "symbol": "TestIncomeTaxSlab.test_cess_computed_on_base_tax"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/income_tax_slab/test_income_tax_slab.py",
+     "symbol": "TestIncomeTaxSlab.test_surcharge_then_cess_reflected_in_salary_slip_tds"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-410",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Income Tax Slab \u00b7 amended from",
+   "kind": "data-model",
+   "applies_to": [
+    "Income Tax Slab"
+   ],
+   "trigger": "metadata",
+   "statement": "On Income Tax Slab, the link field `amended_from` is optional. It refers to `Income Tax Slab`. It is read only. Exclude it when copying. Hide this field in print.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/income_tax_slab/income_tax_slab.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "IncomeTaxSlab",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/income_tax_slab/income_tax_slab.json",
+     "symbol": "<module>",
+     "start": 52,
+     "end": 60,
+     "anchors": [
+      "amended_from",
+      "print_hide"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-382",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Gratuity \u00b7 department",
+   "kind": "data-model",
+   "applies_to": [
+    "Gratuity"
+   ],
+   "trigger": "metadata",
+   "statement": "On Gratuity, the link field `department` is optional. It refers to `Department`. Fetch its value from `employee.department`. It is read only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/gratuity/gratuity.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 13,
+     "anchors": [
+      "AccountsController",
+      "Gratuity"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/gratuity/gratuity.json",
+     "symbol": "<module>",
+     "start": 123,
+     "end": 130,
+     "anchors": [
+      "department",
+      "fetch_from",
+      "read_only"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-004",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Report bulk progress",
+   "kind": "automation",
+   "applies_to": [
+    "Bulk Salary Structure Assignment"
+   ],
+   "trigger": "called-by:_bulk_assign_structure",
+   "statement": "After each attempt publish percentage complete. After commit send the session user successful employee and assignment links and failed employee identifiers.",
+   "conditions": [],
+   "steps": [],
+   "formula": "Progress = processed count \u00d7 100 / selection size.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py",
+     "symbol": "BulkSalaryStructureAssignment._bulk_assign_structure",
+     "start": 104,
+     "end": 121,
+     "anchors": [
+      "completed_bulk_salary_structure_assignment",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-606",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Timesheet wages on initial loading",
+   "kind": "calculation",
+   "applies_to": [
+    "Payroll Settings",
+    "Salary Slip"
+   ],
+   "trigger": "called-by:get_emp_and_working_day_details",
+   "statement": "Copy timesheet mode from the cached assigned structure as an integer. For timesheet pay store the wage component and replace the timesheet list with all employee timesheets starting within the inclusive slip interval in Submitted, Billed or Partially Billed status. Append each name and total hours without testing end date, company or document status separately and without explicit ordering or limit.",
+   "conditions": [
+    "The initial structure lookup succeeds and the assigned structure enables timesheets. A missing configuration gives numeric zero for mode and rate."
+   ],
+   "steps": [
+    "Set numeric hourly rate and its unrounded product with numeric exchange rate. Missing hours and an empty sum count as zero. Replace the first matching wage earning amount or pass wages as both amount and default to the component update if absent.",
+    "Skip the same component in the later structure pass. A truthy hourly rate subsequently gets a base value rounded at base hourly rate precision."
+   ],
+   "formula": "Wages = numeric hourly rate \u00d7 total working hours.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "create_salary_slips_for_employees",
+     "start": 1719,
+     "end": 1736,
+     "anchors": [
+      "deduct_tax_for_unsubmitted_tax_exemption_proof",
+      "salary_slip_based_on_timesheet"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.validate",
+     "start": 145,
+     "end": 152,
+     "anchors": [
+      "get_emp_and_working_day_details",
+      "set_salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_emp_and_working_day_details",
+     "start": 376,
+     "end": 387,
+     "anchors": [
+      "process_loan_interest_accrual_and_demand",
+      "add_timesheet_earning_component"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.set_time_sheet",
+     "start": 389,
+     "end": 409,
+     "anchors": [
+      "get_emp_and_working_day_details",
+      "salary_slip_based_on_timesheet"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_timesheet_earning_component",
+     "start": 453,
+     "end": 459,
+     "anchors": [
+      "add_timesheet_earning_component",
+      "add_earning_for_hourly_wages"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_earning_for_hourly_wages",
+     "start": 461,
+     "end": 478,
+     "anchors": [
+      "add_earning_for_hourly_wages",
+      "get_salary_component_data"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "SalaryStructureAssignment.get_timesheet_config",
+     "start": 299,
+     "end": 315,
+     "anchors": [
+      "salary_slip_based_on_timesheet",
+      "get_timesheet_config"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_structure_component",
+     "start": 1300,
+     "end": 1306,
+     "anchors": [
+      "add_timesheet_earning_component",
+      "salary_slip_based_on_timesheet"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.set_net_pay",
+     "start": 986,
+     "end": 989,
+     "anchors": [
+      "base_hour_rate",
+      "exchange_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-332",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Tax Exemption Declaration \u00b7 company",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Tax Exemption Declaration"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Tax Exemption Declaration, the link field `company` is optional. It refers to `Company`. Fetch its value from `employee.company`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "EmployeeTaxExemptionDeclaration",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.json",
+     "symbol": "<module>",
+     "start": 63,
+     "end": 69,
+     "anchors": [
+      "company",
+      "fetch_from",
+      "employee"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-555",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Claim search benefit source",
+   "kind": "defaulting",
+   "applies_to": [
+    "Employee Benefit Claim"
+   ],
+   "trigger": "api:hrms.payroll.doctype.employee_benefit_claim.employee_benefit_claim.get_benefit_components",
+   "statement": "Look up one submitted Employee Benefit Application by employee and payroll period. Use its Employee Benefit Application Detail rows whenever found. If it is absent and applications are mandatory, return no choices. Otherwise use Employee Benefit Detail under the effective Salary Structure Assignment.",
+   "conditions": [
+    "The period and assignment resolved. Assignment fallback requires no submitted application and optional applications."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Payroll Settings `mandatory_benefit_application` defaults off and blocks fallback when enabled."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py",
+     "symbol": "get_benefit_components",
+     "start": 188,
+     "end": 204,
+     "anchors": [
+      "get_salary_structure_assignment",
+      "salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "get_benefits_details_parent",
+     "start": 2547,
+     "end": 2578,
+     "anchors": [
+      "mandatory_benefit_application",
+      "employee_benefit_application"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_settings/payroll_settings.json",
+     "symbol": "<module>",
+     "start": 196,
+     "end": 202,
+     "anchors": [
+      "mandatory_benefit_application",
+      "description"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-443",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Payroll Entry \u00b7 deduct tax for unsubmitted tax exemption proof",
+   "kind": "data-model",
+   "applies_to": [
+    "Payroll Entry"
+   ],
+   "trigger": "metadata",
+   "statement": "On Payroll Entry, the check field `deduct_tax_for_unsubmitted_tax_exemption_proof` is optional. Its default is `0`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "<module>",
+     "start": 41,
+     "end": 41,
+     "anchors": [
+      "PayrollEntry",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.json",
+     "symbol": "<module>",
+     "start": 144,
+     "end": 149,
+     "anchors": [
+      "deduct_tax_for_unsubmitted_tax_exemption_proof",
+      "Unsubmitted"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-308",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Employee Incentive \u00b7 department",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Incentive"
+   ],
+   "trigger": "metadata",
+   "statement": "On Employee Incentive, the link field `department` is optional. It refers to `Department`. Fetch its value from `employee.department`. It is read only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_incentive/employee_incentive.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "EmployeeIncentive",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/employee_incentive/employee_incentive.json",
+     "symbol": "<module>",
+     "start": 67,
+     "end": 74,
+     "anchors": [
+      "department",
+      "fetch_from",
+      "read_only"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-RUN-TAX-115",
+   "package": "H-PAY-RUN-TAX",
+   "title": "Require payable account type",
+   "kind": "validation",
+   "applies_to": [
+    "Payroll Entry"
+   ],
+   "trigger": "before_submit",
+   "statement": "Read the selected account type. Only Payable satisfies the payroll submission check.",
+   "conditions": [
+    "The account type differs from Payable."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refuse submission and link the account whose type needs correction."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.validate_payroll_payable_account",
+     "start": 116,
+     "end": 128,
+     "anchors": [
+      "validate_payroll_payable_account",
+      "payroll_payable_account_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+   "symbol": "get_salary_withholdings",
+   "start": 1956,
+   "end": 1986,
+   "rule_ids": [
+    "H-PAY-RUN-TAX-548",
+    "H-PAY-RUN-TAX-630"
+   ]
+  },
+  {
+   "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+   "symbol": "PayrollEntry.make_accrual_jv_entry",
+   "start": 584,
+   "end": 666,
+   "rule_ids": [
+    "H-PAY-RUN-TAX-133",
+    "H-PAY-RUN-TAX-135",
+    "H-PAY-RUN-TAX-137",
+    "H-PAY-RUN-TAX-138",
+    "H-PAY-RUN-TAX-139",
+    "H-PAY-RUN-TAX-140",
+    "H-PAY-RUN-TAX-141",
+    "H-PAY-RUN-TAX-145"
+   ]
+  },
+  {
+   "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+   "symbol": "PayrollEntry.make_journal_entry",
+   "start": 782,
+   "end": 827,
+   "rule_ids": [
+    "H-PAY-RUN-TAX-139",
+    "H-PAY-RUN-TAX-146",
+    "H-PAY-RUN-TAX-147",
+    "H-PAY-RUN-TAX-153",
+    "H-PAY-RUN-TAX-154",
+    "H-PAY-RUN-TAX-623",
+    "H-PAY-RUN-TAX-624",
+    "H-PAY-RUN-TAX-626"
+   ]
+  },
+  {
+   "path": "hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py",
+   "symbol": "EmployeeBenefitClaim.get_benefit_details",
+   "start": 96,
+   "end": 122,
+   "rule_ids": [
+    "H-PAY-RUN-TAX-018",
+    "H-PAY-RUN-TAX-023"
+   ]
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PINV-JE: rules 365 to 484"
+title: "E-ACC-PINV-JE: rules 391 to 510"
 description: "Rule catalogue for Purchase invoice, journal entry, revaluation and related, part 4 of 7."
 sidebar:
   hidden: true
@@ -9,446 +9,6 @@ pagefind: true
 
 
 Part 4 of 7 for [Purchase invoice, journal entry, revaluation and related](/kb/accounting/e-acc-pinv-je/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-pinv-je-365"></a>
-
-### E-ACC-PINV-JE-365 · Closed accounting periods
-
-`validation` · trigger `called-by:make_gl_entries` · applies to Purchase Invoice, Journal Entry · confidence high
-
-For creation and reversal use the first entry's voucher type, posting date and company. Find enabled accounting periods closing that type over inclusive dates. Allow only the first matching period's exemption role when a match exists. Creation also checks company disabled leaf accounts against all used accounts.
-
-**Conditions**
-
-- Allow only the first matching period's exemption role when a match exists.
-
-**Settings**
-
-- Accounting Period `exempted_role` permits posting inside the closure.
-
-**Refused when**
-
-- Disabled posting accounts are listed and refused.
-- Without the matching exempt role the closed period prevents creation or cancellation.
-
-**Evidence** [purchase_invoice.py L1055–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1055-L1061) `PurchaseInvoice.make_gl_entries`; [journal_entry.py L1265–1272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1265-L1272) `JournalEntry.make_gl_entries`; [general_ledger.py L47–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L47-L51) `make_gl_entries`; [general_ledger.py L141–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L141-L192) `<module>`; [general_ledger.py L768–768](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L768-L768) `make_reverse_gl_entries`
-
----
-
-<a id="e-acc-pinv-je-366"></a>
-
-### E-ACC-PINV-JE-366 · Normalize signed amounts
-
-`calculation` · trigger `called-by:make_gl_entries` · applies to Purchase Invoice, Journal Entry · confidence high
-
-For each base, account and transaction pair independently make equal negative sides both positive. Then move any negative debit to credit by subtraction and zero debit. Do the converse for remaining negative credit. With `post_net_value` and both sides nonzero retain only the excess on the larger side, clearing both on equality.
-
-**Conditions**
-
-- For each base, account and transaction pair independently make equal negative sides both positive.
-- Then move any negative debit to credit by subtraction and zero debit.
-- Do the converse for remaining negative credit.
-- With `post_net_value` and both sides nonzero retain only the excess on the larger side, clearing both on equality.
-
-**Steps**
-
-1. For each base, account and transaction pair independently make equal negative sides both positive.
-2. Then move any negative debit to credit by subtraction and zero debit.
-3. Do the converse for remaining negative credit.
-4. With `post_net_value` and both sides nonzero retain only the excess on the larger side, clearing both on equality.
-
-**Formula**
-
-Net debit = maximum of debit minus credit and zero, net credit = maximum of credit minus debit and zero when netting applies.
-
-**Evidence** [purchase_invoice.py L1055–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1055-L1061) `PurchaseInvoice.make_gl_entries`; [journal_entry.py L1265–1272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1265-L1272) `JournalEntry.make_gl_entries`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`
-
-**Tests cited** `TestJournalEntry.test_negative_debit_and_credit_with_same_account_head`, `TestJournalEntry.test_toggle_debit_credit_if_negative`, `TestPurchaseInvoice.test_purchase_invoice_return_common_party_je_has_no_negative_amounts`
-
----
-
-<a id="e-acc-pinv-je-367"></a>
-
-### E-ACC-PINV-JE-367 · Full ledger reversal
-
-`posting` · trigger `on_cancel` · applies to Purchase Invoice, Journal Entry · confidence high
-
-Lock active invoice rows by voucher or take the supplied journal map. With rows default an unspecified reversal date to today only in immutable mode. First reverse receivable and payable payment movements in both currencies including advances, forwarding the outstanding flag. Mutable processing delinks matching originals and changes matched advance events to Cancel, while immutable counterentries stay linked at the reversal date. Test closed periods on the first original date and freezing and closing on the reversal date or first original date. Then mark active originals cancelled only in mutable mode, by names when complete or by the first voucher otherwise.
-
-**Conditions**
-
-- Full cancellation has at least one ledger row.
-- The first matching enabled closed period for this company and type controls the inclusive original date test.
-- Freeze checks exclude advance adjustments.
-- Any opening row activates the opening check.
-
-**Steps**
-
-1. Reverse payment amounts as detailed in [E-ACC-PINV-JE-733](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-733) and perform the date and opening checks before cancelling originals.
-2. Copy each row without its name, swap debit and credit separately in base, account and transaction currencies, replace remarks with a cancellation reference and apply the reversal date when set.
-3. Mark copies cancelled only in mutable mode. Insert only rows with a nonzero base or account movement, always enabling general ledger outstanding updates.
-
-**Settings**
-
-- Accounts Settings `enable_immutable_ledger` defaults off.
-
-**Refused when**
-
-- An applicable closed period blocks cancellation without its first matching exemption role.
-- On or before the company freeze date an unauthorized user or Administrator is refused outside advance adjustments.
-- Any submitted company closing voucher prevents opening reversal.
-- A date through the latest submitted company period end is closed.
-
-**Porting notes**
-
-- The invoice path depends on row locks and voucher-level transaction boundaries.
-
-**Ledger effects**
-
-| Ledger | Debit | Credit | Amount | On reversal |
-|---|---|---|---|---|
-| general | Prior credit | Prior debit | Swapped amounts in each currency | Immutable mode leaves originals active |
-| payment | Prior credit side | Prior debit side | Original map passed with cancellation requested | Payment ledger cancellation precedes general reversal |
-
-**Evidence** [purchase_invoice.py L1063–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1063-L1065) `PurchaseInvoice.make_gl_entries`; [journal_entry.py L1265–1272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1265-L1272) `JournalEntry.make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L728–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L776) `make_reverse_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [general_ledger.py L160–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L191) `validate_accounting_period`; [general_ledger.py L849–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L899) `check_freezing_date`; [general_ledger.py L902–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L902-L911) `set_as_cancel`; [utils.py L2163–2256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2163-L2256) `get_payment_ledger_entries`; [utils.py L2260–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2260-L2316) `<module>`; [utils.py L2424–2468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2424-L2468) `delink_original_entry`; [utils.py L2944–2945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2944-L2945) `is_immutable_ledger_enabled`; [accounts_settings.json L485–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L485-L490) `<module>`
-
-**Tests cited** `TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date`, `TestJournalEntry.test_multi_currency`
-
-**Audit** round 1: incomplete
-
----
-
-<a id="e-acc-pinv-je-368"></a>
-
-### E-ACC-PINV-JE-368 · Frozen reversal date
-
-`permission` · trigger `on_cancel` · applies to Purchase Invoice, Journal Entry · confidence high
-
-Unless advance adjustment, compare effective reversal date or original posting date against company freeze date. On or before the cutoff require the authorized role and exclude Administrator even with that role. Later dates and companies without freeze pass.
-
-**Conditions**
-
-- Unless advance adjustment, compare effective reversal date or original posting date against company freeze date.
-- On or before the cutoff require the authorized role and exclude Administrator even with that role.
-- Later dates and companies without freeze pass.
-
-**Settings**
-
-- Company `accounts_frozen_till_date` and `role_allowed_for_frozen_entries` govern frozen postings.
-
-**Refused when**
-
-- An unauthorized frozen-date posting reports the cutoff.
-
-**Edge cases**
-
-- Administrator cannot use the role exception on or before the cutoff.
-
-**Evidence** [purchase_invoice.py L1063–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1063-L1065) `PurchaseInvoice.make_gl_entries`; [journal_entry.py L1265–1272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1265-L1272) `JournalEntry.make_gl_entries`; [general_ledger.py L770–775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L770-L775) `make_reverse_gl_entries`; [general_ledger.py L849–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L870) `check_freezing_date`
-
-**Tests cited** `TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date`
-
----
-
-<a id="e-acc-pinv-je-369"></a>
-
-### E-ACC-PINV-JE-369 · Advance Taxes and Charges record identity
-
-`data-model` · trigger `metadata` · applies to Advance Taxes and Charges · confidence high
-
-Advance Taxes and Charges is a child table without independent permission rows. No explicit naming pattern is defined here.
-
-**Conditions**
-
-- Advance Taxes and Charges is a child table without independent permission rows.
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L1-L8) `<module>`; [advance_taxes_and_charges.json L218–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L218-L232) `<module>`
-
----
-
-<a id="e-acc-pinv-je-370"></a>
-
-### E-ACC-PINV-JE-370 · Advance Taxes and Charges · charge type
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `charge_type` (Select, choices blank, Actual, On Paid Amount, On Previous Row Amount, On Previous Row Total, required).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L35–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L35-L45) `<module>`
-
----
-
-<a id="e-acc-pinv-je-371"></a>
-
-### E-ACC-PINV-JE-371 · Advance Taxes and Charges · row id
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `row_id` (Data). Display this field when `charge_type` uses the previous row amount or previous row total.
-
-**Conditions**
-
-- Display this field when `charge_type` uses the previous row amount or previous row total.
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L46–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L46-L53) `<module>`
-
----
-
-<a id="e-acc-pinv-je-372"></a>
-
-### E-ACC-PINV-JE-372 · Advance Taxes and Charges · cost center
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `cost_center` (Link, target Cost Center, default from Company).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L86–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L86-L94) `<module>`
-
----
-
-<a id="e-acc-pinv-je-373"></a>
-
-### E-ACC-PINV-JE-373 · Advance Taxes and Charges · add deduct tax
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `add_deduct_tax` (Select, choices Add, Deduct, required).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L162–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L162-L168) `<module>`
-
----
-
-<a id="e-acc-pinv-je-374"></a>
-
-### E-ACC-PINV-JE-374 · Advance Taxes and Charges · included in paid amount
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `included_in_paid_amount` (Check, default 0).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L169–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L169-L174) `<module>`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-375"></a>
-
-### E-ACC-PINV-JE-375 · Advance Taxes and Charges · currency
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `currency` (Link, target Currency, read-only, fetched from `account_head`.`account_currency`).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L175–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L175-L182) `<module>`
-
----
-
-<a id="e-acc-pinv-je-376"></a>
-
-### E-ACC-PINV-JE-376 · Advance Taxes and Charges · set by item tax template
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `set_by_item_tax_template` (Check, read-only, hidden, default 0).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L201–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L201-L210) `<module>`
-
----
-
-<a id="e-acc-pinv-je-377"></a>
-
-### E-ACC-PINV-JE-377 · Advance Taxes and Charges · is tax withholding account
-
-`data-model` · trigger `client` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges form defines `is_tax_withholding_account` (Check, read-only, default 0).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L211–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L211-L217) `<module>`
-
----
-
-<a id="e-acc-pinv-je-378"></a>
-
-### E-ACC-PINV-JE-378 · Advance Taxes and Charges · account head fields
-
-`data-model` · trigger `metadata` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges schema specifies these fields and their constraints. It includes `account_head` (Link, target Account, required), `description` (Small Text, required), `project` (Link, target Project, allowed on submitted records), `rate` (Float), `tax_amount` (Currency, currency from currency), `total` (Currency, currency from currency, read-only).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L54–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L54-L139) `<module>`
-
----
-
-<a id="e-acc-pinv-je-379"></a>
-
-### E-ACC-PINV-JE-379 · Advance Taxes and Charges · base tax amount fields
-
-`data-model` · trigger `metadata` · applies to Advance Taxes and Charges · confidence high
-
-The Advance Taxes and Charges schema specifies these fields and their constraints. It includes `base_tax_amount` (Currency, currency from company `default_currency`, read-only), `base_total` (Currency, currency from company `default_currency`, read-only), `net_amount` (Currency, currency from currency, read-only), `base_net_amount` (Currency, currency from company `default_currency`, read-only).
-
-**Evidence** [advance_taxes_and_charges.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.py#L9-L9) `<module>`; [advance_taxes_and_charges.json L144–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json#L144-L200) `<module>`
-
----
-
-<a id="e-acc-pinv-je-380"></a>
-
-### E-ACC-PINV-JE-380 · Discounted Invoice record identity
-
-`data-model` · trigger `metadata` · applies to Discounted Invoice · confidence high
-
-Discounted Invoice is a child table without independent permission rows. No explicit naming pattern is defined here. Metadata enables change tracking, quick entry.
-
-**Conditions**
-
-- Discounted Invoice is a child table without independent permission rows.
-
-**Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L1-L7) `<module>`; [discounted_invoice.json L63–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L63-L77) `<module>`
-
----
-
-<a id="e-acc-pinv-je-381"></a>
-
-### E-ACC-PINV-JE-381 · Discounted Invoice · customer
-
-`data-model` · trigger `client` · applies to Discounted Invoice · confidence high
-
-The Discounted Invoice form defines `customer` (Link, target Customer, read-only, fetched from `sales_invoice`.customer).
-
-**Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L25–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L25-L33) `<module>`
-
----
-
-<a id="e-acc-pinv-je-382"></a>
-
-### E-ACC-PINV-JE-382 · Discounted Invoice · posting date
-
-`data-model` · trigger `client` · applies to Discounted Invoice · confidence high
-
-The Discounted Invoice form defines `posting_date` (Date, read-only, fetched from `sales_invoice`.`posting_date`).
-
-**Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L34–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L34-L41) `<module>`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-383"></a>
-
-### E-ACC-PINV-JE-383 · Discounted Invoice · outstanding amount
-
-`data-model` · trigger `client` · applies to Discounted Invoice · confidence high
-
-The Discounted Invoice form defines `outstanding_amount` (Currency, currency from company `default_currency`, fetched from `sales_invoice`.`outstanding_amount` only when empty).
-
-**Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L42–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L42-L50) `<module>`
-
----
-
-<a id="e-acc-pinv-je-384"></a>
-
-### E-ACC-PINV-JE-384 · Discounted Invoice · debit to
-
-`data-model` · trigger `client` · applies to Discounted Invoice · confidence high
-
-The Discounted Invoice form defines `debit_to` (Link, target Account, read-only, fetched from `sales_invoice`.`debit_to`).
-
-**Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L55–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L55-L62) `<module>`
-
----
-
-<a id="e-acc-pinv-je-385"></a>
-
-### E-ACC-PINV-JE-385 · Discounted Invoice · sales invoice fields
-
-`data-model` · trigger `metadata` · applies to Discounted Invoice · confidence high
-
-The Discounted Invoice schema specifies these fields and their constraints. It includes `sales_invoice` (Link, target Sales Invoice, required).
-
-**Evidence** [discounted_invoice.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.py#L9-L9) `<module>`; [discounted_invoice.json L16–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json#L16-L24) `<module>`
-
----
-
-<a id="e-acc-pinv-je-386"></a>
-
-### E-ACC-PINV-JE-386 · Exchange Rate Revaluation record identity
-
-`data-model` · trigger `metadata` · applies to Exchange Rate Revaluation · confidence high
-
-Exchange Rate Revaluation is a submittable transaction. Assign names with the series ACC-ERR-.YYYY.-.#####. Metadata enables imports, change tracking. The form grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write at the default permission level to System Manager, Accounts Manager, Accounts User.
-
-**Conditions**
-
-- Assign names with the series ACC-ERR-.YYYY.-.#####.
-
-**Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L1–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L1-L11) `<module>`; [exchange_rate_revaluation.json L111–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L111-L172) `<module>`; [exchange_rate_revaluation.json L121–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L121-L172) `<module>`
-
----
-
-<a id="e-acc-pinv-je-387"></a>
-
-### E-ACC-PINV-JE-387 · Exchange Rate Revaluation access for System Manager, Accounts Manager, Accounts User
-
-`permission` · trigger `metadata` · applies to Exchange Rate Revaluation · confidence high
-
-The Exchange Rate Revaluation permission table grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write at the default permission level to System Manager, Accounts Manager, Accounts User.
-
-**Conditions**
-
-- The applicable role is System Manager or Accounts Manager or Accounts User.
-
-**Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L121–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L121-L172) `<module>`
-
----
-
-<a id="e-acc-pinv-je-388"></a>
-
-### E-ACC-PINV-JE-388 · Exchange Rate Revaluation · posting date
-
-`data-model` · trigger `client` · applies to Exchange Rate Revaluation · confidence high
-
-The Exchange Rate Revaluation form defines `posting_date` (Date, required, default Today).
-
-**Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L27–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L27-L34) `<module>`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-389"></a>
-
-### E-ACC-PINV-JE-389 · Exchange Rate Revaluation · rounding loss allowance
-
-`data-model` · trigger `client` · applies to Exchange Rate Revaluation · confidence high
-
-The Exchange Rate Revaluation form defines `rounding_loss_allowance` (Float, precision 9, default 0.05). The server accepts values from zero inclusive to one exclusive. Round each currency balance before comparing its magnitude to this allowance. Clear each side at or below the threshold and flag the account if either side is then zero.
-
-**Conditions**
-
-- The threshold applies independently to each rounded balance.
-
-**Refused when**
-
-- An allowance below zero or at least one must be brought into range.
-
-**Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L103–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L103-L110) `<module>`; [exchange_rate_revaluation.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L46-L48) `ExchangeRateRevaluation.validate_rounding_loss_allowance`; [exchange_rate_revaluation.py L257–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L257-L270) `ExchangeRateRevaluation.get_account_balance_from_gle`
-
-**Audit** round 1: incomplete
-
----
-
-<a id="e-acc-pinv-je-390"></a>
-
-### E-ACC-PINV-JE-390 · Exchange Rate Revaluation · company fields
-
-`data-model` · trigger `metadata` · applies to Exchange Rate Revaluation · confidence high
-
-The Exchange Rate Revaluation schema specifies these fields and their constraints. It includes `company` (Link, target Company, required), `get_entries` (Button), `accounts` (Table, target Exchange Rate Revaluation Account, required, excluded from copying), `amended_from` (Link, target Exchange Rate Revaluation, read-only, excluded from copying), `gain_loss_unbooked` (Currency, currency from company `default_currency`, read-only), `gain_loss_booked` (Currency, currency from company `default_currency`, read-only).
-
-**Evidence** [exchange_rate_revaluation.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L19-L19) `<module>`; [exchange_rate_revaluation.json L39–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json#L39-L91) `<module>`
-
----
 
 <a id="e-acc-pinv-je-391"></a>
 
@@ -1793,5 +1353,392 @@ The Purchase Invoice form defines `supplier_name` (Data, read-only, fetched from
 The Purchase Invoice form defines `tax_id` (Read Only, read-only, fetched from supplier.`tax_id`).
 
 **Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L252–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L252-L259) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-485"></a>
+
+### E-ACC-PINV-JE-485 · Purchase Invoice · is paid
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `is_paid` (Check, default 0).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L269–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L269-L275) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-486"></a>
+
+### E-ACC-PINV-JE-486 · Purchase Invoice · is return
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `is_return` (Check, excluded from copying, default 0).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L276–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L276-L283) `<module>`
+
+**Audit** round 1: faithful
+
+---
+
+<a id="e-acc-pinv-je-487"></a>
+
+### E-ACC-PINV-JE-487 · Purchase Invoice · apply tds
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `apply_tds` (Check, default 0).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L284–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L284-L290) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-488"></a>
+
+### E-ACC-PINV-JE-488 · Purchase Invoice · posting date
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `posting_date` (Date, required, default Today).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L313–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L313-L325) `<module>`
+
+**Audit** round 1: faithful
+
+---
+
+<a id="e-acc-pinv-je-489"></a>
+
+### E-ACC-PINV-JE-489 · Purchase Invoice · posting time
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `posting_time` (Time, excluded from copying, default Now).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L326–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L326-L335) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-490"></a>
+
+### E-ACC-PINV-JE-490 · Purchase Invoice · set posting time
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `set_posting_time` (Check, default 0). Display this field when docstatus is 0.
+
+**Conditions**
+
+- Display this field when docstatus is 0.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L336–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L336-L344) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-491"></a>
+
+### E-ACC-PINV-JE-491 · Purchase Invoice · sb 14
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `sb_14` (Section Break). Display this section when `on_hold` is set. Apply the collapse condition to this section when `on_hold` is set.
+
+**Conditions**
+
+- Display this section when `on_hold` is set.
+- Apply the collapse condition to this section when `on_hold` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L357–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L357-L364) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-492"></a>
+
+### E-ACC-PINV-JE-492 · Purchase Invoice · on hold
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `on_hold` (Check, default 0).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L365–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L365-L370) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-493"></a>
+
+### E-ACC-PINV-JE-493 · Purchase Invoice · release date
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `release_date` (Date). Display this field when `on_hold` is set.
+
+**Conditions**
+
+- Display this field when `on_hold` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L371–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L371-L378) `<module>`
+
+**Audit** round 1: faithful
+
+---
+
+<a id="e-acc-pinv-je-494"></a>
+
+### E-ACC-PINV-JE-494 · Purchase Invoice · hold comment
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `hold_comment` (Small Text). Display this field when `on_hold` is set.
+
+**Conditions**
+
+- Display this field when `on_hold` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L383–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L383-L388) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-495"></a>
+
+### E-ACC-PINV-JE-495 · Purchase Invoice · supplier invoice details
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `supplier_invoice_details` (Section Break). Apply the collapse condition to this section when `posting_date` is set.
+
+**Conditions**
+
+- Apply the collapse condition to this section when `posting_date` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L389–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L389-L395) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-496"></a>
+
+### E-ACC-PINV-JE-496 · Purchase Invoice · return against
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `return_against` (Link, target Purchase Invoice, read-only, excluded from copying). Display this field when `return_against` is set.
+
+**Conditions**
+
+- Display this field when `return_against` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L423–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L423-L433) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-497"></a>
+
+### E-ACC-PINV-JE-497 · Purchase Invoice · update billed amount in purchase order
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `update_billed_amount_in_purchase_order` (Check, default 0). Display this field when `is_return` is set.
+
+**Conditions**
+
+- Display this field when `is_return` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L434–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L434-L440) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-498"></a>
+
+### E-ACC-PINV-JE-498 · Purchase Invoice · update billed amount in purchase receipt
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `update_billed_amount_in_purchase_receipt` (Check, default 1). Display this field when `is_return` is set.
+
+**Conditions**
+
+- Display this field when `is_return` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L441–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L441-L447) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-499"></a>
+
+### E-ACC-PINV-JE-499 · Purchase Invoice · currency and price list
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `currency_and_price_list` (Section Break). Apply the collapse condition to this section when currency is set and differs from the company currency.
+
+**Conditions**
+
+- Apply the collapse condition to this section when currency is set and differs from the company currency.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L512–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L512-L519) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-500"></a>
+
+### E-ACC-PINV-JE-500 · Purchase Invoice · currency
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `currency` (Link, target Currency). Lock this field when `inter_company_invoice_reference` is set.
+
+**Conditions**
+
+- Lock this field when `inter_company_invoice_reference` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L520–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L520-L529) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-501"></a>
+
+### E-ACC-PINV-JE-501 · Purchase Invoice · ignore pricing rule
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `ignore_pricing_rule` (Check, default 0). This control uses permission level 1, for which Accounts Manager has read and write access.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L565–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L565-L572) `<module>`; [purchase_invoice.json L1724–1795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L1724-L1795) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-502"></a>
+
+### E-ACC-PINV-JE-502 · Purchase Invoice · set warehouse
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `set_warehouse` (Link, target Warehouse). Display this field when `update_stock` is set.
+
+**Conditions**
+
+- Display this field when `update_stock` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L579–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L579-L586) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-503"></a>
+
+### E-ACC-PINV-JE-503 · Purchase Invoice · rejected warehouse
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `rejected_warehouse` (Link, target Warehouse, excluded from copying, ignores user permissions). Display this field when `update_stock` is set.
+
+**Conditions**
+
+- Display this field when `update_stock` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L587–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L587-L596) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-504"></a>
+
+### E-ACC-PINV-JE-504 · Purchase Invoice · is subcontracted
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `is_subcontracted` (Check, read-only, default 0).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L601–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L601-L608) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-505"></a>
+
+### E-ACC-PINV-JE-505 · Purchase Invoice · update stock
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `update_stock` (Check, default 0). Display this field when no item has `pr_detail`.
+
+**Conditions**
+
+- Display this field when no item has `pr_detail`.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L616-L625) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-506"></a>
+
+### E-ACC-PINV-JE-506 · Purchase Invoice · raw materials supplied
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `raw_materials_supplied` (Section Break). Apply the collapse condition to this section when `supplied_items` is set.
+
+**Conditions**
+
+- Apply the collapse condition to this section when `supplied_items` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L655–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L655-L661) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-507"></a>
+
+### E-ACC-PINV-JE-507 · Purchase Invoice · supplied items
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `supplied_items` (Table, target Purchase Receipt Item Supplied, excluded from copying). Display this field when `update_stock` is set.
+
+**Conditions**
+
+- Display this field when `update_stock` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L662–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L662-L669) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-508"></a>
+
+### E-ACC-PINV-JE-508 · Purchase Invoice · total net weight
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `total_net_weight` (Float, read-only). Display this field when `total_net_weight` is set.
+
+**Conditions**
+
+- Display this field when `total_net_weight` is set.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L719–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L719-L726) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-509"></a>
+
+### E-ACC-PINV-JE-509 · Purchase Invoice · apply discount on
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `apply_discount_on` (Select, choices blank, Grand Total, Net Total, default Grand Total).
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L864–871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L864-L871) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-510"></a>
+
+### E-ACC-PINV-JE-510 · Purchase Invoice · base rounding adjustment
+
+`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
+
+The Purchase Invoice form defines `base_rounding_adjustment` (Currency, currency from company `default_currency`, read-only, excluded from copying). Display this field when `disable_rounded_total` is unset.
+
+**Conditions**
+
+- Display this field when `disable_rounded_total` is unset.
+
+**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L907–916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L907-L916) `<module>`
 
 ---

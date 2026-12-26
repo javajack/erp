@@ -16,7 +16,7 @@ Part 3 of 6 for [Expense claims, advances, full and final settlement and employe
 
 `integration` · trigger `on_submit` · applies to Full and Final Statement · confidence medium
 
-Only with lending installed collect every Loan receivable reference including blanks. For each load the loan and one submitted schedule and recalculate normal repayment amounts on transaction date and pending principal for every schedule line. For each unaccrued line attempt a Regular accrual with applicant, loan and interest accounts, calculated pending principal and penalty, schedule principal, interest and name, pending principal as total pending interest and transaction date for posting and due date. Mark accrued only after the call returns.
+On submission of a statement, and only when the lending application is installed, the reference of every receivable row with component Loan is collected, blank references included. For each, the loan and its submitted Loan Repayment Schedule are loaded; a missing schedule stops the submission. For every schedule line the normal repayment amounts on the statement's transaction date and the pending principal are recalculated. For each line not yet accrued, the code passes one bundle of values to the lending accrual function and, after it returns, marks the line accrued. The accrual function in the pinned lending code requires several separate arguments, so this call fails on the first unaccrued line.
 
 **Conditions**
 
@@ -27,21 +27,23 @@ Only with lending installed collect every Loan receivable reference including bl
 
 **Steps**
 
-1. Only with lending installed collect every Loan receivable reference including blanks.
-2. For each load the loan and one submitted schedule and recalculate normal repayment amounts on transaction date and pending principal for every schedule line.
-3. For each unaccrued line attempt a Regular accrual with applicant, loan and interest accounts, calculated pending principal and penalty, schedule principal, interest and name, pending principal as total pending interest and transaction date for posting and due date.
-4. Mark accrued only after the call returns.
+1. Collect Loan rows.
+2. Load loan and submitted schedule.
+3. Per schedule line recalculate amounts and pending principal.
+4. For an unaccrued line call the accrual function with loan, applicant type and applicant, interest income and loan accounts, calculated pending principal and penalty, line principal, interest and name, pending principal as total pending interest, the transaction date as posting and due date and accrual type Regular.
+5. Mark the line accrued.
 
 **Refused when**
 
-- Loan amount calculation requires loan read permission.
-- For an unaccrued line the single argument does not satisfy the pinned accrual function signature and argument binding fails.
+- The user lacks read permission on the loan when amounts are calculated.
+- No submitted repayment schedule exists for a collected loan.
+- The accrual call cannot bind its arguments for an unaccrued line, which aborts the submission.
 
 **Open questions**
 
 - Which Lending version supports this single-object call?
 
-**Evidence** [full_and_final_statement.py L31–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L31-L32) `FullandFinalStatement.on_submit`; [full_and_final_statement_loan_utils.py L15–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement_loan_utils.py#L15-L61) `process_loan_accrual`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `<module>`; [loan_repayment.py L3232–3244](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L3232-L3244) `calculate_amounts`; [loan_interest_accrual.py L545–562](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_interest_accrual/loan_interest_accrual.py#L545-L562) `make_loan_interest_accrual_entry`
+**Evidence** [full_and_final_statement.py L31–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L31-L32) `FullandFinalStatement.on_submit`; [full_and_final_statement_loan_utils.py L15–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement_loan_utils.py#L15-L61) `process_loan_accrual`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `<module>`; [loan_repayment.py L3232–3244](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L3232-L3244) `calculate_amounts`; [loan_interest_accrual.py L545–562](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_interest_accrual/loan_interest_accrual.py#L545-L562) `make_loan_interest_accrual_entry`; [document.py L539–550](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L539-L550) `Document.load_from_db`
 
 ---
 
@@ -121,24 +123,22 @@ With lending and a nonempty submitted schedule after processing its rows insert 
 
 `state` · trigger `on_cancel` · applies to Full and Final Statement · confidence high
 
-Ignore general ledger links. Only when lending is installed collect Loan component references, look up one submitted Loan Repayment against each loan on the statement transaction date and cancel it if obtained. Cancel all submitted Loan Interest Accruals for that loan on that date. No statement reference filter or explicit accrued flag reset appears.
+Cancelling a statement excludes GL Entry from the linked-document check. Then, only when lending is installed, for each Loan receivable reference the code loads one submitted Loan Repayment of that loan dated on the statement's transaction date and cancels it, and cancels all submitted Loan Interest Accruals of the loan on that date. Because the repayment is loaded by filter, not tested for existence, cancellation of the statement fails when no such repayment exists. The records are matched by loan and date only, and the accrued flag on schedule lines is not reset.
 
 **Conditions**
 
-- Only when lending is installed collect Loan component references, look up one submitted Loan Repayment against each loan on the statement transaction date and cancel it if obtained.
+- The lending application is installed for the loan records.
 
-**Steps**
+**Refused when**
 
-1. Ignore general ledger links.
-2. Only when lending is installed collect Loan component references, look up one submitted Loan Repayment against each loan on the statement transaction date and cancel it if obtained.
-3. Cancel all submitted Loan Interest Accruals for that loan on that date.
-4. No statement reference filter or explicit accrued flag reset appears.
+- No submitted Loan Repayment matches the loan and transaction date: the lookup reports the record as not found and the cancellation is aborted.
 
 **Edge cases**
 
-- No statement reference filter or explicit accrued flag reset appears.
+- A repayment or accrual made outside the statement on the same date can be the one cancelled.
+- A blank Loan placeholder row is also processed.
 
-**Evidence** [full_and_final_statement.py L34–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L34-L36) `FullandFinalStatement.on_cancel`; [full_and_final_statement_loan_utils.py L79–101](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement_loan_utils.py#L79-L101) `cancel_loan_repayment`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `<module>`
+**Evidence** [full_and_final_statement.py L34–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement.py#L34-L36) `FullandFinalStatement.on_cancel`; [full_and_final_statement_loan_utils.py L79–101](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/full_and_final_statement/full_and_final_statement_loan_utils.py#L79-L101) `cancel_loan_repayment`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `<module>`; [document.py L539–550](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L539-L550) `Document.load_from_db`
 
 ---
 
@@ -191,6 +191,10 @@ Payable amount changes sum each amount rounded at row precision and round the su
 2. Other amount changes, asset cost edits and recovery total changes recompute receivables.
 3. Sum rounded Recover Cost costs and rounded receivable amounts separately.
 4. Write rounded recovery and use the two sums before header rounding for receivable total.
+
+**Edge cases**
+
+- Changing an asset row `action` has no handler of its own here, and neither does removing a row, so these totals are not recomputed by those edits alone.
 
 **Formula**
 
@@ -253,22 +257,13 @@ Compare numeric odometer and prior reading. Equality passes and absent values co
 
 `state` · trigger `on_submit` · applies to Vehicle Log · confidence high
 
-On submission write odometer to the Vehicle identified by license plate. On cancellation only for positive distance subtract that distance from the integer value of the vehicle’s current stored reading. Otherwise leave it alone.
-
-**Conditions**
-
-- On cancellation only for positive distance subtract that distance from the integer value of the vehicle’s current stored reading.
-- Otherwise leave it alone.
-
-**Steps**
-
-1. On submission write odometer to the Vehicle identified by license plate.
-2. On cancellation only for positive distance subtract that distance from the integer value of the vehicle’s current stored reading.
-3. Otherwise leave it alone.
+Submitting a Vehicle Log writes its odometer reading to `last_odometer` of the Vehicle identified by the license plate, without comparing it with the vehicle's current value. Cancelling computes the distance as the log's odometer minus its own `last_odometer`; only when that is above zero, the vehicle's current reading, converted to an integer, is reduced by the distance and saved. Otherwise the vehicle is left unchanged.
 
 **Edge cases**
 
-- Otherwise leave it alone.
+- Submitting a stale draft can move the vehicle reading backwards.
+- Cancelling an older log after later logs subtracts only that log's distance from the latest reading.
+- Both writes go directly to the database and run no Vehicle validation.
 
 **Formula**
 
@@ -286,29 +281,27 @@ Distance = odometer − `last_odometer`.
 
 `calculation` · trigger `api:hrms.hr.doctype.vehicle_log.vehicle_log.make_expense_claim` · applies to Vehicle Log · confidence high
 
-Require log read rights and no linked claim of any status. Add all numeric service expenses to numeric fuel price times quantity without explicit rounding. Reject zero but allow negative nonzero totals here. Return an unsaved claim dictionary with employee, log link, identifying remark and one expense dated from the log with a translated vehicle expense description and calculated amount.
+Drafting a claim from a Vehicle Log requires read permission on the log and refuses when any Expense Claim in any state is already linked to it. The amount is the sum of the service `expense_amount` values plus `price` times `fuel_qty`, without explicit rounding; a total of zero is refused, a negative total is allowed here. The unsaved claim returned carries the employee, the `vehicle_log` link, a remark naming the log and one expense row with the log date, a fixed description and the amount. The method does not test whether the log is draft, submitted or cancelled and does not check the right to create an Expense Claim. It sets no expense type on the row and no company or currency on the claim, so the user has to complete them.
 
 **Conditions**
 
-- Add all numeric service expenses to numeric fuel price times quantity without explicit rounding.
+- The caller can read the Vehicle Log.
 
 **Steps**
 
-1. Require log read rights and no linked claim of any status.
-2. Add all numeric service expenses to numeric fuel price times quantity without explicit rounding.
-3. Reject zero but allow negative nonzero totals here.
-4. Return an unsaved claim dictionary with employee, log link, identifying remark and one expense dated from the log with a translated vehicle expense description and calculated amount.
+1. Check read permission and that no claim is linked.
+2. Compute the total and refuse zero.
+3. Return the unsaved claim.
 
 **Refused when**
 
-- Deny an unreadable log.
-- For an existing linked claim identify the duplicate.
-- When the total is zero report absent expenses.
+- Refused without read permission on the log.
+- A claim already linked to the log in any state is refused as already existing.
+- A total of zero is refused because no expense was added.
 
 **Edge cases**
 
-- Require log read rights and no linked claim of any status.
-- Reject zero but allow negative nonzero totals here.
+- A negative total is accepted.
 
 **Porting notes**
 
@@ -318,7 +311,7 @@ Require log read rights and no linked claim of any status. Add all numeric servi
 
 Claim = sum of service `expense_amount` + price × `fuel_qty`.
 
-**Evidence** [vehicle_log.py L46–69](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L46-L69) `make_expense_claim`
+**Evidence** [vehicle_log.py L46–69](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L46-L69) `make_expense_claim`; [vehicle_log.py L47–69](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L47-L69) `make_expense_claim`
 
 **Tests cited** `TestVehicleLog.test_vehicle_log_fuel_expense`, `TestVehicleLog.test_vehicle_log_with_service_expenses`
 
@@ -385,7 +378,7 @@ Require log access and load each linked draft in creation order. Return name and
 
 `state` · trigger `before_cancel` · applies to Vehicle Log · confidence high
 
-Before cancellation process every linked draft oldest first. If any expense has a different description remove every matching translated vehicle row, clear the log link and save the remainder. Otherwise delete the entire claim. Submitted claims are outside this cleanup.
+Before a Vehicle Log is cancelled, each draft Expense Claim linked to it is processed, oldest first. If the claim has any expense row whose description differs from the translated vehicle expense description, every matching vehicle row is removed, the log link is cleared and the claim is saved; otherwise the claim is deleted. Save and delete use the cancelling user's own permissions and the claim's normal validations, so a refusal there aborts the cancellation. Submitted claims are not cleaned up; after the cancel handlers run, the framework refuses to cancel a log that a submitted document still links to.
 
 **Conditions**
 
@@ -393,12 +386,10 @@ Before cancellation process every linked draft oldest first. If any expense has 
 - If any expense has a different description remove every matching translated vehicle row, clear the log link and save the remainder.
 - Otherwise delete the entire claim.
 
-**Steps**
+**Refused when**
 
-1. Before cancellation process every linked draft oldest first.
-2. If any expense has a different description remove every matching translated vehicle row, clear the log link and save the remainder.
-3. Otherwise delete the entire claim.
-4. Submitted claims are outside this cleanup.
+- The user may not save or delete a linked draft claim, or the reduced claim fails its validation.
+- A submitted document still links to the log: cancellation is refused and the linking document is named.
 
 **Edge cases**
 
@@ -408,7 +399,7 @@ Before cancellation process every linked draft oldest first. If any expense has 
 
 - Changing language or editing descriptions can change the decision.
 
-**Evidence** [vehicle_log.py L23–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L23-L35) `VehicleLog.before_cancel`; [vehicle_log.py L92–98](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L92-L98) `_get_draft_expense_claims`; [vehicle_log.py L108–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L108-L110) `_has_non_vehicle_log_expenses`
+**Evidence** [vehicle_log.py L23–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L23-L35) `VehicleLog.before_cancel`; [vehicle_log.py L92–98](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L92-L98) `_get_draft_expense_claims`; [vehicle_log.py L108–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/vehicle_log/vehicle_log.py#L108-L110) `_has_non_vehicle_log_expenses`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [delete_doc.py L414–421](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L414-L421) `check_if_doc_is_linked`
 
 **Tests cited** `TestVehicleLog.test_cancel_vehicle_log_unlinks_draft_expense_claim`, `TestVehicleLog.test_cancel_vehicle_log_deletes_claim_with_only_vehicle_log_expenses`, `TestVehicleLog.test_cancel_vehicle_log_removes_only_vehicle_log_rows_from_mixed_claim`, `TestVehicleLog.test_cancel_vehicle_log_with_submitted_expense_claim_uses_linked_doc_cancellation`
 
@@ -450,26 +441,23 @@ Offer Active employees and enable claim creation only for submitted logs, openin
 
 ### H-CLAIMS-LIFECYCLE-255 · Run country initialization
 
-`automation` · trigger `on_update` · applies to Company · confidence high
+`automation` · trigger `on_update of Company when the request flag country_change is set; also the post-install patch for each distinct company country` · applies to Company · confidence high
 
-Only when `country_change` is set run the normalized country’s regional setup then create salary components. Ignore import failures during setup. Other setup errors are logged and block further initialization.
+When a Company is updated with the request flag `country_change` set, the regional setup for its country and then the salary components are created. ERPNext sets the flag when an existing company's country changes, or when a company that has no accounts yet is updated while chart creation is not suppressed. The regional setup is located by the normalized country name; a country with no regional module (import failure) is skipped silently. Any other setup error is logged and stops the save.
 
 **Conditions**
 
-- Only when `country_change` is set run the normalized country’s regional setup then create salary components.
-- Ignore import failures during setup.
-
-**Steps**
-
-1. Only when `country_change` is set run the normalized country’s regional setup then create salary components.
-2. Ignore import failures during setup.
-3. Other setup errors are logged and block further initialization.
+- The `country_change` flag is set (not required for the post-install patch).
 
 **Refused when**
 
 - On other exceptions identify country and underlying setup failure.
 
-**Evidence** [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`; [company.py L41–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L41-L51) `run_regional_setup`; [hooks.py L182–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L182-L189) `<module>`
+**Edge cases**
+
+- Salary components are still created for a country with no regional module.
+
+**Evidence** [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`; [company.py L41–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L41-L51) `run_regional_setup`; [hooks.py L182–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L182-L189) `<module>`; [company.py L699–703](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L699-L703) `Company.check_country_change`; [company.py L441–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L441-L443) `Company.on_update`; [create_country_fixtures.py L6–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/patches/post_install/create_country_fixtures.py#L6-L9) `execute`
 
 ---
 
@@ -503,19 +491,13 @@ Before uninstall invoke regional uninstall once per distinct company country. Ig
 
 ### H-CLAIMS-LIFECYCLE-257 · Extract regional failure
 
-`integration` · trigger `called-by:run_regional_setup` · applies to Company · confidence high
+`integration` · trigger `called-by:run_regional_setup and delete_company_fixtures` · applies to Company · confidence high
 
-Pop the last framework message if present, otherwise use exception text. Decode strings as JSON to get message or read that key from a mapping. On extraction failure retain the raw log item.
+To describe a regional setup or removal failure, the last message queued by the framework is removed from the queue and used; if the queue is empty the exception text is used. A string is parsed as JSON and its message entry is taken; a mapping has its message entry read directly. If extraction raises an error, for example plain exception text that is not JSON, the raw item is returned. Parsed data without a message entry yields an empty value.
 
 **Conditions**
 
 - Pop the last framework message if present, otherwise use exception text.
-
-**Steps**
-
-1. Pop the last framework message if present, otherwise use exception text.
-2. Decode strings as JSON to get message or read that key from a mapping.
-3. On extraction failure retain the raw log item.
 
 **Edge cases**
 
@@ -529,22 +511,13 @@ Pop the last framework message if present, otherwise use exception text. Decode 
 
 ### H-CLAIMS-LIFECYCLE-258 · Seed compensation components
 
-`automation` · trigger `called-by:make_company_fixtures` · applies to Company · confidence high
+`automation` · trigger `called-by:make_company_fixtures (Company update with country_change) and by the post-install country fixtures patch` · applies to Company · confidence high
 
-When Basic is missing read common components first, consisting of an income-tax-marked deduction and Basic, Arrear and Leave Encashment earnings. Always append the normalized country data. File access errors supply an empty object. Parse JSON before the insertion loop, ignore mandatory checks, permission checks and duplicate inserts, log per-record exceptions and clear messages after each attempt.
+If no Salary Component named Basic exists, the common list is read first: Income Tax (a deduction marked as the income tax component) and the earnings Basic, Arrear and Leave Encashment. The list for the normalized country is then appended. A data file that cannot be opened counts as an empty object and adds nothing. Each component is inserted ignoring permissions, mandatory fields and duplicates; a failure on one record is logged and the others continue, and queued messages are cleared after each attempt.
 
 **Conditions**
 
-- Company update requests regional setup only with the `country_change` flag.
-- When Basic is missing read common components first, consisting of an income-tax-marked deduction and Basic, Arrear and Leave Encashment earnings.
-- Parse JSON before the insertion loop, ignore mandatory checks, permission checks and duplicate inserts, log per-record exceptions and clear messages after each attempt.
-
-**Steps**
-
-1. When Basic is missing read common components first, consisting of an income-tax-marked deduction and Basic, Arrear and Leave Encashment earnings.
-2. Always append the normalized country data.
-3. File access errors supply an empty object.
-4. Parse JSON before the insertion loop, ignore mandatory checks, permission checks and duplicate inserts, log per-record exceptions and clear messages after each attempt.
+- The common list is used only when Basic is missing.
 
 **Refused when**
 
@@ -552,10 +525,10 @@ When Basic is missing read common components first, consisting of an income-tax-
 
 **Edge cases**
 
-- When Basic is missing read common components first, consisting of an income-tax-marked deduction and Basic, Arrear and Leave Encashment earnings.
-- File access errors supply an empty object.
+- A country without a data file gets only the common list, and none if Basic already exists.
+- Malformed JSON fails before the per-record error handling.
 
-**Evidence** [company.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L16-L17) `make_company_fixtures`; [company.py L67–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L67-L89) `make_salary_components`; [company.py L92–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L92-L97) `read_data_file`; [salary_components.json L1–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/data/salary_components.json#L1-L26) `<module>`; [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`
+**Evidence** [company.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L16-L17) `make_company_fixtures`; [company.py L67–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L67-L89) `make_salary_components`; [company.py L92–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L92-L97) `read_data_file`; [salary_components.json L1–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/data/salary_components.json#L1-L26) `<module>`; [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`; [create_country_fixtures.py L6–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/patches/post_install/create_country_fixtures.py#L6-L9) `execute`; [salary_components.json L1–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/data/salary_components.json#L1-L26) `<module>`
 
 ---
 
@@ -565,20 +538,11 @@ When Basic is missing read common components first, consisting of an income-tax-
 
 `automation` · trigger `called-by:make_company_fixtures` · applies to Company · India-specific · confidence high
 
-India setup creates or updates deduction classifications for provident fund, additional fund, fund loan and professional tax. Add Employee IFSC and MICR visible for Bank salary mode, PAN and provident fund account, with the bank codes and PAN hidden in print. Add company basic, rent allowance and arrear links, rent and metro inputs and read-only exemption values on declarations and proofs, rental dates on proofs and marginal relief limit for positive tax relief limit in INR. Regional uninstall removes custom fields.
+The India setup creates or updates custom fields. Salary Component gets `component_type` (blank, Provident Fund, Additional Provident Fund, Provident Fund Loan or Professional Tax), shown for deductions. Employee gets `ifsc_code` and `micr_code` (shown when salary mode is Bank), `pan_number` and `provident_fund_account`; the first three are hidden in print. Company gets `basic_component`, `hra_component` and `arrear_component`. The exemption declaration gets `monthly_house_rent`, `rented_in_metro_city` and the read-only `salary_structure_hra`, `annual_hra_exemption` and `monthly_hra_exemption`. The proof submission gets `house_rent_payment_amount`, `rented_in_metro_city`, `rented_from_date`, `rented_to_date` and the read-only `monthly_house_rent`, `monthly_hra_exemption` and `total_eligible_hra_exemption`. Income Tax Slab gets `marginal_relief_limit`, shown when `tax_relief_limit` is above 0 and the currency is INR. Uninstalling the region removes these fields.
 
 **Conditions**
 
-- Company update requests regional setup only with the `country_change` flag.
-- Add company basic, rent allowance and arrear links, rent and metro inputs and read-only exemption values on declarations and proofs, rental dates on proofs and marginal relief limit for positive tax relief limit in INR.
-- The company country selects the India setup.
-
-**Steps**
-
-1. India setup creates or updates deduction classifications for provident fund, additional fund, fund loan and professional tax.
-2. Add Employee IFSC and MICR visible for Bank salary mode, PAN and provident fund account, with the bank codes and PAN hidden in print.
-3. Add company basic, rent allowance and arrear links, rent and metro inputs and read-only exemption values on declarations and proofs, rental dates on proofs and marginal relief limit for positive tax relief limit in INR.
-4. Regional uninstall removes custom fields.
+- The company country selects the India setup ([H-CLAIMS-LIFECYCLE-255](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-255)).
 
 **Evidence** [company.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L16-L17) `make_company_fixtures`; [setup.py L11–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L11-L14) `setup`; [setup.py L17–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L17-L19) `uninstall`; [setup.py L22–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L22-L24) `make_custom_fields`; [setup.py L27–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L27-L115) `get_custom_fields`; [setup.py L117–243](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L117-L243) `get_custom_fields`; [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`; [company.py L41–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L41-L44) `run_regional_setup`
 
@@ -594,21 +558,14 @@ If no Custom Role exists for Income Tax Deductions, create one for HR User, HR M
 
 **Conditions**
 
-- Company update requests regional setup only with the `country_change` flag.
+- The regional setup runs as described in [H-CLAIMS-LIFECYCLE-255](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-255) (country change flag, or the post-install patch).
 - If no Custom Role exists for Income Tax Deductions, create one for HR User, HR Manager and Employee ignoring permissions.
 - If Gratuity Rule exists as a type and the Indian standard rule is absent insert it ignoring permissions and mandatory checks.
 - The company country selects the India setup.
 
-**Steps**
-
-1. If no Custom Role exists for Income Tax Deductions, create one for HR User, HR Manager and Employee ignoring permissions.
-2. If Gratuity Rule exists as a type and the Indian standard rule is absent insert it ignoring permissions and mandatory checks.
-3. Use rounded work experience, minimum five years, current slab and one slab with both boundaries zero and applicable earnings fraction 15 divided by 26.
-
 **Edge cases**
 
-- If no Custom Role exists for Income Tax Deductions, create one for HR User, HR Manager and Employee ignoring permissions.
-- Use rounded work experience, minimum five years, current slab and one slab with both boundaries zero and applicable earnings fraction 15 divided by 26.
+- An existing custom role for the report or an existing rule of the same name is left unchanged.
 
 **Evidence** [company.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L16-L17) `make_company_fixtures`; [setup.py L11–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L11-L14) `setup`; [setup.py L246–255](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L246-L255) `add_custom_roles_for_reports`; [setup.py L258–281](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/setup.py#L258-L281) `create_gratuity_rule_for_india`; [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`; [company.py L41–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L41-L44) `run_regional_setup`
 
@@ -624,7 +581,7 @@ Attempt Professional Tax as income-tax-exempt deduction, Provident Fund as taxab
 
 **Conditions**
 
-- Company update requests regional setup only with the `country_change` flag.
+- The regional setup runs as described in [H-CLAIMS-LIFECYCLE-255](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-255) (country change flag, or the post-install patch).
 - The salary data comes from the India regional file.
 
 **Evidence** [company.py L77–85](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L77-L85) `make_salary_components`; [salary_components.json L1–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/data/salary_components.json#L1-L44) `<module>`; [company.py L12–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L12-L17) `make_company_fixtures`; [company.py L41–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L41-L44) `run_regional_setup`
@@ -641,7 +598,7 @@ Insert three rules ignoring permissions, mandatory fields and duplicates. All us
 
 **Conditions**
 
-- Company update requests regional setup only with the `country_change` flag.
+- The regional setup runs as described in [H-CLAIMS-LIFECYCLE-255](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-255) (country change flag, or the post-install patch).
 - The company country selects the United Arab Emirates setup.
 
 **Steps**
@@ -688,22 +645,16 @@ Unless `ignore_chart_of_accounts` is set, independently fill missing `default_pa
 
 `automation` · trigger `on_update` · applies to Company · confidence high
 
-Unless `ignore_chart_of_accounts` is set scan all expense types. Skip existing company mappings, obtain one reusable claim expense account lazily and stop entirely if unavailable. Append company and default account and save each affected type ignoring permissions.
+Unless `ignore_chart_of_accounts` is set, every Company update goes through all Expense Claim Types. A type that already has an account row for the company is skipped. For the first type that needs one, a single claim expense account is found or created ([H-CLAIMS-LIFECYCLE-265](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-265)); if none can be obtained the whole process stops. The company and account are appended to each affected type, which is saved ignoring permissions.
 
 **Conditions**
 
 - Unless `ignore_chart_of_accounts` is set scan all expense types.
 - Skip existing company mappings, obtain one reusable claim expense account lazily and stop entirely if unavailable.
 
-**Steps**
-
-1. Unless `ignore_chart_of_accounts` is set scan all expense types.
-2. Skip existing company mappings, obtain one reusable claim expense account lazily and stop entirely if unavailable.
-3. Append company and default account and save each affected type ignoring permissions.
-
 **Edge cases**
 
-- Skip existing company mappings, obtain one reusable claim expense account lazily and stop entirely if unavailable.
+- Each save runs the type validations of [H-CLAIMS-LIFECYCLE-201](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-201) and [H-CLAIMS-LIFECYCLE-202](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-202), so an invalid existing row on a type makes the company save fail.
 
 **Evidence** [company.py L119–135](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L119-L135) `set_expense_claim_type_accounts`; [hooks.py L183–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L183-L189) `<module>`
 
@@ -715,20 +666,13 @@ Unless `ignore_chart_of_accounts` is set scan all expense types. Skip existing c
 
 `defaulting` · trigger `called-by:set_expense_claim_type_accounts` · applies to Company · confidence high
 
-Use one non-group company account with translated Expense Claims name. Otherwise choose the company’s translated Indirect Expenses group then the first Expense group ordered by left tree boundary. Without a parent return null. Otherwise insert the named Expense Account under it with Expense root ignoring permissions and return its name.
+The company's non-group account named with the translated text for Expense Claims is reused if it exists. Otherwise a parent is chosen: the company's group account with the translated name for Indirect Expenses, else the first group account with root type Expense ordered by the left tree boundary. With no parent nothing is returned. Otherwise a new account of that name is inserted under the parent with account type Expense Account and root type Expense, ignoring permissions, and its name is returned.
 
 **Conditions**
 
 - Otherwise choose the company’s translated Indirect Expenses group then the first Expense group ordered by left tree boundary.
 - Without a parent return null.
 - Otherwise insert the named Expense Account under it with Expense root ignoring permissions and return its name.
-
-**Steps**
-
-1. Use one non-group company account with translated Expense Claims name.
-2. Otherwise choose the company’s translated Indirect Expenses group then the first Expense group ordered by left tree boundary.
-3. Without a parent return null.
-4. Otherwise insert the named Expense Account under it with Expense root ignoring permissions and return its name.
 
 **Edge cases**
 
@@ -771,23 +715,22 @@ When supplied require the default payroll payable account to belong to the compa
 
 `state` · trigger `on_trash` · applies to Company · confidence high
 
-For each `company_data_to_be_ignored` hook type fetch all names matching company and directly delete those records if any. HR contributes Salary Component Account, Expense Claim Account, Salary Structure and Assignment, Payroll Period, Income Tax Slab, Leave Period, Leave Policy Assignment and both boarding templates. No document state filter applies.
+When a Company is deleted, for each document type listed in the `company_data_to_be_ignored` hook all records with that company are removed by a direct database delete, without document events, permission checks or a test of document status. HR lists Salary Component Account, Expense Claim Account, Salary Structure, Salary Structure Assignment, Payroll Period, Income Tax Slab, Leave Period, Leave Policy Assignment and the onboarding and separation templates.
 
 **Conditions**
 
 - For each `company_data_to_be_ignored` hook type fetch all names matching company and directly delete those records if any.
 
-**Steps**
-
-1. For each `company_data_to_be_ignored` hook type fetch all names matching company and directly delete those records if any.
-2. HR contributes Salary Component Account, Expense Claim Account, Salary Structure and Assignment, Payroll Period, Income Tax Slab, Leave Period, Leave Policy Assignment and both boarding templates.
-3. No document state filter applies.
-
 **Edge cases**
 
-- No document state filter applies.
+- Submitted records are deleted too.
+- Child rows of the deleted parents are not named by this delete.
 
-**Evidence** [company.py L189–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L189-L191) `handle_linked_docs`; [company.py L194–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L194-L202) `delete_docs_with_company_field`; [hooks.py L189–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L189-L189) `<module>`; [hooks.py L401–412](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L401-L412) `<module>`
+**Porting notes**
+
+- ERPNext's transaction deletion record reads the same hook to leave these types alone, so the one list has two opposite uses.
+
+**Evidence** [company.py L189–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L189-L191) `handle_linked_docs`; [company.py L194–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/company.py#L194-L202) `delete_docs_with_company_field`; [hooks.py L189–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L189-L189) `<module>`; [hooks.py L401–412](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L401-L412) `<module>`; [transaction_deletion_record.py L1239–1239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L1239-L1239) `<module>`
 
 ---
 
@@ -813,17 +756,7 @@ Find HR and Payroll singleton types containing any Company Link field. For those
 
 `integration` · trigger `called-by:get_dashboard_for_employee` · applies to Employee · confidence high
 
-Append groups for attendance, requests and checkins, leave and holiday assignments, onboarding, transfer, promotion and grievance, separation, interview, settlement and withholding, shift requests and assignments, claims, travel and advances, benefit applications and claims, payroll assignments, slips, additional salary, timesheets, incentives, retention, bank, overtime, arrears and corrections, training, skill maps, appraisals and contracts. Use employee except bank party, contract `party_name`, grievance `raised_by` and holiday `assigned_to`. Constrain the latter dynamic links by `party_type` and `applicable_for` respectively and enable the attendance heatmap via `get_timeline_data`.
-
-**Conditions**
-
-- Use employee except bank party, contract `party_name`, grievance `raised_by` and holiday `assigned_to`.
-
-**Steps**
-
-1. Append groups for attendance, requests and checkins, leave and holiday assignments, onboarding, transfer, promotion and grievance, separation, interview, settlement and withholding, shift requests and assignments, claims, travel and advances, benefit applications and claims, payroll assignments, slips, additional salary, timesheets, incentives, retention, bank, overtime, arrears and corrections, training, skill maps, appraisals and contracts.
-2. Use employee except bank party, contract `party_name`, grievance `raised_by` and holiday `assigned_to`.
-3. Constrain the latter dynamic links by `party_type` and `applicable_for` respectively and enable the attendance heatmap via `get_timeline_data`.
+The Employee dashboard gains these groups: Attendance, Attendance Request, Employee Checkin; Leave Application, Leave Allocation, Leave Policy Assignment, Holiday List Assignment; Employee Onboarding, Transfer, Promotion, Grievance; Employee Separation, Exit Interview, Full and Final Statement, Salary Withholding; Shift Request and Assignment; Expense Claim, Travel Request, Employee Advance; Employee Benefit Application and Claim; Salary Structure Assignment, Salary Slip, Additional Salary, Timesheet, Employee Incentive, Retention Bonus, Bank Account, Overtime Slip, Arrear, Payroll Correction; Training Event, Result, Feedback, Employee Skill Map; Appraisal; Contract. Records link through field `employee`, except Bank Account (`party`), Contract (`party_name`), Employee Grievance (`raised_by`) and Holiday List Assignment (`assigned_to`). The `party_name` link is restricted to Employee by `party_type`, and the `assigned_to` link by `applicable_for`. An attendance heat map is enabled, fed by `get_timeline_data`.
 
 **Evidence** [dashboard_overrides.py L7–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/dashboard_overrides.py#L7-L86) `get_dashboard_for_employee`; [hooks.py L348–348](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L348-L348) `<module>`
 
@@ -857,7 +790,7 @@ Holiday List adds Leave Period through `optional_holiday_list` plus Shift Type a
 
 `naming` · trigger `autoname` · applies to Employee · confidence high
 
-Use configured series or type default with five counter positions for Naming Series, `employee_number` directly for Employee Number or space-joined nonempty first, middle and last names for Full Name. Copy resulting name to employee.
+A new Employee is named according to HR Settings `emp_created_by`. Naming Series uses the record's series, or the type's default, with five counter positions. Employee Number uses `employee_number` as the name. Full Name uses the non-empty first, middle and last names joined with spaces. The resulting name is copied to the `employee` field.
 
 **Conditions**
 
@@ -869,10 +802,15 @@ Use configured series or type default with five counter positions for Naming Ser
 
 **Refused when**
 
-- If naming choice is absent require HR naming configuration.
-- In series mode without any series require one.
+- No naming method is configured in HR Settings: the user is asked to set up employee naming.
+- Series mode finds no series on the record or in the type options.
 
-**Evidence** [employee_master.py L25–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L25-L38) `EmployeeMaster.autoname`; [hooks.py L168–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L168-L168) `<module>`; [hr_settings.json L73–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.json#L73-L80) `<module>`; [naming.py L261–269](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L261-L269) `set_name_by_naming_series`; [employee.py L156–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L156-L159) `Employee.set_employee_name`
+**Edge cases**
+
+- If Employee Number mode is used with a blank number, naming continues with the type's configured naming option, which is the naming series ([H-CLAIMS-LIFECYCLE-601](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-601)).
+- A matching Document Naming Rule names the record before this method runs.
+
+**Evidence** [employee_master.py L25–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L25-L38) `EmployeeMaster.autoname`; [hooks.py L168–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L168-L168) `<module>`; [hr_settings.json L73–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.json#L73-L80) `<module>`; [naming.py L261–269](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L261-L269) `set_name_by_naming_series`; [employee.py L156–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L156-L159) `Employee.set_employee_name`; [naming.py L189–193](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L189-L193) `set_new_name`; [employee.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L6-L6) `<module>`
 
 ---
 
@@ -902,31 +840,25 @@ After inherited validation check only existing records previously linked to the 
 
 ### H-CLAIMS-LIFECYCLE-273 · Link an unfinished onboarding
 
-`validation` · trigger `validate` · applies to Employee · confidence high
+`validation` · trigger `validate of Employee (every insert and save)` · applies to Employee · confidence high
 
-Use job offer if present otherwise applicant and skip without either. Select submitted onboardings not Completed and take the first without explicit ordering. Require all creation-required tasks Completed or Cancelled then persist this employee on onboarding.
+When an Employee is validated, its `job_offer`, or failing that its `job_applicant`, selects submitted Employee Onboarding records whose boarding status is not Completed; without either value nothing happens. The first record returned is loaded. Every activity flagged `required_for_employee_creation` must have a task with status Completed or Cancelled; then the onboarding's `employee` field is set to this employee. Because this runs on every save, later edits of the employee are also refused while such a task is unfinished and the onboarding is not Completed.
 
 **Conditions**
 
 - Use job offer if present otherwise applicant and skip without either.
 - Select submitted onboardings not Completed and take the first without explicit ordering.
 
-**Steps**
-
-1. Use job offer if present otherwise applicant and skip without either.
-2. Select submitted onboardings not Completed and take the first without explicit ordering.
-3. Require all creation-required tasks Completed or Cancelled then persist this employee on onboarding.
-
 **Refused when**
 
-- If checked onboarding is not submitted require submission.
-- If a mandatory task is unfinished deny employee creation.
+- A required onboarding task is not Completed or Cancelled: the save is refused because mandatory tasks are unfinished.
+- The onboarding validator also refuses an unsubmitted record, asking to submit it; the search here returns only submitted records.
 
 **Edge cases**
 
 - Use job offer if present otherwise applicant and skip without either.
 
-**Evidence** [employee_master.py L71–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L71-L88) `validate_onboarding_process`; [hooks.py L221–221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L221-L221) `<module>`; [employee_onboarding.py L38–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/employee_onboarding.py#L38-L51) `EmployeeOnboarding.validate_employee_creation`
+**Evidence** [employee_master.py L71–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L71-L88) `validate_onboarding_process`; [hooks.py L221–221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L221-L221) `<module>`; [employee_onboarding.py L38–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/employee_onboarding.py#L38-L51) `EmployeeOnboarding.validate_employee_creation`; [employee_onboarding.py L38–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding/employee_onboarding.py#L38-L51) `EmployeeOnboarding.validate_employee_creation`
 
 **Tests cited** `TestEmployeeOnboarding.test_employee_onboarding_incomplete_task`
 
@@ -1027,7 +959,7 @@ For each populated leave or expense approver load its User and add the respectiv
 
 ### H-CLAIMS-LIFECYCLE-278 · Retain roles during user edits
 
-`automation` · trigger `validate` · applies to Employee · confidence high
+`automation` · trigger `validate of User` · applies to User · confidence high
 
 During User validation check separately for any Employee naming this user for leave or expense approvals. Append the corresponding set of approver roles only if nonempty without status filtering.
 
@@ -1064,25 +996,31 @@ When deleting an Employee referenced as `new_employee_id` by a submitted transfe
 
 `permission` · trigger `api:hrms.overrides.employee_master.get_timeline_data` · applies to Employee · confidence high
 
-Only accept Employee and require read rights on that employee and Attendance. Return dashboard linked counts (empty during migration, installation or statement timeout with a one-second query limit) and a timestamp-keyed map counting submitted Present and Half Day records grouped by attendance date strictly after database today minus one year. No upper cutoff or half weighting applies.
+The timeline method accepts only the Employee type and requires read permission on that employee and on Attendance. It returns the dashboard's linked counts (empty during migration or installation, or on a statement timeout under a one-second query limit) and a map from the Unix timestamp of each attendance date to the number of submitted Attendance records with status Present or Half Day. Only dates strictly after the database's current date minus one year are included, with no upper bound. The counts come from a direct database query that applies no user permissions and no company filter, and a Half Day counts as one record whatever its half-day status.
 
 **Conditions**
 
-- Only accept Employee and require read rights on that employee and Attendance.
-- Return dashboard linked counts (empty during migration, installation or statement timeout with a one-second query limit) and a timestamp-keyed map counting submitted Present and Half Day records grouped by attendance date strictly after database today minus one year.
+- The type is Employee and both read checks pass.
+
+**Steps**
+
+1. Refuse other types and check both permissions.
+2. Read the linked counts.
+3. Count the matching attendance rows per date.
 
 **Refused when**
 
-- For another type restrict timeline to employees.
-- Deny unreadable employee.
-- Deny absent Attendance read rights.
+- A `doctype` other than `Employee` is refused.
+- A user without read access to that employee is refused.
+- A user without read access to `Attendance` is refused.
 
 **Edge cases**
 
-- Return dashboard linked counts (empty during migration, installation or statement timeout with a one-second query limit) and a timestamp-keyed map counting submitted Present and Half Day records grouped by attendance date strictly after database today minus one year.
-- No upper cutoff or half weighting applies.
+- There is no half weighting and no upper date cutoff.
 
-**Evidence** [employee_master.py L189–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L189-L225) `get_timeline_data`; [notifications.py L243–260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/notifications.py#L243-L260) `get_open_count`
+**Evidence** [employee_master.py L189–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_master.py#L189-L225) `get_timeline_data`; [notifications.py L243–260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/notifications.py#L243-L260) `get_open_count`; [test_api.py L37–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/tests/test_api.py#L37-L40) `TestAPI.test_get_timeline_data_only_for_employee`
+
+**Tests cited** `TestAPI.test_get_timeline_data_only_for_employee`
 
 ---
 
@@ -1108,7 +1046,7 @@ Return a boolean each for Leave Policy, Salary Structure and Shift Schedule. Req
 
 `calculation` · trigger `api:hrms.overrides.employee_master.get_retirement_date` · applies to Employee · confidence high
 
-For a supplied birth date add configured integer years and return year-month-day with padded month and day. Missing input or a value error yields no result.
+For a supplied birth date add configured integer years and return year-month-day with padded month and day. Missing input or a value error yields no result. When HR Settings `retirement_age` is empty or zero, 60 years is used.
 
 **Conditions**
 
@@ -1117,6 +1055,7 @@ For a supplied birth date add configured integer years and return year-month-day
 **Settings**
 
 - HR Settings `retirement_age` is nonnegative and falls back to 60 when false.
+- HR Settings `retirement_age`, falling back to 60.
 
 **Edge cases**
 
@@ -1136,17 +1075,19 @@ Retirement date = birth date + `retirement_age` years.
 
 `permission` · trigger `called-by:check_access` · applies to Employee · confidence high
 
-All employee overview endpoints require read rights on the individual employee before returning company or related data. Payroll access is separately determined by Salary Slip read rights.
+The overview payload, the transaction list and the activity check each first require read permission on the individual `employee`; refusal stops the request before any company or employee data is returned. On success the permission check returns the employee's `company`. Payroll visibility is decided separately by general read permission on `Salary Slip`, not per slip or per employee.
 
 **Conditions**
 
-- All employee overview endpoints require read rights on the individual employee before returning company or related data.
+- The caller has read permission on that `Employee` record.
 
 **Refused when**
 
 - If employee read is denied refuse access.
 
-**Evidence** [employee_overview.py L58–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L58-L61) `check_access`; [employee_overview.py L64–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L64-L65) `payroll_access`
+**Evidence** [employee_overview.py L58–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L58-L61) `check_access`; [employee_overview.py L64–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L64-L65) `payroll_access`; [employee_overview.py L22–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L22-L23) `get_employee_overview`; [employee_overview.py L292–293](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L292-L293) `get_employee_transactions`; [employee_overview.py L379–380](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L379-L380) `has_activity`
+
+**Tests cited** `TestEmployeeOverview.test_user_without_employee_access_is_refused`
 
 ---
 
@@ -1188,15 +1129,15 @@ After employee authorization use today as reference. Last 12 Months begins on th
 
 ### H-CLAIMS-LIFECYCLE-285 · Isolate dashboard failures
 
-`automation` · trigger `called-by:get_employee_overview` · applies to Employee · confidence high
+`automation` · trigger `api:hrms.overrides.employee_overview.get_employee_overview` · applies to Employee · confidence high
 
-Load pay for the period, attendance through at most today, leave as of today and pipeline without period filtering. For any section exception log it, return null for that section, set its error indicator and continue.
+The overview computes four sections independently: `pay` for the chosen period, `attendance` from the period start to the earlier of the period end and today, `leave` as of today, and `pipeline`, which takes no period. If a section raises any exception it is returned as null, `errors` holds 1 under that section's key, the error is logged and the remaining sections are still computed, so the request itself does not fail.
 
 **Conditions**
 
-- Load pay for the period, attendance through at most today, leave as of today and pipeline without period filtering.
+- The employee permission check in [H-CLAIMS-LIFECYCLE-283](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-283) has passed; that check is outside the per-section isolation.
 
-**Evidence** [employee_overview.py L42–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L42-L55) `get_employee_overview`
+**Evidence** [employee_overview.py L22–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L22-L55) `get_employee_overview`
 
 ---
 
@@ -1223,8 +1164,9 @@ Without Salary Slip read permission return null. Count accessible submitted slip
 
 **Edge cases**
 
-- Count accessible submitted slips by employee and company with start date inside the inclusive period and sum base gross and net separately, using zero for null sums.
-- Return current value, count and change for each, with null change for zero prior value.
+- The gross and net values are the database sums of `base_gross_pay` and `base_net_pay` with no rounding applied; only the percentage change is rounded, to 1 decimal.
+- The single current-period slip `count` is reported under both `gross` and `net`; the previous-period count is discarded.
+- The percentage change is null when the previous-period value is zero.
 
 **Porting notes**
 
@@ -1235,6 +1177,8 @@ Without Salary Slip read permission return null. Count accessible submitted slip
 Change = round((current − previous) / absolute previous × 100, 1).
 
 **Evidence** [employee_overview.py L64–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L64-L65) `payroll_access`; [employee_overview.py L68–79](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L68-L79) `slip_totals`; [employee_overview.py L82–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L82-L89) `slip_filters`; [employee_overview.py L92–99](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L92-L99) `pay`; [employee_overview.py L132–136](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L132-L136) `pay`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`; [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`
+
+**Tests cited** `TestEmployeeOverview.test_pay_matches_submitted_slips`, `TestEmployeeOverview.test_pay_leaves_out_slips_from_other_companies`
 
 ---
 
@@ -1269,7 +1213,7 @@ Monthly gross and net each equal the sum of their corresponding start-date total
 
 `calculation` · trigger `called-by:get_employee_overview` · applies to Employee · confidence high
 
-Without Attendance read access return null. Group visible submitted employee rows in the inclusive window by status and half-day status. Count Present, Work From Home, Half Day, On Leave and Absent only and sum for marked. Worked counts full present and home days and half of Half Day except those marked Absent. Working days include all tracked statuses except On Leave. Return null rate without working days.
+Without Attendance read access return null. Group visible submitted employee rows in the inclusive window by status and half-day status. Count Present, Work From Home, Half Day, On Leave and Absent only and sum for marked. Worked counts full present and home days and half of Half Day except those marked Absent. Working days include all tracked statuses except On Leave. Return null rate without working days. No company filter is applied, so attendance from every company counts. The result returns the per-status `counts`, `marked`, the unrounded `days_worked` and the `rate`.
 
 **Conditions**
 
@@ -1289,6 +1233,11 @@ Without Attendance read access return null. Group visible submitted employee row
 5. Working days include all tracked statuses except On Leave.
 6. Return null rate without working days.
 
+**Edge cases**
+
+- A Half Day whose `half_day_status` is Absent adds nothing to worked days but still counts as one working day.
+- Attendance rows are not filtered by company.
+
 **Porting notes**
 
 - Use the server number and precision conventions in [H-CLAIMS-LIFECYCLE-030](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-030) and [H-CLAIMS-LIFECYCLE-031](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-031) for field rounding.
@@ -1298,6 +1247,8 @@ Without Attendance read access return null. Group visible submitted employee row
 Rate = round(worked / working days × 100, 1).
 
 **Evidence** [employee_overview.py L139–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L139-L169) `attendance`; [employee_overview.py L15–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L15-L15) `<module>`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
+
+**Tests cited** `TestEmployeeOverview.test_attendance_rate_counts_half_days`
 
 ---
 
@@ -1422,7 +1373,7 @@ Awaiting = sum of total claimed × rate. Unpaid = sum of (grand total − reimbu
 
 `calculation` · trigger `called-by:advance_tile` · applies to Employee · confidence high
 
-Use one in company currency. Otherwise divide base paid by paid if both numeric amounts are nonzero. Failing that obtain numeric exchange rate from advance currency to company currency on posting date.
+The display rate of an advance is 1 when its currency equals the overview currency. Otherwise it is `base_paid_amount` divided by `paid_amount` when both are nonzero, and failing that the exchange rate from the advance currency to the overview currency on `posting_date`. The rate lookup uses the latest stored Currency Exchange record dated on or before that date, then the inverse of an opposite-direction record; with no usable record and the external service disabled or failing it yields zero, so the advance is valued at zero without an error.
 
 **Conditions**
 
@@ -1435,9 +1386,17 @@ Use one in company currency. Otherwise divide base paid by paid if both numeric 
 2. Otherwise divide base paid by paid if both numeric amounts are nonzero.
 3. Failing that obtain numeric exchange rate from advance currency to company currency on posting date.
 
+**Settings**
+
+- Accounts Settings `allow_stale`; when off, stored records older than `stale_days` before the date are ignored.
+- Currency Exchange Settings `disabled` makes the lookup return zero when no stored record applies.
+- Accounts Settings `allow_pegged_currencies_exchange_rates` applies pegged currency rates.
+
 **Refused when**
 
-- The rate service rejects invalid currencies or invalid dates.
+- An unknown currency is refused.
+- An unusable transaction date is refused.
+- Fetching a rate from the external provider is refused for a user who is not a system user; inside the overview this empties the whole pipeline section ([H-CLAIMS-LIFECYCLE-285](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-285)).
 
 **Edge cases**
 
@@ -1447,7 +1406,7 @@ Use one in company currency. Otherwise divide base paid by paid if both numeric 
 
 Effective rate = `base_paid_amount` / `paid_amount` when available for foreign advances.
 
-**Evidence** [employee_overview.py L208–214](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L208-L214) `advance_rate`; [utils.py L101–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L134) `get_exchange_rate`
+**Evidence** [employee_overview.py L208–214](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L208-L214) `advance_rate`; [utils.py L101–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L134) `get_exchange_rate`; [utils.py L66–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L66-L97) `get_stored_exchange_rate`; [utils.py L136–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L136-L157) `get_exchange_rate`; [utils.py L201–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L201-L210) `get_exchange_rate`; [employee_overview.py L279–280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L279-L280) `advance_tile`
 
 ---
 
@@ -1472,6 +1431,12 @@ For every visible submitted advance of employee and company add positive paid le
 3. Count distinct names contributing to either measure.
 4. Round both totals to two places.
 
+**Edge cases**
+
+- The display rate is resolved for every submitted advance, including those that contribute to neither total, so a rate failure on any one of them fails the whole pipeline section.
+- The amount still to pay is not floored at zero, while the amount to settle counts only positive balances.
+- Rows are not rounded individually; only the two totals are rounded to 2 decimals.
+
 **Porting notes**
 
 - Use the server number and precision conventions in [H-CLAIMS-LIFECYCLE-030](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-030) and [H-CLAIMS-LIFECYCLE-031](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-031) for field rounding.
@@ -1482,6 +1447,8 @@ Settlement = sum of positive unsettled balances × respective rates. Payment = s
 
 **Evidence** [employee_overview.py L261–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L261-L288) `advance_tile`; [employee_overview.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L17-L17) `<module>`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
+**Tests cited** `TestEmployeeOverview.test_unpaid_advance_is_yet_to_be_paid`
+
 ---
 
 <a id="h-claims-lifecycle-295"></a>
@@ -1490,25 +1457,32 @@ Settlement = sum of positive unsettled balances × respective rates. Payment = s
 
 `integration` · trigger `api:hrms.overrides.employee_overview.get_employee_transactions` · applies to Employee · confidence high
 
-After employee access check limit to requested Salary Slip, Leave Application, Expense Claim or Employee Advance, otherwise use all four. Use integer limit or 20 if false, capped at 100 without a lower bound. Fetch up to that limit per readable type and merge by descending date then descending name before slicing to limit.
+After the employee access check, the recent-transaction request uses the single requested type when `doc_type` is Salary Slip, Leave Application, Expense Claim or Employee Advance; any other value returns all four. The limit is the integer value of `limit`, 20 when that is zero or not a number, capped at 100 with no lower bound. For each type the caller may read, up to that many rows are fetched; all rows are sorted by date and then name, both descending, and cut to the limit. A negative `limit` is passed to each type's query and, because the merged list is sliced, removes that many rows from its end.
 
 **Conditions**
 
-- After employee access check limit to requested Salary Slip, Leave Application, Expense Claim or Employee Advance, otherwise use all four.
-- Use integer limit or 20 if false, capped at 100 without a lower bound.
-- Fetch up to that limit per readable type and merge by descending date then descending name before slicing to limit.
+- The employee permission check has passed.
 
 **Steps**
 
-1. After employee access check limit to requested Salary Slip, Leave Application, Expense Claim or Employee Advance, otherwise use all four.
-2. Use integer limit or 20 if false, capped at 100 without a lower bound.
-3. Fetch up to that limit per readable type and merge by descending date then descending name before slicing to limit.
+1. Check employee access.
+2. Derive the limit and the list of types.
+3. Fetch rows for each readable type, merge, sort and slice.
 
 **Edge cases**
 
-- After employee access check limit to requested Salary Slip, Leave Application, Expense Claim or Employee Advance, otherwise use all four.
+- Values above 100 become 100.
+- A `limit` of 0 or a non-numeric value becomes 20.
 
-**Evidence** [employee_overview.py L291–304](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L291-L304) `get_employee_transactions`; [employee_overview.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L18-L18) `<module>`
+**Porting notes**
+
+- Clamp the limit to a positive range in a new system.
+
+**Open questions**
+
+- How the list query treats a negative limit was not established.
+
+**Evidence** [employee_overview.py L291–304](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L291-L304) `get_employee_transactions`; [employee_overview.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L18-L18) `<module>`; [employee_overview.py L292–304](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L292-L304) `get_employee_transactions`
 
 ---
 
@@ -1626,7 +1600,7 @@ Customers allow Sales Order, Sales Invoice, Journal Entry, Dunning and Payment E
 
 `defaulting` · trigger `called-by:set_missing_ref_details` · applies to Payment Entry · confidence high
 
-Only process truthy allocations and, when a nonempty update list is supplied, pairs of reference type and name present in that list. Resolve details using party account currency, party type and party. Override the returned exchange rate if supplied exchange details match both type and name without restricting to journals. Payment validation requests a forced refresh.
+The employee-aware refresh replaces the standard one for every Payment Entry, whatever the party type. It processes only rows with a nonzero allocation and, when a non-empty list of type and name pairs is supplied, only those rows. Details are resolved through the HRMS dispatcher from the party account currency, party type and party; the party account itself is not passed on. When supplied exchange details match the row's type and name their rate replaces the returned `exchange_rate`, without checking that the reference is a journal. Payment validation requests a forced refresh.
 
 **Conditions**
 
@@ -1640,7 +1614,15 @@ Only process truthy allocations and, when a nonempty update list is supplied, pa
 3. Override the returned exchange rate if supplied exchange details match both type and name without restricting to journals.
 4. Payment validation requests a forced refresh.
 
-**Evidence** [employee_payment_entry.py L32–59](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L32-L59) `EmployeePaymentEntry.set_missing_ref_details`; [payment_entry.py L178–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L178-L184) `PaymentEntry.validate`
+**Refused when**
+
+- The lookup refuses a user who cannot read the referenced document, which therefore stops the refresh and the save.
+
+**Porting notes**
+
+- The standard method also passes `party_account` to the reference lookup; the override drops it, so journal exchange rates are not restricted to the party account.
+
+**Evidence** [employee_payment_entry.py L32–59](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L32-L59) `EmployeePaymentEntry.set_missing_ref_details`; [payment_entry.py L178–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L178-L184) `PaymentEntry.validate`; [employee_payment_entry.py L256–258](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L256-L258) `get_payment_reference_details`; [payment_entry.py L691–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L691-L698) `PaymentEntry.set_missing_ref_details`; [hooks.py L170–170](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L170-L170) `<module>`
 
 ---
 
@@ -1650,7 +1632,7 @@ Only process truthy allocations and, when a nonempty update list is supplied, pa
 
 `state` · trigger `called-by:set_missing_ref_details` · applies to Payment Entry · confidence high
 
-A truthy row exchange gain or loss suppresses every field update. Otherwise always replace exchange rate and replace other fields only when blank or forced. During submission and cancellation write directly to storage, otherwise update in memory.
+While applying looked-up details to a row, a nonzero `exchange_gain_loss` on the row suppresses every field update. Otherwise `exchange_rate` is always replaced and each other field is replaced only when the row value is blank or zero, or the refresh is forced. During submit and cancel each value is written straight to the database; otherwise it is changed in memory.
 
 **Conditions**
 
@@ -1665,10 +1647,13 @@ A truthy row exchange gain or loss suppresses every field update. Otherwise alwa
 
 **Edge cases**
 
-- Otherwise always replace exchange rate and replace other fields only when blank or forced.
-- During submission and cancellation write directly to storage, otherwise update in memory.
+- The gain or loss suppression applies in draft and during submit as well, so even a forced validation refresh leaves such a row untouched.
 
-**Evidence** [employee_payment_entry.py L61–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L61-L73) `EmployeePaymentEntry.set_missing_ref_details`
+**Porting notes**
+
+- The standard method suppresses updates for a gain or loss row only when the document is not a draft and is not being submitted; the employee override suppresses them always.
+
+**Evidence** [employee_payment_entry.py L61–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L61-L73) `EmployeePaymentEntry.set_missing_ref_details`; [payment_entry.py L710–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L710-L716) `PaymentEntry.set_missing_ref_details`
 
 **Tests cited** `TestEmployeeAdvance.test_no_exchange_gain_loss_for_same_currency_advance_payment`
 
@@ -1699,7 +1684,8 @@ Require read rights on the source and load it. Start a Pay transaction using adv
 
 **Edge cases**
 
-- Other types yield no party account here.
+- Source types other than the four yield no party account.
+- The factory checks only read permission; it does not check the source document's submission status, approval or status before building the draft.
 
 **Evidence** [employee_payment_entry.py L76–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L76-L93) `get_payment_entry_for_employee`; [employee_payment_entry.py L172–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L172-L180) `get_party_account`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `<module>`
 
@@ -1780,9 +1766,9 @@ Try Bank then Cash without fetching balances. Require company selection and pref
 
 **Edge cases**
 
-- Otherwise use supplied account, company default for that type or the sole matching non-group company account.
+- A caller-supplied `bank_account` is accepted without checking that it is a Bank or Cash account, and is ignored when the source has a mode of payment.
 
-**Evidence** [employee_payment_entry.py L95–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L95-L112) `get_payment_entry_for_employee`; [payment_entry.py L3538–3556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3538-L3556) `get_bank_cash_account`; [journal_entry.py L1387–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1387-L1444) `get_default_bank_cash_account`; [sales_invoice.py L3065–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3065-L3076) `get_mode_of_payment_account`
+**Evidence** [employee_payment_entry.py L95–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L95-L112) `get_payment_entry_for_employee`; [payment_entry.py L3538–3556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3538-L3556) `get_bank_cash_account`; [journal_entry.py L1387–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1387-L1444) `get_default_bank_cash_account`; [sales_invoice.py L3065–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3065-L3076) `get_mode_of_payment_account`; [sales_invoice.py L3055–3062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3055-L3062) `check_mode_of_payment_permission`
 
 ---
 
@@ -1792,7 +1778,7 @@ Try Bank then Cash without fetching balances. Require company selection and pref
 
 `defaulting` · trigger `called-by:get_payment_entry_for_employee` · applies to Payment Entry · confidence high
 
-Create an unsaved outgoing payment dated today for employee and company, copying cost center, mode, contact, email and letterhead. Set bank as source and party account as destination with currencies. Append one reference with source identity, bill number, due date, total and outstanding as both outstanding and allocation. Use destination as party side, fill party name, clear employee contact person, resolve missing party account and account types and currencies then fill reference details.
+The factory builds an unsaved outgoing Payment Entry dated today for the employee and company, copying cost center, mode of payment, contact and letterhead, with the funding account as `paid_from` and the party account as `paid_to`. It appends one reference carrying the source name, bill number, due date, total and outstanding, allocating the whole outstanding. It then sets the destination as the party side, fills the party name, clears the contact person, replaces the contact details with those of the employee (email taken from preferred, company, personal, then user email), resolves missing account currencies and types, and refreshes the reference details without forcing.
 
 **Conditions**
 
@@ -1809,12 +1795,14 @@ Create an unsaved outgoing payment dated today for employee and company, copying
 
 - Missing party type blocks defaulting.
 - Missing employee party blocks defaulting.
+- A party with no matching Employee record is refused while filling contact details.
 
 **Edge cases**
 
-- Use destination as party side, fill party name, clear employee contact person, resolve missing party account and account types and currencies then fill reference details.
+- Because the refresh is not forced, the totals computed by the factory, including a `party_amount` override, are kept unless blank or zero; only `exchange_rate` is always replaced. Saving the draft runs a forced refresh that restores the document balances.
+- The contact email copied from the source document is overwritten by the employee contact lookup.
 
-**Evidence** [employee_payment_entry.py L114–145](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L114-L145) `get_payment_entry_for_employee`; [payment_entry.py L163–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L163-L176) `PaymentEntry.setup_party_account_field`; [payment_entry.py L632–673](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L632-L673) `PaymentEntry.set_missing_values`
+**Evidence** [employee_payment_entry.py L114–145](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L114-L145) `get_payment_entry_for_employee`; [payment_entry.py L163–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L163-L176) `PaymentEntry.setup_party_account_field`; [payment_entry.py L632–673](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L632-L673) `PaymentEntry.set_missing_values`; [party.py L360–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L360-L364) `complete_contact_details`; [employee.py L652–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L652-L669) `_get_contact_details`; [employee_payment_entry.py L61–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L61-L73) `EmployeePaymentEntry.set_missing_ref_details`; [payment_entry.py L183–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L183-L183) `PaymentEntry.validate`; [employee_payment_entry.py L91–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L91-L93) `get_payment_entry_for_employee`
 
 **Tests cited** `TestEmployeeAdvance.test_payment_entry_against_advance`, `TestExpenseClaim.test_expense_claim_status_as_payment_from_payment_entry`
 
@@ -1842,13 +1830,15 @@ Use absolute outstanding for both when currencies match, ignoring bank override.
 
 **Edge cases**
 
-- Otherwise Pay sets received to absolute outstanding and paid to a truthy bank amount or received times conversion rate default one, substituting current destination-to-source posting date rate for advances.
+- The destination-to-source rate on the posting date is looked up on every call, even when the currencies match and the value is unused.
+- The fallback factor for non-advance sources is the field `conversion_rate`, defaulting to 1. An Expense Claim stores its rate as `exchange_rate`, so a claim payable in a currency other than the funding account proposes a paid amount equal to the received amount, without conversion.
+- No rounding is applied to either amount here.
 
 **Formula**
 
 Bank amount without override = absolute outstanding × applicable rate.
 
-**Evidence** [employee_payment_entry.py L147–161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L147-L161) `get_payment_entry_for_employee`; [employee_payment_entry.py L218–245](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L218-L245) `get_paid_amount_and_received_amount`
+**Evidence** [employee_payment_entry.py L147–161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L147-L161) `get_payment_entry_for_employee`; [employee_payment_entry.py L218–245](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L218-L245) `get_paid_amount_and_received_amount`; [expense_claim.json L422–427](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L422-L427) `<module>`
 
 **Tests cited** `TestEmployeeAdvance.test_employee_advance_when_different_company_currency`, `TestEmployeeAdvance.test_employee_advance_when_different_account_currency`, `TestEmployeeAdvance.test_multicurrency_advance`, `TestEmployeeAdvance.test_no_exchange_gain_loss_for_same_currency_advance_payment`
 
@@ -2017,30 +2007,27 @@ Require document read rights. Route claims, advances, gratuity and leave encashm
 
 `calculation` · trigger `api:hrms.overrides.employee_payment_entry.get_reference_details_for_employee` · applies to Payment Entry · confidence high
 
-Require reference read and use document company currency or company default. Return due date, numeric total, rate and outstanding. Claims use sanction plus tax less reimbursement and advances at grand total precision. Advances use requested less paid, multiplied by resolved rate only if party currency differs from advance currency. Gratuity and encashment subtract numeric paid from their respective amounts. Other types subtract numeric advance paid from numeric total.
+The employee payment reference lookup requires read permission on the referenced document and takes the document's company currency, or else the company's default. It returns only `due_date`, `total_amount`, `outstanding_amount` and `exchange_rate`, with no bill number or account. For an Expense Claim the outstanding amount is sanctioned plus taxes minus reimbursed minus advances, rounded to the precision of `grand_total`. For an Employee Advance it is `advance_amount` minus `paid_amount`, multiplied by the resolved rate only when the party account currency differs from the advance currency. For Gratuity it is `amount` minus `paid_amount`, for Leave Encashment `encashment_amount` minus `paid_amount`, and for any other type the total minus `advance_paid`. Only the Employee Advance balance is converted; claim, gratuity and encashment balances are returned as stored whatever the party account currency.
 
 **Conditions**
 
-- Advances use requested less paid, multiplied by resolved rate only if party currency differs from advance currency.
+- The caller can read the referenced document.
 
 **Steps**
 
-1. Require reference read and use document company currency or company default.
-2. Return due date, numeric total, rate and outstanding.
-3. Claims use sanction plus tax less reimbursement and advances at grand total precision.
-4. Advances use requested less paid, multiplied by resolved rate only if party currency differs from advance currency.
-5. Gratuity and encashment subtract numeric paid from their respective amounts.
-6. Other types subtract numeric advance paid from numeric total.
+1. Check read permission and load the document.
+2. Resolve total and rate.
+3. Compute the outstanding amount for the type.
 
 **Refused when**
 
-- Deny access to unreadable references.
+- A user without read permission on the referenced document is refused.
 
 **Formula**
 
 Advance balance = (requested − paid) × rate when currencies differ, otherwise requested − paid.
 
-**Evidence** [employee_payment_entry.py L265–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L265-L303) `get_reference_details_for_employee`; [expense_claim.py L667–690](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L667-L690) `get_outstanding_amount_for_claim`
+**Evidence** [employee_payment_entry.py L265–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L265-L303) `get_reference_details_for_employee`; [expense_claim.py L667–690](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L667-L690) `get_outstanding_amount_for_claim`; [employee_payment_entry.py L266–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L266-L303) `get_reference_details_for_employee`
 
 **Tests cited** `TestEmployeeAdvance.test_multicurrency_advance`, `TestExpenseClaim.test_multiple_payment_entries_against_expense`
 
@@ -2115,17 +2102,25 @@ POST iterates supplied references only when present. For Employee Advance and tr
 
 `calculation` · trigger `called-by:update_costing` · applies to Project · confidence high
 
-Join expense details to submitted claims by parent. Use nonempty line project before header project, summing sanctioned amounts only for the current project without conversion, approval filter or explicit null fallback.
+The project's `total_expense_claim` is rebuilt as the sum of `sanctioned_amount` over rows of submitted Expense Claims, taking the row's `project` when non-empty and the claim header's project otherwise. There is no approval or payment status filter, and the field is left empty (not zero) when nothing matches.
 
 **Conditions**
 
 - Use nonempty line project before header project, summing sanctioned amounts only for the current project without conversion, approval filter or explicit null fallback.
 
+**Edge cases**
+
+- The sum uses `sanctioned_amount`, which is in the claim currency, not `base_sanctioned_amount`; claims in a foreign currency enter project cost and margin unconverted.
+
+**Porting notes**
+
+- Decide explicitly whether to convert to company currency; the source does not.
+
 **Formula**
 
 Project claim cost = sum of matching `sanctioned_amount`.
 
-**Evidence** [employee_project.py L25–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L25-L37) `EmployeeProject.update_costing`; [hooks.py L171–171](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L171-L171) `<module>`
+**Evidence** [employee_project.py L25–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L25-L37) `EmployeeProject.update_costing`; [hooks.py L171–171](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L171-L171) `<module>`; [expense_claim_detail.json L145–151](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim_detail/expense_claim_detail.json#L145-L151) `<module>`
 
 **Tests cited** `TestExpenseClaim.test_total_expense_claim_for_project`, `TestExpenseClaim.test_total_expense_claim_for_project_set_on_expense_line`, `TestExpenseClaim.test_total_expense_claim_for_project_at_document_and_line_level`
 
@@ -2137,7 +2132,7 @@ Project claim cost = sum of matching `sanctioned_amount`.
 
 `calculation` · trigger `called-by:update_costing` · applies to Project · confidence high
 
-From submitted time details for this project assign earliest start and latest end, sum costing and billing amounts and hours into total cost, billable and actual time without null fallback. Refresh purchase cost, sales total, billed amount and margin in order. External project refresh also recalculates completion first and writes the project directly.
+From submitted time details for this project assign earliest start and latest end, sum costing and billing amounts and hours into total cost, billable and actual time without null fallback. Refresh purchase cost, sales total, billed amount and margin in order. External project refresh also recalculates completion first and writes the project directly. The override sums the transaction-currency fields `costing_amount` and `billing_amount`, whereas the standard method sums `base_costing_amount` and `base_billing_amount`.
 
 **Conditions**
 
@@ -2149,11 +2144,20 @@ From submitted time details for this project assign earliest start and latest en
 2. Refresh purchase cost, sales total, billed amount and margin in order.
 3. External project refresh also recalculates completion first and writes the project directly.
 
+**Edge cases**
+
+- With timesheets in a foreign currency the project's costing and billable totals mix currencies, while billed and purchase amounts are taken in company currency.
+- The override does not recompute consumed material cost; margin uses the stored value.
+
+**Porting notes**
+
+- Use the company-currency amounts unless reproducing this behaviour deliberately.
+
 **Formula**
 
 Actual time = sum of submitted detail hours. Total costing and billable amounts are separate sums of their respective detail amounts.
 
-**Evidence** [employee_project.py L39–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L39-L62) `EmployeeProject.update_costing`; [project.py L266–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L266-L270) `Project.update_project`; [project.py L417–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L417-L418) `Project.update_purchase_costing`; [project.py L420–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L420-L421) `Project.update_sales_amount`; [project.py L423–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L423-L424) `Project.update_billed_amount`
+**Evidence** [employee_project.py L39–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L39-L62) `EmployeeProject.update_costing`; [project.py L266–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L266-L270) `Project.update_project`; [project.py L417–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L417-L418) `Project.update_purchase_costing`; [project.py L420–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L420-L421) `Project.update_sales_amount`; [project.py L423–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L423-L424) `Project.update_billed_amount`; [project.py L384–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L384-L385) `Project.update_costing`; [employee_project.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L18-L18) `EmployeeProject.calculate_gross_margin`
 
 **Tests cited** `TestExpenseClaim.test_total_expense_claim_for_project`
 
@@ -2203,13 +2207,17 @@ Subtract numeric time costing, claim expense, purchase cost and consumed materia
 
 **Edge cases**
 
-- Compute percentage only for truthy billed amount, leaving prior percentage untouched otherwise.
+- The same margin calculation runs when a sales invoice refreshes a project's billed amount, using the stored claim total.
+
+**Porting notes**
+
+- The standard method sets `per_gross_margin` to 0 when nothing is billed and excludes expense claims; the override keeps the old percentage and subtracts `total_expense_claim`.
 
 **Formula**
 
 Margin percentage = gross margin / billed × 100.
 
-**Evidence** [employee_project.py L12–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L12-L23) `EmployeeProject.calculate_gross_margin`
+**Evidence** [employee_project.py L12–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L12-L23) `EmployeeProject.calculate_gross_margin`; [project.py L393–404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L393-L404) `Project.calculate_gross_margin`; [sales_invoice.py L2656–2660](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2656-L2660) `SalesInvoice.update_project`
 
 **Tests cited** `TestExpenseClaim.test_total_expense_claim_for_project`
 
@@ -2221,7 +2229,7 @@ Margin percentage = gross margin / billed × 100.
 
 `state` · trigger `validate` · applies to Timesheet · confidence high
 
-Start with Draft for false document status, Submitted or Cancelled as appropriate. Round percentage billed at field precision and set Billed at or above 100 or Partially Billed strictly between zero and 100. A salary slip overrides any prior status with Payslip and both sales invoice and slip override with Completed even for cancelled documents. This also runs before cancellation and after unlinking an invoice.
+The HRMS Timesheet status starts as Draft, Submitted or Cancelled from the document status. With `per_billed` rounded at its field precision it becomes Billed at 100 or more, or Partially Billed strictly between 0 and 100. A linked `salary_slip` then changes it to Payslip, and Completed requires both `sales_invoice` and `salary_slip`, whatever the document status. A sales invoice alone no longer makes it Completed, unlike the standard method. The status is also recomputed before cancellation, after unlinking an invoice, when a sales invoice updates its timesheets and when a salary slip links or releases them.
 
 **Conditions**
 
@@ -2229,20 +2237,21 @@ Start with Draft for false document status, Submitted or Cancelled as appropriat
 
 **Steps**
 
-1. Start with Draft for false document status, Submitted or Cancelled as appropriate.
-2. Round percentage billed at field precision and set Billed at or above 100 or Partially Billed strictly between zero and 100.
-3. A salary slip overrides any prior status with Payslip and both sales invoice and slip override with Completed even for cancelled documents.
-4. This also runs before cancellation and after unlinking an invoice.
+1. Set Draft, Submitted or Cancelled from the document status.
+2. Apply Billed or Partially Billed from the rounded billed percentage.
+3. Apply Payslip when a salary slip is linked.
+4. Apply Completed when both a sales invoice and a salary slip are linked.
 
 **Edge cases**
 
-- Round percentage billed at field precision and set Billed at or above 100 or Partially Billed strictly between zero and 100.
+- A Timesheet with only `sales_invoice` set keeps its billing-percentage status or document status.
+- Salary slip handling stores its name (or clears it), recomputes the status and saves each linked Timesheet even though it is submitted.
 
 **Porting notes**
 
 - Use the server number and precision conventions in [H-CLAIMS-LIFECYCLE-030](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-030) and [H-CLAIMS-LIFECYCLE-031](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-031) for field rounding.
 
-**Evidence** [employee_timesheet.py L10–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_timesheet.py#L10-L23) `EmployeeTimesheet.set_status`; [hooks.py L169–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L169-L169) `<module>`; [timesheet.py L71–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L73) `Timesheet.validate`; [timesheet.py L208–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L208-L209) `Timesheet.before_cancel`; [timesheet.py L426–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L426-L434) `Timesheet.unlink_sales_invoice`
+**Evidence** [employee_timesheet.py L10–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_timesheet.py#L10-L23) `EmployeeTimesheet.set_status`; [hooks.py L169–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L169-L169) `<module>`; [timesheet.py L71–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L71-L73) `Timesheet.validate`; [timesheet.py L208–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L208-L209) `Timesheet.before_cancel`; [timesheet.py L426–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L426-L434) `Timesheet.unlink_sales_invoice`; [timesheet.py L193–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L193-L194) `Timesheet.set_status`; [sales_invoice.py L973–982](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L973-L982) `SalesInvoice.update_time_sheet`; [salary_slip.py L2355–2362](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2355-L2362) `SalarySlip.update_status`
 
 ---
 
@@ -2413,16 +2422,21 @@ Use the first submitted employee and type carry-forward allocation expiry within
 
 - Leave Type `include_holiday` keeps holidays in usage.
 
+**Refused when**
+
+- When holidays must be subtracted from a clipped application and no holiday list is assigned to the employee or company for the range, the lookup is refused, which empties the overview's leave section ([H-CLAIMS-LIFECYCLE-285](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-285)).
+
 **Edge cases**
 
 - Add the first submitted expired noncarry allocation amount starting within the period and ending strictly before period end or zero.
 - For usage find overlapping submitted negative or expired ledger entries and count signed contained encashments and applications.
+- The holiday list stored on the ledger entry is passed to the day calculation but not used there; holidays are looked up for the employee.
 
 **Formula**
 
 Clipped days = inclusive overlapping days − applicable half-day reduction − excluded holidays.
 
-**Evidence** [employee_overview.py L172–194](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L172-L194) `leave_balances`; [leave_application.py L954–975](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L954-L975) `get_allocation_expiry_for_cf_leaves`; [leave_application.py L1218–1248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1218-L1248) `get_remaining_leaves`; [leave_application.py L1251–1269](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1251-L1269) `get_manually_expired_leaves`; [leave_application.py L1272–1287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1272-L1287) `get_new_and_cf_leaves_taken`; [leave_application.py L1290–1349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1290-L1349) `get_leaves_for_period`; [leave_application.py L1352–1380](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1352-L1380) `get_leave_entries`; [leave_application.py L977–1005](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L977-L1005) `get_number_of_leave_days`; [leave_application.py L1384–1393](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1384-L1393) `get_holidays`
+**Evidence** [employee_overview.py L172–194](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_overview.py#L172-L194) `leave_balances`; [leave_application.py L954–975](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L954-L975) `get_allocation_expiry_for_cf_leaves`; [leave_application.py L1218–1248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1218-L1248) `get_remaining_leaves`; [leave_application.py L1251–1269](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1251-L1269) `get_manually_expired_leaves`; [leave_application.py L1272–1287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1272-L1287) `get_new_and_cf_leaves_taken`; [leave_application.py L1290–1349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1290-L1349) `get_leaves_for_period`; [leave_application.py L1352–1380](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1352-L1380) `get_leave_entries`; [leave_application.py L977–1005](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L977-L1005) `get_number_of_leave_days`; [leave_application.py L1384–1393](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1384-L1393) `get_holidays`; [leave_application.py L1336–1345](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1336-L1345) `get_leaves_for_period`; [leave_application.py L1392–1393](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1392-L1393) `get_holidays`; [holiday_list.py L49–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L49-L51) `get_holiday_dates_between_range`; [holiday_list.py L171–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L171-L174) `get_holiday_list_ranges_for_employees`
 
 ---
 
@@ -2430,47 +2444,38 @@ Clipped days = inclusive overlapping days − applicable half-day reduction − 
 
 ### H-CLAIMS-LIFECYCLE-324 · Refresh completion alongside project costs
 
-`calculation` · trigger `called-by:update_project` · applies to Project · confidence high
+`calculation` · trigger `called-by:update_project and validate` · applies to Project · confidence high
 
-Completed projects without tasks switch to manual. Manual completion sets one hundred for Completed and otherwise checks range then returns. For automatic methods use zero with no tasks, otherwise percentage of Completed or Cancelled tasks for default or Task Completion. Task Progress averages progress with completed and cancelled at 100 and Task Weight uses weights unless they sum to zero, then equal weights. With unfinished contributing tasks round to two places capped at 99.99, otherwise use 100. Preserve Cancelled or On hold, else set Completed only at 100 and Open otherwise. A task counts as unfinished in the weighted check only when its weight is nonzero and its effective progress is below 100.
+When a project's completion is recalculated, on Project validation or through `update_project`, a project with status Completed and no tasks is switched to the Manual method. With the Manual method a Completed project gets 100; any other project keeps its entered value after a range check, and nothing else is recalculated. With an automatic method a project with no tasks gets 0. The default method and Task Completion use the count of tasks with status Cancelled or Completed divided by all tasks, times 100. Task Progress averages task progress and Task Weight weights it by `task_weight` (equal weights when the weights sum to zero); Cancelled and Completed tasks count as 100 progress. When nothing is unfinished the result is exactly 100, otherwise it is rounded to 2 decimals and capped at 99.99. A project set to Cancelled or On hold keeps its status; otherwise `status` becomes Completed only at 100 and Open in every other case. For a project linked to an Employee Onboarding or Employee Separation this percentage is what drives `boarding_status` ([H-CLAIMS-LIFECYCLE-009](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-009)).
 
 **Conditions**
 
-- Completed projects without tasks switch to manual.
-- Manual completion sets one hundred for Completed and otherwise checks range then returns.
-- For automatic methods use zero with no tasks, otherwise percentage of Completed or Cancelled tasks for default or Task Completion.
-- Task Progress averages progress with completed and cancelled at 100 and Task Weight uses weights unless they sum to zero, then equal weights.
-- With unfinished contributing tasks round to two places capped at 99.99, otherwise use 100.
-- Preserve Cancelled or On hold, else set Completed only at 100 and Open otherwise.
+- The project percentage is being recalculated.
 
 **Steps**
 
-1. Completed projects without tasks switch to manual.
-2. Manual completion sets one hundred for Completed and otherwise checks range then returns.
-3. For automatic methods use zero with no tasks, otherwise percentage of Completed or Cancelled tasks for default or Task Completion.
-4. Task Progress averages progress with completed and cancelled at 100 and Task Weight uses weights unless they sum to zero, then equal weights.
-5. With unfinished contributing tasks round to two places capped at 99.99, otherwise use 100.
-6. Preserve Cancelled or On hold, else set Completed only at 100 and Open otherwise.
-7. A task counts as unfinished in the weighted check only when its weight is nonzero and its effective progress is below 100.
+1. Switch a Completed project without tasks to the Manual method.
+2. For the Manual method set 100 when Completed, otherwise check the range, and stop.
+3. For an automatic method compute the percentage from the tasks and round it.
+4. Stop when the status is Cancelled or On hold.
+5. Refuse a manual change to Completed below 100, then derive the status.
 
 **Refused when**
 
-- Manual percentages outside zero through one hundred are rejected.
-- When a previously noncompleted saved project is changed to Completed below one hundred require finishing or cancelling tasks.
+- With the Manual method and a status other than Completed, a percentage below 0 or above 100 is refused.
+- A saved project that was not Completed before and is now set to Completed while the percentage is below 100 is refused; the user is told how far it is and to complete or cancel its tasks.
 
 **Edge cases**
 
-- Manual completion sets one hundred for Completed and otherwise checks range then returns.
-- For automatic methods use zero with no tasks, otherwise percentage of Completed or Cancelled tasks for default or Task Completion.
-- Task Progress averages progress with completed and cancelled at 100 and Task Weight uses weights unless they sum to zero, then equal weights.
-- With unfinished contributing tasks round to two places capped at 99.99, otherwise use 100.
-- Preserve Cancelled or On hold, else set Completed only at 100 and Open otherwise.
+- Cancelled tasks count as done.
+- In the weighted methods a task counts as unfinished only when its weight is nonzero and its effective progress is below 100.
+- A project with no tasks and an automatic method shows 0.
 
 **Formula**
 
-Weighted progress = sum of progress × weight divided by total weight.
+count method: percent = finished / total * 100; weighted: percent = sum(progress * weight) / sum(weight); rounded = 100 if nothing unfinished else min(round(percent, 2), 99.99)
 
-**Evidence** [employee_project.py L39–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L39-L62) `EmployeeProject.update_costing`; [project.py L266–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L266-L270) `Project.update_project`; [project.py L283–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L283-L324) `Project.update_percent_complete`; [project.py L326–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L326-L338) `Project.validate_completed_status`; [project.py L340–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L340-L361) `Project.get_task_progress`; [project.py L481–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L481-L486) `round_percent_complete`
+**Evidence** [employee_project.py L39–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_project.py#L39-L62) `EmployeeProject.update_costing`; [project.py L266–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L266-L270) `Project.update_project`; [project.py L283–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L283-L324) `Project.update_percent_complete`; [project.py L326–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L326-L338) `Project.validate_completed_status`; [project.py L340–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L340-L361) `Project.get_task_progress`; [project.py L481–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L481-L486) `round_percent_complete`; [project.py L283–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L283-L317) `Project.update_percent_complete`; [employee_boarding_controller.py L185–194](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/controllers/employee_boarding_controller.py#L185-L194) `update_employee_boarding_status`; [project.py L112–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L112-L118) `Project.validate`
 
 **Tests cited** `TestEmployeeOnboarding.test_employee_onboarding_incomplete_task`
 
@@ -2482,7 +2487,7 @@ Weighted progress = sum of progress × weight divided by total weight.
 
 `naming` · trigger `called-by:DocType` · applies to Asset Request · confidence high
 
-Asset Request is defined as a submittable document. Generate identifiers with the pattern `HR-ASR-.YY.-.MM.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables renaming, change tracking. Default ordering is by `creation` descending.
+Asset Request is defined as a submittable document. Generate identifiers with the pattern `HR-ASR-.YY.-.MM.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables renaming, change tracking. Default ordering is by `creation` descending. List search uses `employee`, `employee_name` and `request_type`, and bulk editing is allowed (`allow_bulk_edit`).
 
 **Conditions**
 
@@ -2495,8 +2500,9 @@ Asset Request is defined as a submittable document. Generate identifiers with th
 3. Use `employee_name` for display.
 4. The definition enables renaming, change tracking.
 5. Default ordering is by `creation` descending.
+6. List search uses `employee`, `employee_name` and `request_type`, and bulk editing is allowed (`allow_bulk_edit`).
 
-**Evidence** [asset_request.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.py#L13-L13) `<module>`; [asset_request.json L155–155](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L155-L155) `<module>`; [asset_request.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L5-L5) `<module>`; [asset_request.json L203–203](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L203-L203) `<module>`; [asset_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L4-L4) `<module>`; [asset_request.json L204–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L204-L205) `<module>`; [asset_request.json L149–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L149-L149) `<module>`; [asset_request.json L200–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L200-L200) `<module>`; [asset_request.json L201–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L201-L201) `<module>`
+**Evidence** [asset_request.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.py#L13-L13) `<module>`; [asset_request.json L155–155](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L155-L155) `<module>`; [asset_request.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L5-L5) `<module>`; [asset_request.json L203–203](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L203-L203) `<module>`; [asset_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L4-L4) `<module>`; [asset_request.json L204–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L204-L205) `<module>`; [asset_request.json L149–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L149-L149) `<module>`; [asset_request.json L200–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L200-L200) `<module>`; [asset_request.json L201–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L201-L201) `<module>`; [asset_request.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L3-L3) `<module>`; [asset_request.json L199–199](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/asset_request/asset_request.json#L199-L199) `<module>`
 
 ---
 
@@ -2662,7 +2668,7 @@ The Small Text field `rejection_reason` holds text or display content. Show it w
 
 `naming` · trigger `called-by:DocType` · applies to Bank Details Change Request · confidence high
 
-Bank Details Change Request is defined as a submittable document. Generate identifiers with the pattern `HR-BDCR-.YY.-.MM.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables renaming, change tracking. Default ordering is by `creation` descending.
+Bank Details Change Request is defined as a submittable document. Generate identifiers with the pattern `HR-BDCR-.YY.-.MM.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables renaming, change tracking. Default ordering is by `creation` descending. List search uses `employee` and `employee_name`, and bulk editing is allowed (`allow_bulk_edit`).
 
 **Conditions**
 
@@ -2675,8 +2681,9 @@ Bank Details Change Request is defined as a submittable document. Generate ident
 3. Use `employee_name` for display.
 4. The definition enables renaming, change tracking.
 5. Default ordering is by `creation` descending.
+6. List search uses `employee` and `employee_name`, and bulk editing is allowed (`allow_bulk_edit`).
 
-**Evidence** [bank_details_change_request.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.py#L12-L12) `<module>`; [bank_details_change_request.json L150–150](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L150-L150) `<module>`; [bank_details_change_request.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L5-L5) `<module>`; [bank_details_change_request.json L198–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L198-L198) `<module>`; [bank_details_change_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L4-L4) `<module>`; [bank_details_change_request.json L199–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L199-L200) `<module>`; [bank_details_change_request.json L144–144](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L144-L144) `<module>`; [bank_details_change_request.json L195–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L195-L195) `<module>`; [bank_details_change_request.json L196–196](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L196-L196) `<module>`
+**Evidence** [bank_details_change_request.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.py#L12-L12) `<module>`; [bank_details_change_request.json L150–150](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L150-L150) `<module>`; [bank_details_change_request.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L5-L5) `<module>`; [bank_details_change_request.json L198–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L198-L198) `<module>`; [bank_details_change_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L4-L4) `<module>`; [bank_details_change_request.json L199–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L199-L200) `<module>`; [bank_details_change_request.json L144–144](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L144-L144) `<module>`; [bank_details_change_request.json L195–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L195-L195) `<module>`; [bank_details_change_request.json L196–196](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L196-L196) `<module>`; [bank_details_change_request.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L3-L3) `<module>`; [bank_details_change_request.json L194–194](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/bank_details_change_request/bank_details_change_request.json#L194-L194) `<module>`
 
 ---
 
@@ -2800,7 +2807,7 @@ The Small Text field `rejection_reason` holds text or display content. Show it w
 
 `naming` · trigger `called-by:DocType` · applies to Employee Advance · confidence high
 
-Employee Advance is defined as a submittable document. Use the selected naming series. Use `employee_name` for display. The definition enables import, change tracking. Default ordering is by `creation` descending.
+Employee Advance is defined as a submittable document. Use the selected naming series. Use `employee_name` for display. The definition enables import, change tracking. Default ordering is by `creation` descending. The naming rule is by naming series and list search uses `employee` and `employee_name`. State colours are declared for Draft (Red), Paid (Green), Partially Paid (Blue), Unpaid (Orange), Claimed (Blue) and Returned (Gray).
 
 **Steps**
 
@@ -2809,8 +2816,9 @@ Employee Advance is defined as a submittable document. Use the selected naming s
 3. Use `employee_name` for display.
 4. The definition enables import, change tracking.
 5. Default ordering is by `creation` descending.
+6. The naming rule is by naming series and list search uses `employee` and `employee_name`. State colours are declared for Draft (Red), Paid (Green), Partially Paid (Blue), Unpaid (Orange), Claimed (Blue) and Returned (Gray).
 
-**Evidence** [employee_advance.py L22–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L22-L22) `<module>`; [employee_advance.json L254–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L254-L254) `<module>`; [employee_advance.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L4-L4) `<module>`; [employee_advance.json L323–323](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L323-L323) `<module>`; [employee_advance.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L3-L3) `<module>`; [employee_advance.json L324–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L324-L325) `<module>`; [employee_advance.json L249–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L249-L249) `<module>`; [employee_advance.json L287–287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L287-L287) `<module>`; [employee_advance.json L288–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L288-L288) `<module>`
+**Evidence** [employee_advance.py L22–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.py#L22-L22) `<module>`; [employee_advance.json L254–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L254-L254) `<module>`; [employee_advance.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L4-L4) `<module>`; [employee_advance.json L323–323](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L323-L323) `<module>`; [employee_advance.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L3-L3) `<module>`; [employee_advance.json L324–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L324-L325) `<module>`; [employee_advance.json L249–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L249-L249) `<module>`; [employee_advance.json L287–287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L287-L287) `<module>`; [employee_advance.json L288–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L288-L288) `<module>`; [employee_advance.json L255–255](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L255-L255) `<module>`; [employee_advance.json L286–313](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_advance/employee_advance.json#L286-L313) `<module>`
 
 ---
 

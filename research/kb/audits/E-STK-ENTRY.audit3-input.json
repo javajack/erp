@@ -1,0 +1,2408 @@
+{
+ "package": "E-STK-ENTRY",
+ "round": 3,
+ "population": {
+  "rules": 456,
+  "money_rules": 136,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-STK-ENTRY-227",
+   "package": "E-STK-ENTRY",
+   "title": "Supplier order state",
+   "kind": "state",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_submit, on_cancel",
+   "statement": "For linked subcontract dispatch or Material Transfer call the trusted order update without a separate order write check. Submitted Draft becomes Open, otherwise receipts at least 100 percent yield Completed and positive partial receipts yield Partially Received. With no receipts sum net supplied and required quantities by raw code. No nonzero supply gives Open, any shortage at net supply precision gives Partial Material Transferred, otherwise Material Transferred. Cancelled orders become Cancelled. Persist changed status and refresh requests, ordered and reserved balances and subcontract work order quantities. The status is recomputed from progress even when the order was Closed, provided its purchase order passes the status check. Reservations are released only when the resulting status is Closed.",
+   "conditions": [
+    "A Subcontracting Order is linked on either applicable purpose."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "For a Closed subcontracting order refuse when its purchase order is Closed or On Hold, naming the document and status."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "A closed order invokes an additional purchase order status check before recomputation."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.update_subcontracting_order_status",
+     "start": 6135,
+     "end": 6143,
+     "anchors": [
+      "update_subcontracting_order_status",
+      "subcontracting_order",
+      "set_subcontracting_order_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "set_subcontracting_order_status",
+     "start": 782,
+     "end": 786,
+     "anchors": [
+      "set_subcontracting_order_status",
+      "get_doc",
+      "update_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.update_status",
+     "start": 423,
+     "end": 450,
+     "anchors": [
+      "update_status",
+      "update_modified",
+      "update_bin"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.get_transfer_status",
+     "start": 452,
+     "end": 467,
+     "anchors": [
+      "get_transfer_status",
+      "required_qty",
+      "supplied_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/utils.py",
+     "symbol": "check_on_hold_or_closed_status",
+     "start": 127,
+     "end": 138,
+     "anchors": [
+      "check_on_hold_or_closed_status",
+      "status",
+      "Closed"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-244",
+   "package": "E-STK-ENTRY",
+   "title": "Deplete alternative pool",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:split_alternative_items,get_unconsumed_raw_materials",
+   "statement": "For the same order join submitted entries with nonnull detail source for Manufacture, manufacturing consumption or returned manufacturing transfers. Restrict actual codes to the transferred pool and omit the optional excluded entry. Sum stock quantities by actual and original. Deduct only from the exact actual and effective-original pair without clamping.",
+   "conditions": [
+    "E-STK-ENTRY-243 has qualifying materials.",
+    "Both callers pass the current entry name as the excluded entry unless the document is new; the transfer query does not apply the exclusion."
+   ],
+   "steps": [],
+   "formula": "Available = initial stock \u2212 matching consumption and returns.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "get_alternative_items_for_work_order",
+     "start": 6629,
+     "end": 6656,
+     "anchors": [
+      "item_code",
+      "original_item",
+      "alternative_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.split_alternative_items",
+     "start": 4997,
+     "end": 5001,
+     "anchors": [
+      "get_alternative_items_for_work_order",
+      "exclude_stock_entry",
+      "is_new"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_unconsumed_raw_materials",
+     "start": 5235,
+     "end": 5239,
+     "anchors": [
+      "get_alternative_items_for_work_order",
+      "exclude_stock_entry",
+      "is_new"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-150",
+   "package": "E-STK-ENTRY",
+   "title": "Final map processing",
+   "kind": "posting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "After the landed cost and the manufacturing or receipt variance lines are added, the whole map is processed again; an empty map stays empty. Lines whose cost center has a submitted Cost Center Allocation (latest `valid_from` not after the posting date, then latest creation) are split by its percentages, rounding the running total so the parts add up, and unless this is a valuation repost the budget of the main cost center is checked first. Lines with the same account, cost center, party, voucher detail, project and other merge keys or dimensions are summed, and lines with both debit and credit rounding to zero are dropped. Finally a negative debit moves to the credit side and a negative credit to the debit side; when both are negative and equal, both are made positive.",
+   "conditions": [
+    "The accounting map has been built."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The budget check can refuse the posting for a cost center that has an allocation, except during a valuation repost."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Net debit roles after sign normalization",
+     "credit": "Net credit roles after sign normalization",
+     "amount": "Merged general amounts",
+     "reversal": "Reverse posted results under E-STK-ENTRY-148."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "A line on the company round-off account is not split; it takes the first allocated cost center."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_gl_entries",
+     "start": 3647,
+     "end": 3654,
+     "anchors": [
+      "set_gl_entries_for_landed_cost_voucher",
+      "gl_entries",
+      "inventory_account_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "process_gl_map",
+     "start": 195,
+     "end": 207,
+     "anchors": [
+      "process_gl_map",
+      "gl_map",
+      "merge_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "distribute_gl_based_on_cost_center_allocation",
+     "start": 220,
+     "end": 243,
+     "anchors": [
+      "cost_center_allocation",
+      "from_repost",
+      "validate_expense_against_budget"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_cost_center_allocation_data",
+     "start": 285,
+     "end": 306,
+     "anchors": [
+      "valid_from",
+      "main_cost_center"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "split_gl_entry_by_cost_center_allocation",
+     "start": 268,
+     "end": 278,
+     "anchors": [
+      "cumulative_percentage",
+      "allocated_till_now"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "merge_similar_entries",
+     "start": 324,
+     "end": 364,
+     "anchors": [
+      "same_head",
+      "credit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "get_merge_properties",
+     "start": 367,
+     "end": 384,
+     "anchors": [
+      "voucher_detail_no",
+      "dimensions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "toggle_debit_credit_if_negative",
+     "start": 408,
+     "end": 424,
+     "anchors": [
+      "debit",
+      "credit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_additional_cost_no_rounding_residual_on_stock_adjustment"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_additional_cost_gl_matches_valuation_split"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-359",
+   "package": "E-STK-ENTRY",
+   "title": "Save job card production",
+   "kind": "state",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "api:erpnext.manufacturing.doctype.job_card.job_card.JobCard.make_stock_entry_for_semi_fg_item, client, called-by:JobCard.complete_job_card",
+   "statement": "After building the voucher set the mandatory-field bypass, reload the work order and recalculate its operating cost before adding charges. Reload production context and append card secondary rows. Give secondary or valuation rows without a destination the card target. Submit only if `auto_submit` is enabled, otherwise save a draft. Notify with the voucher link and return the entry as a dictionary.",
+   "conditions": [
+    "Card output generation succeeded. The automatic submission argument defaults false.",
+    "When completion calls it, the completion\u2019s `auto_submit` value is passed on, so the entry is submitted."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/stock_entry_type.py",
+     "symbol": "ManufactureEntry.make_stock_entry",
+     "start": 95,
+     "end": 106,
+     "anchors": [
+      "stock_entry",
+      "use_multi_level_bom",
+      "fg_completed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.make_stock_entry_for_semi_fg_item",
+     "start": 2490,
+     "end": 2512,
+     "anchors": [
+      "make_stock_entry",
+      "stock_entry",
+      "ignore_mandatory"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.make_stock_entry_for_semi_fg_item",
+     "start": 2463,
+     "end": 2464,
+     "anchors": [
+      "make_stock_entry_for_semi_fg_item",
+      "auto_submit",
+      "whitelist"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.complete_job_card",
+     "start": 2289,
+     "end": 2298,
+     "anchors": [
+      "has_permission",
+      "validate_complete_job_card_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.validate_complete_job_card_qty",
+     "start": 2381,
+     "end": 2386,
+     "anchors": [
+      "auto_submit",
+      "submit",
+      "finished_good"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/test_stock_entry_type.py",
+     "symbol": "TestStockEntryType.test_job_card_record_output_picks_transferred_serial_nos"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/test_stock_entry_type.py",
+     "symbol": "TestStockEntryType.test_job_card_record_output_picks_transferred_batches"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-048",
+   "package": "E-STK-ENTRY",
+   "title": "Production warehouse direction",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Classify a row as output if it has a finished flag, secondary type or valuation type. Manufacture and Repack clear output sources and input targets. Disassemble reverses these clearings only if any detail has a bill number. Otherwise disassembly skips this classification.",
+   "conditions": [
+    "Manufacture or Repack applies, or Disassemble has at least one detail bill."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject a production output missing its destination and identify the row.",
+    "Reject a production input missing its source and identify the row.",
+    "Reject a disassembly output item without a source and identify the row.",
+    "Reject a disassembly component without a destination and identify the row."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate_warehouse",
+     "start": 1215,
+     "end": 1215,
+     "anchors": [
+      "has_bom",
+      "bom_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate_warehouse",
+     "start": 1243,
+     "end": 1262,
+     "anchors": [
+      "is_finished_item",
+      "secondary_item_type",
+      "valuation_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "package": "E-STK-ENTRY",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "steps": [],
+   "formula": "Reserved = sum over orders of maximum of zero and (required \u2212 net supplied).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "conditions": [
+    "A current stock entry item has a reserve warehouse on the linked order."
+   ],
+   "id": "E-STK-ENTRY-453",
+   "title": "Recalculate subcontract reserved stock in the bin",
+   "kind": "calculation",
+   "trigger": "called-by:update_subcontract_order_supplied_items",
+   "statement": "For the bin item and warehouse, take per submitted Subcontracting Order that is not Closed and has received below 100 percent the required quantity less net supplied quantity of the matching supplied rows. Sum the positive parts into `reserved_qty_for_sub_contract`, persist it, recompute projected quantity and persist that too. The stock entry calls this without arguments, so the Subcontracting Order tables are read even when the entry is linked to a Purchase Order.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "Bin.update_reserved_qty_for_sub_contracting",
+     "start": 164,
+     "end": 205,
+     "anchors": [
+      "update_reserved_qty_for_sub_contracting",
+      "reserved_qty_for_sub_contract",
+      "projected_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.update_subcontract_order_supplied_items",
+     "start": 5980,
+     "end": 5981,
+     "anchors": [
+      "get_bin",
+      "update_reserved_qty_for_sub_contracting",
+      "stock_bin"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-255",
+   "package": "E-STK-ENTRY",
+   "title": "Accumulate availability",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:add_transfered_raw_materials_in_items,_set_serial_batch_for_disassembly_from_available_materials",
+   "statement": "Group E-STK-ENTRY-254 by item, target for forward manufacturing transfers or source otherwise, and original code or null. For disassembly clear attribution and warehouse for components, identified by source presence in Manufacture or source absence in reverse, otherwise use source then target. Initialize zero balance, first row metadata, empty batches, serials and consumption map. Add forward transfers or, in disassembly, Manufacture. Prefer direct batch with row quantity to absolute bundle batch quantities, and direct serials to bundle serials, sorting the accumulated names.",
+   "conditions": [
+    "Each additive history row feeds its selected pool."
+   ],
+   "steps": [],
+   "formula": "Pool stock = sum of converted quantities before deductions.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "get_available_materials",
+     "start": 6951,
+     "end": 6984,
+     "anchors": [
+      "get_available_materials",
+      "work_order",
+      "stock_entry_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "_get_disassembly_material_key",
+     "start": 7000,
+     "end": 7010,
+     "anchors": [
+      "_get_disassembly_material_key",
+      "is_component",
+      "s_warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "_get_available_material",
+     "start": 7013,
+     "end": 7025,
+     "anchors": [
+      "_get_available_material",
+      "available_materials",
+      "_dict"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_tracked_consumption_deducts_matching_attribution_bucket"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_consumption_prefers_exact_attribution_bucket"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_disassembly_after_material_transfer_returns_consumed_batches"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-022",
+   "package": "E-STK-ENTRY",
+   "title": "Source disassembly serial selection",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "Only Disassemble uses this selection. With a source entry index its manufacture rows by name, skip missing or unmatched `ste_detail` and find bundle data by source item, source warehouse falling back to target, and source entry. Parse bundle serials in preference to direct serials, exclude used names and take at most the integer part of `transfer_qty` in order. After assigning the bundle, charge serials and batch amounts to the shared used pool. Without a source use available materials instead.",
+   "conditions": [
+    "Disassembly has a source entry and a matching source detail for source-based allocation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The source-based path does not skip rows that already carry serial, batch or bundle selections: a row that gets a new bundle has the earlier selection replaced by it, unlike the no-source path of E-STK-ENTRY-025."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_serial_batch_for_disassembly",
+     "start": 642,
+     "end": 649,
+     "anchors": [
+      "set_serial_batch_for_disassembly",
+      "source_stock_entry",
+      "_set_serial_batch_for_disassembly_from_stock_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry._set_serial_batch_for_disassembly_from_stock_entry",
+     "start": 651,
+     "end": 670,
+     "anchors": [
+      "_set_serial_batch_for_disassembly_from_stock_entry",
+      "serial_and_batch_bundle",
+      "get_voucher_wise_serial_batch_from_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry._set_serial_batch_for_disassembly_from_stock_entry",
+     "start": 691,
+     "end": 705,
+     "anchors": [
+      "source_bundle",
+      "serial_nos",
+      "get_serial_nos"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_disassembly_returns_each_consumed_batch_once"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-036",
+   "package": "E-STK-ENTRY",
+   "title": "Repair cancellation ownership",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Look up the linked Asset Repair status before allowing cancellation. Missing links and statuses other than submitted pass this check.",
+   "conditions": [
+    "An asset repair is referenced."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "When the linked repair is submitted, refuse direct cancellation and direct the user to cancel that repair."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate_asset_repair_is_cancelled",
+     "start": 983,
+     "end": 989,
+     "anchors": [
+      "validate_asset_repair_is_cancelled",
+      "asset_repair",
+      "get_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-368",
+   "package": "E-STK-ENTRY",
+   "title": "Sales reservation demand",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "Skip Closed sales orders. Fetch submitted order items then submitted packed rows of the sales order matching the production item, each group by ascending index. Prefer the production plan item\u2019s packed link over the work order\u2019s sales item. When specified restrict ordinary rows by name and packed rows by name or parent detail. For packed demand use packed quantity, order reservation balances and delivered quantities by packed name.",
+   "conditions": [
+    "E-STK-ENTRY-366 selects the sales path."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.make_stock_reserve_for_wip_and_fg",
+     "start": 3895,
+     "end": 3901,
+     "anchors": [
+      "make_stock_reserve_for_wip_and_fg",
+      "is_stock_reserve_for_work_order",
+      "pro_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.skips_finished_good_reservation",
+     "start": 3903,
+     "end": 3909,
+     "anchors": [
+      "skips_finished_good_reservation",
+      "pro_doc",
+      "sales_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.get_so_details",
+     "start": 3109,
+     "end": 3114,
+     "anchors": [
+      "get_so_details",
+      "get_value",
+      "sales_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.get_sales_order_rows",
+     "start": 3116,
+     "end": 3132,
+     "anchors": [
+      "get_sales_order_rows",
+      "so_item_fields",
+      "packed_item_fields"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.get_sales_order_row",
+     "start": 3134,
+     "end": 3141,
+     "anchors": [
+      "get_sales_order_row",
+      "production_plan_item",
+      "packed_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.set_packed_item_qty",
+     "start": 3143,
+     "end": 3153,
+     "anchors": [
+      "set_packed_item_qty",
+      "packed_items",
+      "get_sre_reserved_qty_details_for_voucher"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-340",
+   "package": "E-STK-ENTRY",
+   "title": "Clean direct serials",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "For populated serial fields on items and packed rows turn commas into line breaks, trim each name, discard blank names and store one per line in input order. An already parsed list passes through parsing unchanged. There is no deduplication here.",
+   "conditions": [
+    "Direct serial text exists."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate",
+     "start": 434,
+     "end": 434,
+     "anchors": [
+      "clean_serial_nos"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.clean_serial_nos",
+     "start": 494,
+     "end": 505,
+     "anchors": [
+      "clean_serial_nos",
+      "serial_no",
+      "clean_serial_no_string"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.py",
+     "symbol": "get_serial_nos",
+     "start": 163,
+     "end": 167,
+     "anchors": [
+      "get_serial_nos",
+      "serial_no",
+      "isinstance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.py",
+     "symbol": "clean_serial_no_string",
+     "start": 181,
+     "end": 186,
+     "anchors": [
+      "clean_serial_no_string",
+      "serial_no",
+      "serial_no_list"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-293",
+   "package": "E-STK-ENTRY",
+   "title": "Conditional reference fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "client",
+   "statement": "Show purchase and read-only subcontract links and supplier section for Send to Subcontractor or a Material Transfer return. Delivery and invoice references depend on Sales Return and purchase receipt on Purchase Return, legacy purposes outside E-STK-ENTRY-034. Each address link depends on its warehouse and both displays are read-only. Show repair, inward order and virtual last scanned warehouse only when populated. Repair and inward links are read-only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 177,
+     "end": 225,
+     "anchors": [
+      "depends_on",
+      "is_subcontracting_or_return_transfer",
+      "purchase_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 317,
+     "end": 373,
+     "anchors": [
+      "from_warehouse",
+      "in_import_template",
+      "in_list_view"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 458,
+     "end": 500,
+     "anchors": [
+      "depends_on",
+      "is_subcontracting_or_return_transfer",
+      "contact_section"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 707,
+     "end": 712,
+     "anchors": [
+      "depends_on",
+      "asset_repair",
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 721,
+     "end": 725,
+     "anchors": [
+      "depends_on",
+      "last_scanned_warehouse",
+      "is_virtual"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 736,
+     "end": 741,
+     "anchors": [
+      "depends_on",
+      "subcontracting_inward_order",
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/stock_controller.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 8,
+     "anchors": [
+      "is_subcontracting_or_return_transfer",
+      "is_return",
+      "erpnext"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "<module>",
+     "start": 193,
+     "end": 201,
+     "anchors": [
+      "address_display",
+      "amended_from",
+      "apply_putaway_rule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "<module>",
+     "start": 221,
+     "end": 222,
+     "anchors": [
+      "purchase_order",
+      "purchase_receipt_no",
+      "Link"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "<module>",
+     "start": 240,
+     "end": 254,
+     "anchors": [
+      "scan_barcode",
+      "select_print_heading",
+      "set_posting_time"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-275",
+   "package": "E-STK-ENTRY",
+   "title": "Issue actual card transfers",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:ManufactureEntry.make_stock_entry",
+   "statement": "Only with a job card load its grouped requirements. Use Manufacturing Settings `backflush_raw_materials_based_on` overridden by a populated cached bill basis. For non-BOM backflush prepare transferred tracking. Set sources from the prepared map or work in progress, with blank targets. When transfer is required and basis differs from BOM, consume the entire transferred remainder and attach available tracking before appending details.",
+   "conditions": [
+    "A card exists, transfer is required and the basis differs from BOM."
+   ],
+   "steps": [],
+   "formula": "Quantity = numeric transferred \u2212 consumed.",
+   "settings": [
+    "Manufacturing Settings `backflush_raw_materials_based_on` defaults to BOM."
+   ],
+   "errors": [
+    "Reject a negative remainder and identify the overconsumed item."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The remainder and the negative test use unrounded numbers, so a floating residue below zero is refused.",
+    "The whole unconsumed remainder is taken whatever quantity is being produced. A row with a zero remainder stays in the material map and is dropped only when detail rows are created (E-STK-ENTRY-210).",
+    "Without a job card no raw material is added at all.",
+    "A shortfall of serial numbers or batches against the remainder is refused when the bundle is saved (E-STK-ENTRY-278)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/stock_entry_type.py",
+     "symbol": "ManufactureEntry.add_raw_materials",
+     "start": 121,
+     "end": 155,
+     "anchors": [
+      "add_raw_materials",
+      "stock_entry",
+      "set_previous_operation_serial_batch"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/stock_entry_type.py",
+     "symbol": "ManufactureEntry.add_raw_materials",
+     "start": 166,
+     "end": 169,
+     "anchors": [
+      "item_code",
+      "items_to_remove",
+      "item_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json",
+     "symbol": "<module>",
+     "start": 107,
+     "end": 113,
+     "anchors": [
+      "backflush_raw_materials_based_on",
+      "default",
+      "fieldname"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/test_stock_entry_type.py",
+     "symbol": "TestStockEntryType.test_job_card_record_output_picks_transferred_serial_nos"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/test_stock_entry_type.py",
+     "symbol": "TestStockEntryType.test_job_card_record_output_picks_transferred_batches"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/test_stock_entry_type.py",
+     "symbol": "TestStockEntryType.test_job_card_record_output_picks_replacement_batch_after_return"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_type/test_stock_entry_type.py",
+     "symbol": "TestStockEntryType.test_job_card_material_consumption_picks_remaining_serial_nos"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-043",
+   "package": "E-STK-ENTRY",
+   "title": "Process loss from actual production",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Group finished stock quantities by item. Use the first distinct item total and completed quantity rounded at detail stock precision for all rows whose item has a nonzero finished total. A positive shortfall replaces process loss. Otherwise retain prior loss and skip the equality check if it is zero. No finished rows means no change.",
+   "conditions": [
+    "Manufacture is in bill mode with a finished total."
+   ],
+   "steps": [],
+   "formula": "Shortfall = rounded completed quantity \u2212 rounded first finished total.",
+   "settings": [],
+   "errors": [
+    "For nonzero loss reject if rounded completion differs from rounded first total plus separately rounded loss, advising reduction of finished quantity."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The finished total and the loss are each rounded, but their sum is compared with the completed quantity without rounding it again, so binary float error can fail an otherwise matching pair."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate_fg_completed_qty",
+     "start": 1076,
+     "end": 1109,
+     "anchors": [
+      "validate_fg_completed_qty",
+      "from_bom",
+      "fg_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-376",
+   "package": "E-STK-ENTRY",
+   "title": "Inward order warehouse check",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Require the row source or fallback target to equal the inward order\u2019s cached customer warehouse. In the manufacturing transfer case skip items without the customer-provided flag.",
+   "conditions": [
+    "An inward order is linked on Receive from Customer, Return Raw Material to Customer or Material Transfer for Manufacture."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "On mismatch with a target report the required target warehouse, even when source was compared.",
+    "On mismatch without a target report the required source warehouse."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate",
+     "start": 461,
+     "end": 461,
+     "anchors": [
+      "validate_subcontracting_inward",
+      "super"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_warehouse_",
+     "start": 400,
+     "end": 427,
+     "anchors": [
+      "validate_warehouse_",
+      "subcontracting_inward_order",
+      "customer_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-448",
+   "package": "E-STK-ENTRY",
+   "title": "Outgoing rate of batch-valued batches",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:set_rate_for_outgoing_items",
+   "statement": "For a source row priced from batches (E-STK-ENTRY-096), a batch is valued on its own when `use_batchwise_valuation` is set on it, except that with Moving Average and Stock Settings `do_not_use_batchwise_valuation` on, no batch is. Such a batch rate is the sum of `stock_value_difference` divided by the sum of `qty` over its submitted, uncancelled inward and outward bundle entries in the warehouse before the posting instant, excluding Pick List entries and the current row, plus matching quantities and values from older ledger records that carry the batch number directly. A batch with no quantity left takes the absolute rate of its latest entry, or zero. The row rate is the absolute value of the sum of batch rate \u00d7 batch quantity, divided by the row quantity.",
+   "conditions": [
+    "The batches come from the row's batch field or from its bundle summed by batch."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings `do_not_use_batchwise_valuation` switches off batch-wise valuation for Moving Average items."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When the posting date falls after a closed period with a completed stock closing, the closing balances seed the sums and only entries from the following day are added.",
+    "A zero row quantity after falling back to the available batch quantity gives a rate of zero."
+   ],
+   "porting_notes": [
+    "The sums are read with row locks."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_rate_for_outgoing_items",
+     "start": 2466,
+     "end": 2471,
+     "anchors": [
+      "s_warehouse",
+      "_get_incoming_rate",
+      "get_args_for_incoming_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.prepare_batches",
+     "start": 1086,
+     "end": 1104,
+     "anchors": [
+      "use_batchwise_valuation",
+      "Moving Average",
+      "do_not_use_batchwise_valuation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.calculate_avg_rate",
+     "start": 946,
+     "end": 959,
+     "anchors": [
+      "batch_avg_rate",
+      "get_batch_stock_before_date",
+      "calculate_avg_rate_from_deprecarated_ledgers"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.seed_from_stock_closing_balance",
+     "start": 962,
+     "end": 975,
+     "anchors": [
+      "stock_closing_from_datetime",
+      "closing_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_closing_entry_for_seeding",
+     "start": 982,
+     "end": 990,
+     "anchors": [
+      "posting_date",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_batch_stock_before_date",
+     "start": 1012,
+     "end": 1051,
+     "anchors": [
+      "stock_value_difference",
+      "Pick List",
+      "voucher_detail_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.set_stock_value_difference",
+     "start": 1112,
+     "end": 1131,
+     "anchors": [
+      "available_qty",
+      "get_last_batch_rates",
+      "stock_value_change"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_last_batch_rates",
+     "start": 1070,
+     "end": 1072,
+     "anchors": [
+      "last_rates",
+      "abs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_incoming_rate",
+     "start": 1143,
+     "end": 1150,
+     "anchors": [
+      "actual_qty",
+      "stock_value_change"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/deprecated_serial_batch.py",
+     "symbol": "DeprecatedBatchNoValuation.calculate_avg_rate_from_deprecarated_ledgers",
+     "start": 141,
+     "end": 144,
+     "anchors": [
+      "batch_value",
+      "batch_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-161",
+   "package": "E-STK-ENTRY",
+   "title": "Release subcontract reservations",
+   "kind": "state",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "When a Send to Subcontractor entry, or a component return of a reserving subcontracting order, is cancelled, the submitted reservations that originate from this Stock Entry and whose delivered quantity is less than the reserved quantity are cancelled in creation order, without a notification. Fully delivered reservations stay. Other entries release nothing.",
+   "conditions": [
+    "Send to Subcontractor or a return qualifying under E-STK-ENTRY-160 is cancelled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.cancel_stock_reservation_entries_for_subcontracting",
+     "start": 4012,
+     "end": 4020,
+     "anchors": [
+      "cancel_stock_reservation_entries_for_subcontracting",
+      "stock_reservation_entry",
+      "cancel_stock_reservation_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.is_reserved_components_return",
+     "start": 3912,
+     "end": 3919,
+     "anchors": [
+      "is_reserved_components_return",
+      "is_return",
+      "subcontracting_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py",
+     "symbol": "cancel_stock_reservation_entries",
+     "start": 2253,
+     "end": 2280,
+     "anchors": [
+      "from_voucher_no",
+      "delivered_qty",
+      "creation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-381",
+   "package": "E-STK-ENTRY",
+   "title": "Protect customer commitments",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "After refreshing inward product balances compare linked Manufacture output against delivery for the work order product. For Subcontracting Delivery outside save and submit actions check each row lacking both secondary and valuation types. On Receive from Customer check each linked received material without explicit rounding.",
+   "conditions": [
+    "The entry is being cancelled under the indicated purpose."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject Manufacture cancellation if updated production is below delivered quantity and explain the commitment.",
+    "Reject delivery cancellation if returned exceeds delivered quantity and identify the product.",
+    "Reject receipt cancellation if received less returned less this row\u2019s stock quantity is below work order quantity and identify the allocated material."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.on_cancel",
+     "start": 896,
+     "end": 896,
+     "anchors": [
+      "on_cancel_subcontracting_inward",
+      "super"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.on_cancel_subcontracting_inward",
+     "start": 36,
+     "end": 44,
+     "anchors": [
+      "on_cancel_subcontracting_inward",
+      "update_inward_order_item",
+      "validate_manufacture_entry_cancel"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_delivery",
+     "start": 543,
+     "end": 560,
+     "anchors": [
+      "validate_delivery",
+      "_action",
+      "validate_delivery_on_save"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_receive_from_customer_cancel",
+     "start": 641,
+     "end": 657,
+     "anchors": [
+      "validate_receive_from_customer_cancel",
+      "scio_rm_item",
+      "get_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 659,
+     "end": 672,
+     "anchors": [
+      "validate_manufacture_entry_cancel",
+      "subcontracting_inward_order",
+      "fg_item_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-095",
+   "package": "E-STK-ENTRY",
+   "title": "Price source movement",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:set_basic_rate",
+   "statement": "For every source item optionally reset basic rate using the negative converted quantity, source warehouse, item, posting date and time, company, voucher and detail identifiers, tracking fields and missing-rate choice. Permit zero when flagged on the row or cached as customer supplied. Accept only nonnegative returned rates, otherwise retain the old rate. Always recompute the rounded basic amount, but only source-only rows contribute to consumed cost.",
+   "conditions": [
+    "A source exists. Reset and missing-rate enforcement default on."
+   ],
+   "steps": [],
+   "formula": "Outgoing cost = sum of source-only stock quantity \u00d7 basic rate rounded per row at basic amount precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The relaxation of missing-rate errors for new documents made later in the same pass (E-STK-ENTRY-091) does not cover source rows, which are priced first with the choice the caller passed.",
+    "No ledger creation boundary is passed for source rows, so a fallback valuation search counts every ledger record at the posting instant other than the entry's own."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_rate_for_outgoing_items",
+     "start": 2463,
+     "end": 2477,
+     "anchors": [
+      "set_rate_for_outgoing_items",
+      "reset_outgoing_rate",
+      "raise_error_if_no_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_args_for_incoming_rate",
+     "start": 2479,
+     "end": 2498,
+     "anchors": [
+      "get_args_for_incoming_rate",
+      "_dict",
+      "item_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_mapped_customer_provided_item_without_rate"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_repack_output_takes_the_consumed_value"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-127",
+   "package": "E-STK-ENTRY",
+   "title": "Legacy subcontract purchase link",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "For Send to Subcontractor referencing a Purchase Order read its `is_old_subcontracting_flow` flag. Other purposes and dispatches without purchase links skip this test.",
+   "conditions": [
+    "A subcontract dispatch has a purchase order."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If legacy mode is false or absent reject and direct selection of a Subcontracting Order."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate_purchase_order",
+     "start": 3243,
+     "end": 3254,
+     "anchors": [
+      "validate_purchase_order",
+      "purchase_order",
+      "is_old_subcontracting_flow"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-183",
+   "package": "E-STK-ENTRY",
+   "title": "Reserved material aggregation",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:set_serial_batch_from_reserved_entry",
+   "statement": "Join submitted reservations whose voucher name equals work order or fallback subcontract order to children with delivered quantity below quantity, ordered by child index. Group by item and warehouse. For batches add full child quantities and split accompanying serial text on newlines into batch lists. Append unbatched serial values intact. Empty query yields an empty map.",
+   "conditions": [
+    "The reservation selection path is active."
+   ],
+   "steps": [],
+   "formula": "Batch pool = sum of qualifying full child quantities, without subtracting deliveries.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The query has no voucher type condition."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_available_reserved_materials",
+     "start": 4653,
+     "end": 4679,
+     "anchors": [
+      "get_available_reserved_materials",
+      "reserved_entries",
+      "get_reserved_materials"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_reserved_materials",
+     "start": 4681,
+     "end": 4707,
+     "anchors": [
+      "get_reserved_materials",
+      "serial_batch_doc",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-109",
+   "package": "E-STK-ENTRY",
+   "title": "Convert additional charges",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:calculate_rate_and_amount",
+   "statement": "Fill missing account currency from the cached expense account or company currency. Force exchange rate one for company currency. Preserve populated foreign rates or request one for posting date, account, currency and company. Round charge amount at its own precision before multiplication and round converted cost again at base field precision.",
+   "conditions": [
+    "Additional costs are present during pricing."
+   ],
+   "steps": [],
+   "formula": "`base_amount` = round(round(amount, amount precision) \u00d7 `exchange_rate`, base precision).",
+   "settings": [],
+   "errors": [
+    "If a rate remains falsy, reject and identify the row requiring exchange data."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Conversion runs before the charge table is cleared for an entry without target items, so a missing exchange rate refuses even charges that would then be discarded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.calculate_rate_and_amount",
+     "start": 2294,
+     "end": 2294,
+     "anchors": [
+      "init_landed_taxes_and_totals"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "init_landed_taxes_and_totals.__init__",
+     "start": 1609,
+     "end": 1614,
+     "anchors": [
+      "__init__",
+      "tax_field",
+      "additional_costs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "init_landed_taxes_and_totals.set_account_currency",
+     "start": 1616,
+     "end": 1621,
+     "anchors": [
+      "set_account_currency",
+      "company_currency",
+      "get_company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "init_landed_taxes_and_totals.set_exchange_rate",
+     "start": 1623,
+     "end": 1637,
+     "anchors": [
+      "set_exchange_rate",
+      "company_currency",
+      "get_company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/taxes_and_totals.py",
+     "symbol": "init_landed_taxes_and_totals.set_amounts_in_company_currency",
+     "start": 1639,
+     "end": 1642,
+     "anchors": [
+      "set_amounts_in_company_currency",
+      "tax_field",
+      "base_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.calculate_rate_and_amount",
+     "start": 2294,
+     "end": 2295,
+     "anchors": [
+      "init_landed_taxes_and_totals",
+      "distribute_additional_costs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.distribute_additional_costs",
+     "start": 2768,
+     "end": 2770,
+     "anchors": [
+      "additional_costs",
+      "t_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-217",
+   "package": "E-STK-ENTRY",
+   "title": "Inspection submission policy",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "On submission check the inspection document status then its acceptance status independently. Each failed check warns in orange unless its specific setting says Stop.",
+   "conditions": [
+    "E-STK-ENTRY-216 requires inspection and document status is 1."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings `action_if_quality_inspection_is_not_submitted` controls submission status.",
+    "Stock Settings `action_if_quality_inspection_is_rejected` controls acceptance.",
+    "Stock Settings `action_if_quality_inspection_is_not_submitted` defaults to Stop.",
+    "Stock Settings `action_if_quality_inspection_is_rejected` defaults to Stop."
+   ],
+   "errors": [
+    "With the first action set to Stop, reject any inspection status code other than 1 and request submission.",
+    "With the second set to Stop, reject any state other than Accepted and identify inspection and item."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate",
+     "start": 424,
+     "end": 424,
+     "anchors": [
+      "validate_inspection"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_inspection",
+     "start": 2116,
+     "end": 2119,
+     "anchors": [
+      "validate_qi_presence",
+      "validate_qi_submission",
+      "validate_qi_rejection"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_qi_submission",
+     "start": 2132,
+     "end": 2145,
+     "anchors": [
+      "validate_qi_submission",
+      "get_single_value",
+      "action_if_quality_inspection_is_not_submitted"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.validate_qi_rejection",
+     "start": 2147,
+     "end": 2160,
+     "anchors": [
+      "validate_qi_rejection",
+      "get_single_value",
+      "action_if_quality_inspection_is_rejected"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+     "symbol": "<module>",
+     "start": 131,
+     "end": 137,
+     "anchors": [
+      "action_if_quality_inspection_is_not_submitted",
+      "default",
+      "Stop"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+     "symbol": "<module>",
+     "start": 268,
+     "end": 274,
+     "anchors": [
+      "action_if_quality_inspection_is_rejected",
+      "default",
+      "Stop"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_quality_check"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-382",
+   "package": "E-STK-ENTRY",
+   "title": "Protect secondary deliveries and billed inputs",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Total secondary or valuation stock by item and destination. Index submitted noncustomer received items by inward order and product reference, keying additional items by warehouse and ordinary items by code alone. For each nonfinished secondary or valuation row compare submitted secondary deliveries for its code, target and product reference to remaining production at row stock precision. For other nonfinished rows accumulate stock by item and source with fallback to the warehouse-free key.",
+   "conditions": [
+    "An inward-linked Manufacture is being cancelled. Comparisons require a matching order row."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject delivery above production less all matching secondary stock being cancelled and identify the secondary item.",
+    "Reject billed less returned above the larger of required and consumed less accumulated cancellation quantities, both rounded at received item consumption precision, and identify the billed input."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.on_cancel",
+     "start": 896,
+     "end": 896,
+     "anchors": [
+      "on_cancel_subcontracting_inward",
+      "super"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 659,
+     "end": 666,
+     "anchors": [
+      "validate_manufacture_entry_cancel",
+      "subcontracting_inward_order",
+      "fg_item_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_manufacture_entry_cancel",
+     "start": 674,
+     "end": 742,
+     "anchors": [
+      "secondary_qty",
+      "secondary_item_type",
+      "valuation_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-115",
+   "package": "E-STK-ENTRY",
+   "title": "Type and purpose resolution",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate for the purpose; called-by:set_stock_entry_type callers that build entries",
+   "statement": "Setting the type from the purpose, when a purpose exists, overwrites `stock_entry_type` with the cached standard Stock Entry Type of that purpose, leaving it empty if there is none. In the other direction, entry validation fills an empty `purpose` from the selected type and leaves a populated purpose unchanged. Neither step checks that two populated values agree. The first direction is used by code that creates entries, not by validation.",
+   "conditions": [
+    "Forward lookup needs purpose. Reverse lookup needs type and blank purpose."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The form definition also declares `purpose` as fetched from the type, which the framework applies independently of this method."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_stock_entry_type",
+     "start": 2850,
+     "end": 2854,
+     "anchors": [
+      "set_stock_entry_type",
+      "stock_entry_type",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_purpose_for_stock_entry",
+     "start": 2856,
+     "end": 2858,
+     "anchors": [
+      "set_purpose_for_stock_entry",
+      "stock_entry_type",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate",
+     "start": 433,
+     "end": 433,
+     "anchors": [
+      "set_purpose_for_stock_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.json",
+     "symbol": "<module>",
+     "start": 140,
+     "end": 148,
+     "anchors": [
+      "fetch_from",
+      "stock_entry_type.purpose"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-015",
+   "package": "E-STK-ENTRY",
+   "title": "Validation order after output classification",
+   "kind": "state",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "validate",
+   "statement": "For Manufacture and Repack classify outputs and set bill-free valuation types, then check finished goods or the job card output when linked. Manufacture additionally checks all outputs. Run warehouse, company and material request checks before disassembly quantities, which require converted amounts.",
+   "conditions": [],
+   "steps": [
+    "Check batches, picks, inspection, completion, integer quantities in both units, output limits, pending card production and difference account.",
+    "Fill card data, check card items, derive purpose, clean serials and check repack. Clear completed quantity to zero when neither bill mode nor work order applies.",
+    "Build outward bundles, check serialized batches, price rows, check capacity, components, finished tracking and mandatory inventory dimensions.",
+    "Outside Manufacture reconcile both header warehouses with rows. Finish with same-warehouse, subcontract closure, subcontract order, raw input and inward subcontract checks."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "This override does not run the full parent validation."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate",
+     "start": 401,
+     "end": 461,
+     "anchors": [
+      "mark_finished_and_secondary_items",
+      "set_bomless_secondary_valuation_types",
+      "job_card"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-404",
+   "package": "E-STK-ENTRY",
+   "title": "Detail accounting and linkage metadata",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock Entry Detail"
+   ],
+   "trigger": "client",
+   "statement": "Keep the item name and calculated basic amount, additional cost, amount and valuation rate read-only. Hide the attached image and detail bill. The reference purchase receipt and putaway rule are read-only. Exclude zero-rate permission, actual quantity, putaway rule and `against_fg` from copies along with the fields in E-STK-ENTRY-298. The inward `scio_detail` field is hidden and read-only and lacks this copy exclusion. The barcode scan flag defaults off.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json",
+     "symbol": "<module>",
+     "start": 145,
+     "end": 181,
+     "anchors": [
+      "item_name",
+      "print_hide",
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 239,
+     "anchors": [
+      "basic_rate",
+      "in_import_template",
+      "in_list_view"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json",
+     "symbol": "<module>",
+     "start": 365,
+     "end": 401,
+     "anchors": [
+      "allow_zero_valuation_rate",
+      "no_copy",
+      "print_hide"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json",
+     "symbol": "<module>",
+     "start": 506,
+     "end": 558,
+     "anchors": [
+      "item_group",
+      "reference_purchase_receipt",
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json",
+     "symbol": "<module>",
+     "start": 594,
+     "end": 665,
+     "anchors": [
+      "depends_on",
+      "has_item_scanned",
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 77,
+     "anchors": [
+      "TYPE_CHECKING",
+      "actual_qty",
+      "additional_cost"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-390",
+   "package": "E-STK-ENTRY",
+   "title": "Protect subsequent customer batch reservations",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "Collect batch selections on nonserialized items with inward detail. Read the earliest stock ledger creation for this voucher by type and name. Select later Work Order reservations originating from those details with a left join to their tracking rows. Include submitted reservations and cancelled reservations only with positive combined delivered, transferred and consumed total and a positive child delivery.",
+   "conditions": [
+    "A raw material return to the customer is being cancelled and eligible batches exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If a later reservation has no batch or a matching batch for this detail refuse and direct cancellation of the work order first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.on_cancel",
+     "start": 883,
+     "end": 885,
+     "anchors": [
+      "update_quality_inspection",
+      "adjust_stock_reservation_entries_for_return",
+      "update_stock_reservation_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.adjust_stock_reservation_entries_for_return",
+     "start": 1209,
+     "end": 1214,
+     "anchors": [
+      "adjust_stock_reservation_entries_for_return",
+      "_action",
+      "validate_no_later_work_order_reservation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.validate_no_later_work_order_reservation",
+     "start": 1149,
+     "end": 1173,
+     "anchors": [
+      "validate_no_later_work_order_reservation",
+      "scio_detail",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.get_later_work_order_reservations",
+     "start": 1175,
+     "end": 1207,
+     "anchors": [
+      "get_later_work_order_reservations",
+      "scio_details",
+      "submitted_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-229",
+   "package": "E-STK-ENTRY",
+   "title": "Complete mapped rows",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:make_stock_in_entry,external",
+   "statement": "Recalculate stock quantities first, then historical availability and then rates and amounts with default flags. This sequence does not itself fetch work order details.",
+   "conditions": [
+    "A mapper or other document builder calls this handler on a new entry."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_missing_values",
+     "start": 6153,
+     "end": 6157,
+     "anchors": [
+      "set_missing_values",
+      "set_transfer_qty",
+      "set_actual_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_mapped_stock_entry"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-ENTRY-189",
+   "package": "E-STK-ENTRY",
+   "title": "Production context for generation",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:get_items,get_stock_and_rate,get_job_card_secondary_items",
+   "statement": "Initialize absent production context to an empty map. For a linked order load it only when the context is empty. Copy its bill when the context is valid and does not track semi-finished goods. Otherwise clear the work order link while retaining the loaded context.",
+   "conditions": [
+    "Generation or rate refresh needs order details."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_work_order_details",
+     "start": 4844,
+     "end": 4857,
+     "anchors": [
+      "set_work_order_details",
+      "pro_doc",
+      "_dict"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/test_stock_entry.py",
+     "symbol": "TestStockEntry.test_get_items_checks_bom_of_work_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+   "symbol": "StockEntry.get_reserved_entries_by_scio_detail",
+   "start": 2981,
+   "end": 3010,
+   "rule_ids": [
+    "E-STK-ENTRY-118"
+   ]
+  },
+  {
+   "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+   "symbol": "StockEntry.validate_difference_account",
+   "start": 1145,
+   "end": 1191,
+   "rule_ids": [
+    "E-STK-ENTRY-045",
+    "E-STK-ENTRY-046"
+   ]
+  },
+  {
+   "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+   "symbol": "get_expired_batch_items",
+   "start": 6730,
+   "end": 6757,
+   "rule_ids": [
+    "E-STK-ENTRY-248"
+   ]
+  },
+  {
+   "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+   "symbol": "StockEntry.validate_finished_good_serial_batch_for_work_order",
+   "start": 524,
+   "end": 551,
+   "rule_ids": [
+    "E-STK-ENTRY-018"
+   ]
+  }
+ ]
+}

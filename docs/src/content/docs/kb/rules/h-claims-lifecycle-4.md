@@ -293,7 +293,7 @@ On Employee Onboarding, the Link field `holiday_list` links to Holiday List.
 
 `naming` · trigger `called-by:DocType` · applies to Employee Onboarding Template · confidence high
 
-Employee Onboarding Template is defined as a standalone record without submission. Generate identifiers with the pattern `HR-EMP-ONT-.#####`, where the hash positions form the counter. Use `title` for display. The definition enables import, change tracking. Default ordering is by `creation` descending.
+Employee Onboarding Template is defined as a standalone record without submission. Generate identifiers with the pattern `HR-EMP-ONT-.#####`, where the hash positions form the counter. Use `title` for display. The definition enables import, change tracking. Default ordering is by `creation` descending. Links to this record display its title (`show_title_field_in_link`).
 
 **Conditions**
 
@@ -307,8 +307,9 @@ Employee Onboarding Template is defined as a standalone record without submissio
 3. Use `title` for display.
 4. The definition enables import, change tracking.
 5. Default ordering is by `creation` descending.
+6. Links to this record display its title (`show_title_field_in_link`).
 
-**Evidence** [employee_onboarding_template.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.py#L8-L8) `<module>`; [employee_onboarding_template.json L77–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L77-L77) `<module>`; [employee_onboarding_template.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L4-L4) `<module>`; [employee_onboarding_template.json L114–114](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L114-L114) `<module>`; [employee_onboarding_template.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L3-L3) `<module>`; [employee_onboarding_template.json L115–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L115-L116) `<module>`; [employee_onboarding_template.json L111–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L111-L111) `<module>`; [employee_onboarding_template.json L112–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L112-L112) `<module>`
+**Evidence** [employee_onboarding_template.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.py#L8-L8) `<module>`; [employee_onboarding_template.json L77–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L77-L77) `<module>`; [employee_onboarding_template.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L4-L4) `<module>`; [employee_onboarding_template.json L114–114](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L114-L114) `<module>`; [employee_onboarding_template.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L3-L3) `<module>`; [employee_onboarding_template.json L115–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L115-L116) `<module>`; [employee_onboarding_template.json L111–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L111-L111) `<module>`; [employee_onboarding_template.json L112–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L112-L112) `<module>`; [employee_onboarding_template.json L110–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L110-L110) `<module>`
 
 ---
 
@@ -330,7 +331,7 @@ At permission level 0 the System Manager role receives the following rights on E
 
 `data-model` · trigger `called-by:DocType` · applies to Employee Onboarding Template · confidence high
 
-The Data field `title` holds text or display content and is required. The Link field `company` links to Company.
+The Data field `title` holds text or display content and is required. The Link field `company` links to Company. The `title` value is translatable.
 
 **Evidence** [employee_onboarding_template.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.py#L8-L8) `<module>`; [employee_onboarding_template.json L21–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_onboarding_template/employee_onboarding_template.json#L21-L34) `<module>`
 
@@ -731,7 +732,7 @@ The Data field `new` holds text or display content and is read-only. The Data fi
 
 `naming` · trigger `called-by:DocType` · applies to Employee Separation · confidence high
 
-Employee Separation is defined as a submittable document. Generate identifiers with the pattern `HR-EMP-SEP-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables change tracking. Default ordering is by `creation` descending.
+Employee Separation is defined as a submittable document. Generate identifiers with the pattern `HR-EMP-SEP-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables change tracking. Default ordering is by `creation` descending. Quick entry is enabled (`quick_entry`).
 
 **Conditions**
 
@@ -744,8 +745,9 @@ Employee Separation is defined as a submittable document. Generate identifiers w
 3. Use `employee_name` for display.
 4. The definition enables change tracking.
 5. Default ordering is by `creation` descending.
+6. Quick entry is enabled (`quick_entry`).
 
-**Evidence** [employee_separation.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.py#L8-L8) `<module>`; [employee_separation.json L163–163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L163-L163) `<module>`; [employee_separation.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L3-L3) `<module>`; [employee_separation.json L200–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L200-L200) `<module>`; [employee_separation.json L201–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L201-L202) `<module>`; [employee_separation.json L158–158](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L158-L158) `<module>`; [employee_separation.json L197–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L197-L197) `<module>`; [employee_separation.json L198–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L198-L198) `<module>`
+**Evidence** [employee_separation.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.py#L8-L8) `<module>`; [employee_separation.json L163–163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L163-L163) `<module>`; [employee_separation.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L3-L3) `<module>`; [employee_separation.json L200–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L200-L200) `<module>`; [employee_separation.json L201–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L201-L202) `<module>`; [employee_separation.json L158–158](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L158-L158) `<module>`; [employee_separation.json L197–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L197-L197) `<module>`; [employee_separation.json L198–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L198-L198) `<module>`; [employee_separation.json L195–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation/employee_separation.json#L195-L195) `<module>`
 
 ---
 
@@ -894,7 +896,7 @@ The Date field `boarding_begins_on` holds a calendar date and is required.
 
 `naming` · trigger `called-by:DocType` · applies to Employee Separation Template · confidence high
 
-Employee Separation Template is defined as a standalone record without submission. Generate identifiers with the pattern `HR-EMP-STP-.#####`, where the hash positions form the counter. Use `title` for display. The definition enables import, change tracking. Default ordering is by `creation` descending.
+Employee Separation Template is defined as a standalone record without submission. Generate identifiers with the pattern `HR-EMP-STP-.#####`, where the hash positions form the counter. Use `title` for display. The definition enables import, change tracking. Default ordering is by `creation` descending. Links to this record display its title (`show_title_field_in_link`).
 
 **Conditions**
 
@@ -908,8 +910,9 @@ Employee Separation Template is defined as a standalone record without submissio
 3. Use `title` for display.
 4. The definition enables import, change tracking.
 5. Default ordering is by `creation` descending.
+6. Links to this record display its title (`show_title_field_in_link`).
 
-**Evidence** [employee_separation_template.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.py#L8-L8) `<module>`; [employee_separation_template.json L77–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L77-L77) `<module>`; [employee_separation_template.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L4-L4) `<module>`; [employee_separation_template.json L109–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L109-L109) `<module>`; [employee_separation_template.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L3-L3) `<module>`; [employee_separation_template.json L110–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L110-L111) `<module>`; [employee_separation_template.json L106–106](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L106-L106) `<module>`; [employee_separation_template.json L107–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L107-L107) `<module>`
+**Evidence** [employee_separation_template.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.py#L8-L8) `<module>`; [employee_separation_template.json L77–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L77-L77) `<module>`; [employee_separation_template.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L4-L4) `<module>`; [employee_separation_template.json L109–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L109-L109) `<module>`; [employee_separation_template.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L3-L3) `<module>`; [employee_separation_template.json L110–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L110-L111) `<module>`; [employee_separation_template.json L106–106](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L106-L106) `<module>`; [employee_separation_template.json L107–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L107-L107) `<module>`; [employee_separation_template.json L105–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L105-L105) `<module>`
 
 ---
 
@@ -931,7 +934,7 @@ At permission level 0 the System Manager role receives the following rights on E
 
 `data-model` · trigger `called-by:DocType` · applies to Employee Separation Template · confidence high
 
-The Data field `title` holds text or display content and is required. The Link field `company` links to Company.
+The Data field `title` holds text or display content and is required. The Link field `company` links to Company. The `title` value is translatable.
 
 **Evidence** [employee_separation_template.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.py#L8-L8) `<module>`; [employee_separation_template.json L21–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_separation_template/employee_separation_template.json#L21-L34) `<module>`
 
@@ -1003,7 +1006,7 @@ The Date field `evaluation_date` holds a calendar date. Its default is Today.
 
 `naming` · trigger `called-by:DocType` · applies to Employee Skill Map · confidence high
 
-Employee Skill Map is defined as a standalone record without submission. Use the value of `employee` as identifier. Use `employee_name` for display. Default ordering is by `creation` ascending.
+Employee Skill Map is defined as a standalone record without submission. Use the value of `employee` as identifier. Use `employee_name` for display. Default ordering is by `creation` ascending. Quick entry is enabled (`quick_entry`).
 
 **Conditions**
 
@@ -1015,8 +1018,9 @@ Employee Skill Map is defined as a standalone record without submission. Use the
 2. Use the value of `employee` as identifier.
 3. Use `employee_name` for display.
 4. Default ordering is by `creation` ascending.
+5. Quick entry is enabled (`quick_entry`).
 
-**Evidence** [employee_skill_map.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.py#L9-L9) `<module>`; [employee_skill_map.json L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L70-L70) `<module>`; [employee_skill_map.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L3-L3) `<module>`; [employee_skill_map.json L107–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L107-L108) `<module>`; [employee_skill_map.json L104–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L104-L104) `<module>`; [employee_skill_map.json L105–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L105-L105) `<module>`
+**Evidence** [employee_skill_map.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.py#L9-L9) `<module>`; [employee_skill_map.json L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L70-L70) `<module>`; [employee_skill_map.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L3-L3) `<module>`; [employee_skill_map.json L107–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L107-L108) `<module>`; [employee_skill_map.json L104–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L104-L104) `<module>`; [employee_skill_map.json L105–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L105-L105) `<module>`; [employee_skill_map.json L102–102](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_skill_map/employee_skill_map.json#L102-L102) `<module>`
 
 ---
 
@@ -1082,7 +1086,7 @@ On Employee Skill Map, the Table field `trainings` contains Employee Training.
 
 `naming` · trigger `called-by:DocType` · applies to Employee Transfer · confidence high
 
-Employee Transfer is defined as a submittable document. Generate identifiers with the pattern `HR-EMP-TRN-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables change tracking. Default ordering is by `creation` descending.
+Employee Transfer is defined as a submittable document. Generate identifiers with the pattern `HR-EMP-TRN-.YYYY.-.#####`, where the hash positions form the counter. Use `employee_name` for display. The definition enables change tracking. Default ordering is by `creation` descending. Quick entry is enabled (`quick_entry`).
 
 **Conditions**
 
@@ -1095,8 +1099,9 @@ Employee Transfer is defined as a submittable document. Generate identifiers wit
 3. Use `employee_name` for display.
 4. The definition enables change tracking.
 5. Default ordering is by `creation` descending.
+6. Quick entry is enabled (`quick_entry`).
 
-**Evidence** [employee_transfer.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L13-L13) `<module>`; [employee_transfer.json L121–121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L121-L121) `<module>`; [employee_transfer.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L3-L3) `<module>`; [employee_transfer.json L165–165](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L165-L165) `<module>`; [employee_transfer.json L166–167](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L166-L167) `<module>`; [employee_transfer.json L116–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L116-L116) `<module>`; [employee_transfer.json L162–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L162-L162) `<module>`; [employee_transfer.json L163–163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L163-L163) `<module>`
+**Evidence** [employee_transfer.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L13-L13) `<module>`; [employee_transfer.json L121–121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L121-L121) `<module>`; [employee_transfer.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L3-L3) `<module>`; [employee_transfer.json L165–165](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L165-L165) `<module>`; [employee_transfer.json L166–167](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L166-L167) `<module>`; [employee_transfer.json L116–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L116-L116) `<module>`; [employee_transfer.json L162–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L162-L162) `<module>`; [employee_transfer.json L163–163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L163-L163) `<module>`; [employee_transfer.json L161–161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.json#L161-L161) `<module>`
 
 ---
 
@@ -1206,7 +1211,7 @@ The Link field `amended_from` links to Employee Transfer and is read-only, exclu
 
 `naming` · trigger `called-by:DocType` · applies to Exit Interview · confidence high
 
-Exit Interview is defined as a submittable document. Use the selected naming series. Use `employee_name` for display. The definition enables import, renaming, change tracking. Default ordering is by `creation` descending.
+Exit Interview is defined as a submittable document. Use the selected naming series. Use `employee_name` for display. The definition enables import, renaming, change tracking. Default ordering is by `creation` descending. Incoming email can be appended to this type (`email_append_to`), with `email` as the `sender_field`.
 
 **Steps**
 
@@ -1215,8 +1220,9 @@ Exit Interview is defined as a submittable document. Use the selected naming ser
 3. Use `employee_name` for display.
 4. The definition enables import, renaming, change tracking.
 5. Default ordering is by `creation` descending.
+6. Incoming email can be appended to this type (`email_append_to`), with `email` as the `sender_field`.
 
-**Evidence** [exit_interview.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L12-L12) `<module>`; [exit_interview.json L227–227](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L227-L227) `<module>`; [exit_interview.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L5-L5) `<module>`; [exit_interview.json L263–263](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L263-L263) `<module>`; [exit_interview.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L3-L3) `<module>`; [exit_interview.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L4-L4) `<module>`; [exit_interview.json L264–265](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L264-L265) `<module>`; [exit_interview.json L222–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L222-L222) `<module>`; [exit_interview.json L260–260](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L260-L260) `<module>`; [exit_interview.json L261–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L261-L261) `<module>`
+**Evidence** [exit_interview.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.py#L12-L12) `<module>`; [exit_interview.json L227–227](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L227-L227) `<module>`; [exit_interview.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L5-L5) `<module>`; [exit_interview.json L263–263](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L263-L263) `<module>`; [exit_interview.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L3-L3) `<module>`; [exit_interview.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L4-L4) `<module>`; [exit_interview.json L264–265](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L264-L265) `<module>`; [exit_interview.json L222–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L222-L222) `<module>`; [exit_interview.json L260–260](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L260-L260) `<module>`; [exit_interview.json L261–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L261-L261) `<module>`; [exit_interview.json L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L10-L10) `<module>`; [exit_interview.json L259–259](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/exit_interview/exit_interview.json#L259-L259) `<module>`
 
 ---
 
@@ -1421,7 +1427,7 @@ The Link field `amended_from` links to Exit Interview and is read-only, excluded
 
 `naming` · trigger `called-by:DocType` · applies to Expense Claim · confidence high
 
-Expense Claim is defined as a submittable document. Use the selected naming series. Use `employee_name` for display. The definition enables import. Default ordering is by `creation` descending.
+Expense Claim is defined as a submittable document. Use the selected naming series. Use `employee_name` for display. The definition enables import. Default ordering is by `creation` descending. List search uses `employee` and `employee_name`, the timeline is attached to the `employee` record, records appear in global search, and the title is `employee_name`. State colours are declared for Draft (Gray), Submitted (Blue), Cancelled (Red), Paid (Green), Partially Paid (Blue) and Unpaid (Yellow); change tracking is not enabled.
 
 **Steps**
 
@@ -1430,8 +1436,9 @@ Expense Claim is defined as a submittable document. Use the selected naming seri
 3. Use `employee_name` for display.
 4. The definition enables import.
 5. Default ordering is by `creation` descending.
+6. List search uses `employee` and `employee_name`, the timeline is attached to the `employee` record, records appear in global search, and the title is `employee_name`. State colours are declared for Draft (Gray), Submitted (Blue), Cancelled (Red), Paid (Green), Partially Paid (Blue) and Unpaid (Yellow); change tracking is not enabled.
 
-**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `<module>`; [expense_claim.json L515–515](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L515-L515) `<module>`; [expense_claim.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L4-L4) `<module>`; [expense_claim.json L642–643](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L642-L643) `<module>`; [expense_claim.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L3-L3) `<module>`; [expense_claim.json L510–510](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L510-L510) `<module>`; [expense_claim.json L609–609](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L609-L609) `<module>`; [expense_claim.json L610–610](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L610-L610) `<module>`
+**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `<module>`; [expense_claim.json L515–515](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L515-L515) `<module>`; [expense_claim.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L4-L4) `<module>`; [expense_claim.json L642–643](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L642-L643) `<module>`; [expense_claim.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L3-L3) `<module>`; [expense_claim.json L510–510](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L510-L510) `<module>`; [expense_claim.json L609–609](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L609-L609) `<module>`; [expense_claim.json L610–610](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L610-L610) `<module>`; [expense_claim.json L607–642](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L607-L642) `<module>`
 
 ---
 
@@ -1689,13 +1696,9 @@ The Link field `amended_from` links to Expense Claim and is read-only, excluded 
 
 `data-model` · trigger `called-by:DocType` · applies to Expense Claim · confidence high
 
-The `advance_payments_sb` section groups related form fields. Apply the collapse condition when the advances table contains rows.
+The `advance_payments_sb` section is collapsible. It opens expanded when the `advances` table has rows and is otherwise collapsed, unless it holds a missing mandatory value or the user expanded it.
 
-**Conditions**
-
-- Apply the collapse condition when the advances table contains rows.
-
-**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `<module>`; [expense_claim.json L305–311](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L305-L311) `<module>`
+**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `<module>`; [expense_claim.json L305–311](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L305-L311) `<module>`; [layout.js L505–525](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L525) `<module>`
 
 ---
 
@@ -1769,13 +1772,9 @@ The Link field `delivery_trip` links to Delivery Trip. Show it when `delivery_tr
 
 `data-model` · trigger `called-by:DocType` · applies to Expense Claim · confidence high
 
-The `taxes_and_charges_sb` section groups related form fields. Apply the collapse condition when the taxes table contains rows.
+The `taxes_and_charges_sb` section is collapsible. It opens expanded when the `taxes` table has rows and is otherwise collapsed, unless it holds a missing mandatory value or the user expanded it.
 
-**Conditions**
-
-- Apply the collapse condition when the taxes table contains rows.
-
-**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `<module>`; [expense_claim.json L392–399](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L392-L399) `<module>`
+**Evidence** [expense_claim.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L45-L45) `<module>`; [expense_claim.json L392–399](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.json#L392-L399) `<module>`; [layout.js L505–525](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/layout.js#L505-L525) `<module>`
 
 ---
 

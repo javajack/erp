@@ -1031,7 +1031,7 @@ Create a system-generated multi-currency Exchange Gain Or Loss journal in the gi
 **Conditions**
 
 - Submitted payments need an unbooked nonzero reference difference under [E-ACC-GL-357](/kb/rules/e-acc-gl-3/#e-acc-gl-357). Submitted journals need qualifying supplied allocations under [E-ACC-GL-371](/kb/rules/e-acc-gl-4/#e-acc-gl-371) and [E-ACC-GL-372](/kb/rules/e-acc-gl-4/#e-acc-gl-372).
-- Return reconciliation and expense claims follow [E-ACC-GL-485](/kb/rules/e-acc-gl-4/#e-acc-gl-485) and [E-ACC-GL-486](/kb/rules/e-acc-gl-5/#e-acc-gl-486). The builder itself requires the offset account but does not test the amount.
+- Return reconciliation and expense claims follow [E-ACC-GL-485](/kb/rules/e-acc-gl-4/#e-acc-gl-485) and [E-ACC-GL-486](/kb/rules/e-acc-gl-4/#e-acc-gl-486). The builder itself requires the offset account but does not test the amount.
 
 **Refused when**
 
@@ -1433,7 +1433,7 @@ Group metadata field names by linked type in metadata order. Include only Link f
 
 `permission` · trigger `called-by:ReceivablePayableReport.prepare_ple_query, Payment Period Based On Invoice Date get_conditions and get_paid_invoice_entries, HRMS ShiftAssignmentTool.get_employees_for_assigning_shift and get_shift_requests, get_attendance_records, get_base_attendance_query` · applies to all transactions · confidence high
 
-For the supplied user or session user, obtain structured permission lists under [E-ACC-GL-487](/kb/rules/e-acc-gl-5/#e-acc-gl-487) and group eligible links as in [E-ACC-GL-295](/kb/rules/e-acc-gl-3/#e-acc-gl-295). For each option in each filter, start with document-name membership only if the option equals the queried type. Replace that condition for each mapped link in metadata order, testing membership and, outside strict mode, also accepting a null or empty link. Append only the final condition for that option. With no matching link or name omit that option, and with no filters return an empty list.
+For the supplied user or session user, obtain structured permission lists under [E-ACC-GL-487](/kb/rules/e-acc-gl-4/#e-acc-gl-487) and group eligible links as in [E-ACC-GL-295](/kb/rules/e-acc-gl-3/#e-acc-gl-295). For each option in each filter, start with document-name membership only if the option equals the queried type. Replace that condition for each mapped link in metadata order, testing membership and, outside strict mode, also accepting a null or empty link. Append only the final condition for that option. With no matching link or name omit that option, and with no filters return an empty list.
 
 **Conditions**
 

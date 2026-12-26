@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PINV-JE: rules 485 to 604"
+title: "E-ACC-PINV-JE: rules 511 to 630"
 description: "Rule catalogue for Purchase invoice, journal entry, revaluation and related, part 5 of 7."
 sidebar:
   hidden: true
@@ -9,393 +9,6 @@ pagefind: true
 
 
 Part 5 of 7 for [Purchase invoice, journal entry, revaluation and related](/kb/accounting/e-acc-pinv-je/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-pinv-je-485"></a>
-
-### E-ACC-PINV-JE-485 · Purchase Invoice · is paid
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `is_paid` (Check, default 0).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L269–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L269-L275) `<module>`
-
----
-
-<a id="e-acc-pinv-je-486"></a>
-
-### E-ACC-PINV-JE-486 · Purchase Invoice · is return
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `is_return` (Check, excluded from copying, default 0).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L276–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L276-L283) `<module>`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-487"></a>
-
-### E-ACC-PINV-JE-487 · Purchase Invoice · apply tds
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `apply_tds` (Check, default 0).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L284–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L284-L290) `<module>`
-
----
-
-<a id="e-acc-pinv-je-488"></a>
-
-### E-ACC-PINV-JE-488 · Purchase Invoice · posting date
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `posting_date` (Date, required, default Today).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L313–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L313-L325) `<module>`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-489"></a>
-
-### E-ACC-PINV-JE-489 · Purchase Invoice · posting time
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `posting_time` (Time, excluded from copying, default Now).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L326–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L326-L335) `<module>`
-
----
-
-<a id="e-acc-pinv-je-490"></a>
-
-### E-ACC-PINV-JE-490 · Purchase Invoice · set posting time
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `set_posting_time` (Check, default 0). Display this field when docstatus is 0.
-
-**Conditions**
-
-- Display this field when docstatus is 0.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L336–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L336-L344) `<module>`
-
----
-
-<a id="e-acc-pinv-je-491"></a>
-
-### E-ACC-PINV-JE-491 · Purchase Invoice · sb 14
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `sb_14` (Section Break). Display this section when `on_hold` is set. Apply the collapse condition to this section when `on_hold` is set.
-
-**Conditions**
-
-- Display this section when `on_hold` is set.
-- Apply the collapse condition to this section when `on_hold` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L357–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L357-L364) `<module>`
-
----
-
-<a id="e-acc-pinv-je-492"></a>
-
-### E-ACC-PINV-JE-492 · Purchase Invoice · on hold
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `on_hold` (Check, default 0).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L365–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L365-L370) `<module>`
-
----
-
-<a id="e-acc-pinv-je-493"></a>
-
-### E-ACC-PINV-JE-493 · Purchase Invoice · release date
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `release_date` (Date). Display this field when `on_hold` is set.
-
-**Conditions**
-
-- Display this field when `on_hold` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L371–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L371-L378) `<module>`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-494"></a>
-
-### E-ACC-PINV-JE-494 · Purchase Invoice · hold comment
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `hold_comment` (Small Text). Display this field when `on_hold` is set.
-
-**Conditions**
-
-- Display this field when `on_hold` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L383–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L383-L388) `<module>`
-
----
-
-<a id="e-acc-pinv-je-495"></a>
-
-### E-ACC-PINV-JE-495 · Purchase Invoice · supplier invoice details
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `supplier_invoice_details` (Section Break). Apply the collapse condition to this section when `posting_date` is set.
-
-**Conditions**
-
-- Apply the collapse condition to this section when `posting_date` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L389–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L389-L395) `<module>`
-
----
-
-<a id="e-acc-pinv-je-496"></a>
-
-### E-ACC-PINV-JE-496 · Purchase Invoice · return against
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `return_against` (Link, target Purchase Invoice, read-only, excluded from copying). Display this field when `return_against` is set.
-
-**Conditions**
-
-- Display this field when `return_against` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L423–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L423-L433) `<module>`
-
----
-
-<a id="e-acc-pinv-je-497"></a>
-
-### E-ACC-PINV-JE-497 · Purchase Invoice · update billed amount in purchase order
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `update_billed_amount_in_purchase_order` (Check, default 0). Display this field when `is_return` is set.
-
-**Conditions**
-
-- Display this field when `is_return` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L434–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L434-L440) `<module>`
-
----
-
-<a id="e-acc-pinv-je-498"></a>
-
-### E-ACC-PINV-JE-498 · Purchase Invoice · update billed amount in purchase receipt
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `update_billed_amount_in_purchase_receipt` (Check, default 1). Display this field when `is_return` is set.
-
-**Conditions**
-
-- Display this field when `is_return` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L441–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L441-L447) `<module>`
-
----
-
-<a id="e-acc-pinv-je-499"></a>
-
-### E-ACC-PINV-JE-499 · Purchase Invoice · currency and price list
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `currency_and_price_list` (Section Break). Apply the collapse condition to this section when currency is set and differs from the company currency.
-
-**Conditions**
-
-- Apply the collapse condition to this section when currency is set and differs from the company currency.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L512–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L512-L519) `<module>`
-
----
-
-<a id="e-acc-pinv-je-500"></a>
-
-### E-ACC-PINV-JE-500 · Purchase Invoice · currency
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `currency` (Link, target Currency). Lock this field when `inter_company_invoice_reference` is set.
-
-**Conditions**
-
-- Lock this field when `inter_company_invoice_reference` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L520–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L520-L529) `<module>`
-
----
-
-<a id="e-acc-pinv-je-501"></a>
-
-### E-ACC-PINV-JE-501 · Purchase Invoice · ignore pricing rule
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `ignore_pricing_rule` (Check, default 0). This control uses permission level 1, for which Accounts Manager has read and write access.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L565–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L565-L572) `<module>`; [purchase_invoice.json L1724–1795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L1724-L1795) `<module>`
-
----
-
-<a id="e-acc-pinv-je-502"></a>
-
-### E-ACC-PINV-JE-502 · Purchase Invoice · set warehouse
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `set_warehouse` (Link, target Warehouse). Display this field when `update_stock` is set.
-
-**Conditions**
-
-- Display this field when `update_stock` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L579–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L579-L586) `<module>`
-
----
-
-<a id="e-acc-pinv-je-503"></a>
-
-### E-ACC-PINV-JE-503 · Purchase Invoice · rejected warehouse
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `rejected_warehouse` (Link, target Warehouse, excluded from copying, ignores user permissions). Display this field when `update_stock` is set.
-
-**Conditions**
-
-- Display this field when `update_stock` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L587–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L587-L596) `<module>`
-
----
-
-<a id="e-acc-pinv-je-504"></a>
-
-### E-ACC-PINV-JE-504 · Purchase Invoice · is subcontracted
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `is_subcontracted` (Check, read-only, default 0).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L601–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L601-L608) `<module>`
-
----
-
-<a id="e-acc-pinv-je-505"></a>
-
-### E-ACC-PINV-JE-505 · Purchase Invoice · update stock
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `update_stock` (Check, default 0). Display this field when no item has `pr_detail`.
-
-**Conditions**
-
-- Display this field when no item has `pr_detail`.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L616-L625) `<module>`
-
----
-
-<a id="e-acc-pinv-je-506"></a>
-
-### E-ACC-PINV-JE-506 · Purchase Invoice · raw materials supplied
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `raw_materials_supplied` (Section Break). Apply the collapse condition to this section when `supplied_items` is set.
-
-**Conditions**
-
-- Apply the collapse condition to this section when `supplied_items` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L655–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L655-L661) `<module>`
-
----
-
-<a id="e-acc-pinv-je-507"></a>
-
-### E-ACC-PINV-JE-507 · Purchase Invoice · supplied items
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `supplied_items` (Table, target Purchase Receipt Item Supplied, excluded from copying). Display this field when `update_stock` is set.
-
-**Conditions**
-
-- Display this field when `update_stock` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L662–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L662-L669) `<module>`
-
----
-
-<a id="e-acc-pinv-je-508"></a>
-
-### E-ACC-PINV-JE-508 · Purchase Invoice · total net weight
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `total_net_weight` (Float, read-only). Display this field when `total_net_weight` is set.
-
-**Conditions**
-
-- Display this field when `total_net_weight` is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L719–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L719-L726) `<module>`
-
----
-
-<a id="e-acc-pinv-je-509"></a>
-
-### E-ACC-PINV-JE-509 · Purchase Invoice · apply discount on
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `apply_discount_on` (Select, choices blank, Grand Total, Net Total, default Grand Total).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L864–871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L864-L871) `<module>`
-
----
-
-<a id="e-acc-pinv-je-510"></a>
-
-### E-ACC-PINV-JE-510 · Purchase Invoice · base rounding adjustment
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `base_rounding_adjustment` (Currency, currency from company `default_currency`, read-only, excluded from copying). Display this field when `disable_rounded_total` is unset.
-
-**Conditions**
-
-- Display this field when `disable_rounded_total` is unset.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L907–916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L907-L916) `<module>`
-
----
 
 <a id="e-acc-pinv-je-511"></a>
 
@@ -1765,5 +1378,379 @@ The Purchase Invoice Item form defines `add_serial_batch_bundle` (Button). Displ
 - Display this field when `use_serial_batch_fields` is 0 and docstatus is 0.
 
 **Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L942–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L942-L947) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-605"></a>
+
+### E-ACC-PINV-JE-605 · Purchase Invoice Item · use serial batch fields
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `use_serial_batch_fields` (Check, default 0).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L948–954](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L948-L954) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-606"></a>
+
+### E-ACC-PINV-JE-606 · Purchase Invoice Item · section break rqbe
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `section_break_rqbe` (Section Break). Display this section when `is_fixed_asset` is unset and `use_serial_batch_fields` is 1 and the parent's `update_stock` is 1.
+
+**Conditions**
+
+- Display this section when `is_fixed_asset` is unset and `use_serial_batch_fields` is 1 and the parent's `update_stock` is 1.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L955–959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L955-L959) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-607"></a>
+
+### E-ACC-PINV-JE-607 · Purchase Invoice Item · mapped additional discount amount
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `mapped_additional_discount_amount` (Currency, currency from currency, read-only, precision 9, default 0). This is the source document’s additional discount per stock unit excluding tax.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L1003–1013](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L1003-L1013) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-608"></a>
+
+### E-ACC-PINV-JE-608 · Purchase Invoice Item · delivered by supplier
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `delivered_by_supplier` (Check, read-only, hidden, default 0).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L1021–1029](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L1021-L1029) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-609"></a>
+
+### E-ACC-PINV-JE-609 · Purchase Invoice Item · item code fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `item_code` (Link, target Item), `description` (Text Editor), `image_view` (Image, target image), `received_qty` (Float, read-only, excluded from copying), `qty` (Float, required), `rejected_qty` (Float).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L129–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L129-L215) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-610"></a>
+
+### E-ACC-PINV-JE-610 · Purchase Invoice Item · uom fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `uom` (Link, target UOM, required), `price_list_rate` (Currency, currency from currency), `base_price_list_rate` (Currency, currency from company `default_currency`, read-only), `rate` (Currency, currency from currency, required), `amount` (Currency, currency from currency, required, read-only), `base_rate` (Currency, currency from company `default_currency`, required, read-only). When the units differ display the required read-only conversion factor at nine decimal places and required read-only accepted stock quantity. A populated list rate displays percentage and transaction-currency amount discounts.
+
+**Conditions**
+
+- Unit mismatch controls conversion field visibility.
+- A list rate controls the two discount fields.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L229–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L229-L336) `<module>`
+
+**Audit** round 1: incomplete
+
+---
+
+<a id="e-acc-pinv-je-611"></a>
+
+### E-ACC-PINV-JE-611 · Purchase Invoice Item · base amount fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `base_amount` (Currency, currency from company `default_currency`, required, read-only), `pricing_rules` (Small Text, read-only, hidden), `net_rate` (Currency, currency from currency, read-only), `net_amount` (Currency, currency from currency, read-only), `base_net_rate` (Currency, currency from company `default_currency`, read-only), `base_net_amount` (Currency, currency from company `default_currency`, read-only).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L337–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L337-L403) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-612"></a>
+
+### E-ACC-PINV-JE-612 · Purchase Invoice Item · weight per unit fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `weight_per_unit` (Float), `total_weight` (Float, read-only), `weight_uom` (Link, target UOM), `warehouse` (Link, target Warehouse), `rejected_warehouse` (Link, target Warehouse, ignores user permissions), `batch_no` (Link, target Batch). Display the warehouse section when the parent updates stock. Show the Quality Inspection link only for a saved row and exclude it from copying.
+
+**Conditions**
+
+- Stock update controls warehouse visibility.
+- The inspection link requires a nonlocal row.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L410–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L410-L469) `<module>`
+
+**Audit** round 1: incomplete
+
+---
+
+<a id="e-acc-pinv-je-613"></a>
+
+### E-ACC-PINV-JE-613 · Purchase Invoice Item · serial no fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `serial_no` (Text, excluded from copying), `rejected_serial_no` (Text, excluded from copying), `expense_account` (Link, target Account, allowed on submitted records), `item_tax_template` (Link, target Item Tax Template), `project` (Link, target Project, allowed on submitted records), `brand` (Link, target Brand, hidden).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L474–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L474-L605) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-614"></a>
+
+### E-ACC-PINV-JE-614 · Purchase Invoice Item · item tax rate fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `item_tax_rate` (Code, read-only, hidden), `item_tax_amount` (Currency, currency from company `default_currency`, read-only, hidden, excluded from copying), `purchase_order` (Link, target Purchase Order, read-only, excluded from copying), `po_detail` (Data, read-only, hidden, excluded from copying), `purchase_receipt` (Link, target Purchase Receipt, read-only, excluded from copying), `pr_detail` (Data, read-only, hidden, excluded from copying). Show the read-only bill of materials for legacy subcontracting, with a separate lock condition outside that flow. Show the read-only exploded-items choice, initially off, for subcontracted parents. Fetch the hidden read-only fixed asset flag from the item, initially off and excluded from copies, and show Location for fixed assets. Page break defaults off, permits submitted edits and is excluded from copies.
+
+**Conditions**
+
+- Legacy subcontracting controls the bill of materials.
+- Subcontracting controls the exploded-items field.
+- Asset status controls location.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L616–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L616-L738) `<module>`
+
+**Audit** round 1: incomplete
+
+---
+
+<a id="e-acc-pinv-je-615"></a>
+
+### E-ACC-PINV-JE-615 · Purchase Invoice Item · valuation rate fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `valuation_rate` (Currency, currency from company `default_currency`, read-only, hidden, excluded from copying, allowed on submitted records), `rm_supp_cost` (Currency, currency from company `default_currency`, read-only, hidden, excluded from copying), `landed_cost_voucher_amount` (Currency, currency from company `default_currency`, read-only, excluded from copying, allowed on submitted records), `manufacturer` (Link, target Manufacturer), `manufacturer_part_no` (Data), `sales_invoice_item` (Data, read-only, excluded from copying).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L739–856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L739-L856) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-616"></a>
+
+### E-ACC-PINV-JE-616 · Purchase Invoice Item · product bundle fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `product_bundle` (Link, target Product Bundle, read-only), `wip_composite_asset` (Link, target Asset), `material_request` (Link, target Material Request, read-only, excluded from copying), `material_request_item` (Data, read-only, hidden, excluded from copying), `sales_incoming_rate` (Currency, currency from company `default_currency`, hidden, excluded from copying), `distributed_discount_amount` (Currency, currency from currency). The incoming sales rate conveys the Sales Invoice valuation for internal transfers.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L901–1002](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L901-L1002) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-617"></a>
+
+### E-ACC-PINV-JE-617 · Purchase Invoice Item · tax withholding category fields
+
+`data-model` · trigger `metadata` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item schema specifies these fields and their constraints. It includes `tax_withholding_category` (Link, target Tax Withholding Category).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L1014–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L1014-L1020) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-618"></a>
+
+### E-ACC-PINV-JE-618 · Share Balance record identity
+
+`data-model` · trigger `metadata` · applies to Share Balance · confidence high
+
+Share Balance is a child table without independent permission rows. No explicit naming pattern is defined here. Metadata enables change tracking, quick entry.
+
+**Conditions**
+
+- Share Balance is a child table without independent permission rows.
+
+**Evidence** [share_balance.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.py#L10-L10) `<module>`; [share_balance.json L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.json#L1-L7) `<module>`; [share_balance.json L91–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.json#L91-L106) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-619"></a>
+
+### E-ACC-PINV-JE-619 · Share Balance · is company
+
+`data-model` · trigger `client` · applies to Share Balance · confidence high
+
+The Share Balance form defines `is_company` (Check, read-only, hidden, default 0).
+
+**Evidence** [share_balance.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.py#L10-L10) `<module>`; [share_balance.json L75–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.json#L75-L82) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-620"></a>
+
+### E-ACC-PINV-JE-620 · Share Balance · current state
+
+`data-model` · trigger `client` · applies to Share Balance · confidence high
+
+The Share Balance form defines `current_state` (Select, choices blank, Issued, Purchased, read-only, hidden).
+
+**Evidence** [share_balance.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.py#L10-L10) `<module>`; [share_balance.json L83–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.json#L83-L90) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-621"></a>
+
+### E-ACC-PINV-JE-621 · Share Balance · share type fields
+
+`data-model` · trigger `metadata` · applies to Share Balance · confidence high
+
+The Share Balance schema specifies these fields and their constraints. It includes `share_type` (Link, target Share Type, required, read-only), `from_no` (Int, required, read-only), `rate` (Currency, required, read-only), `no_of_shares` (Int, required, read-only), `to_no` (Int, required, read-only), `amount` (Currency, required, read-only).
+
+**Evidence** [share_balance.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.py#L10-L10) `<module>`; [share_balance.json L20–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_balance/share_balance.json#L20-L70) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-622"></a>
+
+### E-ACC-PINV-JE-622 · Share Transfer record identity
+
+`data-model` · trigger `metadata` · applies to Share Transfer · confidence high
+
+Share Transfer is a submittable transaction. Assign names with the series ACC-SHT-.YYYY.-.#####. Metadata enables change tracking. The form grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write at the default permission level to System Manager. The form grants create, delete, email, export, print, read, report, share, write at the default permission level to Accounts User. The form grants cancel, create, delete, email, export, print, read, report, share, submit, write at the default permission level to Accounts Manager.
+
+**Conditions**
+
+- Assign names with the series ACC-SHT-.YYYY.-.#####.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L1–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L1-L10) `<module>`; [share_transfer.json L194–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L194-L250) `<module>`; [share_transfer.json L203–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L203-L250) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-623"></a>
+
+### E-ACC-PINV-JE-623 · Share Transfer access for System Manager
+
+`permission` · trigger `metadata` · applies to Share Transfer · confidence high
+
+The Share Transfer permission table grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write at the default permission level to System Manager.
+
+**Conditions**
+
+- The applicable role is System Manager.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L203–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L203-L250) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-624"></a>
+
+### E-ACC-PINV-JE-624 · Share Transfer access for Accounts User
+
+`permission` · trigger `metadata` · applies to Share Transfer · confidence high
+
+The Share Transfer permission table grants create, delete, email, export, print, read, report, share, write at the default permission level to Accounts User.
+
+**Conditions**
+
+- The applicable role is Accounts User.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L203–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L203-L250) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-625"></a>
+
+### E-ACC-PINV-JE-625 · Share Transfer access for Accounts Manager
+
+`permission` · trigger `metadata` · applies to Share Transfer · confidence high
+
+The Share Transfer permission table grants cancel, create, delete, email, export, print, read, report, share, submit, write at the default permission level to Accounts Manager.
+
+**Conditions**
+
+- The applicable role is Accounts Manager.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L203–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L203-L250) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-626"></a>
+
+### E-ACC-PINV-JE-626 · Share Transfer · transfer type
+
+`data-model` · trigger `client` · applies to Share Transfer · confidence high
+
+The Share Transfer form defines `transfer_type` (Select, choices blank, Issue, Purchase, Transfer, required).
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L39–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L39-L46) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-627"></a>
+
+### E-ACC-PINV-JE-627 · Share Transfer · from shareholder
+
+`data-model` · trigger `client` · applies to Share Transfer · confidence high
+
+The Share Transfer form defines `from_shareholder` (Link, target Shareholder). Display this field when `transfer_type` differs from Issue.
+
+**Conditions**
+
+- Display this field when `transfer_type` differs from Issue.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L61–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L61-L67) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-628"></a>
+
+### E-ACC-PINV-JE-628 · Share Transfer · from folio no
+
+`data-model` · trigger `client` · applies to Share Transfer · confidence high
+
+The Share Transfer form defines `from_folio_no` (Data, fetched from `from_shareholder`.`folio_no`). Display this field when `transfer_type` differs from Issue.
+
+**Conditions**
+
+- Display this field when `transfer_type` differs from Issue.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L68–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L68-L74) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-629"></a>
+
+### E-ACC-PINV-JE-629 · Share Transfer · equity or liability account
+
+`data-model` · trigger `client` · applies to Share Transfer · confidence high
+
+The Share Transfer form defines `equity_or_liability_account` (Link, target Account, required). Display this field when company is set.
+
+**Conditions**
+
+- Display this field when company is set.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L75–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L75-L82) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-630"></a>
+
+### E-ACC-PINV-JE-630 · Share Transfer · asset account
+
+`data-model` · trigger `client` · applies to Share Transfer · confidence high
+
+The Share Transfer form defines `asset_account` (Link, target Account). Display this field when `transfer_type` differs from Transfer and company is set.
+
+**Conditions**
+
+- Display this field when `transfer_type` differs from Transfer and company is set.
+
+**Evidence** [share_transfer.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L17-L17) `<module>`; [share_transfer.json L83–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L83-L89) `<module>`
 
 ---

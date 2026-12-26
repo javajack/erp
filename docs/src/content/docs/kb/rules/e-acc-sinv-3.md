@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-SINV: rules 246 to 366"
+title: "E-ACC-SINV: rules 255 to 382"
 description: "Rule catalogue for Sales invoice and point of sale, part 3 of 8."
 sidebar:
   hidden: true
@@ -9,217 +9,6 @@ pagefind: true
 
 
 Part 3 of 8 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-sinv-246"></a>
-
-### E-ACC-SINV-246 · Exactly one active opening
-
-`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice · confidence high
-
-Find Open sessions for this profile newest start first. Do not filter cashier or submission state here. Require exactly one match and reject both an absent session and conflicting openings.
-
-**Conditions**
-
-- The opening must match the selected profile and have Open status.
-
-**Refused when**
-
-- No opening requires an open session for that profile.
-- Multiple openings require closing or cancelling the conflicting sessions.
-
-**Evidence** [sales_invoice.py L1502–1524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1502-L1524) `SalesInvoice.validate_pos_opening_entry`
-
-**Tests cited** `TestPOSClosingEntry.test_backdated_pos_session`
-
----
-
-<a id="e-acc-sinv-247"></a>
-
-### E-ACC-SINV-247 · Backdated opening boundary
-
-`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice · confidence high
-
-With explicit posting time combine date with supplied time or midnight. Require the opening calendar day and a timestamp at least equal to the start. A valid past posting then bypasses today’s test. Otherwise require an opening starting today, including when time is automatic.
-
-**Conditions**
-
-- Require the opening calendar day and a timestamp at least equal to the start.
-- Otherwise require an opening starting today, including when time is automatic.
-
-**Refused when**
-
-- A different day or earlier instant is refused with opening and start time.
-- An opening outside today requires closing and reopening unless the past posting exception applies.
-
-**Evidence** [sales_invoice.py L1524–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1524-L1544) `SalesInvoice.validate_pos_opening_entry`
-
-**Tests cited** `TestPOSClosingEntry.test_backdated_pos_session`
-
----
-
-<a id="e-acc-sinv-248"></a>
-
-### E-ACC-SINV-248 · Stock warehouse requirement
-
-`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice · confidence high
-
-After inherited warehouse validation inspect the item list. Ignore uncoded and nonstock lines. Every remaining line must specify a warehouse. Receipts invoke this even without stock movement. Sales invoices invoke it when stock update converts to true. First check each distinct populated source, target and from warehouse on items and packed items for disabled status, a populated different company and group status in that order.
-
-**Conditions**
-
-- The item has a code and is a stock item.
-
-**Refused when**
-
-- A coded stock item without warehouse requires a warehouse for that item.
-- A disabled warehouse cannot be used.
-- A different warehouse company requires a warehouse of the invoice company.
-- A group warehouse requires selection of a non-group warehouse.
-
-**Evidence** [sales_invoice.py L1546–1555](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1546-L1555) `SalesInvoice.validate_warehouse`; [pos_invoice.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L228-L230) `POSInvoice.validate`; [sales_invoice.py L394–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L394-L396) `SalesInvoice.validate`; [stock_controller.py L2010–2028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2010-L2028) `StockController.validate_warehouse`; [utils.py L644–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L644-L650) `validate_warehouse_company`; [utils.py L653–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L653-L666) `is_group_warehouse`; [utils.py L669–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L669-L675) `validate_disabled_warehouse`
-
----
-
-<a id="e-acc-sinv-249"></a>
-
-### E-ACC-SINV-249 · No second delivery movement
-
-`validation` · trigger `validate` · applies to Sales Invoice · confidence high
-
-Only when integer stock update is enabled collect all populated delivery note links. Reject the stock update if the collection is nonempty.
-
-**Conditions**
-
-- Only when integer stock update is enabled collect all populated delivery note links.
-
-**Refused when**
-
-- Any such link blocks stock movement and identifies the delivery notes.
-
-**Evidence** [sales_invoice.py L1557–1568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1557-L1568) `SalesInvoice.validate_delivery_note`
-
----
-
-<a id="e-acc-sinv-250"></a>
-
-### E-ACC-SINV-250 · Clear non-POS write-off account
-
-`state` · trigger `validate` · applies to Sales Invoice · confidence high
-
-When payment inclusion is off clear an existing write-off account. Leave it unchanged on POS documents.
-
-**Conditions**
-
-- When payment inclusion is off clear an existing write-off account.
-
-**Steps**
-
-1. When payment inclusion is off clear an existing write-off account.
-2. Leave it unchanged on POS documents.
-
-**Edge cases**
-
-- This runs after the account checks of [E-ACC-SINV-253](/kb/rules/e-acc-sinv-3/#e-acc-sinv-253), so a non point of sale invoice with a write-off amount can have the company account filled in and then cleared again in the same validation.
-
-**Evidence** [sales_invoice.py L1570–1572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1570-L1572) `SalesInvoice.allow_write_off_only_on_pos`; [sales_invoice.py L376–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L376-L376) `SalesInvoice.validate`; [sales_invoice.py L448–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L448-L448) `SalesInvoice.validate`
-
----
-
-<a id="e-acc-sinv-251"></a>
-
-### E-ACC-SINV-251 · Subcontract source consistency
-
-`validation` · trigger `validate` · applies to Sales Invoice · confidence high
-
-Only when subcontracting is indicated require every row to carry either an order or inward detail. Check all fetched order flags, with an empty result passing.
-
-**Conditions**
-
-- Only when subcontracting is indicated require every row to carry either an order or inward detail.
-
-**Refused when**
-
-- A line with neither link requires an order or inward order reference.
-- Any fetched ordinary order blocks mixed subcontract billing.
-
-**Evidence** [sales_invoice.py L1574–1589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1574-L1589) `SalesInvoice.validate_subcontracted_sales_order`
-
----
-
-<a id="e-acc-sinv-252"></a>
-
-### E-ACC-SINV-252 · Remaining inward material
-
-`validation` · trigger `validate` · applies to Sales Invoice · confidence high
-
-When inward details exist fetch submitted received rows and compare summed stock quantity per reference to remaining capacity. Equality passes.
-
-**Conditions**
-
-- When inward details exist fetch submitted received rows and compare summed stock quantity per reference to remaining capacity.
-
-**Refused when**
-
-- An excess identifies row, item, requested stock units and maximum.
-
-**Edge cases**
-
-- Missing submitted rows are dereferenced without a fallback.
-
-**Formula**
-
-Capacity equals the larger of `required_qty` and `consumed_qty` minus `billed_qty`.
-
-**Evidence** [sales_invoice.py L1591–1615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1591-L1615) `SalesInvoice.validate_scio_self_rm_qty`
-
----
-
-<a id="e-acc-sinv-253"></a>
-
-### E-ACC-SINV-253 · Default write-off account
-
-`defaulting` · trigger `validate` · applies to Sales Invoice · confidence high
-
-For nonzero numeric write-off with no account try the cached company write-off account. Zero bypasses both checks.
-
-**Steps**
-
-1. For nonzero numeric write-off with no account try the cached company write-off account.
-2. Zero bypasses both checks.
-
-**Settings**
-
-- Company `write_off_account` supplies the fallback.
-
-**Refused when**
-
-- A remaining missing account requires a write-off destination.
-
-**Evidence** [sales_invoice.py L1617–1622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1617-L1622) `SalesInvoice.validate_write_off_account`
-
-**Tests cited** `TestSalesInvoice.test_auto_write_off_amount`
-
----
-
-<a id="e-acc-sinv-254"></a>
-
-### E-ACC-SINV-254 · Require change destination
-
-`validation` · trigger `validate` · applies to Sales Invoice · confidence high
-
-Zero numeric change requires no account. Nonzero numeric change needs a change account.
-
-**Conditions**
-
-- Zero numeric change requires no account.
-
-**Refused when**
-
-- If missing, the invoice is refused until a change account is supplied.
-
-**Evidence** [sales_invoice.py L1624–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1624-L1626) `SalesInvoice.validate_account_for_change_amount`
-
----
 
 <a id="e-acc-sinv-255"></a>
 
@@ -508,7 +297,7 @@ Take the first company profile warehouse for the current user, falling back when
 
 `defaulting` · trigger `validate` · applies to Sales Invoice, Sales Invoice Item · confidence high
 
-Call the line helper on every item. Only fixed assets replace income with the company disposal account and fill missing cost center with the depreciation center. Both cached company settings are mandatory even if the line already has a center.
+Validation calls the line helper on every item. For a row flagged `is_fixed_asset` the helper overwrites the income account (`income_account`) with the company disposal account and fills an empty cost center with the company depreciation cost center; other rows are left unchanged. Both cached company settings are mandatory whenever such a row exists, even if the line already has a cost center.
 
 **Conditions**
 
@@ -1285,33 +1074,6 @@ On return debit gross asset value and credit accumulated depreciation. Compute a
 
 ---
 
-<a id="e-acc-sinv-294"></a>
-
-### E-ACC-SINV-294 · Cache discount choice
-
-`defaulting` · trigger `called-by:SalesInvoice.make_tax_gl_entries` · applies to Sales Invoice · confidence high
-
-Read the integer discount accounting setting only when its private attribute is absent. Reuse that cached value on subsequent property accesses.
-
-**Conditions**
-
-- Read the integer discount accounting setting only when its private attribute is absent.
-
-**Steps**
-
-1. Read the integer discount accounting setting only when its private attribute is absent.
-2. Reuse that cached value on subsequent property accesses.
-
-**Settings**
-
-- Selling Settings `enable_discount_accounting` supplies the property.
-
-**Evidence** [sales_invoice.py L2333–2340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2333-L2340) `SalesInvoice.enable_discount_accounting`
-
-**Tests cited** `TestSalesInvoice.test_sales_invoice_with_discount_accounting_enabled`
-
----
-
 <a id="e-acc-sinv-295"></a>
 
 ### E-ACC-SINV-295 · Net conversion precision
@@ -1811,7 +1573,7 @@ Gross margin percentage equals 100 times gross margin divided by billed amount w
 
 `validation` · trigger `validate` · applies to Sales Invoice · confidence high
 
-Require nonnegative payment amounts on POS sales and nonpositive amounts on POS returns. Zero passes both comparisons. These checks run during validation even on consolidated sales.
+Require nonnegative payment amounts on POS sales and nonpositive amounts on POS returns (`is_return`). Zero passes both comparisons. Each check applies only when `is_pos` is set, walks the payment rows in order and stops validation at the first violating row, naming its row number. These checks run during validation even on consolidated sales.
 
 **Conditions**
 
@@ -1822,7 +1584,7 @@ Require nonnegative payment amounts on POS sales and nonpositive amounts on POS 
 - A negative sale amount requires a positive payment at the indicated row.
 - A positive refund amount requires a negative payment at the indicated row.
 
-**Evidence** [sales_invoice.py L438–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L438-L443) `SalesInvoice.validate`; [sales_invoice.py L2662–2665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2662-L2665) `SalesInvoice.verify_payment_amount_is_positive`; [sales_invoice.py L2667–2670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2667-L2670) `SalesInvoice.verify_payment_amount_is_negative`; [sales_invoice.py L438–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L438-L443) `SalesInvoice.validate`
+**Evidence** [sales_invoice.py L438–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L438-L443) `SalesInvoice.validate`; [sales_invoice.py L2662–2665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2662-L2665) `SalesInvoice.verify_payment_amount_is_positive`; [sales_invoice.py L2667–2670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2667-L2670) `SalesInvoice.verify_payment_amount_is_negative`; [sales_invoice.py L438–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L438-L443) `SalesInvoice.validate`; [sales_invoice.py L438–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L438-L439) `SalesInvoice.validate`; [sales_invoice.py L442–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L442-L443) `SalesInvoice.validate`
 
 **Tests cited** `TestSalesInvoice.test_pos_returns_with_repayment`
 
@@ -2070,29 +1832,6 @@ For Unpaid, Partly Paid or Overdue marked discounted append and Discounted only 
 
 ---
 
-<a id="e-acc-sinv-320"></a>
-
-### E-ACC-SINV-320 · Detect subcontracting
-
-`state` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.SalesInvoice.is_subcontracted` · applies to Sales Invoice · confidence high
-
-If the flag is false and orders are linked, set it according to existence of any subcontracted order among them. A truthy result forces stock update off. Return the flag without clearing a preexisting true value.
-
-**Conditions**
-
-- If the flag is false and orders are linked, set it according to existence of any subcontracted order among them.
-- Return the flag without clearing a preexisting true value.
-
-**Steps**
-
-1. If the flag is false and orders are linked, set it according to existence of any subcontracted order among them.
-2. A truthy result forces stock update off.
-3. Return the flag without clearing a preexisting true value.
-
-**Evidence** [sales_invoice.py L2884–2893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2884-L2893) `SalesInvoice.is_subcontracted`
-
----
-
 <a id="e-acc-sinv-321"></a>
 
 ### E-ACC-SINV-321 · Party total for status
@@ -2296,27 +2035,6 @@ Find the default account by mode parent and company. Return it under the account
 
 ---
 
-<a id="e-acc-sinv-329"></a>
-
-### E-ACC-SINV-329 · Create maintenance proposal
-
-`integration` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.make_maintenance_schedule` · applies to Sales Invoice · confidence high
-
-Map a submitted Sales Invoice and its items to a Maintenance Schedule and its rows, using the optional target. Return the mapped document.
-
-**Steps**
-
-1. Map a submitted Sales Invoice and its items to a Maintenance Schedule and its rows, using the optional target.
-2. Return the mapped document.
-
-**Refused when**
-
-- The mapper requires submitted source status.
-
-**Evidence** [sales_invoice.py L3079–3093](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3079-L3093) `make_maintenance_schedule`
-
----
-
 <a id="e-acc-sinv-330"></a>
 
 ### E-ACC-SINV-330 · Deliver remaining invoice lines
@@ -2350,29 +2068,6 @@ Map a submitted ordinary invoice into a delivery note. Exclude supplier-delivere
 Quantity equals invoiced less delivered. Multiply by conversion factor for stock and by base or document rate for respective amounts.
 
 **Evidence** [sales_invoice.py L3096–3145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3096-L3145) `make_delivery_note`; [sales_invoice.py L3098–3101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3098-L3101) `make_delivery_note.set_missing_values`; [sales_invoice.py L3103–3108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3103-L3108) `make_delivery_note.update_item`; [sales_invoice.js L121–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L121-L141) `<module>`; [bulk_transaction.py L187–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L187-L190) `<module>`
-
----
-
-<a id="e-acc-sinv-331"></a>
-
-### E-ACC-SINV-331 · Prepare sales credit
-
-`integration` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.make_sales_return` · applies to Sales Invoice · confidence high
-
-Pass Sales Invoice, the source identifier and optional target to the shared return mapper. Return the result directly.
-
-**Steps**
-
-1. Pass Sales Invoice, the source identifier and optional target to the shared return mapper.
-2. Return the result directly.
-
-**Porting notes**
-
-- For the shared service behavior see [E-ACC-SINV-691](/kb/rules/e-acc-sinv-6/#e-acc-sinv-691) through [E-ACC-SINV-697](/kb/rules/e-acc-sinv-6/#e-acc-sinv-697).
-
-**Evidence** [sales_invoice.py L3148–3152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3148-L3152) `make_sales_return`
-
-**Tests cited** `TestSalesInvoice.test_return_sales_invoice`, `TestSalesInvoice.test_create_return_invoice_for_self_update`, `TestSalesInvoice.test_return_keeps_allow_zero_valuation_rate`
 
 ---
 
@@ -2938,67 +2633,6 @@ Set the named address link, copy every automatically fetched value for that link
 
 ---
 
-<a id="e-acc-sinv-356"></a>
-
-### E-ACC-SINV-356 · Available customer programs
-
-`permission` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.get_loyalty_programs` · applies to Sales Invoice · confidence high
-
-Require customer read access. Return a singleton list for an enrolled customer and otherwise request applicable programs from the customer service. For an unenrolled customer consider automatic enrollment programs starting no later than today and ending no earlier than today, substituting 2500-01-01 for null end. Each populated group and territory must include the customer at its root or below. The query has no company restriction, ordering or limit.
-
-**Conditions**
-
-- Require customer read access.
-- Return a singleton list for an enrolled customer and otherwise request applicable programs from the customer service.
-
-**Refused when**
-
-- A denied customer read blocks the program list.
-
-**Evidence** [sales_invoice.py L3702–3712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3702-L3712) `get_loyalty_programs`; [customer.py L676–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L676-L700) `get_loyalty_programs`; [customer.py L703–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L703-L705) `get_nested_links`
-
-**Audit** round 1: faithful
-
----
-
-<a id="e-acc-sinv-357"></a>
-
-### E-ACC-SINV-357 · Enroll a customer
-
-`permission` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.set_loyalty_program` · applies to Sales Invoice · confidence high
-
-On POST set the customer loyalty program and save only with customer write access. Otherwise do nothing without an explicit refusal.
-
-**Conditions**
-
-- On POST set the customer loyalty program and save only with customer write access.
-- Otherwise do nothing without an explicit refusal.
-
-**Evidence** [sales_invoice.py L3715–3720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3715-L3720) `set_loyalty_program`
-
----
-
-<a id="e-acc-sinv-358"></a>
-
-### E-ACC-SINV-358 · Propose discount financing
-
-`permission` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.create_invoice_discounting` · applies to Sales Invoice · confidence high
-
-Require access to the source sale and create rights for Invoice Discounting. Return a new financing document in the invoice company with one row for sale, customer, posting date and outstanding. Ignore the optional target.
-
-**Conditions**
-
-- Require access to the source sale and create rights for Invoice Discounting.
-
-**Refused when**
-
-- Inaccessible sales cannot be used.
-- Missing creation rights block the proposal.
-
-**Evidence** [sales_invoice.py L3723–3741](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3723-L3741) `create_invoice_discounting`
-
----
-
 <a id="e-acc-sinv-359"></a>
 
 ### E-ACC-SINV-359 · Rebuild tender choices
@@ -3199,5 +2833,215 @@ When automatic invoice payment unlinking is active, use the original for a linke
 POS Closing Entry is a submittable document. The schema always marks the following fields as required — `period_start_date`, `period_end_date`, `posting_date`, `company`, `pos_profile`, `user`, `pos_opening_entry`, `posting_time`. Change tracking is enabled.
 
 **Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L3-L3) `<module>`; [pos_closing_entry.json L43–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L43-L184) `<module>`; [pos_closing_entry.json L185–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L185-L255) `<module>`; [pos_closing_entry.json L259–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L259-L259) `<module>`; [pos_closing_entry.json L269–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L269-L269) `<module>`; [pos_closing_entry.json L316–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L316-L319) `<module>`
+
+---
+
+<a id="e-acc-sinv-367"></a>
+
+### E-ACC-SINV-367 · POS Closing Entry · document identifier
+
+`naming` · trigger `autoname` · applies to POS Closing Entry · confidence high
+
+Generate names from `POS-CLO-.YYYY.-.#####` with a year component and a five-place sequence.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L3-L3) `<module>`; [pos_closing_entry.json L259–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L259-L259) `<module>`; [pos_closing_entry.json L269–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L269-L269) `<module>`; [pos_closing_entry.json L316–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L316-L319) `<module>`
+
+---
+
+<a id="e-acc-sinv-368"></a>
+
+### E-ACC-SINV-368 · POS Closing Entry · declared role grants
+
+`permission` · trigger `permission` · applies to POS Closing Entry · confidence high
+
+System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level. Sales Manager has cancel, create, email, export, print, read, report, share, submit, write rights at the default level. Administrator has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level. No role is granted the amend right at any level, although the definition carries an `amended_from` field.
+
+**Conditions**
+
+- System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.
+- Sales Manager has cancel, create, email, export, print, read, report, share, submit, write rights at the default level.
+- Administrator has cancel, create, delete, email, export, print, read, report, share, submit, write rights at the default level.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L272–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L272-L314) `<module>`; [pos_closing_entry.json L168–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L168-L171) `<module>`
+
+---
+
+<a id="e-acc-sinv-369"></a>
+
+### E-ACC-SINV-369 · POS Closing Entry · Apply the section collapse condition to section_break_13
+
+`data-model` · trigger `client` · applies to POS Closing Entry · confidence high
+
+On the POS Closing Entry form, evaluate the collapse condition for `section_break_13` when `docstatus` equals 0. Otherwise the section condition is inactive.
+
+**Conditions**
+
+- The form evaluates `docstatus` equals 0.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L122–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L122-L127) `<module>`
+
+---
+
+<a id="e-acc-sinv-370"></a>
+
+### E-ACC-SINV-370 · POS Closing Entry · Show failure_description_section
+
+`data-model` · trigger `client` · applies to POS Closing Entry · confidence high
+
+On the POS Closing Entry form, show `failure_description_section`, `error_message` when `error_message` is true or populated. Otherwise the visibility condition is false.
+
+**Conditions**
+
+- `error_message` is true or populated.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L201–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L201-L215) `<module>`
+
+---
+
+<a id="e-acc-sinv-371"></a>
+
+### E-ACC-SINV-371 · POS Closing Entry · Apply the section collapse condition to failure_description_section
+
+`data-model` · trigger `client` · applies to POS Closing Entry · confidence high
+
+On the POS Closing Entry form, evaluate the collapse condition for `failure_description_section` when `error_message` is true or populated. Otherwise the section condition is inactive.
+
+**Conditions**
+
+- `error_message` is true or populated.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L201–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L201-L208) `<module>`
+
+---
+
+<a id="e-acc-sinv-372"></a>
+
+### E-ACC-SINV-372 · POS Closing Entry · initial values
+
+`defaulting` · trigger `before_insert` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry schema defines initial values. Initialize `grand_total`, `net_total` to `0`. Initialize `period_end_date`, `posting_date` to `Today`. Initialize `status` to `Draft`. Initialize `posting_time` to `Now`.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L52–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L52-L59) `<module>`; [pos_closing_entry.json L64–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L64-L71) `<module>`; [pos_closing_entry.json L128–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L128-L141) `<module>`; [pos_closing_entry.json L185–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L185-L195) `<module>`; [pos_closing_entry.json L216–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L216-L223) `<module>`
+
+---
+
+<a id="e-acc-sinv-373"></a>
+
+### E-ACC-SINV-373 · POS Closing Entry · linked defaults
+
+`defaulting` · trigger `client, validate` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry schema defines linked defaults. Populate `period_start_date` from `pos_opening_entry.period_start_date`. Populate `company` from `pos_opening_entry.company` only if empty. Populate `pos_profile` from `pos_opening_entry.pos_profile` only if empty. Populate `user` from `pos_opening_entry.user`. The server applies the same fetches when a document with the link filled is saved or submitted: on a new or unsubmitted record the fetched values replace what was entered, except that a field marked to fetch only when empty keeps an existing value; on a submitted record only fields allowed to change after submission are refreshed.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L43–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L43-L51) `<module>`; [pos_closing_entry.json L77–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L77-L86) `<module>`; [pos_closing_entry.json L91–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L91-L110) `<module>`; [document.py L3173–3175](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3173-L3175) `Document.get_invalid_links`; [document.py L3203–3210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3203-L3210) `Document._get_link_values_to_fetch`
+
+---
+
+<a id="e-acc-sinv-374"></a>
+
+### E-ACC-SINV-374 · POS Closing Entry · changes after submission
+
+`data-model` · trigger `validate` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry schema defines changes after submission. The schema permits post-submission updates to `status` subject to access and validation.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L185–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L185-L195) `<module>`
+
+---
+
+<a id="e-acc-sinv-375"></a>
+
+### E-ACC-SINV-375 · POS Closing Entry · copy exclusions
+
+`data-model` · trigger `validate` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry schema defines copy exclusions. Omit `amended_from`, `posting_time` when copying the document.
+
+**Evidence** [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`; [pos_closing_entry.json L168–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L168-L176) `<module>`; [pos_closing_entry.json L216–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L216-L223) `<module>`
+
+---
+
+<a id="e-acc-sinv-376"></a>
+
+### E-ACC-SINV-376 · POS Closing Entry Detail · record structure
+
+`data-model` · trigger `validate` · applies to POS Closing Entry Detail · confidence high
+
+POS Closing Entry Detail is a child table. The schema always marks the following fields as required — `mode_of_payment`, `opening_amount`, `closing_amount`. Change tracking is enabled.
+
+**Evidence** [pos_closing_entry_detail.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.py#L8-L9) `<module>`; [pos_closing_entry_detail.json L15–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json#L15-L59) `<module>`; [pos_closing_entry_detail.json L64–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json#L64-L64) `<module>`; [pos_closing_entry_detail.json L68–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json#L68-L71) `<module>`
+
+---
+
+<a id="e-acc-sinv-377"></a>
+
+### E-ACC-SINV-377 · POS Closing Entry Detail · initial values
+
+`defaulting` · trigger `before_insert` · applies to POS Closing Entry Detail · confidence high
+
+Count opening, closing, expected and difference amounts in company currency. Only closing is editable among these amounts and defaults to zero.
+
+**Evidence** [pos_closing_entry_detail.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.py#L8-L9) `<module>`; [pos_closing_entry_detail.json L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json#L48-L56) `<module>`; [pos_closing_entry_detail.json L19–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json#L19-L56) `<module>`
+
+---
+
+<a id="e-acc-sinv-378"></a>
+
+### E-ACC-SINV-378 · POS Closing Entry Taxes · record structure
+
+`data-model` · trigger `validate` · applies to POS Closing Entry Taxes · confidence high
+
+POS Closing Entry Taxes is a child table. The schema marks no field as unconditionally required. Change tracking is enabled.
+
+**Evidence** [pos_closing_entry_taxes.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_taxes/pos_closing_entry_taxes.py#L8-L9) `<module>`; [pos_closing_entry_taxes.json L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_taxes/pos_closing_entry_taxes.json#L12-L28) `<module>`; [pos_closing_entry_taxes.json L33–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_taxes/pos_closing_entry_taxes.json#L33-L33) `<module>`; [pos_closing_entry_taxes.json L38–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_taxes/pos_closing_entry_taxes.json#L38-L41) `<module>`
+
+---
+
+<a id="e-acc-sinv-379"></a>
+
+### E-ACC-SINV-379 · POS Customer Group · record structure
+
+`data-model` · trigger `validate` · applies to POS Customer Group · confidence high
+
+POS Customer Group is a child table. The schema always marks the following fields as required — `customer_group`.
+
+**Evidence** [pos_customer_group.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_customer_group/pos_customer_group.py#L8-L9) `<module>`; [pos_customer_group.json L11–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_customer_group/pos_customer_group.json#L11-L20) `<module>`; [pos_customer_group.json L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_customer_group/pos_customer_group.json#L25-L25) `<module>`; [pos_customer_group.json L29–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_customer_group/pos_customer_group.json#L29-L30) `<module>`
+
+---
+
+<a id="e-acc-sinv-380"></a>
+
+### E-ACC-SINV-380 · POS Field · record structure
+
+`data-model` · trigger `validate` · applies to POS Field · confidence high
+
+POS Field is a child table. The schema marks no field as unconditionally required. Change tracking is enabled.
+
+**Evidence** [pos_field.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.py#L9-L10) `<module>`; [pos_field.json L18–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.json#L18-L67) `<module>`; [pos_field.json L72–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.json#L72-L72) `<module>`; [pos_field.json L76–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.json#L76-L79) `<module>`
+
+---
+
+<a id="e-acc-sinv-381"></a>
+
+### E-ACC-SINV-381 · POS Field · initial values
+
+`defaulting` · trigger `before_insert` · applies to POS Field · confidence high
+
+The POS Field schema defines initial values. Initialize `reqd`, `read_only` to `0`.
+
+**Evidence** [pos_field.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.py#L9-L10) `<module>`; [pos_field.json L45–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.json#L45-L56) `<module>`
+
+---
+
+<a id="e-acc-sinv-382"></a>
+
+### E-ACC-SINV-382 · POS Invoice · record structure
+
+`data-model` · trigger `validate` · applies to POS Invoice · confidence high
+
+POS Invoice is a submittable document. The schema always marks the following fields as required — `naming_series`, `is_pos`, `company`, `posting_date`, `currency`, `conversion_rate`, `selling_price_list`, `price_list_currency`, `plc_conversion_rate`, `items`, `base_net_total`, `base_grand_total`, `grand_total`, `debit_to`. Change tracking is enabled. The title comes from `customer_name`.
+
+**Evidence** [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`; [pos_invoice.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L5-L5) `<module>`; [pos_invoice.json L198–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L198-L340) `<module>`; [pos_invoice.json L341–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L341-L483) `<module>`; [pos_invoice.json L484–626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L484-L626) `<module>`; [pos_invoice.json L627–772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L627-L772) `<module>`; [pos_invoice.json L773–915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L773-L915) `<module>`; [pos_invoice.json L916–1062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L916-L1062) `<module>`; [pos_invoice.json L1063–1205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1063-L1205) `<module>`; [pos_invoice.json L1206–1348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1206-L1348) `<module>`; [pos_invoice.json L1349–1495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1349-L1495) `<module>`; [pos_invoice.json L1496–1638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1496-L1638) `<module>`; [pos_invoice.json L1643–1643](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1643-L1643) `<module>`; [pos_invoice.json L1698–1703](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1698-L1703) `<module>`
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "I-EINV-EWB: rules 362 to 490"
+title: "I-EINV-EWB: rules 372 to 490"
 description: "Rule catalogue for E-invoice, e-way bill, GSTIN and PAN checks and the government API clients, part 4 of 4."
 sidebar:
   hidden: true
@@ -9,132 +9,6 @@ pagefind: true
 
 
 Part 4 of 4 for [E-invoice, e-way bill, GSTIN and PAN checks and the government API clients](/kb/india-gst/i-einv-ewb/). Source: `resilient-tech/india-compliance` at `e5fa88154747`.
-
-<a id="i-einv-ewb-362"></a>
-
-### I-EINV-EWB-362 · GST Settings fields from auto_reconciliation_days_section
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `auto_reconciliation_days_section` has type Section Break. It is visible when `enable_auto_reconciliation` is on. `inward_supply_period` has type Int. It defaults to `2`. It is visible when `enable_auto_reconciliation` is on. `reconcile_on_monday` has type Check. It defaults to `0`. `reconcile_on_friday` has type Check. It defaults to `1`.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L465–502](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L465-L502) `<module>`
-
----
-
-<a id="i-einv-ewb-363"></a>
-
-### I-EINV-EWB-363 · GST Settings fields from reconcile_on_tuesday
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `reconcile_on_tuesday` has type Check. It defaults to `1`. `reconcile_on_saturday` has type Check. It defaults to `0`. `reconcile_on_wednesday` has type Check. It defaults to `0`. `reconcile_on_sunday` has type Check. It defaults to `0`.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L503–526](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L503-L526) `<module>`
-
----
-
-<a id="i-einv-ewb-364"></a>
-
-### I-EINV-EWB-364 · GST Settings fields from reconcile_on_thursday
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `reconcile_on_thursday` has type Check. It defaults to `0`. `enable_retry_einv_ewb_generation` has type Check. It defaults to `0`. It is visible when API access is active. `is_retry_einv_ewb_generation_pending` has type Check and is hidden. It defaults to `0`. `enable_sales_through_ecommerce_operators` has type Check. It defaults to `0`. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L527–553](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L527-L553) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
-
----
-
-<a id="i-einv-ewb-365"></a>
-
-### I-EINV-EWB-365 · GST Settings fields from role_allowed_to_modify
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `role_allowed_to_modify` has type Link (Role). It is visible when `restrict_changes_after_gstr_1` is on. `restrict_changes_after_gstr_1` has type Check. It defaults to `0`. It is visible when API access is active. `enable_e_waybill_for_sc` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. `enable_e_waybill_from_asset_movement` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L563–591](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L563-L591) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
-
----
-
-<a id="i-einv-ewb-366"></a>
-
-### I-EINV-EWB-366 · GST Settings fields from fetch_e_invoice_details_from_gst_portal
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `fetch_e_invoice_details_from_gst_portal` has type Check. It defaults to `1`. It is visible when `enable_e_invoice` is on. `auto_cancel_e_waybill` has type Check. It defaults to `0`. It is visible when `enable_e_waybill` is on. It is read-only when `enable_e_invoice` is on. `auto_cancel_e_invoice` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on. `reason_for_e_waybill_cancellation` has type Select. Its choices are `Duplicate`, `Order Cancelled`, `Data Entry Mistake`. It defaults to `Data Entry Mistake`. It is visible when `enable_e_waybill` is on. It is required when `auto_cancel_e_waybill` is on. It is read-only when `enable_e_invoice` is on.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L592–626](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L592-L626) `<module>`
-
----
-
-<a id="i-einv-ewb-367"></a>
-
-### I-EINV-EWB-367 · GST Settings fields from reason_for_e_invoice_cancellation
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `reason_for_e_invoice_cancellation` has type Select. Its choices are `Duplicate`, `Order Cancelled`, `Data Entry Mistake`. It defaults to `Data Entry Mistake`. It is visible when `enable_e_invoice` is on. It is required when `auto_cancel_e_invoice` is on. `compare_unfiled_data` has type Check. It defaults to `1`. It is visible when API access is active and `enable_gstr_1_api` is on. `enable_gstr_1_api` has type Check. It defaults to `0`. It is visible when API access is active. `restrict_cancel_if_e_invoice_final` has type Check. It defaults to `0`. It is visible when `enable_e_invoice` is on. The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L627–659](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L627-L659) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
-
----
-
-<a id="i-einv-ewb-368"></a>
-
-### I-EINV-EWB-368 · GST Settings fields from e_invoice_reporting_time_limit_days
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `e_invoice_reporting_time_limit_days` has type Int. It defaults to `30`. It is visible when `enable_e_invoice` is on. `use_fallback_for_nic` has type Check. It defaults to `1`. It is visible when API access is active. `section_break_qtlk` has type Section Break. It is visible when API access is active and `enable_e_waybill` is on. `e_waybill_threshold_for_intrastate` has type Table (State-wise e-Waybill Threshold). The browser allows activation with a settings secret or the boot configuration flag. Active access also requires the API switch. Both the general threshold and the state table belong to this section.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L660–686](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L660-L686) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_settings.json L43–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L43-L45) `<module>`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
-<a id="i-einv-ewb-369"></a>
-
-### I-EINV-EWB-369 · GST Settings fields from nil_exempt_e_invoice_treatment
-
-`data-model` · trigger `called-by:DocType` · applies to GST Settings · India-specific · confidence high
-
-These GST Settings fields are optional unless marked required. `nil_exempt_e_invoice_treatment` has type Select. Its choices are `Do Not Generate`, `Generate with Other Charges`, `Generate with Taxable Values`. It defaults to `Do Not Generate`. It is visible when `enable_e_invoice` is on.
-
-**Evidence** [gst_settings.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L44-L44) `<module>`; [gst_settings.json L687–694](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L687-L694) `<module>`
-
----
-
-<a id="i-einv-ewb-370"></a>
-
-### I-EINV-EWB-370 · GSTIN identity
-
-`data-model` · trigger `called-by:DocType` · applies to GSTIN · India-specific · confidence high
-
-GSTIN is a standalone document without submission. Its name comes from `gstin`. It displays `gstin` as its title. The schema sets `in_create`, which the framework uses for records that users do not add by hand. Its default view is the list.
-
-**Open questions**
-
-- The effect of `in_create` is framework behaviour that was not traced.
-
-**Evidence** [gstin.py L25–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L25-L25) `<module>`; [gstin.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.json#L1-L8) `<module>`; [gstin.json L100–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.json#L100-L142) `<module>`; [gstin.json L103–103](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.json#L103-L103) `<module>`; [gstin.json L5–5](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.json#L5-L5) `<module>`
-
----
-
-<a id="i-einv-ewb-371"></a>
-
-### I-EINV-EWB-371 · GSTIN access
-
-`permission` · trigger `called-by:DocType` · applies to GSTIN · India-specific · confidence high
-
-The GSTIN schema grants permissions by role. Users with the System Manager or Accounts Manager role receive the following rights — email, export, print, read, report, share. Users with the Accounts User role receive the following rights — export, read, report.
-
-**Evidence** [gstin.py L25–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.py#L25-L25) `<module>`; [gstin.json L1–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.json#L1-L8) `<module>`; [gstin.json L100–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstin/gstin.json#L100-L142) `<module>`
-
----
 
 <a id="i-einv-ewb-372"></a>
 
@@ -1365,7 +1239,7 @@ Opening entries skip the edit hook. A company GSTIN is sufficient for the compan
 
 `validation` · trigger `before_update_after_submit` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-After the edit gate, require a listed state code and name joined by a hyphen. Sales with 96-Other Countries require Overseas. An Overseas sale with a domestic supply place requires an Indian shipping address. SEZ, Overseas purchases and Overseas sales with foreign supply require overseas transactions enabled. Sales also reject a billing identifier matching the OIDAR pattern in [I-EINV-EWB-441](/kb/rules/i-einv-ewb-4/#i-einv-ewb-441). With a populated party registration and status checks enabled apply [I-EINV-EWB-122](/kb/rules/i-einv-ewb-2/#i-einv-ewb-122) before category and account checks.
+After the edit gate, require a listed state code and name joined by a hyphen. Sales with 96-Other Countries require Overseas. An Overseas sale with a domestic supply place requires an Indian shipping address. SEZ, Overseas purchases and Overseas sales with foreign supply require overseas transactions enabled. Sales also reject a billing identifier matching the OIDAR pattern in [I-EINV-EWB-441](/kb/rules/i-einv-ewb-4/#i-einv-ewb-441). With a populated party registration and status checks enabled apply [I-EINV-EWB-122](/kb/rules/i-einv-ewb-1/#i-einv-ewb-122) before category and account checks.
 
 **Conditions**
 
@@ -1373,7 +1247,7 @@ After the edit gate, require a listed state code and name joined by a hyphen. Sa
 - Sales with 96-Other Countries require Overseas.
 - An Overseas sale with a domestic supply place requires an Indian shipping address.
 - SEZ, Overseas purchases and Overseas sales with foreign supply require overseas transactions enabled.
-- With a populated party registration and status checks enabled apply [I-EINV-EWB-122](/kb/rules/i-einv-ewb-2/#i-einv-ewb-122) before category and account checks.
+- With a populated party registration and status checks enabled apply [I-EINV-EWB-122](/kb/rules/i-einv-ewb-1/#i-einv-ewb-122) before category and account checks.
 - A submitted invoice reaches the applicable address or supply-place edit checks in [I-EINV-EWB-426](/kb/rules/i-einv-ewb-4/#i-einv-ewb-426).
 
 **Steps**
@@ -1383,7 +1257,7 @@ After the edit gate, require a listed state code and name joined by a hyphen. Sa
 3. An Overseas sale with a domestic supply place requires an Indian shipping address.
 4. SEZ, Overseas purchases and Overseas sales with foreign supply require overseas transactions enabled.
 5. Sales also reject a billing identifier matching the OIDAR pattern in [I-EINV-EWB-441](/kb/rules/i-einv-ewb-4/#i-einv-ewb-441).
-6. With a populated party registration and status checks enabled apply [I-EINV-EWB-122](/kb/rules/i-einv-ewb-2/#i-einv-ewb-122) before category and account checks.
+6. With a populated party registration and status checks enabled apply [I-EINV-EWB-122](/kb/rules/i-einv-ewb-1/#i-einv-ewb-122) before category and account checks.
 
 **Settings**
 
@@ -1880,9 +1754,13 @@ The builder returns the assembled extension mapping directly. Empty transit code
 
 ### I-EINV-EWB-462 · Download the GSTN public certificate
 
-`state` · trigger `called-by:TaxpayerAuthenticate.get_public_certificate, TaxpayerBaseAPI.handle_error_response` · applies to GST Settings · India-specific · confidence high
+`state` · trigger `called-by:TaxpayerAuthenticate.get_public_certificate, TaxpayerBaseAPI.handle_error_response` · applies to GST Settings, GST Credential · India-specific · confidence high
 
 The static-resource client fetches `gstn_public_certificate` from the static path and compares the returned message text with the certificate stored in GST Settings. If they are equal the operation is refused; otherwise the new text is written straight to the settings document and returned. It is called when encryption finds no stored certificate or an expired one, and after a reply saying the public key is invalid. So an expired certificate that the server has not yet replaced stops the call.
+
+**Conditions**
+
+- The certificate is saved only when the retrieved text differs from the stored `gstn_public_certificate`.
 
 **Settings**
 
@@ -1902,7 +1780,7 @@ The static-resource client fetches `gstn_public_certificate` from the static pat
 
 `integration` · trigger `called-by:TaxpayerBaseAPI.setup` · applies to GST Credential · India-specific · confidence high
 
-Creating a Returns client is refused in sandbox mode. Otherwise it loads the `Returns` credential of the company GSTIN without requiring a password and adds these headers: `gstin`, `state-cd` (the first two characters of the GSTIN), `username`, `txn` (a new 32-character request identifier) and `ip-usr` (the session IP stored at the last OTP login, which may be empty). It installs no NIC authentication strategy; login is handled by the token routing ([I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057)).
+Creating a Returns client is refused in sandbox mode. Otherwise it loads the `Returns` credential of the company GSTIN without requiring a password and adds these headers: `gstin`, `state-cd` (the first two characters of the GSTIN), `username`, `txn` (a new 32-character request identifier) and `ip-usr` (the session IP stored at the last OTP login, which may be empty). It installs no NIC authentication strategy; login is handled by the token routing ([I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057)). The Returns client works under the base path `standard/gstn_`, and it adds the portal code `RT-R1R3BAV-1007` to the handled codes as an authorization failure ([I-EINV-EWB-061](/kb/rules/i-einv-ewb-1/#i-einv-ewb-061)).
 
 **Conditions**
 
@@ -1916,7 +1794,9 @@ Creating a Returns client is refused in sandbox mode. Otherwise it loads the `Re
 
 - In sandbox mode the client is refused as unsupported.
 
-**Evidence** [taxpayer_base.py L338–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L338-L353) `TaxpayerBaseAPI.setup`; [base.py L381–382](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L381-L382) `BaseAPI.generate_request_id`
+**Evidence** [taxpayer_base.py L338–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L338-L353) `TaxpayerBaseAPI.setup`; [base.py L381–382](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L381-L382) `BaseAPI.generate_request_id`; [taxpayer_base.py L329–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L329-L353) `TaxpayerBaseAPI.setup`
+
+**Tests cited** `TestStandardAuth.test_ip_usr_header_included_when_session_ip_set`
 
 ---
 
@@ -1966,7 +1846,11 @@ To request the one-time code used to file with EVC, the Returns client makes a G
 
 `validation` · trigger `called-by:BaseAPI.handle_error_response, StandardEInvoiceAPI.handle_error_response, StandardEWaybillAPI.handle_error_response` · applies to GST API clients · India-specific · confidence high
 
-The client takes a list of error texts (the base client passes the reply message, the standard invoice client its formatted details and the standard waybill client the untrimmed error codes) and looks for known patterns inside each non-empty text. `GSPGSTDOWN`, `GSPERR300`, `Connection reset` and `No route to host` raise a provider server error; `GEN5005` raises a usage-limit error. The server patterns are tried first. This runs before any check for ignorable errors.
+The client takes a list of error texts (the base client passes the reply message, the standard invoice client its formatted details and the standard waybill client the untrimmed error codes) and looks for known patterns inside each non-empty text. `GSPGSTDOWN`, `GSPERR300`, `Connection reset` and `No route to host` raise a provider server error; `GEN5005` raises a usage-limit error. The server patterns are tried first. Matching is by substring. When no non-empty text contains a pattern, nothing is raised here and the caller handles the failure. This runs before any check for ignorable errors.
+
+**Conditions**
+
+- At least one non-empty error text contains one of the patterns; otherwise nothing is raised here.
 
 **Refused when**
 
@@ -1976,10 +1860,6 @@ The client takes a list of error texts (the base client passes the reply message
 **Edge cases**
 
 - The waybill client can pass no list at all when the reply has no error codes, which fails while iterating ([I-EINV-EWB-041](/kb/rules/i-einv-ewb-1/#i-einv-ewb-041)).
-
-**Porting notes**
-
-- Same behaviour as rule [I-EINV-EWB-012](/kb/rules/i-einv-ewb-1/#i-einv-ewb-012) of another chunk; keep one when merging.
 
 **Evidence** [base.py L299–307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L299-L307) `BaseAPI.handle_server_error`; [base.py L289–297](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L289-L297) `BaseAPI`; [base.py L279–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L279-L279) `BaseAPI.handle_error_response`; [e_invoice.py L222–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_invoice.py#L222-L229) `StandardEInvoiceAPI.handle_error_response`; [e_waybill.py L234–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/nic/e_waybill.py#L234-L237) `StandardEWaybillAPI.handle_error_response`
 
@@ -1992,6 +1872,10 @@ The client takes a list of error texts (the base client passes the reply message
 `calculation` · trigger `called-by:TaxpayerBaseAPI.validate_auth_token` · applies to GST Credential · India-specific · confidence high
 
 The login probe labels the financial year from today's date, not from any document date. For months January to March the label is the previous year, a hyphen and the last two digits of the current year; from April it is the current year, a hyphen and the last two digits of the next year.
+
+**Edge cases**
+
+- A date in April, including the first day of that month, already takes the new year label.
 
 **Formula**
 
@@ -2042,15 +1926,24 @@ When the taxpayer e-invoice client is given a document, the document's `company_
 
 ### I-EINV-EWB-470 · GSTR-1 client company GSTIN
 
-`validation` · trigger `called-by:GSTR1API.setup` · applies to GST Return Log · India-specific · confidence high
+`validation` · trigger `called-by:GSTR1API.setup` · applies to GST Return Log, GST returns · India-specific · confidence high
 
 A GSTR-1 client created from a document takes the company GSTIN from the document's `gstin` field, overriding any passed value, and logs its calls against that document. Without a document it uses the passed `company_gstin`. A missing GSTIN is refused before the Returns client setup, which then rejects sandbox mode.
+
+**Conditions**
+
+- A company GSTIN is available from the document field `gstin` or, without a document, from the `company_gstin` argument.
 
 **Refused when**
 
 - No company GSTIN from either source: refused as required for the GSTR-1 API.
+- Sandbox mode is on: the Returns client setup that follows refuses the client as unsupported.
 
-**Evidence** [taxpayer_returns.py L119–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L119-L130) `GSTR1API.setup`
+**Edge cases**
+
+- A supplied document with an empty `gstin` replaces an explicitly passed GSTIN and is therefore refused.
+
+**Evidence** [taxpayer_returns.py L119–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L119-L130) `GSTR1API.setup`; [taxpayer_returns.py L116–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_returns.py#L116-L130) `GSTR1API.setup`; [taxpayer_base.py L338–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/taxpayer_base.py#L338-L343) `TaxpayerBaseAPI.setup`
 
 ---
 
@@ -2078,11 +1971,17 @@ The POST-only refresh action on an e-Waybill Log requires read permission on the
 
 The overwrite action requires write permission on Item. It queues the replacement job on the long queue with the supplied tax rows and HSN code and returns 1 at once; the client button, shown on saved records, asks for confirmation first. The queued job does the replacement ([I-EINV-EWB-084](/kb/rules/i-einv-ewb-1/#i-einv-ewb-084)).
 
+**Conditions**
+
+- The caller has write permission on Item.
+
 **Refused when**
 
 - A caller without Item write permission is refused.
 
-**Evidence** [gst_hsn_code.py L20–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L20-L25) `update_taxes_in_item_master`
+**Evidence** [gst_hsn_code.py L20–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.py#L20-L25) `update_taxes_in_item_master`; [gst_hsn_code.js L4–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_hsn_code/gst_hsn_code.js#L4-L30) `<module>`
+
+**Tests cited** `TestGSTHSNCode.test_update_taxes_in_item_master`
 
 ---
 
@@ -2093,6 +1992,10 @@ The overwrite action requires write permission on Item. It queues the replacemen
 `permission` · trigger `api:india_compliance.gst_india.doctype.gst_settings.gst_settings.disable_api_promo` · applies to GST Settings · India-specific · confidence high
 
 Dismissing the API offer sets the global flag `ic_api_promo_dismissed` to 1 only when the caller has write permission on GST Settings. Without it the call does nothing and raises no error.
+
+**Conditions**
+
+- The caller has write permission on GST Settings.
 
 **Evidence** [gst_settings.py L466–469](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L466-L469) `disable_api_promo`; [__init__.py L76–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/page/india_compliance_account/__init__.py#L76-L77) `_disable_api_promo`
 
@@ -2105,6 +2008,10 @@ Dismissing the API offer sets the global flag `ic_api_promo_dismissed` to 1 only
 `automation` · trigger `api:india_compliance.gst_india.doctype.gst_settings.gst_settings.enqueue_update_gst_category` · applies to GST Settings, Address · India-specific · confidence high
 
 The repair action requires write permission on GST Settings, queues the category repair ([I-EINV-EWB-112](/kb/rules/i-einv-ewb-1/#i-einv-ewb-112)) on the long queue with a timeout of 6000 and shows an alert that the update runs in the background.
+
+**Conditions**
+
+- The caller has write permission on GST Settings.
 
 **Refused when**
 
@@ -2120,7 +2027,7 @@ The repair action requires write permission on GST Settings, queues the category
 
 `integration` · trigger `api:india_compliance.gst_india.doctype.gstin.gstin.get_gstin_status` · applies to GSTIN · India-specific · confidence high
 
-The form lookup returns nothing without a GSTIN. It accepts the document as text or mapping and takes `transaction_date`, else `posting_date`, and the document status (0 when absent). Unless `force_update` is set or a refresh is due ([I-EINV-EWB-126](/kb/rules/i-einv-ewb-2/#i-einv-ewb-126)), it returns the stored GSTIN record, or nothing if there is none; it does not validate the status. Otherwise it refreshes immediately, raising lookup errors only when forced. No permission check is made.
+The form lookup returns nothing without a GSTIN. It accepts the document as text or mapping, uses an empty mapping when none is given, and takes `transaction_date`, else `posting_date`, and the document status (0 when absent). Unless `force_update` is set or a refresh is due ([I-EINV-EWB-126](/kb/rules/i-einv-ewb-1/#i-einv-ewb-126)), it returns the stored GSTIN record, or nothing if there is none; it does not validate the status. `force_update` is off by default and, when set, bypasses the refresh policy. Otherwise it refreshes immediately through the status writer ([I-EINV-EWB-121](/kb/rules/i-einv-ewb-1/#i-einv-ewb-121)) with the document and no validation callback, raising lookup errors only when forced, so an automatic refresh does not raise them. No permission check is made.
 
 **Conditions**
 
@@ -2465,17 +2372,28 @@ The Sales Invoice list adds bulk actions only for users with submit permission. 
 
 `automation` · trigger `api:india_compliance.gst_india.utils.e_waybill.enqueue_bulk_e_waybill_generation; client list action` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Asset Movement, Subcontracting Receipt · India-specific · confidence high
 
-Queuing bulk generation does not load or check any individual document: only type-level submit permission, API access and `enable_e_waybill` are tested, and document-level permission is checked later in the worker. One background job on the long queue serves the whole selection, and its time limit is the number of names times 240 seconds, so slow documents use up the allowance of the others.
+Queuing bulk generation does not load or check any individual document: only type-level submit permission, API access and `enable_e_waybill` are tested, and document-level permission is checked later in the worker. One background job on the long queue serves the whole selection, and its time limit is the number of names times 240 seconds, so slow documents use up the allowance of the others. The type-level permission is checked before the settings. The `docnames` text is parsed as a list when it starts with a bracket and is otherwise wrapped as a single name. The caller receives the job ID of the queued job.
+
+**Conditions**
+
+- The caller has type-level submit permission.
+- API access is enabled and `enable_e_waybill` is on.
+
+**Settings**
+
+- GST Settings `enable_e_waybill` must be on.
+- API access requires GST Settings `enable_api` together with either `api_secret` or the site value `ic_api_secret`.
 
 **Refused when**
 
 - The request is refused when API access is not enabled or `enable_e_waybill` is off.
+- The request is refused when the caller lacks submit permission on the document type.
 
 **Edge cases**
 
 - No test of document status or an existing waybill is made at queue time.
 
-**Evidence** [e_waybill.py L128–143](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L128-L143) `enqueue_bulk_e_waybill_generation`; [e_waybill.py L152–155](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L152-L155) `generate_e_waybills`
+**Evidence** [e_waybill.py L123–143](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L123-L143) `enqueue_bulk_e_waybill_generation`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `<module>`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `<module>`; [e_waybill.py L152–155](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L152-L155) `generate_e_waybills`
 
 ---
 

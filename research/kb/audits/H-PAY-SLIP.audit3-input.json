@@ -1,0 +1,2369 @@
+{
+ "package": "H-PAY-SLIP",
+ "round": 3,
+ "population": {
+  "rules": 381,
+  "money_rules": 90,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "H-PAY-SLIP-149",
+   "package": "H-PAY-SLIP",
+   "title": "Double proration",
+   "kind": "validation",
+   "applies_to": [
+    "Salary Structure"
+   ],
+   "trigger": "validate",
+   "statement": "Collect abbreviations from every payment-day-dependent row across all three tables. For each dependent row with formula text, search for any collected abbreviation between word boundaries including itself, even when formula mode is off.",
+   "conditions": [
+    "For each dependent row with formula text, search for any collected abbreviation between word boundaries including itself, even when formula mode is off."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A match requires disabling day dependence on the consuming component to avoid double reduction."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Abbreviations are interpolated as regular expressions without escaping."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "SalaryStructure.validate_payment_days_based_dependent_component",
+     "start": 118,
+     "end": 137,
+     "anchors": [
+      "component_type",
+      "salary_component"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "SalaryStructure.get_component_abbreviations",
+     "start": 139,
+     "end": 144,
+     "anchors": [
+      "get_component_abbreviations",
+      "COMPONENT_PARENTFIELDS"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/utils.py",
+     "symbol": "<module>",
+     "start": 48,
+     "end": 48,
+     "anchors": [
+      "COMPONENT_PARENTFIELDS",
+      "employer_contributions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_component_amount_dependent_on_another_payment_days_based_component"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-214",
+   "package": "H-PAY-SLIP",
+   "title": "Propagate release",
+   "kind": "state",
+   "applies_to": [
+    "Salary Withholding"
+   ],
+   "trigger": "called-by:update_salary_withholding_payment_status",
+   "statement": "Set slips matching cycle identifiers to Submitted on release or Withheld on cancellation. Clear `is_salary_withheld` on payroll employee rows for those employees or set it on cancellation. The latter update is unrestricted by payroll run and neither update checks document status.",
+   "conditions": [
+    "Set slips matching cycle identifiers to Submitted on release or Withheld on cancellation.",
+    "Clear `is_salary_withheld` on payroll employee rows for those employees or set it on cancellation."
+   ],
+   "steps": [
+    "Set slips matching cycle identifiers to Submitted on release or Withheld on cancellation.",
+    "Clear `is_salary_withheld` on payroll employee rows for those employees or set it on cancellation.",
+    "The latter update is unrestricted by payroll run and neither update checks document status."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "These are direct bulk writes: no document hooks run and no modified stamp changes.",
+    "A matching slip that is still a draft or already cancelled also receives the new status."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_withholding/salary_withholding.py",
+     "symbol": "_update_payment_status_in_payroll",
+     "start": 172,
+     "end": 193,
+     "anchors": [
+      "is_salary_withheld",
+      "salary_withholding_cycle"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_withholding/test_salary_withholding.py",
+     "symbol": "TestSalaryWithholding.test_release_withheld_salaries"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_withholding/test_salary_withholding.py",
+     "symbol": "TestSalaryWithholding.test_release_withheld_salaries.test_run_payroll_for_cycle"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-392",
+   "package": "H-PAY-SLIP",
+   "title": "Recalculate after unpaid days are edited",
+   "kind": "calculation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "api:process_salary_based_on_working_days, client",
+   "statement": "When a user changes `leave_without_pay` on a slip that has an employee and both dates, the client calls a slip method that recalculates working days using the slip's current value as the override and then recalculates net pay. A value of zero or empty is replaced by the figure computed from records; a different nonzero value is kept and a warning says it does not match the records named by `payroll_based_on`. The method itself does not save the slip or recompute year-to-date, month-to-date or leave details.",
+   "conditions": [
+    "The client requires employee, start date and end date."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Because zero counts as not supplied, a user cannot force zero unpaid days this way when records show some."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.process_salary_based_on_working_days",
+     "start": 2387,
+     "end": 2390,
+     "anchors": [
+      "process_salary_based_on_working_days",
+      "leave_without_pay"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_working_days_details",
+     "start": 541,
+     "end": 550,
+     "anchors": [
+      "actual_lwp",
+      "payroll_based_on"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.js",
+     "symbol": "<module>",
+     "start": 237,
+     "end": 247,
+     "anchors": [
+      "leave_without_pay",
+      "process_salary_based_on_working_days"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-167",
+   "package": "H-PAY-SLIP",
+   "title": "Component selection",
+   "kind": "defaulting",
+   "applies_to": [
+    "Salary Structure"
+   ],
+   "trigger": "client",
+   "statement": "With a company on load, refresh or company change use component search with lowercase earning, deduction or employer contribution and company for the respective grids. On refresh lock taxable, flexible and variable tax flags in earnings and deductions.",
+   "conditions": [
+    "With a company on load, refresh or company change use component search with lowercase earning, deduction or employer contribution and company for the respective grids.",
+    "On refresh lock taxable, flexible and variable tax flags in earnings and deductions."
+   ],
+   "steps": [
+    "With a company on load, refresh or company change use component search with lowercase earning, deduction or employer contribution and company for the respective grids.",
+    "On refresh lock taxable, flexible and variable tax flags in earnings and deductions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The browser sends lowercase component types. Database collation can change equality results."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.js",
+     "symbol": "<module>",
+     "start": 58,
+     "end": 82,
+     "anchors": [
+      "salary_component",
+      "salary_structure"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.js",
+     "symbol": "<module>",
+     "start": 169,
+     "end": 180,
+     "anchors": [
+      "read_only",
+      "fields_read_only"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-350",
+   "package": "H-PAY-SLIP",
+   "title": "Component accumulation",
+   "kind": "calculation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "called-by:SalarySlip.validate",
+   "statement": "Use the containing payroll period or the company fiscal year covering slip start. For each current earning, deduction and employer contribution, sum detail amounts for the same component across other submitted employee slips starting on or after period start and ending strictly before period end. The direct join does not constrain the historical child table or impose a cutoff at the current slip. Add this row\u2019s amount to the numeric sum or zero.",
+   "conditions": [
+    "The payroll period takes priority over fiscal year.",
+    "Only other submitted employee slips inside the stated bounds contribute."
+   ],
+   "steps": [],
+   "formula": "row cumulative = matching history + current row",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Unlike the slip-level totals, this query applies no list permission restriction.",
+    "Two current rows of one component each get the history plus only their own amount.",
+    "Rows excluded from totals and employer contribution rows are accumulated too; no exchange conversion is applied."
+   ],
+   "porting_notes": [
+    "One aggregate query runs per row."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.compute_component_wise_year_to_date",
+     "start": 2482,
+     "end": 2508,
+     "anchors": [
+      "year_to_date",
+      "component_sum"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/utils.py",
+     "symbol": "<module>",
+     "start": 48,
+     "end": 48,
+     "anchors": [
+      "COMPONENT_PARENTFIELDS",
+      "employer_contributions"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_year_to_date_period",
+     "start": 2510,
+     "end": 2520,
+     "anchors": [
+      "start_date",
+      "end_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_component_wise_year_to_date_computation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-051",
+   "package": "H-PAY-SLIP",
+   "title": "Salary Structure fields including `total_deduction`",
+   "kind": "data-model",
+   "applies_to": [
+    "Salary Structure"
+   ],
+   "trigger": "schema",
+   "statement": "The following field definitions apply to Salary Structure. `total_deduction` uses Currency with option `currency`. `total_deduction` is read-only, hidden. `net_pay` uses Currency with option `currency`. `net_pay` is read-only, hidden. `mode_of_payment` uses Link with option `Mode of Payment`. `payment_account` uses Link with option `Account`. `amended_from` uses Link with option `Salary Structure`. `amended_from` is read-only, excluded from copying, suppressed in print. `currency` uses Link with option `Currency` and is required. `currency` is indexed. `employee_benefits` uses Table with option `Employee Benefit Detail`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 18,
+     "anchors": [
+      "SalaryStructure",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.json",
+     "symbol": "<module>",
+     "start": 186,
+     "end": 270,
+     "anchors": [
+      "read_only",
+      "total_earning"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/test_salary_structure.py",
+     "symbol": "TestSalaryStructure.test_multi_currency_salary_structure"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-043",
+   "package": "H-PAY-SLIP",
+   "title": "Salary Slip Loan identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Salary Slip Loan"
+   ],
+   "trigger": "schema",
+   "statement": "The Salary Slip Loan definition marks the document as a child table and lists no independent role permissions. The definition enables change tracking.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "SalarySlipLoan",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 12,
+     "anchors": [
+      "editable_grid",
+      "field_order"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json",
+     "symbol": "<module>",
+     "start": 88,
+     "end": 88,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json",
+     "symbol": "<module>",
+     "start": 93,
+     "end": 93,
+     "anchors": [
+      "Salary",
+      "Slip"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json",
+     "symbol": "<module>",
+     "start": 100,
+     "end": 100,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip_loan/salary_slip_loan.json",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 95,
+     "anchors": [
+      "permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-172",
+   "package": "H-PAY-SLIP",
+   "title": "Copy selected master",
+   "kind": "defaulting",
+   "applies_to": [
+    "Salary Structure"
+   ],
+   "trigger": "client",
+   "statement": "On nonempty component selection with a successful fetch, copy condition, formula mode, statistical and payment-day choices, both exclusions, variable tax, taxable and flexible flags. Copy formula in formula mode and amount otherwise, refreshing earnings and deductions.",
+   "conditions": [
+    "On nonempty component selection with a successful fetch, copy condition, formula mode, statistical and payment-day choices, both exclusions, variable tax, taxable and flexible flags.",
+    "Copy formula in formula mode and amount otherwise, refreshing earnings and deductions."
+   ],
+   "steps": [
+    "On nonempty component selection with a successful fetch, copy condition, formula mode, statistical and payment-day choices, both exclusions, variable tax, taxable and flexible flags.",
+    "Copy formula in formula mode and amount otherwise, refreshing earnings and deductions."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.js",
+     "symbol": "<module>",
+     "start": 331,
+     "end": 364,
+     "anchors": [
+      "salary_component",
+      "amount_based_on_formula"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-397",
+   "package": "H-PAY-SLIP",
+   "title": "Component search for structure rows",
+   "kind": "permission",
+   "applies_to": [
+    "Salary Component",
+    "Salary Structure"
+   ],
+   "trigger": "api:hrms.payroll.doctype.salary_structure.salary_structure.get_salary_component",
+   "statement": "The component picker requires read access on Salary Component and, when a company filter is given, select access on that company. It left joins the company account rows and returns enabled components of the requested type whose search field or name contains the typed text. Offset and page size apply to the joined rows first; only then are rows kept that have no company or the requested company. Each result is name, account and company.",
+   "conditions": [
+    "The company permission check runs only when a company is supplied."
+   ],
+   "steps": [
+    "Check permissions.",
+    "Query enabled components of the requested type with their account rows, paged.",
+    "Keep rows without a company and rows of the requested company."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing Salary Component read access refuses the search.",
+    "Missing select access on the supplied company refuses the search."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A component whose account rows all belong to other companies is not offered.",
+    "A page can come back shorter than requested, or empty, although later pages hold matches.",
+    "If no company filter is supplied and a row has a company, reading the missing filter key fails.",
+    "No sort order is specified for the query.",
+    "A component with several account rows is returned once per kept row.",
+    "The search inputs are passed through the framework sanitising check for search queries before the method runs."
+   ],
+   "porting_notes": [
+    "Filter by company before paging.",
+    "The browser sends lowercase component types, so matching the stored type relies on the case rules of the database collation."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "get_salary_component",
+     "start": 440,
+     "end": 474,
+     "anchors": [
+      "has_permission",
+      "component_type"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "get_salary_component",
+     "start": 439,
+     "end": 444,
+     "anchors": [
+      "validate_and_sanitize_search_inputs",
+      "get_salary_component"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-389",
+   "package": "H-PAY-SLIP",
+   "title": "Write calculated tax to the deduction row",
+   "kind": "state",
+   "applies_to": [
+    "Salary Slip",
+    "Salary Detail"
+   ],
+   "trigger": "called-by:SalarySlip.add_tax_components",
+   "statement": "For each ordinary tax candidate that was calculated, the slip writes the component's current tax amount, before any payment-day scaling, into the deductions table through the row updater. No zero-removal option is passed, so a zero tax still produces or updates a row. The amount also becomes the row's default amount with no increment, replacing earlier values on an existing unlinked row of the component, and the row is then adjusted for payment days like other components.",
+   "conditions": [
+    "The candidate has a non-empty result entry.",
+    "A tax overwrite from Additional Salary skips this write; the row already carries its amount."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_tax_components",
+     "start": 1746,
+     "end": 1752,
+     "anchors": [
+      "current_tax_amount",
+      "update_component_row"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_tax_components",
+     "start": 1741,
+     "end": 1744,
+     "anchors": [
+      "handle_additional_salary_tax_component"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.update_component_row",
+     "start": 1893,
+     "end": 1916,
+     "anchors": [
+      "default_amount",
+      "update_component_amount_based_on_payment_days"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-026",
+   "package": "H-PAY-SLIP",
+   "title": "Salary Detail fields including `salary_component`",
+   "kind": "data-model",
+   "applies_to": [
+    "Salary Detail"
+   ],
+   "trigger": "schema",
+   "statement": "The following field definitions apply to Salary Detail. `salary_component` uses Link with option `Salary Component` and is required. `salary_component` is indexed. `abbr` uses Data, fetching `salary_component.salary_component_abbr`. `abbr` is read-only, suppressed in print. `statistical_component` uses Check, defaulting to `0`, fetching `salary_component.statistical_component`. `is_tax_applicable` uses Check, defaulting to `0`, fetching `salary_component.is_tax_applicable`. `is_tax_applicable` is read-only, suppressed in print, indexed. `is_flexible_benefit` uses Check, defaulting to `0`, fetching `salary_component.is_flexible_benefit`. `is_flexible_benefit` is read-only, suppressed in print. `variable_based_on_taxable_salary` uses Check, defaulting to `0`, fetching `salary_component.variable_based_on_taxable_salary`. `variable_based_on_taxable_salary` is read-only, suppressed in print, indexed. `depends_on_payment_days` uses Check, defaulting to `0`, fetching `salary_component.depends_on_payment_days`. `depends_on_payment_days` is read-only, suppressed in print. `deduct_full_tax_on_selected_payroll_date` uses Check, defaulting to `0`. `deduct_full_tax_on_selected_payroll_date` is read-only, suppressed in print. `section_break_2` uses Section Break. `abbr` is shown when `doc.parenttype` equals `Salary Structure`. `is_tax_applicable` is shown when `doc.parentfield` equals `earnings`. `is_flexible_benefit` is shown when `doc.parentfield` equals `earnings`. `variable_based_on_taxable_salary` is shown when `doc.parentfield` equals `deductions`. `section_break_2` is shown when `doc.is_flexible_benefit` differs strictly from 1.",
+   "conditions": [
+    "`abbr` is shown when `doc.parenttype` equals `Salary Structure`.",
+    "`is_tax_applicable` is shown when `doc.parentfield` equals `earnings`.",
+    "`is_flexible_benefit` is shown when `doc.parentfield` equals `earnings`.",
+    "`variable_based_on_taxable_salary` is shown when `doc.parentfield` equals `deductions`.",
+    "`section_break_2` is shown when `doc.is_flexible_benefit` differs strictly from 1."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_detail/salary_detail.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "SalaryDetail",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_detail/salary_detail.json",
+     "symbol": "<module>",
+     "start": 33,
+     "end": 142,
+     "anchors": [
+      "depends_on",
+      "salary_component"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-231",
+   "package": "H-PAY-SLIP",
+   "title": "Bind effective assignment",
+   "kind": "integration",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "validate; called-by:SalarySlip._get_ssa_doc, SalarySlip.get_data_for_eval",
+   "statement": "Fetch all fields of the latest submitted assignment matching employee and selected structure effective on or before actual start. This separate query can fail even after structure selection.",
+   "conditions": [
+    "Fetch all fields of the latest submitted assignment matching employee and selected structure effective on or before actual start.",
+    "This separate query can fail even after structure selection."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No match requires assignment no later than actual start."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The lookup does not test whether the structure is active.",
+    "A structure first assigned after the actual start date, for example mid-period for an existing employee, is refused."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.set_salary_structure_assignment",
+     "start": 896,
+     "end": 918,
+     "anchors": [
+      "salary_structure",
+      "_salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip._get_ssa_doc",
+     "start": 1285,
+     "end": 1292,
+     "anchors": [
+      "set_salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_data_for_eval",
+     "start": 1383,
+     "end": 1384,
+     "anchors": [
+      "set_salary_structure_assignment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-291",
+   "package": "H-PAY-SLIP",
+   "title": "Post-update adjustment",
+   "kind": "state",
+   "applies_to": [
+    "Salary Slip",
+    "Salary Detail"
+   ],
+   "trigger": "called-by:SalarySlip.add_structure_component, called-by:SalarySlip.add_additional_salary_components",
+   "statement": "Bypass the payment-day update for accrual rows or additional pay referencing Arrear, Payroll Correction or Employee Benefit Claim. Otherwise replace amount with the first adjusted result and remove the row if zero and removal requested. Write the resulting amount to the abbreviation when a truthy context is provided, even after removal.",
+   "conditions": [
+    "Bypass the payment-day update for accrual rows or additional pay referencing Arrear, Payroll Correction or Employee Benefit Claim.",
+    "Otherwise replace amount with the first adjusted result and remove the row if zero and removal requested.",
+    "Write the resulting amount to the abbreviation when a truthy context is provided, even after removal."
+   ],
+   "steps": [
+    "Bypass the payment-day update for accrual rows or additional pay referencing Arrear, Payroll Correction or Employee Benefit Claim.",
+    "Otherwise replace amount with the first adjusted result and remove the row if zero and removal requested.",
+    "Write the resulting amount to the abbreviation when a truthy context is provided, even after removal."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.update_component_row",
+     "start": 1903,
+     "end": 1916,
+     "anchors": [
+      "component_row",
+      "skip_payment_days_adjustment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.update_component_amount_based_on_payment_days",
+     "start": 1918,
+     "end": 1923,
+     "anchors": [
+      "component_row",
+      "remove_if_zero_valued"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.update_component_row",
+     "start": 1825,
+     "end": 1835,
+     "anchors": [
+      "update_component_row",
+      "component_data"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_structure_component",
+     "start": 1372,
+     "end": 1379,
+     "anchors": [
+      "update_component_row"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_additional_salary_components",
+     "start": 1653,
+     "end": 1681,
+     "anchors": [
+      "additional_salary",
+      "update_component_row"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.update_component_row",
+     "start": 1825,
+     "end": 1845,
+     "anchors": [
+      "additional_salary",
+      "component_row"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/additional_salary/test_additional_salary.py",
+     "symbol": "TestAdditionalSalary.test_zero_overwrite_removes_zero_valued_component"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/additional_salary/test_additional_salary.py",
+     "symbol": "TestAdditionalSalary.test_zero_overwrite_of_accrual_component_records_no_payout"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_salary_component_for_payment_days_zero"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-221",
+   "package": "H-PAY-SLIP",
+   "title": "Timesheet ceiling alert",
+   "kind": "validation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "validate",
+   "statement": "For a timesheet slip with a truthy configured limit, warn if hours strictly exceed its integer value. Equality passes and the warning permits saving.",
+   "conditions": [
+    "For a timesheet slip with a truthy configured limit, warn if hours strictly exceed its integer value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Payroll Settings `max_working_hours_against_timesheet` controls this alert."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.validate",
+     "start": 159,
+     "end": 169,
+     "anchors": [
+      "max_working_hours",
+      "get_single_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-336",
+   "package": "H-PAY-SLIP",
+   "title": "Tax display roll-forward",
+   "kind": "calculation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "called-by:SalarySlip.calculate_net_pay",
+   "statement": "The breakdown sets `income_tax_deducted_till_date` to the sum, over all entries of the tax component map and starting at zero, of tax paid earlier and the current payment-day tax. Only when both the annual and the current structured tax amounts exist on the slip, `future_income_tax_deductions` is annual structured tax plus `full_tax_on_additional_earnings` minus tax to date, `current_month_income_tax` is `current_tax_amount_for_payment_days`, and `total_income_tax` is tax to date plus future deductions. Otherwise these three are left unchanged.",
+   "conditions": [
+    "A period and requested breakdown are required.",
+    "The last three writes require both structured attributes."
+   ],
+   "steps": [],
+   "formula": "total tax = tax to date + future deductions",
+   "settings": [],
+   "errors": [
+    "A component entry missing either required tax value fails the direct lookup."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Future deductions may be negative.",
+    "The two lookups pass zero in the filter position of the getter, so zero is not used as a fallback; an absent value would be empty and the addition would fail. The tax calculation normally sets both.",
+    "The scalar tax amounts come from the last component calculated, while tax to date covers the whole map."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_income_tax_deducted_till_date",
+     "start": 1249,
+     "end": 1256,
+     "anchors": [
+      "tax_deducted",
+      "tax_component"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.compute_income_tax_breakup",
+     "start": 1101,
+     "end": 1113,
+     "anchors": [
+      "income_tax_deducted_till_date",
+      "total_structured_tax_amount"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.compute_income_tax_breakup",
+     "start": 1065,
+     "end": 1067,
+     "anchors": [
+      "payroll_period"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_net_pay",
+     "start": 962,
+     "end": 963,
+     "anchors": [
+      "skip_tax_breakup_computation"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_tax_components",
+     "start": 1736,
+     "end": 1752,
+     "anchors": [
+      "tax_component",
+      "_component_based_variable_tax"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_variable_tax",
+     "start": 1947,
+     "end": 1953,
+     "anchors": [
+      "total_structured_tax_amount"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_variable_tax",
+     "start": 1955,
+     "end": 1997,
+     "anchors": [
+      "payment_days_share",
+      "current_tax_amount"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.compute_income_tax_breakup",
+     "start": 1099,
+     "end": 1099,
+     "anchors": [
+      "get_income_tax_deducted_till_date"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.get",
+     "start": 2448,
+     "end": 2463,
+     "anchors": [
+      "filters",
+      "default"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_income_tax_breakup_fields"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_opening_balances_excluded_from_tax_calculation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-166",
+   "package": "H-PAY-SLIP",
+   "title": "Payment controls",
+   "kind": "defaulting",
+   "applies_to": [
+    "Salary Structure"
+   ],
+   "trigger": "client",
+   "statement": "On load offer expression help and restrict payment accounts to company Bank or Cash leaves. Payment mode changes populate the returned account. In timesheet mode display and require wage component and rate, otherwise require payroll frequency. Choosing a payment mode first requires a company on the form; with an empty mode nothing is fetched.",
+   "conditions": [
+    "On load offer expression help and restrict payment accounts to company Bank or Cash leaves.",
+    "In timesheet mode display and require wage component and rate, otherwise require payroll frequency."
+   ],
+   "steps": [
+    "On load offer expression help and restrict payment accounts to company Bank or Cash leaves.",
+    "Payment mode changes populate the returned account.",
+    "In timesheet mode display and require wage component and rate, otherwise require payroll frequency."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Choosing a payment mode while no company is set is refused with a request to select a company first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 55,
+     "anchors": [
+      "help_button",
+      "help_button_wrapper"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.js",
+     "symbol": "<module>",
+     "start": 182,
+     "end": 184,
+     "anchors": [
+      "salary_slip_based_on_timesheet",
+      "toggle_fields"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.js",
+     "symbol": "<module>",
+     "start": 243,
+     "end": 250,
+     "anchors": [
+      "salary_slip_based_on_timesheet",
+      "salary_component"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/accounts.js",
+     "symbol": "<module>",
+     "start": 271,
+     "end": 282,
+     "anchors": [
+      "get_payment_mode_account",
+      "mode_of_payment",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-352",
+   "package": "H-PAY-SLIP",
+   "title": "Remove accrual reference",
+   "kind": "state",
+   "applies_to": [
+    "Journal Entry",
+    "Salary Slip"
+   ],
+   "trigger": "on_cancel",
+   "statement": "On Journal Entry cancellation find slips linked by `journal_entry` with document status below cancelled. Set the link on each to empty text. Ignore cancelled slips and empty results.",
+   "conditions": [
+    "On Journal Entry cancellation find slips linked by `journal_entry` with document status below cancelled.",
+    "Set the link on each to empty text.",
+    "Ignore cancelled slips and empty results."
+   ],
+   "steps": [
+    "On Journal Entry cancellation find slips linked by `journal_entry` with document status below cancelled.",
+    "Set the link on each to empty text.",
+    "Ignore cancelled slips and empty results."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "unlink_ref_doc_from_salary_slip",
+     "start": 2581,
+     "end": 2590,
+     "anchors": [
+      "linked_ss",
+      "journal_entry"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hooks.py",
+     "symbol": "<module>",
+     "start": 204,
+     "end": 217,
+     "anchors": [
+      "expense_claim",
+      "full_and_final_statement"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-162",
+   "package": "H-PAY-SLIP",
+   "title": "Unique benefits",
+   "kind": "validation",
+   "applies_to": [
+    "Salary Structure",
+    "Salary Structure Assignment"
+   ],
+   "trigger": "validate",
+   "statement": "Skip empty benefit lists. Otherwise a component may occur only once across employee benefits.",
+   "conditions": [
+    "Skip empty benefit lists.",
+    "Otherwise a component may occur only once across employee benefits."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A repeated benefit requires removing the duplicate."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "validate_max_benefit_for_flexible_benefit",
+     "start": 477,
+     "end": 491,
+     "anchors": [
+      "employee_benefits",
+      "benefit_components"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-143",
+   "package": "H-PAY-SLIP",
+   "title": "Prepare expressions",
+   "kind": "defaulting",
+   "applies_to": [
+    "Salary Structure"
+   ],
+   "trigger": "before_validate, before_update_after_submit",
+   "statement": "Before validation and before a submitted structure is updated, the structure rewrites the `condition` and `formula` of every earnings, deductions and employer contributions row. It first trims the stored text (a missing value becomes empty text) and keeps that trimmed, possibly multi-line, original aside. It then works with a one-line version whose lines are joined by single spaces; an empty expression becomes null for the duration of the checks.",
+   "conditions": [
+    "Runs on `before_validate` and on `before_update_after_submit`.",
+    "All three component tables are processed."
+   ],
+   "steps": [
+    "Trim each expression.",
+    "Keep the trimmed original.",
+    "Replace the field with the single-line form."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "SalaryStructure.before_validate",
+     "start": 19,
+     "end": 23,
+     "anchors": [
+      "sanitize_condition_and_formula_fields",
+      "before_validate"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "SalaryStructure.sanitize_condition_and_formula_fields",
+     "start": 161,
+     "end": 167,
+     "anchors": [
+      "_condition",
+      "sanitize_expression"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/utils.py",
+     "symbol": "sanitize_expression",
+     "start": 39,
+     "end": 48,
+     "anchors": [
+      "COMPONENT_PARENTFIELDS",
+      "employer_contributions"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/salary_structure.py",
+     "symbol": "SalaryStructure.before_update_after_submit",
+     "start": 22,
+     "end": 23,
+     "anchors": [
+      "before_update_after_submit",
+      "sanitize_condition_and_formula_fields"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/test_salary_structure.py",
+     "symbol": "TestSalaryStructure.test_whitespaces_in_formula_conditions_fields"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-283",
+   "package": "H-PAY-SLIP",
+   "title": "Statistical and accrual context",
+   "kind": "calculation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "called-by:SalarySlip.add_structure_components",
+   "statement": "In timesheet mode the designated wage bypasses structure evaluation. For other statistical or accrual rows the slip writes the floating result into default context and creates no ordinary pay row here. Only day-dependent rows scale the result by numeric payment days over integer working days, using zero if the original working count is falsy. They write the precision-rounded value to actual context but keep the scaled value before that rounding for accrual staging. A condition failure suppresses staging even if the day calculation converts the missing result to zero.",
+   "conditions": [
+    "Only statistical or accrual rows enter this branch.",
+    "Scaling requires day dependence.",
+    "Accrual staging requires an earning, a non-null original evaluation and the staging attribute."
+   ],
+   "steps": [],
+   "formula": "adjusted value = evaluation \u00d7 payment days \u00f7 integer working days",
+   "settings": [],
+   "errors": [
+    "A truthy fractional working count that truncates to zero causes division by zero."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "A positive fractional denominator below one truncates to zero."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_structure_component",
+     "start": 1300,
+     "end": 1327,
+     "anchors": [
+      "struct_row",
+      "default_data"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.add_structure_component",
+     "start": 1328,
+     "end": 1351,
+     "anchors": [
+      "salary_component",
+      "struct_row"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cint",
+     "start": 1166,
+     "end": 1192,
+     "anchors": [
+      "default"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.eval_condition_and_formula",
+     "start": 1406,
+     "end": 1417,
+     "anchors": [
+      "condition",
+      "amount"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1163,
+     "anchors": [
+      "precision"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_do_not_show_statistical_component_in_slip"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_statistical_component_based_on_payment_days"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_component_default_amount_against_statistical_component"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/test_salary_structure_assignment.py",
+     "symbol": "TestSalaryStructureAssignment.test_get_evaluated_components_excludes_timesheet_wage"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-265",
+   "package": "H-PAY-SLIP",
+   "title": "Optional lending",
+   "kind": "integration",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "called-by:SalarySlip.get_emp_and_working_day_details, called-by:SalarySlip.calculate_net_pay, on_submit, on_cancel",
+   "statement": "Four slip operations run only when the `lending` application is installed; without it each returns nothing and leaves the slip unchanged. Loading employee details calls the loan interest accrual and demand processing for the employee's loans (rule H-PAY-SLIP-269), even before the slip is saved. Net pay calculation computes loan repayments. Submission of a slip with non-negative net creates repayment entries, and cancellation cancels them. Payroll Entry uses the same guard when it deducts repayments from a bank entry.",
+   "conditions": [
+    "Each wrapped operation requires Lending in the installed application list."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A negative net must be corrected before submission."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "if_lending_app_installed",
+     "start": 13,
+     "end": 21,
+     "anchors": [
+      "if_lending_app_installed",
+      "get_installed_apps"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "if_lending_app_installed.wrapper",
+     "start": 16,
+     "end": 19,
+     "anchors": [
+      "get_installed_apps",
+      "args"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "set_loan_repayment",
+     "start": 24,
+     "end": 25,
+     "anchors": [
+      "if_lending_app_installed",
+      "set_loan_repayment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "process_loan_interest_accrual_and_demand",
+     "start": 89,
+     "end": 90,
+     "anchors": [
+      "if_lending_app_installed",
+      "process_loan_interest_accrual_and_demand"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "make_loan_repayment_entry",
+     "start": 119,
+     "end": 120,
+     "anchors": [
+      "if_lending_app_installed",
+      "make_loan_repayment_entry"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py",
+     "symbol": "cancel_loan_repayment_entry",
+     "start": 161,
+     "end": 162,
+     "anchors": [
+      "if_lending_app_installed",
+      "cancel_loan_repayment_entry"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_net_pay",
+     "start": 947,
+     "end": 947,
+     "anchors": [
+      "set_loan_repayment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_emp_and_working_day_details",
+     "start": 387,
+     "end": 387,
+     "anchors": [
+      "process_loan_interest_accrual_and_demand"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.on_submit",
+     "start": 193,
+     "end": 200,
+     "anchors": [
+      "on_submit",
+      "net_pay"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.on_cancel",
+     "start": 252,
+     "end": 252,
+     "anchors": [
+      "cancel_loan_repayment_entry"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/payroll_entry.py",
+     "symbol": "PayrollEntry.process_loan_repayments_for_bank_entry",
+     "start": 1152,
+     "end": 1154,
+     "anchors": [
+      "if_lending_app_installed"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-015",
+   "package": "H-PAY-SLIP",
+   "title": "Payroll Correction Child identity",
+   "kind": "data-model",
+   "applies_to": [
+    "Payroll Correction Child"
+   ],
+   "trigger": "schema",
+   "statement": "The Payroll Correction Child definition marks the document as a child table and lists no independent role permissions. The definition enables renaming.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "PayrollCorrectionChild",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 12,
+     "anchors": [
+      "allow_rename",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json",
+     "symbol": "<module>",
+     "start": 32,
+     "end": 32,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json",
+     "symbol": "<module>",
+     "start": 37,
+     "end": 37,
+     "anchors": [
+      "Payroll",
+      "Correction"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_correction_child/payroll_correction_child.json",
+     "symbol": "<module>",
+     "start": 39,
+     "end": 39,
+     "anchors": [
+      "permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-251",
+   "package": "H-PAY-SLIP",
+   "title": "Attendance-based loss",
+   "kind": "calculation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "validate",
+   "statement": "Outside preview, Attendance mode reads submitted employee absences, half days and leave from slip start through actual end. Skip half days and leave with a named type outside the unpaid or partial-pay map. Unless both holiday settings allow marks, ignore full-holiday absences, half days and leave whose type excludes holidays. A mapped half day adds one minus the half-day wage share to unpaid days, with no further holiday reduction. Mapped leave adds one day or 0.5 on a half holiday. Multiply either leave weight by one minus the numeric paid fraction for partially paid types. Absences separately add one or 0.5 respectively. Half holidays are distinguished only when holidays are excluded.",
+   "conditions": [
+    "The payroll basis must be Attendance outside preview.",
+    "The half-day wage share defaults to 0.5 if its converted value is falsy.",
+    "Only mapped leave contributes unpaid days."
+   ],
+   "steps": [],
+   "formula": "unpaid = sum of weighted leave. Absent = sum of day fractions on absence rows.",
+   "settings": [
+    "Payroll Settings `payroll_based_on` selects the calculation.",
+    "Payroll Settings `daily_wages_fraction_for_half_day` supplies the paid share. Both `include_holidays_in_total_working_days` and `consider_marked_attendance_on_holidays` gate holiday attendance."
+   ],
+   "errors": [
+    "A surviving absence with a nonempty unmapped leave type fails the direct type lookup."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A Half Day record without a leave type adds nothing here; absent half days are counted separately (H-PAY-SLIP-240).",
+    "A half day of leave is not reduced further on a half holiday.",
+    "On a full holiday, leave of a type that includes holidays still counts even when marked holiday attendance is ignored."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_lwp_ppl_and_absent_days_based_on_attendance",
+     "start": 873,
+     "end": 894,
+     "anchors": [
+      "leave_type",
+      "equivalent_lwp"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "<module>",
+     "start": 75,
+     "end": 75,
+     "anchors": [
+      "HALF_DAY_HOLIDAY_FRACTION"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_leave_type_map",
+     "start": 802,
+     "end": 813,
+     "anchors": [
+      "leave_type",
+      "get_leave_type_map"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_employee_attendance",
+     "start": 815,
+     "end": 834,
+     "anchors": [
+      "start_date",
+      "end_date"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_lwp_ppl_and_absent_days_based_on_attendance",
+     "start": 846,
+     "end": 849,
+     "anchors": [
+      "leave_type_map",
+      "start_date"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_leave_type_map._get_leave_type_map",
+     "start": 805,
+     "end": 811,
+     "anchors": [
+      "leave_type",
+      "leave_types"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.calculate_lwp_ppl_and_absent_days_based_on_attendance",
+     "start": 836,
+     "end": 871,
+     "anchors": [
+      "leave_type",
+      "leave_type_map"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_working_days_details",
+     "start": 480,
+     "end": 500,
+     "anchors": [
+      "daily_wages_fraction_for_half_day"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_working_days_details",
+     "start": 501,
+     "end": 505,
+     "anchors": [
+      "for_preview"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_working_days_details",
+     "start": 528,
+     "end": 539,
+     "anchors": [
+      "payroll_based_on"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_working_days_details",
+     "start": 507,
+     "end": 515,
+     "anchors": [
+      "half_day_holidays"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.actual_start_date",
+     "start": 122,
+     "end": 126,
+     "anchors": [
+      "joining_date",
+      "start_date"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.actual_end_date",
+     "start": 129,
+     "end": 133,
+     "anchors": [
+      "relieving_date",
+      "end_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_payment_days_based_on_attendance"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_partially_paid_leave_lwp_is_consistent_across_payroll_based_on"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_absent_on_half_day_holiday"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_half_day_absent_on_half_day_holiday"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_half_day_lwp_on_half_day_holiday"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-032",
+   "package": "H-PAY-SLIP",
+   "title": "Salary Slip fields including `letter_head`",
+   "kind": "data-model",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "schema",
+   "statement": "The following field definitions apply to Salary Slip. `letter_head` uses Link with option `Letter Head`. `letter_head` is allowed after submission, suppressed in print, exempt from user permission filtering. `salary_slip_based_on_timesheet` uses Check, defaulting to `0`. `salary_slip_based_on_timesheet` is read-only. `start_date` uses Date. `start_date` is indexed. `end_date` uses Date. `end_date` is indexed. `salary_structure` uses Link with option `Salary Structure` and is required. `salary_structure` is read-only, indexed. `payroll_frequency` uses Select with choices blank, `Monthly`, `Fortnightly`, `Bimonthly`, `Weekly`, `Daily`. `total_working_days` uses Float and is required. `total_working_days` is read-only. `leave_without_pay` uses Float. `payment_days` uses Float and is required. `payment_days` is read-only. `timesheets` uses Table with option `Salary Slip Timesheet`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "<module>",
+     "start": 78,
+     "end": 78,
+     "anchors": [
+      "SalarySlip",
+      "TransactionBase"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.json",
+     "symbol": "<module>",
+     "start": 200,
+     "end": 293,
+     "anchors": [
+      "read_only",
+      "search_index"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-054",
+   "package": "H-PAY-SLIP",
+   "title": "Salary Structure Assignment fields including `employee`",
+   "kind": "data-model",
+   "applies_to": [
+    "Salary Structure Assignment"
+   ],
+   "trigger": "schema",
+   "statement": "The following field definitions apply to Salary Structure Assignment. `employee` uses Link with option `Employee` and is required. `employee` is indexed. `employee_name` uses Data, fetching `employee.employee_name`. `employee_name` is read-only. `department` uses Link with option `Department`, fetching `employee.department`. `department` is read-only. `designation` uses Link with option `Designation`, fetching `employee.designation`. `designation` is read-only. `salary_structure` uses Link with option `Salary Structure` and is required, fetching `grade.default_salary_structure` only when empty. `salary_structure` is indexed. `from_date` uses Date and is required. `company` uses Link with option `Company` and is required, fetching `employee.company`. `base` uses Currency with option `currency`, fetching `grade.default_base_pay` only when empty. `base` is restricted to nonnegative values.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "<module>",
+     "start": 52,
+     "end": 52,
+     "anchors": [
+      "SalaryStructureAssignment",
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.json",
+     "symbol": "<module>",
+     "start": 37,
+     "end": 133,
+     "anchors": [
+      "fetch_from",
+      "in_standard_filter"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure/test_salary_structure.py",
+     "symbol": "TestSalaryStructure.test_employee_grade_defaults"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-064",
+   "package": "H-PAY-SLIP",
+   "title": "Exclusive date modes",
+   "kind": "defaulting",
+   "applies_to": [
+    "Additional Salary"
+   ],
+   "trigger": "before_validate",
+   "statement": "Before an Additional Salary is validated, the system keeps only the date fields that match its mode. A recurring record (`is_recurring` set) has its payroll date (`payroll_date`) cleared. A non-recurring record has both `from_date` and `to_date` cleared. All later date checks therefore see only the retained fields.",
+   "conditions": [
+    "This runs on every ordinary save and on submission, before the other validations."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Switching the mode on a draft discards the dates of the other mode without warning."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/additional_salary/additional_salary.py",
+     "symbol": "AdditionalSalary.before_validate",
+     "start": 14,
+     "end": 19,
+     "anchors": [
+      "before_validate",
+      "is_recurring"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.run_before_save_methods",
+     "start": 1745,
+     "end": 1747,
+     "anchors": [
+      "before_validate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-217",
+   "package": "H-PAY-SLIP",
+   "title": "Employee sequence",
+   "kind": "naming",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "autoname",
+   "statement": "Unless a Salary Slip Property Setter for autoname exists, allocate a name under the Sal Slip prefix and employee separated by slashes with a five-digit series. With an override leave naming to the framework.",
+   "conditions": [
+    "Unless a Salary Slip Property Setter for autoname exists, allocate a name under the Sal Slip prefix and employee separated by slashes with a five-digit series.",
+    "With an override leave naming to the framework."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.default_series",
+     "start": 84,
+     "end": 85,
+     "anchors": [
+      "default_series",
+      "Slip"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.autoname",
+     "start": 87,
+     "end": 89,
+     "anchors": [
+      "has_custom_naming_series",
+      "make_autoname"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.has_custom_naming_series",
+     "start": 92,
+     "end": 99,
+     "anchors": [
+      "has_custom_naming_series",
+      "doc_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-302",
+   "package": "H-PAY-SLIP",
+   "title": "Period-end payout",
+   "kind": "calculation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "called-by:SalarySlip._get_benefit_amount_and_transaction_type",
+   "statement": "For period-end settlement, use ledger accruals and payouts for this employee, component and period, with zero for missing totals. Count the cycle as final when slip end reaches or passes period end. Add amounts of matching earnings linked to additional salary to ledger paid. Reduce the cycle share to yearly amount less accrued only if that remainder is strictly positive and below the share. Accrue except on the last cycle, when the resulting balance is paid with a zero floor.",
+   "conditions": [
+    "The payout method specifies period-end settlement.",
+    "Only linked earnings for this component count as current claims.",
+    "The cap requires a strictly positive remainder less than the calculated share.",
+    "Only a final cycle pays the balance."
+   ],
+   "steps": [],
+   "formula": "last payout = max(accrued + capped share \u2212 ledger paid \u2212 current claims, 0)",
+   "settings": [
+    "The component payout method selects period-end settlement."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When the yearly amount is already reached or exceeded, the remainder is not positive and no cap applies, so the full share is still accrued.",
+    "On the final cycle only a Payout is produced; the share of that cycle is not recorded separately as an accrual."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip._get_final_period_benefit_payout",
+     "start": 1596,
+     "end": 1618,
+     "anchors": [
+      "current_period_benefit",
+      "total_accrued"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_current_period_employee_benefit_amounts",
+     "start": 1522,
+     "end": 1532,
+     "anchors": [
+      "total_sub_periods",
+      "is_last_payroll_cycle"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.get_current_period_employee_benefit_amounts",
+     "start": 1546,
+     "end": 1551,
+     "anchors": [
+      "total_accrued"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip._get_benefit_ledger_entries",
+     "start": 1561,
+     "end": 1578,
+     "anchors": [
+      "salary_component",
+      "ledger_entries"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip._get_benefit_amount_and_transaction_type",
+     "start": 1580,
+     "end": 1594,
+     "anchors": [
+      "current_period_benefit",
+      "is_accrual"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/payroll_entry/test_payroll_entry.py",
+     "symbol": "TestPayrollEntry.test_employee_benefits_accruals_in_salary_slip"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-072",
+   "package": "H-PAY-SLIP",
+   "title": "Competing replacements",
+   "kind": "validation",
+   "applies_to": [
+    "Additional Salary"
+   ],
+   "trigger": "validate",
+   "statement": "When `overwrite_salary_structure_amount` is set, the system refuses the record if another submitted, enabled record with the overwrite flag exists for the same employee and salary component, where that record\u2019s `payroll_date` equals this record\u2019s `payroll_date` or its `from_date` to `to_date` range contains it inclusively. Only one match is fetched and shown. The check always compares against this record\u2019s `payroll_date`, even for a recurring record, whose payroll date has been cleared.",
+   "conditions": [
+    "Only for overwrite, seek one other enabled submitted overwrite for this employee and component with equal payroll date or a range containing that date inclusively.",
+    "This uses the payroll date even for records lacking one."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A match blocks duplicate replacement and supplies a reference."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A new recurring record has no payroll date, so the date comparisons receive an empty value; its range is never compared with other ranges here.",
+    "A recurring record that overlaps is still caught by the recurrence overlap check against other recurring records."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/additional_salary/additional_salary.py",
+     "symbol": "AdditionalSalary.validate_duplicate_additional_salary",
+     "start": 159,
+     "end": 196,
+     "anchors": [
+      "payroll_date",
+      "existing_additional_salary"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/additional_salary/test_additional_salary.py",
+     "symbol": "TestAdditionalSalary.test_validate_duplicate_or_overlapping_additional_salary"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [
+    "What an equality against an empty `payroll_date` matches depends on the query builder and database, which were not traced."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-PAY-SLIP-339",
+   "package": "H-PAY-SLIP",
+   "title": "Queue slip print",
+   "kind": "automation",
+   "applies_to": [
+    "Salary Slip"
+   ],
+   "trigger": "called-by:SalarySlip.on_submit, PayrollEntry.email_salary_slip, email_salary_slips",
+   "statement": "When the employee has a preferred email, the slip is printed to an attachment named after the slip, protected with the password if one was generated, and mailed to that single address with `sender_email` as sender and a reference back to the slip. If the posting date is after today the mail is scheduled to be sent then, otherwise it has no delay. Outside tests the send call is queued as a background job on the short queue with a 300 second timeout; in tests it is called directly. Without an address a message naming the employee is shown and nothing is sent.",
+   "conditions": [
+    "For a receiver attach the named slip print with the chosen password.",
+    "Schedule after posting date only when it is future.",
+    "Outside tests enqueue asynchronously on the short queue with timeout 300, otherwise send directly.",
+    "Without a receiver notify and skip sending."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Payroll Settings `sender_email` supplies the sender."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The attachment is rendered in the calling request; only the send call is deferred."
+   ],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.email_salary_slip",
+     "start": 2334,
+     "end": 2353,
+     "anchors": [
+      "posting_date",
+      "email_args"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "SalarySlip.on_submit",
+     "start": 202,
+     "end": 207,
+     "anchors": [
+      "email_salary_slip"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+     "symbol": "email_salary_slips",
+     "start": 2816,
+     "end": 2819,
+     "anchors": [
+      "email_salary_slip"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_email_salary_slip"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_email_salary_slip_with_email_template"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_slip/test_salary_slip.py",
+     "symbol": "TestSalarySlip.test_cancel_salary_slip_deletes_unsent_email"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "hrms/payroll/doctype/arrear/arrear.py",
+   "symbol": "Arrear.validate_salary_structure_assignment",
+   "start": 52,
+   "end": 78,
+   "rule_ids": [
+    "H-PAY-SLIP-083"
+   ]
+  },
+  {
+   "path": "hrms/payroll/doctype/payroll_correction/payroll_correction.py",
+   "symbol": "PayrollCorrection.create_benefit_ledger_entry",
+   "start": 219,
+   "end": 244,
+   "rule_ids": [
+    "H-PAY-SLIP-107"
+   ]
+  },
+  {
+   "path": "hrms/payroll/doctype/payroll_correction/payroll_correction.py",
+   "symbol": "PayrollCorrection.populate_breakup_table",
+   "start": 111,
+   "end": 193,
+   "rule_ids": [
+    "H-PAY-SLIP-102",
+    "H-PAY-SLIP-103",
+    "H-PAY-SLIP-104"
+   ]
+  },
+  {
+   "path": "hrms/payroll/doctype/salary_slip/salary_slip.py",
+   "symbol": "SalarySlip.get_salary_slip_details",
+   "start": 2053,
+   "end": 2096,
+   "rule_ids": [
+    "H-PAY-SLIP-311",
+    "H-PAY-SLIP-313",
+    "H-PAY-SLIP-314",
+    "H-PAY-SLIP-323",
+    "H-PAY-SLIP-331",
+    "H-PAY-SLIP-332",
+    "H-PAY-SLIP-333"
+   ]
+  }
+ ]
+}

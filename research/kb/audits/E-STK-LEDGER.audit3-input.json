@@ -1,0 +1,2272 @@
+{
+ "package": "E-STK-LEDGER",
+ "round": 3,
+ "population": {
+  "rules": 488,
+  "money_rules": 135,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-STK-LEDGER-268",
+   "package": "E-STK-LEDGER",
+   "title": "Initialize forward cursors",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:update_entries_after forward replay (repost of a Repost Item Valuation request)",
+   "statement": "Restore serialized pair keys and cursor mappings if present or seed the initial pair with date, time, combined timestamp and creation. Sort pending work by posting instant. Reset queue, batch, seen sets, balances and lookup caches while copying coverage. Enable unchanged-entry skipping only when the request sets it. Resume points retain the supplied timestamp or combine date and time.",
+   "conditions": [
+    "Saved cursors replace the initial pair."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Request `skip_unchanged_entries` enables early stopping."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.initialize_reposting",
+     "start": 1005,
+     "end": 1023,
+     "anchors": [
+      "initialize_reposting",
+      "distinct_dependant_item_wh"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.get_item_wh_wise_last_posted_sle",
+     "start": 1025,
+     "end": 1044,
+     "anchors": [
+      "get_item_wh_wise_last_posted_sle",
+      "item_wh_wise_last_posted_sle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_resume_point",
+     "start": 832,
+     "end": 843,
+     "anchors": [
+      "get_resume_point",
+      "get_combine_datetime"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/test_repost_item_valuation.py",
+     "symbol": "TestRepostItemValuation.test_started_pending_item_wh_is_kept_for_resume"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-479",
+   "package": "E-STK-LEDGER",
+   "title": "Allocate subcontract secondary percentages",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:update_entries_after.update_rate_on_subcontracting_receipt",
+   "statement": "On nonlinked receipts price the remaining secondary rows only for nonzero net units with a matching BOM finished row and a resolved BOM secondary allocation. Add each percentage to the finished row\u2019s allocation and assign the computed rate. Calculate amount using net units and the resulting or retained rate. On linked returns reuse percentages from the original receipt\u2019s nonzero-quantity rows outside Manual and Valuation Rate, grouped by original reference and mapped back through the return\u2019s original detail link. Missing allocations contribute zero.",
+   "conditions": [
+    "Read percentages for the linked BOM Secondary Item names only. Net units are received less process loss. Use received or accepted units for landed cost per unit, defaulting to zero without units."
+   ],
+   "steps": [],
+   "formula": "Secondary rate = ((material + additional + landed + service costs per unit) \u00d7 finished received units \u2212 own secondary cost) \u00d7 allocation percentage / 100 / secondary net units.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.update_rate_on_subcontracting_receipt",
+     "start": 2420,
+     "end": 2424,
+     "anchors": [
+      "get_lazy_doc",
+      "Subcontracting"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.calculate_items_qty_and_amount",
+     "start": 1270,
+     "end": 1278,
+     "anchors": [
+      "elif",
+      "is_return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_returned_receipt_rows",
+     "start": 562,
+     "end": 585,
+     "anchors": [
+      "get_returned_receipt_rows",
+      "dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.calculate_percentage_secondary_rows",
+     "start": 689,
+     "end": 707,
+     "anchors": [
+      "calculate_percentage_secondary_rows",
+      "percentage_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_returned_allocated_per",
+     "start": 709,
+     "end": 721,
+     "anchors": [
+      "get_returned_allocated_per",
+      "dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_cost_allocation_map",
+     "start": 724,
+     "end": 737,
+     "anchors": [
+      "get_cost_allocation_map",
+      "rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_percentage_secondary_rate",
+     "start": 840,
+     "end": 849,
+     "anchors": [
+      "get_percentage_secondary_rate",
+      "fg_row"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-225",
+   "package": "E-STK-LEDGER",
+   "title": "Count out then restore",
+   "kind": "posting",
+   "applies_to": [
+    "Stock Reconciliation"
+   ],
+   "trigger": "called-by:AdjustmentEntry.reset",
+   "statement": "First offset unlabelled shortages at or below \u22121e-9 with a zero-rate receipt. Issue all positive on-hand lots together if present. Then issue unlabelled balances at least 1e-9. Finally post each nonzero row at its valuation rate, mapping each parsed serial to one or otherwise the batch to row quantity. Unlabelled rows use no lot map.",
+   "conditions": [
+    "Prime the unlabelled balance only at or below \u22121e-9.",
+    "Count out positive labelled holdings only when present and the remaining unlabelled quantity only at or above 1e-9.",
+    "Restore a count row only for nonzero quantity. Serial labels take priority over a batch label."
+   ],
+   "steps": [
+    "Offset any material shortfall in stock without labels at zero cost.",
+    "Issue the positive tracked holdings together and then the remaining positive unlabelled balance.",
+    "Restore the nonzero counts at their row rates with their serial or batch allocations."
+   ],
+   "formula": "Unlabelled balance = ledger quantity + total priming \u2212 on-hand lot total.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "stock",
+     "debit": "Counted stock and shortage correction",
+     "credit": "Old stock removed",
+     "amount": "Signed units at reset and row rates",
+     "reversal": "Reverse movements in reverse order."
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentEntry.reset",
+     "start": 503,
+     "end": 522,
+     "anchors": [
+      "get_serial_nos",
+      "valuation_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "<module>",
+     "start": 48,
+     "end": 48,
+     "anchors": [
+      "QTY_NOISE"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentEntry.cancel",
+     "start": 671,
+     "end": 706,
+     "anchors": [
+      "cancel",
+      "serial_and_batch_bundle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-135",
+   "package": "E-STK-LEDGER",
+   "title": "Evaluate allowed times",
+   "kind": "validation",
+   "applies_to": [
+    "Repost Item Valuation"
+   ],
+   "trigger": "called-by:in_configured_timeslot",
+   "statement": "Use supplied settings or cached settings. Permit all times when limits are off or today is the exempt weekday. Otherwise parse both endpoints and supplied time or now as durations. For start before end include the closed interval. Otherwise include times at or after start or at or before end, so equal endpoints admit all times.",
+   "conditions": [
+    "Limits are effective only outside the exempt weekday."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Reposting Settings `limit_reposting_timeslot` uses `start_time`, `end_time` and `limits_dont_apply_on`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "in_configured_timeslot",
+     "start": 1048,
+     "end": 1068,
+     "anchors": [
+      "in_configured_timeslot",
+      "limit_reposting_timeslot"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/test_repost_item_valuation.py",
+     "symbol": "TestRepostItemValuation.test_repost_time_slot"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_reposting_settings/test_stock_reposting_settings.py",
+     "symbol": "TestStockRepostingSettings.test_widened_overnight_timeslot_runs_past_midnight"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_reposting_settings/test_stock_reposting_settings.py",
+     "symbol": "TestStockRepostingSettings.test_timeslot_compares_unpadded_end_time"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-179",
+   "package": "E-STK-LEDGER",
+   "title": "Combine expected holdings",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:value_ledger_entry; report:Stock Valuation Comparison",
+   "statement": "Preserve a supplied pool or create a queue for FIFO or LIFO and a moving average pool otherwise. Track batch quantities and values plus one receipt rate per held or prematurely issued serial. The pool pricing explanation distinguishes FIFO, LIFO and moving average.",
+   "conditions": [
+    "Only LIFO selects newest first."
+   ],
+   "steps": [],
+   "formula": "Quantity = pool + batch quantities + held serial count \u2212 short serial count. Value = pool value + batch values + held rates \u2212 short rates.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "<module>",
+     "start": 272,
+     "end": 285,
+     "anchors": [
+      "serials_issued_before_receipt",
+      "ledger_rate_of_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "ItemWarehouseStock.__post_init__",
+     "start": 287,
+     "end": 292,
+     "anchors": [
+      "__post_init__",
+      "last_in_first_out"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "ItemWarehouseStock.qty",
+     "start": 295,
+     "end": 301,
+     "anchors": [
+      "serials_issued_before_receipt",
+      "serial_rates"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "ItemWarehouseStock.value",
+     "start": 304,
+     "end": 310,
+     "anchors": [
+      "value",
+      "serials_issued_before_receipt"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "ItemWarehouseStock.pool_basis",
+     "start": 313,
+     "end": 314,
+     "anchors": [
+      "pool_basis",
+      "BASIS_MOVING_AVERAGE"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-223",
+   "package": "E-STK-LEDGER",
+   "title": "Establish the reset opening",
+   "kind": "state",
+   "applies_to": [
+    "Stock Reconciliation"
+   ],
+   "trigger": "called-by:AdjustmentEntry.reset",
+   "statement": "Read lots and the latest noncancelled ledger balance through the posting instant excluding this voucher, breaking timestamp ties by newest creation. If priming is needed post its total on the first row at zero rate with a separate primed detail suffix. Prefer serial balances to batch balances and otherwise an empty map. Add priming per original label and keep quantities at least 1e-9. Missing ledger history yields zero units. Use item tracking flags for the label choice and append the literal suffix `-primed` to the priming detail identifier.",
+   "conditions": [
+    "Priming creates a separate movement only for a nonempty map."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "For an item with both serial and batch numbers the labelled holdings are the serial balances only, so primed batch quantities are not added to them although they are part of the priming total."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentEntry.reset",
+     "start": 474,
+     "end": 501,
+     "anchors": [
+      "reset",
+      "qty_after_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentEntry.get_lots_on_hand",
+     "start": 524,
+     "end": 531,
+     "anchors": [
+      "get_lots_on_hand",
+      "has_serial_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "<module>",
+     "start": 48,
+     "end": 48,
+     "anchors": [
+      "QTY_NOISE"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-488",
+   "package": "E-STK-LEDGER",
+   "title": "Dispatch bundle pricing for returns and inward stock",
+   "kind": "state",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "Serial and Batch Bundle"
+   ],
+   "trigger": "called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle",
+   "statement": "On the document path select rates only for Inward or Outward bundles outside Installation Note, Job Card, Maintenance Schedule and Pick List. For a named Delivery Note, Sales Invoice, Purchase Invoice, Purchase Receipt, POS Invoice or Subcontracting Receipt read the return flag and original number. Both must be truthy to select linked return pricing. Without that link use the ordinary handler for the bundle direction. When original pricing supplies no details only Inward falls back to ordinary pricing.",
+   "conditions": [
+    "The bundle exists and the movement is nonnegative or is a negative return outside Stock Reconciliation and Asset Capitalization."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.calculate_valuation_for_serial_batch_bundle",
+     "start": 1797,
+     "end": 1812,
+     "anchors": [
+      "calculate_valuation_for_serial_batch_bundle",
+      "exists"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py",
+     "symbol": "SerialandBatchBundle.set_incoming_rate",
+     "start": 474,
+     "end": 490,
+     "anchors": [
+      "set_incoming_rate",
+      "parent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py",
+     "symbol": "SerialandBatchBundle.set_valuation_rate_for_return_entry",
+     "start": 492,
+     "end": 498,
+     "anchors": [
+      "set_valuation_rate_for_return_entry",
+      "return_against"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py",
+     "symbol": "SerialandBatchBundle.set_valuation_rate_for_return_entry",
+     "start": 575,
+     "end": 577,
+     "anchors": [
+      "elif",
+      "type_of_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py",
+     "symbol": "SerialandBatchBundle.get_return_against",
+     "start": 989,
+     "end": 1014,
+     "anchors": [
+      "get_return_against",
+      "parent"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-118",
+   "package": "E-STK-LEDGER",
+   "title": "Identify and finish merged members",
+   "kind": "state",
+   "applies_to": [
+    "Repost Item Valuation"
+   ],
+   "trigger": "called-by:RepostItemValuation.get_item_reposts",
+   "statement": "Decode the saved item list only using it when longer than one. Otherwise reconstruct a singleton with item, warehouse, date, time, combined instant and request name. For pair work mark only members after the first that remain Queued as Skipped. Other statuses remain unchanged.",
+   "conditions": [
+    "Skipping requires pair basis and additional members."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The stock closing invalidation of the worker and the direct accounting dependency query use the posting date of the merging request only, not the earlier date a member might have."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "RepostItemValuation.get_item_reposts",
+     "start": 541,
+     "end": 547,
+     "anchors": [
+      "get_item_reposts",
+      "items_to_be_repost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "get_repost_item",
+     "start": 641,
+     "end": 649,
+     "anchors": [
+      "get_repost_item",
+      "repost_item_valuation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "RepostItemValuation.skip_merged_reposts",
+     "start": 549,
+     "end": 559,
+     "anchors": [
+      "skip_merged_reposts",
+      "repost_item_valuation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "repost",
+     "start": 669,
+     "end": 669,
+     "anchors": [
+      "mark_closing_entries_outdated",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "_get_directly_dependent_vouchers",
+     "start": 851,
+     "end": 857,
+     "anchors": [
+      "posting_date",
+      "get_future_stock_vouchers"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/test_repost_item_valuation.py",
+     "symbol": "TestRepostItemValuation.test_queued_item_reposts_are_merged_into_one_pass"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/test_repost_item_valuation.py",
+     "symbol": "TestRepostItemValuation.test_transfer_target_queued_before_the_transfer_is_reposted_once"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-016",
+   "package": "E-STK-LEDGER",
+   "title": "Apply bin deltas",
+   "kind": "calculation",
+   "applies_to": [
+    "Bin"
+   ],
+   "trigger": "called-by:update_qty",
+   "statement": "Start from the bin\u2019s actual quantity or zero. Replace it from the latest ledger balance on cancellation or when future entries exist. Add floating deltas to ordered, reserved, requested and planned quantities while retaining manufacturing and subcontract deductions. Prepare the new quantities and projection for persistence. A refreshed balance comes from the first active pair row by descending posting instant then descending creation, or zero. Missing deltas count as zero. See E-STK-LEDGER-417 for future detection. The only caller is ledger posting of a stock item, which passes the ledger row as the delta source, after the current voucher has been reposted.",
+   "conditions": [
+    "A future entry or `is_cancelled` forces the balance lookup."
+   ],
+   "steps": [
+    "Choose the balance already maintained by the current voucher or refresh from ledger history for cancellation and backdating.",
+    "Add the supplied commitment changes to their previous amounts.",
+    "Recalculate projected stock with the existing production, subcontract and plan deductions."
+   ],
+   "formula": "Projection = `actual_qty` + `ordered_qty` + `indented_qty` + `planned_qty` \u2212 `reserved_qty` \u2212 `reserved_qty_for_production` \u2212 `reserved_qty_for_sub_contract` \u2212 `reserved_qty_for_production_plan`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A non-stock item never reaches the bin update and the user is only told it was ignored."
+   ],
+   "porting_notes": [
+    "Commitment columns are read and written back without a lock in these lines, so a concurrent commitment change between read and write can be overwritten."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "update_qty",
+     "start": 266,
+     "end": 302,
+     "anchors": [
+      "update_qty",
+      "reserved_qty_for_production_plan"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "get_bin_details",
+     "start": 223,
+     "end": 238,
+     "anchors": [
+      "get_bin_details",
+      "reserved_qty_for_production_plan"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "get_actual_qty",
+     "start": 318,
+     "end": 319,
+     "anchors": [
+      "get_actual_qty",
+      "qty_after_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "get_last_sle_values",
+     "start": 322,
+     "end": 338,
+     "anchors": [
+      "get_last_sle_values",
+      "qty_after_transaction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 320,
+     "end": 327,
+     "anchors": [
+      "is_stock_item",
+      "update_bin_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 313,
+     "end": 314,
+     "anchors": [
+      "as_dict",
+      "posting_datetime"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "make_sl_entries",
+     "start": 328,
+     "end": 331,
+     "anchors": [
+      "msgprint",
+      "item_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/test_bin.py",
+     "symbol": "TestBin.test_cancelling_last_entry_resets_bin"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/test_bin.py",
+     "symbol": "TestBin.test_cancelling_transfer_restores_bin_stock_value"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-196",
+   "package": "E-STK-LEDGER",
+   "title": "Resolve expected valuation method",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation",
+   "statement": "The replay loads each item's `valuation_method`, `has_serial_no`, `has_batch_no` and `use_serial_no_wise_valuation` for the items on the entries (nothing when there are none) and the `valuation_method` of every company. The method of an item in a company is the item's own, else the company's, else the Stock Settings `valuation_method`, else FIFO; an empty value moves on to the next choice.",
+   "conditions": [
+    "Each fallback requires all preceding choices to be falsy."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Item, Company and Stock Settings `valuation_method` are consulted in order."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The general ledger-side helper used by the standard cost boundary does not fall back to Stock Settings or FIFO when a company is given and has no method, so the two can differ."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "LedgerData.get_valuation_method",
+     "start": 705,
+     "end": 711,
+     "anchors": [
+      "company_valuation_methods",
+      "valuation_method",
+      "FIFO"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "get_item_settings",
+     "start": 981,
+     "end": 998,
+     "anchors": [
+      "use_serial_no_wise_valuation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "get_company_valuation_methods",
+     "start": 1001,
+     "end": 1002,
+     "anchors": [
+      "valuation_method"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "get_valuation_method",
+     "start": 580,
+     "end": 589,
+     "anchors": [
+      "get_valuation_method",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-319",
+   "package": "E-STK-LEDGER",
+   "title": "Value serials across companies",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:none (no caller found)",
+   "statement": "The method `get_incoming_value_for_serial_nos` of the replay engine sums `purchase_rate` over the named serial master records that belong to the company of the entry. For each serial of another company it adds the `incoming_rate` of the newest active ledger entry of positive quantity in the entry company whose serial list contains it, ordered by posting date alone, or zero when none matches. No caller of this method exists at this commit; serial pricing of legacy ledgers uses a separate method of the same name in the deprecated serial valuation class.",
+   "conditions": [
+    "Only returned serial master records participate."
+   ],
+   "steps": [],
+   "formula": "Total = local purchase rates + matched cross-company receipt rates.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.get_incoming_value_for_serial_nos",
+     "start": 2435,
+     "end": 2467,
+     "anchors": [
+      "get_incoming_value_for_serial_nos",
+      "invalid_serial_nos"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "A search of the application sources found no caller of the replay engine method; a custom app could still call it."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-180",
+   "package": "E-STK-LEDGER",
+   "title": "Estimate an unpriced issue",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:ItemWarehouseStock.issue_from_batch and issue_serial; report:Stock Valuation Comparison",
+   "statement": "Use the warehouse-wide average only with strictly positive quantity and value. Otherwise use the first truthy last valuation or pool rate, then the current ledger movement rate. A zero movement has zero ledger rate.",
+   "conditions": [
+    "Both quantity and value must be positive for the average."
+   ],
+   "steps": [],
+   "formula": "Average = value / quantity. Ledger rate = absolute value of (`stock_value_difference` / `actual_qty`) for nonzero movement.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "ItemWarehouseStock.get_rate_to_fall_back_on",
+     "start": 316,
+     "end": 322,
+     "anchors": [
+      "get_rate_to_fall_back_on",
+      "ledger_rate_of_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "get_ledger_rate",
+     "start": 575,
+     "end": 579,
+     "anchors": [
+      "get_ledger_rate",
+      "stock_value_difference"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-411",
+   "package": "E-STK-LEDGER",
+   "title": "Finish separate batch rates",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:serial and batch valuation, from _get_incoming_rate and from ledger replay",
+   "statement": "For a separately valued batch with nonzero available quantity divide accumulated value by quantity. Otherwise use the latest eligible nonzero-quantity child\u2019s absolute change per unit or zero. Order by posting instant then linked active ledger creation or child creation descending, locking outside PostgreSQL. Add each selected rate times its signed batch movement. When movement quantity is falsy substitute the sum of available batch quantities, returning zero if still falsy. Use the child eligibility and time exclusions of E-STK-LEDGER-409 without the closing lower bound for the latest-rate search. Substituting available units mutates the movement. If warehouse state was supplied, add the change to value using E-STK-LEDGER-054\u2019s near-zero cutoff, add movement to units and update rate by division only when resulting units are nonzero.",
+   "conditions": [
+    "Pooled batches are excluded from this addition."
+   ],
+   "steps": [],
+   "formula": "Returned rate = absolute accumulated movement value / absolute effective movement quantity.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "_get_incoming_rate",
+     "start": 468,
+     "end": 482,
+     "anchors": [
+      "skip_serial_batch_valuation",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_last_batch_rates",
+     "start": 1053,
+     "end": 1074,
+     "anchors": [
+      "get_batch_entry_conditions",
+      "serial_and_batch_bundle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.set_stock_value_difference",
+     "start": 1112,
+     "end": 1131,
+     "anchors": [
+      "set_stock_value_difference",
+      "non_batchwise_valuation_batches"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.calculate_valuation_rate",
+     "start": 1133,
+     "end": 1141,
+     "anchors": [
+      "calculate_valuation_rate",
+      "round_off_if_near_zero"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_incoming_rate",
+     "start": 1143,
+     "end": 1150,
+     "anchors": [
+      "get_incoming_rate",
+      "stock_value_change"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_actual_qty",
+     "start": 1152,
+     "end": 1157,
+     "anchors": [
+      "get_actual_qty",
+      "available_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "BatchNoValuation.get_batch_entry_conditions",
+     "start": 1030,
+     "end": 1051,
+     "anchors": [
+      "get_batch_entry_conditions",
+      "child"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation.py",
+     "symbol": "round_off_if_near_zero",
+     "start": 274,
+     "end": 281,
+     "anchors": [
+      "round_off_if_near_zero",
+      "number"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/test_stock_ledger_entry.py",
+     "symbol": "TestStockLedgerEntry.test_batchwise_item_valuation_fifo"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/test_stock_ledger_entry.py",
+     "symbol": "TestStockLedgerEntry.test_batchwise_item_valuation_moving_average"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-477",
+   "package": "E-STK-LEDGER",
+   "title": "Limit nested secondary shares to consumed component value",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry",
+    "Stock Entry"
+   ],
+   "trigger": "called-by:update_entries_after.recalculate_amounts_in_stock_entry",
+   "statement": "For a secondary link of a different BOM, scale its exploded component stock units by the number of subassembly BOMs made. Multiply by consumed rates or zero for missing rates. Use source details from the qualifying consumption entries of E-STK-LEDGER-475 when applicable, otherwise the current rows. For each original item or failing that actual item with nonzero source quantity, divide summed basic amounts by the larger of consumed units and BOM-required units at completed quantity. Deduct directly linked own-cost rows and the proportion of deeper secondary rows attributable to this subassembly, flooring net cost at zero.",
+   "conditions": [
+    "Run only on an uncached Stock Entry amount refresh, from dynamic pricing or after a forward issue without a dependent detail.",
+    "A falsy linked secondary stock quantity gives zero immediately. Ignore a proportional deduction when its total required quantity is zero."
+   ],
+   "steps": [],
+   "formula": "BOMs made = secondary units per finished unit \u00d7 completed units / linked stock quantity. Nested deduction = basic amount \u00d7 nested units per subassembly \u00d7 BOMs made \u00d7 BOM output quantity / total required secondary units.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.recalculate_amounts_in_stock_entry",
+     "start": 2328,
+     "end": 2335,
+     "anchors": [
+      "recalculate_amounts_in_stock_entry",
+      "voucher_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.set_basic_rate",
+     "start": 2381,
+     "end": 2384,
+     "anchors": [
+      "is_sub_assembly_secondary_item",
+      "allocation_basis"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.is_sub_assembly_secondary_item",
+     "start": 2584,
+     "end": 2591,
+     "anchors": [
+      "is_sub_assembly_secondary_item",
+      "bool"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_sub_assembly_component_cost",
+     "start": 2593,
+     "end": 2615,
+     "anchors": [
+      "get_sub_assembly_component_cost",
+      "float"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_consumed_rates",
+     "start": 2617,
+     "end": 2644,
+     "anchors": [
+      "get_consumed_rates",
+      "dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.get_secondary_items_cost_within",
+     "start": 2646,
+     "end": 2665,
+     "anchors": [
+      "get_secondary_items_cost_within",
+      "bom_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.get_incoming_outgoing_rate_from_transaction",
+     "start": 2144,
+     "end": 2149,
+     "anchors": [
+      "get_incoming_outgoing_rate_from_transaction",
+      "rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.update_rate_on_stock_entry",
+     "start": 2320,
+     "end": 2326,
+     "anchors": [
+      "update_rate_on_stock_entry",
+      "outgoing_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-201",
+   "package": "E-STK-LEDGER",
+   "title": "Expand replay lots",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "report:Stock Valuation Comparison; called-by:get_adjustment_plans (drafting or posting an Adjustment Entry); called-by:get_expected_valuation",
+   "statement": "For all-pooled items emit one movement at absolute quantity and incoming rate, overriding the rate from available reconciliation detail for Stock Reconciliation. Otherwise use each available bundle child\u2019s absolute quantity, rate, batch and serial. Without usable children emit one unit per inline serial at incoming rate or one absolute movement with the direct batch. For inline text split commas and newlines, trim entries and discard blanks. A list is accepted as supplied.",
+   "conditions": [
+    "The first applicable representation wins."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "ValuationDetails.get_lot_movements",
+     "start": 801,
+     "end": 832,
+     "anchors": [
+      "get_lot_movements",
+      "values_everything_in_pool"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.py",
+     "symbol": "get_serial_nos",
+     "start": 163,
+     "end": 167,
+     "anchors": [
+      "get_serial_nos",
+      "serial_no"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/report/stock_valuation_comparison/test_stock_valuation_comparison.py",
+     "symbol": "TestStockValuationComparison.test_serial_nos_without_serial_no_wise_valuation_go_out_at_the_pool_rate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-075",
+   "package": "E-STK-LEDGER",
+   "title": "Delete cancelled balances",
+   "kind": "state",
+   "applies_to": [
+    "Stock Closing Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "On cancellation check the closed period lock, persist Cancelled for document status 2 and delete all balance rows referencing this closing. Other closings retain their rows.",
+   "conditions": [
+    "The period lock must pass."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Deny the operation and link the period voucher to cancel first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+     "symbol": "StockClosingEntry.on_cancel",
+     "start": 223,
+     "end": 226,
+     "anchors": [
+      "on_cancel",
+      "validate_closed_period_lock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+     "symbol": "StockClosingEntry.remove_stock_closing",
+     "start": 335,
+     "end": 337,
+     "anchors": [
+      "remove_stock_closing",
+      "stock_closing_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+     "symbol": "StockClosingEntry.set_status",
+     "start": 129,
+     "end": 138,
+     "anchors": [
+      "set_status",
+      "db_set"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+     "symbol": "StockClosingEntry.validate_closed_period_lock",
+     "start": 261,
+     "end": 274,
+     "anchors": [
+      "validate_closed_period_lock",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-242",
+   "package": "E-STK-LEDGER",
+   "title": "Find the standard cost boundary",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:validate_standard_cost_posting_date",
+   "statement": "Only Standard Cost with a submitted company and item cost has a boundary. Choose the greatest effective date and use its datetime unless a linked revaluation exists. Then use the reconciliation\u2019s combined posting date and time and retain its creation instant. There is no creation tie-break among equal effective dates and no requirement that the effective date be in the past.",
+   "conditions": [
+    "Missing cost or another method returns no boundary."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The method is looked up on the item and then the company only when a company is given, so a Standard Cost default set only in Stock Settings produces no boundary."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_standard_cost_boundary",
+     "start": 218,
+     "end": 240,
+     "anchors": [
+      "get_valuation_method",
+      "effective_date",
+      "revaluation_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "get_valuation_method",
+     "start": 580,
+     "end": 589,
+     "anchors": [
+      "valuation_method",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-514",
+   "package": "E-STK-LEDGER",
+   "applies_to": [
+    "Stock Reconciliation"
+   ],
+   "conditions": [
+    "The setting `book_stock_expense_gl_entries` is on.",
+    "Each group has ledger entries and a nonzero rounded value change."
+   ],
+   "steps": [],
+   "formula": "Amount = round(sum of stock_value_difference of the group).",
+   "settings": [
+    "Accounts Settings `book_stock_expense_gl_entries` enables the pair."
+   ],
+   "errors": [
+    "Refuse the posting when either account is missing for a stock item, asking to set it on the Company or in the Item defaults."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "expenses added to stock account",
+     "credit": "expenses added to stock contra account",
+     "amount": "group value change, company currency; a negative amount reverses the sides",
+     "reversal": "reversed with the other voucher GL entries"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "Priming entries have their own voucher detail group and are summed apart from the first row.",
+    "The item of a group is taken from its first ledger entry."
+   ],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "title": "Book expenses added to stock for an adjustment",
+   "kind": "posting",
+   "trigger": "on_submit",
+   "statement": "When Accounts Settings `book_stock_expense_gl_entries` is on, the ledger building for an adjustment adds a second pair of entries for each voucher detail group that is not an opening entry. The amount is the sum of the group `stock_value_difference` values rounded at the debit precision; a zero amount or a non-stock item adds nothing. Debit `expenses_added_to_stock_account` by the amount and debit `expenses_added_to_stock_contra_account` by the negative amount, taking the accounts resolved for the item and company. The cost center is the group cost center or the company default.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.book_stock_expense_enabled",
+     "start": 1153,
+     "end": 1159,
+     "anchors": [
+      "book_stock_expense_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.append_expenses_added_to_stock_entries",
+     "start": 1161,
+     "end": 1181,
+     "anchors": [
+      "stock_value_difference",
+      "is_opening",
+      "precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.append_expenses_added_to_stock_pair",
+     "start": 1183,
+     "end": 1232,
+     "anchors": [
+      "expenses_added_to_stock_account",
+      "expenses_added_to_stock_contra_account",
+      "is_stock_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_gl_entries",
+     "start": 1146,
+     "end": 1147,
+     "anchors": [
+      "book_expenses_added_to_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py",
+     "symbol": "StockReconciliation",
+     "start": 74,
+     "end": 74,
+     "anchors": [
+      "book_expenses_added_to_stock"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/valuation_adjustment.py",
+     "symbol": "AdjustmentEntry.reset",
+     "start": 495,
+     "end": 498,
+     "anchors": [
+      "primed",
+      "row_suffix"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-173",
+   "package": "E-STK-LEDGER",
+   "title": "Replay average receipts",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:receive_stock; report:Stock Valuation Comparison",
+   "statement": "Initialize pool quantity and rate at zero. A receipt taking nonpositive stock to zero or above replaces the rate. Otherwise use a weighted average for positive resulting stock. For a remaining shortage retain a truthy old rate or adopt the receipt rate. Always update quantity.",
+   "conditions": [
+    "The weighted branch follows the crossing test."
+   ],
+   "steps": [],
+   "formula": "New quantity = old quantity + received. Weighted rate = (old quantity \u00d7 old rate + received \u00d7 incoming rate) / new quantity.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "MovingAveragePool.__init__",
+     "start": 145,
+     "end": 147,
+     "anchors": [
+      "__init__",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "MovingAveragePool.value",
+     "start": 150,
+     "end": 151,
+     "anchors": [
+      "value",
+      "return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/expected_valuation.py",
+     "symbol": "MovingAveragePool.receive",
+     "start": 153,
+     "end": 165,
+     "anchors": [
+      "receive",
+      "new_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-001",
+   "package": "E-STK-LEDGER",
+   "title": "Declare stock roles and item groups",
+   "kind": "defaulting",
+   "applies_to": [
+    "Role",
+    "Item Group"
+   ],
+   "trigger": "called-by:install_docs",
+   "statement": "The stock module declares a list named `install_docs` with the roles Stock Manager, Item Manager, Stock User and Quality Manager and two item groups: the group node All Item Groups (`is_group` 1) and, under it, the leaf Default (`is_group` 0).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Only the declaration is stated here. A replacement needs these roles and item groups as seed data if its own setup does not create them elsewhere."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/__init__.py",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 16,
+     "anchors": [
+      "parent_item_group",
+      "item_group_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "No code that reads the stock module `install_docs` list was found in erpnext or frappe (the framework installer uses a list of its own), so whether this declaration is still applied at installation is not established."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-314",
+   "package": "E-STK-LEDGER",
+   "title": "Recalculate stock entry amounts",
+   "kind": "state",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:update_entries_after.update_outgoing_rate_on_transaction",
+   "statement": "Write detail basic rate and remove the voucher from the recalculated set. Immediately recalculate only during replay without a dependent detail. Skip already cached recalculations. Lock the lazy Stock Entry, mark replay, calculate without resetting outgoing rates or raising for missing rates and update the header. Persist the selected detail, target-only rows, every manufacture or repack row and every target row when additional costs exist. Cache completion only with additional costs and sources on every target row. The controller retains source basic rates but recomputes the amounts and valuation rates described in E-STK-LEDGER-471 through E-STK-LEDGER-476.",
+   "conditions": [
+    "A new outgoing detail rate invalidates the voucher cache.",
+    "An immediate amount refresh requires replay without a dependent detail. An already completed cached refresh is skipped.",
+    "Cache completion only for a voucher with additional costs and a source on each target row."
+   ],
+   "steps": [
+    "Write the outgoing detail\u2019s basic rate and invalidate prior recalculation state.",
+    "When recalculation is due and uncached, lock the source, recalculate amounts and update the header.",
+    "Save the selected detail rows and cache completion only when the additional-cost and source requirements hold."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An entry with additional cost rows and no target rows at all also counts as cached."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.update_rate_on_stock_entry",
+     "start": 2320,
+     "end": 2326,
+     "anchors": [
+      "update_rate_on_stock_entry",
+      "recalculate_amounts_in_stock_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "update_entries_after.recalculate_amounts_in_stock_entry",
+     "start": 2328,
+     "end": 2348,
+     "anchors": [
+      "recalculate_amounts_in_stock_entry",
+      "update_additional_cost_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.calculate_rate_and_amount",
+     "start": 2292,
+     "end": 2298,
+     "anchors": [
+      "calculate_rate_and_amount",
+      "reset_outgoing_rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/test_repost_item_valuation.py",
+     "symbol": "TestRepostItemValuation.test_recalculate_stock_entry_additional_cost_updates_all_incoming_rows"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/test_repost_item_valuation.py",
+     "symbol": "TestRepostItemValuation.test_repost_recalculates_transfer_with_additional_cost_once"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-427",
+   "package": "E-STK-LEDGER",
+   "title": "Choose serial status",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "A positive movement with a warehouse makes serials Active. Otherwise start Inactive and mark negative movements Delivered except Purchase Invoice and Purchase Receipt. Negative Stock Entries for Manufacture, Material Issue, Repack or Material Consumption for Manufacture are Consumed, while Disassemble and Material Receipt are Inactive. Cancellation makes a negative reconciliation or consumption Inactive. Without a warehouse on cancellation also force Inactive per serial whose reference equals the voucher number, without changing the status used for warranty calculation.",
+   "conditions": [
+    "Use the movement selected under E-STK-LEDGER-426."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py",
+     "symbol": "StockLedgerEntry.on_submit",
+     "start": 298,
+     "end": 317,
+     "anchors": [
+      "on_submit",
+      "check_stock_frozen_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "SerialBatchBundle.__init__",
+     "start": 86,
+     "end": 95,
+     "anchors": [
+      "__init__",
+      "kwargs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 35,
+     "anchors": [
+      "CONSUMED_SERIAL_NO_STOCK_ENTRY_PURPOSES",
+      "Manufacture"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "get_serial_no_status",
+     "start": 43,
+     "end": 54,
+     "anchors": [
+      "get_serial_no_status",
+      "warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "get_status_for_serial_nos",
+     "start": 57,
+     "end": 72,
+     "anchors": [
+      "get_status_for_serial_nos",
+      "status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "get_serial_no_status_term",
+     "start": 75,
+     "end": 82,
+     "anchors": [
+      "get_serial_no_status_term",
+      "sn_table"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "SerialBatchBundle.update_serial_no_status_warehouse",
+     "start": 617,
+     "end": 650,
+     "anchors": [
+      "update_serial_no_status_warehouse",
+      "serial_nos"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-082",
+   "package": "E-STK-LEDGER",
+   "title": "Choose closing rows and rates",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Closing Entry",
+    "Stock Closing Balance"
+   ],
+   "trigger": "called-by:StockClosingEntry.create_stock_closing_balance_entries",
+   "statement": "Obtain company ageing queues through the end ignoring permissions. Round each aggregated quantity at Stock Closing Balance quantity precision. Skip only when both rounded quantity and cumulative value change are zero. Attach queues by key only to plain rows without dimension key or batch. Preserve value even when rounded quantity is zero. The queue lookup uses the value tuple as key and may return no queue. Apply the floating rounding method described in E-STK-LEDGER-422.",
+   "conditions": [
+    "A row survives when either rounded quantity or cumulative value change is nonzero.",
+    "Attach an ageing queue only to a retained plain pair with neither dimension key nor batch. Divide value by units only if the rounded quantity is nonzero."
+   ],
+   "steps": [],
+   "formula": "`stock_value` = floating `stock_value_difference`. `valuation_rate` = `stock_value` / `actual_qty` or zero for zero quantity.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+     "symbol": "StockClosingEntry.create_stock_closing_balance_entries",
+     "start": 368,
+     "end": 390,
+     "anchors": [
+      "create_stock_closing_balance_entries",
+      "get_closing_balance_queues"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+     "symbol": "set_stock_value_and_valuation_rate",
+     "start": 415,
+     "end": 417,
+     "anchors": [
+      "set_stock_value_and_valuation_rate",
+      "stock_value_difference"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_balance/test_stock_closing_balance.py",
+     "symbol": "TestStockClosingBalance.test_closing_stores_stock_value_and_valuation_rate"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_balance/test_stock_closing_balance.py",
+     "symbol": "TestStockClosingBalance.test_fifo_queue_consumes_lots_in_order"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_balance/test_stock_closing_balance.py",
+     "symbol": "TestStockClosingBalance.test_fifo_queue_is_carried_forward_from_previous_closing"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_balance/test_stock_closing_balance.py",
+     "symbol": "TestStockClosingBalance.test_previous_closing_without_fifo_queue_is_rebuilt_from_ledger"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_closing_entry/test_stock_closing_entry.py",
+     "symbol": "TestStockClosingEntry.test_zero_qty_closing_with_float_residue_keeps_value"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-035",
+   "package": "E-STK-LEDGER",
+   "title": "Require movement references",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "validate",
+   "statement": "Every ledger movement requires a warehouse, posting date, voucher type, voucher number and company. The validator visits those fields in that order and stops at the first falsy value.",
+   "conditions": [
+    "Any listed field is missing."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing warehouse stops validation and identifies the warehouse field.",
+    "If the posting date is missing, validation stops and identifies the posting date field.",
+    "If the voucher type is missing, validation stops and identifies the voucher type field.",
+    "If the voucher number is missing, validation stops and identifies the voucher number field.",
+    "If the company is missing, validation stops and identifies the company field."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py",
+     "symbol": "StockLedgerEntry.validate_mandatory",
+     "start": 319,
+     "end": 324,
+     "anchors": [
+      "validate_mandatory",
+      "posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-045",
+   "package": "E-STK-LEDGER",
+   "title": "Find the latest serial receipt",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:StockLedgerEntry.get_last_inward_dimensions",
+   "statement": "Join bundle children by parent, also allowing delimited legacy serial matches only for absent or blank bundles. Require the item, positive quantity, no cancellation and posting at or before the entry instant. Scan newest posting then newest creation first. Keep the first row for each requested serial from the child or parsed legacy list. For legacy matching pad nonempty text with newlines and test groups of serial patterns between commas or newlines allowing adjacent whitespace. Split and trim legacy values before intersecting with requested serials.",
+   "conditions": [
+    "The lookup imposes no warehouse or company filter."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py",
+     "symbol": "StockLedgerEntry.get_last_inward_dimensions",
+     "start": 257,
+     "end": 296,
+     "anchors": [
+      "get_last_inward_dimensions",
+      "get_legacy_serial_no_condition"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py",
+     "symbol": "get_legacy_serial_no_condition",
+     "start": 4366,
+     "end": 4371,
+     "anchors": [
+      "get_legacy_serial_no_condition",
+      "stock_ledger_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/serial_no/serial_no.py",
+     "symbol": "get_serial_nos",
+     "start": 163,
+     "end": 167,
+     "anchors": [
+      "get_serial_nos",
+      "serial_no"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/test_stock_ledger_entry.py",
+     "symbol": "TestStockLedgerEntry.test_last_inward_dimensions_with_many_serial_nos"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-258",
+   "package": "E-STK-LEDGER",
+   "title": "Require complete replay coordinates",
+   "kind": "validation",
+   "applies_to": [
+    "Repost Item Valuation",
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:repost_future_sle, run by repost_sl_entries when a Repost Item Valuation request is processed",
+   "statement": "Before each pass the current work row is checked for `item_code`, `warehouse`, `posting_date` and `posting_time`, in that order, and the first one that is null or an empty string stops the replay. Other falsy values pass.",
+   "conditions": [
+    "Any missing coordinate stops processing."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Identify the first missing field as required for replay."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "validate_item_warehouse",
+     "start": 717,
+     "end": 721,
+     "anchors": [
+      "posting_time",
+      "throw"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "repost_future_sle",
+     "start": 486,
+     "end": 487,
+     "anchors": [
+      "validate_item_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-500",
+   "package": "E-STK-LEDGER",
+   "title": "Declare movement quantity, rate and value fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:schema",
+   "statement": "A movement row stores the quantity change `actual_qty` and the balance `qty_after_transaction` as floats, `incoming_rate`, `outgoing_rate`, `valuation_rate` (the average rate), the balance value `stock_value` and the change `stock_value_difference` as currency fields in the company default currency, and the FIFO queue of quantity and rate pairs in the long text `stock_queue`. All of these are read-only, and `stock_queue` is left out of print.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py",
+     "symbol": "<module>",
+     "start": 46,
+     "end": 85,
+     "anchors": [
+      "auto_created_serial_and_batch_bundle",
+      "dependant_sle_voucher_detail_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json",
+     "symbol": "<module>",
+     "start": 153,
+     "end": 181,
+     "anchors": [
+      "actual_qty",
+      "incoming_rate",
+      "outgoing_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json",
+     "symbol": "<module>",
+     "start": 193,
+     "end": 239,
+     "anchors": [
+      "qty_after_transaction",
+      "stock_value_difference",
+      "stock_queue"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-334",
+   "package": "E-STK-LEDGER",
+   "title": "Find the inclusive preceding balance",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:stock entry, stock reconciliation, asset capitalization, sales and purchase return, stock balance utilities and has_correct_data",
+   "statement": "Set the exclusion name from the supplied ledger reference or blank. Request one descending row through the timestamp inclusive, forwarding lock, extra conditions and report mode. Return an empty mapping when none match. Match active rows in descending posting and creation order, with optional inline serial matching. An equal-time sibling created later can qualify because only the supplied name is excluded. The call writes the exclusion name, and a derived posting instant when none was supplied, back into the arguments.",
+   "conditions": [
+    "The default read is unlocked."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_previous_sle",
+     "start": 2829,
+     "end": 2847,
+     "anchors": [
+      "get_previous_sle",
+      "get_stock_ledger_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 2850,
+     "end": 2895,
+     "anchors": [
+      "get_stock_ledger_entries",
+      "posting_datetime"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 2897,
+     "end": 2940,
+     "anchors": [
+      "get_combine_datetime",
+      "posting_datetime"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "get_stock_ledger_entries",
+     "start": 2897,
+     "end": 2909,
+     "anchors": [
+      "posting_datetime",
+      "get_combine_datetime"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/test_stock_ledger_entry.py",
+     "symbol": "TestStockLedgerEntry.test_previous_sle_with_clashed_timestamp"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/test_stock_ledger_entry.py",
+     "symbol": "TestStockLedgerEntry.test_repost_with_diverged_posting_datetime"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-150",
+   "package": "E-STK-LEDGER",
+   "title": "Constrain the rate lookup to permitted warehouses",
+   "kind": "permission",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "api:erpnext.stock.utils.get_incoming_rate, called from the transaction, Stock Entry and Asset Repair forms",
+   "statement": "When a warehouse is supplied, the lookup collects from the session user permissions only the Warehouse grants that name a document and have no application scope (`applicable_for`). If that set is not empty and the warehouse is not in it, the request is refused. An empty set imposes no restriction. The company checks of E-STK-LEDGER-436 follow.",
+   "conditions": [
+    "Only a truthy warehouse read from a mapping of arguments is checked."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Deny a warehouse outside the nonempty set of unscoped Warehouse permissions."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "get_incoming_rate",
+     "start": 382,
+     "end": 403,
+     "anchors": [
+      "warehouse_permissions",
+      "allowed_warehouses",
+      "applicable_for"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-LEDGER-359",
+   "package": "E-STK-LEDGER",
+   "title": "Resolve negative stock permission",
+   "kind": "permission",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:replay settings, future shortage validation, Stock Entry validation and point-of-sale availability",
+   "statement": "Permit negative stock when the global switch is enabled or when an item is provided and its cached switch converts to a nonzero integer. Otherwise deny the exemption.",
+   "conditions": [
+    "A global allowance suffices. Otherwise a supplied item must have a nonzero integer allowance."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings and Item `allow_negative_stock` are additive permissions."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_ledger.py",
+     "symbol": "is_negative_stock_allowed",
+     "start": 3646,
+     "end": 3651,
+     "anchors": [
+      "is_negative_stock_allowed",
+      "allow_negative_stock"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_ledger_entry/test_stock_ledger_entry.py",
+     "symbol": "TestStockLedgerEntry.test_negative_fifo_valuation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/stock/valuation_adjustment.py",
+   "symbol": "validate_no_later_adjustment_entry",
+   "start": 894,
+   "end": 950,
+   "rule_ids": [
+    "E-STK-LEDGER-236",
+    "E-STK-LEDGER-516"
+   ]
+  },
+  {
+   "path": "erpnext/stock/expected_valuation.py",
+   "symbol": "iterate_expected_stock_at",
+   "start": 430,
+   "end": 461,
+   "rule_ids": [
+    "E-STK-LEDGER-186"
+   ]
+  },
+  {
+   "path": "erpnext/stock/stock_ledger.py",
+   "symbol": "update_entries_after.update_serial_batch_no_valuation",
+   "start": 1846,
+   "end": 1925,
+   "rule_ids": [
+    "E-STK-LEDGER-300",
+    "E-STK-LEDGER-301"
+   ]
+  },
+  {
+   "path": "erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py",
+   "symbol": "StockClosing.get_entries",
+   "start": 614,
+   "end": 649,
+   "rule_ids": [
+    "E-STK-LEDGER-086"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2690 @@
+{
+ "package": "I-TXN",
+ "round": 3,
+ "population": {
+  "rules": 331,
+  "money_rules": 55,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "I-TXN-108",
+   "package": "I-TXN",
+   "title": "Reconstruct stored item taxes in bulk",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:_update_gst_details, update_gst_details",
+   "statement": "Return an empty mapping for no documents. Resolve precision once and skip documents lacking items or taxes. After the reconstruction hook index ordinary tax rows and items by row name and initialize results per item. The ordinary reconstruction hook is empty. Absent stored details thus leave defaults. No live discrepancy check runs here.",
+   "conditions": [
+    "A caller provides documents, type and company for bulk processing."
+   ],
+   "steps": [
+    "Join stored `item_wise_tax_details` by `tax_row` and `item_row`, skipping missing partners. Diffuse the calculated tax and reduce the component difference before skipping nonzero amounts without rates.",
+    "Keep the last rate, accumulate amounts and round each remaining difference into the last item with any nonzero allocation. Return results keyed by item name across documents."
+   ],
+   "formula": "Difference = summed `base_tax_amount_after_discount_amount` less diffused amounts by component.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Repeated row names overwrite earlier document results."
+   ],
+   "porting_notes": [
+    "Preserve item order and the component-specific precision rules in I-TXN-103 and I-TXN-105.",
+    "The migration caller compiles rows in batches, skips empty results and commits each populated batch independently."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.get",
+     "start": 1198,
+     "end": 1225,
+     "anchors": [
+      "_dict",
+      "get_tax_amount_precisions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.get_item_name_wise_tax_details",
+     "start": 1323,
+     "end": 1410,
+     "anchors": [
+      "get_item_name_wise_tax_details",
+      "cgst_rate"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.get_tax_detail_by_item_name",
+     "start": 1412,
+     "end": 1420,
+     "anchors": [
+      "get_tax_detail_by_item_name",
+      "item_tax_detail"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.tax_amount_field",
+     "start": 1523,
+     "end": 1524,
+     "anchors": [
+      "tax_amount_field",
+      "base_tax_amount_after_discount_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/patches/post_install/improve_item_tax_template.py",
+     "symbol": "_update_gst_details",
+     "start": 343,
+     "end": 360,
+     "anchors": [
+      "gst_details",
+      "compile_docs"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.build_item_wise_tax_detail_from_data",
+     "start": 1518,
+     "end": 1520,
+     "anchors": [
+      "build_item_wise_tax_detail_from_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-059",
+   "package": "I-TXN",
+   "title": "Exclude distributor outward supply",
+   "kind": "validation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "validate",
+   "statement": "Read the linked address category from cache. Only Input Service Distributor triggers this restriction and an absent link bypasses this specific test.",
+   "conditions": [
+    "The sales document has `company_address`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A distributor address blocks outward supply with a link to the address."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "validate_isd_not_supplier",
+     "start": 1728,
+     "end": 1742,
+     "anchors": [
+      "validate_isd_not_supplier",
+      "company_address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 93,
+     "end": 93,
+     "anchors": [
+      "ISD_GST_CATEGORY",
+      "Input"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-106",
+   "package": "I-TXN",
+   "title": "Allocate live item details",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "validate",
+   "statement": "Seed a difference by type with summed numeric `base_tax_amount_after_discount_amount`. Iterate temporary detail pairs, skipping nonordinary taxes and nonzero calculated amounts without a rate. Diffuse each calculated amount, subtract it from the difference and add it to the item component. The last rate for that component replaces earlier rates. Remember the last item receiving any nonzero allocation. A missing temporary collection allocates nothing. Add to the numerically converted current amount without another rounding step.",
+   "conditions": [
+    "Live GST detail processing is active."
+   ],
+   "steps": [],
+   "formula": "Outstanding difference per component = tax row total minus cumulative allocations.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A nonzero calculated amount with a zero rate cannot arise from numeric inputs, since the amount is rate times a base, so that skip does not filter Actual charges in practice.",
+    "When several tax rows of one component reach the same item, amounts add up but only the last rate is kept, even if that rate is zero."
+   ],
+   "porting_notes": [
+    "Preserve item order and the component-specific precision rules in I-TXN-103 and I-TXN-105."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.set_item_name_wise_tax_details",
+     "start": 1255,
+     "end": 1305,
+     "anchors": [
+      "set_item_name_wise_tax_details",
+      "tax_differences"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.tax_amount_field",
+     "start": 1523,
+     "end": 1524,
+     "anchors": [
+      "tax_amount_field",
+      "base_tax_amount_after_discount_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_gst_details_set_correctly"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_rounding_gst_details_across_many_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-205",
+   "package": "I-TXN",
+   "title": "Validate mapped movement details",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Order",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "validate",
+   "statement": "Check repeated items. Validate a supplied place or derive one. Require the mapped company address, company registration and place, then the mapped category when the address exists. A suppressed mandatory failure returns false. A still-empty category on the alternative branch becomes Unregistered. Check party status, transporter, category compatibility and custom accounts in sales mode. Follow I-TXN-052 for repeated rows, I-TXN-290 and I-TXN-085 for place, I-TXN-053 for mandatory fields and I-TXN-064 through I-TXN-066 and I-TXN-004 for identifiers. The required address normally prevents reaching the alternative category default.",
+   "conditions": [
+    "Full custom validation reaches detail checks."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing company address requires the link to obtain registration.",
+    "Missing company registration or place triggers the shared required-field error.",
+    "Missing required category directs the user to party or address configuration."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/custom_transaction_controller.py",
+     "symbol": "CustomEwaybillController.validate_gst_details",
+     "start": 160,
+     "end": 203,
+     "anchors": [
+      "validate_gst_details",
+      "validate_items"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/custom_transaction_controller.py",
+     "symbol": "CustomEwaybillController.validate_company_address_field",
+     "start": 205,
+     "end": 216,
+     "anchors": [
+      "validate_company_address_field",
+      "company_address_field"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_subcontracting_transaction.py",
+     "symbol": "TestSubcontractingTransaction.test_subcontracting_validations"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_subcontracting_transaction.py",
+     "symbol": "TestSubcontractingTransaction.test_validation_when_gstin_field_empty"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-191",
+   "package": "I-TXN",
+   "title": "Load purchase electronic references",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "onload",
+   "statement": "Expose available invoice log information only for enabled e-invoicing with an IRN. Expose available waybill information only with a waybill, enabled waybills and either purchase generation or automatic cancellation. Missing logs add nothing. Read log records by IRN and waybill number into `e_invoice_info` and `e_waybill_info` with the fields of I-TXN-185. Waybills default on and purchase generation, automatic cancellation and e-invoicing default off.",
+   "conditions": [
+    "An IRN or waybill exists and the API is active."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `enable_e_invoice`, `enable_e_waybill`, `enable_e_waybill_from_pi` and `auto_cancel_e_waybill` gate these lookups.",
+    "An active API check requires GST Settings `enable_api` and either `api_secret` or site `ic_api_secret`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "onload",
+     "start": 48,
+     "end": 65,
+     "anchors": [
+      "gst_settings",
+      "get_cached_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 999,
+     "end": 1008,
+     "anchors": [
+      "is_api_enabled"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1016,
+     "end": 1017,
+     "anchors": [
+      "api_secret"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "<module>",
+     "start": 798,
+     "end": 804,
+     "anchors": [
+      "get_e_invoice_info"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 1179,
+     "end": 1190,
+     "anchors": [
+      "get_e_waybill_info"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 181,
+     "end": 187,
+     "anchors": [
+      "enable_e_waybill"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 259,
+     "end": 264,
+     "anchors": [
+      "enable_e_invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 299,
+     "end": 305,
+     "anchors": [
+      "enable_e_waybill_from_pi"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 600,
+     "end": 607,
+     "anchors": [
+      "auto_cancel_e_waybill"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-281",
+   "package": "I-TXN",
+   "title": "Sanitize receipt search inputs",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting Receipt",
+    "Stock Entry"
+   ],
+   "trigger": "api:india_compliance.gst_india.overrides.subcontracting_transaction.get_subcontracting_receipt_references",
+   "statement": "The receipt search is wrapped by the framework's search input check. It rejects a non-empty search field name containing any character other than letters, digits and underscore, converts the start and page length arguments to integers (zero when they cannot be converted), and returns an empty list at once when a non-empty document type is supplied that does not exist.",
+   "conditions": [
+    "The exposed receipt search or its combined caller enters the decorated lookup."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An invalid search field raises a data error identifying that field."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The wrapper reads the search field, start, page length and document type arguments by name, so a direct call that omits one of them fails with a key error before any query. The combined lookup passes all of them as empty."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "<module>",
+     "start": 1585,
+     "end": 1598,
+     "anchors": [
+      "validate_and_sanitize_search_inputs"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/search.py",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 29,
+     "anchors": [
+      "sanitize_searchfield"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/schema.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 9,
+     "anchors": [
+      "SPECIAL_CHAR_PATTERN"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 1166,
+     "end": 1192,
+     "anchors": [
+      "cint"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+     "symbol": "<module>",
+     "start": 313,
+     "end": 314,
+     "anchors": [
+      "validate_and_sanitize_search_inputs"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+     "symbol": "get_subcontracting_receipt_references",
+     "start": 315,
+     "end": 324,
+     "anchors": [
+      "get_subcontracting_receipt_references"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+     "symbol": "get_relevant_references",
+     "start": 297,
+     "end": 304,
+     "anchors": [
+      "searchfield"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-249",
+   "package": "I-TXN",
+   "title": "Translate reporting units",
+   "kind": "defaulting",
+   "applies_to": [
+    "e-Invoice",
+    "e-Waybill"
+   ],
+   "trigger": "called-by:GSTTransactionData",
+   "statement": "Use the first matching configured unit and trim the text before the first opening parenthesis. Otherwise uppercase the input and accept a known code, then try the first exact description match, falling back to OTH. An unmapped missing unit can fail at uppercase conversion. No whitespace trimming occurs on the dictionary input.",
+   "conditions": [
+    "An item unit or stock unit is presented."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `gst_uom_map` takes priority over the unit dictionary."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "GSTTransactionData.get_all_item_details",
+     "start": 314,
+     "end": 314,
+     "anchors": [
+      "get_gst_uom",
+      "stock_uom"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1025,
+     "end": 1037,
+     "anchors": [
+      "get_gst_uom",
+      "get_cached_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 153,
+     "end": 199,
+     "anchors": [
+      "UOM_MAP",
+      "BAGS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction_data.py",
+     "symbol": "TestTransactionData.test_get_all_item_details"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-109",
+   "package": "I-TXN",
+   "title": "Bound component discrepancies",
+   "kind": "validation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "validate",
+   "statement": "For each item and ordinary component compare its stored amount with the unrounded amount calculated from the final rate. Group absolute differences strictly greater than one by row and uppercase component. Equality passes. Use quantity for non-ad-valorem cess and taxable value divided by 100 for the other four components. Check the amounts after the residual assignment in I-TXN-107.",
+   "conditions": [
+    "Live item allocations have completed."
+   ],
+   "steps": [],
+   "formula": "Absolute difference = absolute value of (stored amount minus rate times the applicable multiplier).",
+   "settings": [],
+   "errors": [
+    "Any excess blocks saving with affected indices and components."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Two rows of the same component at different rates on one item sum their amounts while keeping only the last rate, so such an item can be refused.",
+    "The expected amount uses the unrounded product, so only a difference of more than one currency unit is reported. A document that bypasses GST validation is never checked."
+   ],
+   "porting_notes": [
+    "Preserve item order and the component-specific precision rules in I-TXN-103 and I-TXN-105."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.validate_item_gst_details",
+     "start": 1422,
+     "end": 1451,
+     "anchors": [
+      "validate_item_gst_details",
+      "invalid_rows"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "<module>",
+     "start": 74,
+     "end": 74,
+     "anchors": [
+      "ALLOWED_TAX_DIFFERENCE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "ItemGSTDetails.get_item_tax_amount",
+     "start": 1488,
+     "end": 1490,
+     "anchors": [
+      "taxable_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 23,
+     "anchors": [
+      "GST_TAX_TYPES"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_invalid_item_gst_details"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_rounding_gst_details_across_many_items"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-098",
+   "package": "I-TXN",
+   "title": "Require usable Actual item taxes",
+   "kind": "validation",
+   "applies_to": [
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice",
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice",
+    "POS Invoice"
+   ],
+   "trigger": "validate, before_update_after_submit",
+   "statement": "Skip other details. Each selected detail with a nonzero amount needs a nonzero rate to support item reporting. Use I-TXN-275 for document scope. Missing temporary rows require no check.",
+   "conditions": [
+    "A detailed document has temporary item tax details with a GST type and charge type Actual."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An amount without rate blocks validation and identifies the Actual tax row as unsuitable for reporting."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "validate_item_wise_tax_detail",
+     "start": 161,
+     "end": 180,
+     "anchors": [
+      "validate_item_wise_tax_detail",
+      "DOCTYPES_WITH_GST_DETAIL"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_invalid_charge_type_as_actual"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_invalid_item_wise_tax_details"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-141",
+   "package": "I-TXN",
+   "title": "Release linked inward supply",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "on_cancel",
+   "statement": "For GST Inward Supply records linked by that document type and name blank `match_status`, `link_name` and `link_doctype` and reset action to No Action. Other links remain intact.",
+   "conditions": [
+    "A Purchase Invoice is cancelled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "on_cancel",
+     "start": 113,
+     "end": 123,
+     "anchors": [
+      "on_cancel",
+      "set_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-020",
+   "package": "I-TXN",
+   "title": "Create missing default accounts",
+   "kind": "defaulting",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "called-by:create_company_fixtures",
+   "statement": "`create_default_company_account` looks for one group account of the requested parent name in the company and does nothing at all if none exists. Otherwise it inserts a non-group account of type Tax below it, ignoring permissions, mandatory fields, root company validation and duplicates. If a company field was named and that company default is still empty, it then writes the account's name to the field without changing the company modification time. A duplicate insert is not an error, so an account that already exists under the same record name is still linked to an empty default.",
+   "conditions": [
+    "A group account with the given parent name exists in this company."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The account type is Tax even for the two expense accounts.",
+    "A company default that is already filled is left unchanged, although the insert is still attempted.",
+    "The parent lookup applies no disabled filter and no explicit ordering."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/company.py",
+     "symbol": "create_default_company_account",
+     "start": 349,
+     "end": 382,
+     "anchors": [
+      "create_default_company_account",
+      "account_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-269",
+   "package": "I-TXN",
+   "title": "Reverse regional purchase ledger rows",
+   "kind": "posting",
+   "applies_to": [
+    "Purchase Invoice",
+    "Purchase Receipt",
+    "Bill of Entry"
+   ],
+   "trigger": "on_cancel",
+   "statement": "The regional adjustments are not rebuilt when a voucher is cancelled. Cancelling a Purchase Invoice, Purchase Receipt or Bill of Entry reverses the ledger rows already stored for that voucher, including the adjustment rows, by swapping debit and credit in company, account and transaction currency. Active rows of the voucher are read under a lock, the payment ledger effect is cancelled, and accounting period and freeze date restrictions are checked first. A receipt performs the reversal only if ledger rows exist for it.",
+   "conditions": [
+    "A purchase voucher with regional adjustments is cancelled."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "Former credit accounts",
+     "credit": "Former debit accounts",
+     "amount": "Existing GL row values in base, account and transaction currency.",
+     "reversal": "Mutable ledgers flag originals and reversals cancelled. Immutable ledgers preserve active rows and post active opposites dated at cancellation."
+    }
+   ],
+   "india_specific": true,
+   "edge_cases": [
+    "The asset values written under I-TXN-152 are not reverted by this reversal."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/ineligible_itc.py",
+     "symbol": "update_regional_gl_entries",
+     "start": 505,
+     "end": 512,
+     "anchors": [
+      "update_regional_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 1048,
+     "end": 1067,
+     "anchors": [
+      "make_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py",
+     "symbol": "<module>",
+     "start": 1114,
+     "end": 1131,
+     "anchors": [
+      "make_supplier_gl_entry",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "<module>",
+     "start": 422,
+     "end": 434,
+     "anchors": [
+      "on_cancel",
+      "check_purchase_order_on_hold_or_close"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "<module>",
+     "start": 463,
+     "end": 473,
+     "anchors": [
+      "get_gl_entries",
+      "inventory_account_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "<module>",
+     "start": 376,
+     "end": 378,
+     "anchors": [
+      "make_gl_entries",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "<module>",
+     "start": 1988,
+     "end": 1996,
+     "anchors": [
+      "make_gl_entries_on_cancel",
+      "from_repost"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py",
+     "symbol": "<module>",
+     "start": 82,
+     "end": 94,
+     "anchors": [
+      "on_submit",
+      "gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "<module>",
+     "start": 742,
+     "end": 775,
+     "anchors": [
+      "immutable_ledger_enabled",
+      "is_immutable_ledger_enabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "<module>",
+     "start": 804,
+     "end": 846,
+     "anchors": [
+      "immutable_ledger_enabled",
+      "gle_names"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_ineligible_itc.py",
+     "symbol": "TestIneligibleITC.test_purchase_returns_with_update_stock"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_ineligible_itc.py",
+     "symbol": "TestIneligibleITC.test_purchase_receipt_returns"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-168",
+   "package": "I-TXN",
+   "title": "Date and convert advance adjustments",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry",
+    "Payment Entry Reference"
+   ],
+   "trigger": "called-by:update_gl_for_advance_gst_reversal",
+   "statement": "Use the later payment or voucher posting date, taking the voucher value on equality. Attach `voucher_detail_no` and remarks identifying payment and reference. Use the source exchange rate for receipts or target otherwise, default one if false. Convert the rate under I-TXN-289 before the unit fallback. Resolve metadata precision as in I-TXN-103 without the component-specific final fallback.",
+   "conditions": [
+    "The reference produced a nonempty tax mapping."
+   ],
+   "steps": [],
+   "formula": "Party currency tax = round(sum of base shares divided by exchange rate, `allocated_amount` field precision for `party_account_currency`).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "_get_gl_for_advance_gst_reversal",
+     "start": 173,
+     "end": 205,
+     "anchors": [
+      "_get_gl_for_advance_gst_reversal",
+      "payment_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "<module>",
+     "start": 1960,
+     "end": 1961,
+     "anchors": [
+      "get_exchange_rate",
+      "source_exchange_rate"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/meta.py",
+     "symbol": "<module>",
+     "start": 940,
+     "end": 954,
+     "anchors": [
+      "get_field_precision"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestMultiCurrencyReconciliation.test_fx_excl_payment_via_reconcile_tool"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestMultiCurrencyReconciliation.test_fx_invoice_booked_at_a_different_rate"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestMultiCurrencyReconciliation.test_fx_invoice_at_a_higher_rate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-167",
+   "package": "I-TXN",
+   "title": "Balance the last fully allocated reference",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Entry",
+    "Payment Entry Reference"
+   ],
+   "trigger": "called-by:get_proportionate_taxes_for_reversal",
+   "statement": "For each head start with its original tax and subtract individually rounded proportional shares for every reference with a different row name. Include other reference types in that subtraction. Do not round the remainder again. Recompute each other row\u2019s converted amount as in I-TXN-166 for every head, including the reference field writes.",
+   "conditions": [
+    "No unallocated balance remains and this is the last indexed reference."
+   ],
+   "steps": [],
+   "formula": "Last share = original head tax minus sum of other shares at `base_tax_amount` precision.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "When the net base is zero the other shares vanish, leaving the original tax.",
+    "Only Sales Invoice and Journal Entry rows are ever processed, while the residual goes to the row whose index matches the last reference. If another reference type sits last, no processed row receives the residual and every share is rounded independently."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "balance_taxes",
+     "start": 340,
+     "end": 355,
+     "anchors": [
+      "balance_taxes",
+      "payment_entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "get_proportionate_taxes_for_reversal",
+     "start": 311,
+     "end": 314,
+     "anchors": [
+      "payment_entry",
+      "unallocated_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "get_proportionate_tax",
+     "start": 322,
+     "end": 327,
+     "anchors": [
+      "get_proportionate_tax",
+      "allocated_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "get_taxable_base_amount",
+     "start": 317,
+     "end": 319,
+     "anchors": [
+      "get_taxable_base_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "update_gl_for_advance_gst_reversal",
+     "start": 166,
+     "end": 170,
+     "anchors": [
+      "reference_doctype",
+      "_get_gl_for_advance_gst_reversal"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestAdvancePaymentEntry.test_payment_entry_allocation_with_rounding_off"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestAdvancePaymentEntry.test_single_invoice_reconciled_in_parts"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestMultiCurrencyReconciliation.test_fx_three_invoices_against_one_advance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-125",
+   "package": "I-TXN",
+   "title": "Classify marketplace liability",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice"
+   ],
+   "trigger": "onload, before_print",
+   "statement": "Return the section 9(5) payment category under reverse charge and the section 52 collection category otherwise. If a gate fails `ecommerce_supply_type` has no value.",
+   "conditions": [
+    "Sales Order, Delivery Note or Sales Invoice has `ecommerce_gstin` and `company_gstin` with GST validation active."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/virtual_fields.py",
+     "symbol": "resolve_ecommerce_supply_type",
+     "start": 32,
+     "end": 33,
+     "anchors": [
+      "resolve_ecommerce_supply_type",
+      "ecommerce_supply_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "get_ecommerce_supply_type",
+     "start": 2228,
+     "end": 2235,
+     "anchors": [
+      "get_ecommerce_supply_type",
+      "ecommerce_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 44,
+     "anchors": [
+      "SUPECOM_52",
+      "SUPECOM_9_5"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 142,
+     "end": 144,
+     "anchors": [
+      "india_compliance",
+      "gst_india"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_ecommerce_supply_type_virtual_field"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-119",
+   "package": "I-TXN",
+   "title": "Lock transport details after waybill",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Asset Movement",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "before_update_after_submit",
+   "statement": "Watch transporter, `gst_transporter_id`, `lr_no`, `lr_date`, `vehicle_no`, distance, `mode_of_transport` and `gst_vehicle_type`. When changed without a waybill validate the transporter identifier again. Otherwise unchanged fields need no action.",
+   "conditions": [
+    "Submitted status, active GST validation, a supported waybill type and an actual change to a supported transport field are required."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An existing waybill prevents ordinary edits and directs the user to portal-aware transporter or vehicle actions."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "validate_transporter_fields_after_submit",
+     "start": 2135,
+     "end": 2157,
+     "anchors": [
+      "validate_transporter_fields_after_submit",
+      "ignore_gst_validations"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 52,
+     "anchors": [
+      "TRANSPORTER_FIELDS",
+      "gst_transporter_id"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 88,
+     "end": 93,
+     "anchors": [
+      "has_changed",
+      "has_field"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2210,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 169,
+     "end": 173,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 189,
+     "end": 193,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 220,
+     "end": 229,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 250,
+     "end": 259,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 266,
+     "end": 272,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 293,
+     "end": 298,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 308,
+     "end": 315,
+     "anchors": [
+      "validate_transporter_fields_after_submit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_transporter_details_after_submit"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_subcontracting_transaction.py",
+     "symbol": "TestSubcontractingTransaction.test_transporter_details_after_submit"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-297",
+   "package": "I-TXN",
+   "title": "Rebase invoice schedules after gross advances",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "validate",
+   "statement": "A point-of-sale or opening invoice clears the payment terms template and returns from schedule processing. Otherwise use party account currency or resolve it from party and company. Take rounded totals falling back to grand totals separately in both currencies and deduct the corresponding write-offs. Deduct a nonzero gross advance in the party account currency and derive the opposite total.",
+   "conditions": [
+    "I-TXN-178 writes the gross advance after the ceiling check."
+   ],
+   "steps": [
+    "For an empty schedule prefer applicable automatic order terms under I-TXN-298, then the terms template, otherwise append a 100 percent row using the adjusted amounts and due date or the first available bill, posting or transaction date."
+   ],
+   "formula": "For company-currency receivables divide the remaining base amount by conversion rate and round at `grand_total` precision. Otherwise multiply the remaining invoice amount by conversion rate and round at `base_grand_total` precision.",
+   "settings": [
+    "Accounts Settings `automatically_fetch_payment_terms` defaults off."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "set_and_validate_advances_with_gst",
+     "start": 284,
+     "end": 286,
+     "anchors": [
+      "total_advance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "<module>",
+     "start": 3094,
+     "end": 3161,
+     "anchors": [
+      "set_payment_schedule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+     "symbol": "<module>",
+     "start": 217,
+     "end": 223,
+     "anchors": [
+      "automatically_fetch_payment_terms"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestAdvancePaymentEntry.test_payment_entry_allocation"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestAdvancePaymentEntry.test_payment_entry_allocation_with_inclusive_tax_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestPaymentReconciliationMatrix.test_multiple_advances_in_one_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_advance_payment_entry.py",
+     "symbol": "TestMultiCurrencyReconciliation.test_fx_excl_payment_via_advance_in_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-195",
+   "package": "I-TXN",
+   "title": "Coordinate portal cancellation",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "before_cancel",
+   "statement": "Reload onload data. For an IRN treat missing acknowledgement or an acknowledgement more than a day old as outside cancellation eligibility. When permitted and API access is active, defer joint cancellation if either automatic cancellation predicate succeeds. Reassess electronic status when GST checks are active. The final-invoice restriction defaults off. A disabled API or missing log can leave the acknowledgement absent even when an IRN exists.",
+   "conditions": [
+    "Sales always enter the routine. Purchases enter only with IRN or waybill."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `restrict_cancel_if_e_invoice_final` blocks cancellation outside the eligible window.",
+    "An active API check requires GST Settings `enable_api` and either `api_secret` or site `ic_api_secret`."
+   ],
+   "errors": [
+    "A protected noncancellable e-invoice requires a return instead of cancelling."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "before_cancel",
+     "start": 144,
+     "end": 145,
+     "anchors": [
+      "before_cancel",
+      "before_invoice_cancel"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "before_cancel",
+     "start": 97,
+     "end": 101,
+     "anchors": [
+      "before_cancel",
+      "before_invoice_cancel"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "<module>",
+     "start": 693,
+     "end": 714,
+     "anchors": [
+      "before_invoice_cancel",
+      "run_onload"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "<module>",
+     "start": 734,
+     "end": 747,
+     "anchors": [
+      "cancel_e_waybill_e_invoice",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "<module>",
+     "start": 754,
+     "end": 762,
+     "anchors": [
+      "acknowledged_on",
+      "get_onload"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 999,
+     "end": 1008,
+     "anchors": [
+      "is_api_enabled"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1016,
+     "end": 1017,
+     "anchors": [
+      "api_secret"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 653,
+     "end": 659,
+     "anchors": [
+      "restrict_cancel_if_e_invoice_final"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_cancel_e_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_auto_cancel_e_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_cancellation_when_e_invoice_not_cancellable"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-286",
+   "package": "I-TXN",
+   "title": "Apply upload address text limits",
+   "kind": "validation",
+   "applies_to": [
+    "e-Invoice",
+    "e-Waybill"
+   ],
+   "trigger": "called-by:GSTTransactionData",
+   "statement": "Apply I-TXN-257 with profile two for title and profile three for city and both address lines. Check lengths before and after filtering. Require three characters except for line one, which needs one. Truncate accepted city text to 50 characters and other accepted text to 100. Line two lacks error context and becomes null on minimum failure.",
+   "conditions": [
+    "Address completeness and postal checks succeeded. Only title, city and first line carry full error context."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "With full context missing or originally short text is refused with the minimum and record link.",
+    "With full context filtered text below minimum and non-ASCII original is refused with an ASCII requirement.",
+    "With full context other filtered text below minimum is refused with distinct removed characters."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "GSTTransactionData.get_address_details",
+     "start": 431,
+     "end": 462,
+     "anchors": [
+      "error_context"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "GSTTransactionData.sanitize_value",
+     "start": 529,
+     "end": 539,
+     "anchors": [
+      "sanitize_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "GSTTransactionData.sanitize_value",
+     "start": 563,
+     "end": 604,
+     "anchors": [
+      "_throw"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 33,
+     "anchors": [
+      "REGEX_MAP"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction_data.py",
+     "symbol": "TestTransactionData.test_check_missing_address_fields"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction_data.py",
+     "symbol": "TestTransactionData.test_get_address_details"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-160",
+   "package": "I-TXN",
+   "title": "Expose invoice reconciliation map",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "onload",
+   "statement": "Collect Purchase Invoice reference names and return visible invoice names mapped to reconciliation status under `reconciliation_status_dict`. With references but no purchases the helper returns null. Without references no load value is added. The permission-aware status query and name matching follow I-TXN-159.",
+   "conditions": [
+    "Payment references exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "onload",
+     "start": 65,
+     "end": 73,
+     "anchors": [
+      "invoice_list",
+      "reference_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "get_reconciliation_status_for_invoice_list",
+     "start": 48,
+     "end": 62,
+     "anchors": [
+      "get_reconciliation_status_for_invoice_list",
+      "invoice_list"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-319",
+   "package": "I-TXN",
+   "title": "Offer follow-up documents from a purchase",
+   "kind": "permission",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client:refresh",
+   "statement": "Offer Bill of Entry creation on a submitted invoice with `is_boe_applicable` and pending quantity. Offer ISD Distribution Invoices on a submitted invoice with `is_isd_applicable` when the ineligibility reason is not the place of supply restriction, `isd_credit_distributed_percent` is below 100 and the user can create that document.",
+   "conditions": [
+    "The purchase form is refreshed after submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/purchase_invoice.js",
+     "symbol": "<module>",
+     "start": 71,
+     "end": 98,
+     "anchors": [
+      "has_pending_boe_qty",
+      "isd_credit_distributed_percent",
+      "can_create"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "onload",
+     "start": 41,
+     "end": 46,
+     "anchors": [
+      "is_boe_applicable",
+      "has_pending_boe_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-053",
+   "package": "I-TXN",
+   "title": "Handle missing mandatory values",
+   "kind": "validation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:validate_transaction, validate_company_address_field, get_ineligibility_reason, CustomEwaybillController.validate_gst_details",
+   "statement": "Check truthiness in order. The first missing value returns false when `ignore_mandatory` is active or the caller disabled throwing. All present falls through without an explicit success value.",
+   "conditions": [
+    "A caller supplies one field or an ordered collection."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Otherwise the first absent value raises a mandatory error with its translated label and the caller\u2019s message or a GST requirement."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "validate_mandatory_fields",
+     "start": 205,
+     "end": 226,
+     "anchors": [
+      "validate_mandatory_fields",
+      "error_message"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_validate_mandatory_company_address"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestTransaction.test_validate_mandatory_gst_category"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-151",
+   "package": "I-TXN",
+   "title": "Resolve the capitalization destination",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Invoice",
+    "Purchase Receipt",
+    "Bill of Entry"
+   ],
+   "trigger": "called-by:update_regional_gl_entries",
+   "statement": "Fixed assets take the company and category fixed asset account or capital work in progress account when that category enables it. Replace the item expense account and call the asset updater. Otherwise marked stock with a warehouse mapping takes its account and all other rows use the item expense account. Read the category work-in-progress flag as an integer. Take one matching Asset Category Account for that parent category and company and fall back to the same field on Company. For warehouse resolution use I-TXN-295.",
+   "conditions": [
+    "The handler needs an item destination.",
+    "Regional processing requires an eligible voucher and restricted items as described in I-TXN-144 and I-TXN-145."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If no asset account resolves without a category, request the account in Company.",
+    "If a category exists but the account remains absent, request setup in that category or Company."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The asset valuation update and the replacement of the row expense account happen only when this lookup runs, that is only when a destination debit or a stock adjustment is actually needed.",
+    "No asset record is consulted for the account; only the asset category of the row and the company."
+   ],
+   "porting_notes": [
+    "Load the company warehouse map lazily and reuse it."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/ineligible_itc.py",
+     "symbol": "IneligibleITC.get_item_expense_account",
+     "start": 281,
+     "end": 293,
+     "anchors": [
+      "get_item_expense_account",
+      "is_fixed_asset"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/ineligible_itc.py",
+     "symbol": "_get_asset_account",
+     "start": 519,
+     "end": 524,
+     "anchors": [
+      "_get_asset_account",
+      "asset_category"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/ineligible_itc.py",
+     "symbol": "IneligibleITC.warehouse_account_map",
+     "start": 33,
+     "end": 36,
+     "anchors": [
+      "warehouse_account_map",
+      "get_warehouse_account_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "<module>",
+     "start": 1587,
+     "end": 1588,
+     "anchors": [
+      "is_cwip_accounting_enabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "<module>",
+     "start": 1486,
+     "end": 1509,
+     "anchors": [
+      "get_asset_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_category/asset_category.py",
+     "symbol": "<module>",
+     "start": 204,
+     "end": 225,
+     "anchors": [
+      "get_asset_category_account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_ineligible_itc.py",
+     "symbol": "TestIneligibleITC.test_purchase_invoice_with_update_stock"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_ineligible_itc.py",
+     "symbol": "TestIneligibleITC.test_purchase_receipt_and_then_purchase_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-247",
+   "package": "I-TXN",
+   "title": "Group repeated item codes",
+   "kind": "calculation",
+   "applies_to": [
+    "e-Invoice",
+    "e-Waybill"
+   ],
+   "trigger": "called-by:GSTTransactionData",
+   "statement": "Group by `item_code` in first-seen order including blank keys, retaining the first row\u2019s other attributes. Renumber groups from one and accumulate quantities, individually rounded line values and each unrounded ordinary component amount.",
+   "conditions": [
+    "Grouping is requested and classification and unit checks pass."
+   ],
+   "steps": [],
+   "formula": "Group `taxable_value` = sum of rounded member taxable values. Group quantity and component amounts are simple signed sums.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Only unit and HSN uniqueness are enforced. Rows of one item that differ in tax rate, GST treatment, name or batch are merged silently and the first row supplies those values."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "GSTTransactionData.group_same_items",
+     "start": 324,
+     "end": 353,
+     "anchors": [
+      "group_same_items",
+      "validate_unique_hsn_and_uom"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "validate_unique_hsn_and_uom",
+     "start": 631,
+     "end": 636,
+     "anchors": [
+      "item_wise_uom",
+      "item_wise_hsn"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction_data.py",
+     "symbol": "TestTransactionData.test_grouped_items_total_matches_transaction_total"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-282",
+   "package": "I-TXN",
+   "title": "Distinguish structured receipt filters from text",
+   "kind": "integration",
+   "applies_to": [
+    "Subcontracting Receipt",
+    "Stock Entry"
+   ],
+   "trigger": "api:india_compliance.gst_india.overrides.subcontracting_transaction.get_subcontracting_receipt_references",
+   "statement": "Wrap the supplied receipt filters directly as a mapping. Only the combined reference method parses JSON text before passing filters on to both searches. The direct receipt method performs no JSON decoding and requires input suitable for mapping construction.",
+   "conditions": [
+    "The receipt search passes its input wrapper."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An unsuitable mapping input can fail during construction before receipt filtering."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+     "symbol": "get_subcontracting_receipt_references",
+     "start": 315,
+     "end": 324,
+     "anchors": [
+      "get_subcontracting_receipt_references"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+     "symbol": "<module>",
+     "start": 291,
+     "end": 291,
+     "anchors": [
+      "whitelist"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+     "symbol": "get_relevant_references",
+     "start": 292,
+     "end": 305,
+     "anchors": [
+      "parse_json"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-011",
+   "package": "I-TXN",
+   "title": "Check Indian postal prefixes",
+   "kind": "validation",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "validate",
+   "statement": "Require six digits starting with a nonzero digit. Where the state has a range mapping, the integer first three digits must fall in at least one inclusive interval. Unmapped states bypass only the interval check. The prefix refusal omits the address link for unsaved addresses. Uploads use the narrower check in I-TXN-285.",
+   "conditions": [
+    "After the state check, the address is Indian and has a postal code."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Bad format stops validation with the length and leading digit rule.",
+    "An out-of-range prefix is refused with the state and a reference to the master codes."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "Use the chapter\u2019s state table for the exact inclusive intervals."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/address.py",
+     "symbol": "validate",
+     "start": 52,
+     "end": 58,
+     "anchors": [
+      "validate_gstin",
+      "set_gst_category"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 465,
+     "end": 510,
+     "anchors": [
+      "validate_pincode",
+      "PINCODE_FORMAT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1479,
+     "end": 1479,
+     "anchors": [
+      "PINCODE_FORMAT",
+      "compile"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 202,
+     "end": 239,
+     "anchors": [
+      "STATE_PINCODE_MAPPING"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/address.py",
+     "symbol": "validate_state",
+     "start": 78,
+     "end": 81,
+     "anchors": [
+      "gst_state"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestUtils.test_validate_pincode"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-112",
+   "package": "I-TXN",
+   "title": "Protect filed sales periods",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Payment Entry"
+   ],
+   "trigger": "Sales Invoice on_submit, before_cancel, before_update_after_submit; Payment Entry on_submit, before_cancel",
+   "statement": "This guard uses the posting date (`posting_date`) and the date up to which GSTR-1 is filed for the company GSTIN. When restriction is enabled, an action on a document dated on or before that date is refused unless the current user is Administrator or holds the configured role; with no filed-up-to date nothing is refused. When the action is allowed, the period's GSTR-1 data is marked as stale, and with restriction enabled a comment is also added to the return log if the date is on or before the filed-up-to date (I-TXN-265). With restriction disabled (the default) only the stale marking happens. It runs when a Sales Invoice is submitted or cancelled, when its shipping bill fields, party address or place of supply change after submit, and when a customer Payment Entry with a nonzero typed tax row is submitted or a Payment Entry with such a row is cancelled.",
+   "conditions": [
+    "The caller passes the action name, which defaults to submit.",
+    "On Sales Invoice GST validation is not bypassed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `restrict_changes_after_gstr_1` activates blocking and `role_allowed_to_modify` grants an exception."
+   ],
+   "errors": [
+    "A restricted action stops with action, document type and formatted filed-through date."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "When no filed-up-to date exists, the final comment comparison converts the empty value into a date, which the framework turns into today, so a comment can be written for a period never filed."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "validate_backdated_transaction",
+     "start": 679,
+     "end": 686,
+     "anchors": [
+      "validate_backdated_transaction",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.py",
+     "symbol": "<module>",
+     "start": 640,
+     "end": 674,
+     "anchors": [
+      "restrict_gstr_1_transaction_for",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 570,
+     "end": 577,
+     "anchors": [
+      "restrict_changes_after_gstr_1"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "on_submit",
+     "start": 117,
+     "end": 120,
+     "anchors": [
+      "validate_backdated_transaction"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "before_cancel",
+     "start": 147,
+     "end": 150,
+     "anchors": [
+      "validate_backdated_transaction"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "validate_shipping_fields_after_submit",
+     "start": 189,
+     "end": 195,
+     "anchors": [
+      "validate_backdated_transaction"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "sync_address_dependent_fields_after_submit",
+     "start": 2192,
+     "end": 2193,
+     "anchors": [
+      "validate_backdated_transaction"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "on_submit",
+     "start": 93,
+     "end": 94,
+     "anchors": [
+      "validate_backdated_transaction"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/payment_entry.py",
+     "symbol": "validate_backdated_transaction",
+     "start": 105,
+     "end": 115,
+     "anchors": [
+      "validate_backdated_transaction"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 119,
+     "end": 128,
+     "anchors": [
+      "getdate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestSpecificTransactions.test_backdated_transaction"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestSpecificTransactions.test_backdated_transaction_with_comment"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestSpecificTransactions.test_post_submit_edit_flags_gstr1_for_refresh"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestSpecificTransactions.test_block_post_submit_edit_after_gstr1_filed"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction.py",
+     "symbol": "TestSpecificTransactions.test_restriction_precedes_tax_change_validation_after_gstr1_filed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-299",
+   "package": "I-TXN",
+   "title": "Validate and clean up cancelled waybills",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:auto_cancel_e_invoice_e_waybill",
+   "statement": "Before sending the request require the waybill and check the load timestamp plus one day against now. Unlike automatic candidate selection this strict check converts a missing timestamp to now. Update or create the log by number ignoring permissions, merge cancellation data into load information and defer cleanup under I-TXN-196.",
+   "conditions": [
+    "Joint or standalone cancellation reaches the waybill request. Cleanup requires a cancelled log."
+   ],
+   "steps": [
+    "Force-delete every File attached by document type and name whose filename begins with the waybill PDF stem and ends with the PDF extension, ignoring permissions. The stem uses e-Waybill followed by an underscore and the log number.",
+    "Refresh document information. Outside a pending response publish a realtime PDF deletion update for that document."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An absent waybill blocks cancellation for lack of a number.",
+    "A timestamp more than one day old blocks cancellation as outside the allowed window."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "before_cancel",
+     "start": 144,
+     "end": 145,
+     "anchors": [
+      "before_cancel"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "before_cancel",
+     "start": 97,
+     "end": 101,
+     "anchors": [
+      "before_cancel"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 1302,
+     "end": 1310,
+     "anchors": [
+      "get_data_for_cancellation"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 1480,
+     "end": 1482,
+     "anchors": [
+      "validate_if_e_waybill_is_set"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 1535,
+     "end": 1544,
+     "anchors": [
+      "validate_if_ewaybill_can_be_cancelled"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 151,
+     "end": 166,
+     "anchors": [
+      "get_datetime"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 1027,
+     "end": 1063,
+     "anchors": [
+      "log_and_process_e_waybill"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 924,
+     "end": 959,
+     "anchors": [
+      "delete_file"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_waybill.py",
+     "symbol": "TestEWaybill.test_cancel_e_waybill"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-252",
+   "package": "I-TXN",
+   "title": "Validate combined upload rate",
+   "kind": "validation",
+   "applies_to": [
+    "e-Invoice",
+    "e-Waybill"
+   ],
+   "trigger": "called-by:GSTTransactionData",
+   "statement": "Accept only 0.000, 0.100, 0.250, 1.000, 1.500, 3.000, 5.000, 6.000, 7.500, 12.000, 18.000, 28.000 or 40.000 percent. Membership is exact.",
+   "conditions": [
+    "An item\u2019s combined GST percentage has been computed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Other rates block upload with row, item, percentage and a reference to the electronic invoice masters."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/transaction_data.py",
+     "symbol": "validate_gst_tax_rate",
+     "start": 639,
+     "end": 653,
+     "anchors": [
+      "validate_gst_tax_rate",
+      "tax_rate"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1431,
+     "end": 1445,
+     "anchors": [
+      "GST_TAX_RATES"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/test_transaction_data.py",
+     "symbol": "TestTransactionData.test_get_all_item_details"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-TXN-264",
+   "package": "I-TXN",
+   "title": "Select automatic cancellation candidates",
+   "kind": "automation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "before_cancel",
+   "statement": "An IRN needs enabled automatic invoice cancellation and an acknowledgement no more than one day old. A waybill needs enabled automatic waybill cancellation and a creation time no more than one day old. Include the boundary and reject missing times. Either candidate schedules joint handling. Each individual cancellation rechecks eligibility and uses the configured reason and blank remark. Both automatic cancellation switches default off and both reasons default to Data Entry Mistake. The window tests only the upper time limit, so a future timestamp also qualifies.",
+   "conditions": [
+    "The API is available during electronic cancellation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `enable_e_invoice`, `auto_cancel_e_invoice` and `reason_for_e_invoice_cancellation` govern invoices. `enable_e_waybill`, `auto_cancel_e_waybill` and `reason_for_e_waybill_cancellation` govern waybills.",
+    "An active API check requires GST Settings `enable_api` and either `api_secret` or site `ic_api_secret`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/sales_invoice.py",
+     "symbol": "before_cancel",
+     "start": 145,
+     "end": 145,
+     "anchors": [
+      "before_invoice_cancel"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/purchase_invoice.py",
+     "symbol": "before_cancel",
+     "start": 97,
+     "end": 101,
+     "anchors": [
+      "before_cancel",
+      "before_invoice_cancel"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "<module>",
+     "start": 734,
+     "end": 747,
+     "anchors": [
+      "cancel_e_waybill_e_invoice",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_invoice.py",
+     "symbol": "<module>",
+     "start": 1271,
+     "end": 1297,
+     "anchors": [
+      "can_auto_cancel_e_invoice",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "<module>",
+     "start": 1993,
+     "end": 2020,
+     "anchors": [
+      "can_auto_cancel_e_waybill",
+      "gst_settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 999,
+     "end": 1008,
+     "anchors": [
+      "is_api_enabled"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1016,
+     "end": 1017,
+     "anchors": [
+      "api_secret"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 600,
+     "end": 634,
+     "anchors": [
+      "auto_cancel_e_waybill"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_e_invoice.py",
+     "symbol": "TestEInvoice.test_auto_cancel_e_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+   "symbol": "_set_return_raw_material_additional_value",
+   "start": 485,
+   "end": 515,
+   "rule_ids": [
+    "I-TXN-224"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/overrides/ineligible_itc.py",
+   "symbol": "BillOfEntry.update_landed_cost_voucher",
+   "start": 458,
+   "end": 484,
+   "rule_ids": [
+    "I-TXN-145",
+    "I-TXN-146",
+    "I-TXN-156",
+    "I-TXN-158"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/overrides/subcontracting_transaction.py",
+   "symbol": "get_mapped_address",
+   "start": 109,
+   "end": 157,
+   "rule_ids": [
+    "I-TXN-215"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/overrides/ineligible_itc.py",
+   "symbol": "IneligibleITC.reverse_stock_adjustment_entry",
+   "start": 205,
+   "end": 279,
+   "rule_ids": [
+    "I-TXN-155"
+   ]
+  }
+ ]
+}

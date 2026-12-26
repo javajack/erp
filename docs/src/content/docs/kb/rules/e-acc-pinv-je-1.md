@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PINV-JE: rules 001 to 122"
+title: "E-ACC-PINV-JE: rules 001 to 133"
 description: "Rule catalogue for Purchase invoice, journal entry, revaluation and related, part 1 of 7."
 sidebar:
   hidden: true
@@ -550,102 +550,6 @@ Each surviving fragment keeps its original rate and the transfer share type. Ini
 
 ---
 
-<a id="e-acc-pinv-je-023"></a>
-
-### E-ACC-PINV-JE-023 · Share journal draft
-
-`integration` · trigger `api:erpnext.accounts.doctype.share_transfer.share_transfer.make_jv_entry` · applies to Share Transfer · confidence high
-
-Return an unsaved ordinary journal for the supplied company dated today. Use the input amount in account currency on both rows, debiting the account with the debit applicant and crediting `payment_account` with the credit applicant, including each applicant type.
-
-**Conditions**
-
-- Use the input amount in account currency on both rows, debiting the account with the debit applicant and crediting `payment_account` with the credit applicant, including each applicant type.
-
-**Steps**
-
-1. Return an unsaved ordinary journal for the supplied company dated today.
-2. Use the input amount in account currency on both rows, debiting the account with the debit applicant and crediting `payment_account` with the credit applicant, including each applicant type.
-
-**Porting notes**
-
-- The framework exposes this method to remote callers. Apply the documented permission checks on the server.
-
-**Ledger effects**
-
-| Ledger | Debit | Credit | Amount | On reversal |
-|---|---|---|---|---|
-| general | Supplied account | Payment account | Supplied account-currency amount | Proposed journal only. No posting occurs during preparation. |
-
-**Evidence** [share_transfer.py L348–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L348-L382) `make_jv_entry`
-
----
-
-<a id="e-acc-pinv-je-024"></a>
-
-### E-ACC-PINV-JE-024 · Share inputs
-
-`defaulting` · trigger `client` · applies to Share Transfer · confidence high
-
-Refresh excludes company holders from both endpoints. Require an asset account except for Transfer. With a company selected restrict accounts to company currency leaf accounts with Equity or Liability roots for financing and Asset for assets. Changing rate or count multiplies them when the other is defined and non-null.
-
-**Conditions**
-
-- Require an asset account except for Transfer.
-- With a company selected restrict accounts to company currency leaf accounts with Equity or Liability roots for financing and Asset for assets.
-- Changing rate or count multiplies them when the other is defined and non-null.
-
-**Steps**
-
-1. Refresh excludes company holders from both endpoints.
-2. Require an asset account except for Transfer.
-3. With a company selected restrict accounts to company currency leaf accounts with Equity or Liability roots for financing and Asset for assets.
-4. Changing rate or count multiplies them when the other is defined and non-null.
-
-**Formula**
-
-amount = `no_of_shares` × rate
-
-**Evidence** [share_transfer.js L6–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L6-L64) `<module>`; [share_transfer.js L67–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L67-L70) `<module>`
-
----
-
-<a id="e-acc-pinv-je-025"></a>
-
-### E-ACC-PINV-JE-025 · Journal direction
-
-`integration` · trigger `client` · applies to Share Transfer · confidence high
-
-Offer journal creation only on submitted transfers with both accounts. Transfer debits sender and credits recipient on the financing account. Issue debits the asset without party and credits recipient financing. Otherwise debit sender financing and credit the asset without party. Use shareholder parties, send company and amount and open the returned draft.
-
-**Conditions**
-
-- Offer journal creation only on submitted transfers with both accounts.
-- Issue debits the asset without party and credits recipient financing.
-- Otherwise debit sender financing and credit the asset without party.
-
-**Steps**
-
-1. Offer journal creation only on submitted transfers with both accounts.
-2. Transfer debits sender and credits recipient on the financing account.
-3. Issue debits the asset without party and credits recipient financing.
-4. Otherwise debit sender financing and credit the asset without party.
-5. Use shareholder parties, send company and amount and open the returned draft.
-
-**Edge cases**
-
-- The button needs `asset_account` to be filled, while the form definition hides `asset_account` when `transfer_type` is Transfer, so a Transfer normally offers the button only if a value was already stored.
-
-**Ledger effects**
-
-| Ledger | Debit | Credit | Amount | On reversal |
-|---|---|---|---|---|
-| general | Asset or sender financing | Recipient financing or asset | Transfer amount | Proposed journal only. No posting occurs during preparation. |
-
-**Evidence** [share_transfer.js L17–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L17-L21) `<module>`; [share_transfer.js L72–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L72-L119) `<module>`; [share_transfer.json L83–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L83-L89) `<module>`
-
----
-
 <a id="e-acc-pinv-je-026"></a>
 
 ### E-ACC-PINV-JE-026 · Holder presentation
@@ -1123,46 +1027,6 @@ Create a single-item Sales Invoice for Sales or Purchase Invoice otherwise. Set 
 **Evidence** [opening_invoice_creation_tool.py L270–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L270-L297) `OpeningInvoiceCreationTool.get_invoice_dict`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `get_accounting_dimensions`
 
 **Tests cited** `TestOpeningInvoiceCreationTool.test_opening_sales_invoice_creation`, `TestOpeningInvoiceCreationTool.test_opening_purchase_invoice_creation`, `TestOpeningInvoiceCreationTool.test_opening_invoice_with_accounting_dimension`
-
----
-
-<a id="e-acc-pinv-je-044"></a>
-
-### E-ACC-PINV-JE-044 · Import dispatch
-
-`automation` · trigger `api:erpnext.accounts.doctype.opening_invoice_creation_tool.opening_invoice_creation_tool.OpeningInvoiceCreationTool.make_invoices` · applies to Opening Invoice Creation Tool · confidence high
-
-POST builds all invoices. Below 50 return immediate import results. Otherwise check scheduler and enqueue only if the tool-name job is absent, using default queue, timeout 6000 and `opening_invoice_creation` event. Run the queued call immediately in developer mode or tests. The large branch returns no list.
-
-**Conditions**
-
-- Otherwise check scheduler and enqueue only if the tool-name job is absent, using default queue, timeout 6000 and `opening_invoice_creation` event.
-
-**Steps**
-
-1. POST builds all invoices.
-2. Below 50 return immediate import results.
-3. Otherwise check scheduler and enqueue only if the tool-name job is absent, using default queue, timeout 6000 and `opening_invoice_creation` event.
-4. Run the queued call immediately in developer mode or tests.
-5. The large branch returns no list.
-
-**Settings**
-
-- `developer_mode` forces immediate job execution.
-
-**Refused when**
-
-- An inactive scheduler outside tests prevents large imports and reports unavailable scheduling.
-
-**Edge cases**
-
-- The boundary batch of 50 uses the scheduler path. It does not return successful names to the caller.
-
-**Porting notes**
-
-- The enqueue check and enqueue are separate. Party resolution has already run when an existing job suppresses import.
-
-**Evidence** [opening_invoice_creation_tool.py L299–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L299-L323) `OpeningInvoiceCreationTool.make_invoices`
 
 ---
 
@@ -1843,33 +1707,6 @@ Resolve the company's cached unrealized gain or loss account for journal constru
 
 ---
 
-<a id="e-acc-pinv-je-067"></a>
-
-### E-ACC-PINV-JE-067 · Create valuation journals
-
-`permission` · trigger `api:erpnext.accounts.doctype.exchange_rate_revaluation.exchange_rate_revaluation.ExchangeRateRevaluation.make_jv_entries` · applies to Exchange Rate Revaluation · confidence high
-
-Require journal write permission. Attempt the zero-balance journal first and regular journal second. Display links only for created journals and return both names with nulls for skips.
-
-**Conditions**
-
-- Require journal write permission.
-- Display links only for created journals and return both names with nulls for skips.
-
-**Refused when**
-
-- Without journal write access creation is denied.
-
-**Porting notes**
-
-- The framework exposes this method to remote callers. Apply the documented permission checks on the server.
-
-**Evidence** [exchange_rate_revaluation.py L368–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L368-L384) `ExchangeRateRevaluation.make_jv_entries`
-
-**Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`, `TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance`, `TestExchangeRateRevaluation.test_03_accounts_only_with_account_currency_balance`
-
----
-
 <a id="e-acc-pinv-je-068"></a>
 
 ### E-ACC-PINV-JE-068 · Residual draft
@@ -2045,45 +1882,6 @@ Convert rows to company currency and total them. Replace unbooked gain with the 
 **Evidence** [exchange_rate_revaluation.py L571–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L571-L595) `ExchangeRateRevaluation.make_jv_for_revaluation`; [exchange_rate_revaluation.py L577–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L577-L581) `ExchangeRateRevaluation.make_jv_for_revaluation`
 
 **Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`
-
----
-
-<a id="e-acc-pinv-je-073"></a>
-
-### E-ACC-PINV-JE-073 · Reverse valuation
-
-`automation` · trigger `api:erpnext.accounts.doctype.exchange_rate_revaluation.exchange_rate_revaluation.ExchangeRateRevaluation.make_reverse_journal` · applies to Exchange Rate Revaluation · confidence high
-
-Require journal write access. Select distinct parents with submitted revaluation references and null `reversal_of`. If none exist do nothing. Check for draft reversals of any selected journal before creating any. Otherwise generate each reverse journal, date today, save and announce its link. The server checks drafts here. A submitted reversal can still block the subsequent journal mapper under [E-ACC-PINV-JE-172](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-172).
-
-**Conditions**
-
-- Require journal write access.
-- Select distinct parents with submitted revaluation references and null `reversal_of`.
-- If none exist do nothing.
-- Check for draft reversals of any selected journal before creating any.
-- Otherwise generate each reverse journal, date today, save and announce its link.
-
-**Steps**
-
-1. Require journal write access.
-2. Select distinct parents with submitted revaluation references and null `reversal_of`.
-3. If none exist do nothing.
-4. Check for draft reversals of any selected journal before creating any.
-5. Otherwise generate each reverse journal, date today, save and announce its link.
-
-**Refused when**
-
-- Write denial prevents reversal.
-- Existing draft reversals block the batch and are linked for reuse.
-
-**Porting notes**
-
-- The duplicate-draft check precedes the save loop. Concurrent requests can pass it together.
-
-**Evidence** [exchange_rate_revaluation.py L597–639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L597-L639) `ExchangeRateRevaluation.make_reverse_journal`
-
-**Tests cited** `TestExchangeRateRevaluation.test_05_revaluation_journal_reversal`
 
 ---
 
@@ -2347,7 +2145,7 @@ On submission and on cancellation the code reads, for every invoice row, the sal
 
 **Edge cases**
 
-- The account-currency amount of the credit row is the base amount when the invoice receivable is in company currency, otherwise the raw outstanding. Currency restrictions and the conversion of an outstanding that is already in company currency are described in [E-ACC-PINV-JE-773](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-773).
+- The account-currency amount of the credit row is the base amount when the invoice receivable is in company currency, otherwise the raw outstanding. Currency restrictions and the conversion of an outstanding that is already in company currency are described in [E-ACC-PINV-JE-773](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-773).
 - When every row has zero outstanding, an empty list is passed to the ledger.
 
 **Formula**
@@ -2494,32 +2292,6 @@ The close-loan journal moves unpaid invoices only when `loan_end_date` is strict
 **Tests cited** `TestInvoiceDiscounting.test_on_close_after_loan_period`, `TestInvoiceDiscounting.test_on_close_after_loan_period_after_inv_payment`, `TestInvoiceDiscounting.test_on_close_before_loan_period`
 
 **Audit** round 1: faithful
-
----
-
-<a id="e-acc-pinv-je-088"></a>
-
-### E-ACC-PINV-JE-088 · Eligible invoices
-
-`permission` · trigger `api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.get_invoices` · applies to Invoice Discounting · confidence high
-
-Parse filters and enforce company and discounting access. Return permission-filtered submitted sales invoices of that company with positive outstanding and no submitted discount row. Apply truthy customer, inclusive posting bounds and inclusive base grand total limits. Return identifier, customer, date, outstanding and debit account. Neither ordering nor a result limit is specified here. A zero amount bound adds no filter.
-
-**Conditions**
-
-- Return permission-filtered submitted sales invoices of that company with positive outstanding and no submitted discount row.
-
-**Refused when**
-
-- Missing company requires selection.
-- Company access denial prevents selection.
-- Discounting access denial prevents selection.
-
-**Porting notes**
-
-- The framework exposes this method to remote callers. Apply the documented permission checks on the server.
-
-**Evidence** [invoice_discounting.py L317–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L317-L354) `get_invoices`
 
 ---
 
@@ -2799,33 +2571,6 @@ With more than 100 account rows and metadata `queue_in_background` disabled, que
 
 ---
 
-<a id="e-acc-pinv-je-100"></a>
-
-### E-ACC-PINV-JE-100 · Balanced journal
-
-`validation` · trigger `before_submit` · applies to Journal Entry · confidence high
-
-Outside import require zero difference before submission. Multicurrency Exchange Gain Or Loss bypasses this check even outside import.
-
-**Conditions**
-
-- Outside import require zero difference before submission.
-- Multicurrency Exchange Gain Or Loss bypasses this check even outside import.
-
-**Refused when**
-
-- A nonzero difference on a checked journal reports the imbalance and requires equal totals.
-
-**Edge cases**
-
-- The balance gate is skipped during import and for a multicurrency Exchange Gain Or Loss voucher.
-
-**Evidence** [journal_entry.py L212–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L212-L215) `JournalEntry.before_submit`; [journal_entry.py L981–988](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L981-L988) `JournalEntry.validate_total_debit_and_credit`
-
-**Tests cited** `TestJournalEntry.test_totals_are_rounded_to_precision`
-
----
-
 <a id="e-acc-pinv-je-101"></a>
 
 ### E-ACC-PINV-JE-101 · Submission sequence
@@ -2939,7 +2684,7 @@ After a submitted journal is updated, nothing happens when the caller set the fl
 
 `state` · trigger `on_cancel` · applies to Journal Entry · confidence high
 
-Run parent cancellation then exclude general, stock, payment, advance and withholding ledger records, both repost families and their items and unreconciliation documents and entries from linked checks. Append preexisting exclusions when the tuple differs. Reverse posting and withholding, unlink advances, assets, reciprocal journals and adjustments. Update discounting, cancel payment requests and synchronize schedules. The withholding part of cancellation visits every row of `tax_withholding_entries`: for a row whose status is Settled or Duplicate it first releases the matching references held by other submitted entries, and then it recomputes the row status. The shared parent cancellation is described in [E-ACC-PINV-JE-769](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-769).
+Run parent cancellation then exclude general, stock, payment, advance and withholding ledger records, both repost families and their items and unreconciliation documents and entries from linked checks. Append preexisting exclusions when the tuple differs. Reverse posting and withholding, unlink advances, assets, reciprocal journals and adjustments. Update discounting, cancel payment requests and synchronize schedules. The withholding part of cancellation visits every row of `tax_withholding_entries`: for a row whose status is Settled or Duplicate it first releases the matching references held by other submitted entries, and then it recomputes the row status. The shared parent cancellation is described in [E-ACC-PINV-JE-769](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-769).
 
 **Steps**
 
@@ -3318,22 +3063,207 @@ An ordinary Journal Entry with a named Asset reference checks the asset's scrap 
 
 ---
 
-<a id="e-acc-pinv-je-122"></a>
+<a id="e-acc-pinv-je-123"></a>
 
-### E-ACC-PINV-JE-122 · Adjustment dependency
+### E-ACC-PINV-JE-123 · Clear adjustment links
 
-`validation` · trigger `before_cancel` · applies to Journal Entry · confidence high
+`state` · trigger `on_cancel` · applies to Journal Entry · confidence high
 
-Unless `via_asset_value_adjustment` is set, look for a submitted asset value adjustment referencing this journal. No match permits normal cancellation.
+Set the journal reference to null on all asset value adjustments pointing to this entry regardless of their status. Because cancellation is refused while a submitted adjustment is linked, this normally reaches only draft or cancelled adjustments, unless the caller set the flag that skips that refusal.
+
+**Evidence** [journal_entry.py L629–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L629-L635) `JournalEntry.unlink_asset_adjustment_entry`; [journal_entry.py L616–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L616-L617) `JournalEntry.has_asset_adjustment_entry`
+
+---
+
+<a id="e-acc-pinv-je-124"></a>
+
+### E-ACC-PINV-JE-124 · Recognized parties
+
+`validation` · trigger `validate` · applies to Journal Entry · confidence high
+
+Every supplied party type must exist in the Party Type registry even on accounts without a trade classification.
 
 **Conditions**
 
-- Unless `via_asset_value_adjustment` is set, look for a submitted asset value adjustment referencing this journal.
+- Every supplied party type must exist in the Party Type registry even on accounts without a trade classification.
 
 **Refused when**
 
-- A matching adjustment must be cancelled first and is identified by link.
+- An unknown type identifies the invalid row and classification.
 
-**Evidence** [journal_entry.py L203–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L203-L204) `JournalEntry.before_cancel`; [journal_entry.py L615–627](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L615-L627) `JournalEntry.has_asset_adjustment_entry`
+**Evidence** [journal_entry.py L637–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L637-L641) `JournalEntry.validate_party`
+
+**Tests cited** `TestJournalEntry.test_unregistered_party_type_on_untyped_account_is_rejected`, `TestJournalEntry.test_registered_party_type_on_untyped_account_is_accepted`
+
+---
+
+<a id="e-acc-pinv-je-125"></a>
+
+### E-ACC-PINV-JE-125 · Trade parties
+
+`validation` · trigger `validate` · applies to Journal Entry · confidence high
+
+Receivable and Payable rows require both party fields unless `party_not_required` is set. Even with that exemption, a supplied type must match account classification except Employee, which may use either.
+
+**Conditions**
+
+- Receivable and Payable rows require both party fields unless `party_not_required` is set.
+- Even with that exemption, a supplied type must match account classification except Employee, which may use either.
+
+**Refused when**
+
+- Missing party details require both type and identity.
+- A nonemployee type mismatch requires compatible account classifications.
+
+**Evidence** [journal_entry.py L642–663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L642-L663) `JournalEntry.validate_party`
+
+---
+
+<a id="e-acc-pinv-je-126"></a>
+
+### E-ACC-PINV-JE-126 · Customer exposure
+
+`validation` · trigger `on_submit` · applies to Journal Entry · confidence high
+
+After posting, check each distinct named Customer with positive base debit. Prefer a nonzero company-specific customer limit, then group limit then company default. Combine the customer bypass with the group bypass only if consulting that group. A missing or zero limit ends the check. Compare rounded company exposure under [E-ACC-PINV-JE-667](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-667) at customer credit limit precision with a positive limit. Only strict excess blocks and a user holding the configured credit controller role may override. List controller contacts using that role or Sales Master Manager when unset and offer an email action only with Customer email permission.
+
+**Conditions**
+
+- A named customer has a positive debit.
+- The rounded exposure strictly exceeds a positive limit and the configured override role is absent or not held.
+
+**Refused when**
+
+- If no controller users exist, direct the user to an administrator to extend the limit.
+- Otherwise report the excess and list users who can extend the limit.
+
+**Evidence** [journal_entry.py L665–681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L665-L681) `JournalEntry.check_credit_limit`; [journal_entry.py L217–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L220) `JournalEntry.on_submit`; [customer.py L715–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L715-L776) `check_credit_limit`; [customer.py L797–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L797-L800) `get_credit_controller_users`; [customer.py L1064–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1064-L1101) `get_credit_limit`
+
+**Tests cited** `TestJournalEntry.test_credit_limit_for_customer`
+
+---
+
+<a id="e-acc-pinv-je-127"></a>
+
+### E-ACC-PINV-JE-127 · Bank evidence
+
+`validation` · trigger `on_submit` · applies to Journal Entry · confidence high
+
+Bank Entry requires both cheque number and date. Across all voucher types a supplied date requires a number.
+
+**Conditions**
+
+- A Bank Entry requires both the cheque number and the cheque date.
+- A supplied cheque date requires a number on any voucher type.
+
+**Refused when**
+
+- A bank voucher missing either value requires both reference fields.
+- A dated reference without number requires a number.
+
+**Evidence** [journal_entry.py L683–692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L683-L692) `JournalEntry.validate_cheque_info`
+
+---
+
+<a id="e-acc-pinv-je-128"></a>
+
+### E-ACC-PINV-JE-128 · Advance indication
+
+`validation` · trigger `validate` · applies to Journal Entry · confidence high
+
+Outside sales or purchase invoices and journal references, inspect positive customer credits and supplier debits. Explicit No produces a nonblocking advance reminder. Only the alternative branch checks order rows for a missing affirmative indication. This check runs before the journal recalculates the company-currency `debit` and `credit` from the account-currency amounts, so it reads those values as they arrived. A draft created with account-currency amounts only is not caught on its first save; it is caught on a later validation, once the values are filled.
+
+**Conditions**
+
+- Outside sales or purchase invoices and journal references, inspect positive customer credits and supplier debits.
+- Only the alternative branch checks order rows for a missing affirmative indication.
+
+**Refused when**
+
+- An order payment with an advance value other than Yes or No requires marking it as advance.
+
+**Evidence** [journal_entry.py L694–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L694-L712) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L144-L146) `JournalEntry.validate`
+
+**Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
+
+---
+
+<a id="e-acc-pinv-je-129"></a>
+
+### E-ACC-PINV-JE-129 · Advance direction
+
+`validation` · trigger `validate` · applies to Journal Entry · confidence high
+
+For rows marked as advances outside invoice and journal references enforce customer credit and supplier debit direction. Other parties are unaffected. The same ordering as in [E-ACC-PINV-JE-128](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-128) applies: the company-currency amounts are tested before they are recalculated.
+
+**Conditions**
+
+- For rows marked as advances outside invoice and journal references enforce customer credit and supplier debit direction.
+
+**Refused when**
+
+- A positive customer debit requires a credit.
+- A positive supplier credit requires a debit.
+
+**Evidence** [journal_entry.py L694–696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L694-L696) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L714–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L714-L718) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L144-L146) `JournalEntry.validate`
+
+**Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
+
+---
+
+<a id="e-acc-pinv-je-132"></a>
+
+### E-ACC-PINV-JE-132 · Reference accumulation
+
+`calculation` · trigger `validate` · applies to Journal Entry · confidence high
+
+Clear an orphan reference name or type. For complete sales and purchase invoice or order references aggregate by name alone, retaining the last account and type. Deferred Revenue and Deferred Expense initialize totals but add nothing. Only that one side of each row is added; an amount on the opposite side is not netted off.
+
+**Steps**
+
+1. Clear an orphan reference name or type.
+2. For complete sales and purchase invoice or order references aggregate by name alone, retaining the last account and type.
+3. Deferred Revenue and Deferred Expense initialize totals but add nothing.
+
+**Edge cases**
+
+- Two reference types sharing a name can contribute to the same aggregate.
+
+**Porting notes**
+
+- Keys omit reference type. Identical names across different document types collide.
+
+**Formula**
+
+Sum `credit_in_account_currency` for sales or `debit_in_account_currency` for purchases.
+
+**Evidence** [journal_entry.py L782–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L782-L805) `JournalEntry.validate_reference_doc`; [journal_entry.py L820–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L820-L828) `JournalEntry.validate_reference_doc`
+
+**Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
+
+**Audit** round 1: faithful
+
+---
+
+<a id="e-acc-pinv-je-133"></a>
+
+### E-ACC-PINV-JE-133 · Order payment direction
+
+`validation` · trigger `validate` · applies to Journal Entry · confidence high
+
+For order references restrict positive base movements according to order side. Zero on the prohibited side passes.
+
+**Conditions**
+
+- For order references restrict positive base movements according to order side.
+
+**Refused when**
+
+- A sales order rejects debit linkage.
+- A purchase order rejects credit linkage.
+
+**Evidence** [journal_entry.py L807–818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L807-L818) `JournalEntry.validate_reference_doc`
+
+**Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
 
 ---

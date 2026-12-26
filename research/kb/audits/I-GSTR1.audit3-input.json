@@ -1,0 +1,2419 @@
+{
+ "package": "I-GSTR1",
+ "round": 3,
+ "population": {
+  "rules": 308,
+  "money_rules": 48,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "I-GSTR1-260",
+   "package": "I-GSTR1",
+   "title": "Other consumer field correspondence",
+   "kind": "data-model",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:convert_to_internal_data_format",
+   "statement": "The other consumer conversion table applies the following field correspondences in order. It maps `flag` without renaming, `txval` to `total_taxable_value`, `typ` to `document_type`, `diff_percent` to `diff_percentage`, `pos` to `place_of_supply`. It maps `rt` to `tax_rate`, `iamt` to `total_igst_amount`, `camt` to `total_cgst_amount`, `samt` to `total_sgst_amount`, `csamt` to `total_cess_amount`. It maps `error_cd` to `error_code`, `error_msg` to `error_message`. The reverse projection swaps the direction and preserves table order.",
+   "conditions": [
+    "A projection retains only supplied keys in this table, including explicitly supplied blanks. Section-specific header handling and derived fields are separate."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2cs.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 26,
+     "anchors": [
+      "DIFF_PERCENTAGE",
+      "TAXABLE_VALUE",
+      "ERROR_MSG"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 47,
+     "end": 106,
+     "anchors": [
+      "ECOMMERCE_OPERATOR_NAME",
+      "SHIPPING_BILL_NUMBER",
+      "SHIPPING_BILL_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 109,
+     "end": 180,
+     "anchors": [
+      "SHIPPING_BILL_NUMBER",
+      "SHIPPING_BILL_DATE",
+      "SHIPPING_PORT_CODE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/steps.py",
+     "symbol": "pick",
+     "start": 13,
+     "end": 20,
+     "anchors": [
+      "pick",
+      "pick_back",
+      "items"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "<module>",
+     "start": 20,
+     "end": 33,
+     "anchors": [
+      "india_compliance",
+      "groups_from_rows",
+      "rows_from_groups"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestB2CS.test_convert_to_internal_data_format"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestB2CS.test_convert_to_gov_data_format"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestKeyTables.test_every_category_table_is_reversible"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-294",
+   "package": "I-GSTR1",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "tests": [],
+   "open_questions": [],
+   "conditions": [
+    "A non-empty selection was supplied."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "When none of the selected names maps to a template sheet, the spreadsheet keeps all the template sheets, unfilled, because sheet removal is skipped for an empty sheet list."
+   ],
+   "porting_notes": [],
+   "confidence": "high",
+   "title": "Selected sections that match nothing are dropped silently",
+   "kind": "validation",
+   "trigger": "called-by:GovExcel.generate, get_gstr_1_json",
+   "statement": "Section names passed to the government downloads are not checked against a list. A name that matches no data key simply contributes nothing, so a selection made only of unknown or empty sections produces an export without data rows instead of a refusal. The JSON download filters the already converted portal payload by the names as sent, without the HSN expansion that the spreadsheet applies (I-GSTR1-189).",
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "_filter_data_by_sections",
+     "start": 2161,
+     "end": 2168,
+     "anchors": [
+      "_filter_data_by_sections",
+      "sections"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "get_gstr_1_json",
+     "start": 2298,
+     "end": 2299,
+     "anchors": [
+      "gov_data",
+      "_filter_data_by_sections"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "GovExcel.generate",
+     "start": 183,
+     "end": 188,
+     "anchors": [
+      "_get_selected_sections"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "GovExcel.build_excel",
+     "start": 234,
+     "end": 235,
+     "anchors": [
+      "sheet_names",
+      "_filter_selected_section_sheets"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-091",
+   "package": "I-GSTR1",
+   "title": "Collapse amendment liability in the portal overview",
+   "kind": "calculation",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:to_overview",
+   "statement": "Amendments are not listed per category. For every base category that is present, even one whose own measure is zero, the fields of its amended parent row are added to one accumulator. If the accumulator's measure is not zero, a closing row for net amendment liability is appended at depth 0, flagged to count in both the taxable and tax totals, with its record count reset to 0.",
+   "conditions": [
+    "A missing base category prevents that amendment from contributing. A zero combined test suppresses the closing row."
+   ],
+   "steps": [],
+   "formula": "Sum each of record count, taxable value and four taxes independently with false values as zero. The test is their combined sum rounded to 2 places.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The measure includes the record count, so amendments that carry records but no amounts still produce a zero-value line.",
+    "Amended subcategory rows are not added separately; only the amended parent rows are."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/summary.py",
+     "symbol": "to_overview",
+     "start": 179,
+     "end": 230,
+     "anchors": [
+      "to_overview",
+      "CATEGORY_SUB_CATEGORY_MAPPING",
+      "SUBCATEGORIES_NOT_CONSIDERED_IN_TOTAL_TAXABLE_VALUE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/summary.py",
+     "symbol": "<module>",
+     "start": 121,
+     "end": 129,
+     "anchors": [
+      "TAXABLE_VALUE",
+      "TOTAL_FIELDS",
+      "IGST"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/summary.py",
+     "symbol": "total_of",
+     "start": 174,
+     "end": 176,
+     "anchors": [
+      "total_of",
+      "TOTAL_FIELDS",
+      "sum_money"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "sum_money",
+     "start": 135,
+     "end": 137,
+     "anchors": [
+      "sum_money",
+      "fields",
+      "field"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestSummary.test_amendments_collapse_into_one_closing_line"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-074",
+   "package": "I-GSTR1",
+   "title": "Write export groups",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:convert_to_gov_data_format",
+   "statement": "Group by stored document type and use its code as the export header. Convert invoice and shipping dates to day-first form. Keep the items flat and round face value, taxable value, integrated tax and cess to two places.",
+   "conditions": [
+    "Only present mapped fields are sent."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/exports.py",
+     "symbol": "to_gov",
+     "start": 74,
+     "end": 90,
+     "anchors": [
+      "to_gov",
+      "SHIPPING_BILL_DATE",
+      "flat_items_to_gov"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/exports.py",
+     "symbol": "to_gov.write",
+     "start": 75,
+     "end": 82,
+     "anchors": [
+      "write",
+      "SHIPPING_BILL_DATE",
+      "flat_items_to_gov"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/exports.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 42,
+     "anchors": [
+      "SHIPPING_PORT_CODE",
+      "SHIPPING_BILL_NUMBER",
+      "SHIPPING_BILL_DATE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "money",
+     "start": 122,
+     "end": 124,
+     "anchors": [
+      "money",
+      "value",
+      "flt"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestExports.test_convert_to_gov_data_format"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-163",
+   "package": "I-GSTR1",
+   "title": "Gate readiness on agreement",
+   "kind": "state",
+   "applies_to": [
+    "GST Return Log",
+    "GSTR-1"
+   ],
+   "trigger": "called-by:FileGSTR1.proceed_to_file_gstr1",
+   "statement": "An empty difference set sets both log and response to Ready to File. Otherwise set both to Not Filed, return the differing categories and queue a proceed notification with status and API request identifier. Return the augmented response.",
+   "conditions": [
+    "Only the mismatch branch notifies."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "On the immediate path there is no status response, so a mismatch notification is queued without a status code and has no subject."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "FileGSTR1.fetch_and_compare_summary",
+     "start": 998,
+     "end": 1021,
+     "anchors": [
+      "differing_categories",
+      "get_differing_categories",
+      "publish_action_status_notification"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "FileGSTR1.fetch_and_compare_summary",
+     "start": 983,
+     "end": 984,
+     "anchors": [
+      "response"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "FileGSTR1.proceed_to_file_gstr1",
+     "start": 957,
+     "end": 957,
+     "anchors": [
+      "fetch_and_compare_summary"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_utils.py",
+     "symbol": "publish_action_status_notification",
+     "start": 188,
+     "end": 197,
+     "anchors": [
+      "status_message_map",
+      "status_cd"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestRETSUM.test_matching_nil_summary"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestRETSUM.test_differing_nil_summary"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-028",
+   "package": "I-GSTR1",
+   "title": "Select job work challans",
+   "kind": "report",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:GSTR1DocumentIssuedSummary.get_document_summary",
+   "statement": "Job work challans come from two sources. A Stock Entry counts as billed to the same registration when `bill_to_gstin` equals `bill_from_gstin`, and the company address and registration filters apply to `bill_from_address` and `bill_from_gstin`; it returns its opening flag. A Subcontracting Receipt compares `supplier_gstin` with `company_gstin` and filters the address on `billing_address`.",
+   "conditions": [
+    "The common restrictions of I-GSTR1-026 apply, with no document status filter.",
+    "A Stock Entry needs purpose `Send to Subcontractor` and a `subcontracting_order` that is not empty (a null value also fails the database comparison).",
+    "A Subcontracting Receipt needs `is_return` equal to 1, so only return receipts are counted."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Neither source returns an out-of-scope flag, so that exclusion never applies to them.",
+    "Subcontracting receipts return no opening flag, so the opening-entry exclusion never applies to them."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1DocumentIssuedSummary.get_query_for_stock_entry",
+     "start": 834,
+     "end": 850,
+     "anchors": [
+      "get_query_for_stock_entry",
+      "additional_selects",
+      "additional_conditions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1DocumentIssuedSummary.get_query_for_subcontracting_receipt",
+     "start": 852,
+     "end": 861,
+     "anchors": [
+      "get_query_for_subcontracting_receipt",
+      "additional_conditions",
+      "subcontracting_receipt"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1DocumentIssuedSummary.build_query",
+     "start": 744,
+     "end": 791,
+     "anchors": [
+      "build_query",
+      "company_gstin_field",
+      "additional_selects"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-224",
+   "package": "I-GSTR1",
+   "title": "Refresh ledger balances",
+   "kind": "report",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "client",
+   "statement": "Request net output liability for company, GSTIN, month selection, year and filing preference. Replace the old balance display with currency-formatted integrated, central, state and cess credit-minus-debit balances, substituting zero for each false component.",
+   "conditions": [
+    "The display expects a response mapping. Missing individual amounts become zero."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 555,
+     "end": 597,
+     "anchors": [
+      "set_output_gst_balances",
+      "get_net_gst_liability",
+      "ledger_balance_cards"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 2741,
+     "end": 2756,
+     "anchors": [
+      "get_net_gst_liability",
+      "filing_preference",
+      "month_or_quarter"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-177",
+   "package": "I-GSTR1",
+   "title": "Start asynchronous generation",
+   "kind": "automation",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gstr_1.gstr_1.GSTR1.generate_gstr1",
+   "statement": "After any required authentication retain the log on the form, set generation In Progress and enqueue the worker on the long queue. Alert the user with the supplied message or a default preparation notice. The OTP handler can return a code request or invalid-code response instead.",
+   "conditions": [
+    "The method must reach the queue step without an earlier return or authentication interruption."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A requested code pauses generation and returns the login prompt.",
+    "An invalid code returns the authentication error response.",
+    "Other exceptions propagate with their original explanation."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The job is queued without waiting for the request to commit and the In Progress write is not committed first, so a fast worker can start before the status is visible."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+     "symbol": "GSTR1.generate_gstr1",
+     "start": 143,
+     "end": 155,
+     "anchors": [
+      "validate_auth_token",
+      "_generate_gstr1",
+      "enqueue"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+     "symbol": "GSTR1.generate_gstr1",
+     "start": 73,
+     "end": 81,
+     "anchors": [
+      "generate_gstr1",
+      "recompute_books",
+      "only_books_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "otp_handler",
+     "start": 33,
+     "end": 48,
+     "anchors": [
+      "otp_handler",
+      "OTPRequestedError",
+      "response"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/test_gstr_1.py",
+     "symbol": "TestGSTR1.test_login_only_when_portal_data_is_downloaded"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-112",
+   "package": "I-GSTR1",
+   "title": "Synchronise filed GSTR3B records",
+   "kind": "state",
+   "applies_to": [
+    "GST Return Log"
+   ],
+   "trigger": "called-by:process_gstr_returns_info",
+   "statement": "For each Filed GSTR3B entry load its named log or initialise a new one. Populate period, company, registration, type, filed status, acknowledgement and the filing date parsed day first. Save ignoring permissions even if the acknowledgement is unchanged.",
+   "conditions": [
+    "Skip other types and statuses."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "process_gstr_3b_returns_info",
+     "start": 273,
+     "end": 295,
+     "anchors": [
+      "process_gstr_3b_returns_info",
+      "ignore_permissions",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-064",
+   "package": "I-GSTR1",
+   "title": "Write registered invoices",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:convert_to_gov_data_format",
+   "statement": "Group invoices by customer GSTIN, sending that identifier as header. Encode dates, places and invoice types in reverse, wrap and number items and round face value, differential percentage and all five item amounts to two decimals. Remove a false rounded differential and preserve an explicitly supplied marker.",
+   "conditions": [
+    "Only fields present in the mapping are exported."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A stored invoice type that is not one of the four known labels is sent unchanged; unlike the note writer (I-GSTR1-070), the older deemed-export label is not translated here.",
+    "A row without a customer GSTIN field fails, because the group key reads it directly."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2b.py",
+     "symbol": "to_gov",
+     "start": 93,
+     "end": 110,
+     "anchors": [
+      "to_gov",
+      "wrapped_items_to_gov",
+      "groups_from_rows"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2b.py",
+     "symbol": "to_gov.write",
+     "start": 94,
+     "end": 102,
+     "anchors": [
+      "write",
+      "wrapped_items_to_gov",
+      "drop_zero_diff"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2b.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 49,
+     "anchors": [
+      "DIFF_PERCENTAGE",
+      "REVERSE_CHARGE",
+      "SUBCATEGORY_OF"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "money",
+     "start": 122,
+     "end": 124,
+     "anchors": [
+      "money",
+      "value",
+      "flt"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestMoney.test_writing_rounds"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestFlag.test_survives_to_the_portal_when_the_export_sets_it"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestFlag.test_absent_when_not_set"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestZeroDifference.test_dropped_by_every_category_that_maps_it"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestB2B.test_convert_to_gov_data_format"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-115",
+   "package": "I-GSTR1",
+   "title": "Choose portal download requests",
+   "kind": "integration",
+   "applies_to": [
+    "GST Return Log",
+    "GSTR Import Log"
+   ],
+   "trigger": "called-by:GenerateGSTR1.get_gov_gstr1_data",
+   "statement": "Government data is downloaded only when the log has no stored, non-empty data for its filing status. The portal client is built for the log's GSTIN and each section is requested for the log's return period. For a filed return the summary `RETSUM` is fetched first, merged whole into the payload, and used to choose the sections. Otherwise the data is treated as unfiled and `B2B`, `B2CL`, `B2CS`, `CDNR`, `CDNUR`, `EXP`, `NIL`, `AT`, `TXP`, `SUPECO`, `HSNSUM` and `DOCISS` are requested in that order.",
+   "conditions": [
+    "Only the exact filing status `Filed` uses the summary-first route and the return type `GSTR1`; any other status uses `Unfiled GSTR1`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A log without a company GSTIN is refused before any request, and the user is told the registration is needed."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The summary response is merged without looking at its error type, so error fields of a no-data response also enter the payload."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_download.py",
+     "symbol": "download_gstr1_json_data",
+     "start": 30,
+     "end": 60,
+     "anchors": [
+      "download_gstr1_json_data",
+      "store_raw_return_data",
+      "get_sections_to_download"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_download.py",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 27,
+     "anchors": [
+      "ACTIONS",
+      "SUPECO",
+      "HSNSUM"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_returns.py",
+     "symbol": "GSTR1API.setup",
+     "start": 119,
+     "end": 130,
+     "anchors": [
+      "setup",
+      "default_log_values",
+      "reference_doctype"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_returns.py",
+     "symbol": "GSTR1API.get_gstr_1_data",
+     "start": 132,
+     "end": 140,
+     "anchors": [
+      "get_gstr_1_data",
+      "return_period",
+      "get"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "GenerateGSTR1.get_gov_gstr1_data",
+     "start": 695,
+     "end": 709,
+     "anchors": [
+      "mapped_data",
+      "download_gstr1_json_data",
+      "data_field"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/test_gst_return_log.py",
+     "symbol": "TestGSTReturnLog.test_filed_gstr1_stores_raw"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/test_gstr_1.py",
+     "symbol": "TestGSTR1.test_login_only_when_portal_data_is_downloaded"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-302",
+   "package": "I-GSTR1",
+   "title": "Portal error fields that readers do not keep",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:convert_to_internal_data_format (error mode, GenerateGSTR1.process_upload_gstr1)",
+   "statement": "The upload error report can list only rows whose reader kept an error code or message. Registered invoices and notes, large consumer invoices and exports keep the errors sent on the group, not ones sent on an individual invoice. The issued-documents reader and the e-commerce operator reader have no error fields in their key tables, so rejected ranges and operator rows do not appear in the report.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/doc_issue.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 17,
+     "anchors": [
+      "KEYS",
+      "TOTAL_COUNT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/supecom.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 17,
+     "anchors": [
+      "KEYS",
+      "ECOMMERCE_GSTIN"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2b.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 28,
+     "anchors": [
+      "KEYS",
+      "FLAG"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2b.py",
+     "symbol": "to_canonical.buyer",
+     "start": 67,
+     "end": 74,
+     "anchors": [
+      "ERROR_CD",
+      "ERROR_MSG"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2cl.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 24,
+     "anchors": [
+      "KEYS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2cl.py",
+     "symbol": "to_canonical.state",
+     "start": 35,
+     "end": 41,
+     "anchors": [
+      "ERROR_CD"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/cdnr.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 35,
+     "anchors": [
+      "KEYS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/cdnr.py",
+     "symbol": "to_canonical.buyer",
+     "start": 62,
+     "end": 69,
+     "anchors": [
+      "ERROR_CD"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/exports.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 26,
+     "anchors": [
+      "KEYS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/exports.py",
+     "symbol": "to_canonical",
+     "start": 55,
+     "end": 59,
+     "anchors": [
+      "ERROR_CD"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_json_map.py",
+     "symbol": "convert_to_internal_data_format",
+     "start": 33,
+     "end": 43,
+     "anchors": [
+      "ERROR_CD",
+      "errors"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "FileGSTR1.process_upload_gstr1",
+     "start": 925,
+     "end": 927,
+     "anchors": [
+      "error_report",
+      "upload_error"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-305",
+   "package": "I-GSTR1",
+   "title": "Empty login code when no new code can be requested",
+   "kind": "validation",
+   "applies_to": [
+    "GST Credential"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.gstr_utils.authenticate_otp",
+   "statement": "If the login code passed to authentication is empty outside a background job, a new code is requested instead. When the portal answers with status 1, the user is asked for the code. When the reply gets past the common response checks (which already refuse a failed reply whose error code is not ignored) but its status is not 1, the request returns nothing, and the endpoint then passes that empty value into response processing, which fails with an unexplained programming error.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An empty code whose new request returns a reply that is neither refused nor of status 1 ends in an unhandled error rather than a user message."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_utils.py",
+     "symbol": "authenticate_otp",
+     "start": 48,
+     "end": 52,
+     "anchors": [
+      "autheticate_with_otp",
+      "process_response"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerAuthenticate.request_otp",
+     "start": 140,
+     "end": 145,
+     "anchors": [
+      "status_cd",
+      "OTPRequestedError"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerAuthenticate.autheticate_with_otp",
+     "start": 148,
+     "end": 172,
+     "anchors": [
+      "request_otp"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.process_response",
+     "start": 408,
+     "end": 411,
+     "anchors": [
+      "handle_error_response"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.handle_error_response",
+     "start": 451,
+     "end": 452,
+     "anchors": [
+      "status_cd"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.handle_error_response",
+     "start": 451,
+     "end": 460,
+     "anchors": [
+      "status_cd",
+      "is_ignored_error"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-176",
+   "package": "I-GSTR1",
+   "title": "Serve cached data before login",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gstr_1.gstr_1.GSTR1.generate_gstr1",
+   "statement": "A books-only request immediately loads books and summary with stored status or Not Filed fallback. Otherwise return nonempty cached screen data if all applicable files are current. On a cache miss validate authentication only if I-GSTR1-107 requires it. Validation skips a cached authenticated GSTIN, otherwise requests current financial-year preference and caches authentication for 15 minutes.",
+   "conditions": [
+    "`only_books_data` bypasses freshness checks. Token validation requires a login need and no earlier return. The current check year begins in April."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+     "symbol": "GSTR1.generate_gstr1",
+     "start": 130,
+     "end": 145,
+     "anchors": [
+      "validate_auth_token",
+      "only_books_data",
+      "get_gstr1_data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.validate_auth_token",
+     "start": 503,
+     "end": 522,
+     "anchors": [
+      "validate_auth_token",
+      "fetch_filing_preference",
+      "expires_in_sec"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.fetch_filing_preference",
+     "start": 524,
+     "end": 525,
+     "anchors": [
+      "fetch_filing_preference",
+      "endpoint",
+      "response"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/taxpayer_base.py",
+     "symbol": "TaxpayerBaseAPI.get_fy",
+     "start": 527,
+     "end": 535,
+     "anchors": [
+      "get_fy",
+      "staticmethod",
+      "date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/test_gstr_1.py",
+     "symbol": "TestGSTR1.test_login_only_when_portal_data_is_downloaded"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-191",
+   "package": "I-GSTR1",
+   "title": "Store download preferences per user",
+   "kind": "state",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gstr_1.gstr_1_export.set_section_preference",
+   "statement": "Check export permission on GSTR-1. Parse a string selection as JSON and serialise the resulting section list into the user default `gstr1_download_sections`, using an empty list for a false selection.",
+   "conditions": [
+    "String input is parsed even when empty."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing export permission denies preference changes."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "set_section_preference",
+     "start": 2180,
+     "end": 2186,
+     "anchors": [
+      "set_section_preference",
+      "GSTR1_SECTIONS_DEFAULT_KEY",
+      "set_user_default"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 45,
+     "anchors": [
+      "GSTR1_SECTIONS_DEFAULT_KEY",
+      "gstr1_download_sections"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "start": 2654,
+     "end": 2668,
+     "symbol": "<module>",
+     "anchors": [
+      "GSTR1_SECTIONS_KEY",
+      "_get_saved_sections",
+      "get_user_default_json"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-273",
+   "package": "I-GSTR1",
+   "title": "Select government consumer and note detail columns",
+   "kind": "report",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "client",
+   "statement": "For large consumer invoices show date, linked invoice number, customer name, place, rate, taxable value, integrated tax, cess and face value. Unregistered notes also identify the transaction type and document type. Other consumer totals show type, place, rate, taxable value and all four tax components. Nil rows show type, nil, exempt, non-GST and total taxable amounts. Reconciliation uses the filing layout with a detail control, status and differences.",
+   "conditions": [
+    "The filing tab chooses a layout by subtype. The unfiled and reconciliation tabs inherit those choices."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 1235,
+     "end": 1325,
+     "anchors": [
+      "name",
+      "format_detailed_table_cell"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 1554,
+     "end": 1583,
+     "anchors": [
+      "get_advances_received_columns",
+      "get_advances_adjusted_columns"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 1782,
+     "end": 1904,
+     "anchors": [
+      "name",
+      "format_detailed_table_cell"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 1915,
+     "end": 1926,
+     "anchors": [
+      "UnfiledTab",
+      "FiledTab",
+      "setup_actions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 1928,
+     "end": 1935,
+     "anchors": [
+      "differences",
+      "status"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 1953,
+     "end": 1982,
+     "anchors": [
+      "differences",
+      "name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-068",
+   "package": "I-GSTR1",
+   "title": "Write other consumer totals",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:convert_to_gov_data_format",
+   "statement": "One flat portal row is written for each stored row; rows with the same place and rate are not added together. Taxable value, differential percentage and the four tax amounts are rounded to two places (the rate is not), the place is shortened, a false differential is removed and the supply type is derived as in I-GSTR1-059. Stored error fields and the marker are copied if present.",
+   "conditions": [
+    "The seller must be present for supply classification."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing seller GSTIN stops the export with the supply-type message of I-GSTR1-059.",
+    "A row with no place of supply field at all fails with a missing-key error."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2cs.py",
+     "symbol": "to_gov",
+     "start": 55,
+     "end": 66,
+     "anchors": [
+      "to_gov",
+      "drop_zero_diff",
+      "company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2cs.py",
+     "symbol": "to_gov.write",
+     "start": 56,
+     "end": 64,
+     "anchors": [
+      "write",
+      "drop_zero_diff",
+      "company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2cs.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 35,
+     "anchors": [
+      "DIFF_PERCENTAGE",
+      "TAXABLE_VALUE",
+      "ERROR_MSG"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "money",
+     "start": 122,
+     "end": 124,
+     "anchors": [
+      "money",
+      "value",
+      "flt"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "supply_type",
+     "start": 187,
+     "end": 192,
+     "anchors": [
+      "supply_type",
+      "company_gstin",
+      "frappe"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestZeroDifference.test_dropped_by_every_category_that_maps_it"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestB2CS.test_convert_to_gov_data_format"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-103",
+   "package": "I-GSTR1",
+   "title": "Cascade attachment deletion",
+   "kind": "state",
+   "applies_to": [
+    "GST Return Log"
+   ],
+   "trigger": "called-by:GSTReturnLog.remove_json_for",
+   "statement": "Return immediately for an empty field. Otherwise resolve the File, clear the field and delete the File if found, bypassing permissions. Removing a nonsummary field recursively removes its matching summary. Removing filed data also removes unfiled data and its summary.",
+   "conditions": [
+    "The cascade runs only if the initial field was set."
+   ],
+   "steps": [
+    "Locate the attachment through the populated field.",
+    "Clear its reference, then delete the underlying file if present.",
+    "Follow the dependent summary and government attachment relationships."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "GSTReturnLog.remove_json_for",
+     "start": 116,
+     "end": 130,
+     "anchors": [
+      "remove_json_for",
+      "ignore_permissions",
+      "get_file_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/test_gstr_1.py",
+     "symbol": "TestGSTR1.test_recompute_replaces_stored_books"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/test_gstr_1.py",
+     "symbol": "TestGSTR1.test_mark_as_filed_before_portal_lists_the_return"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-055",
+   "package": "I-GSTR1",
+   "title": "Extract rejected rows",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:convert_to_internal_data_format",
+   "statement": "In error mode visit each converted category and each value within it. Expand lists by one level and treat other values as single rows. Attach the category to each row with a truthy error code or message and return only those rows as a list.",
+   "conditions": [
+    "The caller sets `for_errors`. Rows without either indicator are omitted."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Issued-document ranges and e-commerce operator rows carry no error fields, so their rejections are never listed (I-GSTR1-302)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_json_map.py",
+     "symbol": "convert_to_internal_data_format",
+     "start": 20,
+     "end": 43,
+     "anchors": [
+      "convert_to_internal_data_format",
+      "category",
+      "for_errors"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 90,
+     "end": 91,
+     "anchors": [
+      "ERROR_MSG",
+      "ERROR_CD",
+      "error_message"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestUploadErrorReport.test_a_rejected_invoice_is_reported"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestUploadErrorReport.test_a_rejected_row_in_a_list_category_is_reported"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/test_gstr_1_json_map.py",
+     "symbol": "TestUploadErrorReport.test_rows_without_an_error_are_left_out"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-155",
+   "package": "I-GSTR1",
+   "title": "Require a recognised upload section",
+   "kind": "validation",
+   "applies_to": [
+    "GST Return Log",
+    "GSTR-1"
+   ],
+   "trigger": "called-by:perform_gstr1_action",
+   "statement": "An empty payload returns immediately. Otherwise enforce I-GSTR1-151 and check for at least one recognised portal key including the summary key. Key presence suffices even when its value is empty.",
+   "conditions": [
+    "The pending-request test precedes the key test on nonempty payloads.",
+    "On the page upload path the payload is the JSON export built with deletion of portal-only records requested."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A nonempty payload lacking any recognised section produces a red notice that nothing can be uploaded and ends processing."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "FileGSTR1.upload_gstr1",
+     "start": 876,
+     "end": 885,
+     "anchors": [
+      "upload_gstr1",
+      "verify_request_in_progress",
+      "force"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 219,
+     "end": 233,
+     "anchors": [
+      "NIL_EXEMPT",
+      "DOC_ISSUE",
+      "RET_SUM"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+     "symbol": "perform_gstr1_action",
+     "start": 219,
+     "end": 230,
+     "anchors": [
+      "upload_gstr1",
+      "delete_missing"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-289",
+   "package": "I-GSTR1",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "tests": [],
+   "open_questions": [],
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "confidence": "high",
+   "title": "Add the auxiliary sheets of the books workbook",
+   "kind": "report",
+   "trigger": "called-by:BooksExcel.export_data",
+   "statement": "After the invoices sheet, the books workbook adds one sheet each for nil-rated, exempt and non-GST supplies (sheet `exemp`), the HSN summary (`hsn`), advances received (`at`), advances adjusted (`atadj`) and documents issued (`docs`), in that order. A sheet is created only when its category has at least one row, and none has a totals row. Supplies through e-commerce operators get no sheet and are not on the invoices sheet either. The HSN sheet holds the business and consumer HSN rows together.",
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "BooksExcel.create_other_sheets",
+     "start": 941,
+     "end": 954,
+     "anchors": [
+      "create_other_sheets",
+      "NIL_EXEMPT",
+      "DOC_ISSUE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "SheetName",
+     "start": 243,
+     "end": 259,
+     "anchors": [
+      "atadj",
+      "exemp",
+      "docs"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 298,
+     "end": 320,
+     "anchors": [
+      "HSN_B2B",
+      "HSN_B2C",
+      "SUPECOM_52"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "BooksExcel.get_document_data",
+     "start": 957,
+     "end": 971,
+     "anchors": [
+      "taxable_inv_categories"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-284",
+   "package": "I-GSTR1",
+   "title": "Warn an open form that books changed",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1",
+    "GST Return Log"
+   ],
+   "trigger": "client",
+   "statement": "When a stale-books event arrives, the open form converts its period to a month name and year and ignores it unless registration, month and year match the form. If no orange notice is already shown it states that books changed after the computation and makes Generate the primary action. The server sends the event with the posting month\u2019s period after clearing the latest flag, whether or not that log exists.",
+   "conditions": [
+    "`company_gstin`, `month_or_quarter` and `year` must all match."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A form open on a quarter-closing month does not react to a change posted in an earlier month of that quarter, because the month names differ."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 125,
+     "end": 147,
+     "anchors": [
+      "is_not_latest_gstr1_data",
+      "get_month_year_from_period",
+      "set_primary_action"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "update_is_not_latest_gstr1_data",
+     "start": 308,
+     "end": 318,
+     "anchors": [
+      "is_latest_data",
+      "publish_realtime",
+      "period"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-246",
+   "package": "I-GSTR1",
+   "title": "Complete polled actions",
+   "kind": "state",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "client",
+   "statement": "Upload P immediately proceeds to filing preparation. Upload PE shows and activates the errors tab. Otherwise continue by reenabling controls, raising ER with the portal report message, reloading data after reset or handling proceed and relabelling its notification as upload. Show a success, partial, failure or pending alert only on the matching return route, GSTIN, month and year.",
+   "conditions": [
+    "A successful upload exits before reenabling. The route check applies only to the final alert."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "ER interrupts completion and shows the returned error explanation."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 2475,
+     "end": 2509,
+     "anchors": [
+      "render_empty_state",
+      "handle_proceed_to_file_response",
+      "notification"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 2554,
+     "end": 2576,
+     "anchors": [
+      "handle_notification",
+      "status_message_map",
+      "on_current_document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-171",
+   "package": "I-GSTR1",
+   "title": "Synchronise a selected government snapshot",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "api:india_compliance.gst_india.doctype.gstr_1.gstr_1.GSTR1.sync_with_gstn",
+   "statement": "Pass the requested target into generation and force books recomputation. On reaching invalidation, remove a truthy target first, then remove books. An empty target still requests books recomputation. The target is not checked against a list, so any populated log field it names is detached; removing filed also removes unfiled, and each non-summary removal takes its summary with it.",
+   "conditions": [
+    "The `sync_for` argument controls target removal.",
+    "A call through the form requires only read access to the GSTR-1 document."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+     "symbol": "GSTR1.sync_with_gstn",
+     "start": 48,
+     "end": 52,
+     "anchors": [
+      "sync_with_gstn",
+      "recompute_books",
+      "generate_gstr1"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+     "symbol": "GSTR1.generate_gstr1",
+     "start": 124,
+     "end": 129,
+     "anchors": [
+      "remove_json_for",
+      "recompute_books",
+      "gstr1_log"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/gst_return_log.py",
+     "symbol": "GSTReturnLog.remove_json_for",
+     "start": 116,
+     "end": 130,
+     "anchors": [
+      "remove_json_for",
+      "unfiled",
+      "summary"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/handler.py",
+     "symbol": "run_doc_method",
+     "start": 323,
+     "end": 331,
+     "anchors": [
+      "has_permission",
+      "check_permission",
+      "get_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/test_gstr_1.py",
+     "symbol": "TestGSTR1.test_login_only_when_portal_data_is_downloaded"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-300",
+   "package": "I-GSTR1",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "tests": [],
+   "open_questions": [
+    "Not observed at run time; inferred from the class-level dictionaries."
+   ],
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Keep export style defaults local to each workbook. This is a hazard visible in the code, not intended behaviour."
+   ],
+   "confidence": "medium",
+   "title": "Reconciliation styling persists in the running process",
+   "kind": "automation",
+   "trigger": "called-by:ReconcileExcel.export_data",
+   "statement": "The reconciliation workbook passes a light grey data fill and a dark grey title fill to the shared workbook writer, which merges them into style tables held on the class instead of on the workbook. The fills (and the data row height of 15 passed by other exports) therefore remain for later exports made by the same server process, unless those override them.",
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "ReconcileExcel",
+     "start": 1291,
+     "end": 1292,
+     "anchors": [
+      "DEFAULT_HEADER_FORMAT",
+      "DEFAULT_DATA_FORMAT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "ReconcileExcel.create_sheet",
+     "start": 1397,
+     "end": 1398,
+     "anchors": [
+      "default_header_format"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py",
+     "symbol": "BooksExcel",
+     "start": 887,
+     "end": 887,
+     "anchors": [
+      "DEFAULT_DATA_FORMAT"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/exporter.py",
+     "symbol": "Worksheet",
+     "start": 112,
+     "end": 124,
+     "anchors": [
+      "data_format",
+      "font_family"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/exporter.py",
+     "symbol": "Worksheet.create",
+     "start": 165,
+     "end": 171,
+     "anchors": [
+      "data_format.update",
+      "header_format.update"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-214",
+   "package": "I-GSTR1",
+   "title": "Clear stale selections and reload preference",
+   "kind": "state",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "client",
+   "statement": "Changes to company, registration, month, year or preference remove the balance display, clear populated controller data and status, clear the form\u2019s GST data and refresh. Registration and month changes read the log preference with Monthly fallback. Year changes rebuild month options. A nil checkbox change just rerenders actions.",
+   "conditions": [
+    "Read the stored preference only with a populated month, year and GSTIN."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 222,
+     "anchors": [
+      "render_empty_state",
+      "update_filing_preference",
+      "render_form_actions"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 2678,
+     "end": 2689,
+     "anchors": [
+      "update_filing_preference",
+      "month_or_quarter",
+      "company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "symbol": "<module>",
+     "start": 2727,
+     "end": 2739,
+     "anchors": [
+      "render_empty_state",
+      "refresh",
+      "remove"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.js",
+     "start": 2691,
+     "end": 2725,
+     "symbol": "<module>",
+     "anchors": [
+      "set_options_for_month_or_quarter",
+      "current_month_idx",
+      "set_field_options"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-120",
+   "package": "I-GSTR1",
+   "title": "Register queued imports and wake the poller",
+   "kind": "automation",
+   "applies_to": [
+    "GST Return Log",
+    "GSTR Import Log"
+   ],
+   "trigger": "called-by:download_gstr1_json_data, _download_queued_request",
+   "statement": "Find or create the import log by registration, type, period and classification when supplied. If estimated minutes are truthy set request time relative to now. Set request token, absence and redownload flags and current update time, saving without permission checks. A token reactivates the scheduled poller if registered.",
+   "conditions": [
+    "Missing classification does not restrict lookup. The two boolean flags default off and zero delay leaves request time unchanged."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_download.py",
+     "symbol": "download_gstr1_json_data",
+     "start": 82,
+     "end": 83,
+     "anchors": [
+      "create_import_log",
+      "return_period",
+      "queued_logs"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py",
+     "symbol": "create_import_log",
+     "start": 13,
+     "end": 47,
+     "anchors": [
+      "create_import_log",
+      "ignore_permissions",
+      "toggle_scheduled_jobs"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py",
+     "symbol": "toggle_scheduled_jobs",
+     "start": 50,
+     "end": 59,
+     "anchors": [
+      "toggle_scheduled_jobs",
+      "scheduled_job",
+      "get_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-306",
+   "package": "I-GSTR1",
+   "title": "Customer names are resolved once per section read and stored",
+   "kind": "defaulting",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:the registered invoice and registered note readers",
+   "statement": "Each read of the registered-invoice section or the registered-note section keeps its own cache of names by buyer GSTIN, so every GSTIN is looked up once per section. The name found at that moment, or `Unknown` when no Customer matches, is copied into each stored row. The lookup itself and its permission check are those of I-GSTR1-044.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The stored name is not refreshed when a Customer is created later; only converting the portal data again picks it up."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "customer_name",
+     "start": 111,
+     "end": 116,
+     "anchors": [
+      "get_party_for_gstin",
+      "Unknown"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/b2b.py",
+     "symbol": "to_canonical",
+     "start": 63,
+     "end": 74,
+     "anchors": [
+      "names",
+      "customer_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/cdnr.py",
+     "symbol": "to_canonical",
+     "start": 58,
+     "end": 69,
+     "anchors": [
+      "names",
+      "customer_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-086",
+   "package": "I-GSTR1",
+   "title": "Translate HSN units in both directions",
+   "kind": "integration",
+   "applies_to": [
+    "GSTR-1"
+   ],
+   "trigger": "called-by:the HSN reader and writer",
+   "statement": "Uppercase the unit. A hyphenated value normally becomes the part before the first hyphen, while a recognised bare code becomes code and description joined by a hyphen. An unknown bare value becomes the full OTH unit. On output only, a hyphenated unit and a present HSN starting with 99 yield NA instead.",
+   "conditions": [
+    "The service override requires both a hyphen and the matching HSN prefix. An absent unit in the grouping key is converted from an empty string."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/hsn.py",
+     "symbol": "to_gov",
+     "start": 97,
+     "end": 113,
+     "anchors": [
+      "to_gov",
+      "truncate_hsn_description",
+      "company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/hsn.py",
+     "symbol": "group_key",
+     "start": 52,
+     "end": 60,
+     "anchors": [
+      "group_key",
+      "uom_from_gov",
+      "join"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "uom_from_gov",
+     "start": 1040,
+     "end": 1042,
+     "anchors": [
+      "uom_from_gov",
+      "_uom",
+      "uom"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "uom_to_gov",
+     "start": 1045,
+     "end": 1050,
+     "anchors": [
+      "uom_to_gov",
+      "SERVICE_HSN_PREFIX",
+      "hsn_code"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "_uom",
+     "start": 1053,
+     "end": 1062,
+     "anchors": [
+      "_uom",
+      "UOM_MAP",
+      "upper"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1530,
+     "end": 1530,
+     "anchors": [
+      "SERVICE_HSN_PREFIX"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 153,
+     "end": 199,
+     "anchors": [
+      "UOM_MAP",
+      "CENTIMETERS",
+      "KILOGRAMS"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/test_sections.py",
+     "symbol": "TestCategoryRules.test_a_service_hsn_reports_no_unit"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-GSTR1-132",
+   "package": "I-GSTR1",
+   "title": "Exclude nonissued serials from the overview",
+   "kind": "calculation",
+   "applies_to": [
+    "GST Return Log",
+    "GSTR-1"
+   ],
+   "trigger": "called-by:SummarizeGSTR1.get_subcategory_summary",
+   "statement": "Ignore ranges excluded for invalid numbers, identical registrations, opening entries or outside GST scope. Add the remaining net counts to the current record count using zero for missing components.",
+   "conditions": [
+    "The nature must fall outside all four exclusion labels."
+   ],
+   "steps": [],
+   "formula": "Count increment = total minus cancellations minus drafts.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+     "symbol": "SummarizeGSTR1.count_doc_issue_summary",
+     "start": 235,
+     "end": 248,
+     "anchors": [
+      "count_doc_issue_summary",
+      "CANCELLED_COUNT",
+      "summary_row"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+   "symbol": "GSTR1Query.get_base_query",
+   "start": 81,
+   "end": 162,
+   "rule_ids": [
+    "I-GSTR1-001",
+    "I-GSTR1-003",
+    "I-GSTR1-004",
+    "I-GSTR1-008",
+    "I-GSTR1-010",
+    "I-GSTR1-012",
+    "I-GSTR1-017"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+   "symbol": "SummarizeGSTR1.get_overall_summary",
+   "start": 62,
+   "end": 124,
+   "rule_ids": [
+    "I-GSTR1-130",
+    "I-GSTR1-202"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py",
+   "symbol": "FileGSTR1.process_reset_gstr1",
+   "start": 847,
+   "end": 874,
+   "rule_ids": [
+    "I-GSTR1-129",
+    "I-GSTR1-154"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gstr_1/gstr_1.py",
+   "symbol": "get_gst_and_round_off_accounts",
+   "start": 354,
+   "end": 403,
+   "rule_ids": [
+    "I-GSTR1-185",
+    "I-GSTR1-226"
+   ]
+  }
+ ]
+}

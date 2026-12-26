@@ -1526,26 +1526,6 @@ When a payment order of type Payment Request is cancelled, every distinct reques
 
 ---
 
-<a id="e-acc-pay-559"></a>
-
-### E-ACC-PAY-559 · Run gateway settlement as Administrator
-
-`permission` · trigger `called-by:PaymentRequest.set_as_paid` · applies to Payment Request · confidence high
-
-The settlement of a non-phone request runs inside a guard that remembers the current session and request form data, switches the user to Administrator, and runs the payment entry creation and optional invoicing. On leaving, also after an error, it switches back to the earlier user, restores the earlier session values and puts the earlier form data back.
-
-**Conditions**
-
-- Used by the settlement path of [E-ACC-PAY-182](/kb/rules/e-acc-pay-2/#e-acc-pay-182).
-
-**Porting notes**
-
-- A gateway callback may arrive as a user without accounting rights, so the elevation is deliberate and must be limited to this block.
-
-**Evidence** [payment_request.py L40–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L40-L51) `run_as_administrator`; [payment_request.py L459–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L459-L462) `PaymentRequest.set_as_paid`
-
----
-
 <a id="e-acc-pay-560"></a>
 
 ### E-ACC-PAY-560 · India: add pending GST to payment amounts offered for reconciliation
