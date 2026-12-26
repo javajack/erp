@@ -1,0 +1,164 @@
+{"id":"E-STK-ITEM-010","kind":"validation","title":"Transaction scope"}
+{"id":"E-STK-ITEM-011","kind":"validation","title":"Company mismatch"}
+{"id":"E-STK-ITEM-013","kind":"state","title":"Detect dimension usage"}
+{"id":"E-STK-ITEM-015","kind":"validation","title":"Parent mapping"}
+{"id":"E-STK-ITEM-018","kind":"defaulting","title":"Normalize dimension"}
+{"id":"E-STK-ITEM-020","kind":"state","title":"Remove generated links"}
+{"id":"E-STK-ITEM-021","kind":"integration","title":"Inventory document selector"}
+{"id":"E-STK-ITEM-024","kind":"automation","title":"Assemble schema changes"}
+{"id":"E-STK-ITEM-025","kind":"state","title":"Persist dimension fields"}
+{"id":"E-STK-ITEM-028","kind":"integration","title":"Dimension catalogue"}
+{"id":"E-STK-ITEM-029","kind":"integration","title":"Dimension form controls"}
+{"id":"E-STK-ITEM-030","kind":"defaulting","title":"Parent choices on the form"}
+{"id":"E-STK-ITEM-034","kind":"state","title":"Description sanitation"}
+{"id":"E-STK-ITEM-036","kind":"defaulting","title":"Initial selling lists"}
+{"id":"E-STK-ITEM-037","kind":"calculation","title":"Seed a selling price"}
+{"id":"E-STK-ITEM-044","kind":"validation","title":"Shelf life"}
+{"id":"E-STK-ITEM-047","kind":"defaulting","title":"Template child defaults"}
+{"id":"E-STK-ITEM-053","kind":"state","title":"Customer lookup text"}
+{"id":"E-STK-ITEM-059","kind":"state","title":"Price metadata synchronization"}
+{"id":"E-STK-ITEM-069","kind":"automation","title":"Item description pushed to draft and submitted BOMs"}
+{"id":"E-STK-ITEM-098","kind":"calculation","title":"Latest purchase rates converted to the requested unit and currency"}
+{"id":"E-STK-ITEM-100","kind":"defaulting","title":"Company defaults overlaid on the item data"}
+{"id":"E-STK-ITEM-101","kind":"defaulting","title":"Remember an income account as the item's company default"}
+{"id":"E-STK-ITEM-111","kind":"integration","title":"Asset naming series choices"}
+{"id":"E-STK-ITEM-118","kind":"automation","title":"Serial and batch bundle for opening stock"}
+{"id":"E-STK-ITEM-124","kind":"validation","title":"When the Item search index is available"}
+{"id":"E-STK-ITEM-125","kind":"calculation","title":"Unicode folding"}
+{"id":"E-STK-ITEM-127","kind":"validation","title":"Index drift"}
+{"id":"E-STK-ITEM-128","kind":"integration","title":"Barcode preload"}
+{"id":"E-STK-ITEM-129","kind":"calculation","title":"Match expression"}
+{"id":"E-STK-ITEM-130","kind":"integration","title":"Narrowing the item search, with fallback to a full scan"}
+{"id":"E-STK-ITEM-131","kind":"automation","title":"Keeping the search index current"}
+{"id":"E-STK-ITEM-140","kind":"calculation","title":"Daily production"}
+{"id":"E-STK-ITEM-141","kind":"validation","title":"Part uniqueness"}
+{"id":"E-STK-ITEM-142","kind":"state","title":"Default lifecycle"}
+{"id":"E-STK-ITEM-148","kind":"state","title":"Price reference"}
+{"id":"E-STK-ITEM-160","kind":"integration","title":"Effective standard rate"}
+{"id":"E-STK-ITEM-161","kind":"defaulting","title":"Purchase variance account"}
+{"id":"E-STK-ITEM-162","kind":"defaulting","title":"Manufacturing variance account"}
+{"id":"E-STK-ITEM-164","kind":"defaulting","title":"Default copy set"}
+{"id":"E-STK-ITEM-165","kind":"validation","title":"Forbidden copies"}
+{"id":"E-STK-ITEM-168","kind":"defaulting","title":"Fill list defaults"}
+{"id":"E-STK-ITEM-170","kind":"state","title":"Clear defaults"}
+{"id":"E-STK-ITEM-175","kind":"automation","title":"Changing a boot-time stock setting clears the cached session boot data twice"}
+{"id":"E-STK-ITEM-180","kind":"automation","title":"Turning on description cleanup sanitises all item descriptions in the background"}
+{"id":"E-STK-ITEM-183","kind":"validation","title":"Enabling price auto-insertion while the default price list fallback is on raises a warning"}
+{"id":"E-STK-ITEM-185","kind":"integration","title":"Forms can read the three stock-quantity editing switches"}
+{"id":"E-STK-ITEM-187","kind":"defaulting","title":"Opening a warehouse supplies its inventory account, contacts and whether it has stock history"}
+{"id":"E-STK-ITEM-199","kind":"integration","title":"The warehouse tree lists the permitted children of a node for a company"}
+{"id":"E-STK-ITEM-200","kind":"state","title":"Adding a node from the warehouse tree inserts a new warehouse"}
+{"id":"E-STK-ITEM-202","kind":"integration","title":"Warehouses of an inventory account are found by their effective account"}
+{"id":"E-STK-ITEM-206","kind":"defaulting","title":"Lookup inputs are completed with a price list and an item code"}
+{"id":"E-STK-ITEM-208","kind":"defaulting","title":"The lookup adds basic details, tax template, party codes and order references in a fixed order"}
+{"id":"E-STK-ITEM-209","kind":"defaulting","title":"List prices are looked up without the customer on purchases and fall back to the default selling list"}
+{"id":"E-STK-ITEM-210","kind":"state","title":"Stock balances and pricing rules are added after the price lookup"}
+{"id":"E-STK-ITEM-211","kind":"calculation","title":"Lead-time dates are set and framework fields are removed from the result"}
+{"id":"E-STK-ITEM-215","kind":"calculation","title":"Sales Orders and Quotations value a product bundle from its components"}
+{"id":"E-STK-ITEM-216","kind":"defaulting","title":"When outward serial and batch auto-selection runs in the item lookup"}
+{"id":"E-STK-ITEM-217","kind":"state","title":"A batch chosen during lookup also supplies its batch price"}
+{"id":"E-STK-ITEM-218","kind":"state","title":"When serial numbers are selected and how they are written to the row"}
+{"id":"E-STK-ITEM-219","kind":"calculation","title":"Only the first available batch is tested against the requested quantity"}
+{"id":"E-STK-ITEM-220","kind":"calculation","title":"Quantities already taken by rows of the same document reduce batch balances"}
+{"id":"E-STK-ITEM-221","kind":"calculation","title":"Packed item quantities are recomputed as the save would set them"}
+{"id":"E-STK-ITEM-222","kind":"calculation","title":"A row stock quantity is recalculated from quantity and unit"}
+{"id":"E-STK-ITEM-223","kind":"integration","title":"Serial numbers already used on the document are excluded from new selection"}
+{"id":"E-STK-ITEM-224","kind":"defaulting","title":"Which warehouse balances the item lookup returns"}
+{"id":"E-STK-ITEM-225","kind":"defaulting","title":"Loading item, masters and template tables for row defaults"}
+{"id":"E-STK-ITEM-226","kind":"defaulting","title":"Expense account for fixed asset rows"}
+{"id":"E-STK-ITEM-228","kind":"defaulting","title":"Initial values of a new item row"}
+{"id":"E-STK-ITEM-229","kind":"defaulting","title":"Service account, default supplier and deferral details on a row"}
+{"id":"E-STK-ITEM-231","kind":"defaulting","title":"Last purchase rate on purchase-side rows"}
+{"id":"E-STK-ITEM-233","kind":"defaulting","title":"Manufacturer and part number on a row"}
+{"id":"E-STK-ITEM-234","kind":"calculation","title":"Single barcode and row weight"}
+{"id":"E-STK-ITEM-241","kind":"calculation","title":"Row tax-rate map by account head"}
+{"id":"E-STK-ITEM-242","kind":"calculation","title":"Deferred revenue or expense service period"}
+{"id":"E-STK-ITEM-244","kind":"defaulting","title":"Item-wise inventory account"}
+{"id":"E-STK-ITEM-253","kind":"calculation","title":"Single and bulk price lookups"}
+{"id":"E-STK-ITEM-254","kind":"calculation","title":"Batch-specific price"}
+{"id":"E-STK-ITEM-256","kind":"calculation","title":"Precision used to round stock quantity for packing"}
+{"id":"E-STK-ITEM-258","kind":"validation","title":"Stand-alone packing multiple check"}
+{"id":"E-STK-ITEM-259","kind":"calculation","title":"Transaction exchange rate on a priced row"}
+{"id":"E-STK-ITEM-261","kind":"defaulting","title":"Customer and supplier item references"}
+{"id":"E-STK-ITEM-262","kind":"defaulting","title":"Tax withholding category on invoice rows"}
+{"id":"E-STK-ITEM-263","kind":"defaulting","title":"Point of sale profile overrides on rows"}
+{"id":"E-STK-ITEM-267","kind":"calculation","title":"Bin quantities shown on a row"}
+{"id":"E-STK-ITEM-268","kind":"calculation","title":"Available quantity of one batch in a warehouse"}
+{"id":"E-STK-ITEM-269","kind":"state","title":"Re-applying a price list to all rows"}
+{"id":"E-STK-ITEM-270","kind":"calculation","title":"Reprice one row when a price list is applied"}
+{"id":"E-STK-ITEM-272","kind":"defaulting","title":"Default bill of materials lookup"}
+{"id":"E-STK-ITEM-274","kind":"calculation","title":"Valuation rate for stock and non-stock items"}
+{"id":"E-STK-ITEM-275","kind":"integration","title":"Serial number compatibility endpoint"}
+{"id":"E-STK-ITEM-276","kind":"defaulting","title":"Select the blanket order for an item"}
+{"id":"E-STK-ITEM-277","kind":"integration","title":"Manufacturer contacts"}
+{"id":"E-STK-ITEM-287","kind":"state","title":"Unit conversion, valuation method and company restriction edits"}
+{"id":"E-STK-ITEM-288","kind":"defaulting","title":"Item form queries, fetches and small automatic edits"}
+{"id":"E-STK-ITEM-289","kind":"defaulting","title":"Transaction shortcuts"}
+{"id":"E-STK-ITEM-291","kind":"integration","title":"Saved item actions"}
+{"id":"E-STK-ITEM-292","kind":"state","title":"Template actions"}
+{"id":"E-STK-ITEM-293","kind":"state","title":"Fixed asset switch on the Item form"}
+{"id":"E-STK-ITEM-294","kind":"defaulting","title":"Reorder rows on the Item form"}
+{"id":"E-STK-ITEM-295","kind":"state","title":"Customer reference groups"}
+{"id":"E-STK-ITEM-296","kind":"defaulting","title":"Default link filters"}
+{"id":"E-STK-ITEM-297","kind":"integration","title":"Embedded price actions"}
+{"id":"E-STK-ITEM-298","kind":"defaulting","title":"Setting opening stock from the Item form"}
+{"id":"E-STK-ITEM-299","kind":"integration","title":"Manufacturer variant"}
+{"id":"E-STK-ITEM-300","kind":"defaulting","title":"Bulk variant choices"}
+{"id":"E-STK-ITEM-301","kind":"validation","title":"Bulk variant validation"}
+{"id":"E-STK-ITEM-302","kind":"automation","title":"Bulk variant creation"}
+{"id":"E-STK-ITEM-303","kind":"integration","title":"Single attribute variant"}
+{"id":"E-STK-ITEM-304","kind":"state","title":"List classification"}
+{"id":"E-STK-ITEM-305","kind":"defaulting","title":"Alternative picker"}
+{"id":"E-STK-ITEM-306","kind":"state","title":"Numeric mode"}
+{"id":"E-STK-ITEM-307","kind":"calculation","title":"Capacity preview"}
+{"id":"E-STK-ITEM-308","kind":"defaulting","title":"Price form"}
+{"id":"E-STK-ITEM-309","kind":"defaulting","title":"Item Standard Cost form query and back-dating warning"}
+{"id":"E-STK-ITEM-310","kind":"defaulting","title":"Copy field choices"}
+{"id":"E-STK-ITEM-311","kind":"state","title":"Manufacturer contacts"}
+{"id":"E-STK-ITEM-312","kind":"integration","title":"Price navigation"}
+{"id":"E-STK-ITEM-314","kind":"validation","title":"Selector, tracking activation and negative stock controls in Stock Settings"}
+{"id":"E-STK-ITEM-315","kind":"defaulting","title":"Price update basis"}
+{"id":"E-STK-ITEM-316","kind":"state","title":"Warehouse form filters and field locks"}
+{"id":"E-STK-ITEM-317","kind":"defaulting","title":"Tree inputs"}
+{"id":"E-STK-ITEM-446","kind":"calculation","title":"Numeric coercion"}
+{"id":"E-STK-ITEM-451","kind":"defaulting","title":"The transaction type is derived from the transaction kind, then from the party"}
+{"id":"E-STK-ITEM-452","kind":"defaulting","title":"Group and brand overlays"}
+{"id":"E-STK-ITEM-453","kind":"state","title":"Outward serial selection takes serials reserved for the voucher first"}
+{"id":"E-STK-ITEM-454","kind":"integration","title":"Order and locking of the serial numbers picked"}
+{"id":"E-STK-ITEM-455","kind":"calculation","title":"Which batch balances are considered when choosing a batch"}
+{"id":"E-STK-ITEM-458","kind":"defaulting","title":"Variant description built from template and attributes"}
+{"id":"E-STK-ITEM-464","kind":"state","title":"Manufacturer combination"}
+{"id":"E-STK-ITEM-466","kind":"state","title":"Prepare single variant"}
+{"id":"E-STK-ITEM-468","kind":"state","title":"Saving a warehouse maintains its position in the warehouse tree"}
+{"id":"E-STK-ITEM-473","kind":"calculation","title":"Stored currency quotes"}
+{"id":"E-STK-ITEM-474","kind":"calculation","title":"Pegged currency quotes"}
+{"id":"E-STK-ITEM-475","kind":"integration","title":"Provider quote handling"}
+{"id":"E-STK-ITEM-476","kind":"calculation","title":"Conversion field precision"}
+{"id":"E-STK-ITEM-477","kind":"validation","title":"Reconciliation standard rate scope"}
+{"id":"E-STK-ITEM-478","kind":"state","title":"Reconciliation as cost origin"}
+{"id":"E-STK-ITEM-483","kind":"posting","title":"Reverse reconciliation stock"}
+{"id":"E-STK-ITEM-484","kind":"defaulting","title":"Reconciliation inventory side"}
+{"id":"E-STK-ITEM-486","kind":"posting","title":"Additional capitalized expense pair"}
+{"id":"E-STK-ITEM-490","kind":"calculation","title":"Merged sales demand"}
+{"id":"E-STK-ITEM-491","kind":"calculation","title":"Outstanding requests after merge"}
+{"id":"E-STK-ITEM-492","kind":"calculation","title":"Outstanding orders after merge"}
+{"id":"E-STK-ITEM-493","kind":"calculation","title":"Planned output after merge"}
+{"id":"E-STK-ITEM-494","kind":"state","title":"Concurrent bin creation"}
+{"id":"E-STK-ITEM-495","kind":"calculation","title":"Subcontract reservations after merge"}
+{"id":"E-STK-ITEM-496","kind":"calculation","title":"Reserved physical stock after merge"}
+{"id":"E-STK-ITEM-497","kind":"calculation","title":"Work order reservations after merge"}
+{"id":"E-STK-ITEM-498","kind":"calculation","title":"Production plan reservations after merge"}
+{"id":"E-STK-ITEM-500","kind":"integration","title":"Preparing a row for pricing rules, including the early exits"}
+{"id":"E-STK-ITEM-501","kind":"state","title":"An unchanged row keeps its earlier pricing rules on submission"}
+{"id":"E-STK-ITEM-502","kind":"state","title":"Effects of pricing rules that no longer apply are undone"}
+{"id":"E-STK-ITEM-503","kind":"integration","title":"Candidate pricing rules are filtered and applied in a fixed order"}
+{"id":"E-STK-ITEM-504","kind":"calculation","title":"Rate overrides replace the list rate and margins can be combined"}
+{"id":"E-STK-ITEM-505","kind":"calculation","title":"Discount amounts and percentages are accumulated on the margin-adjusted rate"}
+{"id":"E-STK-ITEM-506","kind":"integration","title":"Warehouse form actions"}
+{"id":"E-STK-ITEM-507","kind":"validation","title":"One default row per company"}
+{"id":"E-STK-ITEM-509","kind":"defaulting","title":"Part number follows a changed manufacturer on saved buying documents"}
+{"id":"E-STK-ITEM-516","kind":"defaulting","title":"Subcontracted rows receive a bill of materials"}
+{"id":"E-STK-ITEM-517","kind":"calculation","title":"Material Request rows get a rate and an amount from the lookup"}
+{"id":"E-STK-ITEM-518","kind":"automation","title":"Desk refreshes a row tax template after a rate change"}
+{"id":"E-STK-ITEM-519","kind":"automation","title":"Desk keeps row tax rates in step with template and tax rows"}
+{"id":"E-STK-ITEM-520","kind":"defaulting","title":"Write or clear the blanket order on a looked-up item row"}

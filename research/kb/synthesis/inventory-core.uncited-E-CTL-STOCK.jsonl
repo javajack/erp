@@ -1,0 +1,302 @@
+{"id":"E-CTL-STOCK-001","kind":"validation","title":"Secondary output exemption"}
+{"id":"E-CTL-STOCK-002","kind":"validation","title":"Inspection direction by purpose"}
+{"id":"E-CTL-STOCK-006","kind":"validation","title":"Recheck replacement serials"}
+{"id":"E-CTL-STOCK-009","kind":"validation","title":"Item master membership"}
+{"id":"E-CTL-STOCK-011","kind":"defaulting","title":"Merge item accounts"}
+{"id":"E-CTL-STOCK-018","kind":"validation","title":"Serial batch membership"}
+{"id":"E-CTL-STOCK-028","kind":"calculation","title":"Collect prior batch usage"}
+{"id":"E-CTL-STOCK-030","kind":"automation","title":"Avoid repeated automatic picks"}
+{"id":"E-CTL-STOCK-033","kind":"automation","title":"Return bundle sequence"}
+{"id":"E-CTL-STOCK-034","kind":"validation","title":"Rejected return availability"}
+{"id":"E-CTL-STOCK-035","kind":"state","title":"Store rejected return allocations"}
+{"id":"E-CTL-STOCK-037","kind":"state","title":"Store ordinary return allocations"}
+{"id":"E-CTL-STOCK-038","kind":"validation","title":"Decide whether rejected stock needs a bundle"}
+{"id":"E-CTL-STOCK-039","kind":"calculation","title":"Rejected stock units"}
+{"id":"E-CTL-STOCK-043","kind":"validation","title":"Recognize older packed deliveries"}
+{"id":"E-CTL-STOCK-044","kind":"validation","title":"Tracking eligibility"}
+{"id":"E-CTL-STOCK-045","kind":"defaulting","title":"Bundle movement basis"}
+{"id":"E-CTL-STOCK-046","kind":"defaulting","title":"Bundle overrides and tracking payload"}
+{"id":"E-CTL-STOCK-047","kind":"state","title":"Persist a generated bundle"}
+{"id":"E-CTL-STOCK-058","kind":"defaulting","title":"Accounting precision"}
+{"id":"E-CTL-STOCK-059","kind":"defaulting","title":"Reconciliation accounting rows"}
+{"id":"E-CTL-STOCK-060","kind":"defaulting","title":"Fill ordinary voucher dimensions"}
+{"id":"E-CTL-STOCK-066","kind":"state","title":"Clear batch and cancel bundle"}
+{"id":"E-CTL-STOCK-067","kind":"state","title":"Clear rejected and current links"}
+{"id":"E-CTL-STOCK-068","kind":"state","title":"Apply stored tracking values"}
+{"id":"E-CTL-STOCK-069","kind":"integration","title":"Transfer copy context"}
+{"id":"E-CTL-STOCK-070","kind":"calculation","title":"Return quantity source"}
+{"id":"E-CTL-STOCK-074","kind":"calculation","title":"Reserve earlier return lines"}
+{"id":"E-CTL-STOCK-075","kind":"calculation","title":"Recover return movement"}
+{"id":"E-CTL-STOCK-077","kind":"state","title":"Cancellation tracking compatibility"}
+{"id":"E-CTL-STOCK-078","kind":"state","title":"Apply landed charges"}
+{"id":"E-CTL-STOCK-079","kind":"calculation","title":"Aggregate landed costs"}
+{"id":"E-CTL-STOCK-080","kind":"validation","title":"Landed cost eligibility"}
+{"id":"E-CTL-STOCK-082","kind":"calculation","title":"Allocate each landed cost tax"}
+{"id":"E-CTL-STOCK-095","kind":"posting","title":"Cancel accounting with exchange cleanup"}
+{"id":"E-CTL-STOCK-098","kind":"calculation","title":"Net Delivery Note billing basis"}
+{"id":"E-CTL-STOCK-099","kind":"state","title":"Refresh billed percentage"}
+{"id":"E-CTL-STOCK-100","kind":"validation","title":"Determine inspection requirement"}
+{"id":"E-CTL-STOCK-101","kind":"validation","title":"Enforce required inspections"}
+{"id":"E-CTL-STOCK-102","kind":"validation","title":"Missing inspection"}
+{"id":"E-CTL-STOCK-103","kind":"validation","title":"Inspection submission"}
+{"id":"E-CTL-STOCK-104","kind":"validation","title":"Inspection acceptance"}
+{"id":"E-CTL-STOCK-105","kind":"state","title":"Refresh blanket orders"}
+{"id":"E-CTL-STOCK-106","kind":"defaulting","title":"Permit customer supplied zero value"}
+{"id":"E-CTL-STOCK-107","kind":"calculation","title":"Stock unit rate"}
+{"id":"E-CTL-STOCK-109","kind":"state","title":"Remove stale transit links"}
+{"id":"E-CTL-STOCK-117","kind":"calculation","title":"Net dispatched quantity"}
+{"id":"E-CTL-STOCK-118","kind":"calculation","title":"Replace dispatched product bundles"}
+{"id":"E-CTL-STOCK-120","kind":"validation","title":"Putaway check"}
+{"id":"E-CTL-STOCK-122","kind":"validation","title":"Stock update predicate"}
+{"id":"E-CTL-STOCK-126","kind":"state","title":"Refresh project material costs"}
+{"id":"E-CTL-STOCK-127","kind":"posting","title":"Append a general ledger leg"}
+{"id":"E-CTL-STOCK-131","kind":"validation","title":"Reservation update eligibility"}
+{"id":"E-CTL-STOCK-132","kind":"state","title":"Cancellation rebuild scope"}
+{"id":"E-CTL-STOCK-133","kind":"state","title":"Allocate tracked serials"}
+{"id":"E-CTL-STOCK-134","kind":"calculation","title":"Allocate tracked batches"}
+{"id":"E-CTL-STOCK-135","kind":"state","title":"Persist reservation usage"}
+{"id":"E-CTL-STOCK-136","kind":"state","title":"Rebuild reservation history"}
+{"id":"E-CTL-STOCK-137","kind":"state","title":"Recover current voucher tracking"}
+{"id":"E-CTL-STOCK-138","kind":"state","title":"Recover earlier cancellations"}
+{"id":"E-CTL-STOCK-144","kind":"validation","title":"Refuse rows linked to Closed or On Hold source documents"}
+{"id":"E-CTL-STOCK-149","kind":"automation","title":"Prepare preview bundles"}
+{"id":"E-CTL-STOCK-150","kind":"calculation","title":"Preview movement split"}
+{"id":"E-CTL-STOCK-153","kind":"validation","title":"Queue repost criterion"}
+{"id":"E-CTL-STOCK-155","kind":"validation","title":"Inspection sample ceiling"}
+{"id":"E-CTL-STOCK-156","kind":"state","title":"Create inspections"}
+{"id":"E-CTL-STOCK-158","kind":"state","title":"Drop cached future information"}
+{"id":"E-CTL-STOCK-161","kind":"validation","title":"Cached absence"}
+{"id":"E-CTL-STOCK-165","kind":"automation","title":"Create valuation request"}
+{"id":"E-CTL-STOCK-167","kind":"automation","title":"Submit item reposts"}
+{"id":"E-CTL-STOCK-168","kind":"automation","title":"Submit accounting-only repost"}
+{"id":"E-CTL-STOCK-169","kind":"defaulting","title":"Transfer bundle identity"}
+{"id":"E-CTL-STOCK-170","kind":"state","title":"Select copied entries"}
+{"id":"E-CTL-STOCK-171","kind":"state","title":"Finalize transfer bundle"}
+{"id":"E-CTL-STOCK-172","kind":"calculation","title":"Deduct excluded batches"}
+{"id":"E-CTL-STOCK-173","kind":"calculation","title":"Limit bundle movement"}
+{"id":"E-CTL-STOCK-176","kind":"calculation","title":"Accumulate replay tracking"}
+{"id":"E-CTL-STOCK-177","kind":"state","title":"Replay chronology"}
+{"id":"E-CTL-STOCK-178","kind":"state","title":"Apply historically eligible shares"}
+{"id":"E-CTL-STOCK-179","kind":"state","title":"Give back exact shares"}
+{"id":"E-CTL-STOCK-180","kind":"calculation","title":"Replay share calculation"}
+{"id":"E-CTL-STOCK-181","kind":"calculation","title":"Round replay adjustments"}
+{"id":"E-CTL-STOCK-182","kind":"calculation","title":"Reservation capacity"}
+{"id":"E-CTL-STOCK-183","kind":"calculation","title":"Balance last bundle entry"}
+{"id":"E-CTL-STOCK-185","kind":"defaulting","title":"Stock expense defaults"}
+{"id":"E-CTL-STOCK-189","kind":"calculation","title":"Aggregate signed picks"}
+{"id":"E-CTL-STOCK-191","kind":"automation","title":"Prepare dedicated documents"}
+{"id":"E-CTL-STOCK-192","kind":"automation","title":"Dedicated validation path"}
+{"id":"E-CTL-STOCK-193","kind":"validation","title":"Additional cost currency"}
+{"id":"E-CTL-STOCK-194","kind":"validation","title":"Warehouse company scope"}
+{"id":"E-CTL-STOCK-195","kind":"calculation","title":"Revalue receipt materials"}
+{"id":"E-CTL-STOCK-196","kind":"calculation","title":"Supplied rate precedence"}
+{"id":"E-CTL-STOCK-197","kind":"calculation","title":"Identity return valuation"}
+{"id":"E-CTL-STOCK-198","kind":"calculation","title":"Incoming valuation request"}
+{"id":"E-CTL-STOCK-199","kind":"calculation","title":"Original material rate"}
+{"id":"E-CTL-STOCK-201","kind":"calculation","title":"Prior receipt returns"}
+{"id":"E-CTL-STOCK-202","kind":"state","title":"Allocate a rebuilt return row"}
+{"id":"E-CTL-STOCK-203","kind":"calculation","title":"Account for retained rows"}
+{"id":"E-CTL-STOCK-204","kind":"validation","title":"Material return cap"}
+{"id":"E-CTL-STOCK-205","kind":"calculation","title":"Cumulative proportional return"}
+{"id":"E-CTL-STOCK-208","kind":"calculation","title":"Net serial and batch identity"}
+{"id":"E-CTL-STOCK-209","kind":"calculation","title":"Allocate return tracking"}
+{"id":"E-CTL-STOCK-210","kind":"state","title":"Replace return material by groups"}
+{"id":"E-CTL-STOCK-211","kind":"validation","title":"Verify return identities"}
+{"id":"E-CTL-STOCK-213","kind":"defaulting","title":"Rejection destination"}
+{"id":"E-CTL-STOCK-214","kind":"validation","title":"Separate accepted and rejected stock"}
+{"id":"E-CTL-STOCK-215","kind":"state","title":"Remove empty subcontracting lines"}
+{"id":"E-CTL-STOCK-216","kind":"defaulting","title":"Missing conversion factor"}
+{"id":"E-CTL-STOCK-217","kind":"validation","title":"Stock classification required"}
+{"id":"E-CTL-STOCK-218","kind":"validation","title":"Inward delivery warehouse"}
+{"id":"E-CTL-STOCK-219","kind":"validation","title":"Subcontracting classification"}
+{"id":"E-CTL-STOCK-220","kind":"validation","title":"Link the underlying order item"}
+{"id":"E-CTL-STOCK-221","kind":"validation","title":"Pending order ceiling"}
+{"id":"E-CTL-STOCK-222","kind":"calculation","title":"Primary order amount"}
+{"id":"E-CTL-STOCK-223","kind":"validation","title":"Bill eligibility"}
+{"id":"E-CTL-STOCK-224","kind":"validation","title":"Bill requirement and secondary cleanup"}
+{"id":"E-CTL-STOCK-226","kind":"state","title":"Identify rows to rebuild"}
+{"id":"E-CTL-STOCK-227","kind":"defaulting","title":"Backflush source"}
+{"id":"E-CTL-STOCK-228","kind":"state","title":"Reset availability state"}
+{"id":"E-CTL-STOCK-230","kind":"calculation","title":"Pending finished receipts"}
+{"id":"E-CTL-STOCK-231","kind":"calculation","title":"Signed supplier transfers"}
+{"id":"E-CTL-STOCK-232","kind":"state","title":"Record substitutions"}
+{"id":"E-CTL-STOCK-235","kind":"automation","title":"Apply receipt consumption"}
+{"id":"E-CTL-STOCK-236","kind":"calculation","title":"Partition usage by tracking"}
+{"id":"E-CTL-STOCK-237","kind":"state","title":"Move a consumed or restored serial"}
+{"id":"E-CTL-STOCK-238","kind":"calculation","title":"Deduct own supply first"}
+{"id":"E-CTL-STOCK-239","kind":"state","title":"Record unmatched usage"}
+{"id":"E-CTL-STOCK-240","kind":"calculation","title":"Debit a supplier transfer"}
+{"id":"E-CTL-STOCK-242","kind":"calculation","title":"Allocate prior consumption to order lines"}
+{"id":"E-CTL-STOCK-243","kind":"calculation","title":"Build supplier availability"}
+{"id":"E-CTL-STOCK-244","kind":"state","title":"Apply transfer tracking"}
+{"id":"E-CTL-STOCK-245","kind":"state","title":"Snapshot transfers before consumption"}
+{"id":"E-CTL-STOCK-246","kind":"state","title":"Rebuild unchanged materials"}
+{"id":"E-CTL-STOCK-247","kind":"calculation","title":"Read bill components"}
+{"id":"E-CTL-STOCK-248","kind":"calculation","title":"Expand phantom components"}
+{"id":"E-CTL-STOCK-250","kind":"defaulting","title":"Material warehouse hierarchy"}
+{"id":"E-CTL-STOCK-251","kind":"defaulting","title":"Apply alternative transfer data"}
+{"id":"E-CTL-STOCK-252","kind":"defaulting","title":"Prepare a material bundle"}
+{"id":"E-CTL-STOCK-253","kind":"calculation","title":"Select supplier batches"}
+{"id":"E-CTL-STOCK-254","kind":"defaulting","title":"Select bundle serials"}
+{"id":"E-CTL-STOCK-255","kind":"calculation","title":"Merge inward requirements"}
+{"id":"E-CTL-STOCK-256","kind":"calculation","title":"New order material"}
+{"id":"E-CTL-STOCK-257","kind":"defaulting","title":"New receipt material"}
+{"id":"E-CTL-STOCK-258","kind":"automation","title":"Receipt material pricing route"}
+{"id":"E-CTL-STOCK-259","kind":"defaulting","title":"Automatic supplier serials"}
+{"id":"E-CTL-STOCK-260","kind":"calculation","title":"Automatic supplier batch split"}
+{"id":"E-CTL-STOCK-261","kind":"validation","title":"Batch shortage"}
+{"id":"E-CTL-STOCK-262","kind":"automation","title":"Refresh referenced supplied rows"}
+{"id":"E-CTL-STOCK-264","kind":"calculation","title":"Provisional material rate"}
+{"id":"E-CTL-STOCK-265","kind":"state","title":"Use a single available batch"}
+{"id":"E-CTL-STOCK-266","kind":"state","title":"Split partial batch availability"}
+{"id":"E-CTL-STOCK-267","kind":"calculation","title":"Round direct requirements"}
+{"id":"E-CTL-STOCK-268","kind":"defaulting","title":"Direct serial order"}
+{"id":"E-CTL-STOCK-269","kind":"state","title":"Apply a direct batch share"}
+{"id":"E-CTL-STOCK-270","kind":"calculation","title":"Transfer proportional demand"}
+{"id":"E-CTL-STOCK-272","kind":"state","title":"Preserve existing material rows"}
+{"id":"E-CTL-STOCK-273","kind":"calculation","title":"Generate bill requirements"}
+{"id":"E-CTL-STOCK-274","kind":"calculation","title":"Consume transfer balances"}
+{"id":"E-CTL-STOCK-275","kind":"defaulting","title":"Bundle average rate"}
+{"id":"E-CTL-STOCK-276","kind":"state","title":"Resize a retained bundle"}
+{"id":"E-CTL-STOCK-278","kind":"automation","title":"Material preparation order"}
+{"id":"E-CTL-STOCK-279","kind":"validation","title":"Batch supplied against order"}
+{"id":"E-CTL-STOCK-280","kind":"validation","title":"Serial supplied against order"}
+{"id":"E-CTL-STOCK-281","kind":"validation","title":"Gate transfer identity checks"}
+{"id":"E-CTL-STOCK-283","kind":"automation","title":"Material processing gate"}
+{"id":"E-CTL-STOCK-284","kind":"state","title":"Reset supplied costs"}
+{"id":"E-CTL-STOCK-285","kind":"calculation","title":"Persist order consumption"}
+{"id":"E-CTL-STOCK-286","kind":"state","title":"Refresh subcontract order consumption"}
+{"id":"E-CTL-STOCK-287","kind":"validation","title":"Refresh order commitments"}
+{"id":"E-CTL-STOCK-288","kind":"posting","title":"Supplier material movement"}
+{"id":"E-CTL-STOCK-289","kind":"posting","title":"Accepted finished goods movement"}
+{"id":"E-CTL-STOCK-290","kind":"posting","title":"Rejected finished movement"}
+{"id":"E-CTL-STOCK-291","kind":"calculation","title":"Supplied cost per output"}
+{"id":"E-CTL-STOCK-292","kind":"state","title":"Which orders have their status refreshed"}
+{"id":"E-CTL-STOCK-293","kind":"calculation","title":"Allocate additional cost per unit"}
+{"id":"E-CTL-STOCK-294","kind":"validation","title":"Targeted charges"}
+{"id":"E-CTL-STOCK-295","kind":"calculation","title":"Spread by cumulative weights"}
+{"id":"E-CTL-STOCK-296","kind":"defaulting","title":"Show supplier warehouse stock"}
+{"id":"E-CTL-STOCK-298","kind":"validation","title":"Refresh material requests"}
+{"id":"E-CTL-STOCK-299","kind":"state","title":"Supplier serial membership"}
+{"id":"E-CTL-STOCK-301","kind":"calculation","title":"Reconstruct tracking movements"}
+{"id":"E-CTL-STOCK-303","kind":"calculation","title":"Pending subcontractable quantity"}
+{"id":"E-CTL-STOCK-304","kind":"automation","title":"Start component dispatch"}
+{"id":"E-CTL-STOCK-305","kind":"defaulting","title":"Configure component dispatch"}
+{"id":"E-CTL-STOCK-306","kind":"calculation","title":"Choose dispatch quantity"}
+{"id":"E-CTL-STOCK-307","kind":"defaulting","title":"Populate dispatch details"}
+{"id":"E-CTL-STOCK-308","kind":"automation","title":"Map the order header to the stock entry"}
+{"id":"E-CTL-STOCK-309","kind":"calculation","title":"Remaining send pool"}
+{"id":"E-CTL-STOCK-310","kind":"defaulting","title":"Reverse component transfer detail"}
+{"id":"E-CTL-STOCK-311","kind":"calculation","title":"Split component returns"}
+{"id":"E-CTL-STOCK-312","kind":"automation","title":"Map supplier returns"}
+{"id":"E-CTL-STOCK-313","kind":"state","title":"Build supplier return lines"}
+{"id":"E-CTL-STOCK-314","kind":"automation","title":"Retrieve materials from supplier"}
+{"id":"E-CTL-STOCK-315","kind":"automation","title":"Inward validation order"}
+{"id":"E-CTL-STOCK-316","kind":"automation","title":"Inward submission order"}
+{"id":"E-CTL-STOCK-317","kind":"automation","title":"Inward cancellation order"}
+{"id":"E-CTL-STOCK-318","kind":"state","title":"Clear irrelevant inward order"}
+{"id":"E-CTL-STOCK-319","kind":"validation","title":"Route inward order checks"}
+{"id":"E-CTL-STOCK-320","kind":"validation","title":"Customer ownership on receipt"}
+{"id":"E-CTL-STOCK-321","kind":"validation","title":"Unique receipt references"}
+{"id":"E-CTL-STOCK-322","kind":"validation","title":"Immutable receipt material"}
+{"id":"E-CTL-STOCK-323","kind":"validation","title":"Unique additional material"}
+{"id":"E-CTL-STOCK-324","kind":"validation","title":"Assign additional material"}
+{"id":"E-CTL-STOCK-325","kind":"defaulting","title":"Resolve existing customer materials"}
+{"id":"E-CTL-STOCK-326","kind":"validation","title":"Return detail identity"}
+{"id":"E-CTL-STOCK-327","kind":"validation","title":"Return only uncommitted materials"}
+{"id":"E-CTL-STOCK-328","kind":"validation","title":"Finished returns within deliveries"}
+{"id":"E-CTL-STOCK-329","kind":"validation","title":"Source for customer transfers"}
+{"id":"E-CTL-STOCK-330","kind":"validation","title":"Customer transfer capacity"}
+{"id":"E-CTL-STOCK-331","kind":"validation","title":"Manufacturing output location"}
+{"id":"E-CTL-STOCK-333","kind":"validation","title":"Direct manufacturing ceiling"}
+{"id":"E-CTL-STOCK-334","kind":"validation","title":"Direct manufacturing origin"}
+{"id":"E-CTL-STOCK-335","kind":"validation","title":"Manufacture from transferred materials"}
+{"id":"E-CTL-STOCK-336","kind":"defaulting","title":"Zero value inward outputs"}
+{"id":"E-CTL-STOCK-337","kind":"validation","title":"Customer warehouse agreement"}
+{"id":"E-CTL-STOCK-338","kind":"validation","title":"Reserved serial membership"}
+{"id":"E-CTL-STOCK-339","kind":"validation","title":"Reserved batch membership"}
+{"id":"E-CTL-STOCK-340","kind":"validation","title":"Cumulative batch return cap"}
+{"id":"E-CTL-STOCK-341","kind":"calculation","title":"Outstanding batch deliveries"}
+{"id":"E-CTL-STOCK-342","kind":"calculation","title":"Reservation identity modes"}
+{"id":"E-CTL-STOCK-343","kind":"validation","title":"Delivery action split"}
+{"id":"E-CTL-STOCK-344","kind":"validation","title":"Require delivery detail"}
+{"id":"E-CTL-STOCK-345","kind":"calculation","title":"Delivery ceiling per inward order row"}
+{"id":"E-CTL-STOCK-347","kind":"calculation","title":"Customer-owned cost"}
+{"id":"E-CTL-STOCK-348","kind":"validation","title":"Receipt cancellation capacity"}
+{"id":"E-CTL-STOCK-349","kind":"validation","title":"Cancel manufactured output"}
+{"id":"E-CTL-STOCK-350","kind":"validation","title":"Cancel secondary production"}
+{"id":"E-CTL-STOCK-351","kind":"validation","title":"Cancel billed own consumption"}
+{"id":"E-CTL-STOCK-352","kind":"state","title":"Refresh manufactured output"}
+{"id":"E-CTL-STOCK-353","kind":"state","title":"Record finished or secondary deliveries and returns"}
+{"id":"E-CTL-STOCK-354","kind":"state","title":"Update received material totals"}
+{"id":"E-CTL-STOCK-355","kind":"state","title":"Add an extra customer material"}
+{"id":"E-CTL-STOCK-356","kind":"calculation","title":"Reweight customer materials"}
+{"id":"E-CTL-STOCK-357","kind":"state","title":"Delete empty receipt details"}
+{"id":"E-CTL-STOCK-358","kind":"calculation","title":"Manufacturing consumption keys"}
+{"id":"E-CTL-STOCK-359","kind":"state","title":"Assign and retire consumed materials"}
+{"id":"E-CTL-STOCK-360","kind":"state","title":"Append own additional consumption"}
+{"id":"E-CTL-STOCK-361","kind":"calculation","title":"Collect secondary production"}
+{"id":"E-CTL-STOCK-362","kind":"state","title":"Update existing secondary rows"}
+{"id":"E-CTL-STOCK-363","kind":"state","title":"Create secondary rows"}
+{"id":"E-CTL-STOCK-364","kind":"state","title":"Release cancelled customer receipts"}
+{"id":"E-CTL-STOCK-365","kind":"state","title":"Remove stale inward links"}
+{"id":"E-CTL-STOCK-366","kind":"state","title":"Reserve customer receipts"}
+{"id":"E-CTL-STOCK-367","kind":"validation","title":"Prevent unsafe batch release reversal"}
+{"id":"E-CTL-STOCK-369","kind":"state","title":"Adjust raw material return reservations"}
+{"id":"E-CTL-STOCK-370","kind":"calculation","title":"Aggregate inward row demand"}
+{"id":"E-CTL-STOCK-371","kind":"calculation","title":"Release unused Work Order capacity"}
+{"id":"E-CTL-STOCK-373","kind":"state","title":"Adjust serialized reservations"}
+{"id":"E-CTL-STOCK-374","kind":"calculation","title":"Adjust batched reservations"}
+{"id":"E-CTL-STOCK-375","kind":"calculation","title":"Adjust untracked reservations"}
+{"id":"E-CTL-STOCK-376","kind":"state","title":"Persist inward reservation change"}
+{"id":"E-CTL-STOCK-377","kind":"state","title":"Refresh inward status"}
+{"id":"E-CTL-STOCK-378","kind":"calculation","title":"Requested batch quantity"}
+{"id":"E-CTL-STOCK-380","kind":"defaulting","title":"Direction for other bundle rows"}
+{"id":"E-CTL-STOCK-381","kind":"validation","title":"Inspection reference integrity"}
+{"id":"E-CTL-STOCK-382","kind":"calculation","title":"Ordinary billed percentage"}
+{"id":"E-CTL-STOCK-383","kind":"calculation","title":"Credit a linked Delivery Note return"}
+{"id":"E-CTL-STOCK-387","kind":"calculation","title":"Incoming rate selection for materials"}
+{"id":"E-CTL-STOCK-388","kind":"validation","title":"Missing material valuation"}
+{"id":"E-CTL-STOCK-390","kind":"state","title":"Subcontract order status priority"}
+{"id":"E-CTL-STOCK-391","kind":"state","title":"Material transfer progress"}
+{"id":"E-CTL-STOCK-392","kind":"automation","title":"Subcontracting Receipt validation order"}
+{"id":"E-CTL-STOCK-393","kind":"automation","title":"Receipt posting sequence"}
+{"id":"E-CTL-STOCK-394","kind":"automation","title":"Receipt reversal sequence"}
+{"id":"E-CTL-STOCK-395","kind":"posting","title":"Receipt inventory and service split"}
+{"id":"E-CTL-STOCK-396","kind":"posting","title":"Receipt value difference"}
+{"id":"E-CTL-STOCK-397","kind":"posting","title":"Supplier material accounting"}
+{"id":"E-CTL-STOCK-398","kind":"posting","title":"Receipt extra cost accounting"}
+{"id":"E-CTL-STOCK-399","kind":"posting","title":"Receipt landed cost reclassification"}
+{"id":"E-CTL-STOCK-400","kind":"calculation","title":"Measure inward progress"}
+{"id":"E-CTL-STOCK-401","kind":"state","title":"Inward progress state"}
+{"id":"E-CTL-STOCK-402","kind":"calculation","title":"Release Work Order shares"}
+{"id":"E-CTL-STOCK-403","kind":"calculation","title":"Restore Work Order shares"}
+{"id":"E-CTL-STOCK-404","kind":"state","title":"Write adjusted Work Order reservation"}
+{"id":"E-CTL-STOCK-405","kind":"automation","title":"Stock Entry inward lifecycle"}
+{"id":"E-CTL-STOCK-408","kind":"calculation","title":"Return pool balances"}
+{"id":"E-CTL-STOCK-409","kind":"defaulting","title":"Pick return serials"}
+{"id":"E-CTL-STOCK-410","kind":"calculation","title":"Pick return batches"}
+{"id":"E-CTL-STOCK-411","kind":"state","title":"Draft the return bundle"}
+{"id":"E-CTL-STOCK-412","kind":"state","title":"Deduct completed return picks"}
+{"id":"E-CTL-STOCK-413","kind":"defaulting","title":"Normalize inventory account input"}
+{"id":"E-CTL-STOCK-420","kind":"calculation","title":"Convert numeric fields and choose rounding"}
+{"id":"E-CTL-STOCK-421","kind":"calculation","title":"Apply banker rounding"}
+{"id":"E-CTL-STOCK-422","kind":"calculation","title":"Apply commercial rounding"}
+{"id":"E-CTL-STOCK-423","kind":"calculation","title":"Compute account and transaction balances"}
+{"id":"E-CTL-STOCK-424","kind":"calculation","title":"Reprice secondary outputs after material changes"}
+{"id":"E-CTL-STOCK-425","kind":"calculation","title":"Recompute receipt output values"}
+{"id":"E-CTL-STOCK-429","kind":"validation","title":"Check dispatch against bill allowance"}
+{"id":"E-CTL-STOCK-430","kind":"validation","title":"Repair transfer-based dispatch references"}
+{"id":"E-CTL-STOCK-431","kind":"state","title":"Recompute reservation status"}
+{"id":"E-CTL-STOCK-432","kind":"state","title":"Refresh reservation totals on voucher and bin"}
+{"id":"E-CTL-STOCK-433","kind":"calculation","title":"Rebuild ordered stock by item and destination"}
+{"id":"E-CTL-STOCK-434","kind":"calculation","title":"Rebuild material reservations by order"}
+{"id":"E-CTL-STOCK-440","kind":"automation","title":"Work order reservation released during Stock Entry preview"}
+{"id":"E-CTL-STOCK-442","kind":"automation","title":"Quality inspection creation dialog"}
+{"id":"E-CTL-STOCK-443","kind":"validation","title":"Stock Entry inspection button and row test"}
+{"id":"E-CTL-STOCK-444","kind":"defaulting","title":"Accounts for expenses added to stock"}
+{"id":"E-CTL-STOCK-445","kind":"automation","title":"Reset the raw materials table"}
+{"id":"E-CTL-STOCK-448","kind":"state","title":"When the order forms offer a material transfer"}
+{"id":"E-CTL-STOCK-449","kind":"state","title":"When the order forms offer a return of components"}
+{"id":"E-CTL-STOCK-450","kind":"automation","title":"Fill a stock entry from the chosen subcontract order"}
+{"id":"E-CTL-STOCK-451","kind":"validation","title":"Checks and effects when a customer receipt is reserved"}

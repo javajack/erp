@@ -1,0 +1,319 @@
+{"id":"E-CTL-TRADE-002","kind":"validation","title":"Buying validation sequence"}
+{"id":"E-CTL-TRADE-003","kind":"validation","title":"Receipt and invoice validations"}
+{"id":"E-CTL-TRADE-004","kind":"defaulting","title":"Manufacturer changes"}
+{"id":"E-CTL-TRADE-005","kind":"defaulting","title":"Load purchase form controls"}
+{"id":"E-CTL-TRADE-006","kind":"defaulting","title":"Display buying terms"}
+{"id":"E-CTL-TRADE-008","kind":"integration","title":"Prepare internal transfer bundles"}
+{"id":"E-CTL-TRADE-009","kind":"calculation","title":"Packed component rate index"}
+{"id":"E-CTL-TRADE-010","kind":"defaulting","title":"Accepted package direction"}
+{"id":"E-CTL-TRADE-011","kind":"calculation","title":"Prior transit batch consumption"}
+{"id":"E-CTL-TRADE-012","kind":"defaulting","title":"Recover original delivery package"}
+{"id":"E-CTL-TRADE-013","kind":"defaulting","title":"Separate rejected batches"}
+{"id":"E-CTL-TRADE-015","kind":"state","title":"Resize a batch allocation"}
+{"id":"E-CTL-TRADE-016","kind":"defaulting","title":"Mutual serial exclusions"}
+{"id":"E-CTL-TRADE-017","kind":"state","title":"Rebuild mismatched draft bundles"}
+{"id":"E-CTL-TRADE-019","kind":"calculation","title":"Debit note exchange fallback"}
+{"id":"E-CTL-TRADE-021","kind":"defaulting","title":"Purchase party defaults"}
+{"id":"E-CTL-TRADE-024","kind":"defaulting","title":"First supplier default"}
+{"id":"E-CTL-TRADE-028","kind":"validation","title":"Document-level asset block"}
+{"id":"E-CTL-TRADE-029","kind":"validation","title":"Asset capacity after return"}
+{"id":"E-CTL-TRADE-031","kind":"validation","title":"Subcontract source conflict"}
+{"id":"E-CTL-TRADE-033","kind":"validation","title":"Expense and contra resolution"}
+{"id":"E-CTL-TRADE-034","kind":"posting","title":"Purchase expense pair"}
+{"id":"E-CTL-TRADE-035","kind":"defaulting","title":"Words for purchase totals"}
+{"id":"E-CTL-TRADE-036","kind":"calculation","title":"Tax remainder in item valuation"}
+{"id":"E-CTL-TRADE-037","kind":"calculation","title":"Purchase valuation numerator and units"}
+{"id":"E-CTL-TRADE-038","kind":"calculation","title":"Cost per valued stock unit"}
+{"id":"E-CTL-TRADE-039","kind":"defaulting","title":"Previous-row allocation flags"}
+{"id":"E-CTL-TRADE-040","kind":"calculation","title":"Rejected unit value"}
+{"id":"E-CTL-TRADE-041","kind":"calculation","title":"Billed stock denominator"}
+{"id":"E-CTL-TRADE-042","kind":"calculation","title":"Classify capital costs"}
+{"id":"E-CTL-TRADE-043","kind":"calculation","title":"Net-total tax by account"}
+{"id":"E-CTL-TRADE-044","kind":"calculation","title":"Accumulate charge shares"}
+{"id":"E-CTL-TRADE-045","kind":"calculation","title":"Resolve signed item tax"}
+{"id":"E-CTL-TRADE-046","kind":"calculation","title":"Allocate a single charge"}
+{"id":"E-CTL-TRADE-047","kind":"calculation","title":"Fallback weight for rejection"}
+{"id":"E-CTL-TRADE-048","kind":"calculation","title":"Capitalized share by tax"}
+{"id":"E-CTL-TRADE-052","kind":"validation","title":"Legacy supplier warehouse"}
+{"id":"E-CTL-TRADE-054","kind":"validation","title":"Reserve raw materials"}
+{"id":"E-CTL-TRADE-061","kind":"calculation","title":"Accepted return cap"}
+{"id":"E-CTL-TRADE-062","kind":"calculation","title":"Remaining return movement"}
+{"id":"E-CTL-TRADE-063","kind":"calculation","title":"Transit quantity cap"}
+{"id":"E-CTL-TRADE-064","kind":"calculation","title":"Returnable transit quantity"}
+{"id":"E-CTL-TRADE-065","kind":"calculation","title":"Partial receipt rounding allowance"}
+{"id":"E-CTL-TRADE-066","kind":"calculation","title":"Original directional movement"}
+{"id":"E-CTL-TRADE-067","kind":"calculation","title":"Stock leaving source"}
+{"id":"E-CTL-TRADE-068","kind":"defaulting","title":"Accepted warehouse tracking"}
+{"id":"E-CTL-TRADE-069","kind":"defaulting","title":"Combine source tracking"}
+{"id":"E-CTL-TRADE-070","kind":"defaulting","title":"Return tracking into transit"}
+{"id":"E-CTL-TRADE-071","kind":"calculation","title":"Purchase movements for capacity checks"}
+{"id":"E-CTL-TRADE-072","kind":"posting","title":"Source issue before acceptance"}
+{"id":"E-CTL-TRADE-073","kind":"posting","title":"Accepted warehouse movement"}
+{"id":"E-CTL-TRADE-074","kind":"posting","title":"Deferred source reversal"}
+{"id":"E-CTL-TRADE-075","kind":"posting","title":"Rejected movement and batch submission"}
+{"id":"E-CTL-TRADE-076","kind":"posting","title":"Stock entry context and cancellation"}
+{"id":"E-CTL-TRADE-081","kind":"validation","title":"Budget controller selection"}
+{"id":"E-CTL-TRADE-082","kind":"automation","title":"Automatic asset count"}
+{"id":"E-CTL-TRADE-083","kind":"automation","title":"Asset creation feedback"}
+{"id":"E-CTL-TRADE-084","kind":"calculation","title":"Draft asset basis"}
+{"id":"E-CTL-TRADE-085","kind":"automation","title":"Asset dimensions and insert"}
+{"id":"E-CTL-TRADE-086","kind":"state","title":"Reference movement removal"}
+{"id":"E-CTL-TRADE-087","kind":"state","title":"Delete automatic assets"}
+{"id":"E-CTL-TRADE-088","kind":"state","title":"Detach other assets"}
+{"id":"E-CTL-TRADE-091","kind":"calculation","title":"Purchase stock progress basis"}
+{"id":"E-CTL-TRADE-092","kind":"calculation","title":"Receipt and return progress rounding"}
+{"id":"E-CTL-TRADE-119","kind":"calculation","title":"Returned quantities by detail"}
+{"id":"E-CTL-TRADE-145","kind":"calculation","title":"Prior serial numbers"}
+{"id":"E-CTL-TRADE-146","kind":"calculation","title":"Prior batch consumption"}
+{"id":"E-CTL-TRADE-147","kind":"validation","title":"Require return tracking availability"}
+{"id":"E-CTL-TRADE-148","kind":"defaulting","title":"Origin keys for tracked units"}
+{"id":"E-CTL-TRADE-149","kind":"calculation","title":"Tracking availability balances"}
+{"id":"E-CTL-TRADE-150","kind":"defaulting","title":"Bundle reference expansion"}
+{"id":"E-CTL-TRADE-151","kind":"defaulting","title":"Bundles returning rejected stock"}
+{"id":"E-CTL-TRADE-155","kind":"defaulting","title":"Draft a return bundle"}
+{"id":"E-CTL-TRADE-158","kind":"integration","title":"Invoice detail return query"}
+{"id":"E-CTL-TRADE-159","kind":"state","title":"Invoice returnability query"}
+{"id":"E-CTL-TRADE-160","kind":"integration","title":"Find consolidated sale detail"}
+{"id":"E-CTL-TRADE-162","kind":"defaulting","title":"Draft availability refresh"}
+{"id":"E-CTL-TRADE-163","kind":"defaulting","title":"Sales inspection and terms defaults"}
+{"id":"E-CTL-TRADE-164","kind":"validation","title":"Selling validation order"}
+{"id":"E-CTL-TRADE-169","kind":"defaulting","title":"Sales default order"}
+{"id":"E-CTL-TRADE-170","kind":"defaulting","title":"Party data precedence"}
+{"id":"E-CTL-TRADE-172","kind":"state","title":"Remove one shipping charge"}
+{"id":"E-CTL-TRADE-173","kind":"defaulting","title":"Sales total wording"}
+{"id":"E-CTL-TRADE-188","kind":"calculation","title":"Delivered order quantity"}
+{"id":"E-CTL-TRADE-189","kind":"defaulting","title":"Submitted order details"}
+{"id":"E-CTL-TRADE-193","kind":"defaulting","title":"Sales cost scope"}
+{"id":"E-CTL-TRADE-195","kind":"state","title":"Invalidate changed sales cost"}
+{"id":"E-CTL-TRADE-196","kind":"calculation","title":"Current stock valuation lookup"}
+{"id":"E-CTL-TRADE-199","kind":"calculation","title":"Preview sales movements"}
+{"id":"E-CTL-TRADE-200","kind":"posting","title":"Sales stock posting sequence"}
+{"id":"E-CTL-TRADE-201","kind":"posting","title":"Delivery source movement"}
+{"id":"E-CTL-TRADE-202","kind":"posting","title":"Customer warehouse movement"}
+{"id":"E-CTL-TRADE-204","kind":"integration","title":"Selected sales item"}
+{"id":"E-CTL-TRADE-205","kind":"calculation","title":"Line gross profit"}
+{"id":"E-CTL-TRADE-209","kind":"validation","title":"Delivery and customer locations"}
+{"id":"E-CTL-TRADE-211","kind":"validation","title":"Retention location exclusion"}
+{"id":"E-CTL-TRADE-212","kind":"validation","title":"Required produced serial reservation"}
+{"id":"E-CTL-TRADE-213","kind":"validation","title":"Delivered serial membership"}
+{"id":"E-CTL-TRADE-214","kind":"state","title":"Reservation row identity"}
+{"id":"E-CTL-TRADE-220","kind":"validation","title":"Picked item identity"}
+{"id":"E-CTL-TRADE-222","kind":"automation","title":"Refresh affected picks"}
+{"id":"E-CTL-TRADE-223","kind":"calculation","title":"Remove delivered picks"}
+{"id":"E-CTL-TRADE-224","kind":"defaulting","title":"Learn an income account"}
+{"id":"E-CTL-TRADE-225","kind":"defaulting","title":"Automatic outward tracking"}
+{"id":"E-CTL-TRADE-226","kind":"state","title":"Persist tracking result"}
+{"id":"E-CTL-TRADE-228","kind":"state","title":"Restoration priority"}
+{"id":"E-CTL-TRADE-229","kind":"calculation","title":"Release tracked deliveries"}
+{"id":"E-CTL-TRADE-230","kind":"calculation","title":"Delivered tracking source"}
+{"id":"E-CTL-TRADE-235","kind":"state","title":"Lead progress"}
+{"id":"E-CTL-TRADE-236","kind":"state","title":"Opportunity progress"}
+{"id":"E-CTL-TRADE-244","kind":"state","title":"POS opening state"}
+{"id":"E-CTL-TRADE-245","kind":"state","title":"POS closing state"}
+{"id":"E-CTL-TRADE-246","kind":"state","title":"Deletion record progress"}
+{"id":"E-CTL-TRADE-247","kind":"state","title":"Pick list progress"}
+{"id":"E-CTL-TRADE-266","kind":"defaulting","title":"Buying form initialization"}
+{"id":"E-CTL-TRADE-267","kind":"defaulting","title":"Buying party searches"}
+{"id":"E-CTL-TRADE-268","kind":"defaulting","title":"Purchase item picker"}
+{"id":"E-CTL-TRADE-269","kind":"state","title":"Purchase refresh restrictions"}
+{"id":"E-CTL-TRADE-270","kind":"defaulting","title":"Supplier and company changes"}
+{"id":"E-CTL-TRADE-271","kind":"defaulting","title":"Purchase address and terms events"}
+{"id":"E-CTL-TRADE-272","kind":"calculation","title":"Purchase discount precedence"}
+{"id":"E-CTL-TRADE-273","kind":"calculation","title":"Recalculate received quantities"}
+{"id":"E-CTL-TRADE-274","kind":"defaulting","title":"Purchase row propagation"}
+{"id":"E-CTL-TRADE-275","kind":"integration","title":"Repeat link update"}
+{"id":"E-CTL-TRADE-276","kind":"validation","title":"Validate selected manufacturer part"}
+{"id":"E-CTL-TRADE-277","kind":"calculation","title":"Accepted package picker"}
+{"id":"E-CTL-TRADE-278","kind":"calculation","title":"Rejected package picker"}
+{"id":"E-CTL-TRADE-279","kind":"calculation","title":"Link pending material requests"}
+{"id":"E-CTL-TRADE-280","kind":"defaulting","title":"Default bill lookup"}
+{"id":"E-CTL-TRADE-281","kind":"automation","title":"Import bundle components"}
+{"id":"E-CTL-TRADE-282","kind":"validation","title":"Schedule picker lower bound"}
+{"id":"E-CTL-TRADE-283","kind":"defaulting","title":"Sales form searches"}
+{"id":"E-CTL-TRADE-284","kind":"defaulting","title":"Sales item search"}
+{"id":"E-CTL-TRADE-285","kind":"state","title":"Sales refresh and return labels"}
+{"id":"E-CTL-TRADE-286","kind":"defaulting","title":"Company details on sales forms"}
+{"id":"E-CTL-TRADE-287","kind":"defaulting","title":"Customer change and taxes"}
+{"id":"E-CTL-TRADE-288","kind":"defaulting","title":"Partner, campaign and list repricing"}
+{"id":"E-CTL-TRADE-289","kind":"state","title":"Sales discounts and coupon resets"}
+{"id":"E-CTL-TRADE-290","kind":"calculation","title":"Commission editor"}
+{"id":"E-CTL-TRADE-291","kind":"calculation","title":"Salesperson preview"}
+{"id":"E-CTL-TRADE-292","kind":"defaulting","title":"Propagate a sales warehouse"}
+{"id":"E-CTL-TRADE-293","kind":"defaulting","title":"Packing list guidance"}
+{"id":"E-CTL-TRADE-294","kind":"calculation","title":"Pick sales tracking"}
+{"id":"E-CTL-TRADE-295","kind":"integration","title":"Sales repeat reference"}
+{"id":"E-CTL-TRADE-296","kind":"defaulting","title":"Sales project and cost center"}
+{"id":"E-CTL-TRADE-297","kind":"state","title":"Record a lost enquiry"}
+{"id":"E-CTL-TRADE-298","kind":"defaulting","title":"Inspection direction and eligible stock rows"}
+{"id":"E-CTL-TRADE-299","kind":"defaulting","title":"Tracking and new row defaults"}
+{"id":"E-CTL-TRADE-300","kind":"calculation","title":"Interpret a manual rate"}
+{"id":"E-CTL-TRADE-301","kind":"defaulting","title":"Price-dependent tax lookup"}
+{"id":"E-CTL-TRADE-302","kind":"state","title":"Tax and document discount events"}
+{"id":"E-CTL-TRADE-303","kind":"calculation","title":"Additional percentage discount"}
+{"id":"E-CTL-TRADE-304","kind":"calculation","title":"Withholding preview"}
+{"id":"E-CTL-TRADE-305","kind":"defaulting","title":"Common link filters"}
+{"id":"E-CTL-TRADE-306","kind":"defaulting","title":"Schedule startup and blanket lookup"}
+{"id":"E-CTL-TRADE-307","kind":"defaulting","title":"Common form lifecycle"}
+{"id":"E-CTL-TRADE-309","kind":"integration","title":"Payment request direction"}
+{"id":"E-CTL-TRADE-310","kind":"integration","title":"Payment request installments"}
+{"id":"E-CTL-TRADE-311","kind":"defaulting","title":"Default tax loading"}
+{"id":"E-CTL-TRADE-312","kind":"defaulting","title":"Barcode and item presence"}
+{"id":"E-CTL-TRADE-314","kind":"integration","title":"Item selection mode"}
+{"id":"E-CTL-TRADE-315","kind":"validation","title":"Legacy item prerequisites"}
+{"id":"E-CTL-TRADE-316","kind":"integration","title":"Legacy item context"}
+{"id":"E-CTL-TRADE-317","kind":"automation","title":"Legacy item response"}
+{"id":"E-CTL-TRADE-318","kind":"defaulting","title":"Automatic tracking prompt"}
+{"id":"E-CTL-TRADE-319","kind":"calculation","title":"Price and margin recalculation"}
+{"id":"E-CTL-TRADE-320","kind":"calculation","title":"Asynchronous internal valuation"}
+{"id":"E-CTL-TRADE-321","kind":"calculation","title":"Serial text quantity"}
+{"id":"E-CTL-TRADE-322","kind":"automation","title":"Reload tracking on submit"}
+{"id":"E-CTL-TRADE-323","kind":"validation","title":"Confirm resetting posting date"}
+{"id":"E-CTL-TRADE-325","kind":"defaulting","title":"Same-company transit defaults"}
+{"id":"E-CTL-TRADE-326","kind":"defaulting","title":"Company change dependencies"}
+{"id":"E-CTL-TRADE-327","kind":"defaulting","title":"Party currency on company change"}
+{"id":"E-CTL-TRADE-328","kind":"defaulting","title":"Company terms and print defaults"}
+{"id":"E-CTL-TRADE-329","kind":"calculation","title":"Date change effects"}
+{"id":"E-CTL-TRADE-330","kind":"state","title":"Manual payment dates"}
+{"id":"E-CTL-TRADE-331","kind":"calculation","title":"Move manual due dates"}
+{"id":"E-CTL-TRADE-332","kind":"defaulting","title":"Currency change or rate refresh"}
+{"id":"E-CTL-TRADE-333","kind":"state","title":"Exchange rate synchronization"}
+{"id":"E-CTL-TRADE-334","kind":"calculation","title":"Discount without a list price"}
+{"id":"E-CTL-TRADE-335","kind":"integration","title":"Shipping application"}
+{"id":"E-CTL-TRADE-336","kind":"calculation","title":"Convert stored currency amounts"}
+{"id":"E-CTL-TRADE-337","kind":"integration","title":"Exchange quote direction"}
+{"id":"E-CTL-TRADE-338","kind":"defaulting","title":"List currency synchronization"}
+{"id":"E-CTL-TRADE-339","kind":"defaulting","title":"Unit selection response"}
+{"id":"E-CTL-TRADE-340","kind":"calculation","title":"Recompute converted units and weight"}
+{"id":"E-CTL-TRADE-342","kind":"automation","title":"Quantity repricing order"}
+{"id":"E-CTL-TRADE-343","kind":"calculation","title":"Reverse conversion edits"}
+{"id":"E-CTL-TRADE-344","kind":"validation","title":"Service coverage dates"}
+{"id":"E-CTL-TRADE-345","kind":"calculation","title":"Item removal and weight"}
+{"id":"E-CTL-TRADE-346","kind":"defaulting","title":"Currency labels and required exchange"}
+{"id":"E-CTL-TRADE-347","kind":"defaulting","title":"Currency columns"}
+{"id":"E-CTL-TRADE-348","kind":"defaulting","title":"Batch price override"}
+{"id":"E-CTL-TRADE-349","kind":"state","title":"Disable pricing rules"}
+{"id":"E-CTL-TRADE-350","kind":"state","title":"Remove a single pricing rule"}
+{"id":"E-CTL-TRADE-351","kind":"integration","title":"Apply pricing rules"}
+{"id":"E-CTL-TRADE-353","kind":"state","title":"Apply returned prices"}
+{"id":"E-CTL-TRADE-354","kind":"state","title":"Cross-item promotions"}
+{"id":"E-CTL-TRADE-355","kind":"defaulting","title":"Free product rows"}
+{"id":"E-CTL-TRADE-356","kind":"integration","title":"Price list request guard"}
+{"id":"E-CTL-TRADE-357","kind":"state","title":"Clean obsolete promotions"}
+{"id":"E-CTL-TRADE-358","kind":"defaulting","title":"Terms and charge retrieval"}
+{"id":"E-CTL-TRADE-359","kind":"defaulting","title":"Tax category changes"}
+{"id":"E-CTL-TRADE-360","kind":"calculation","title":"Concurrent tax rate refresh"}
+{"id":"E-CTL-TRADE-361","kind":"defaulting","title":"Individual item tax changes"}
+{"id":"E-CTL-TRADE-362","kind":"defaulting","title":"Recurring setup"}
+{"id":"E-CTL-TRADE-363","kind":"calculation","title":"Recurring end date"}
+{"id":"E-CTL-TRADE-364","kind":"calculation","title":"Company-currency profit preview"}
+{"id":"E-CTL-TRADE-365","kind":"integration","title":"Load advances"}
+{"id":"E-CTL-TRADE-366","kind":"integration","title":"Payment document and discount date"}
+{"id":"E-CTL-TRADE-367","kind":"automation","title":"Bulk inspection selection"}
+{"id":"E-CTL-TRADE-368","kind":"validation","title":"Batch picker constraints"}
+{"id":"E-CTL-TRADE-369","kind":"defaulting","title":"Tax template lookup"}
+{"id":"E-CTL-TRADE-370","kind":"defaulting","title":"Build scheduled payments"}
+{"id":"E-CTL-TRADE-371","kind":"defaulting","title":"Refresh a payment term"}
+{"id":"E-CTL-TRADE-372","kind":"validation","title":"Blanket selection"}
+{"id":"E-CTL-TRADE-373","kind":"defaulting","title":"Bulk warehouse assignment"}
+{"id":"E-CTL-TRADE-374","kind":"state","title":"Base coupon change reset"}
+{"id":"E-CTL-TRADE-375","kind":"automation","title":"Dimension changes"}
+{"id":"E-CTL-TRADE-376","kind":"calculation","title":"Preserve exact bundle quantity"}
+{"id":"E-CTL-TRADE-377","kind":"defaulting","title":"Generic bundle selector"}
+{"id":"E-CTL-TRADE-378","kind":"automation","title":"Apply putaway"}
+{"id":"E-CTL-TRADE-379","kind":"state","title":"Unit-price notice"}
+{"id":"E-CTL-TRADE-390","kind":"calculation","title":"Match original valuation charges"}
+{"id":"E-CTL-TRADE-391","kind":"calculation","title":"Partial return share of freight"}
+{"id":"E-CTL-TRADE-392","kind":"calculation","title":"Supplied material cost"}
+{"id":"E-CTL-TRADE-393","kind":"posting","title":"Supplier material issue"}
+{"id":"E-CTL-TRADE-394","kind":"integration","title":"Expense pair placement"}
+{"id":"E-CTL-TRADE-395","kind":"calculation","title":"Expense currency amounts"}
+{"id":"E-CTL-TRADE-396","kind":"posting","title":"Reverse purchase expense entries"}
+{"id":"E-CTL-TRADE-398","kind":"calculation","title":"Stock valuation request priority"}
+{"id":"E-CTL-TRADE-399","kind":"calculation","title":"Queue rate on untracked stock"}
+{"id":"E-CTL-TRADE-400","kind":"calculation","title":"Missing valuation fallback"}
+{"id":"E-CTL-TRADE-401","kind":"integration","title":"Selection service sequence"}
+{"id":"E-CTL-TRADE-402","kind":"state","title":"Pick update order"}
+{"id":"E-CTL-TRADE-403","kind":"state","title":"Pair packed deliveries"}
+{"id":"E-CTL-TRADE-404","kind":"defaulting","title":"Pair returned component occurrences"}
+{"id":"E-CTL-TRADE-407","kind":"calculation","title":"Server numeric conversions and rounding"}
+{"id":"E-CTL-TRADE-408","kind":"calculation","title":"Landed costs by purchase detail"}
+{"id":"E-CTL-TRADE-409","kind":"defaulting","title":"Transfer copy and batch selection"}
+{"id":"E-CTL-TRADE-410","kind":"state","title":"Transfer copy persistence"}
+{"id":"E-CTL-TRADE-411","kind":"state","title":"Attach tracking to purchase rows"}
+{"id":"E-CTL-TRADE-412","kind":"calculation","title":"Bundle totals and row tolerance"}
+{"id":"E-CTL-TRADE-413","kind":"defaulting","title":"Item and unit conversion lookup"}
+{"id":"E-CTL-TRADE-414","kind":"defaulting","title":"Price list exchange defaults"}
+{"id":"E-CTL-TRADE-415","kind":"calculation","title":"Field precision for numeric writes"}
+{"id":"E-CTL-TRADE-417","kind":"calculation","title":"Ordered balance in the bin"}
+{"id":"E-CTL-TRADE-418","kind":"calculation","title":"Subcontracting reservations in the bin"}
+{"id":"E-CTL-TRADE-419","kind":"validation","title":"Closed stock periods"}
+{"id":"E-CTL-TRADE-420","kind":"validation","title":"Standard cost boundary and repost interlock"}
+{"id":"E-CTL-TRADE-421","kind":"state","title":"Inventory dimension routing"}
+{"id":"E-CTL-TRADE-422","kind":"validation","title":"Negative stock during current valuation"}
+{"id":"E-CTL-TRADE-423","kind":"validation","title":"Future balance and reserved stock checks"}
+{"id":"E-CTL-TRADE-424","kind":"validation","title":"Reserved batch conflicts"}
+{"id":"E-CTL-TRADE-425","kind":"defaulting","title":"Return mapper field and hook order"}
+{"id":"E-CTL-TRADE-427","kind":"integration","title":"Batch expansion with empty identifiers"}
+{"id":"E-CTL-TRADE-428","kind":"integration","title":"Select rows needing return tracking"}
+{"id":"E-CTL-TRADE-429","kind":"state","title":"Persist ordinary return picks"}
+{"id":"E-CTL-TRADE-430","kind":"state","title":"Persist rejected return picks"}
+{"id":"E-CTL-TRADE-431","kind":"calculation","title":"Return bundle entry values"}
+{"id":"E-CTL-TRADE-432","kind":"calculation","title":"Batch quantity write after posting"}
+{"id":"E-CTL-TRADE-433","kind":"state","title":"Choose order details for cancellation history"}
+{"id":"E-CTL-TRADE-434","kind":"state","title":"Assign repeated delivery bundles once"}
+{"id":"E-CTL-TRADE-435","kind":"state","title":"Partition cancellation reservations"}
+{"id":"E-CTL-TRADE-436","kind":"state","title":"Remove excess recorded deliveries after restoration"}
+{"id":"E-CTL-TRADE-437","kind":"automation","title":"Exclude existing serials and batches when packing"}
+{"id":"E-CTL-TRADE-438","kind":"validation","title":"Check new outward batches after packing"}
+{"id":"E-CTL-TRADE-442","kind":"state","title":"Order sales stock submission work"}
+{"id":"E-CTL-TRADE-443","kind":"state","title":"Order sales stock cancellation work"}
+{"id":"E-CTL-TRADE-444","kind":"state","title":"Gate purchase stock submission and cancellation"}
+{"id":"E-CTL-TRADE-445","kind":"state","title":"Allocate delivered components to pick locations"}
+{"id":"E-CTL-TRADE-451","kind":"calculation","title":"Interpret browser numbers and field precision"}
+{"id":"E-CTL-TRADE-452","kind":"calculation","title":"Round browser amounts and quantities"}
+{"id":"E-CTL-TRADE-453","kind":"calculation","title":"Select pending material requests for linking"}
+{"id":"E-CTL-TRADE-454","kind":"calculation","title":"Convert imported product bundle units"}
+{"id":"E-CTL-TRADE-455","kind":"defaulting","title":"Prepare a party change"}
+{"id":"E-CTL-TRADE-456","kind":"defaulting","title":"Apply a party response"}
+{"id":"E-CTL-TRADE-457","kind":"defaulting","title":"Handle address changes and tax categories"}
+{"id":"E-CTL-TRADE-458","kind":"defaulting","title":"Refresh the party tax template"}
+{"id":"E-CTL-TRADE-459","kind":"state","title":"Save an opportunity loss"}
+{"id":"E-CTL-TRADE-460","kind":"state","title":"Save a quotation loss"}
+{"id":"E-CTL-TRADE-463","kind":"defaulting","title":"Resolve the invoice party account"}
+{"id":"E-CTL-TRADE-464","kind":"calculation","title":"Advance the invoice due date through successive terms"}
+{"id":"E-CTL-TRADE-465","kind":"calculation","title":"Populate installment amounts and dates"}
+{"id":"E-CTL-TRADE-466","kind":"integration","title":"Select a stored currency quote"}
+{"id":"E-CTL-TRADE-467","kind":"integration","title":"Resolve pegged currencies and provider rates"}
+{"id":"E-CTL-TRADE-468","kind":"integration","title":"Allocate retrieved advances"}
+{"id":"E-CTL-TRADE-469","kind":"integration","title":"Select journal advances before payments"}
+{"id":"E-CTL-TRADE-470","kind":"integration","title":"Collect advance payment entries"}
+{"id":"E-CTL-TRADE-473","kind":"calculation","title":"Build an item tax rate map"}
+{"id":"E-CTL-TRADE-475","kind":"validation","title":"List available batches across tracking formats"}
+{"id":"E-CTL-TRADE-476","kind":"automation","title":"Filter and save requested inspections"}
+{"id":"E-CTL-TRADE-484","kind":"state","title":"Reset recognized rule effects"}
+{"id":"E-CTL-TRADE-485","kind":"validation","title":"Match whole-document budgets"}
+{"id":"E-CTL-TRADE-486","kind":"calculation","title":"Sum commitments before and after actual expenses"}
+{"id":"E-CTL-TRADE-487","kind":"validation","title":"Compare individual and cumulative budgets"}
+{"id":"E-CTL-TRADE-488","kind":"validation","title":"Locate legacy expense budgets"}
+{"id":"E-CTL-TRADE-489","kind":"validation","title":"Apply legacy budget thresholds"}
+{"id":"E-CTL-TRADE-490","kind":"calculation","title":"Compute legacy unfulfilled commitments"}
+{"id":"E-CTL-TRADE-491","kind":"validation","title":"Serialize blocking budget decisions"}
+{"id":"E-CTL-TRADE-492","kind":"calculation","title":"Value serial and batch receipts and normalize costs"}
+{"id":"E-CTL-TRADE-493","kind":"calculation","title":"Select historical bundle entries at posting ties"}
+{"id":"E-CTL-TRADE-494","kind":"calculation","title":"Price serials individually"}
+{"id":"E-CTL-TRADE-495","kind":"calculation","title":"Recover older serial purchase values"}
+{"id":"E-CTL-TRADE-496","kind":"calculation","title":"Partition batches and seed individual balances"}
+{"id":"E-CTL-TRADE-497","kind":"calculation","title":"Value individual batches including empty balances"}
+{"id":"E-CTL-TRADE-498","kind":"calculation","title":"Value pooled batch quantities"}
+{"id":"E-CTL-TRADE-499","kind":"calculation","title":"Read pooled warehouse and batch history"}
+{"id":"E-CTL-TRADE-500","kind":"defaulting","title":"Form refresh defaults and visibility"}
+{"id":"E-CTL-TRADE-503","kind":"integration","title":"Recalculate valuation rate during a repost"}
+{"id":"E-CTL-TRADE-504","kind":"integration","title":"Revaluation of submitted purchase rows"}
+{"id":"E-CTL-TRADE-506","kind":"calculation","title":"Row quantity in stock units"}
+{"id":"E-CTL-TRADE-507","kind":"calculation","title":"Transit value of an internal transfer quantity"}
+{"id":"E-CTL-TRADE-509","kind":"calculation","title":"Quantity of assets already linked to a row"}
+{"id":"E-CTL-TRADE-511","kind":"calculation","title":"Valuation charges shared by item-wise tax"}
+{"id":"E-CTL-TRADE-517","kind":"integration","title":"When purchase, subcontracting and reposting code ask for the original cost"}
+{"id":"E-CTL-TRADE-518","kind":"defaulting","title":"Subcontracting return warehouse override for the ledger search"}
+{"id":"E-CTL-TRADE-519","kind":"validation","title":"Batch expiry test for returns"}
+{"id":"E-CTL-TRADE-520","kind":"calculation","title":"Reserved warehouses of order rows"}

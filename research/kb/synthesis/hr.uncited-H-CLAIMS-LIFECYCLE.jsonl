@@ -1,0 +1,113 @@
+{"id":"H-CLAIMS-LIFECYCLE-030","kind":"calculation","title":"Server numeric convention"}
+{"id":"H-CLAIMS-LIFECYCLE-031","kind":"defaulting","title":"Select decimal precision"}
+{"id":"H-CLAIMS-LIFECYCLE-038","kind":"state","title":"Discard an advance"}
+{"id":"H-CLAIMS-LIFECYCLE-039","kind":"automation","title":"Invalidate employee advance balance"}
+{"id":"H-CLAIMS-LIFECYCLE-055","kind":"integration","title":"Advance navigation"}
+{"id":"H-CLAIMS-LIFECYCLE-056","kind":"defaulting","title":"Filter advance choices"}
+{"id":"H-CLAIMS-LIFECYCLE-059","kind":"integration","title":"Show pending deductions and foreign values"}
+{"id":"H-CLAIMS-LIFECYCLE-065","kind":"integration","title":"Onboarding form choices"}
+{"id":"H-CLAIMS-LIFECYCLE-066","kind":"defaulting","title":"Replace activities from template"}
+{"id":"H-CLAIMS-LIFECYCLE-067","kind":"defaulting","title":"Default pending lists"}
+{"id":"H-CLAIMS-LIFECYCLE-068","kind":"defaulting","title":"Filter onboarding departments"}
+{"id":"H-CLAIMS-LIFECYCLE-069","kind":"integration","title":"Template navigation"}
+{"id":"H-CLAIMS-LIFECYCLE-074","kind":"validation","title":"Gate creation on checklist"}
+{"id":"H-CLAIMS-LIFECYCLE-078","kind":"defaulting","title":"Resolve assignment references"}
+{"id":"H-CLAIMS-LIFECYCLE-079","kind":"defaulting","title":"Offer assignment defaults"}
+{"id":"H-CLAIMS-LIFECYCLE-080","kind":"state","title":"Synchronize checklist"}
+{"id":"H-CLAIMS-LIFECYCLE-081","kind":"state","title":"Determine checklist status"}
+{"id":"H-CLAIMS-LIFECYCLE-082","kind":"automation","title":"Synchronize assigned work"}
+{"id":"H-CLAIMS-LIFECYCLE-083","kind":"state","title":"Hand over checklist responsibility"}
+{"id":"H-CLAIMS-LIFECYCLE-084","kind":"state","title":"Close assigned work"}
+{"id":"H-CLAIMS-LIFECYCLE-086","kind":"validation","title":"Draft planning guard"}
+{"id":"H-CLAIMS-LIFECYCLE-088","kind":"validation","title":"Prevent cancelled edits"}
+{"id":"H-CLAIMS-LIFECYCLE-089","kind":"state","title":"Assign or release a row"}
+{"id":"H-CLAIMS-LIFECYCLE-090","kind":"state","title":"Plan a deadline"}
+{"id":"H-CLAIMS-LIFECYCLE-091","kind":"state","title":"Insert checklist work"}
+{"id":"H-CLAIMS-LIFECYCLE-092","kind":"validation","title":"Normalize an activity name"}
+{"id":"H-CLAIMS-LIFECYCLE-093","kind":"state","title":"Delete local activities"}
+{"id":"H-CLAIMS-LIFECYCLE-094","kind":"state","title":"Reorder the checklist"}
+{"id":"H-CLAIMS-LIFECYCLE-095","kind":"state","title":"Finish manual work"}
+{"id":"H-CLAIMS-LIFECYCLE-096","kind":"state","title":"Reopen manual work"}
+{"id":"H-CLAIMS-LIFECYCLE-097","kind":"state","title":"Skip checklist work"}
+{"id":"H-CLAIMS-LIFECYCLE-098","kind":"state","title":"Restore skipped work"}
+{"id":"H-CLAIMS-LIFECYCLE-099","kind":"state","title":"Record checklist progress"}
+{"id":"H-CLAIMS-LIFECYCLE-100","kind":"validation","title":"Prevent repeated actions"}
+{"id":"H-CLAIMS-LIFECYCLE-101","kind":"validation","title":"Check NDA format"}
+{"id":"H-CLAIMS-LIFECYCLE-102","kind":"validation","title":"Avoid circular prerequisites"}
+{"id":"H-CLAIMS-LIFECYCLE-127","kind":"defaulting","title":"Filter letter and payroll choices"}
+{"id":"H-CLAIMS-LIFECYCLE-128","kind":"defaulting","title":"Reload pay after date or employee change"}
+{"id":"H-CLAIMS-LIFECYCLE-129","kind":"defaulting","title":"Seed revised values from grade"}
+{"id":"H-CLAIMS-LIFECYCLE-130","kind":"automation","title":"Coordinate browser salary calculations"}
+{"id":"H-CLAIMS-LIFECYCLE-131","kind":"integration","title":"Guide assignment creation"}
+{"id":"H-CLAIMS-LIFECYCLE-132","kind":"integration","title":"Preview and email the letter"}
+{"id":"H-CLAIMS-LIFECYCLE-144","kind":"integration","title":"Select questionnaire recipients"}
+{"id":"H-CLAIMS-LIFECYCLE-154","kind":"state","title":"Discard claim"}
+{"id":"H-CLAIMS-LIFECYCLE-168","kind":"defaulting","title":"Supply row defaults"}
+{"id":"H-CLAIMS-LIFECYCLE-174","kind":"automation","title":"Repost modified dimensions"}
+{"id":"H-CLAIMS-LIFECYCLE-200","kind":"integration","title":"Claim navigation"}
+{"id":"H-CLAIMS-LIFECYCLE-206","kind":"defaulting","title":"Initialize form and restrict self approval"}
+{"id":"H-CLAIMS-LIFECYCLE-207","kind":"integration","title":"Expose payment and ledger actions"}
+{"id":"H-CLAIMS-LIFECYCLE-208","kind":"defaulting","title":"Display currency controls"}
+{"id":"H-CLAIMS-LIFECYCLE-209","kind":"defaulting","title":"Select conversion rate"}
+{"id":"H-CLAIMS-LIFECYCLE-210","kind":"calculation","title":"Fallback currency quotation"}
+{"id":"H-CLAIMS-LIFECYCLE-211","kind":"calculation","title":"Recalculate browser totals"}
+{"id":"H-CLAIMS-LIFECYCLE-212","kind":"calculation","title":"Round browser monetary values"}
+{"id":"H-CLAIMS-LIFECYCLE-214","kind":"defaulting","title":"Reset company dependent accounts"}
+{"id":"H-CLAIMS-LIFECYCLE-215","kind":"defaulting","title":"Reload advances for employee"}
+{"id":"H-CLAIMS-LIFECYCLE-216","kind":"defaulting","title":"Initialize expense type"}
+{"id":"H-CLAIMS-LIFECYCLE-218","kind":"defaulting","title":"Select one advance manually"}
+{"id":"H-CLAIMS-LIFECYCLE-219","kind":"calculation","title":"React to tax edits"}
+{"id":"H-CLAIMS-LIFECYCLE-246","kind":"calculation","title":"Round settlement edits"}
+{"id":"H-CLAIMS-LIFECYCLE-252","kind":"defaulting","title":"Predict cancellation actions"}
+{"id":"H-CLAIMS-LIFECYCLE-254","kind":"integration","title":"Confirm vehicle cleanup"}
+{"id":"H-CLAIMS-LIFECYCLE-256","kind":"automation","title":"Remove regional defaults"}
+{"id":"H-CLAIMS-LIFECYCLE-257","kind":"integration","title":"Extract regional failure"}
+{"id":"H-CLAIMS-LIFECYCLE-258","kind":"automation","title":"Seed compensation components"}
+{"id":"H-CLAIMS-LIFECYCLE-261","kind":"defaulting","title":"India component defaults"}
+{"id":"H-CLAIMS-LIFECYCLE-262","kind":"defaulting","title":"Emirati gratuity presets"}
+{"id":"H-CLAIMS-LIFECYCLE-263","kind":"defaulting","title":"Initialize payroll and advance accounts"}
+{"id":"H-CLAIMS-LIFECYCLE-264","kind":"automation","title":"Backfill missing claim mappings"}
+{"id":"H-CLAIMS-LIFECYCLE-265","kind":"defaulting","title":"Resolve or create claim expense account"}
+{"id":"H-CLAIMS-LIFECYCLE-266","kind":"validation","title":"Validate payroll payable"}
+{"id":"H-CLAIMS-LIFECYCLE-267","kind":"state","title":"Delete configured company records"}
+{"id":"H-CLAIMS-LIFECYCLE-268","kind":"state","title":"Clear singleton company values"}
+{"id":"H-CLAIMS-LIFECYCLE-269","kind":"integration","title":"Extend employee dashboard"}
+{"id":"H-CLAIMS-LIFECYCLE-274","kind":"automation","title":"Refresh employee resource"}
+{"id":"H-CLAIMS-LIFECYCLE-284","kind":"defaulting","title":"Resolve overview period"}
+{"id":"H-CLAIMS-LIFECYCLE-285","kind":"automation","title":"Isolate dashboard failures"}
+{"id":"H-CLAIMS-LIFECYCLE-286","kind":"calculation","title":"Compare employee pay"}
+{"id":"H-CLAIMS-LIFECYCLE-287","kind":"calculation","title":"Build pay series"}
+{"id":"H-CLAIMS-LIFECYCLE-288","kind":"calculation","title":"Measure attendance"}
+{"id":"H-CLAIMS-LIFECYCLE-289","kind":"calculation","title":"Summarize available leave"}
+{"id":"H-CLAIMS-LIFECYCLE-291","kind":"calculation","title":"Count outstanding leave requests"}
+{"id":"H-CLAIMS-LIFECYCLE-292","kind":"calculation","title":"Value claims in pipeline"}
+{"id":"H-CLAIMS-LIFECYCLE-293","kind":"calculation","title":"Choose advance display rate"}
+{"id":"H-CLAIMS-LIFECYCLE-294","kind":"calculation","title":"Value open advances"}
+{"id":"H-CLAIMS-LIFECYCLE-295","kind":"integration","title":"Merge recent transactions"}
+{"id":"H-CLAIMS-LIFECYCLE-296","kind":"integration","title":"Select transaction rows"}
+{"id":"H-CLAIMS-LIFECYCLE-297","kind":"calculation","title":"Present transaction values"}
+{"id":"H-CLAIMS-LIFECYCLE-308","kind":"calculation","title":"Allocate employee payments in base currency"}
+{"id":"H-CLAIMS-LIFECYCLE-309","kind":"calculation","title":"Balance outgoing payment"}
+{"id":"H-CLAIMS-LIFECYCLE-310","kind":"integration","title":"Dispatch reference lookup"}
+{"id":"H-CLAIMS-LIFECYCLE-311","kind":"calculation","title":"Return employee reference balances"}
+{"id":"H-CLAIMS-LIFECYCLE-312","kind":"calculation","title":"Select reference total and rate"}
+{"id":"H-CLAIMS-LIFECYCLE-313","kind":"state","title":"Write rates back to advances"}
+{"id":"H-CLAIMS-LIFECYCLE-316","kind":"calculation","title":"Refresh external project amounts"}
+{"id":"H-CLAIMS-LIFECYCLE-317","kind":"calculation","title":"Include claim costs in margin"}
+{"id":"H-CLAIMS-LIFECYCLE-320","kind":"posting","title":"Derive payment ledger entries"}
+{"id":"H-CLAIMS-LIFECYCLE-577","kind":"defaulting","title":"Copy common fields before factory overrides"}
+{"id":"H-CLAIMS-LIFECYCLE-578","kind":"defaulting","title":"Copy eligible child tables"}
+{"id":"H-CLAIMS-LIFECYCLE-586","kind":"calculation","title":"Normalize debit and credit signs"}
+{"id":"H-CLAIMS-LIFECYCLE-589","kind":"defaulting","title":"Attach rounding dimensions"}
+{"id":"H-CLAIMS-LIFECYCLE-595","kind":"state","title":"Remove unreconciliation and inventory references"}
+{"id":"H-CLAIMS-LIFECYCLE-615","kind":"defaulting","title":"Expense claim list carries company"}
+{"id":"H-CLAIMS-LIFECYCLE-620","kind":"integration","title":"Publishing a planning change and listing assignees"}
+{"id":"H-CLAIMS-LIFECYCLE-633","kind":"defaulting","title":"Other actions keep the supplied reference type"}
+{"id":"H-CLAIMS-LIFECYCLE-637","kind":"validation","title":"Row defaults fail without an account mapping"}
+{"id":"H-CLAIMS-LIFECYCLE-638","kind":"integration","title":"Record submission telemetry"}
+{"id":"H-CLAIMS-LIFECYCLE-639","kind":"integration","title":"Deliver claim notifications"}
+{"id":"H-CLAIMS-LIFECYCLE-646","kind":"automation","title":"Show an empty overview without activity"}
+{"id":"H-CLAIMS-LIFECYCLE-649","kind":"defaulting","title":"Fill retirement date when birth date changes"}
+{"id":"H-CLAIMS-LIFECYCLE-650","kind":"defaulting","title":"Allocate a picked reference in the payment form"}
+{"id":"H-CLAIMS-LIFECYCLE-652","kind":"integration","title":"Advance rate write-back is not wired to events"}
+{"id":"H-CLAIMS-LIFECYCLE-653","kind":"validation","title":"Filter payment reference pickers for employees"}

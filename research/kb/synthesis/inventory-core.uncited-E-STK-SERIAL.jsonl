@@ -1,0 +1,174 @@
+{"id":"E-STK-SERIAL-008","kind":"integration","title":"Tracking indexes"}
+{"id":"E-STK-SERIAL-009","kind":"state","title":"Check eligibility for bulk updates"}
+{"id":"E-STK-SERIAL-010","kind":"state","title":"Group equal entry changes"}
+{"id":"E-STK-SERIAL-016","kind":"defaulting","title":"Company for batch valuation"}
+{"id":"E-STK-SERIAL-022","kind":"integration","title":"Oldest batches by expiry"}
+{"id":"E-STK-SERIAL-026","kind":"validation","title":"Diagnose missing batch on serials"}
+{"id":"E-STK-SERIAL-028","kind":"calculation","title":"Direct point of sale batch total"}
+{"id":"E-STK-SERIAL-029","kind":"calculation","title":"Collect automatic batch quantities"}
+{"id":"E-STK-SERIAL-030","kind":"calculation","title":"Convert bundle batches to magnitudes"}
+{"id":"E-STK-SERIAL-037","kind":"integration","title":"Normalize serial input"}
+{"id":"E-STK-SERIAL-038","kind":"integration","title":"Map supplied bundles to serials"}
+{"id":"E-STK-SERIAL-039","kind":"integration","title":"Fetch serial names for a form"}
+{"id":"E-STK-SERIAL-040","kind":"calculation","title":"Net direct POS serial reservations"}
+{"id":"E-STK-SERIAL-041","kind":"integration","title":"Select form candidates in creation order"}
+{"id":"E-STK-SERIAL-042","kind":"integration","title":"Unwrap outward choices"}
+{"id":"E-STK-SERIAL-046","kind":"integration","title":"Find the latest direct receipt"}
+{"id":"E-STK-SERIAL-047","kind":"calculation","title":"Aggregate earlier direct batch history"}
+{"id":"E-STK-SERIAL-048","kind":"calculation","title":"Merge direct batch totals"}
+{"id":"E-STK-SERIAL-050","kind":"integration","title":"Load previous warehouse balance and queue"}
+{"id":"E-STK-SERIAL-052","kind":"integration","title":"Resolve bundle pool time boundary"}
+{"id":"E-STK-SERIAL-057","kind":"state","title":"Persist pool pricing on named entries"}
+{"id":"E-STK-SERIAL-060","kind":"automation","title":"Process tracking with each ledger movement"}
+{"id":"E-STK-SERIAL-062","kind":"integration","title":"Recognize transfers and transit sources"}
+{"id":"E-STK-SERIAL-063","kind":"state","title":"Copy a transfer allocation"}
+{"id":"E-STK-SERIAL-065","kind":"calculation","title":"Protect selections on other voucher rows"}
+{"id":"E-STK-SERIAL-066","kind":"validation","title":"Check movement direction"}
+{"id":"E-STK-SERIAL-069","kind":"state","title":"Attach automatic bundle to ledger and voucher"}
+{"id":"E-STK-SERIAL-070","kind":"calculation","title":"Value an automated outward transfer"}
+{"id":"E-STK-SERIAL-072","kind":"integration","title":"Locate voucher rows and classify exceptions"}
+{"id":"E-STK-SERIAL-076","kind":"state","title":"Submit drafts during ledger processing"}
+{"id":"E-STK-SERIAL-081","kind":"state","title":"Move serials into received batches"}
+{"id":"E-STK-SERIAL-082","kind":"integration","title":"Read bundle serials in child order"}
+{"id":"E-STK-SERIAL-083","kind":"integration","title":"Read a simple batch map"}
+{"id":"E-STK-SERIAL-084","kind":"integration","title":"Expose printable tracking details"}
+{"id":"E-STK-SERIAL-087","kind":"integration","title":"Break equal posting times by ledger creation"}
+{"id":"E-STK-SERIAL-088","kind":"calculation","title":"Reprice the serial warehouse balance"}
+{"id":"E-STK-SERIAL-089","kind":"calculation","title":"Expose serial rates"}
+{"id":"E-STK-SERIAL-090","kind":"calculation","title":"Prepare valuation quantities by batch"}
+{"id":"E-STK-SERIAL-091","kind":"state","title":"Partition batch pricing methods"}
+{"id":"E-STK-SERIAL-098","kind":"calculation","title":"Update warehouse value for batches"}
+{"id":"E-STK-SERIAL-099","kind":"calculation","title":"Derive an absolute batch unit rate"}
+{"id":"E-STK-SERIAL-101","kind":"defaulting","title":"Initialize bundle creation data"}
+{"id":"E-STK-SERIAL-102","kind":"defaulting","title":"Default timestamp and stock quantity"}
+{"id":"E-STK-SERIAL-103","kind":"state","title":"Copy a serial and batch bundle for reuse"}
+{"id":"E-STK-SERIAL-106","kind":"defaulting","title":"Generate serials for one incoming batch"}
+{"id":"E-STK-SERIAL-107","kind":"state","title":"Pick an existing bundle again"}
+{"id":"E-STK-SERIAL-108","kind":"validation","title":"Reject partial outward coverage"}
+{"id":"E-STK-SERIAL-109","kind":"defaulting","title":"Construct outward selection filters"}
+{"id":"E-STK-SERIAL-110","kind":"automation","title":"Select missing outward identifiers"}
+{"id":"E-STK-SERIAL-111","kind":"automation","title":"Prepare incoming identifiers"}
+{"id":"E-STK-SERIAL-112","kind":"state","title":"Create Serial No records for typed numbers"}
+{"id":"E-STK-SERIAL-114","kind":"calculation","title":"Append signed entries"}
+{"id":"E-STK-SERIAL-115","kind":"defaulting","title":"Create or reuse the batch of an incoming bundle"}
+{"id":"E-STK-SERIAL-119","kind":"integration","title":"Find tracked items in a row set"}
+{"id":"E-STK-SERIAL-120","kind":"calculation","title":"Find voucher batch deltas"}
+{"id":"E-STK-SERIAL-122","kind":"integration","title":"Extract tracking identifiers from a voucher item"}
+{"id":"E-STK-SERIAL-126","kind":"validation","title":"Check draft outward serial location"}
+{"id":"E-STK-SERIAL-127","kind":"validation","title":"Verify submitted detail exists"}
+{"id":"E-STK-SERIAL-129","kind":"state","title":"Reset amendment markers"}
+{"id":"E-STK-SERIAL-130","kind":"defaulting","title":"Fill absent batch links from serial masters"}
+{"id":"E-STK-SERIAL-135","kind":"validation","title":"Propagate bundle validation errors"}
+{"id":"E-STK-SERIAL-136","kind":"integration","title":"Dispatch rate calculation"}
+{"id":"E-STK-SERIAL-140","kind":"calculation","title":"Remove stock from valuation layers"}
+{"id":"E-STK-SERIAL-143","kind":"integration","title":"Locate the original return detail"}
+{"id":"E-STK-SERIAL-144","kind":"integration","title":"Read original bundle prices"}
+{"id":"E-STK-SERIAL-145","kind":"integration","title":"Recover supplied material rates"}
+{"id":"E-STK-SERIAL-146","kind":"calculation","title":"Build serial and batch return rate maps"}
+{"id":"E-STK-SERIAL-147","kind":"integration","title":"Identify the delivered packed bundle"}
+{"id":"E-STK-SERIAL-148","kind":"calculation","title":"Reconstruct direct return rates"}
+{"id":"E-STK-SERIAL-150","kind":"calculation","title":"Apply a common valuation rate"}
+{"id":"E-STK-SERIAL-151","kind":"defaulting","title":"Construct the outward valuation input"}
+{"id":"E-STK-SERIAL-152","kind":"calculation","title":"Price outward serials and accumulate changes"}
+{"id":"E-STK-SERIAL-153","kind":"calculation","title":"Price nonserialized issues from a queue"}
+{"id":"E-STK-SERIAL-155","kind":"defaulting","title":"Source an inward row rate"}
+{"id":"E-STK-SERIAL-159","kind":"state","title":"Bulk save rate changes"}
+{"id":"E-STK-SERIAL-160","kind":"state","title":"Synchronize voucher references"}
+{"id":"E-STK-SERIAL-161","kind":"state","title":"Recalculate a newly linked bundle"}
+{"id":"E-STK-SERIAL-167","kind":"integration","title":"Exclude unchanged reconciliation selections"}
+{"id":"E-STK-SERIAL-168","kind":"integration","title":"Exclude overlapping reconciliation bundles"}
+{"id":"E-STK-SERIAL-176","kind":"state","title":"Align row direction"}
+{"id":"E-STK-SERIAL-177","kind":"state","title":"Propagate warehouse edits"}
+{"id":"E-STK-SERIAL-178","kind":"calculation","title":"Recompute bundle totals"}
+{"id":"E-STK-SERIAL-179","kind":"integration","title":"Determine outgoing rate eligibility"}
+{"id":"E-STK-SERIAL-190","kind":"state","title":"Choose the child persistence path"}
+{"id":"E-STK-SERIAL-192","kind":"integration","title":"Resolve bundle voucher table"}
+{"id":"E-STK-SERIAL-198","kind":"state","title":"Copy child posting data"}
+{"id":"E-STK-SERIAL-205","kind":"calculation","title":"Seed pre-posting balances"}
+{"id":"E-STK-SERIAL-206","kind":"integration","title":"Select direct movements for replay"}
+{"id":"E-STK-SERIAL-207","kind":"integration","title":"Select bundle movements for replay"}
+{"id":"E-STK-SERIAL-208","kind":"state","title":"Use ledger creation for movement order"}
+{"id":"E-STK-SERIAL-210","kind":"state","title":"Replace entries from uploaded or entered data"}
+{"id":"E-STK-SERIAL-211","kind":"state","title":"Delete bundle children directly"}
+{"id":"E-STK-SERIAL-212","kind":"integration","title":"Download an allocation template"}
+{"id":"E-STK-SERIAL-214","kind":"integration","title":"Resolve a downloadable CSV and create masters"}
+{"id":"E-STK-SERIAL-215","kind":"integration","title":"Interpret tracking CSV columns"}
+{"id":"E-STK-SERIAL-216","kind":"integration","title":"Parse manual serial input"}
+{"id":"E-STK-SERIAL-218","kind":"state","title":"Insert inactive serial masters on import"}
+{"id":"E-STK-SERIAL-219","kind":"state","title":"Insert batch masters on import"}
+{"id":"E-STK-SERIAL-220","kind":"integration","title":"Search eligible items"}
+{"id":"E-STK-SERIAL-222","kind":"integration","title":"Read allocation ledger columns"}
+{"id":"E-STK-SERIAL-223","kind":"integration","title":"Construct allocation lookup restrictions"}
+{"id":"E-STK-SERIAL-224","kind":"integration","title":"Find a returned voucher's allocation"}
+{"id":"E-STK-SERIAL-227","kind":"defaulting","title":"Default selector bundle header"}
+{"id":"E-STK-SERIAL-228","kind":"state","title":"Save selector-created rows"}
+{"id":"E-STK-SERIAL-229","kind":"defaulting","title":"Derive selector transaction direction"}
+{"id":"E-STK-SERIAL-230","kind":"state","title":"Replace editable selector entries"}
+{"id":"E-STK-SERIAL-231","kind":"integration","title":"Join incoming allocation history"}
+{"id":"E-STK-SERIAL-233","kind":"integration","title":"Dispatch selector requests"}
+{"id":"E-STK-SERIAL-234","kind":"integration","title":"Allocate from permitted warehouses first"}
+{"id":"E-STK-SERIAL-235","kind":"calculation","title":"Aggregate availability across warehouses"}
+{"id":"E-STK-SERIAL-238","kind":"integration","title":"Resolve serial inclusion and exclusion"}
+{"id":"E-STK-SERIAL-239","kind":"integration","title":"Page serial masters against historical stock"}
+{"id":"E-STK-SERIAL-240","kind":"integration","title":"Limit serial selection to eligible batches"}
+{"id":"E-STK-SERIAL-243","kind":"calculation","title":"Net historical serial occurrences"}
+{"id":"E-STK-SERIAL-244","kind":"integration","title":"Collect historical bundle membership"}
+{"id":"E-STK-SERIAL-245","kind":"integration","title":"Resolve documents owning reservations"}
+{"id":"E-STK-SERIAL-246","kind":"calculation","title":"Count POS serial holds"}
+{"id":"E-STK-SERIAL-247","kind":"integration","title":"Collect serials returned against POS rows"}
+{"id":"E-STK-SERIAL-249","kind":"integration","title":"Find outstanding serial reservations"}
+{"id":"E-STK-SERIAL-250","kind":"integration","title":"Diagnose a single serial hold"}
+{"id":"E-STK-SERIAL-253","kind":"calculation","title":"Calculate internal stock quantity"}
+{"id":"E-STK-SERIAL-254","kind":"integration","title":"Constrain selection to sales order reservations"}
+{"id":"E-STK-SERIAL-262","kind":"calculation","title":"Calculate picked batch holds"}
+{"id":"E-STK-SERIAL-263","kind":"integration","title":"List incomplete pick serials"}
+{"id":"E-STK-SERIAL-264","kind":"integration","title":"Query voucher allocation history"}
+{"id":"E-STK-SERIAL-265","kind":"calculation","title":"Group stock history by voucher"}
+{"id":"E-STK-SERIAL-266","kind":"integration","title":"Read serial history to a cutoff"}
+{"id":"E-STK-SERIAL-267","kind":"integration","title":"Match long direct serial lists safely"}
+{"id":"E-STK-SERIAL-268","kind":"integration","title":"Read a serial's batch"}
+{"id":"E-STK-SERIAL-270","kind":"integration","title":"Check serial existence within a parent"}
+{"id":"E-STK-SERIAL-271","kind":"integration","title":"Offer batch operations on saved forms"}
+{"id":"E-STK-SERIAL-272","kind":"defaulting","title":"Recalculate expiry in the browser"}
+{"id":"E-STK-SERIAL-274","kind":"integration","title":"Move a dashboard balance"}
+{"id":"E-STK-SERIAL-275","kind":"integration","title":"Request a split from the dashboard"}
+{"id":"E-STK-SERIAL-276","kind":"state","title":"Classify batch list rows"}
+{"id":"E-STK-SERIAL-277","kind":"integration","title":"Configure the serial master form"}
+{"id":"E-STK-SERIAL-278","kind":"validation","title":"Block manual submission and offer inward creation"}
+{"id":"E-STK-SERIAL-279","kind":"validation","title":"Validate the form import prompt"}
+{"id":"E-STK-SERIAL-280","kind":"state","title":"Apply form editability and serial unit defaults"}
+{"id":"E-STK-SERIAL-281","kind":"integration","title":"Filter form voucher links"}
+{"id":"E-STK-SERIAL-282","kind":"defaulting","title":"Filter and default allocation links"}
+{"id":"E-STK-SERIAL-283","kind":"state","title":"Mark cancelled bundles in the list"}
+{"id":"E-STK-SERIAL-284","kind":"defaulting","title":"Initialize the allocation dialog"}
+{"id":"E-STK-SERIAL-285","kind":"state","title":"Import direct fields when opening"}
+{"id":"E-STK-SERIAL-286","kind":"defaulting","title":"Configure selector filters and input modes"}
+{"id":"E-STK-SERIAL-287","kind":"defaulting","title":"Switch between manual and CSV selection"}
+{"id":"E-STK-SERIAL-288","kind":"calculation","title":"Expand a manual serial range"}
+{"id":"E-STK-SERIAL-289","kind":"integration","title":"Create from manual serial text"}
+{"id":"E-STK-SERIAL-290","kind":"integration","title":"Choose CSV layout and load results"}
+{"id":"E-STK-SERIAL-291","kind":"integration","title":"Refetch after changing selector demand"}
+{"id":"E-STK-SERIAL-292","kind":"defaulting","title":"Resolve batch choices and available quantity"}
+{"id":"E-STK-SERIAL-294","kind":"validation","title":"Validate scanned serials"}
+{"id":"E-STK-SERIAL-295","kind":"calculation","title":"Accumulate repeated batch scans"}
+{"id":"E-STK-SERIAL-296","kind":"validation","title":"Validate selector submission"}
+{"id":"E-STK-SERIAL-297","kind":"calculation","title":"Confirm quantity differences and save"}
+{"id":"E-STK-SERIAL-298","kind":"integration","title":"Open a full bundle form"}
+{"id":"E-STK-SERIAL-299","kind":"state","title":"Load original allocation rows"}
+{"id":"E-STK-SERIAL-301","kind":"defaulting","title":"Find a fallback warehouse price"}
+{"id":"E-STK-SERIAL-302","kind":"calculation","title":"Normalize the fallback buying price"}
+{"id":"E-STK-SERIAL-303","kind":"posting","title":"Reverse voucher stock movements"}
+{"id":"E-STK-SERIAL-305","kind":"calculation","title":"Rebuild allocation amounts on ledger replay"}
+{"id":"E-STK-SERIAL-306","kind":"calculation","title":"Value an incoming transfer from its paired issue"}
+{"id":"E-STK-SERIAL-308","kind":"posting","title":"Post bundle value and immutable movement quantity"}
+{"id":"E-STK-SERIAL-309","kind":"calculation","title":"Coerce server quantities and choose precision"}
+{"id":"E-STK-SERIAL-310","kind":"calculation","title":"Round server quantities under banker modes"}
+{"id":"E-STK-SERIAL-311","kind":"calculation","title":"Commercial rounding for layer matching"}
+{"id":"E-STK-SERIAL-315","kind":"validation","title":"Check direct serial and batch combinations"}
+{"id":"E-STK-SERIAL-318","kind":"integration","title":"Bind voucher quantity roles"}
+{"id":"E-STK-SERIAL-325","kind":"defaulting","title":"Default a company for an individually created serial"}
+{"id":"E-STK-SERIAL-328","kind":"state","title":"Clear tracking links after Stock Entry cancellation"}
+{"id":"E-STK-SERIAL-336","kind":"integration","title":"Replacement bundle lookup limits for a reconciliation row"}
+{"id":"E-STK-SERIAL-337","kind":"calculation","title":"Arithmetic limits of the weighted bundle rate"}
+{"id":"E-STK-SERIAL-339","kind":"calculation","title":"Batch quantities held by a bundle"}
+{"id":"E-STK-SERIAL-340","kind":"calculation","title":"Quantity used to derive a batch incoming rate"}

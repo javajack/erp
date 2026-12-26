@@ -1,0 +1,85 @@
+{"id":"H-PAY-RUN-TAX-016","kind":"defaulting","title":"Refresh application components"}
+{"id":"H-PAY-RUN-TAX-026","kind":"defaulting","title":"Refresh claim form"}
+{"id":"H-PAY-RUN-TAX-037","kind":"defaulting","title":"Incentive form choices"}
+{"id":"H-PAY-RUN-TAX-043","kind":"defaulting","title":"Retention selectors"}
+{"id":"H-PAY-RUN-TAX-050","kind":"calculation","title":"Declaration housing fields"}
+{"id":"H-PAY-RUN-TAX-051","kind":"calculation","title":"Proof housing fields"}
+{"id":"H-PAY-RUN-TAX-052","kind":"validation","title":"Indian housing prerequisites"}
+{"id":"H-PAY-RUN-TAX-054","kind":"calculation","title":"Indian housing frequency factors"}
+{"id":"H-PAY-RUN-TAX-056","kind":"validation","title":"Indian proof interval"}
+{"id":"H-PAY-RUN-TAX-057","kind":"validation","title":"Indian overlapping rent"}
+{"id":"H-PAY-RUN-TAX-058","kind":"calculation","title":"Indian rent proration"}
+{"id":"H-PAY-RUN-TAX-060","kind":"defaulting","title":"Exemption form selection"}
+{"id":"H-PAY-RUN-TAX-074","kind":"calculation","title":"Whole period working days"}
+{"id":"H-PAY-RUN-TAX-080","kind":"validation","title":"Normalize slip password policy"}
+{"id":"H-PAY-RUN-TAX-084","kind":"validation","title":"Edit gratuity bands"}
+{"id":"H-PAY-RUN-TAX-100","kind":"defaulting","title":"Gratuity actions"}
+{"id":"H-PAY-RUN-TAX-177","kind":"defaulting","title":"Accrual selectors"}
+{"id":"H-PAY-RUN-TAX-181","kind":"defaulting","title":"Remittance selectors"}
+{"id":"H-PAY-RUN-TAX-182","kind":"defaulting","title":"Cost report defaults"}
+{"id":"H-PAY-RUN-TAX-194","kind":"defaulting","title":"Tax projection selectors"}
+{"id":"H-PAY-RUN-TAX-203","kind":"calculation","title":"Preview component exemptions"}
+{"id":"H-PAY-RUN-TAX-207","kind":"calculation","title":"Reconstruct taxable basis"}
+{"id":"H-PAY-RUN-TAX-210","kind":"calculation","title":"Deducted tax column"}
+{"id":"H-PAY-RUN-TAX-228","kind":"defaulting","title":"Holiday assignment precedence"}
+{"id":"H-PAY-RUN-TAX-230","kind":"calculation","title":"Numeric conversion and rounding policy"}
+{"id":"H-PAY-RUN-TAX-231","kind":"calculation","title":"Legacy banker rounding"}
+{"id":"H-PAY-RUN-TAX-232","kind":"calculation","title":"Banker rounding"}
+{"id":"H-PAY-RUN-TAX-233","kind":"calculation","title":"Commercial rounding"}
+{"id":"H-PAY-RUN-TAX-516","kind":"validation","title":"Missing holiday assignments"}
+{"id":"H-PAY-RUN-TAX-518","kind":"automation","title":"Prepare employee email"}
+{"id":"H-PAY-RUN-TAX-519","kind":"automation","title":"Queue salary slip delivery"}
+{"id":"H-PAY-RUN-TAX-520","kind":"state","title":"Purge queued slip mail"}
+{"id":"H-PAY-RUN-TAX-521","kind":"defaulting","title":"Timesheet hours alert"}
+{"id":"H-PAY-RUN-TAX-522","kind":"defaulting","title":"Leave balance snapshot"}
+{"id":"H-PAY-RUN-TAX-523","kind":"calculation","title":"Holiday denominator"}
+{"id":"H-PAY-RUN-TAX-524","kind":"calculation","title":"Attendance adjustments to payment days"}
+{"id":"H-PAY-RUN-TAX-525","kind":"calculation","title":"Unmarked days for pay"}
+{"id":"H-PAY-RUN-TAX-526","kind":"calculation","title":"Choose proof or declaration"}
+{"id":"H-PAY-RUN-TAX-527","kind":"calculation","title":"Annual slip tax inputs"}
+{"id":"H-PAY-RUN-TAX-528","kind":"calculation","title":"Prior withholding"}
+{"id":"H-PAY-RUN-TAX-529","kind":"calculation","title":"Spread annual tax"}
+{"id":"H-PAY-RUN-TAX-530","kind":"calculation","title":"Tax additional earnings immediately"}
+{"id":"H-PAY-RUN-TAX-532","kind":"calculation","title":"Periodic flexible benefit"}
+{"id":"H-PAY-RUN-TAX-533","kind":"calculation","title":"End of period benefit payout"}
+{"id":"H-PAY-RUN-TAX-534","kind":"calculation","title":"Claim accrual adjustment"}
+{"id":"H-PAY-RUN-TAX-537","kind":"integration","title":"Related document links for payroll records"}
+{"id":"H-PAY-RUN-TAX-544","kind":"integration","title":"Loan accrual at payroll end"}
+{"id":"H-PAY-RUN-TAX-545","kind":"calculation","title":"Salary loan schedule"}
+{"id":"H-PAY-RUN-TAX-546","kind":"integration","title":"Create loan repayments from slips"}
+{"id":"H-PAY-RUN-TAX-547","kind":"posting","title":"Payroll loan principal and interest"}
+{"id":"H-PAY-RUN-TAX-549","kind":"validation","title":"Salary slip employment bounds"}
+{"id":"H-PAY-RUN-TAX-550","kind":"validation","title":"Salary slip duplication during insertion"}
+{"id":"H-PAY-RUN-TAX-551","kind":"calculation","title":"Initial payable interval"}
+{"id":"H-PAY-RUN-TAX-552","kind":"defaulting","title":"Net pay wording"}
+{"id":"H-PAY-RUN-TAX-554","kind":"defaulting","title":"Claim search period miss"}
+{"id":"H-PAY-RUN-TAX-555","kind":"defaulting","title":"Claim search benefit source"}
+{"id":"H-PAY-RUN-TAX-556","kind":"integration","title":"Claim choice result shape"}
+{"id":"H-PAY-RUN-TAX-558","kind":"validation","title":"Benefit ledger insert failures"}
+{"id":"H-PAY-RUN-TAX-564","kind":"validation","title":"Named slab loading failures"}
+{"id":"H-PAY-RUN-TAX-578","kind":"calculation","title":"Allocation rows at slip end"}
+{"id":"H-PAY-RUN-TAX-579","kind":"calculation","title":"Pending and used leave in payroll"}
+{"id":"H-PAY-RUN-TAX-580","kind":"calculation","title":"Available leave and carry expiry"}
+{"id":"H-PAY-RUN-TAX-581","kind":"calculation","title":"Leave application basis for payroll"}
+{"id":"H-PAY-RUN-TAX-582","kind":"calculation","title":"Recorded absence and unpaid leave"}
+{"id":"H-PAY-RUN-TAX-583","kind":"calculation","title":"Taxable component split"}
+{"id":"H-PAY-RUN-TAX-584","kind":"calculation","title":"Recurring supplemental projection"}
+{"id":"H-PAY-RUN-TAX-585","kind":"calculation","title":"Payment-day amounts for gross pay, components and tax"}
+{"id":"H-PAY-RUN-TAX-586","kind":"defaulting","title":"Select deductions for annual tax"}
+{"id":"H-PAY-RUN-TAX-587","kind":"validation","title":"Check the assigned slab before computing annual income"}
+{"id":"H-PAY-RUN-TAX-588","kind":"state","title":"Resolve the first supplemental withholding"}
+{"id":"H-PAY-RUN-TAX-590","kind":"state","title":"Match existing slip rows for benefits and deductions"}
+{"id":"H-PAY-RUN-TAX-591","kind":"state","title":"Write actual and supplemental component amounts"}
+{"id":"H-PAY-RUN-TAX-592","kind":"calculation","title":"Gross, deductions and company amounts"}
+{"id":"H-PAY-RUN-TAX-602","kind":"calculation","title":"Evaluate the actual structure row"}
+{"id":"H-PAY-RUN-TAX-603","kind":"validation","title":"Select slip supplements and reject competing overrides"}
+{"id":"H-PAY-RUN-TAX-604","kind":"state","title":"Apply zero supplemental earnings or deductions"}
+{"id":"H-PAY-RUN-TAX-606","kind":"calculation","title":"Timesheet wages on initial loading"}
+{"id":"H-PAY-RUN-TAX-607","kind":"calculation","title":"Annual non-taxable earnings on the slip"}
+{"id":"H-PAY-RUN-TAX-608","kind":"calculation","title":"Annual pre-tax deduction projection"}
+{"id":"H-PAY-RUN-TAX-609","kind":"calculation","title":"Build the annual taxable amount used by reports"}
+{"id":"H-PAY-RUN-TAX-610","kind":"calculation","title":"Slip tax paid and outstanding"}
+{"id":"H-PAY-RUN-TAX-611","kind":"calculation","title":"Year and month balances during validation"}
+{"id":"H-PAY-RUN-TAX-612","kind":"calculation","title":"Component year balances"}
+{"id":"H-PAY-RUN-TAX-613","kind":"automation","title":"Bulk assignment completion notice"}
+{"id":"H-PAY-RUN-TAX-638","kind":"defaulting","title":"Shared filters of the monthly payroll reports"}

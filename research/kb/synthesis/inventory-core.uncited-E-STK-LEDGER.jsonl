@@ -1,0 +1,282 @@
+{"id":"E-STK-LEDGER-001","kind":"defaulting","title":"Declare stock roles and item groups"}
+{"id":"E-STK-LEDGER-002","kind":"integration","title":"Resolve warehouse map"}
+{"id":"E-STK-LEDGER-003","kind":"defaulting","title":"Inherit a warehouse account"}
+{"id":"E-STK-LEDGER-004","kind":"validation","title":"Resolve the final inventory account"}
+{"id":"E-STK-LEDGER-010","kind":"state","title":"Refresh production plan demand"}
+{"id":"E-STK-LEDGER-011","kind":"state","title":"Refresh manufacturing demand"}
+{"id":"E-STK-LEDGER-012","kind":"calculation","title":"Reserve subcontract components"}
+{"id":"E-STK-LEDGER-013","kind":"state","title":"Synchronize explicit reservations"}
+{"id":"E-STK-LEDGER-017","kind":"state","title":"Write incremental bin balances"}
+{"id":"E-STK-LEDGER-026","kind":"state","title":"Write changed bin fields"}
+{"id":"E-STK-LEDGER-027","kind":"calculation","title":"Reconcile serial counts"}
+{"id":"E-STK-LEDGER-028","kind":"posting","title":"Insert manual count corrections"}
+{"id":"E-STK-LEDGER-029","kind":"defaulting","title":"Normalize parallel settings"}
+{"id":"E-STK-LEDGER-031","kind":"automation","title":"Convert queued work to item scope"}
+{"id":"E-STK-LEDGER-032","kind":"defaulting","title":"Seed converted requests"}
+{"id":"E-STK-LEDGER-034","kind":"state","title":"Sequence ledger validation"}
+{"id":"E-STK-LEDGER-035","kind":"validation","title":"Require movement references"}
+{"id":"E-STK-LEDGER-036","kind":"validation","title":"Require movement quantity"}
+{"id":"E-STK-LEDGER-037","kind":"validation","title":"Respect batch expiry"}
+{"id":"E-STK-LEDGER-038","kind":"defaulting","title":"Select fiscal year"}
+{"id":"E-STK-LEDGER-041","kind":"validation","title":"Prevent current dimension shortages"}
+{"id":"E-STK-LEDGER-042","kind":"validation","title":"Check later dimension balances"}
+{"id":"E-STK-LEDGER-043","kind":"validation","title":"Describe dimension shortage"}
+{"id":"E-STK-LEDGER-044","kind":"validation","title":"Verify serial dimensions"}
+{"id":"E-STK-LEDGER-045","kind":"integration","title":"Find the latest serial receipt"}
+{"id":"E-STK-LEDGER-047","kind":"state","title":"Align tracking flags"}
+{"id":"E-STK-LEDGER-061","kind":"automation","title":"Select audit period"}
+{"id":"E-STK-LEDGER-062","kind":"automation","title":"Exclude active repairs"}
+{"id":"E-STK-LEDGER-063","kind":"calculation","title":"Compute running audit expectations"}
+{"id":"E-STK-LEDGER-084","kind":"integration","title":"Decode prepared balances"}
+{"id":"E-STK-LEDGER-086","kind":"integration","title":"Expand closing inputs"}
+{"id":"E-STK-LEDGER-089","kind":"calculation","title":"Attribute values without double counting"}
+{"id":"E-STK-LEDGER-090","kind":"defaulting","title":"Initialize a closing group"}
+{"id":"E-STK-LEDGER-091","kind":"calculation","title":"Accumulate closing groups"}
+{"id":"E-STK-LEDGER-092","kind":"integration","title":"Read opening balances"}
+{"id":"E-STK-LEDGER-093","kind":"integration","title":"Expose linked snapshots"}
+{"id":"E-STK-LEDGER-094","kind":"automation","title":"Prune resolved requests"}
+{"id":"E-STK-LEDGER-102","kind":"validation","title":"Check protected stock closing"}
+{"id":"E-STK-LEDGER-104","kind":"integration","title":"Find closed downstream vouchers"}
+{"id":"E-STK-LEDGER-106","kind":"defaulting","title":"Normalize repost inputs"}
+{"id":"E-STK-LEDGER-113","kind":"automation","title":"Restart selected failures"}
+{"id":"E-STK-LEDGER-114","kind":"state","title":"Skip redundant accounting work"}
+{"id":"E-STK-LEDGER-119","kind":"integration","title":"Refresh source valuation rates"}
+{"id":"E-STK-LEDGER-125","kind":"integration","title":"Select stock replay inputs"}
+{"id":"E-STK-LEDGER-126","kind":"integration","title":"Route accounting replay"}
+{"id":"E-STK-LEDGER-127","kind":"integration","title":"Bound accounting dependencies"}
+{"id":"E-STK-LEDGER-128","kind":"automation","title":"Notify role members"}
+{"id":"E-STK-LEDGER-130","kind":"integration","title":"Detect occupied items"}
+{"id":"E-STK-LEDGER-131","kind":"automation","title":"Continue parallel batches"}
+{"id":"E-STK-LEDGER-136","kind":"automation","title":"Request site-wide execution"}
+{"id":"E-STK-LEDGER-137","kind":"automation","title":"Queue accounting children"}
+{"id":"E-STK-LEDGER-138","kind":"calculation","title":"Sum live bin values"}
+{"id":"E-STK-LEDGER-139","kind":"calculation","title":"Sum historical movement values"}
+{"id":"E-STK-LEDGER-142","kind":"validation","title":"Select historical balance"}
+{"id":"E-STK-LEDGER-143","kind":"integration","title":"Shape balance responses"}
+{"id":"E-STK-LEDGER-144","kind":"calculation","title":"Query current quantity"}
+{"id":"E-STK-LEDGER-145","kind":"calculation","title":"Bulk bin totals"}
+{"id":"E-STK-LEDGER-146","kind":"integration","title":"Build a bin quantity map for document rows"}
+{"id":"E-STK-LEDGER-151","kind":"defaulting","title":"Prioritize standard rates"}
+{"id":"E-STK-LEDGER-152","kind":"validation","title":"Decide batch pooling"}
+{"id":"E-STK-LEDGER-153","kind":"integration","title":"Dispatch tracked incoming rates"}
+{"id":"E-STK-LEDGER-154","kind":"calculation","title":"Resolve ordinary incoming rate"}
+{"id":"E-STK-LEDGER-155","kind":"calculation","title":"Average serial purchase prices"}
+{"id":"E-STK-LEDGER-157","kind":"calculation","title":"Price queue withdrawals"}
+{"id":"E-STK-LEDGER-158","kind":"validation","title":"Parse unique serials"}
+{"id":"E-STK-LEDGER-159","kind":"validation","title":"Match warehouse company"}
+{"id":"E-STK-LEDGER-160","kind":"validation","title":"Require a leaf warehouse"}
+{"id":"E-STK-LEDGER-161","kind":"validation","title":"Reject disabled warehouses"}
+{"id":"E-STK-LEDGER-164","kind":"calculation","title":"Recover a cancellation rate"}
+{"id":"E-STK-LEDGER-165","kind":"integration","title":"Warn report users"}
+{"id":"E-STK-LEDGER-166","kind":"validation","title":"Prevent freezing pending dates"}
+{"id":"E-STK-LEDGER-168","kind":"integration","title":"Resolve scan text"}
+{"id":"E-STK-LEDGER-169","kind":"defaulting","title":"Enrich scan results"}
+{"id":"E-STK-LEDGER-170","kind":"calculation","title":"Combine posting fields"}
+{"id":"E-STK-LEDGER-171","kind":"defaulting","title":"Select default stock unit"}
+{"id":"E-STK-LEDGER-173","kind":"calculation","title":"Replay average receipts"}
+{"id":"E-STK-LEDGER-174","kind":"calculation","title":"Replay average issues"}
+{"id":"E-STK-LEDGER-176","kind":"state","title":"Replay layered receipts"}
+{"id":"E-STK-LEDGER-177","kind":"integration","title":"Pick a replay layer"}
+{"id":"E-STK-LEDGER-178","kind":"calculation","title":"Replay layered withdrawals"}
+{"id":"E-STK-LEDGER-179","kind":"calculation","title":"Combine expected holdings"}
+{"id":"E-STK-LEDGER-180","kind":"calculation","title":"Estimate an unpriced issue"}
+{"id":"E-STK-LEDGER-181","kind":"state","title":"Prime an empty replay pool"}
+{"id":"E-STK-LEDGER-182","kind":"calculation","title":"Replay batch lots"}
+{"id":"E-STK-LEDGER-183","kind":"state","title":"Replay serial ownership"}
+{"id":"E-STK-LEDGER-184","kind":"state","title":"Distinguish reset from write-off"}
+{"id":"E-STK-LEDGER-185","kind":"integration","title":"Stream expected ledgers in bulk"}
+{"id":"E-STK-LEDGER-186","kind":"integration","title":"Reconstruct holdings at an instant"}
+{"id":"E-STK-LEDGER-187","kind":"state","title":"Dispatch one expected ledger entry"}
+{"id":"E-STK-LEDGER-189","kind":"state","title":"Accept adjustment count-outs"}
+{"id":"E-STK-LEDGER-190","kind":"calculation","title":"Replay adjustment counts"}
+{"id":"E-STK-LEDGER-192","kind":"calculation","title":"Replay standard cost"}
+{"id":"E-STK-LEDGER-193","kind":"calculation","title":"Publish expected quantity, value and rate"}
+{"id":"E-STK-LEDGER-194","kind":"defaulting","title":"Set replay tolerances"}
+{"id":"E-STK-LEDGER-195","kind":"integration","title":"Preload replay context"}
+{"id":"E-STK-LEDGER-196","kind":"defaulting","title":"Resolve expected valuation method"}
+{"id":"E-STK-LEDGER-197","kind":"validation","title":"Decide replay lot eligibility"}
+{"id":"E-STK-LEDGER-200","kind":"validation","title":"Which entries are valued in the pool, whole or by queue"}
+{"id":"E-STK-LEDGER-201","kind":"integration","title":"Expand replay lots"}
+{"id":"E-STK-LEDGER-202","kind":"integration","title":"Locate purchase returns"}
+{"id":"E-STK-LEDGER-203","kind":"integration","title":"Match original receipt cost"}
+{"id":"E-STK-LEDGER-204","kind":"defaulting","title":"Select historical standard rate"}
+{"id":"E-STK-LEDGER-205","kind":"integration","title":"Read exact pair histories"}
+{"id":"E-STK-LEDGER-206","kind":"integration","title":"Read batch valuation evidence"}
+{"id":"E-STK-LEDGER-207","kind":"integration","title":"Index adjustment boundaries"}
+{"id":"E-STK-LEDGER-208","kind":"integration","title":"Index reconciliation details"}
+{"id":"E-STK-LEDGER-209","kind":"calculation","title":"Plan only material discrepancies"}
+{"id":"E-STK-LEDGER-210","kind":"validation","title":"Exclude impossible counts"}
+{"id":"E-STK-LEDGER-211","kind":"calculation","title":"Assemble expected count rows"}
+{"id":"E-STK-LEDGER-212","kind":"integration","title":"Identify labels for pooled stock"}
+{"id":"E-STK-LEDGER-213","kind":"calculation","title":"Allocate pooled labels"}
+{"id":"E-STK-LEDGER-214","kind":"integration","title":"Locate actual tracked holdings"}
+{"id":"E-STK-LEDGER-215","kind":"calculation","title":"Sum actual tracked holdings"}
+{"id":"E-STK-LEDGER-216","kind":"defaulting","title":"Draft a comparison adjustment"}
+{"id":"E-STK-LEDGER-217","kind":"integration","title":"Cache plans excluding self"}
+{"id":"E-STK-LEDGER-219","kind":"validation","title":"Require an actionable plan"}
+{"id":"E-STK-LEDGER-220","kind":"validation","title":"Compare complete count contents"}
+{"id":"E-STK-LEDGER-221","kind":"calculation","title":"Show the net correction"}
+{"id":"E-STK-LEDGER-222","kind":"state","title":"Sequence adjustment submission"}
+{"id":"E-STK-LEDGER-223","kind":"state","title":"Establish the reset opening"}
+{"id":"E-STK-LEDGER-224","kind":"calculation","title":"Prime shortages and residual values"}
+{"id":"E-STK-LEDGER-225","kind":"posting","title":"Count out then restore"}
+{"id":"E-STK-LEDGER-226","kind":"posting","title":"Post each reset leg separately"}
+{"id":"E-STK-LEDGER-227","kind":"validation","title":"Verify the rebuilt balance"}
+{"id":"E-STK-LEDGER-228","kind":"posting","title":"Reverse adjustments last leg first"}
+{"id":"E-STK-LEDGER-229","kind":"calculation","title":"Replace the adjustment total after replay"}
+{"id":"E-STK-LEDGER-230","kind":"validation","title":"Require valid difference accounting"}
+{"id":"E-STK-LEDGER-231","kind":"posting","title":"Offset inventory value changes"}
+{"id":"E-STK-LEDGER-232","kind":"integration","title":"Classify report adjustments"}
+{"id":"E-STK-LEDGER-238","kind":"integration","title":"Find most recent reset by pair"}
+{"id":"E-STK-LEDGER-246","kind":"posting","title":"Post one ledger row and refresh its bin"}
+{"id":"E-STK-LEDGER-247","kind":"state","title":"Defer dimension checks by voucher"}
+{"id":"E-STK-LEDGER-248","kind":"state","title":"Replay a current voucher"}
+{"id":"E-STK-LEDGER-252","kind":"state","title":"Walk the work list and checkpoint each pass"}
+{"id":"E-STK-LEDGER-254","kind":"automation","title":"Bound worker-local memory"}
+{"id":"E-STK-LEDGER-256","kind":"state","title":"Rotate durable checkpoints"}
+{"id":"E-STK-LEDGER-257","kind":"integration","title":"Create a private checkpoint"}
+{"id":"E-STK-LEDGER-258","kind":"validation","title":"Require complete replay coordinates"}
+{"id":"E-STK-LEDGER-259","kind":"integration","title":"Resolve the replay work list"}
+{"id":"E-STK-LEDGER-260","kind":"integration","title":"Restore replay collections"}
+{"id":"E-STK-LEDGER-261","kind":"validation","title":"Require readable progress"}
+{"id":"E-STK-LEDGER-262","kind":"state","title":"Preserve accounting replay order"}
+{"id":"E-STK-LEDGER-263","kind":"state","title":"Initialize valuation context"}
+{"id":"E-STK-LEDGER-264","kind":"defaulting","title":"Follow each dependent item’s policy"}
+{"id":"E-STK-LEDGER-265","kind":"calculation","title":"Snapshot reserved stock"}
+{"id":"E-STK-LEDGER-266","kind":"defaulting","title":"Seed prior warehouse amounts"}
+{"id":"E-STK-LEDGER-268","kind":"defaulting","title":"Initialize forward cursors"}
+{"id":"E-STK-LEDGER-269","kind":"state","title":"Drain eligible queued rows"}
+{"id":"E-STK-LEDGER-271","kind":"state","title":"Resume paused pairs"}
+{"id":"E-STK-LEDGER-277","kind":"state","title":"Introduce pending pairs in time order"}
+{"id":"E-STK-LEDGER-278","kind":"integration","title":"Bound replay reads"}
+{"id":"E-STK-LEDGER-279","kind":"integration","title":"Expand manufacturing dependencies"}
+{"id":"E-STK-LEDGER-280","kind":"integration","title":"Find secondary outputs"}
+{"id":"E-STK-LEDGER-281","kind":"state","title":"Maintain replay cursors"}
+{"id":"E-STK-LEDGER-282","kind":"state","title":"Broadcast and commit replay counts"}
+{"id":"E-STK-LEDGER-283","kind":"integration","title":"Unused helpers for fixed-time corrections"}
+{"id":"E-STK-LEDGER-284","kind":"state","title":"Restore cancellation predecessors"}
+{"id":"E-STK-LEDGER-285","kind":"integration","title":"Warn on receipts after shortages"}
+{"id":"E-STK-LEDGER-295","kind":"state","title":"Write only active valuation fields"}
+{"id":"E-STK-LEDGER-297","kind":"calculation","title":"Value legacy serial stock"}
+{"id":"E-STK-LEDGER-298","kind":"state","title":"Refresh a tracked bundle"}
+{"id":"E-STK-LEDGER-299","kind":"calculation","title":"Apply bundle value to frozen units"}
+{"id":"E-STK-LEDGER-300","kind":"defaulting","title":"Select an issue pricing provider"}
+{"id":"E-STK-LEDGER-301","kind":"calculation","title":"Accumulate bundle issues"}
+{"id":"E-STK-LEDGER-302","kind":"validation","title":"Protect reserved units"}
+{"id":"E-STK-LEDGER-303","kind":"calculation","title":"Compute a batch exit average"}
+{"id":"E-STK-LEDGER-304","kind":"state","title":"Remove obsolete outgoing rates"}
+{"id":"E-STK-LEDGER-305","kind":"defaulting","title":"Refresh transaction-derived rates"}
+{"id":"E-STK-LEDGER-307","kind":"calculation","title":"Synchronize produced bundle rates"}
+{"id":"E-STK-LEDGER-310","kind":"defaulting","title":"Resolve production and supplier rates"}
+{"id":"E-STK-LEDGER-313","kind":"calculation","title":"Route source rate updates"}
+{"id":"E-STK-LEDGER-314","kind":"state","title":"Recalculate stock entry amounts"}
+{"id":"E-STK-LEDGER-315","kind":"state","title":"Refresh sales cost"}
+{"id":"E-STK-LEDGER-316","kind":"state","title":"Update purchase costing"}
+{"id":"E-STK-LEDGER-317","kind":"calculation","title":"Update subcontract receipt costs"}
+{"id":"E-STK-LEDGER-318","kind":"state","title":"Refresh reconciliation difference"}
+{"id":"E-STK-LEDGER-319","kind":"calculation","title":"Value serials across companies"}
+{"id":"E-STK-LEDGER-324","kind":"calculation","title":"Price legacy batch activity"}
+{"id":"E-STK-LEDGER-329","kind":"state","title":"Write bins after a replay"}
+{"id":"E-STK-LEDGER-330","kind":"state","title":"Reset a bin without history"}
+{"id":"E-STK-LEDGER-331","kind":"integration","title":"Lock the current time bucket"}
+{"id":"E-STK-LEDGER-332","kind":"validation","title":"Validate predecessor comparison"}
+{"id":"E-STK-LEDGER-333","kind":"integration","title":"Lock a voucher predecessor"}
+{"id":"E-STK-LEDGER-334","kind":"integration","title":"Find the inclusive preceding balance"}
+{"id":"E-STK-LEDGER-335","kind":"integration","title":"Filter ledger ranges by stock identity"}
+{"id":"E-STK-LEDGER-336","kind":"integration","title":"Bound and order ledger ranges"}
+{"id":"E-STK-LEDGER-337","kind":"integration","title":"Load replay rows and simple dependants"}
+{"id":"E-STK-LEDGER-338","kind":"integration","title":"Find the next linked rate"}
+{"id":"E-STK-LEDGER-339","kind":"integration","title":"Collect unsettled change times"}
+{"id":"E-STK-LEDGER-340","kind":"integration","title":"Bound history by creation"}
+{"id":"E-STK-LEDGER-360","kind":"validation","title":"Recognize an internal receipt"}
+{"id":"E-STK-LEDGER-362","kind":"calculation","title":"Sum earlier ledger changes"}
+{"id":"E-STK-LEDGER-364","kind":"validation","title":"Identify production outputs"}
+{"id":"E-STK-LEDGER-365","kind":"validation","title":"Trust a serial reconciliation balance"}
+{"id":"E-STK-LEDGER-367","kind":"integration","title":"Filter request choices"}
+{"id":"E-STK-LEDGER-368","kind":"defaulting","title":"Reset incompatible inputs"}
+{"id":"E-STK-LEDGER-369","kind":"state","title":"Render live request progress"}
+{"id":"E-STK-LEDGER-370","kind":"automation","title":"Offer manual recovery"}
+{"id":"E-STK-LEDGER-371","kind":"calculation","title":"Compute progress bars"}
+{"id":"E-STK-LEDGER-372","kind":"integration","title":"Colour list rows and restart selected requests"}
+{"id":"E-STK-LEDGER-373","kind":"automation","title":"Offer generation by state"}
+{"id":"E-STK-LEDGER-374","kind":"integration","title":"Hide the secondary action"}
+{"id":"E-STK-LEDGER-375","kind":"integration","title":"Offer conversion on refresh"}
+{"id":"E-STK-LEDGER-379","kind":"defaulting","title":"Declare request options and progress fields"}
+{"id":"E-STK-LEDGER-386","kind":"defaulting","title":"Initialize movement flags"}
+{"id":"E-STK-LEDGER-389","kind":"defaulting","title":"Initialize processing switches"}
+{"id":"E-STK-LEDGER-391","kind":"calculation","title":"Reserve work order inputs"}
+{"id":"E-STK-LEDGER-392","kind":"calculation","title":"Avoid double reservation by plan"}
+{"id":"E-STK-LEDGER-396","kind":"integration","title":"Resolve tracking at submission"}
+{"id":"E-STK-LEDGER-397","kind":"integration","title":"Finalize bundle state"}
+{"id":"E-STK-LEDGER-398","kind":"validation","title":"Respect the original accounting period"}
+{"id":"E-STK-LEDGER-403","kind":"calculation","title":"Recompute project material consumption"}
+{"id":"E-STK-LEDGER-404","kind":"integration","title":"Serialize closing age state"}
+{"id":"E-STK-LEDGER-405","kind":"defaulting","title":"Select a scan warehouse"}
+{"id":"E-STK-LEDGER-406","kind":"calculation","title":"Value serials from inward history"}
+{"id":"E-STK-LEDGER-407","kind":"calculation","title":"Price missing legacy serials"}
+{"id":"E-STK-LEDGER-408","kind":"defaulting","title":"Partition bundle batches"}
+{"id":"E-STK-LEDGER-409","kind":"calculation","title":"Seed and extend valued batches"}
+{"id":"E-STK-LEDGER-410","kind":"calculation","title":"Include legacy batch balances"}
+{"id":"E-STK-LEDGER-411","kind":"calculation","title":"Finish separate batch rates"}
+{"id":"E-STK-LEDGER-412","kind":"calculation","title":"Price nonindividual batches"}
+{"id":"E-STK-LEDGER-417","kind":"integration","title":"Detect later voucher activity"}
+{"id":"E-STK-LEDGER-420","kind":"defaulting","title":"Choose pooled history"}
+{"id":"E-STK-LEDGER-421","kind":"calculation","title":"Build pooled batch totals"}
+{"id":"E-STK-LEDGER-426","kind":"integration","title":"Restore serial status and warranty"}
+{"id":"E-STK-LEDGER-427","kind":"integration","title":"Choose serial status"}
+{"id":"E-STK-LEDGER-428","kind":"integration","title":"Propagate automatic bundle links"}
+{"id":"E-STK-LEDGER-430","kind":"integration","title":"Delink voucher tracking on cancellation"}
+{"id":"E-STK-LEDGER-434","kind":"calculation","title":"Normalize accounting sides before comparison"}
+{"id":"E-STK-LEDGER-437","kind":"state","title":"Decide whether a reconciliation entry sets the balance"}
+{"id":"E-STK-LEDGER-438","kind":"calculation","title":"Remember a replay movement rate"}
+{"id":"E-STK-LEDGER-439","kind":"state","title":"Counted quantity and rate of a balance reset"}
+{"id":"E-STK-LEDGER-440","kind":"state","title":"Route lot movements and label their pricing"}
+{"id":"E-STK-LEDGER-441","kind":"state","title":"Discard immaterial residual holdings"}
+{"id":"E-STK-LEDGER-442","kind":"calculation","title":"Round the carried value after an ordinary entry"}
+{"id":"E-STK-LEDGER-446","kind":"validation","title":"Protect reserved adjustment quantities"}
+{"id":"E-STK-LEDGER-448","kind":"defaulting","title":"Default future replay inputs"}
+{"id":"E-STK-LEDGER-452","kind":"state","title":"Exclude pending pairs from separate passes"}
+{"id":"E-STK-LEDGER-457","kind":"calculation","title":"Recover reconciliation current amounts"}
+{"id":"E-STK-LEDGER-458","kind":"state","title":"Refresh a value-only reconciliation row"}
+{"id":"E-STK-LEDGER-459","kind":"state","title":"Locate pre-count stock"}
+{"id":"E-STK-LEDGER-462","kind":"calculation","title":"Aggregate outstanding batch reservations"}
+{"id":"E-STK-LEDGER-463","kind":"calculation","title":"Deduct point-of-sale and reservation quantities in automatic availability"}
+{"id":"E-STK-LEDGER-464","kind":"calculation","title":"Cap usable batches at the later balance"}
+{"id":"E-STK-LEDGER-466","kind":"calculation","title":"Combine bundled and direct stock for batch reservation checks"}
+{"id":"E-STK-LEDGER-467","kind":"calculation","title":"Resolve global unit conversions for buying prices"}
+{"id":"E-STK-LEDGER-468","kind":"defaulting","title":"Price a returned supplied material"}
+{"id":"E-STK-LEDGER-469","kind":"defaulting","title":"Weight the original consumption rates by returned identity"}
+{"id":"E-STK-LEDGER-470","kind":"state","title":"Revalue assets when consumed stock cost changes"}
+{"id":"E-STK-LEDGER-471","kind":"calculation","title":"Convert Stock Entry additional costs before allocating them"}
+{"id":"E-STK-LEDGER-472","kind":"calculation","title":"Allocate additional costs by cumulative weights"}
+{"id":"E-STK-LEDGER-473","kind":"calculation","title":"Refresh transfer costs and Stock Entry totals"}
+{"id":"E-STK-LEDGER-474","kind":"calculation","title":"Retain manual and derived zero costs on Stock Entry replay"}
+{"id":"E-STK-LEDGER-475","kind":"calculation","title":"Divide production cost among automatic finished goods"}
+{"id":"E-STK-LEDGER-476","kind":"calculation","title":"Price percentage-based secondary Stock Entry rows"}
+{"id":"E-STK-LEDGER-477","kind":"calculation","title":"Limit nested secondary shares to consumed component value"}
+{"id":"E-STK-LEDGER-478","kind":"calculation","title":"Rebuild subcontract raw material and secondary costs"}
+{"id":"E-STK-LEDGER-479","kind":"calculation","title":"Allocate subcontract secondary percentages"}
+{"id":"E-STK-LEDGER-480","kind":"calculation","title":"Save subcontract receipt amounts and totals"}
+{"id":"E-STK-LEDGER-481","kind":"calculation","title":"Recover sales rates for internal purchase recalculation"}
+{"id":"E-STK-LEDGER-482","kind":"calculation","title":"Classify valuation taxes for purchase recalculation"}
+{"id":"E-STK-LEDGER-483","kind":"calculation","title":"Allocate each purchase charge and its rounding remainder"}
+{"id":"E-STK-LEDGER-485","kind":"calculation","title":"Consume the On Net Total remainder by purchase row position"}
+{"id":"E-STK-LEDGER-486","kind":"calculation","title":"Determine the purchase valuation denominator"}
+{"id":"E-STK-LEDGER-487","kind":"calculation","title":"Include supplied costs under old subcontracting"}
+{"id":"E-STK-LEDGER-488","kind":"state","title":"Dispatch bundle pricing for returns and inward stock"}
+{"id":"E-STK-LEDGER-489","kind":"state","title":"Locate original bundle rows for tracked returns"}
+{"id":"E-STK-LEDGER-490","kind":"calculation","title":"Recover identity prices from supplied or legacy movements"}
+{"id":"E-STK-LEDGER-491","kind":"state","title":"Apply original tracking rates and update return queues"}
+{"id":"E-STK-LEDGER-492","kind":"state","title":"Override the original outward batch return rate"}
+{"id":"E-STK-LEDGER-493","kind":"state","title":"Choose the initial inward bundle price"}
+{"id":"E-STK-LEDGER-494","kind":"state","title":"Write inward bundle children and preserve packed prices"}
+{"id":"E-STK-LEDGER-495","kind":"calculation","title":"Carry outward identity rates into transfer receipts"}
+{"id":"E-STK-LEDGER-496","kind":"state","title":"Check outward bundle batches on the document path"}
+{"id":"E-STK-LEDGER-502","kind":"integration","title":"Leave the stock ledger out of linked document discovery"}
+{"id":"E-STK-LEDGER-504","kind":"calculation","title":"Restate only pool stock on a count"}
+{"id":"E-STK-LEDGER-506","kind":"validation","title":"Freeze and closing checks can refuse the full quantity rebuild"}
+{"id":"E-STK-LEDGER-510","kind":"state","title":"Unused direct bin write from one ledger entry"}
+{"id":"E-STK-LEDGER-513","kind":"integration","title":"Unused map of bin stock values"}
+{"id":"E-STK-LEDGER-514","kind":"posting","title":"Book expenses added to stock for an adjustment"}
+{"id":"E-STK-LEDGER-515","kind":"validation","title":"Skip the later serial and batch check for adjustment bundles"}
+{"id":"E-STK-LEDGER-516","kind":"integration","title":"Collect serial and batch numbers of a ledger entry"}

@@ -1,0 +1,104 @@
+{"id":"I-EINV-EWB-019","kind":"integration","title":"Temporary service route"}
+{"id":"I-EINV-EWB-044","kind":"integration","title":"OTP exception boundary"}
+{"id":"I-EINV-EWB-046","kind":"state","title":"NIC key replacement"}
+{"id":"I-EINV-EWB-047","kind":"integration","title":"Multipart result assembly"}
+{"id":"I-EINV-EWB-048","kind":"validation","title":"Download verification"}
+{"id":"I-EINV-EWB-058","kind":"validation","title":"Decrypt taxpayer replies"}
+{"id":"I-EINV-EWB-065","kind":"validation","title":"Taxpayer invoice scope"}
+{"id":"I-EINV-EWB-066","kind":"integration","title":"Taxpayer invoice downloads"}
+{"id":"I-EINV-EWB-067","kind":"integration","title":"Returns response categories"}
+{"id":"I-EINV-EWB-068","kind":"integration","title":"Filing preparation"}
+{"id":"I-EINV-EWB-069","kind":"integration","title":"Inward return retrieval"}
+{"id":"I-EINV-EWB-071","kind":"integration","title":"Outward return operations"}
+{"id":"I-EINV-EWB-072","kind":"integration","title":"Summary return submission"}
+{"id":"I-EINV-EWB-073","kind":"integration","title":"Liability and interest requests"}
+{"id":"I-EINV-EWB-074","kind":"integration","title":"Balance requests"}
+{"id":"I-EINV-EWB-075","kind":"integration","title":"IMS retrieval"}
+{"id":"I-EINV-EWB-076","kind":"integration","title":"IMS changes"}
+{"id":"I-EINV-EWB-077","kind":"integration","title":"Session cipher format"}
+{"id":"I-EINV-EWB-078","kind":"integration","title":"Digest formats"}
+{"id":"I-EINV-EWB-082","kind":"validation","title":"Classification length"}
+{"id":"I-EINV-EWB-084","kind":"state","title":"Replace matching item taxes"}
+{"id":"I-EINV-EWB-085","kind":"defaulting","title":"Tax row replication"}
+{"id":"I-EINV-EWB-086","kind":"automation","title":"Audit overwritten items"}
+{"id":"I-EINV-EWB-087","kind":"defaulting","title":"Settings prompts"}
+{"id":"I-EINV-EWB-097","kind":"defaulting","title":"Service registration choice"}
+{"id":"I-EINV-EWB-098","kind":"validation","title":"Account uniqueness"}
+{"id":"I-EINV-EWB-099","kind":"validation","title":"Per-company account types"}
+{"id":"I-EINV-EWB-100","kind":"validation","title":"Account ownership"}
+{"id":"I-EINV-EWB-107","kind":"validation","title":"Session grace interval"}
+{"id":"I-EINV-EWB-108","kind":"validation","title":"Credential existence"}
+{"id":"I-EINV-EWB-109","kind":"validation","title":"Return API eligibility"}
+{"id":"I-EINV-EWB-119","kind":"integration","title":"Manual registration check"}
+{"id":"I-EINV-EWB-121","kind":"state","title":"Store status reply"}
+{"id":"I-EINV-EWB-122","kind":"automation","title":"Backend status check"}
+{"id":"I-EINV-EWB-124","kind":"validation","title":"Registration date boundary"}
+{"id":"I-EINV-EWB-125","kind":"validation","title":"Cancellation date boundary"}
+{"id":"I-EINV-EWB-129","kind":"calculation","title":"Registration checksum"}
+{"id":"I-EINV-EWB-130","kind":"state","title":"Record return operation"}
+{"id":"I-EINV-EWB-131","kind":"integration","title":"Manual PAN refresh"}
+{"id":"I-EINV-EWB-134","kind":"state","title":"Dormant status mapping"}
+{"id":"I-EINV-EWB-136","kind":"calculation","title":"Dormant check digit"}
+{"id":"I-EINV-EWB-137","kind":"validation","title":"State and registration"}
+{"id":"I-EINV-EWB-138","kind":"validation","title":"Inclusive turnover overlap"}
+{"id":"I-EINV-EWB-139","kind":"defaulting","title":"Turnover label"}
+{"id":"I-EINV-EWB-140","kind":"calculation","title":"Turnover reference period"}
+{"id":"I-EINV-EWB-141","kind":"state","title":"Turnover upsert"}
+{"id":"I-EINV-EWB-142","kind":"calculation","title":"Sales turnover backfill"}
+{"id":"I-EINV-EWB-143","kind":"automation","title":"Open log reference"}
+{"id":"I-EINV-EWB-144","kind":"automation","title":"Refresh log button"}
+{"id":"I-EINV-EWB-145","kind":"automation","title":"Confirm item overwrite"}
+{"id":"I-EINV-EWB-146","kind":"defaulting","title":"Account and credential selectors"}
+{"id":"I-EINV-EWB-147","kind":"defaulting","title":"Dependent form controls"}
+{"id":"I-EINV-EWB-148","kind":"automation","title":"Account offer"}
+{"id":"I-EINV-EWB-149","kind":"automation","title":"Address repair control"}
+{"id":"I-EINV-EWB-153","kind":"defaulting","title":"New turnover form"}
+{"id":"I-EINV-EWB-154","kind":"defaulting","title":"Turnover selectors"}
+{"id":"I-EINV-EWB-163","kind":"integration","title":"Status provider selection"}
+{"id":"I-EINV-EWB-164","kind":"integration","title":"Status failure policy"}
+{"id":"I-EINV-EWB-166","kind":"integration","title":"Return filing status"}
+{"id":"I-EINV-EWB-167","kind":"automation","title":"Refresh public return history"}
+{"id":"I-EINV-EWB-168","kind":"integration","title":"Latest filed summary"}
+{"id":"I-EINV-EWB-170","kind":"state","title":"Synchronize filing preferences"}
+{"id":"I-EINV-EWB-171","kind":"calculation","title":"Filing quarter"}
+{"id":"I-EINV-EWB-172","kind":"calculation","title":"Filing year"}
+{"id":"I-EINV-EWB-212","kind":"integration","title":"Invoice load metadata"}
+{"id":"I-EINV-EWB-215","kind":"defaulting","title":"Shared transaction inputs"}
+{"id":"I-EINV-EWB-284","kind":"state","title":"Update cached portal data"}
+{"id":"I-EINV-EWB-291","kind":"automation","title":"Publish print changes"}
+{"id":"I-EINV-EWB-295","kind":"state","title":"Store extension plan"}
+{"id":"I-EINV-EWB-297","kind":"state","title":"Apply generation inputs"}
+{"id":"I-EINV-EWB-298","kind":"integration","title":"Load waybill metadata"}
+{"id":"I-EINV-EWB-315","kind":"validation","title":"Extension authority and window"}
+{"id":"I-EINV-EWB-317","kind":"validation","title":"Transit category"}
+{"id":"I-EINV-EWB-401","kind":"automation","title":"Delivery of operation results"}
+{"id":"I-EINV-EWB-402","kind":"validation","title":"Browser generation checks"}
+{"id":"I-EINV-EWB-407","kind":"integration","title":"Supply and identity diagnostics"}
+{"id":"I-EINV-EWB-409","kind":"integration","title":"Change and retrieval diagnostics"}
+{"id":"I-EINV-EWB-410","kind":"integration","title":"Rejection and inspection diagnostics"}
+{"id":"I-EINV-EWB-411","kind":"integration","title":"Cross-border and extension diagnostics"}
+{"id":"I-EINV-EWB-412","kind":"integration","title":"Multiple vehicle and search diagnostics"}
+{"id":"I-EINV-EWB-413","kind":"integration","title":"Inspection and portal ownership diagnostics"}
+{"id":"I-EINV-EWB-414","kind":"integration","title":"Duplicate and routing diagnostics"}
+{"id":"I-EINV-EWB-415","kind":"integration","title":"Amount and assignment diagnostics"}
+{"id":"I-EINV-EWB-416","kind":"integration","title":"Officer workflow diagnostics"}
+{"id":"I-EINV-EWB-419","kind":"integration","title":"Manual transporter status check"}
+{"id":"I-EINV-EWB-421","kind":"state","title":"Publish stale filing data"}
+{"id":"I-EINV-EWB-424","kind":"integration","title":"Public classification suggestions"}
+{"id":"I-EINV-EWB-425","kind":"automation","title":"Item grouping warning"}
+{"id":"I-EINV-EWB-428","kind":"validation","title":"Late shipping details"}
+{"id":"I-EINV-EWB-431","kind":"calculation","title":"Turnover currency precision"}
+{"id":"I-EINV-EWB-432","kind":"state","title":"Synchronize outward filing evidence"}
+{"id":"I-EINV-EWB-433","kind":"state","title":"Synchronize filed summary returns"}
+{"id":"I-EINV-EWB-439","kind":"validation","title":"Recompute invoice scope for submitted edits"}
+{"id":"I-EINV-EWB-441","kind":"validation","title":"Registration patterns on invoice address changes"}
+{"id":"I-EINV-EWB-442","kind":"validation","title":"Check accounts for changed invoice addresses"}
+{"id":"I-EINV-EWB-443","kind":"validation","title":"Validate tax geography and charge basis after address edits"}
+{"id":"I-EINV-EWB-456","kind":"integration","title":"Clean the current extension place"}
+{"id":"I-EINV-EWB-458","kind":"calculation","title":"Convert extension distances separately"}
+{"id":"I-EINV-EWB-465","kind":"integration","title":"Request the filing (EVC) OTP"}
+{"id":"I-EINV-EWB-467","kind":"calculation","title":"Current financial year label for the login probe"}
+{"id":"I-EINV-EWB-470","kind":"validation","title":"GSTR-1 client company GSTIN"}
+{"id":"I-EINV-EWB-475","kind":"integration","title":"Form lookup of registration status"}
+{"id":"I-EINV-EWB-483","kind":"validation","title":"Generate dialog choices"}
+{"id":"I-EINV-EWB-487","kind":"validation","title":"Manual and fetch dialogs"}

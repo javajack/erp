@@ -147,6 +147,13 @@ def main():
     for name, title, desc in (("data-model", "Data model catalogue", "Every entity in the digested applications, by kind, with the most referenced ones."), ("event-wiring", "Event wiring", "Which handlers run on which document events and schedules.")):
         body = re.sub(r"\A\s*# [^\n]*\n", "", open(os.path.join(KB, "reference", name + ".md")).read())
         open(os.path.join(OUT, "reference", name + ".md"), "w").write(fm(title, desc) + esc(body))
+    oqb = []; noq = 0; npk = 0
+    for p in pkgs:
+        rows = [(r, q) for r in data[p["id"]] for q in (r.get("open_questions") or []) if str(q).strip()]
+        if not rows: continue
+        npk += 1; noq += len(rows)
+        oqb += ["## %s" % esc(p["title"]), "", "| Rule | Subject | Open question |", "|---|---|---|"] + ["| [%s](%s) | %s | %s |" % (r["id"], where[r["id"]], cell(r.get("title") or ""), cell(q)) for r, q in rows] + [""]
+    open(os.path.join(OUT, "reference", "open-questions.md"), "w").write(fm("Open questions in the rules", "Every question a rule author left open, by package, with a link to the rule.", order=9) + "Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **%d questions in %d packages**.\n\n" % (noq, npk) + "\n".join(oqb))
     print("packages rendered", sum(1 for p in pkgs if data[p["id"]]), "rules", tot["rules"])
 
 if __name__ == "__main__":

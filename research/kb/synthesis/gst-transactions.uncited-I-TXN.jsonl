@@ -1,0 +1,99 @@
+{"id":"I-TXN-008","kind":"defaulting","title":"Create linked primary address"}
+{"id":"I-TXN-016","kind":"state","title":"Clear deleted company selections"}
+{"id":"I-TXN-026","kind":"integration","title":"List printable company attributes"}
+{"id":"I-TXN-028","kind":"state","title":"Pass classification to item creation"}
+{"id":"I-TXN-029","kind":"defaulting","title":"Consume pending classification"}
+{"id":"I-TXN-035","kind":"state","title":"Maintain reconciliation email default"}
+{"id":"I-TXN-053","kind":"validation","title":"Handle missing mandatory values"}
+{"id":"I-TXN-079","kind":"defaulting","title":"Map registration and address roles"}
+{"id":"I-TXN-126","kind":"defaulting","title":"Render movement addresses"}
+{"id":"I-TXN-127","kind":"defaulting","title":"Expose receipt credit reason"}
+{"id":"I-TXN-159","kind":"integration","title":"Enrich outstanding references"}
+{"id":"I-TXN-160","kind":"defaulting","title":"Expose invoice reconciliation map"}
+{"id":"I-TXN-173","kind":"calculation","title":"Extract embedded GST for reconciliation"}
+{"id":"I-TXN-181","kind":"validation","title":"Sequence sales invoice controls"}
+{"id":"I-TXN-183","kind":"validation","title":"Test waybill applicability"}
+{"id":"I-TXN-184","kind":"validation","title":"Warn about missing export port"}
+{"id":"I-TXN-185","kind":"state","title":"Load outbound electronic references"}
+{"id":"I-TXN-187","kind":"automation","title":"Prioritize invoice generation"}
+{"id":"I-TXN-191","kind":"state","title":"Load purchase electronic references"}
+{"id":"I-TXN-192","kind":"state","title":"Load receipt waybill"}
+{"id":"I-TXN-196","kind":"automation","title":"Defer portal work until commit"}
+{"id":"I-TXN-197","kind":"integration","title":"Link invoice and delivery dashboards"}
+{"id":"I-TXN-198","kind":"state","title":"Select movement controller and eligibility"}
+{"id":"I-TXN-203","kind":"integration","title":"Read movement waybill logs"}
+{"id":"I-TXN-204","kind":"integration","title":"Provide movement dashboard counts"}
+{"id":"I-TXN-205","kind":"validation","title":"Validate mapped movement details"}
+{"id":"I-TXN-206","kind":"validation","title":"Narrow custom account checks"}
+{"id":"I-TXN-207","kind":"validation","title":"Allow qualifying self movements"}
+{"id":"I-TXN-208","kind":"calculation","title":"Value each selected asset"}
+{"id":"I-TXN-209","kind":"defaulting","title":"Resolve missing movement item template"}
+{"id":"I-TXN-217","kind":"validation","title":"Enforce original references"}
+{"id":"I-TXN-218","kind":"state","title":"Remove duplicate reference pairs"}
+{"id":"I-TXN-219","kind":"integration","title":"Suggest original movements"}
+{"id":"I-TXN-220","kind":"integration","title":"Search returned receipts"}
+{"id":"I-TXN-221","kind":"integration","title":"Search subcontract dispatches"}
+{"id":"I-TXN-222","kind":"state","title":"Reset inward material additions"}
+{"id":"I-TXN-223","kind":"calculation","title":"Allocate consumed customer materials"}
+{"id":"I-TXN-224","kind":"calculation","title":"Restore declared material return value"}
+{"id":"I-TXN-225","kind":"state","title":"Run mapped movement totals"}
+{"id":"I-TXN-226","kind":"integration","title":"Refresh selected custom rates"}
+{"id":"I-TXN-227","kind":"defaulting","title":"Index template rate overrides"}
+{"id":"I-TXN-232","kind":"validation","title":"Restrict custom charges to GST"}
+{"id":"I-TXN-233","kind":"state","title":"Expand live rate maps"}
+{"id":"I-TXN-234","kind":"state","title":"Expand stored movement rates"}
+{"id":"I-TXN-235","kind":"defaulting","title":"Initialize electronic transaction context"}
+{"id":"I-TXN-237","kind":"calculation","title":"Apply configured numeric alternatives"}
+{"id":"I-TXN-242","kind":"validation","title":"Require mode-specific movement data"}
+{"id":"I-TXN-258","kind":"defaulting","title":"Seed geographic transaction templates"}
+{"id":"I-TXN-259","kind":"defaulting","title":"Seed independent item treatments"}
+{"id":"I-TXN-260","kind":"defaulting","title":"Import remaining setup records"}
+{"id":"I-TXN-261","kind":"defaulting","title":"Resolve embedded setup accounts"}
+{"id":"I-TXN-262","kind":"defaulting","title":"Determine electronic applicability date"}
+{"id":"I-TXN-264","kind":"automation","title":"Select automatic cancellation candidates"}
+{"id":"I-TXN-267","kind":"automation","title":"Persist refreshed registration status"}
+{"id":"I-TXN-273","kind":"state","title":"Record the cancelled invoice registration"}
+{"id":"I-TXN-274","kind":"defaulting","title":"Choose the electronic document identifier"}
+{"id":"I-TXN-275","kind":"state","title":"Limit taxable value reconstruction"}
+{"id":"I-TXN-276","kind":"calculation","title":"Resolve the previous-total reference"}
+{"id":"I-TXN-277","kind":"defaulting","title":"Retain the party lookup field"}
+{"id":"I-TXN-278","kind":"state","title":"Gate allocation changes on company summaries"}
+{"id":"I-TXN-279","kind":"state","title":"Match reconciliation allocations by name alone"}
+{"id":"I-TXN-281","kind":"validation","title":"Sanitize receipt search inputs"}
+{"id":"I-TXN-282","kind":"integration","title":"Distinguish structured receipt filters from text"}
+{"id":"I-TXN-283","kind":"integration","title":"Return positional receipt references"}
+{"id":"I-TXN-284","kind":"validation","title":"Require stored registration before substitution"}
+{"id":"I-TXN-285","kind":"validation","title":"Limit postal checks to projected data"}
+{"id":"I-TXN-286","kind":"validation","title":"Apply upload address text limits"}
+{"id":"I-TXN-287","kind":"validation","title":"Handle unresolved cached address links"}
+{"id":"I-TXN-288","kind":"defaulting","title":"Resolve company account links by label"}
+{"id":"I-TXN-290","kind":"validation","title":"Enumerate accepted places of supply"}
+{"id":"I-TXN-291","kind":"integration","title":"Select advance rows for regional enrichment"}
+{"id":"I-TXN-296","kind":"calculation","title":"Link customs valuation to landed cost rows"}
+{"id":"I-TXN-299","kind":"automation","title":"Validate and clean up cancelled waybills"}
+{"id":"I-TXN-300","kind":"integration","title":"Retrieve a party category from registration data"}
+{"id":"I-TXN-301","kind":"integration","title":"Resolve default list order and limits"}
+{"id":"I-TXN-302","kind":"integration","title":"Assemble outstanding references before GST enrichment"}
+{"id":"I-TXN-303","kind":"state","title":"Load waybill hints and details on a Delivery Note"}
+{"id":"I-TXN-304","kind":"validation","title":"Validate a Delivery Note and its export port"}
+{"id":"I-TXN-305","kind":"defaulting","title":"Fill item tax template rates in the form"}
+{"id":"I-TXN-306","kind":"defaulting","title":"Copy HSN taxes onto an item in the form"}
+{"id":"I-TXN-308","kind":"defaulting","title":"Offer and require the company GSTIN on a journal form"}
+{"id":"I-TXN-309","kind":"defaulting","title":"Fill asset values and company address in the movement form"}
+{"id":"I-TXN-311","kind":"validation","title":"Warn when a saved party needs overseas transactions enabled"}
+{"id":"I-TXN-312","kind":"integration","title":"Autofill party and address from a GSTIN in quick entry"}
+{"id":"I-TXN-313","kind":"integration","title":"Flag unreconciled bills on the payment form"}
+{"id":"I-TXN-314","kind":"defaulting","title":"Refresh customer GST details on the payment form"}
+{"id":"I-TXN-315","kind":"defaulting","title":"Choose payment form addresses"}
+{"id":"I-TXN-316","kind":"defaulting","title":"Move a draft claim period with the posting date"}
+{"id":"I-TXN-317","kind":"validation","title":"Lock reverse charge for imported goods on the form"}
+{"id":"I-TXN-318","kind":"validation","title":"Stop uncoded import lines while editing"}
+{"id":"I-TXN-320","kind":"automation","title":"Return a created purchase to reconciliation"}
+{"id":"I-TXN-322","kind":"validation","title":"Remind about missing waybill addresses after save"}
+{"id":"I-TXN-323","kind":"validation","title":"Restrict sales form choices"}
+{"id":"I-TXN-324","kind":"validation","title":"Warn when a taxable sale charges no GST"}
+{"id":"I-TXN-325","kind":"defaulting","title":"Fill movement addresses on the stock form"}
+{"id":"I-TXN-326","kind":"integration","title":"Collect original movement references from the form"}
+{"id":"I-TXN-327","kind":"defaulting","title":"Choose tax templates on subcontracting forms"}
+{"id":"I-TXN-328","kind":"defaulting","title":"Refresh GST details from the form"}
+{"id":"I-TXN-329","kind":"defaulting","title":"Prefill transporter ID on the supplier form"}

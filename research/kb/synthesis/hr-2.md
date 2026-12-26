@@ -171,7 +171,7 @@ Cancelling must undo what the request did. Design decision: restore the previous
 ### Overtime
 
 ### HR-R-140 Overtime on a mark
-A Present mark of a shift that allows overtime must record standard hours (nominal length rounded to 2 decimals) and the excess of worked hours, only when positive. (H-ATTEND-080, H-ATTEND-081)
+A Present mark created from punches that carry an overtime type, on a shift that allows overtime, must record standard hours (nominal length rounded to 2 decimals) and the excess of worked hours, only when positive. (H-ATTEND-080, H-ATTEND-081)
 
 ### HR-R-141 Overtime slip
 A slip must cover a period (derived from the payroll frequency when both dates are blank), must not overlap another live slip of the employee, and must not repeat a date. Fetching imports submitted Present marks with an overtime type, caps each by the type's daily maximum and drops zero or less. A manually entered row above the maximum is refused. (H-ATTEND-085, H-ATTEND-086, H-ATTEND-087, H-ATTEND-088, H-ATTEND-089, H-ATTEND-090, H-ATTEND-091, H-ATTEND-092)
@@ -201,7 +201,7 @@ Distance in metres = 12,742,000 x arcsin(square root of ((1 - cos(B - A) + cos A
 
 ### Overtime money
 
-Standard 8 hours, selected earnings 24,000, payment days 30. Rate = 24,000 / 30 / 8 = 100.00 (H-ATTEND-097). Weekday 1.5 hours at standard multiplier 1.5: 225.00. Weekly off 4 hours at weekend multiplier 2: 800.00. Component total 1,025.00, one earning dated at period end (H-ATTEND-099, H-ATTEND-100, H-ATTEND-101).
+Standard 8 hours, selected earnings 24,000, payment days 30. Rate = 24,000 / 30 / 8 = 100.00 (H-ATTEND-097). Weekday 1.5 hours at standard multiplier 1.5: 225.00. A manually entered row of 4 hours on a weekly off at weekend multiplier 2: 800.00. Component total 1,025.00, one earning dated at period end (H-ATTEND-099, H-ATTEND-100, H-ATTEND-101).
 
 ## Settings
 
@@ -211,7 +211,7 @@ Standard 8 hours, selected earnings 24,000, payment days 30. Rate = 24,000 / 30 
 | allow_geolocation_tracking | Coordinates and radius rule | off | H-ATTEND-071, H-RECRUIT-PERF-070 |
 | allow_employee_checkin_from_mobile_app | Self-service punching in the mobile app | on | H-RECRUIT-PERF-070 |
 | begin_check_in_before_shift_start_time, allow_check_out_after_shift_end_time | Window margins | 60 minutes each | H-ATTEND-120, H-ATTEND-315, H-ATTEND-316, H-ATTEND-317 |
-| enable_auto_attendance, process_attendance_after, last_sync_of_checkin | Automatic marking and its bounds | off, today, none | H-ATTEND-167, H-ATTEND-315 |
+| enable_auto_attendance, process_attendance_after, last_sync_of_checkin | Automatic marking and its bounds | off, today, none | H-ATTEND-167, H-ATTEND-315, H-ATTEND-319, H-ATTEND-320 |
 | auto_update_last_sync | Sync time advances automatically | off | H-ATTEND-182, H-ATTEND-212 |
 | determine_check_in_and_check_out, working_hours_calculation_based_on | Hours modes | alternating; first to last | H-ATTEND-349 |
 | working_hours_threshold_for_absent, ..._half_day | Status cut-offs; zero disables | none | H-ATTEND-172, H-ATTEND-175 |
@@ -223,6 +223,8 @@ Standard 8 hours, selected earnings 24,000, payment days 30. Rate = 24,000 / 30 
 | create_overtime_slip (payroll) | Payroll run offers overtime slips | off | H-ATTEND-104 |
 | enqueue_payroll_entry | Force background processing | off | H-ATTEND-105 |
 | currency_precision, rounding_method | Overtime amount rounding | 2; legacy bankers | H-ATTEND-101, H-ATTEND-102 |
+
+Defaults cited to H-RECRUIT-PERF rules come from a single-pass package [single pass].
 
 ## Architecture-neutral requirements
 

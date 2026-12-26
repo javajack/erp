@@ -329,6 +329,8 @@ Allocation total 20, carried out 0, usage to date -8, balance 12. Protected 5 le
 | pay_via_payment_entry (on the encashment) | Payable posting instead of payroll earning | off | [H-LEAVE-222](/kb/rules/h-leave-2/#h-leave-222) |
 | float_precision, rounding_method, currency_precision | Rounding of days and money | 3 or 2 by function; legacy bankers rounding | [H-LEAVE-001](/kb/rules/h-leave-1/#h-leave-001), [H-LEAVE-099](/kb/rules/h-leave-1/#h-leave-099), [H-LEAVE-383](/kb/rules/h-leave-4/#h-leave-383) |
 
+Defaults cited to H-RECRUIT-PERF rules come from a single-pass package [single pass].
+
 ## Architecture-neutral requirements
 
 - Architecture-neutral requirement: entitlement must be derived from dated signed movements, and the order of carried-day use must be reproducible for any past date. ([H-LEAVE-139](/kb/rules/h-leave-2/#h-leave-139), [H-LEAVE-144](/kb/rules/h-leave-2/#h-leave-144), [H-LEAVE-146](/kb/rules/h-leave-2/#h-leave-146))

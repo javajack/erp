@@ -1,0 +1,282 @@
+{"rule":"E-STK-LEDGER-001","action":"specified","requirement":"INV-R-201"}
+{"rule":"E-STK-LEDGER-002","action":"specified","requirement":"INV-R-202"}
+{"rule":"E-STK-LEDGER-003","action":"specified","requirement":"INV-R-203"}
+{"rule":"E-STK-LEDGER-004","action":"specified","requirement":"INV-R-203"}
+{"rule":"E-STK-LEDGER-010","action":"specified","requirement":"INV-R-204"}
+{"rule":"E-STK-LEDGER-011","action":"specified","requirement":"INV-R-205"}
+{"rule":"E-STK-LEDGER-012","action":"specified","requirement":"INV-R-206"}
+{"rule":"E-STK-LEDGER-013","action":"specified","requirement":"INV-R-207"}
+{"rule":"E-STK-LEDGER-017","action":"specified","requirement":"INV-R-208"}
+{"rule":"E-STK-LEDGER-026","action":"specified","requirement":"INV-R-208"}
+{"rule":"E-STK-LEDGER-027","action":"specified","requirement":"INV-R-209"}
+{"rule":"E-STK-LEDGER-028","action":"specified","requirement":"INV-R-209"}
+{"rule":"E-STK-LEDGER-029","action":"specified","requirement":"INV-R-229"}
+{"rule":"E-STK-LEDGER-031","action":"specified","requirement":"INV-R-230"}
+{"rule":"E-STK-LEDGER-032","action":"specified","requirement":"INV-R-230"}
+{"rule":"E-STK-LEDGER-034","action":"specified","requirement":"INV-R-210"}
+{"rule":"E-STK-LEDGER-035","action":"specified","requirement":"INV-R-211"}
+{"rule":"E-STK-LEDGER-036","action":"specified","requirement":"INV-R-211"}
+{"rule":"E-STK-LEDGER-037","action":"specified","requirement":"INV-R-212"}
+{"rule":"E-STK-LEDGER-038","action":"specified","requirement":"INV-R-214"}
+{"rule":"E-STK-LEDGER-041","action":"specified","requirement":"INV-R-217"}
+{"rule":"E-STK-LEDGER-042","action":"specified","requirement":"INV-R-218"}
+{"rule":"E-STK-LEDGER-043","action":"specified","requirement":"INV-R-218"}
+{"rule":"E-STK-LEDGER-044","action":"specified","requirement":"INV-R-219"}
+{"rule":"E-STK-LEDGER-045","action":"specified","requirement":"INV-R-219"}
+{"rule":"E-STK-LEDGER-047","action":"specified","requirement":"INV-R-216"}
+{"rule":"E-STK-LEDGER-061","action":"specified","requirement":"INV-R-245"}
+{"rule":"E-STK-LEDGER-062","action":"specified","requirement":"INV-R-245"}
+{"rule":"E-STK-LEDGER-063","action":"specified","requirement":"INV-R-246"}
+{"rule":"E-STK-LEDGER-084","action":"out-of-scope","reason":"Attachment decoding helper with no caller or writer found; no effect on stored data"}
+{"rule":"E-STK-LEDGER-086","action":"specified","requirement":"INV-R-332"}
+{"rule":"E-STK-LEDGER-089","action":"specified","requirement":"INV-R-332"}
+{"rule":"E-STK-LEDGER-090","action":"specified","requirement":"INV-R-332"}
+{"rule":"E-STK-LEDGER-091","action":"specified","requirement":"INV-R-332"}
+{"rule":"E-STK-LEDGER-092","action":"specified","requirement":"INV-R-332"}
+{"rule":"E-STK-LEDGER-093","action":"out-of-scope","reason":"Dashboard listing of linked snapshot records"}
+{"rule":"E-STK-LEDGER-094","action":"specified","requirement":"INV-R-243"}
+{"rule":"E-STK-LEDGER-102","action":"specified","requirement":"INV-R-232"}
+{"rule":"E-STK-LEDGER-104","action":"specified","requirement":"INV-R-233"}
+{"rule":"E-STK-LEDGER-106","action":"specified","requirement":"INV-R-231"}
+{"rule":"E-STK-LEDGER-113","action":"specified","requirement":"INV-R-241"}
+{"rule":"E-STK-LEDGER-114","action":"specified","requirement":"INV-R-234"}
+{"rule":"E-STK-LEDGER-119","action":"specified","requirement":"INV-R-235"}
+{"rule":"E-STK-LEDGER-125","action":"specified","requirement":"INV-R-236"}
+{"rule":"E-STK-LEDGER-126","action":"specified","requirement":"INV-R-237"}
+{"rule":"E-STK-LEDGER-127","action":"specified","requirement":"INV-R-238"}
+{"rule":"E-STK-LEDGER-128","action":"specified","requirement":"INV-R-240"}
+{"rule":"E-STK-LEDGER-130","action":"already-stated","requirement":"INV-R-075"}
+{"rule":"E-STK-LEDGER-131","action":"specified","requirement":"INV-R-242"}
+{"rule":"E-STK-LEDGER-136","action":"specified","requirement":"INV-R-241"}
+{"rule":"E-STK-LEDGER-137","action":"specified","requirement":"INV-R-239"}
+{"rule":"E-STK-LEDGER-138","action":"out-of-scope","reason":"Bin value sum with no caller"}
+{"rule":"E-STK-LEDGER-139","action":"specified","requirement":"INV-R-222"}
+{"rule":"E-STK-LEDGER-142","action":"specified","requirement":"INV-R-220"}
+{"rule":"E-STK-LEDGER-143","action":"specified","requirement":"INV-R-220"}
+{"rule":"E-STK-LEDGER-144","action":"specified","requirement":"INV-R-221"}
+{"rule":"E-STK-LEDGER-145","action":"specified","requirement":"INV-R-221"}
+{"rule":"E-STK-LEDGER-146","action":"out-of-scope","reason":"Read-only quantity lookup for document rows; no refusal or stored effect"}
+{"rule":"E-STK-LEDGER-151","action":"specified","requirement":"INV-R-224"}
+{"rule":"E-STK-LEDGER-152","action":"specified","requirement":"INV-R-225"}
+{"rule":"E-STK-LEDGER-153","action":"specified","requirement":"INV-R-224"}
+{"rule":"E-STK-LEDGER-154","action":"specified","requirement":"INV-R-224"}
+{"rule":"E-STK-LEDGER-155","action":"out-of-scope","reason":"Average serial purchase price helper with no caller"}
+{"rule":"E-STK-LEDGER-157","action":"specified","requirement":"INV-R-226"}
+{"rule":"E-STK-LEDGER-158","action":"specified","requirement":"INV-R-227"}
+{"rule":"E-STK-LEDGER-159","action":"specified","requirement":"INV-R-213"}
+{"rule":"E-STK-LEDGER-160","action":"specified","requirement":"INV-R-213"}
+{"rule":"E-STK-LEDGER-161","action":"specified","requirement":"INV-R-213"}
+{"rule":"E-STK-LEDGER-164","action":"specified","requirement":"INV-R-228"}
+{"rule":"E-STK-LEDGER-165","action":"out-of-scope","reason":"Non-blocking report warning only"}
+{"rule":"E-STK-LEDGER-166","action":"specified","requirement":"INV-R-244"}
+{"rule":"E-STK-LEDGER-168","action":"specified","requirement":"INV-R-223"}
+{"rule":"E-STK-LEDGER-169","action":"specified","requirement":"INV-R-223"}
+{"rule":"E-STK-LEDGER-170","action":"specified","requirement":"INV-R-215"}
+{"rule":"E-STK-LEDGER-171","action":"specified","requirement":"INV-R-215"}
+{"rule":"E-STK-LEDGER-173","action":"specified","requirement":"INV-R-255"}
+{"rule":"E-STK-LEDGER-174","action":"specified","requirement":"INV-R-255"}
+{"rule":"E-STK-LEDGER-176","action":"specified","requirement":"INV-R-255"}
+{"rule":"E-STK-LEDGER-177","action":"specified","requirement":"INV-R-255"}
+{"rule":"E-STK-LEDGER-178","action":"specified","requirement":"INV-R-255"}
+{"rule":"E-STK-LEDGER-179","action":"specified","requirement":"INV-R-255"}
+{"rule":"E-STK-LEDGER-180","action":"specified","requirement":"INV-R-256"}
+{"rule":"E-STK-LEDGER-181","action":"specified","requirement":"INV-R-256"}
+{"rule":"E-STK-LEDGER-182","action":"specified","requirement":"INV-R-257"}
+{"rule":"E-STK-LEDGER-183","action":"specified","requirement":"INV-R-257"}
+{"rule":"E-STK-LEDGER-184","action":"specified","requirement":"INV-R-257"}
+{"rule":"E-STK-LEDGER-185","action":"specified","requirement":"INV-R-247"}
+{"rule":"E-STK-LEDGER-186","action":"specified","requirement":"INV-R-247"}
+{"rule":"E-STK-LEDGER-187","action":"specified","requirement":"INV-R-252"}
+{"rule":"E-STK-LEDGER-189","action":"specified","requirement":"INV-R-261"}
+{"rule":"E-STK-LEDGER-190","action":"specified","requirement":"INV-R-261"}
+{"rule":"E-STK-LEDGER-192","action":"specified","requirement":"INV-R-260"}
+{"rule":"E-STK-LEDGER-193","action":"specified","requirement":"INV-R-259"}
+{"rule":"E-STK-LEDGER-194","action":"specified","requirement":"INV-R-249"}
+{"rule":"E-STK-LEDGER-195","action":"specified","requirement":"INV-R-248"}
+{"rule":"E-STK-LEDGER-196","action":"specified","requirement":"INV-R-249"}
+{"rule":"E-STK-LEDGER-197","action":"specified","requirement":"INV-R-249"}
+{"rule":"E-STK-LEDGER-200","action":"specified","requirement":"INV-R-249"}
+{"rule":"E-STK-LEDGER-201","action":"specified","requirement":"INV-R-250"}
+{"rule":"E-STK-LEDGER-202","action":"specified","requirement":"INV-R-251"}
+{"rule":"E-STK-LEDGER-203","action":"specified","requirement":"INV-R-251"}
+{"rule":"E-STK-LEDGER-204","action":"specified","requirement":"INV-R-260"}
+{"rule":"E-STK-LEDGER-205","action":"specified","requirement":"INV-R-247"}
+{"rule":"E-STK-LEDGER-206","action":"specified","requirement":"INV-R-248"}
+{"rule":"E-STK-LEDGER-207","action":"specified","requirement":"INV-R-248"}
+{"rule":"E-STK-LEDGER-208","action":"specified","requirement":"INV-R-248"}
+{"rule":"E-STK-LEDGER-209","action":"specified","requirement":"INV-R-262"}
+{"rule":"E-STK-LEDGER-210","action":"specified","requirement":"INV-R-263"}
+{"rule":"E-STK-LEDGER-211","action":"specified","requirement":"INV-R-264"}
+{"rule":"E-STK-LEDGER-212","action":"specified","requirement":"INV-R-264"}
+{"rule":"E-STK-LEDGER-213","action":"specified","requirement":"INV-R-264"}
+{"rule":"E-STK-LEDGER-214","action":"specified","requirement":"INV-R-265"}
+{"rule":"E-STK-LEDGER-215","action":"specified","requirement":"INV-R-265"}
+{"rule":"E-STK-LEDGER-216","action":"specified","requirement":"INV-R-266"}
+{"rule":"E-STK-LEDGER-217","action":"specified","requirement":"INV-R-267"}
+{"rule":"E-STK-LEDGER-219","action":"specified","requirement":"INV-R-267"}
+{"rule":"E-STK-LEDGER-220","action":"specified","requirement":"INV-R-267"}
+{"rule":"E-STK-LEDGER-221","action":"specified","requirement":"INV-R-267"}
+{"rule":"E-STK-LEDGER-222","action":"specified","requirement":"INV-R-270"}
+{"rule":"E-STK-LEDGER-223","action":"specified","requirement":"INV-R-270"}
+{"rule":"E-STK-LEDGER-224","action":"specified","requirement":"INV-R-270"}
+{"rule":"E-STK-LEDGER-225","action":"specified","requirement":"INV-R-270"}
+{"rule":"E-STK-LEDGER-226","action":"specified","requirement":"INV-R-271"}
+{"rule":"E-STK-LEDGER-227","action":"specified","requirement":"INV-R-272"}
+{"rule":"E-STK-LEDGER-228","action":"specified","requirement":"INV-R-275"}
+{"rule":"E-STK-LEDGER-229","action":"specified","requirement":"INV-R-274"}
+{"rule":"E-STK-LEDGER-230","action":"specified","requirement":"INV-R-269"}
+{"rule":"E-STK-LEDGER-231","action":"specified","requirement":"INV-R-273"}
+{"rule":"E-STK-LEDGER-232","action":"out-of-scope","reason":"Selects adjustment rows for reports only"}
+{"rule":"E-STK-LEDGER-238","action":"specified","requirement":"INV-R-276"}
+{"rule":"E-STK-LEDGER-246","action":"specified","requirement":"INV-R-277"}
+{"rule":"E-STK-LEDGER-247","action":"specified","requirement":"INV-R-278"}
+{"rule":"E-STK-LEDGER-248","action":"specified","requirement":"INV-R-279"}
+{"rule":"E-STK-LEDGER-252","action":"specified","requirement":"INV-R-287"}
+{"rule":"E-STK-LEDGER-254","action":"out-of-scope","reason":"Worker memory housekeeping"}
+{"rule":"E-STK-LEDGER-256","action":"specified","requirement":"INV-R-288"}
+{"rule":"E-STK-LEDGER-257","action":"specified","requirement":"INV-R-288"}
+{"rule":"E-STK-LEDGER-258","action":"specified","requirement":"INV-R-287"}
+{"rule":"E-STK-LEDGER-259","action":"specified","requirement":"INV-R-287"}
+{"rule":"E-STK-LEDGER-260","action":"specified","requirement":"INV-R-288"}
+{"rule":"E-STK-LEDGER-261","action":"specified","requirement":"INV-R-288"}
+{"rule":"E-STK-LEDGER-262","action":"specified","requirement":"INV-R-288"}
+{"rule":"E-STK-LEDGER-263","action":"specified","requirement":"INV-R-280"}
+{"rule":"E-STK-LEDGER-264","action":"specified","requirement":"INV-R-280"}
+{"rule":"E-STK-LEDGER-265","action":"specified","requirement":"INV-R-281"}
+{"rule":"E-STK-LEDGER-266","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-268","action":"specified","requirement":"INV-R-284"}
+{"rule":"E-STK-LEDGER-269","action":"specified","requirement":"INV-R-284"}
+{"rule":"E-STK-LEDGER-271","action":"specified","requirement":"INV-R-285"}
+{"rule":"E-STK-LEDGER-277","action":"specified","requirement":"INV-R-284"}
+{"rule":"E-STK-LEDGER-278","action":"specified","requirement":"INV-R-284"}
+{"rule":"E-STK-LEDGER-279","action":"specified","requirement":"INV-R-286"}
+{"rule":"E-STK-LEDGER-280","action":"specified","requirement":"INV-R-286"}
+{"rule":"E-STK-LEDGER-281","action":"specified","requirement":"INV-R-284"}
+{"rule":"E-STK-LEDGER-282","action":"specified","requirement":"INV-R-288"}
+{"rule":"E-STK-LEDGER-283","action":"out-of-scope","reason":"Unused helpers with no caller"}
+{"rule":"E-STK-LEDGER-284","action":"specified","requirement":"INV-R-283"}
+{"rule":"E-STK-LEDGER-285","action":"out-of-scope","reason":"Non-blocking warning; processing continues"}
+{"rule":"E-STK-LEDGER-295","action":"specified","requirement":"INV-R-294"}
+{"rule":"E-STK-LEDGER-297","action":"specified","requirement":"INV-R-297"}
+{"rule":"E-STK-LEDGER-298","action":"specified","requirement":"INV-R-320"}
+{"rule":"E-STK-LEDGER-299","action":"specified","requirement":"INV-R-321"}
+{"rule":"E-STK-LEDGER-300","action":"specified","requirement":"INV-R-320"}
+{"rule":"E-STK-LEDGER-301","action":"specified","requirement":"INV-R-321"}
+{"rule":"E-STK-LEDGER-302","action":"specified","requirement":"INV-R-281"}
+{"rule":"E-STK-LEDGER-303","action":"out-of-scope","reason":"Batch exit average with no caller"}
+{"rule":"E-STK-LEDGER-304","action":"specified","requirement":"INV-R-295"}
+{"rule":"E-STK-LEDGER-305","action":"specified","requirement":"INV-R-295"}
+{"rule":"E-STK-LEDGER-307","action":"specified","requirement":"INV-R-322"}
+{"rule":"E-STK-LEDGER-310","action":"specified","requirement":"INV-R-296"}
+{"rule":"E-STK-LEDGER-313","action":"specified","requirement":"INV-R-298"}
+{"rule":"E-STK-LEDGER-314","action":"specified","requirement":"INV-R-299"}
+{"rule":"E-STK-LEDGER-315","action":"specified","requirement":"INV-R-298"}
+{"rule":"E-STK-LEDGER-316","action":"specified","requirement":"INV-R-298"}
+{"rule":"E-STK-LEDGER-317","action":"specified","requirement":"INV-R-298"}
+{"rule":"E-STK-LEDGER-318","action":"specified","requirement":"INV-R-298"}
+{"rule":"E-STK-LEDGER-319","action":"out-of-scope","reason":"Cross-company serial valuation method with no caller"}
+{"rule":"E-STK-LEDGER-324","action":"specified","requirement":"INV-R-297"}
+{"rule":"E-STK-LEDGER-329","action":"specified","requirement":"INV-R-289"}
+{"rule":"E-STK-LEDGER-330","action":"specified","requirement":"INV-R-289"}
+{"rule":"E-STK-LEDGER-331","action":"specified","requirement":"INV-R-283"}
+{"rule":"E-STK-LEDGER-332","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-333","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-334","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-335","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-336","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-337","action":"specified","requirement":"INV-R-286"}
+{"rule":"E-STK-LEDGER-338","action":"specified","requirement":"INV-R-286"}
+{"rule":"E-STK-LEDGER-339","action":"specified","requirement":"INV-R-293"}
+{"rule":"E-STK-LEDGER-340","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-360","action":"specified","requirement":"INV-R-298"}
+{"rule":"E-STK-LEDGER-362","action":"specified","requirement":"INV-R-282"}
+{"rule":"E-STK-LEDGER-364","action":"specified","requirement":"INV-R-296"}
+{"rule":"E-STK-LEDGER-365","action":"specified","requirement":"INV-R-300"}
+{"rule":"E-STK-LEDGER-367","action":"out-of-scope","reason":"Form picker filters only"}
+{"rule":"E-STK-LEDGER-368","action":"specified","requirement":"INV-R-329"}
+{"rule":"E-STK-LEDGER-369","action":"out-of-scope","reason":"Live progress display in the form"}
+{"rule":"E-STK-LEDGER-370","action":"out-of-scope","reason":"Form buttons; the restart and dispatch behaviour is in INV-R-241"}
+{"rule":"E-STK-LEDGER-371","action":"out-of-scope","reason":"Progress bar display calculation"}
+{"rule":"E-STK-LEDGER-372","action":"out-of-scope","reason":"List colouring and list action; server behaviour is in INV-R-241"}
+{"rule":"E-STK-LEDGER-373","action":"out-of-scope","reason":"Form buttons for closing generation"}
+{"rule":"E-STK-LEDGER-374","action":"out-of-scope","reason":"Form button visibility"}
+{"rule":"E-STK-LEDGER-375","action":"out-of-scope","reason":"Form button; the conversion is specified in INV-R-230"}
+{"rule":"E-STK-LEDGER-379","action":"specified","requirement":"INV-R-329"}
+{"rule":"E-STK-LEDGER-386","action":"specified","requirement":"INV-R-329"}
+{"rule":"E-STK-LEDGER-389","action":"specified","requirement":"INV-R-329"}
+{"rule":"E-STK-LEDGER-391","action":"specified","requirement":"INV-R-333"}
+{"rule":"E-STK-LEDGER-392","action":"specified","requirement":"INV-R-334"}
+{"rule":"E-STK-LEDGER-396","action":"specified","requirement":"INV-R-312"}
+{"rule":"E-STK-LEDGER-397","action":"specified","requirement":"INV-R-313"}
+{"rule":"E-STK-LEDGER-398","action":"specified","requirement":"INV-R-328"}
+{"rule":"E-STK-LEDGER-403","action":"specified","requirement":"INV-R-291"}
+{"rule":"E-STK-LEDGER-404","action":"specified","requirement":"INV-R-331"}
+{"rule":"E-STK-LEDGER-405","action":"specified","requirement":"INV-R-330"}
+{"rule":"E-STK-LEDGER-406","action":"specified","requirement":"INV-R-319"}
+{"rule":"E-STK-LEDGER-407","action":"specified","requirement":"INV-R-319"}
+{"rule":"E-STK-LEDGER-408","action":"specified","requirement":"INV-R-316"}
+{"rule":"E-STK-LEDGER-409","action":"specified","requirement":"INV-R-317"}
+{"rule":"E-STK-LEDGER-410","action":"specified","requirement":"INV-R-317"}
+{"rule":"E-STK-LEDGER-411","action":"specified","requirement":"INV-R-317"}
+{"rule":"E-STK-LEDGER-412","action":"specified","requirement":"INV-R-318"}
+{"rule":"E-STK-LEDGER-417","action":"specified","requirement":"INV-R-290"}
+{"rule":"E-STK-LEDGER-420","action":"specified","requirement":"INV-R-318"}
+{"rule":"E-STK-LEDGER-421","action":"specified","requirement":"INV-R-318"}
+{"rule":"E-STK-LEDGER-426","action":"specified","requirement":"INV-R-315"}
+{"rule":"E-STK-LEDGER-427","action":"specified","requirement":"INV-R-315"}
+{"rule":"E-STK-LEDGER-428","action":"specified","requirement":"INV-R-314"}
+{"rule":"E-STK-LEDGER-430","action":"specified","requirement":"INV-R-314"}
+{"rule":"E-STK-LEDGER-434","action":"specified","requirement":"INV-R-327"}
+{"rule":"E-STK-LEDGER-437","action":"specified","requirement":"INV-R-253"}
+{"rule":"E-STK-LEDGER-438","action":"specified","requirement":"INV-R-252"}
+{"rule":"E-STK-LEDGER-439","action":"specified","requirement":"INV-R-253"}
+{"rule":"E-STK-LEDGER-440","action":"specified","requirement":"INV-R-254"}
+{"rule":"E-STK-LEDGER-441","action":"specified","requirement":"INV-R-258"}
+{"rule":"E-STK-LEDGER-442","action":"specified","requirement":"INV-R-258"}
+{"rule":"E-STK-LEDGER-446","action":"specified","requirement":"INV-R-268"}
+{"rule":"E-STK-LEDGER-448","action":"specified","requirement":"INV-R-280"}
+{"rule":"E-STK-LEDGER-452","action":"specified","requirement":"INV-R-287"}
+{"rule":"E-STK-LEDGER-457","action":"specified","requirement":"INV-R-335"}
+{"rule":"E-STK-LEDGER-458","action":"specified","requirement":"INV-R-335"}
+{"rule":"E-STK-LEDGER-459","action":"specified","requirement":"INV-R-335"}
+{"rule":"E-STK-LEDGER-462","action":"out-of-scope","reason":"Feeds only the batch reservation check that has no caller"}
+{"rule":"E-STK-LEDGER-463","action":"out-of-scope","reason":"Feeds only the batch reservation check that has no caller"}
+{"rule":"E-STK-LEDGER-464","action":"out-of-scope","reason":"Feeds only the batch reservation check that has no caller"}
+{"rule":"E-STK-LEDGER-466","action":"out-of-scope","reason":"Feeds only the batch reservation check that has no caller"}
+{"rule":"E-STK-LEDGER-467","action":"specified","requirement":"INV-R-311"}
+{"rule":"E-STK-LEDGER-468","action":"specified","requirement":"INV-R-307"}
+{"rule":"E-STK-LEDGER-469","action":"specified","requirement":"INV-R-307"}
+{"rule":"E-STK-LEDGER-470","action":"specified","requirement":"INV-R-305"}
+{"rule":"E-STK-LEDGER-471","action":"specified","requirement":"INV-R-301"}
+{"rule":"E-STK-LEDGER-472","action":"specified","requirement":"INV-R-302"}
+{"rule":"E-STK-LEDGER-473","action":"specified","requirement":"INV-R-303"}
+{"rule":"E-STK-LEDGER-474","action":"specified","requirement":"INV-R-303"}
+{"rule":"E-STK-LEDGER-475","action":"specified","requirement":"INV-R-304"}
+{"rule":"E-STK-LEDGER-476","action":"specified","requirement":"INV-R-304"}
+{"rule":"E-STK-LEDGER-477","action":"specified","requirement":"INV-R-304"}
+{"rule":"E-STK-LEDGER-478","action":"specified","requirement":"INV-R-306"}
+{"rule":"E-STK-LEDGER-479","action":"specified","requirement":"INV-R-306"}
+{"rule":"E-STK-LEDGER-480","action":"specified","requirement":"INV-R-306"}
+{"rule":"E-STK-LEDGER-481","action":"specified","requirement":"INV-R-310"}
+{"rule":"E-STK-LEDGER-482","action":"specified","requirement":"INV-R-308"}
+{"rule":"E-STK-LEDGER-483","action":"specified","requirement":"INV-R-308"}
+{"rule":"E-STK-LEDGER-485","action":"specified","requirement":"INV-R-308"}
+{"rule":"E-STK-LEDGER-486","action":"specified","requirement":"INV-R-309"}
+{"rule":"E-STK-LEDGER-487","action":"specified","requirement":"INV-R-309"}
+{"rule":"E-STK-LEDGER-488","action":"specified","requirement":"INV-R-320"}
+{"rule":"E-STK-LEDGER-489","action":"specified","requirement":"INV-R-324"}
+{"rule":"E-STK-LEDGER-490","action":"specified","requirement":"INV-R-324"}
+{"rule":"E-STK-LEDGER-491","action":"specified","requirement":"INV-R-325"}
+{"rule":"E-STK-LEDGER-492","action":"specified","requirement":"INV-R-325"}
+{"rule":"E-STK-LEDGER-493","action":"specified","requirement":"INV-R-326"}
+{"rule":"E-STK-LEDGER-494","action":"specified","requirement":"INV-R-326"}
+{"rule":"E-STK-LEDGER-495","action":"specified","requirement":"INV-R-326"}
+{"rule":"E-STK-LEDGER-496","action":"specified","requirement":"INV-R-323"}
+{"rule":"E-STK-LEDGER-502","action":"out-of-scope","reason":"Linked-record discovery setting; no effect on stored data or refusals"}
+{"rule":"E-STK-LEDGER-504","action":"specified","requirement":"INV-R-253"}
+{"rule":"E-STK-LEDGER-506","action":"specified","requirement":"INV-R-292"}
+{"rule":"E-STK-LEDGER-510","action":"out-of-scope","reason":"Unused direct balance write with no caller"}
+{"rule":"E-STK-LEDGER-513","action":"out-of-scope","reason":"Unused balance value map with no caller"}
+{"rule":"E-STK-LEDGER-514","action":"specified","requirement":"INV-R-273"}
+{"rule":"E-STK-LEDGER-515","action":"specified","requirement":"INV-R-276"}
+{"rule":"E-STK-LEDGER-516","action":"specified","requirement":"INV-R-276"}

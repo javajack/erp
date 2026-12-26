@@ -1,0 +1,403 @@
+---
+title: "HR: expense claims, advances, lifecycle and settlement (part 3)"
+description: "Employee advances, expense claims, onboarding to separation, employee changes and full and final settlement."
+sidebar:
+  order: 8
+---
+
+## Scope
+
+This part covers employee advances, expense claims, travel and vehicle records, equipment and bank-detail requests, onboarding, separation, promotion, transfer, exit interview, employee reminders and full and final settlement.
+
+The finance core owns the general ledger, open items, payments and tax. This part states what these HR documents post into it. Payroll calculation belongs to the page payroll; this part states what HR hands over: advance recovery, salary revisions and settlement items.
+
+Terms used here:
+
+- **Advance**: money paid to an employee before spending.
+- **Claim**: a request to be repaid for spending.
+- **Sanctioned amount**: what the approver accepts of a claimed amount.
+- **Settlement**: the reconciliation of what is owed both ways when an employee leaves.
+
+## Concepts and records
+
+| Record | Represents | Key data | ERPNext name |
+|---|---|---|---|
+| Expense type | Class of spend with company account | company, default account | Expense Claim Type (H-CLAIMS-LIFECYCLE-201) |
+| Claim | Reimbursement voucher | lines, taxes, advances, payable account, approver, decision | Expense Claim (H-CLAIMS-LIFECYCLE-145, H-CLAIMS-LIFECYCLE-172) |
+| Claim line | One expense | date, claimed, sanctioned, account, project | Expense Claim Detail (H-CLAIMS-LIFECYCLE-156) |
+| Claim tax | Tax or charge | rate or amount, account | Expense Taxes and Charges (H-CLAIMS-LIFECYCLE-170) |
+| Claim advance line | Use of one advance payment | paid, unclaimed, returned, allocated | Expense Claim Advance (H-CLAIMS-LIFECYCLE-197) |
+| Advance | Money to be spent | requested, paid, claimed, returned, currency | Employee Advance (H-CLAIMS-LIFECYCLE-032, H-CLAIMS-LIFECYCLE-037) |
+| Travel request | Trip funding request | purpose, funding, itinerary | Travel Request (H-CLAIMS-LIFECYCLE-544) |
+| Vehicle log | Odometer and spending | readings, fuel, service | Vehicle Log (H-CLAIMS-LIFECYCLE-248, H-CLAIMS-LIFECYCLE-250) |
+| Equipment request | Issue or return an asset | type, asset, decision | Asset Request (H-CLAIMS-LIFECYCLE-018, H-CLAIMS-LIFECYCLE-027) |
+| Bank change request | New salary account | bank, account, decision | Bank Details Change Request (H-CLAIMS-LIFECYCLE-029) |
+| Onboarding and separation | Activity plan with project and tasks | activities, start, status | Employee Onboarding, Employee Separation (H-CLAIMS-LIFECYCLE-002) |
+| Plan template | Reusable activities | scope, activities | Onboarding and Separation Templates (H-CLAIMS-LIFECYCLE-421) |
+| Promotion | Change of role and pay on a date | property changes, revised pay | Employee Promotion (H-CLAIMS-LIFECYCLE-116) |
+| Transfer | Reassignment, possibly across companies | date, new company, new record option | Employee Transfer (H-CLAIMS-LIFECYCLE-133) |
+| Exit interview | Departure discussion | date, outcome, questionnaire | Exit Interview (H-CLAIMS-LIFECYCLE-138) |
+| Settlement | Exit reconciliation | payables, receivables, assets, status | Full and Final Statement (H-CLAIMS-LIFECYCLE-221) |
+| Skill map | One per employee | skills, proficiency | Employee Skill Map (H-CLAIMS-LIFECYCLE-427) |
+
+~~~mermaid
+erDiagram
+  ADVANCE ||--o{ CLAIM_ADVANCE_LINE : used_by
+  CLAIM ||--o{ CLAIM_ADVANCE_LINE : has
+  CLAIM ||--o{ CLAIM_LINE : has
+  CLAIM ||--o{ JOURNAL_LINE : posts
+  SETTLEMENT ||--o{ SETTLEMENT_ITEM : lists
+  SETTLEMENT ||--o{ ASSET_LINE : lists
+  ONBOARDING ||--|| PROJECT : creates
+~~~
+
+## Lifecycles
+
+### Advance status
+
+~~~mermaid
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Unpaid: submit
+  Unpaid --> PartiallyPaid: part payment
+  Unpaid --> Paid: full payment
+  PartiallyPaid --> Paid: full payment
+  Paid --> Claimed: all claimed
+  Paid --> Returned: all returned
+  Paid --> PartlyClaimedAndReturned: both
+  Draft --> Cancelled: discard
+  Unpaid --> Cancelled: cancel
+~~~
+
+The first matching case wins: Claimed (claimed is positive and equals paid); Returned; Partly Claimed and Returned; Paid (paid equals requested); Partially Paid; Unpaid (H-CLAIMS-LIFECYCLE-037).
+
+### Claim
+
+The approval decision (Draft, Approved, Rejected) is separate from document state. Status is Draft, Submitted, Rejected, Paid, Partially Paid, Unpaid or Cancelled (H-CLAIMS-LIFECYCLE-172).
+
+| Condition on a submitted claim | Status |
+|---|---|
+| Rejected | Rejected |
+| Approved, marked paid immediately, or positive sanction with grand total zero or fully reimbursed | Paid |
+| Approved, positive sanction, part reimbursed | Partially Paid |
+| Approved, positive sanction, nothing reimbursed | Unpaid |
+| Approved, sanction not positive | Submitted |
+
+### Other records
+
+| Record | Transitions and triggers | Effects |
+|---|---|---|
+| Equipment, bank request | Open to Approved or Rejected; only decided ones submit (H-CLAIMS-LIFECYCLE-022) | Approval allows an asset movement or writes the bank account (H-CLAIMS-LIFECYCLE-027, H-CLAIMS-LIFECYCLE-029) |
+| Onboarding, separation | Draft, submitted, cancelled; progress Pending, In Process, Completed (H-CLAIMS-LIFECYCLE-009) | Submit creates project and tasks; cancel deletes them (H-CLAIMS-LIFECYCLE-002, H-CLAIMS-LIFECYCLE-007) |
+| Promotion, transfer | Submit on or after the effective date; cancel (H-CLAIMS-LIFECYCLE-116, H-CLAIMS-LIFECYCLE-133) | Writes the employee record and history (H-CLAIMS-LIFECYCLE-117, H-CLAIMS-LIFECYCLE-134, H-CLAIMS-LIFECYCLE-135) |
+| Exit interview | Only Completed submits (H-CLAIMS-LIFECYCLE-140) | Sets and clears the interview date on the employee |
+| Settlement | Unpaid, Paid; draft can be discarded to Cancelled (H-CLAIMS-LIFECYCLE-221, H-CLAIMS-LIFECYCLE-238, H-CLAIMS-LIFECYCLE-240) | Journal submission drives the status |
+
+## Requirements
+
+### Advances
+
+### HR-R-201 Advance request
+An advance must refuse an inactive employee, a zero or negative amount, an account in another currency and a non-receivable account. A blank account may default from the company only in company currency. Design decision: validate the defaulted account too, because the source applies it after validation. (H-CLAIMS-LIFECYCLE-032, H-CLAIMS-LIFECYCLE-033, H-CLAIMS-LIFECYCLE-034, H-CLAIMS-LIFECYCLE-035, H-CLAIMS-LIFECYCLE-036)
+
+### HR-R-202 Funding and returns
+Paid and returned totals must be rebuilt from the advance payment ledger. Paid must not exceed requested (equality allowed); returned must not exceed paid less claimed. Claimed is the sum of allocations on submitted, approved claims. (H-CLAIMS-LIFECYCLE-040, H-CLAIMS-LIFECYCLE-041, H-CLAIMS-LIFECYCLE-042, H-CLAIMS-LIFECYCLE-043, H-CLAIMS-LIFECYCLE-044, H-CLAIMS-LIFECYCLE-319, H-CLAIMS-LIFECYCLE-321)
+
+### HR-R-203 Status and pending amount
+Status follows the table above, compared at money precision. The document must show the employee's earlier unpaid advance amount. (H-CLAIMS-LIFECYCLE-037, H-CLAIMS-LIFECYCLE-045)
+
+### HR-R-204 Payment of an advance
+The system must draft an outgoing payment from a permitted bank or cash account for the outstanding amount, converting with the applicable rates. It posts nothing until submitted by the payment document. (H-CLAIMS-LIFECYCLE-302, H-CLAIMS-LIFECYCLE-303, H-CLAIMS-LIFECYCLE-304, H-CLAIMS-LIFECYCLE-305, H-CLAIMS-LIFECYCLE-306, H-CLAIMS-LIFECYCLE-307)
+
+### HR-R-205 Returning unused money
+The system must support a bank or cash receipt that credits the advance account and debits the bank or cash account, and a salary deduction. The advance states whether unused money is recovered from salary: if so only the salary deduction is offered, otherwise only the bank or cash receipt, and both only while claimed is below paid less returned. Design decision: both must use paid less claimed less returned, because the salary draft ignores returns and takes caller-supplied figures. (H-CLAIMS-LIFECYCLE-048, H-CLAIMS-LIFECYCLE-049, H-CLAIMS-LIFECYCLE-050, H-CLAIMS-LIFECYCLE-051, H-CLAIMS-LIFECYCLE-052, H-CLAIMS-LIFECYCLE-053, H-CLAIMS-LIFECYCLE-057, H-CLAIMS-LIFECYCLE-058)
+
+### HR-R-206 Scheduled recovery
+The form must show deductions still scheduled: submitted deductions less returns, not below zero. (H-CLAIMS-LIFECYCLE-054)
+
+### HR-R-207 Cancelling an advance
+Cancellation must either refuse while payments are linked or, when the unlink setting is on, detach payment references and ledger links. (H-CLAIMS-LIFECYCLE-046, H-CLAIMS-LIFECYCLE-047)
+
+### Claims
+
+### HR-R-210 Claim checks
+A claim must refuse: an inactive employee; a company different from the employee's or the department's; a missing approver when required; a sanction above the claimed amount; an employee acting for another without a role that allows it; and, when self-approval is prevented and no workflow applies, submission by the claimant. (H-CLAIMS-LIFECYCLE-145, H-CLAIMS-LIFECYCLE-146, H-CLAIMS-LIFECYCLE-147, H-CLAIMS-LIFECYCLE-148, H-CLAIMS-LIFECYCLE-149, H-CLAIMS-LIFECYCLE-150, H-CLAIMS-LIFECYCLE-156)
+
+### HR-R-211 Currency
+Unless multi-currency claims are enabled, the claim and its advances are in company currency at rate 1. Base amounts are the rounded source amount times the rate, rounded again. (H-CLAIMS-LIFECYCLE-155, H-CLAIMS-LIFECYCLE-158)
+
+### HR-R-212 Totals
+Lines are rounded, rejected claims have sanction zero, claimed and sanctioned totals are summed. A tax with a rate is sanctioned total times rate over 100 rounded; otherwise the typed amount. Every rate uses the same sanctioned total (no compounding). Grand total = sanctioned + tax - advances, rounded, with no floor. (H-CLAIMS-LIFECYCLE-157, H-CLAIMS-LIFECYCLE-159, H-CLAIMS-LIFECYCLE-170, H-CLAIMS-LIFECYCLE-171)
+
+### HR-R-213 Advance allocation
+Allocation lines must be built per payment, oldest first, after claims already made. Each allocation must belong to the employee, be in the claim currency, have a receivable account, a real payment and full payment links, not exceed unclaimed less returned, and in total not exceed sanction plus tax. Only paid advances in the claim currency that still have an open balance are offered, and allocation is proposed up to sanction plus tax in row order (H-CLAIMS-LIFECYCLE-203, H-CLAIMS-LIFECYCLE-213). Design decision: a return must be deducted once across an advance's payments, check balances at save time, and refuse negative allocations, because the source does not. (H-CLAIMS-LIFECYCLE-160, H-CLAIMS-LIFECYCLE-161, H-CLAIMS-LIFECYCLE-162, H-CLAIMS-LIFECYCLE-163, H-CLAIMS-LIFECYCLE-164, H-CLAIMS-LIFECYCLE-165, H-CLAIMS-LIFECYCLE-166, H-CLAIMS-LIFECYCLE-193, H-CLAIMS-LIFECYCLE-194, H-CLAIMS-LIFECYCLE-196, H-CLAIMS-LIFECYCLE-197, H-CLAIMS-LIFECYCLE-198, H-CLAIMS-LIFECYCLE-203, H-CLAIMS-LIFECYCLE-213)
+
+### HR-R-214 Accounts and dimensions
+Each line's account must come from its expense type for the company (refuse if missing), empty accounting dimensions take company defaults, and mandatory ones must be present. (H-CLAIMS-LIFECYCLE-167, H-CLAIMS-LIFECYCLE-169, H-CLAIMS-LIFECYCLE-201, H-CLAIMS-LIFECYCLE-202, H-CLAIMS-LIFECYCLE-591)
+
+A sanctioned amount defaults to the claimed amount when a line is entered and can then be lowered. (H-CLAIMS-LIFECYCLE-217)
+
+### HR-R-215 Submission
+An undecided claim must not be submitted. Submission updates task and project costs, posts, refreshes reimbursement and advance claimed totals, and creates any exchange journal, in one unit. (H-CLAIMS-LIFECYCLE-173, H-CLAIMS-LIFECYCLE-177)
+
+### HR-R-216 Ledger posting
+Only a positive sanctioned total posts. Every line needs a cost centre. Post:
+
+| Entry | Debit | Credit | Rules |
+|---|---|---|---|
+| Expenses and taxes | each expense account and tax account, employee named | | H-CLAIMS-LIFECYCLE-181, H-CLAIMS-LIFECYCLE-183 |
+| Residual | | payable account, party employee, for grand total if not zero | H-CLAIMS-LIFECYCLE-180 |
+| Advances used | | advance account per allocation | H-CLAIMS-LIFECYCLE-182 |
+| Immediate payment | payable account | account of the payment mode | H-CLAIMS-LIFECYCLE-184 |
+
+Rounding differences up to 0.5 in company currency go to a rounding account; larger ones refuse. Closed periods, disabled accounts and freeze dates refuse. (H-CLAIMS-LIFECYCLE-178, H-CLAIMS-LIFECYCLE-179, H-CLAIMS-LIFECYCLE-580, H-CLAIMS-LIFECYCLE-581, H-CLAIMS-LIFECYCLE-582, H-CLAIMS-LIFECYCLE-585, H-CLAIMS-LIFECYCLE-587, H-CLAIMS-LIFECYCLE-588, H-CLAIMS-LIFECYCLE-590, H-CLAIMS-LIFECYCLE-591)
+
+### HR-R-217 Cancellation
+Cancellation must reverse the entries, detach payment and journal references, rebuild project and advance totals. Design decision: reverse the stored entries and also reverse the exchange journal, because the source rebuilds rows and leaves the journal submitted. (H-CLAIMS-LIFECYCLE-175, H-CLAIMS-LIFECYCLE-176, H-CLAIMS-LIFECYCLE-186, H-CLAIMS-LIFECYCLE-593)
+
+### HR-R-218 Reimbursement
+Reimbursed must be recomputed when a payment, journal or unreconciliation touches the claim: immediate payments count the grand total, otherwise journal net debit plus payment allocations. Outstanding = sanctioned + tax - reimbursed - advances. A journal debit above outstanding must be refused; the limit must apply to all lines together (Design decision: the source checks each line alone). (H-CLAIMS-LIFECYCLE-189, H-CLAIMS-LIFECYCLE-190, H-CLAIMS-LIFECYCLE-191, H-CLAIMS-LIFECYCLE-192, H-CLAIMS-LIFECYCLE-609, H-CLAIMS-LIFECYCLE-610, H-CLAIMS-LIFECYCLE-611)
+
+### HR-R-219 Exchange difference
+When advances were paid at rates that differ from the claim, the system must post the difference between the two rates per advance to the exchange account, payable side opposite. Design decision: sum the differences once each, because the source sums running totals. (H-CLAIMS-LIFECYCLE-187, H-CLAIMS-LIFECYCLE-188)
+
+### HR-R-220 Approval notices and sharing
+The approver is notified of a claim and the employee of the decision; the draft is shared with the current approver only. (H-CLAIMS-LIFECYCLE-151, H-CLAIMS-LIFECYCLE-152, H-CLAIMS-LIFECYCLE-153, H-CLAIMS-LIFECYCLE-273)
+
+### Travel and vehicles
+
+### HR-R-221 Travel request
+A travel request must record purpose, funding type and itinerary, and refuse an inactive employee. (H-CLAIMS-LIFECYCLE-247, H-CLAIMS-LIFECYCLE-546, H-CLAIMS-LIFECYCLE-547)
+
+### HR-R-222 Vehicle log
+Readings must not go backwards. Submitting writes the vehicle's last reading; cancelling subtracts the log's distance. A claim drafted from a log is service expenses plus price times fuel quantity, refused at zero or when a claim already exists. Design decision: refuse negative totals and unsubmitted logs, because the source allows them. (H-CLAIMS-LIFECYCLE-248, H-CLAIMS-LIFECYCLE-249, H-CLAIMS-LIFECYCLE-250, H-CLAIMS-LIFECYCLE-253)
+
+### HR-R-223 Delivery trip claim
+A claim may be drafted from a submitted delivery trip with an employee. (H-CLAIMS-LIFECYCLE-199, H-CLAIMS-LIFECYCLE-641)
+
+### Requests by employees
+
+### HR-R-230 Request decisions
+Equipment and bank requests must refuse an inactive employee, a user-set Cancelled status and a rejection without reason, submit only when decided, and alert HR readers on creation. (H-CLAIMS-LIFECYCLE-018, H-CLAIMS-LIFECYCLE-019, H-CLAIMS-LIFECYCLE-020, H-CLAIMS-LIFECYCLE-022, H-CLAIMS-LIFECYCLE-023)
+
+### HR-R-231 Equipment movement
+A return request requires the employee to hold the asset and no other draft return for it. Only an approved submitted request can produce a movement. Design decision: record the movement on the request and refuse a second one. (H-CLAIMS-LIFECYCLE-024, H-CLAIMS-LIFECYCLE-025, H-CLAIMS-LIFECYCLE-026, H-CLAIMS-LIFECYCLE-027)
+
+### HR-R-232 Bank change
+Only one draft per employee. Approval sets salary mode to bank and writes bank, account, IBAN (and IFSC where present). Design decision: keep the previous account for reversal and audit, because cancellation restores nothing and an empty IBAN clears the stored one. (H-CLAIMS-LIFECYCLE-028, H-CLAIMS-LIFECYCLE-029)
+
+### Joining and leaving
+
+### HR-R-240 Boarding plan
+Submitting an onboarding or separation must create a project and one task per activity, with dates offset from the start and moved forward past full-day holidays, assigned to the named user and enabled holders of the named role. Only one live onboarding per job offer. Cancel removes them. Design decision: refuse cancellation when tasks have recorded work, because the source deletes all project tasks. (H-CLAIMS-LIFECYCLE-001, H-CLAIMS-LIFECYCLE-002, H-CLAIMS-LIFECYCLE-003, H-CLAIMS-LIFECYCLE-004, H-CLAIMS-LIFECYCLE-005, H-CLAIMS-LIFECYCLE-006, H-CLAIMS-LIFECYCLE-007, H-CLAIMS-LIFECYCLE-060, H-CLAIMS-LIFECYCLE-064, H-CLAIMS-LIFECYCLE-616, H-CLAIMS-LIFECYCLE-617)
+
+### HR-R-241 Progress
+Status must follow project completion: Pending at zero, In Process between zero and 100, Completed at 100. A direct completion action may close all tasks, recording who did it. (H-CLAIMS-LIFECYCLE-009, H-CLAIMS-LIFECYCLE-062, H-CLAIMS-LIFECYCLE-324)
+
+### HR-R-242 Creating the employee
+An employee may be created from onboarding only when it is submitted and every mandatory activity is Completed or Cancelled. The same gate applies to later employee saves while onboarding is unfinished. An accepted offer and applicant are marked Accepted. (H-CLAIMS-LIFECYCLE-061, H-CLAIMS-LIFECYCLE-063, H-CLAIMS-LIFECYCLE-273, H-CLAIMS-LIFECYCLE-275, H-CLAIMS-LIFECYCLE-276)
+
+### HR-R-243 Separation and exit interview
+A separation plan drives the leaving checklist. An exit interview requires a relieving date, one live interview per employee, and must be Completed to submit. A questionnaire can be emailed once to selected employees. (H-CLAIMS-LIFECYCLE-137, H-CLAIMS-LIFECYCLE-138, H-CLAIMS-LIFECYCLE-139, H-CLAIMS-LIFECYCLE-140, H-CLAIMS-LIFECYCLE-141, H-CLAIMS-LIFECYCLE-142, H-CLAIMS-LIFECYCLE-143)
+
+### HR-R-244 Approver roles and employee links
+Saving an employee with approvers must grant them the approver role. Removing a transferred record must clear the transfer link. (H-CLAIMS-LIFECYCLE-277, H-CLAIMS-LIFECYCLE-278, H-CLAIMS-LIFECYCLE-279)
+
+### HR-R-245 Retirement and reminders
+Retirement date is birth date plus the configured age (60 when unset). The system must send holiday, birthday and work anniversary reminders under their settings, one failure not stopping others (Design decision: isolate, the source does not). (H-CLAIMS-LIFECYCLE-282, H-CLAIMS-LIFECYCLE-010, H-CLAIMS-LIFECYCLE-011, H-CLAIMS-LIFECYCLE-012, H-CLAIMS-LIFECYCLE-013, H-CLAIMS-LIFECYCLE-014, H-CLAIMS-LIFECYCLE-015, H-CLAIMS-LIFECYCLE-016, H-CLAIMS-LIFECYCLE-017)
+
+### Promotion and transfer
+
+### HR-R-250 Salary preview
+For a promotion the system must show the revised pay: a base solved to reach a target annual cost (to 0.01, bisection with limits), or the cost from a base, using the proposed employee attributes, without saving. A warning is raised when the target cannot be met. (H-CLAIMS-LIFECYCLE-104, H-CLAIMS-LIFECYCLE-107, H-CLAIMS-LIFECYCLE-108, H-CLAIMS-LIFECYCLE-109, H-CLAIMS-LIFECYCLE-110, H-CLAIMS-LIFECYCLE-111, H-CLAIMS-LIFECYCLE-112, H-CLAIMS-LIFECYCLE-114, H-CLAIMS-LIFECYCLE-115)
+
+### HR-R-251 Promotion effect
+A promotion must not be submitted before its date. Submission writes the property changes, appends history and replaces annual cost when given. A separate step drafts a salary assignment, refusing when one is linked or a later one exists. Only active employees are offered, the change list clears when the employee changes, and system-controlled fields such as status, cost and marital status cannot be changed this way. A new skill map takes the skills of the designation. (H-CLAIMS-LIFECYCLE-070, H-CLAIMS-LIFECYCLE-105, H-CLAIMS-LIFECYCLE-125, H-CLAIMS-LIFECYCLE-126, H-RECRUIT-PERF-262, H-RECRUIT-PERF-263, H-CLAIMS-LIFECYCLE-116, H-CLAIMS-LIFECYCLE-117, H-CLAIMS-LIFECYCLE-118, H-CLAIMS-LIFECYCLE-119, H-CLAIMS-LIFECYCLE-120, H-CLAIMS-LIFECYCLE-121, H-CLAIMS-LIFECYCLE-123, H-CLAIMS-LIFECYCLE-597, H-CLAIMS-LIFECYCLE-598)
+
+### HR-R-252 Promotion reversal
+Cancellation must restore the previous values and cost, and cancel or delete the linked assignment. Design decision: restore from values captured at submission, limited to this employee's history, because the source deletes matching history rows of other employees. (H-CLAIMS-LIFECYCLE-122, H-CLAIMS-LIFECYCLE-123, H-CLAIMS-LIFECYCLE-124)
+
+### HR-R-253 Transfer
+A transfer must not be submitted before its date. It either updates the record (resetting company and joining date on a company change) or creates a new record, moves the user, and marks the old one Left from the transfer date. A replacement cannot be cancelled while the new record exists. Design decision: preserve original joining date and reverse the user link on cancel, because the source does neither. (H-CLAIMS-LIFECYCLE-133, H-CLAIMS-LIFECYCLE-134, H-CLAIMS-LIFECYCLE-135, H-CLAIMS-LIFECYCLE-136)
+
+### Full and final settlement
+
+### HR-R-260 Preparing a statement
+A statement requires a relieving date and starts Unpaid. It must load withheld salary slips, one line per outstanding advance (paid less claimed less returned, positive only), expected placeholders (gratuity, expense claim, bonus, leave encashment; advance and loan) and assets held. Design decision: load the actual open claims, gratuity, encashments, bonuses and loans, because the placeholders are blank. (H-CLAIMS-LIFECYCLE-221, H-CLAIMS-LIFECYCLE-222, H-CLAIMS-LIFECYCLE-223, H-CLAIMS-LIFECYCLE-224, H-CLAIMS-LIFECYCLE-225, H-CLAIMS-LIFECYCLE-226, H-CLAIMS-LIFECYCLE-227, H-CLAIMS-LIFECYCLE-236, H-CLAIMS-LIFECYCLE-237)
+
+### HR-R-261 Totals and submission
+Payable total is the sum of payables; receivable is the sum of receivables plus the cost of assets marked for recovery. Submission requires every item settled and every asset marked for return to be returned. (H-CLAIMS-LIFECYCLE-228, H-CLAIMS-LIFECYCLE-229, H-CLAIMS-LIFECYCLE-230, H-CLAIMS-LIFECYCLE-231)
+
+### HR-R-262 Settlement journal
+From a submitted Unpaid statement the system must draft a bank journal: debit payables not paid through salary, credit receivables and recoveries, and one balancing line for the net. Design decision: compute the net from the lines included, attach each line to its source document, and set party only where the account allows, because the source does none of these. (H-CLAIMS-LIFECYCLE-232, H-CLAIMS-LIFECYCLE-233, H-CLAIMS-LIFECYCLE-234, H-CLAIMS-LIFECYCLE-235, H-CLAIMS-LIFECYCLE-245)
+
+### HR-R-263 Payment status
+A submitted journal referencing the statement must mark it Paid and cancellation Unpaid, updating linked gratuity and encashment payment status. Design decision: require the journal to cover the net, because the source ignores amounts. (H-CLAIMS-LIFECYCLE-238, H-CLAIMS-LIFECYCLE-239)
+
+### HR-R-264 Cancelling a statement
+Cancellation must require the journal to be cancelled first. (H-CLAIMS-LIFECYCLE-642)
+
+### HR-R-265 Loan closure [with a lending module]
+When loans are on the statement, the lending module must accrue interest and repay principal at the statement date, atomically with submission, and reverse on cancel. The source path does not run. (H-CLAIMS-LIFECYCLE-241, H-CLAIMS-LIFECYCLE-242, H-CLAIMS-LIFECYCLE-243, H-CLAIMS-LIFECYCLE-244)
+
+## Calculations in full
+
+### Claim with advance and tax
+
+Line claimed 100, sanctioned 100. Tax rate 10%. Advance used 40. Currency is company currency.
+
+1. Tax = 10.00 (H-CLAIMS-LIFECYCLE-170). Grand total = 100 + 10 - 40 = 70 (H-CLAIMS-LIFECYCLE-171).
+2. Posting: debit expense 100, debit tax 10; credit payable 70, credit advance 40 (H-CLAIMS-LIFECYCLE-180, H-CLAIMS-LIFECYCLE-181, H-CLAIMS-LIFECYCLE-182, H-CLAIMS-LIFECYCLE-183).
+3. Payment of 20 leaves outstanding 100 + 10 - 20 - 40 = 50, status Partially Paid (H-CLAIMS-LIFECYCLE-190, H-CLAIMS-LIFECYCLE-172).
+
+The source's settlement lookup deducts reimbursement and advance from grand total, giving 10 instead of 50 (H-CLAIMS-LIFECYCLE-237).
+
+### Advance with two payments
+
+Payments 50 and 50, returned 10, no claims. The source proposes 40 and 40, total 80, though 90 remains (H-CLAIMS-LIFECYCLE-197, H-CLAIMS-LIFECYCLE-225).
+
+### Settlement
+
+Payables: claim 8,000, encashment 6,000. Receivables: advance 3,000, laptop recovery 2,000. Payable total 14,000; receivable total 5,000 (H-CLAIMS-LIFECYCLE-228, H-CLAIMS-LIFECYCLE-229). Journal: debit 14,000; credit 3,000 and 2,000; balancing credit 9,000 (H-CLAIMS-LIFECYCLE-232, H-CLAIMS-LIFECYCLE-233, H-CLAIMS-LIFECYCLE-234, H-CLAIMS-LIFECYCLE-235).
+
+## Settings
+
+| Setting (ERPNext) | Effect | Default | Rules |
+|---|---|---|---|
+| default_employee_advance_account | Domestic advance account | none | H-CLAIMS-LIFECYCLE-036 |
+| unlink_payment_on_cancellation_of_employee_advance | Detach payments on cancel | off | H-CLAIMS-LIFECYCLE-046, H-RECRUIT-PERF-071 |
+| expense_approver_mandatory_in_expense_claim | Approver required | off | H-CLAIMS-LIFECYCLE-149, H-RECRUIT-PERF-067 |
+| prevent_self_expense_approval | Claimant cannot submit without a workflow | off | H-CLAIMS-LIFECYCLE-150, H-RECRUIT-PERF-071 |
+| enable_multi_currency_expense_claim | Foreign-currency claims | off | H-CLAIMS-LIFECYCLE-155, H-RECRUIT-PERF-071 |
+| exchange_gain_loss_account | Exchange differences; company currency | none | H-CLAIMS-LIFECYCLE-188 |
+| default_expense_claim_payable_account, default_payroll_payable_account | Claim payable, then payroll payable | none | H-CLAIMS-LIFECYCLE-195 |
+| use_legacy_budget_controller | Skips the new budget check | off | H-CLAIMS-LIFECYCLE-185 |
+| enable_immutable_ledger | Reversals dated today, originals stay | off | H-CLAIMS-LIFECYCLE-186 |
+| accounts_frozen_till_date | Blocks entries on or before it | none | H-CLAIMS-LIFECYCLE-590 |
+| exit_questionnaire_web_form and template | Required to send questionnaires | none | H-CLAIMS-LIFECYCLE-141 |
+| send_holiday_reminders, frequency | Holiday mail weekly or monthly | on, weekly | H-CLAIMS-LIFECYCLE-010, H-CLAIMS-LIFECYCLE-011, H-RECRUIT-PERF-069 |
+| send_birthday_reminders, send_work_anniversary_reminders | Daily mails | on | H-CLAIMS-LIFECYCLE-015, H-CLAIMS-LIFECYCLE-016, H-RECRUIT-PERF-069 |
+| retirement_age | Retirement date | 60 when empty | H-CLAIMS-LIFECYCLE-282 |
+
+Defaults cited to H-RECRUIT-PERF rules come from a single-pass package [single pass].
+
+## Architecture-neutral requirements
+
+- Architecture-neutral requirement: claim submission, ledger posting, advance totals and project costs must be atomic. (H-CLAIMS-LIFECYCLE-173)
+- Architecture-neutral requirement: advance balances and claimable amounts must hold under concurrent claims; the source reads them without a lock. (H-CLAIMS-LIFECYCLE-165, H-CLAIMS-LIFECYCLE-197)
+- Architecture-neutral requirement: duplicate guards (one onboarding, exit interview, bank request, return request, vehicle claim) must be enforced atomically. (H-CLAIMS-LIFECYCLE-025, H-CLAIMS-LIFECYCLE-028, H-CLAIMS-LIFECYCLE-060, H-CLAIMS-LIFECYCLE-138, H-CLAIMS-LIFECYCLE-250)
+- Architecture-neutral requirement: advance funding figures must be derived from ledger entries, not typed. (H-CLAIMS-LIFECYCLE-041)
+- Architecture-neutral requirement: history reversal must be scoped to one employee and one change. (H-CLAIMS-LIFECYCLE-124)
+- Direct writes that bypass validation (discard, onboarding completion, interview date, transfer status, odometer) must be explicit audited transitions. (H-CLAIMS-LIFECYCLE-062, H-CLAIMS-LIFECYCLE-134, H-CLAIMS-LIFECYCLE-140, H-CLAIMS-LIFECYCLE-249)
+
+## India
+
+| Item | Source | Rules or claim |
+|---|---|---|
+| Employee bank and tax identifiers (IFSC, MICR, PAN) added by regional setup [India] | rules | H-CLAIMS-LIFECYCLE-029, H-CLAIMS-LIFECYCLE-259 |
+| Gratuity preset: five-year minimum, 15/26 of pay [India] | rules | H-CLAIMS-LIFECYCLE-260 |
+| Gratuity needs five continuous years; monthly-rated: 15 days of last wages over 26 per completed year, part year over six months rounds up [India] | research | claim 03-031, claim 03-033 |
+| Wages on removal, resignation, dismissal or retrenchment due within two working days, subject to government limits [India] | research | claim 03-027 |
+| Leave pay on exit by the second working day; two months on superannuation or death [India] | research | claim 03-040 |
+| Retrenchment after a year needs notice or pay in lieu and 15 days average pay per year [India] | research | claim 03-041 |
+
+Gaps: the settlement has no due date, notice pay, retrenchment compensation or statutory time limit, and no tax calculation; gratuity is computed outside this part (H-CLAIMS-LIFECYCLE-224, H-CLAIMS-LIFECYCLE-229). Design decision: the new system needs a settlement due date driven by exit reason and alerts, to meet claims 03-027 and 03-040.
+
+## Competing products and user pain points
+
+| Observation | Claim |
+|---|---|
+| For staff in notice, amounts owed to them use Payable and amounts due from them Receivable | claim 14-048 |
+| A departure cancelled after approval has its own event | claim 14-009 |
+| Previously exited employees can be rehired | claim 14-049 |
+| Reimbursements can go in the current or an upcoming pay run | claim 14-067 |
+| Probation periods can differ by employee category, with confirmation workflow | claim 14-029, claim 14-028 |
+| Preboarding covers offer rollout, checks and documents | claim 14-007 |
+
+The rules show no rehire flow, probation confirmation or reimbursement through payroll for claims.
+
+## Do not copy without a decision
+
+| Behaviour | Why doubtful | Rules |
+|---|---|---|
+| Full advance return deducted on every payment row | Under-allocates | H-CLAIMS-LIFECYCLE-197 |
+| Exchange difference sums running totals; zero rows keep old values | Overstated | H-CLAIMS-LIFECYCLE-187 |
+| Claim cancel leaves the exchange journal submitted | Unbalanced books | H-CLAIMS-LIFECYCLE-593 |
+| Reversal rows rebuilt, not the originals | Rows differ | H-CLAIMS-LIFECYCLE-186 |
+| Claim ledger legs carry claim currency as account currency | Wrong for foreign accounts | H-CLAIMS-LIFECYCLE-179 |
+| Project claim cost sums claim-currency amounts | Mixed currencies | H-CLAIMS-LIFECYCLE-314, H-CLAIMS-LIFECYCLE-315 |
+| Payment draft reads another rate field for claims | No conversion | H-CLAIMS-LIFECYCLE-303, H-CLAIMS-LIFECYCLE-306 |
+| Settlement claim lookup deducts advances twice | Wrong balance | H-CLAIMS-LIFECYCLE-237 |
+| Settlement journal skips salary-paid lines but balances on all | Unbalanced draft | H-CLAIMS-LIFECYCLE-232, H-CLAIMS-LIFECYCLE-235 |
+| Recovery lines always set a party | Journal fails to submit | H-CLAIMS-LIFECYCLE-234 |
+| Changing the statement's employee replaces only advance rows | Stale rows | H-CLAIMS-LIFECYCLE-226 |
+| Submitting a statement forces Recover Cost rows to Owned | Surprising | H-CLAIMS-LIFECYCLE-231 |
+| Asset scan can repeat rows for one asset | Double recovery | H-CLAIMS-LIFECYCLE-227 |
+| Loan accrual call fails; repayment value from the last row; cancel fails without a repayment | Does not work | H-CLAIMS-LIFECYCLE-241, H-CLAIMS-LIFECYCLE-243, H-CLAIMS-LIFECYCLE-244 |
+| History deletion has no employee filter | Deletes others' rows | H-CLAIMS-LIFECYCLE-124 |
+| Promotion reversal restores captured pay, not the prior employee value | Wrong pay | H-CLAIMS-LIFECYCLE-122 |
+| Questionnaire failure message raises an error | Defect | H-CLAIMS-LIFECYCLE-143 |
+| Drafting a claim from an advance ignores status | Invalid claims | H-CLAIMS-LIFECYCLE-194 |
+| Return and vehicle-claim drafts trust caller figures or omit fields | Invalid drafts | H-CLAIMS-LIFECYCLE-048, H-CLAIMS-LIFECYCLE-250 |
+| Vehicle cleanup compares translated text | Language dependent | H-CLAIMS-LIFECYCLE-253 |
+| Onboarding first-name mapping does nothing; notify flag ignored | Dead settings | H-CLAIMS-LIFECYCLE-063, H-CLAIMS-LIFECYCLE-617 |
+| Holiday reminder loop without per-employee error handling | One failure stops all | H-CLAIMS-LIFECYCLE-013 |
+
+## Open questions
+
+1. An onboarding checklist with dependencies, mandatory rows and actions exists in the source but cannot run (H-CLAIMS-LIFECYCLE-071, H-CLAIMS-LIFECYCLE-072, H-CLAIMS-LIFECYCLE-073, H-CLAIMS-LIFECYCLE-075, H-CLAIMS-LIFECYCLE-076, H-CLAIMS-LIFECYCLE-085, confidence medium). Is it wanted?
+2. Which budget rules apply to claims? (H-CLAIMS-LIFECYCLE-185, confidence medium)
+3. Which lending release accepts the accrual call, and what are its journal rules? (H-CLAIMS-LIFECYCLE-241, H-CLAIMS-LIFECYCLE-243, confidence medium)
+4. Which account does the separate party accounting setting pick for references? (H-CLAIMS-LIFECYCLE-613, confidence medium)
+5. Gratuity calculation, notice period and notice pay are not in these packages. Which page owns them?
+6. Rehire, probation and confirmation have no rules.
+7. How is a settlement for an employee with negative net (owes money) collected? The journal debits the bank only as a balancing line. (H-CLAIMS-LIFECYCLE-235)
+8. Expense policy limits per type, grade or day are not in the rules.
+
+## Not covered in this part
+
+The unconnected checklist class (H-CLAIMS-LIFECYCLE-072 to H-CLAIMS-LIFECYCLE-103); promotion letter print layouts (H-CLAIMS-LIFECYCLE-599, H-CLAIMS-LIFECYCLE-600); company setup, deletion and dashboard extensions (H-CLAIMS-LIFECYCLE-255 to H-CLAIMS-LIFECYCLE-270, H-CLAIMS-LIFECYCLE-300, H-CLAIMS-LIFECYCLE-301); the employee overview dashboard (H-CLAIMS-LIFECYCLE-280, H-CLAIMS-LIFECYCLE-283 to H-CLAIMS-LIFECYCLE-298, H-CLAIMS-LIFECYCLE-322, H-CLAIMS-LIFECYCLE-323); timesheet and project costing details beyond claim effects (H-CLAIMS-LIFECYCLE-299, H-CLAIMS-LIFECYCLE-314 to H-CLAIMS-LIFECYCLE-318, H-CLAIMS-LIFECYCLE-614); generic payment reference and ledger mechanics beyond those listed (H-CLAIMS-LIFECYCLE-576 to H-CLAIMS-LIFECYCLE-579, H-CLAIMS-LIFECYCLE-583, H-CLAIMS-LIFECYCLE-584, H-CLAIMS-LIFECYCLE-592, H-CLAIMS-LIFECYCLE-594 to H-CLAIMS-LIFECYCLE-596, H-CLAIMS-LIFECYCLE-608, H-CLAIMS-LIFECYCLE-612); naming, permission grants, and the field filters, currency display and default filling done only by the forms (H-CLAIMS-LIFECYCLE-204 to H-CLAIMS-LIFECYCLE-220 except where cited). The promotion, transfer and recruitment-adjacent form rules of the single-pass package carry the tag [single pass]. Finance, projects and accounting pages own these.
+
+## Traceability
+| Requirement | Rules | Test hint |
+|---|---|---|
+| HR-R-201 | H-CLAIMS-LIFECYCLE-032, H-CLAIMS-LIFECYCLE-033, H-CLAIMS-LIFECYCLE-034, H-CLAIMS-LIFECYCLE-035, H-CLAIMS-LIFECYCLE-036 | Foreign-currency advance with no account is refused. Source test: test advance amount must be greater than zero. |
+| HR-R-202 | H-CLAIMS-LIFECYCLE-040, H-CLAIMS-LIFECYCLE-041, H-CLAIMS-LIFECYCLE-042, H-CLAIMS-LIFECYCLE-043, H-CLAIMS-LIFECYCLE-044, H-CLAIMS-LIFECYCLE-319, H-CLAIMS-LIFECYCLE-321 | Over-payment refused; return of the whole unclaimed amount accepted. Source test: test paid amount and status. |
+| HR-R-203 | H-CLAIMS-LIFECYCLE-037, H-CLAIMS-LIFECYCLE-045 | Paid 1000, claimed 600, returned 400 gives Partly Claimed and Returned. Source test: test claimed status. |
+| HR-R-204 | H-CLAIMS-LIFECYCLE-302, H-CLAIMS-LIFECYCLE-303, H-CLAIMS-LIFECYCLE-304, H-CLAIMS-LIFECYCLE-305, H-CLAIMS-LIFECYCLE-306, H-CLAIMS-LIFECYCLE-307 | Part-paid advance drafts the remainder. Source test: test payment entry against advance. |
+| HR-R-205 | H-CLAIMS-LIFECYCLE-048, H-CLAIMS-LIFECYCLE-049, H-CLAIMS-LIFECYCLE-050, H-CLAIMS-LIFECYCLE-051, H-CLAIMS-LIFECYCLE-052, H-CLAIMS-LIFECYCLE-053, H-CLAIMS-LIFECYCLE-057, H-CLAIMS-LIFECYCLE-058 | Deduction after a part return does not recover twice. Source test: test additional salary based advance repayment flow. |
+| HR-R-206 | H-CLAIMS-LIFECYCLE-054 | Scheduled 500, returned 200 shows 300. |
+| HR-R-207 | H-CLAIMS-LIFECYCLE-046, H-CLAIMS-LIFECYCLE-047 | With unlinking on, the payment becomes unallocated. Source test: test unlink payment entries. |
+| HR-R-210 | H-CLAIMS-LIFECYCLE-145, H-CLAIMS-LIFECYCLE-146, H-CLAIMS-LIFECYCLE-147, H-CLAIMS-LIFECYCLE-148, H-CLAIMS-LIFECYCLE-149, H-CLAIMS-LIFECYCLE-150, H-CLAIMS-LIFECYCLE-156 | Sanction above claim refused. Source test: test expense claim partially paid via advance. |
+| HR-R-211 | H-CLAIMS-LIFECYCLE-155, H-CLAIMS-LIFECYCLE-158 | Setting off: a supplied foreign currency is overwritten. Source test: test multicurrency claim. |
+| HR-R-212 | H-CLAIMS-LIFECYCLE-157, H-CLAIMS-LIFECYCLE-159, H-CLAIMS-LIFECYCLE-170, H-CLAIMS-LIFECYCLE-171 | 100 sanctioned, 10% tax, 40 advance gives 70. Source test: test rejected expense claim. |
+| HR-R-213 | H-CLAIMS-LIFECYCLE-203, H-CLAIMS-LIFECYCLE-213, H-CLAIMS-LIFECYCLE-160, H-CLAIMS-LIFECYCLE-161, H-CLAIMS-LIFECYCLE-162, H-CLAIMS-LIFECYCLE-163, H-CLAIMS-LIFECYCLE-164, H-CLAIMS-LIFECYCLE-165, H-CLAIMS-LIFECYCLE-166, H-CLAIMS-LIFECYCLE-193, H-CLAIMS-LIFECYCLE-194, H-CLAIMS-LIFECYCLE-196, H-CLAIMS-LIFECYCLE-197, H-CLAIMS-LIFECYCLE-198 | Two 50 payments with 10 returned allow 90 in total. Source test: test other employee advances link with claim. |
+| HR-R-214 | H-CLAIMS-LIFECYCLE-167, H-CLAIMS-LIFECYCLE-169, H-CLAIMS-LIFECYCLE-201, H-CLAIMS-LIFECYCLE-202, H-CLAIMS-LIFECYCLE-591, H-CLAIMS-LIFECYCLE-217 | Expense type without company account refused. Source test: test accounting dimension mapping. |
+| HR-R-215 | H-CLAIMS-LIFECYCLE-173, H-CLAIMS-LIFECYCLE-177 | Draft decision refused. Source test: test expense claim gl entry. |
+| HR-R-216 | H-CLAIMS-LIFECYCLE-181, H-CLAIMS-LIFECYCLE-183, H-CLAIMS-LIFECYCLE-180, H-CLAIMS-LIFECYCLE-182, H-CLAIMS-LIFECYCLE-184, H-CLAIMS-LIFECYCLE-178, H-CLAIMS-LIFECYCLE-179, H-CLAIMS-LIFECYCLE-580, H-CLAIMS-LIFECYCLE-581, H-CLAIMS-LIFECYCLE-582, H-CLAIMS-LIFECYCLE-585, H-CLAIMS-LIFECYCLE-587, H-CLAIMS-LIFECYCLE-588, H-CLAIMS-LIFECYCLE-590, H-CLAIMS-LIFECYCLE-591 | Debits 110 equal credits 70 plus 40. Source test: test expense claim gl entry. |
+| HR-R-217 | H-CLAIMS-LIFECYCLE-175, H-CLAIMS-LIFECYCLE-176, H-CLAIMS-LIFECYCLE-186, H-CLAIMS-LIFECYCLE-593 | Cancel a claim with exchange difference: net ledger zero. Source test: test claimed status. |
+| HR-R-218 | H-CLAIMS-LIFECYCLE-189, H-CLAIMS-LIFECYCLE-190, H-CLAIMS-LIFECYCLE-191, H-CLAIMS-LIFECYCLE-192, H-CLAIMS-LIFECYCLE-609, H-CLAIMS-LIFECYCLE-610, H-CLAIMS-LIFECYCLE-611 | Two lines of 40 against 50 outstanding refused. Source test: test expense claim status as payment from journal entry. |
+| HR-R-219 | H-CLAIMS-LIFECYCLE-187, H-CLAIMS-LIFECYCLE-188 | Differences 2 and 3 post 5, not 7. Source test: test advance claim multicurrency gain loss. |
+| HR-R-220 | H-CLAIMS-LIFECYCLE-151, H-CLAIMS-LIFECYCLE-152, H-CLAIMS-LIFECYCLE-153, H-CLAIMS-LIFECYCLE-273 | Changing the approver removes the old share. Source test: test expense approver perms. |
+| HR-R-221 | H-CLAIMS-LIFECYCLE-247, H-CLAIMS-LIFECYCLE-546, H-CLAIMS-LIFECYCLE-547 | Inactive traveller refused. |
+| HR-R-222 | H-CLAIMS-LIFECYCLE-248, H-CLAIMS-LIFECYCLE-249, H-CLAIMS-LIFECYCLE-250, H-CLAIMS-LIFECYCLE-253 | Second claim for one log refused. Source test: test make vehicle log and syncing of odometer value. |
+| HR-R-223 | H-CLAIMS-LIFECYCLE-199, H-CLAIMS-LIFECYCLE-641 | Trip without employee offers no claim. Source test: test expense claim against delivery trip. |
+| HR-R-230 | H-CLAIMS-LIFECYCLE-018, H-CLAIMS-LIFECYCLE-019, H-CLAIMS-LIFECYCLE-020, H-CLAIMS-LIFECYCLE-022, H-CLAIMS-LIFECYCLE-023 | Rejection with blank reason refused. Source test: test discarded request is closed. |
+| HR-R-231 | H-CLAIMS-LIFECYCLE-024, H-CLAIMS-LIFECYCLE-025, H-CLAIMS-LIFECYCLE-026, H-CLAIMS-LIFECYCLE-027 | Non-custodian return refused. Source test: test return needs the asset held. |
+| HR-R-232 | H-CLAIMS-LIFECYCLE-028, H-CLAIMS-LIFECYCLE-029 | Approval updates the employee with version history. Source test: test one open request per employee. |
+| HR-R-240 | H-CLAIMS-LIFECYCLE-001, H-CLAIMS-LIFECYCLE-002, H-CLAIMS-LIFECYCLE-003, H-CLAIMS-LIFECYCLE-004, H-CLAIMS-LIFECYCLE-005, H-CLAIMS-LIFECYCLE-006, H-CLAIMS-LIFECYCLE-007, H-CLAIMS-LIFECYCLE-060, H-CLAIMS-LIFECYCLE-064, H-CLAIMS-LIFECYCLE-616, H-CLAIMS-LIFECYCLE-617 | Start on a holiday moves to the next working day. Source test: test employee onboarding incomplete task. |
+| HR-R-241 | H-CLAIMS-LIFECYCLE-009, H-CLAIMS-LIFECYCLE-062, H-CLAIMS-LIFECYCLE-324 | One task of two done gives In Process. Source test: test employee separation. |
+| HR-R-242 | H-CLAIMS-LIFECYCLE-061, H-CLAIMS-LIFECYCLE-063, H-CLAIMS-LIFECYCLE-273, H-CLAIMS-LIFECYCLE-275, H-CLAIMS-LIFECYCLE-276 | Open mandatory task blocks creation. Source test: test employee onboarding incomplete task. |
+| HR-R-243 | H-CLAIMS-LIFECYCLE-137, H-CLAIMS-LIFECYCLE-138, H-CLAIMS-LIFECYCLE-139, H-CLAIMS-LIFECYCLE-140, H-CLAIMS-LIFECYCLE-141, H-CLAIMS-LIFECYCLE-142, H-CLAIMS-LIFECYCLE-143 | Second live interview refused. Source test: test relieving date validation. |
+| HR-R-244 | H-CLAIMS-LIFECYCLE-277, H-CLAIMS-LIFECYCLE-278, H-CLAIMS-LIFECYCLE-279 | Named leave approver gains the role. Source test: test hr can set approvers. |
+| HR-R-245 | H-CLAIMS-LIFECYCLE-282, H-CLAIMS-LIFECYCLE-010, H-CLAIMS-LIFECYCLE-011, H-CLAIMS-LIFECYCLE-012, H-CLAIMS-LIFECYCLE-013, H-CLAIMS-LIFECYCLE-014, H-CLAIMS-LIFECYCLE-015, H-CLAIMS-LIFECYCLE-016, H-CLAIMS-LIFECYCLE-017 | Born 29 February gives a defined retirement date. |
+| HR-R-250 | H-CLAIMS-LIFECYCLE-104, H-CLAIMS-LIFECYCLE-107, H-CLAIMS-LIFECYCLE-108, H-CLAIMS-LIFECYCLE-109, H-CLAIMS-LIFECYCLE-110, H-CLAIMS-LIFECYCLE-111, H-CLAIMS-LIFECYCLE-112, H-CLAIMS-LIFECYCLE-114, H-CLAIMS-LIFECYCLE-115 | Target cost reached within 0.01. Source test: test employee email is fetched for the letter. |
+| HR-R-251 | H-CLAIMS-LIFECYCLE-070, H-CLAIMS-LIFECYCLE-105, H-CLAIMS-LIFECYCLE-125, H-CLAIMS-LIFECYCLE-126, H-RECRUIT-PERF-262, H-RECRUIT-PERF-263, H-CLAIMS-LIFECYCLE-116, H-CLAIMS-LIFECYCLE-117, H-CLAIMS-LIFECYCLE-118, H-CLAIMS-LIFECYCLE-119, H-CLAIMS-LIFECYCLE-120, H-CLAIMS-LIFECYCLE-121, H-CLAIMS-LIFECYCLE-123, H-CLAIMS-LIFECYCLE-597, H-CLAIMS-LIFECYCLE-598 | Future promotion refused; second assignment refused. Source test: test current salary comes from assignment. |
+| HR-R-252 | H-CLAIMS-LIFECYCLE-122, H-CLAIMS-LIFECYCLE-123, H-CLAIMS-LIFECYCLE-124 | Cancel leaves other employees' history intact. Source test: test button opens unsaved assignment and cancel cancels it. |
+| HR-R-253 | H-CLAIMS-LIFECYCLE-133, H-CLAIMS-LIFECYCLE-134, H-CLAIMS-LIFECYCLE-135, H-CLAIMS-LIFECYCLE-136 | New-record transfer marks the old record Left. Source test: test submit before transfer date. |
+| HR-R-260 | H-CLAIMS-LIFECYCLE-221, H-CLAIMS-LIFECYCLE-222, H-CLAIMS-LIFECYCLE-223, H-CLAIMS-LIFECYCLE-224, H-CLAIMS-LIFECYCLE-225, H-CLAIMS-LIFECYCLE-226, H-CLAIMS-LIFECYCLE-227, H-CLAIMS-LIFECYCLE-236, H-CLAIMS-LIFECYCLE-237 | Advance with a return shows the remaining balance. Source test: test check bootstraped data asset movement and jv creation. |
+| HR-R-261 | H-CLAIMS-LIFECYCLE-228, H-CLAIMS-LIFECYCLE-229, H-CLAIMS-LIFECYCLE-230, H-CLAIMS-LIFECYCLE-231 | One Unsettled item blocks submission. Source test: test asset cost. |
+| HR-R-262 | H-CLAIMS-LIFECYCLE-232, H-CLAIMS-LIFECYCLE-233, H-CLAIMS-LIFECYCLE-234, H-CLAIMS-LIFECYCLE-235, H-CLAIMS-LIFECYCLE-245 | Payables 10,000 and receivables 3,000 credit bank 7,000. Source test: test journal entry. |
+| HR-R-263 | H-CLAIMS-LIFECYCLE-238, H-CLAIMS-LIFECYCLE-239 | Partial journal does not mark Paid. |
+| HR-R-264 | H-CLAIMS-LIFECYCLE-642 | Cancel with a submitted journal refused. |
+| HR-R-265 | H-CLAIMS-LIFECYCLE-241, H-CLAIMS-LIFECYCLE-242, H-CLAIMS-LIFECYCLE-243, H-CLAIMS-LIFECYCLE-244 | Cancel restores the loan balance. |
