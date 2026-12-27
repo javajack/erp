@@ -26,7 +26,7 @@ A bundle created as an amendment of another must have its cancelled and rejected
 #### INV-R-605 Attaching a draft bundle to its voucher line
 After the draft ownership check of INV-R-103, the system must ([E-STK-SERIAL-160](/kb/rules/e-stk-serial-2/#e-stk-serial-160)):
 1. Clear the cancelled marker and set voucher type, number and line where missing or different (for a packed row the parent line).
-2. When both a posting date and a posting time are supplied, set the posting instant.
+2. When both a posting date and a posting time are supplied, set the posting instant (the source treats a zero time-span value as not supplied and keeps the old instant).
 3. On a return of Delivery Note, Purchase Receipt, Sales Invoice or Purchase Invoice, record the original line reference on the header only; other return types get none.
 4. Write the changes to the header and all entries without changing entry modification times.
 
@@ -90,7 +90,7 @@ For an item tracked by both, entries with a serial but no batch must take the ba
 
 #### INV-R-621 Inputs and defaults of bundle creation
 Automatic bundle creation must take the caller's arguments, then overwrite the item's tracking flags, name, group, series, batch-creation flag and description from the item master (the item is required) ([E-STK-SERIAL-101](/kb/rules/e-stk-serial-1/#e-stk-serial-101)).
-- Posting instant: as given; else date plus time when both are present; else now ([E-STK-SERIAL-102](/kb/rules/e-stk-serial-1/#e-stk-serial-102)).
+- Posting instant: as given; else date plus time when both are present; else now. The source treats a zero time-span value as absent, so the current instant then replaces the posting date ([E-STK-SERIAL-102](/kb/rules/e-stk-serial-1/#e-stk-serial-102)).
 - Movement quantity: as given; else the quantity; else the total quantity (empty or zero counts as absent) ([E-STK-SERIAL-102](/kb/rules/e-stk-serial-1/#e-stk-serial-102)).
 - "Use direct serial and batch fields" is set to off only when the caller did not supply it; a supplied value is kept ([E-STK-SERIAL-102](/kb/rules/e-stk-serial-1/#e-stk-serial-102)).
 
@@ -276,7 +276,7 @@ After stock reversal, accounting cancellation and future replay are requested, c
 #### INV-R-666 Finding the original line
 A return must locate the original line through the voucher line's link: sales invoice item, delivery line, purchase invoice item, purchase receipt item or subcontracting receipt item; a sales miss retries through the packed row's parent line. A missing subcontracting link leads to supplied-item pricing ([E-STK-SERIAL-143](/kb/rules/e-stk-serial-2/#e-stk-serial-143)).
 - Without a voucher line reference the lookup returns nothing ([E-STK-SERIAL-143](/kb/rules/e-stk-serial-2/#e-stk-serial-143)).
-- On other voucher types a link still missing after the fallbacks does not stop the lookup: original bundles are then searched with an empty line filter ([E-STK-SERIAL-143](/kb/rules/e-stk-serial-2/#e-stk-serial-143)).
+- On other voucher types a link still missing after the fallbacks does not stop the lookup: original bundles are then searched with an empty line filter ([E-STK-SERIAL-143](/kb/rules/e-stk-serial-2/#e-stk-serial-143)). A point-of-sale invoice return is the exception: it has no mapped link, and the source filters the original voucher by the current line's own identifier, with no value when that line is missing; an empty bundle result still takes the unbundled price path ([E-STK-SERIAL-324](/kb/rules/e-stk-serial-3/#e-stk-serial-324)).
 
 #### INV-R-667 Original prices
 Original prices must come from submitted entries of live bundles of the original voucher for the item and original line, in bundle creation then entry order; on purchase receipt, purchase invoice and subcontracting receipt limited to the current warehouse when it is the original line's accepted or rejected warehouse; rows of the reversed packed bundle go last so they win. Only an empty result falls back to unbundled ledger rows (INV-R-669) ([E-STK-SERIAL-144](/kb/rules/e-stk-serial-2/#e-stk-serial-144)).
@@ -286,7 +286,7 @@ Original prices must come from submitted entries of live bundles of the original
 A later entry of the same serial replaces its rate. Batch entries are grouped by bundle and batch, only the last bundle per batch used; rate = sum(quantity x rate) / sum(quantity) with signed quantities and missing values zero, unrounded; a single entry or a zero sum takes the last rate ([E-STK-SERIAL-146](/kb/rules/e-stk-serial-2/#e-stk-serial-146), [E-STK-SERIAL-337](/kb/rules/e-stk-serial-3/#e-stk-serial-337)).
 
 #### INV-R-669 Legacy rows as price source
-For tracked items without a bundle history, the system must read live unbundled rows of the original voucher, line and item (warehouse limited as above); rate = incoming rate, or for negative movements absolute value change / quantity; typed serials give one record each keeping the batch ([E-STK-SERIAL-148](/kb/rules/e-stk-serial-2/#e-stk-serial-148)). The source sets no order, so a repeated identifier can take any rate (see Do not copy).
+For tracked items without a bundle history, the system must read live unbundled rows of the original voucher, line and item (warehouse limited as above); rate = incoming rate, or for negative movements absolute value change / quantity; typed serials give one record each keeping the batch, a row without serial text gives one batch record when it has a batch, and a row with neither gives nothing ([E-STK-SERIAL-148](/kb/rules/e-stk-serial-2/#e-stk-serial-148)). The source sets no order, so a repeated identifier can take any rate (see Do not copy).
 
 #### INV-R-670 Supplied material rates on a subcontracting return
 A supplied material row of a subcontracting receipt return must be priced from the submitted bundle entries of the original receipt's supplied rows for the same raw material (followed through returned supplied row, its receipt line and the original line), ordered by supplied row then entry; returned lines in the original rejected warehouse are excluded. There is no ledger fallback ([E-STK-SERIAL-145](/kb/rules/e-stk-serial-2/#e-stk-serial-145)). See INV-R-307.
@@ -355,7 +355,7 @@ On create, when the first entry has a serial but no batch and the item tracks ba
 On replace, require bundle write rights and refuse a submitted bundle; set the line reference and instant, clear and re-add entries with signed quantities, keep direction and item, create no default batch, and save without further permission checks ([E-STK-SERIAL-230](/kb/rules/e-stk-serial-2/#e-stk-serial-230)). Validation then puts every entry in the header warehouse ([E-STK-SERIAL-230](/kb/rules/e-stk-serial-2/#e-stk-serial-230)).
 
 #### INV-R-684 Selector defaults
-The selector must use the rejected link and warehouse for rejected stock, else the ordinary ones (the warehouse falling back to source for Outward and target otherwise); default demand is the absolute stock quantity, else transfer quantity, else quantity; rejected demand = absolute rejected quantity x conversion factor (or 1) at stock quantity precision; default order is the stock setting or FIFO ([E-STK-SERIAL-284](/kb/rules/e-stk-serial-3/#e-stk-serial-284)). Existing entries, or the original return's entries, are loaded as absolute quantities ([E-STK-SERIAL-299](/kb/rules/e-stk-serial-3/#e-stk-serial-299)). Without a bundle, typed serial text or batch on the line is loaded into the selector ([E-STK-SERIAL-285](/kb/rules/e-stk-serial-3/#e-stk-serial-285)); see Do not copy for the clearing of the line.
+The selector must use the rejected link and warehouse for rejected stock, else the ordinary ones (the warehouse falling back to source for Outward and target otherwise); default demand is the absolute stock quantity, else transfer quantity, else quantity; rejected demand = absolute rejected quantity x conversion factor (or 1) at stock quantity precision; default order is the stock setting or FIFO ([E-STK-SERIAL-284](/kb/rules/e-stk-serial-3/#e-stk-serial-284)). Existing entries, or the original return's entries, are loaded as absolute quantities ([E-STK-SERIAL-299](/kb/rules/e-stk-serial-3/#e-stk-serial-299)). Without a bundle, and when demand is positive, typed serial text or batch on the line is loaded into the selector ([E-STK-SERIAL-285](/kb/rules/e-stk-serial-3/#e-stk-serial-285)); see Do not copy for the clearing of the line.
 Picking is re-run when quantity, order or warehouse changes, with the posting instant, unless the loaded rows are still protected by unchanged inputs ([E-STK-SERIAL-291](/kb/rules/e-stk-serial-3/#e-stk-serial-291)). For batch rows, choices are searched at source, else target, else ordinary warehouse as of the posting instant; non-return purchase receipts and invoices and stock entries without source count as inward; expired batches are offered for reconciliation and for stock entry Material Receipt, Transfer and Issue; on an outward batch choice an empty quantity takes the available batch balance ([E-STK-SERIAL-292](/kb/rules/e-stk-serial-3/#e-stk-serial-292)).
 
 #### INV-R-685 Manual ranges and manual creation
@@ -370,7 +370,7 @@ A selection must have at least one tracked identifier and a warehouse, and rejec
 ### 4.111 Supporting calculations
 
 #### INV-R-688 Numeric conversion and precision
-This adds to INV-R-464. Integer conversion must try an integer first, then truncate a decimal conversion, giving zero (or a supplied default) on failure. A value is rounded only when a precision is given. A field's precision is its explicit precision, else for currency fields the currency precision then currency format, else the system float default, else 3 ([E-STK-SERIAL-309](/kb/rules/e-stk-serial-3/#e-stk-serial-309)).
+This adds to INV-R-464. Integer conversion must try an integer first, then truncate a decimal conversion, giving zero (or a supplied default) on failure. A value is rounded only when a precision is given. A field's precision is its explicit precision, else for currency fields the currency precision, then the currency format, and for other fields the system float default, else 3 ([E-STK-SERIAL-309](/kb/rules/e-stk-serial-3/#e-stk-serial-309)).
 
 #### INV-R-689 Batch deltas of a voucher
 The batch change of a voucher must be the sum of signed entry quantities per batch over all its non-draft bundles, cancelled ones included; no bundles or no batch entries give nothing ([E-STK-SERIAL-120](/kb/rules/e-stk-serial-1/#e-stk-serial-120)). This is an input to the batch total of INV-R-090.

@@ -35,7 +35,7 @@ Field correspondence tables must be preserved per section (I-GSTR1-257, I-GSTR1-
 | Documents | Nature codes 1 to 12; keyed by nature and first serial; unknown numeric code or missing first serial fails | Excluded ranges skipped; numbered from 1 per nature; drafts added to cancelled | I-GSTR1-081, I-GSTR1-082, I-GSTR1-083 |
 | HSN | Legacy data list and split b2b, b2c lists; document value = taxable + four taxes rounded to 2; same HSN, unit, rate overwrites | Separate counter per list; quantity and money rounded to 2; description trimmed to 30 characters; a hyphenated unit on an HSN starting 99 is written as NA | I-GSTR1-084, I-GSTR1-085, I-GSTR1-086 |
 
-Nature codes in order: outward invoices, inward from unregistered, revised invoice, debit note, credit note, receipt voucher, payment voucher, refund voucher, job-work challan, approval challan, liquid gas challan, other challan (I-GSTR1-081). A general mapper used for other government files copies truthy or zero defaults, skips missing or empty values (zero and False are kept), applies per-field formatters, rounds listed float fields to 2 and, for job work, accumulates totals without rounding; a numeric place string expands to "number-name" (an unknown number yields the literal text None as the name) (I-GSTR1-092, I-GSTR1-093, I-GSTR1-094, I-GSTR1-304).
+Nature codes in order: outward invoices, inward from unregistered, revised invoice, debit note, credit note, receipt voucher, payment voucher, refund voucher, job-work challan, approval challan, liquid gas challan, other challan (I-GSTR1-081). A general mapper used for other government files copies truthy or zero defaults, skips missing or empty values (zero and False are kept, except in fields marked discard-if-zero, which are skipped when false), applies per-field formatters, rounds listed float fields to 2 and, for job work, accumulates totals without rounding; a numeric place string expands to "number-name" (an unknown number yields the literal text None as the name) (I-GSTR1-092, I-GSTR1-093, I-GSTR1-094, I-GSTR1-304).
 
 ### GSTR-R-104 Errors reported by the portal
 
@@ -61,7 +61,7 @@ Comparison and filing through the portal need: general API switch, a secret, pro
 
 ### GSTR-R-108 Token renewal
 
-Every 10 minutes the system must renew Returns sessions expiring from now (inclusive) to now + 60 minutes (exclusive), only when the API is enabled and not sandbox and, unless keep-logged-in is on, between hour 8 (inclusive) and 20 (exclusive). Each registration is committed separately and failures logged (I-GSTR1-125). A renewal is not sent for a missing or expired token; an authorisation failure clears only the credential matching GSTIN, username and old token (I-GSTR1-254). The renewal writes the new token and expiry (I-GSTR1-308).
+Every 10 minutes the system must renew Returns sessions expiring from now (inclusive) to now + 60 minutes (exclusive), only when the API is enabled and not sandbox and, unless keep-logged-in is on, between hour 8 (inclusive) and 20 (exclusive). Each registration is committed separately and failures logged (I-GSTR1-125). A renewal is not sent for a missing or expired token; an authorisation failure clears only the credential matching GSTIN, username and old token (I-GSTR1-254). The renewal writes the new token, expiry and session key (I-GSTR1-308).
 
 ### GSTR-R-109 Choose and request sections
 
@@ -97,7 +97,7 @@ A log is identified by return type, period and GSTIN; existing logs are returned
 
 ### GSTR-R-114 Stored snapshots
 
-Snapshots are private compressed JSON files (I-GSTR1-102). A missing file record reads as empty; a missing physical file clears the pointer; an update to a pointer with no file record fails (I-GSTR1-100, I-GSTR1-285). Writing a detail snapshot stamps its creation time and removes its summary, optionally reconciliation too (I-GSTR1-101). Deleting cascades: detail removes summary; filed also removes unfiled (I-GSTR1-103). Raw portal reads and writes are serialised by a lock on type, period and GSTIN, merging top-level keys only when overwrite is off (the queued-download saver) and otherwise replacing the stored payload, and invalidating the section summary (I-GSTR1-104). The files required are always books; with the portal also reconciliation, and filed (status Filed) or unfiled (when comparison is on); the cache is complete only when latest and all present (I-GSTR1-106). Summaries are reused only on a latest log, else rebuilt; a newly built reconciliation summary gets the negative amendment row when one is available (I-GSTR1-149, I-GSTR1-150).
+Snapshots are private compressed JSON files (I-GSTR1-102). A missing file record reads as empty; a missing physical file clears the pointer; an update to a pointer with no file record fails (I-GSTR1-100, I-GSTR1-285). Writing a detail snapshot stamps its creation time and removes its summary, optionally reconciliation too (I-GSTR1-101). Deleting cascades: detail removes summary; filed also removes unfiled (I-GSTR1-103). Raw portal reads and writes are serialised by a lock on type, period and GSTIN, merging top-level keys only when overwrite is off (the queued-download saver) and otherwise replacing the stored payload, and invalidating the section summary (I-GSTR1-104). The files required are always books; with the portal also reconciliation, and filed (status Filed) or unfiled (when comparison is on), each with its summary; the cache is complete only when latest and all present (I-GSTR1-106). Summaries are reused only on a latest log, else rebuilt; a newly built reconciliation summary gets the negative amendment row when one is available (I-GSTR1-149, I-GSTR1-150).
 
 ### GSTR-R-115 Generation request
 
@@ -111,7 +111,7 @@ Completion marks Generated and latest and publishes an event (I-GSTR1-179).
 ### GSTR-R-116 Worker logic
 
 - Without the portal, or for a non-filed period with comparison off, build books only with status Not Filed (I-GSTR1-142).
-- A missing filing preference is resolved from the yearly portal preference (Q means Quarterly, anything else Monthly) (I-GSTR1-143) and propagated to every month of the April to March year for GSTR-1 and GSTR-3B logs, creating missing logs; changed logs lose latest; other unset logs are backfilled (I-GSTR1-144).
+- A missing filing preference is resolved from the yearly portal preference (Q means Quarterly, any other matched code Monthly, no matching quarter leaves it empty) (I-GSTR1-143) and propagated to every month of the April to March year for GSTR-1 and GSTR-3B logs, creating missing logs; changed logs lose latest; other unset logs are backfilled (I-GSTR1-144).
 - Portal retrieval: reuse stored filed or unfiled snapshot, else download. A validation error commits Failed and falls back to books; the callback then marks the log Generated and latest (I-GSTR1-145).
 - Books are reused only if latest and non-empty, else rebuilt with the date window from the log's preference and the reconciliation reset (I-GSTR1-146).
 - With immediate portal data, compare, add aggregated groups to non-filed books, summarise and call back; queued work exits before the comparison (I-GSTR1-147).
@@ -130,7 +130,7 @@ On submit and before cancel of sales invoices, and before an update of a submitt
 
 ### GSTR-R-118 Comparison inputs and keys
 
-Reuse a latest stored comparison; else walk subtypes present on either side; drop "missing in books" placeholders and old upload statuses; default shipping metadata on export portal rows (I-GSTR1-135). Other consumer, nil and advance sections are collapsed per key: sum numeric fields taken from the first row, except rate and face value; a field null on the first row can escape (I-GSTR1-134). The comparable row copies the portal row if present, else the books row, keeps rate and face value and zeroes other numbers (I-GSTR1-136).
+Reuse a latest stored comparison; else walk subtypes present on either side; drop "missing in books" placeholders and old upload statuses; default shipping metadata on export portal rows (I-GSTR1-135). Other consumer, nil and advance sections are collapsed per key: sum numeric fields taken from the first row, except rate and face value; a field null on the first row can escape (I-GSTR1-134). The comparable row copies the portal row if present, else the books row, keeps rate and face value and zeroes other numbers; for these grouped rows the portal side uses only its first row, and the comparable row clears transaction type, number, date, buyer and reverse charge (I-GSTR1-136).
 
 ### GSTR-R-119 Differences and statuses
 
@@ -185,11 +185,11 @@ Map portal fields to counts, values, taxes and actual values, treatment totals a
 
 ### GSTR-R-129 Rounding journal
 
-After a successful filing the system may offer it, then the reverse-charge journal once the first closes (I-GSTR1-225). Needs journal create right, output accounts and a round-off account (I-GSTR1-185). Lines: skip taxable value and zero amounts; IGST, CGST, SGST to their accounts, cess to the first of ad valorem and non ad valorem; debit positive residual, credit negative; balance the net on round-off (I-GSTR1-226).
+After a successful filing or mark-as-filed the system may offer it, then the reverse-charge journal once the first closes (I-GSTR1-225, I-GSTR1-233, I-GSTR1-239). Needs journal create right, output accounts and a round-off account (I-GSTR1-185). Lines: skip taxable value and zero amounts; IGST, CGST, SGST to their accounts, cess to the first of ad valorem and non ad valorem; debit positive residual, credit negative; balance the net on round-off (I-GSTR1-226).
 
 ### GSTR-R-130 Reverse-charge journal
 
-The source sums the tax-row amounts of submitted reverse-charge sales in the window by account where the tax type is set, ignoring company, GSTIN and account list, and proposes positive sums as debit, negative as credit; no balancing line. Nothing is proposed without the journal create right or with an empty list of sales reverse-charge accounts (I-GSTR1-184). The new system must scope by company and registration; see Do not copy.
+The source sums the tax-row amounts of submitted reverse-charge sales in the window (the month, or the whole quarter for a quarterly filer in the closing month) by account where the tax type is set, ignoring company, GSTIN and account list, and proposes positive sums as debit, negative as credit; no balancing line. Nothing is proposed without the journal create right or with an empty list of sales reverse-charge accounts (I-GSTR1-184). The new system must scope by company and registration; see Do not copy.
 
 ### GSTR-R-131 Saving and posting
 
@@ -210,7 +210,7 @@ Credit minus debit of the configured Output accounts for company, GSTIN and the 
 
 ### GSTR-R-133 Common rules
 
-Every download reads only stored files; nothing is generated, and missing data fails (I-GSTR1-293). The books workbook and the JSON download need registration access and GSTR-1 export permission (I-GSTR1-200, I-GSTR1-207); the rules state no such check for the government spreadsheet and the reconciliation workbook, so a decision is needed to apply it there too. File name: GSTR-1, kind (Gov, Books, Reconcile), GSTIN, period, plus the single section or "multi-section" for government files (I-GSTR1-190). Section names are not validated; unknown ones contribute nothing (I-GSTR1-294). The user's section choice is one stored value (I-GSTR1-191, I-GSTR1-295, I-GSTR1-230); an empty selection is refused in the browser (I-GSTR1-231, I-GSTR1-232).
+Every download reads only stored files; nothing is generated, and missing data fails (I-GSTR1-293). All four downloads (government spreadsheet, books workbook, reconciliation workbook and JSON) need registration access and GSTR-1 export permission (I-GSTR1-192, I-GSTR1-200, I-GSTR1-202, I-GSTR1-207). File name: GSTR-1, kind (Gov, Books, Reconcile), GSTIN, period, plus the single section or "multi-section" for government files (I-GSTR1-190). Section names are not validated; unknown ones contribute nothing (I-GSTR1-294). The user's section choice is one stored value (I-GSTR1-191, I-GSTR1-295, I-GSTR1-230); an empty selection is refused in the browser (I-GSTR1-231, I-GSTR1-232).
 
 ### GSTR-R-134 Government spreadsheet and JSON
 
@@ -236,7 +236,7 @@ Company, company GSTIN, year and month are required; the GSTIN list excludes ISD
 
 ### GSTR-R-138 Tabs and actions
 
-Tabs: books, unfiled, filed or draft, reconcile, errors; a tab without data is hidden (the errors tab whenever there are no errors), and in Ready to File the books, unfiled and reconcile tabs are hidden and the filing tab is activated (I-GSTR1-218). Primary action: Generate by default; Upload when Not Filed (proceed instead for nil); proceed when Uploaded; file when Ready to File; in other states a changed nil flag selects Reset; with existing data, no primary action is set up for a Filed return or when API access is disabled (I-GSTR1-219, I-GSTR1-229). The nil choice shows only with no records and a non-Filed status; the source never offers it to quarterly filers (I-GSTR1-220). Staleness events warn the matching open form; missing-credentials and generation-failure events are not filtered by the form's selection (I-GSTR1-216, I-GSTR1-217, I-GSTR1-284). Summary tree and detail views, columns and filters (I-GSTR1-221, I-GSTR1-222, I-GSTR1-228, I-GSTR1-234, I-GSTR1-272, I-GSTR1-273, I-GSTR1-274, I-GSTR1-275, I-GSTR1-276, I-GSTR1-277, I-GSTR1-278, I-GSTR1-279).
+Tabs: books, unfiled, filed or draft, reconcile, errors; a tab without data is hidden (the errors tab whenever there are no errors), and in Ready to File the books, unfiled and reconcile tabs are hidden and the filing tab is activated (I-GSTR1-218). Primary action: Generate by default; Upload when Not Filed (proceed instead for nil); proceed when Uploaded; file when Ready to File; once data is loaded, a changed nil flag selects Reset in every state except Not Filed, overriding Generate, proceed and file; with existing data, no primary action is set up for a Filed return or when API access is disabled (I-GSTR1-219, I-GSTR1-229). The nil choice shows only with no records and a non-Filed status; the source never offers it to quarterly filers (I-GSTR1-220). Staleness events warn the matching open form; missing-credentials and generation-failure events are not filtered by the form's selection (I-GSTR1-216, I-GSTR1-217, I-GSTR1-284). Summary tree and detail views, columns and filters (I-GSTR1-221, I-GSTR1-222, I-GSTR1-228, I-GSTR1-234, I-GSTR1-272, I-GSTR1-273, I-GSTR1-274, I-GSTR1-275, I-GSTR1-276, I-GSTR1-277, I-GSTR1-278, I-GSTR1-279).
 
 ### GSTR-R-139 Confirmations
 

@@ -1,0 +1,138 @@
+{"id":"INV-R-849","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-850","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-851","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-852","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-853","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-854","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-855","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-856","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-857","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-858","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-859","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-860","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-861","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-862","file":"inventory-core-14.md","verdict":"minor","detail":"Tie-break by record name is descending (E-STK-ITEM-473).","fixed":true}
+{"id":"INV-R-863","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-864","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-865","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-866","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-867","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-868","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-869","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-870","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-871","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-872","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-873","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-874","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-875","file":"inventory-core-14.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-001","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-002","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-003","file":"inventory-core-2.md","verdict":"minor","detail":"Old subcontracting flow tests the item sub-contracted flag, not stock/non-stock, and the test applies only to subcontracted context (E-STK-ITEM-207).","fixed":true}
+{"id":"INV-R-004","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-005","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-006","file":"inventory-core-2.md","verdict":"minor","detail":"Serial series clearing applies to any item with serial tracking off, not only non-stock ones (E-STK-ITEM-050); sample quantity is zeroed whenever retention is off (E-STK-ITEM-043).","fixed":true}
+{"id":"INV-R-007","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-008","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-009","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-010","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-011","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-012","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-013","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-014","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-015","file":"inventory-core-2.md","verdict":"minor","detail":"Omitted that a stock unit change on an existing item clears conversion rows (E-STK-ITEM-045).","fixed":true}
+{"id":"INV-R-016","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-017","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-018","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-019","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-020","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-021","file":"inventory-core-2.md","verdict":"minor","detail":"Omitted the rounding step for the increment remainder (E-STK-ITEM-460).","fixed":true}
+{"id":"INV-R-022","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-023","file":"inventory-core-2.md","verdict":"minor","detail":"Exclusions omitted website publication field and Manufacturer-basis manufacturer fields (E-STK-ITEM-457).","fixed":true}
+{"id":"INV-R-024","file":"inventory-core-2.md","verdict":"minor","detail":"Omitted that renaming a variant also overwrites a customised item name (E-STK-ITEM-463).","fixed":true}
+{"id":"INV-R-025","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-026","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-027","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-028","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-029","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-030","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-031","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-032","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-033","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-034","file":"inventory-core-2.md","verdict":"wrong","detail":"Direction filter omitted the inversion for non-submitted statuses (cancellation: Inward on negative, Outward on positive), so reversals would lose dimension values; also omitted fallback to the source field (E-STK-ITEM-026, E-CTL-STOCK-414, E-STK-ITEM-470).","fixed":true}
+{"id":"INV-R-035","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-036","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-037","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-038","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-039","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-040","file":"inventory-core-2.md","verdict":"minor","detail":"Locked rows also copy the source list rate, or source rate when list rate is zero (E-STK-ITEM-214).","fixed":true}
+{"id":"INV-R-041","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-042","file":"inventory-core-2.md","verdict":"minor","detail":"Material Request other than Purchase uses stock unit; a unit already on the line is kept (E-STK-ITEM-227).","fixed":true}
+{"id":"INV-R-043","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-044","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-045","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-046","file":"inventory-core-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-047","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-048","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-049","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-050","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-051","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-052","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-053","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-054","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-055","file":"inventory-core-3.md","verdict":"minor","detail":"Availability is rounded at float precision, not quantity precision (E-STK-LEDGER-288).","fixed":true}
+{"id":"INV-R-056","file":"inventory-core-3.md","verdict":"minor","detail":"Reserved-stock check under the item switch applies only to issues (reconciliations only without permission) (E-STK-LEDGER-353).","fixed":true}
+{"id":"INV-R-057","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-058","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-059","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-060","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-061","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-062","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-063","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-064","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-065","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-066","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-067","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-068","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-069","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-070","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-071","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-072","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-073","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-074","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-075","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-076","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-077","file":"inventory-core-3.md","verdict":"minor","detail":"Omitted that balance equality is never applied to inline serials or individually valued tracked items (E-STK-LEDGER-274).","fixed":true}
+{"id":"INV-R-078","file":"inventory-core-3.md","verdict":"minor","detail":"Declared the correction method open yet stated delete-and-rewrite as behaviour; now marked as source behaviour not to be copied without the decision (E-STK-LEDGER-402).","fixed":true}
+{"id":"INV-R-079","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-080","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-081","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-082","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-083","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-084","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-085","file":"inventory-core-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-086","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-087","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-088","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-089","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-090","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-091","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-092","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-093","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-094","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-095","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-096","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-097","file":"inventory-core-4.md","verdict":"wrong","detail":"Read as leaving warehouse and customer unchanged on issues; the source clears warehouse when quantity is not positive and clears customer otherwise (E-STK-SERIAL-078, confirmed in serial_batch_bundle.py).","fixed":true}
+{"id":"INV-R-098","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-099","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-100","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-101","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-102","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-103","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-104","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-105","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-106","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-107","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-108","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-109","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-110","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"INV-R-111","file":"inventory-core-4.md","verdict":"faithful","detail":"","fixed":false}

@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,757**. Audit after the line-by-line re-read (33 core packages, a fresh random sample of 30 rules each): **895 of 990** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **19 of 974** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,752**. Audit after the line-by-line re-read (33 core packages, a fresh random sample of 30 rules each): **895 of 990** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **19 of 974** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -35,8 +35,8 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-STK-RCPT-DLV](/kb/inventory/e-stk-rcpt-dlv/) | Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection | 9010 | 1053 | pass | done | not run | not run | not run | not run |
 | [E-STK-ITEM](/kb/inventory/e-stk-item/) | Items, item details lookup, prices, warehouses and stock settings | 8985 | 521 | pass | done | not run | not run | not run | not run |
 | [E-STK-PLAN](/kb/inventory/e-stk-plan/) | Pick lists, reservation, reconciliation, material requests and putaway | 9423 | 459 | pass | done | not run | not run | not run | not run |
-| [E-STK-RPT-1](/kb/inventory/e-stk-rpt-1/) | Stock reports (part 1) | 6849 | 246 | pass | single pass | not run | not run | not run | not run |
-| [E-STK-RPT-2](/kb/inventory/e-stk-rpt-2/) | Stock reports (part 2) | 7455 | 312 | pass | single pass | not run | not run | not run | not run |
+| [E-STK-RPT-1](/kb/inventory/e-stk-rpt-1/) | Stock reports (part 1) | 6849 | 250 | pass | done | not run | not run | not run | not run |
+| [E-STK-RPT-2](/kb/inventory/e-stk-rpt-2/) | Stock reports (part 2) | 7455 | 303 | pass | done | not run | not run | not run | not run |
 | [E-STK-REST](/kb/inventory/e-stk-rest/) | Remaining stock documents, pages and helpers | 2266 | 158 | pass | done | not run | not run | 23 of 30, 34 rules then corrected | 0 of 37 (after re-read) |
 | [E-MFG-WO](/kb/manufacturing/e-mfg-wo/) | Work orders and job cards | 8315 | 470 | pass | done | not run | not run | 23 of 30, 8 rules then corrected | 0 of 30 (after re-read) |
 | [E-MFG-BOM-PLAN](/kb/manufacturing/e-mfg-bom-plan/) | Bills of material, production planning and scheduling | 10338 | 647 | pass | done | not run | not run | 27 of 30, 5 rules then corrected | 0 of 50 (after re-read) |

@@ -335,7 +335,7 @@ For offers and promotions the system must find the base that gives a target year
 
 1. A target at or below 0 gives base 0 and cost 0. scale = target ÷ periods per year ([H-PAY-SLIP-119](/kb/rules/h-pay-slip-1/#h-pay-slip-119), [H-PAY-SLIP-123](/kb/rules/h-pay-slip-2/#h-pay-slip-123)).
 2. Evaluate at half scale and at scale (base rounded to 2 places). If cost rises, try the linear estimate: base = round(low + (target − low cost) ÷ slope, 2), rejecting a negative candidate or non-positive slope, and accept it only within the tolerance 0.01 ([H-PAY-SLIP-119](/kb/rules/h-pay-slip-1/#h-pay-slip-119), [H-PAY-SLIP-121](/kb/rules/h-pay-slip-1/#h-pay-slip-121)).
-3. Otherwise bisect: double the upper bound up to 20 times until cost reaches the target (if never, return the last bound), then halve up to 60 times until the base interval is at most 0.01, returning the upper bound rounded to 2 places ([H-PAY-SLIP-122](/kb/rules/h-pay-slip-2/#h-pay-slip-122), [H-PAY-SLIP-399](/kb/rules/h-pay-slip-4/#h-pay-slip-399)).
+3. Otherwise bisect, starting with lower bound 0 and upper bound = scale (1 when scale is 0): double the upper bound up to 20 times until cost reaches the target (if never, return the last bound), then halve up to 60 times until the base interval is at most 0.01, returning the upper bound rounded to 2 places ([H-PAY-SLIP-122](/kb/rules/h-pay-slip-2/#h-pay-slip-122), [H-PAY-SLIP-399](/kb/rules/h-pay-slip-4/#h-pay-slip-399)).
 4. When cost did not rise between the probes, bisect first; if the result differs from the full-scale cost by at most 0.01 return the half-scale base, else try interpolation and, if that fails, return the bisected base ([H-PAY-SLIP-120](/kb/rules/h-pay-slip-1/#h-pay-slip-120)).
 
 The returned cost can differ from the target; the caller must show the achieved figure ([H-PAY-SLIP-399](/kb/rules/h-pay-slip-4/#h-pay-slip-399)).
@@ -359,7 +359,7 @@ The system must assign a structure to many employees: list Active employees the 
 
 ### PAY-R-030 Additional pay record
 
-The system must record one-off or recurring extra earnings and deductions for an employee: component, amount, currency, company, whether it overwrites the structure amount (default yes), whether to deduct full tax in that period (default no), a pay date for one-off or a from and to date for recurring, an optional source reference, and a disabled flag, shown for recurring records and usable after submission. It is submittable ([H-PAY-SLIP-003](/kb/rules/h-pay-slip-1/#h-pay-slip-003), [H-PAY-SLIP-004](/kb/rules/h-pay-slip-1/#h-pay-slip-004), [H-PAY-SLIP-005](/kb/rules/h-pay-slip-1/#h-pay-slip-005)). HR User and HR Manager create and submit; only System Manager cancels ([H-PAY-SLIP-002](/kb/rules/h-pay-slip-1/#h-pay-slip-002)).
+The system must record one-off or recurring extra earnings and deductions for an employee: component, amount, currency, company, whether it overwrites the structure amount (default yes), whether to deduct full tax in that period (default no), a pay date for one-off or a from and to date for recurring, an optional source reference, and a disabled flag, shown for recurring records and usable after submission. It is submittable ([H-PAY-SLIP-003](/kb/rules/h-pay-slip-1/#h-pay-slip-003), [H-PAY-SLIP-004](/kb/rules/h-pay-slip-1/#h-pay-slip-004), [H-PAY-SLIP-005](/kb/rules/h-pay-slip-1/#h-pay-slip-005)). System Manager, HR User and HR Manager create and submit; only System Manager cancels ([H-PAY-SLIP-002](/kb/rules/h-pay-slip-1/#h-pay-slip-002)).
 
 The dates of the other mode are cleared before validation ([H-PAY-SLIP-064](/kb/rules/h-pay-slip-1/#h-pay-slip-064)).
 
@@ -375,7 +375,7 @@ Checks run on draft save and on submission, stopping at the first failure ([H-PA
 | (effect) | If the component is not a row of that structure, the overwrite flag is switched off with a notice | [H-PAY-SLIP-067](/kb/rules/h-pay-slip-1/#h-pay-slip-067) |
 | 4. Recurring overlap | No other submitted, enabled recurring item for the employee and component with an overlapping or touching range; also checked when a submitted item is re-enabled | [H-PAY-SLIP-068](/kb/rules/h-pay-slip-1/#h-pay-slip-068) |
 | 5. Referral | Referral eligible for bonus, component not a deduction, referral Accepted | [H-PAY-SLIP-071](/kb/rules/h-pay-slip-1/#h-pay-slip-071) |
-| 6. Competing overwrite | No other enabled submitted overwrite for the employee and component covering this pay date | [H-PAY-SLIP-072](/kb/rules/h-pay-slip-1/#h-pay-slip-072) |
+| 6. Competing overwrite | Only when this record overwrites: no other enabled submitted overwrite for the employee and component covering this pay date | [H-PAY-SLIP-072](/kb/rules/h-pay-slip-1/#h-pay-slip-072) |
 | 7. Variable tax | A variable tax component must overwrite (and warns); since a component outside the structure cannot overwrite, it cannot be recorded | [H-PAY-SLIP-073](/kb/rules/h-pay-slip-1/#h-pay-slip-073) |
 | 8. Accrual component | Warn that the payment is a benefit payout | [H-PAY-SLIP-074](/kb/rules/h-pay-slip-1/#h-pay-slip-074) |
 | 9. Amount | Not negative; zero allowed | [H-PAY-SLIP-065](/kb/rules/h-pay-slip-1/#h-pay-slip-065) |

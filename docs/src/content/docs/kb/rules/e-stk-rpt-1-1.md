@@ -1,5 +1,5 @@
 ---
-title: "E-STK-RPT-1: rules 001 to 120"
+title: "E-STK-RPT-1: rules 001 to 121"
 description: "Rule catalogue for Stock reports (part 1), part 1 of 3."
 sidebar:
   hidden: true
@@ -32,13 +32,13 @@ The Available Batch Report filter form offers Company (`company`, defaulting to 
 
 `report` · trigger `client` · applies to Available Serial No · confidence high
 
-The Available Serial No filter form requires Company (`company`, default the user's default company), From Date (`from_date`, default one month before today) and To Date (`to_date`, default today). It also offers Warehouse (`warehouse`), limited to warehouses of the selected company; Item (`item_code`), whose picker uses the standard item search restricted to items with `has_serial_no` set to 1; free-text Voucher number (`voucher_no`); and Valuation Field Type (`valuation_field_type`), a choice of Currency or Float that defaults to Currency.
+The Available Serial No filter form requires Company (`company`, default the user's default company), From Date (`from_date`, default one month before today) and To Date (`to_date`, default today). It also offers Warehouse (`warehouse`), limited to warehouses of the selected company; Item (`item_code`), whose picker uses the standard item search restricted to items with `has_serial_no` set to 1; free-text Voucher number (`voucher_no`); and Valuation Field Type (`valuation_field_type`), a choice of Currency or Float that defaults to Currency. The standard item search returns only items that are not disabled, are not templates (`has_variants` 0) and have no end of life date (`end_of_life`) or one later than today; it matches the typed text against the item search fields and barcodes, and also against the description when the estimated number of items is below 50000.
 
 **Porting notes**
 
 - These constraints are applied by the browser filter form only; the server report must be reviewed separately for what it enforces.
 
-**Evidence** [available_serial_no.js L5–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.js#L5-L67) `<module>`
+**Evidence** [available_serial_no.js L5–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.js#L5-L67) `<module>`; [queries.py L241–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L241-L358) `item_query`
 
 ---
 
@@ -60,7 +60,7 @@ On screen, the Available Serial No report colours the outgoing quantity (`out_qt
 
 `report` · trigger `client` · applies to Available Serial No, Inventory Dimension · confidence high
 
-When the Available Serial No script loads, it asks the server for all configured inventory dimensions and adds one multi-select filter per dimension at position 10 of the filter list, searching the records of that dimension's reference document type. If a filter with the same field name already exists, no new filter is added; the existing one is turned into such a multi-select instead. Nothing changes when no dimension exists. The server returns the dimensions in creation order, with the target field name as the filter's field name.
+When the Available Serial No script loads, it asks the server for all configured inventory dimensions and adds one multi-select filter per dimension at list index 10 of the report filters, labelled with and searching the records of that dimension's reference document type. If a filter with the same field name already exists, no new filter is added; the existing one is turned into such a multi-select instead. Nothing changes when no dimension exists. The server returns the dimensions in creation order, with the target field name as the filter's field name.
 
 **Edge cases**
 
@@ -76,7 +76,7 @@ When the Available Serial No script loads, it asks the server for all configured
 
 `defaulting` · trigger `client` · applies to Available Serial No, Item Shortage Report, Item Variant Details, Serial and Batch Summary, Serial No and Batch Traceability · confidence high
 
-Multi-select filters that use the shared link search helper return at most the number of results set in the system default `link_field_results_limit`. When that default is missing or not a positive integer value, the limit is 10.
+Multi-select filters that use the shared link search helper `get_link_options` ask for at most the number of results set in the system default `link_field_results_limit`. The value is converted to an integer, and when the default is missing or converts to zero the limit is 10.
 
 **Settings**
 
@@ -97,6 +97,7 @@ Report filters that default to a fiscal year call the shared helper `get_fiscal_
 **Edge cases**
 
 - If no cached fiscal year covers today, a mandatory date filter that relies on this default starts blank and the user must fill it.
+- While site setup is incomplete the helper returns no value at all, so a filter definition that reads an element of the result has nothing to read it from.
 
 **Evidence** [utils.js L546–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L546-L586) `<module>`; [batch_item_expiry_status.js L7–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.js#L7-L13) `<module>`
 
@@ -220,13 +221,13 @@ The Delivery Note Trends report reuses the shared sales trend filters. Company (
 
 `report` · trigger `client` · applies to Purchase Receipt Trends · confidence high
 
-The Purchase Receipt Trends report reuses the shared purchase trend filters. Company (`company`, user's default company) is mandatory. Period (`period`) is Monthly, Quarterly, Half-Yearly or Yearly, default Monthly. Fiscal Year (`fiscal_year`) defaults to the fiscal year containing today. Based On (`based_on`) is Item, Item Group, Supplier, Supplier Group or Project, default Item. Group By (`group_by`) is blank, Item or Supplier, default blank, and Item (`item_code`) is a multi-select.
+The Purchase Receipt Trends report reuses the shared purchase trend filters. Company (`company`, user's default company) is mandatory. Period (`period`) is Monthly, Quarterly, Half-Yearly or Yearly, default Monthly. Fiscal Year (`fiscal_year`) defaults to the fiscal year containing today. Based On (`based_on`) is Item, Item Group, Supplier, Supplier Group or Project, default Item. Group By (`group_by`) is blank, Item or Supplier, default blank, and Item (`item_code`) is a multi-select. The Top Suppliers dashboard chart runs this report Monthly, Based On Supplier, by posting date, for the user's default company.
 
 **Edge cases**
 
 - On a dashboard, the Based On choice is read-only (`dashboard_config`).
 
-**Evidence** [purchase_receipt_trends.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/purchase_receipt_trends/purchase_receipt_trends.js#L4-L4) `<module>`; [purchase_trends_filters.js L4–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/purchase_trends_filters.js#L4-L66) `<module>`
+**Evidence** [purchase_receipt_trends.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/purchase_receipt_trends/purchase_receipt_trends.js#L4-L4) `<module>`; [purchase_trends_filters.js L4–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/purchase_trends_filters.js#L4-L66) `<module>`; [purchase_trends_filters.js L4–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/purchase_trends_filters.js#L4-L66) `<module>`; [top_suppliers.json L1–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/dashboard_chart/top_suppliers/top_suppliers.json#L1-L25) `<module>`; [purchase_receipt_trends.py L10–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/purchase_receipt_trends/purchase_receipt_trends.py#L10-L19) `execute`
 
 ---
 
@@ -402,7 +403,7 @@ The Landed Cost Report form requires Company (`company`, user's default company)
 
 - These constraints are applied by the browser filter form only; the server report must be reviewed separately for what it enforces.
 
-**Evidence** [landed_cost_report.js L5–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/landed_cost_report/landed_cost_report.js#L5-L59) `<module>`
+**Evidence** [landed_cost_report.js L5–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/landed_cost_report/landed_cost_report.js#L5-L59) `<module>`; [landed_cost_report.js L4–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/landed_cost_report/landed_cost_report.js#L4-L59) `<module>`
 
 ---
 
@@ -428,13 +429,13 @@ The Negative Batch Report form offers Company (`company`, system default company
 
 `report` · trigger `client` · applies to Product Bundle Balance · confidence high
 
-The Product Bundle Balance form requires Company (`company`, user's default company) and Date (`date`, default today). Item (`item_code`), Item Group (`item_group`), Brand (`brand`) and Warehouse (`warehouse`) are optional. The Item picker uses the standard item search limited to non-stock items (`is_stock_item` 0).
+The Product Bundle Balance form requires Company (`company`, user's default company) and Date (`date`, default today). Item (`item_code`), Item Group (`item_group`), Brand (`brand`) and Warehouse (`warehouse`) are optional. The Item picker uses the standard item search limited to non-stock items (`is_stock_item` 0). The standard item search returns only items that are not disabled, are not templates (`has_variants` 0) and have no end of life date (`end_of_life`) or one later than today; it matches the typed text against the item search fields and barcodes, and also against the description when the estimated number of items is below 50000.
 
 **Porting notes**
 
 - These constraints are applied by the browser filter form only; the server report must be reviewed separately for what it enforces.
 
-**Evidence** [product_bundle_balance.js L5–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/product_bundle_balance/product_bundle_balance.js#L5-L55) `<module>`
+**Evidence** [product_bundle_balance.js L5–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/product_bundle_balance/product_bundle_balance.js#L5-L55) `<module>`; [queries.py L241–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L241-L358) `item_query`
 
 ---
 
@@ -456,13 +457,13 @@ The Product Bundle Balance report opens with its tree collapsed to the first lev
 
 `report` · trigger `client` · applies to Reserved Stock, Stock Reservation Entry · confidence high
 
-The Reserved Stock form requires Company (`company`, user's default company), From Date (`from_date`, one month before today) and To Date (`to_date`, today). Optional filters are Item (`item_code`, stock items only), Warehouse (`warehouse`, non-group warehouses of the company), Stock Reservation Entry (submitted entries of the company) and Project (`project`, projects of the company). Reservation Based On (`reservation_based_on`) is blank, Qty, or Serial and Batch. Status (`status`) is blank, Partially Reserved, Reserved, Partially Delivered or Delivered.
+The Reserved Stock form requires Company (`company`, user's default company), From Date (`from_date`, one month before today) and To Date (`to_date`, today). Optional filters are Item (`item_code`, stock items only), Warehouse (`warehouse`, non-group warehouses of the company), Stock Reservation Entry (submitted entries of the company) and Project (`project`, projects of the company). Reservation Based On (`reservation_based_on`) is blank, Qty, or Serial and Batch. Status (`status`) is blank, Partially Reserved, Reserved, Partially Delivered or Delivered. The voucher filters are described in rule [E-STK-RPT-1-031](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-031): Voucher Type offers Sales Order, Work Order and Production Plan and is prefilled with Sales Order, and the source voucher type offers Pick List and Purchase Receipt.
 
 **Porting notes**
 
 - These constraints are applied by the browser filter form only; the server report must be reviewed separately for what it enforces.
 
-**Evidence** [reserved_stock.js L5–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.js#L5-L62) `<module>`; [reserved_stock.js L116–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.js#L116-L138) `<module>`
+**Evidence** [reserved_stock.js L5–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.js#L5-L62) `<module>`; [reserved_stock.js L116–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.js#L116-L138) `<module>`; [reserved_stock.js L4–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.js#L4-L138) `<module>`; [reserved_stock.js L63–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.js#L63-L115) `<module>`
 
 ---
 
@@ -512,9 +513,9 @@ The Serial and Batch Summary form has no mandatory filter. Company (`company`) d
 
 `report` · trigger `client` · applies to Serial No and Batch Traceability, Serial and Batch Bundle · confidence high
 
-The traceability form offers Item Code (`item_code`), searched through the Serial and Batch Bundle item query; a multi-select of batches (`batches`) limited to enabled batches (`disabled` 0); a multi-select of serial numbers (`serial_nos`); and a direction (`traceability_direction`) of Backward, Forward or Both, defaulting to Backward. When an item is chosen, both multi-selects suggest only that item's batches or serial numbers. No filter is mandatory in the form.
+The traceability form offers Item Code (`item_code`), searched through the Serial and Batch Bundle item query, which lists only enabled items that are tracked by serial number (`has_serial_no`) or by batch (`has_batch_no`), matches the typed text against the item identifier, and applies the user's Item permissions; a multi-select of batches (`batches`) limited to enabled batches (`disabled` 0); a multi-select of serial numbers (`serial_nos`); and a direction (`traceability_direction`) of Backward, Forward or Both, defaulting to Backward. When an item is chosen, both multi-selects suggest only that item's batches or serial numbers. No filter is mandatory in the form.
 
-**Evidence** [serial_no_and_batch_traceability.js L5–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.js#L5-L57) `<module>`
+**Evidence** [serial_no_and_batch_traceability.js L5–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.js#L5-L57) `<module>`; [serial_and_batch_bundle.py L2705–2717](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2705-L2717) `item_query`
 
 ---
 
@@ -548,103 +549,7 @@ The Serial No Ledger form requires Item Code (`item_code`), limited to items wit
 
 <a id="e-stk-rpt-1-037"></a>
 
-### E-STK-RPT-1-037 · Batch-Wise Balance History requires a narrowing filter on large ledgers
-
-`validation` · trigger `report:Batch-Wise Balance History` · applies to Batch-Wise Balance History, Stock Ledger Entry · confidence high
-
-When the database's estimated number of Stock Ledger Entry rows is strictly greater than 100000 (`SLE_COUNT_LIMIT`), the Batch-Wise Balance History report refuses to run unless at least one of the filters `item_code`, `warehouse` or `warehouse_type` has a value.
-
-**Refused when**
-
-- The report is refused when the estimated ledger size exceeds the limit and no item, warehouse or warehouse type is given; the user is told to choose one of them.
-
-**Porting notes**
-
-- The row count is an estimate from the database, so behaviour near the threshold can vary.
-
-**Evidence** [batch_wise_balance_history.py L18–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L18-L35) `<module>`
-
----
-
-<a id="e-stk-rpt-1-038"></a>
-
-### E-STK-RPT-1-038 · Voucher rows counted as booked to an account in COGS By Item Group
-
-`calculation` · trigger `report:COGS By Item Group` · applies to COGS By Item Group · confidence high
-
-For COGS By Item Group, the voucher types whose item rows carry their own expense account are Delivery Note, Sales Invoice, POS Invoice, Stock Entry, Purchase Invoice, Purchase Receipt and Subcontracting Receipt; a Subcontracting Receipt covers both its item rows and its supplied item rows. A stock value entry of one of these types counts as booked to the account only when its `voucher_detail_no` row has that `expense_account`. A Stock Reconciliation is judged per voucher instead, and every other voucher type is always counted.
-
-**Evidence** [cogs_by_item_group.py L23–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L23-L31) `<module>`; [cogs_by_item_group.py L104–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L104-L130) `is_booked_to_account`
-
----
-
-<a id="e-stk-rpt-1-039"></a>
-
-### E-STK-RPT-1-039 · Item Wise Consumption voucher type classification
-
-`calculation` · trigger `report:Item Wise Consumption` · applies to Item Wise Consumption · confidence high
-
-The Item Wise Consumption report treats Delivery Note and Sales Invoice entries as deliveries, adding the negated quantity and negated stock value difference to delivered figures. Purchase Receipt and Purchase Invoice entries are ignored in both totals. Entries of every other voucher type add their negated quantity and value to consumed figures.
-
-**Edge cases**
-
-- An item whose four totals are all zero produces no row.
-
-**Evidence** [item_wise_consumption.py L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.py#L12-L13) `<module>`; [item_wise_consumption.py L33–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.py#L33-L44) `get_item_row`
-
----
-
-<a id="e-stk-rpt-1-040"></a>
-
-### E-STK-RPT-1-040 · Item Where Used section names
-
-`report` · trigger `report:Item Where Used` · applies to Item Where Used · confidence high
-
-The Item Where Used report has two sections named Where Used and References. With no `section` filter both data sets are collected, Where Used first; with the filter set to one of the names only that set is collected.
-
-**Evidence** [item_where_used.py L7–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_where_used/item_where_used.py#L7-L8) `<module>`; [item_where_used.py L125–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_where_used/item_where_used.py#L125-L132) `get_data`
-
----
-
-<a id="e-stk-rpt-1-041"></a>
-
-### E-STK-RPT-1-041 · Stock ledger fields read by the FIFO comparison
-
-`report` · trigger `report:FIFO Queue vs Qty After Transaction Comparison` · applies to FIFO Queue vs Qty After Transaction Comparison, Stock Ledger Entry · confidence high
-
-The FIFO comparison reads, for each Stock Ledger Entry, its identity, item, warehouse, posting date and time, creation time, voucher, quantity change (`actual_qty`), running balance (`qty_after_transaction`), stored FIFO queue (`stock_queue`), batch and serial references, company, `stock_value` and `valuation_rate`. Entries are ordered by `posting_datetime` and then `creation`.
-
-**Evidence** [fifo_queue_vs_qty_after_transaction_comparison.py L17–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py#L17-L35) `<module>`; [fifo_queue_vs_qty_after_transaction_comparison.py L77–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py#L77-L82) `get_stock_ledger_entries`
-
----
-
-<a id="e-stk-rpt-1-042"></a>
-
-### E-STK-RPT-1-042 · Voucher types that determine the party in Serial No Ledger
-
-`calculation` · trigger `report:Serial No Ledger` · applies to Serial No Ledger · confidence high
-
-In the Serial No Ledger, Purchase Invoice, Purchase Receipt and Subcontracting Receipt rows take the party from the voucher's `supplier` field, and Sales Invoice and Delivery Note rows from its `customer` field. Rows of any other voucher type have no party and no party type.
-
-**Evidence** [serial_no_ledger.py L13–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_ledger/serial_no_ledger.py#L13-L14) `<module>`; [serial_no_ledger.py L137–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_no_ledger/serial_no_ledger.py#L137-L146) `get_data`
-
----
-
-<a id="e-stk-rpt-1-043"></a>
-
-### E-STK-RPT-1-043 · Reserved Stock available quantity column
-
-`calculation` · trigger `report:Reserved Stock` · applies to Reserved Stock, Bin · confidence high
-
-The Reserved Stock report overwrites the column at position `AVAILABLE_QTY_INDEX` (9, counting from zero) of every row with the free quantity of the row's item and warehouse. Free quantity is the Bin's `actual_qty` minus its `reserved_stock`, with missing values treated as zero, and is zero when no Bin exists. When there are no rows nothing is done.
-
-**Evidence** [reserved_stock.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.py#L12-L12) `<module>`; [reserved_stock.py L91–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/reserved_stock/reserved_stock.py#L91-L110) `set_available_qty`
-
----
-
-<a id="e-stk-rpt-1-044"></a>
-
-### E-STK-RPT-1-044 · Roles allowed to run the batch, serial number and bundle reports
+### E-STK-RPT-1-037 · Roles allowed to run the batch, serial number and bundle reports
 
 `permission` · trigger `report:Available Batch Report` · applies to Available Batch Report, Available Serial No, Batch Item Expiry Status, Batch-Wise Balance History, Incorrect Serial and Batch Bundle, Incorrect Serial No Valuation, Negative Batch Report, Serial and Batch Summary, Serial No and Batch Traceability, Serial No Ledger, Serial No Service Contract Expiry, Serial No Status, Serial No Warranty Expiry · confidence high
 
@@ -654,9 +559,9 @@ Each of the batch, serial number and bundle reports is open only to the roles li
 
 ---
 
-<a id="e-stk-rpt-1-045"></a>
+<a id="e-stk-rpt-1-038"></a>
 
-### E-STK-RPT-1-045 · Roles allowed to run the item, price, BOM and replenishment reports
+### E-STK-RPT-1-038 · Roles allowed to run the item, price, BOM and replenishment reports
 
 `permission` · trigger `report:BOM Search` · applies to BOM Search, COGS By Item Group, Delayed Item Report, Item Balance (Simple), Item Price Stock, Item Prices, Item Shortage Report, Item Variant Details, Item Where Used, Item Wise Consumption, Item-wise Price List Rate, Items To Be Requested, Itemwise Recommended Reorder Level, Requested Items To Be Transferred · confidence high
 
@@ -666,9 +571,9 @@ Each of the item, price, BOM and replenishment reports is open only to the roles
 
 ---
 
-<a id="e-stk-rpt-1-046"></a>
+<a id="e-stk-rpt-1-039"></a>
 
-### E-STK-RPT-1-046 · Roles allowed to run the order, trend, valuation, cost and reservation reports
+### E-STK-RPT-1-039 · Roles allowed to run the order, trend, valuation, cost and reservation reports
 
 `permission` · trigger `report:Delayed Order Report` · applies to Delayed Order Report, Delivery Note Trends, FIFO Queue vs Qty After Transaction Comparison, Incorrect Balance Qty After Transaction, Incorrect Stock Value Report, Landed Cost Report, Material Requests for which Supplier Quotations are not created, Product Bundle Balance, Purchase Receipt Trends, Reserved Stock · confidence high
 
@@ -678,9 +583,80 @@ Each of the order, trend, valuation, cost and reservation reports is open only t
 
 ---
 
-<a id="e-stk-rpt-1-047"></a>
+<a id="e-stk-rpt-1-040"></a>
 
-### E-STK-RPT-1-047 · Available Batch Report assembly and columns
+### E-STK-RPT-1-040 · Voucher type choices for the summary
+
+`report` · trigger `api:erpnext.stock.report.serial_and_batch_summary.serial_and_batch_summary.get_voucher_type` · applies to Serial and Batch Summary · confidence high
+
+The Voucher Type picker of Serial and Batch Summary is built in two steps. First the server collects the distinct document types that have a field named `serial_and_batch_bundle` in the standard field definitions (`DocField`). It then returns, without duplicates, every document type that has any field whose `options` names one of those types, which in practice is the parent of a child table that carries bundles but would also include a document type that merely links to one of them. When text has been typed, the returned document type name must contain it.
+
+**Edge cases**
+
+- The paging arguments and the search field passed by the picker are not used, so all matches are requested in one answer.
+- Only `DocField` records are read, so fields added as site customisations are not considered.
+- The method performs no permission check of its own.
+- A document type that carries the `serial_and_batch_bundle` field itself but is not named in the `options` of any field is not offered.
+
+**Evidence** [serial_and_batch_summary.py L193–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.py#L193-L208) `get_voucher_type`; [serial_and_batch_summary.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.py#L195-L207) `get_voucher_type`; [serial_and_batch_summary.js L38–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.js#L38-L48) `<module>`
+
+---
+
+<a id="e-stk-rpt-1-041"></a>
+
+### E-STK-RPT-1-041 · Reports that add a total row
+
+`report` · trigger `report:Available Batch Report` · applies to Available Batch Report, Batch-Wise Balance History, Item Wise Consumption · confidence high
+
+The report definitions of Available Batch Report, Batch-Wise Balance History and Item Wise Consumption switch on the total row (`add_total_row` 1), so the framework appends a totals row to the rows that the report returns. Which columns the framework sums is not defined in this package.
+
+**Porting notes**
+
+- The total row is produced by the reporting framework, not by the report code.
+
+**Open questions**
+
+- Which column types the framework includes in the total row.
+
+**Evidence** [available_batch_report.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.json#L2-L2) `<module>`; [batch_wise_balance_history.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.json#L2-L2) `<module>`; [item_wise_consumption.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.json#L2-L2) `<module>`; [available_batch_report.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_batch_report/available_batch_report.js#L4-L4) `<module>`; [batch_wise_balance_history.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.js#L4-L4) `<module>`; [item_wise_consumption.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/item_wise_consumption/item_wise_consumption.js#L4-L4) `<module>`
+
+---
+
+<a id="e-stk-rpt-1-042"></a>
+
+### E-STK-RPT-1-042 · Negative Batch Report runs as a prepared report
+
+`report` · trigger `report:Negative Batch Report` · applies to Negative Batch Report · confidence medium
+
+The Negative Batch Report definition is marked as a prepared report (`prepared_report` 1), so the framework generates its result as a stored background run instead of computing it inside the page request.
+
+**Porting notes**
+
+- Queueing, storage and expiry of prepared results belong to the framework.
+
+**Open questions**
+
+- Whether a site can switch this flag off on the report record.
+
+**Evidence** [negative_batch_report.json L21–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/negative_batch_report/negative_batch_report.json#L21-L21) `<module>`; [negative_batch_report.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/negative_batch_report/negative_batch_report.js#L4-L4) `<module>`
+
+---
+
+<a id="e-stk-rpt-1-043"></a>
+
+### E-STK-RPT-1-043 · Voucher rows counted as booked to an account in COGS By Item Group
+
+`calculation` · trigger `report:COGS By Item Group` · applies to COGS By Item Group · confidence high
+
+For COGS By Item Group, the voucher types whose item rows carry their own expense account are Delivery Note, Sales Invoice, POS Invoice, Stock Entry, Purchase Invoice, Purchase Receipt and Subcontracting Receipt; a Subcontracting Receipt covers both its item rows and its supplied item rows. A stock value entry of one of these types counts as booked to the account only when its `voucher_detail_no` row has that `expense_account`. A Stock Reconciliation is judged per voucher instead, and every other voucher type is always counted. A Stock Entry row is looked up in Stock Entry Detail.
+
+**Evidence** [cogs_by_item_group.py L23–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L23-L31) `<module>`; [cogs_by_item_group.py L104–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L104-L130) `is_booked_to_account`; [cogs_by_item_group.py L114–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L114-L130) `get_rows_booked_to_account`
+
+---
+
+<a id="e-stk-rpt-1-044"></a>
+
+### E-STK-RPT-1-044 · Available Batch Report assembly and columns
 
 `report` · trigger `report:Available Batch Report` · applies to Available Batch Report · confidence high
 
@@ -690,9 +666,9 @@ The Available Batch Report collects per-batch balances from two sources of the s
 
 ---
 
-<a id="e-stk-rpt-1-048"></a>
+<a id="e-stk-rpt-1-045"></a>
 
-### E-STK-RPT-1-048 · Batch balance from ledger entries that carry the batch directly
+### E-STK-RPT-1-045 · Batch balance from ledger entries that carry the batch directly
 
 `calculation` · trigger `report:Available Batch Report` · applies to Available Batch Report, Stock Ledger Entry, Batch · confidence high
 
@@ -702,9 +678,9 @@ For Stock Ledger Entry rows that name a batch in `batch_no`, the report joins ea
 
 ---
 
-<a id="e-stk-rpt-1-049"></a>
+<a id="e-stk-rpt-1-046"></a>
 
-### E-STK-RPT-1-049 · Batch balance from serial and batch bundles is added to the direct balance
+### E-STK-RPT-1-046 · Batch balance from serial and batch bundles is added to the direct balance
 
 `calculation` · trigger `report:Available Batch Report` · applies to Available Batch Report, Serial and Batch Bundle, Stock Ledger Entry · confidence high
 
@@ -722,9 +698,9 @@ A second query takes non-cancelled Stock Ledger Entry rows with `docstatus` 1, j
 
 ---
 
-<a id="e-stk-rpt-1-050"></a>
+<a id="e-stk-rpt-1-047"></a>
 
-### E-STK-RPT-1-050 · Zero batch balances are omitted
+### E-STK-RPT-1-047 · Zero batch balances are omitted
 
 `report` · trigger `report:Available Batch Report` · applies to Available Batch Report · confidence high
 
@@ -734,9 +710,9 @@ After merging, a row is left out only when its balance quantity is exactly equal
 
 ---
 
-<a id="e-stk-rpt-1-051"></a>
+<a id="e-stk-rpt-1-048"></a>
 
-### E-STK-RPT-1-051 · Available Batch Report filters on company, item, batch, date and expiry
+### E-STK-RPT-1-048 · Available Batch Report filters on company, item, batch, date and expiry
 
 `report` · trigger `called-by:get_batchwise_data_from_stock_ledger` · applies to Available Batch Report · confidence high
 
@@ -752,9 +728,9 @@ Both balance queries are restricted by company, item code and batch number when 
 
 ---
 
-<a id="e-stk-rpt-1-052"></a>
+<a id="e-stk-rpt-1-049"></a>
 
-### E-STK-RPT-1-052 · Available Batch Report warehouse and warehouse type restriction
+### E-STK-RPT-1-049 · Available Batch Report warehouse and warehouse type restriction
 
 `report` · trigger `called-by:get_batchwise_data_from_stock_ledger` · applies to Available Batch Report, Warehouse · confidence high
 
@@ -763,6 +739,7 @@ When a warehouse is selected, the report counts only ledger rows in non-group wa
 **Edge cases**
 
 - A selected warehouse takes precedence and the warehouse type is then ignored.
+- When the selected warehouse tree or warehouse type contains no non-group warehouse, the restriction is applied with an empty warehouse list.
 
 **Porting notes**
 
@@ -772,9 +749,9 @@ When a warehouse is selected, the report counts only ledger rows in non-group wa
 
 ---
 
-<a id="e-stk-rpt-1-053"></a>
+<a id="e-stk-rpt-1-050"></a>
 
-### E-STK-RPT-1-053 · Available Serial No run preconditions and early exit
+### E-STK-RPT-1-050 · Available Serial No run preconditions and early exit
 
 `report` · trigger `report:Available Serial No` · applies to Available Serial No, Stock Ledger Entry · confidence high
 
@@ -790,9 +767,9 @@ The report first refuses a date range whose From Date is later than its To Date,
 
 ---
 
-<a id="e-stk-rpt-1-054"></a>
+<a id="e-stk-rpt-1-051"></a>
 
-### E-STK-RPT-1-054 · Warning while item valuation reposting is in progress
+### E-STK-RPT-1-051 · Warning while item valuation reposting is in progress
 
 `automation` · trigger `called-by:execute` · applies to Available Serial No, Repost Item Valuation · confidence high
 
@@ -802,9 +779,9 @@ If any submitted (`docstatus` 1) Repost Item Valuation record has status Queued 
 
 ---
 
-<a id="e-stk-rpt-1-055"></a>
+<a id="e-stk-rpt-1-052"></a>
 
-### E-STK-RPT-1-055 · Only serial-tracked items are reported
+### E-STK-RPT-1-052 · Only serial-tracked items are reported
 
 `report` · trigger `called-by:execute` · applies to Available Serial No, Item · confidence high
 
@@ -812,11 +789,13 @@ The item set for the report is every Item with `has_serial_no` equal to 1, narro
 
 **Evidence** [available_serial_no.py L283–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L283-L290) `get_items`
 
+**Tests cited** `TestStockLedgerReeport.test_item_without_serial_nos_lists_nothing`
+
 ---
 
-<a id="e-stk-rpt-1-056"></a>
+<a id="e-stk-rpt-1-053"></a>
 
-### E-STK-RPT-1-056 · Ledger entries listed by Available Serial No
+### E-STK-RPT-1-053 · Ledger entries listed by Available Serial No
 
 `report` · trigger `called-by:execute` · applies to Available Serial No, Stock Ledger Entry · confidence high
 
@@ -826,31 +805,34 @@ The report lists non-cancelled Stock Ledger Entry rows with `docstatus` below 2 
 
 ---
 
-<a id="e-stk-rpt-1-057"></a>
+<a id="e-stk-rpt-1-054"></a>
 
-### E-STK-RPT-1-057 · Available Serial No opening balance row
+### E-STK-RPT-1-054 · Available Serial No opening balance row
 
 `calculation` · trigger `called-by:execute` · applies to Available Serial No, Stock Reconciliation, Stock Ledger Entry · confidence high
 
-An opening row is produced only when the item, warehouse and From Date filters are all set and the warehouse filter matches at least one warehouse. Stock Reconciliation vouchers with purpose Opening Stock dated exactly on From Date are treated as part of the opening: their rows are removed from the listed entries. For each item and warehouse the latest earlier entry (by posting date-time, creation and name) is taken, and the opening quantity and stock value are the sums of those entries' `qty_after_transaction` and `stock_value`. The opening valuation rate is value divided by quantity, or 0 when the quantity is zero.
+An opening row is produced only when the item, warehouse and From Date filters are all set and the warehouse filter is then resolved to the selected warehouses with all warehouses inside their tree ranges. Stock Reconciliation vouchers with purpose Opening Stock dated exactly on From Date are treated as part of the opening: their rows are removed from the listed entries. For each item and warehouse the latest earlier entry (by posting date-time, creation and name) is taken, and the opening quantity and stock value are the sums of those entries' `qty_after_transaction` and `stock_value`. The opening valuation rate is value divided by quantity, or 0 when the quantity is zero.
 
 **Edge cases**
 
 - The entries removed from the listing are kept aside, flagged `is_opening_entry`, so that their serial numbers still count in the opening serial balance.
+- The search for earlier entries applies the voucher number, project, company and inventory dimension filters when given, but no batch filter.
+- The opening rows are returned even when the summed quantity and value are zero.
+- No opening row is produced when the date range itself has no ledger entry, because the report ends before this step.
 
 **Formula**
 
 opening rate = summed stock value / summed quantity when the quantity is not zero, else 0
 
-**Evidence** [stock_ledger.py L734–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L734-L771) `get_opening_balance`; [stock_ledger.py L775–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L775-L794) `get_opening_balance`; [stock_ledger.py L802–822](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L802-L822) `get_opening_balance`; [available_serial_no.py L33–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L33-L38) `execute`
+**Evidence** [stock_ledger.py L734–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L734-L771) `get_opening_balance`; [stock_ledger.py L775–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L775-L794) `get_opening_balance`; [stock_ledger.py L802–822](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L802-L822) `get_opening_balance`; [available_serial_no.py L33–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L33-L38) `execute`; [stock_ledger.py L842–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.py#L842-L866) `get_matching_warehouses`; [available_serial_no.py L29–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/available_serial_no/available_serial_no.py#L29-L30) `execute`
 
 **Tests cited** `TestStockLedgerReeport.test_opening_stock_on_from_date_is_in_the_balance`
 
 ---
 
-<a id="e-stk-rpt-1-058"></a>
+<a id="e-stk-rpt-1-055"></a>
 
-### E-STK-RPT-1-058 · Serial numbers in stock before the report period
+### E-STK-RPT-1-055 · Serial numbers in stock before the report period
 
 `calculation` · trigger `called-by:process_stock_ledger_entries` · applies to Available Serial No, Serial and Batch Bundle, Stock Ledger Entry · confidence high
 
@@ -867,9 +849,9 @@ When a From Date is given, the starting serial balance for each item and warehou
 
 ---
 
-<a id="e-stk-rpt-1-059"></a>
+<a id="e-stk-rpt-1-056"></a>
 
-### E-STK-RPT-1-059 · Available Serial No per-row quantities and value rate
+### E-STK-RPT-1-056 · Available Serial No per-row quantities and value rate
 
 `calculation` · trigger `called-by:process_stock_ledger_entries` · applies to Available Serial No, Stock Ledger Entry · confidence high
 
@@ -889,9 +871,9 @@ in_out_rate = round(stock_value_difference / actual_qty, float_precision)
 
 ---
 
-<a id="e-stk-rpt-1-060"></a>
+<a id="e-stk-rpt-1-057"></a>
 
-### E-STK-RPT-1-060 · Available Serial No running serial balance
+### E-STK-RPT-1-057 · Available Serial No running serial balance
 
 `state` · trigger `called-by:process_stock_ledger_entries` · applies to Available Serial No, Serial and Batch Bundle · confidence high
 
@@ -905,9 +887,9 @@ Rows are processed in ledger order after the opening row, if any. A row's serial
 
 ---
 
-<a id="e-stk-rpt-1-061"></a>
+<a id="e-stk-rpt-1-058"></a>
 
-### E-STK-RPT-1-061 · Available Serial No columns and valuation field type
+### E-STK-RPT-1-058 · Available Serial No columns and valuation field type
 
 `report` · trigger `report:Available Serial No` · applies to Available Serial No · confidence high
 
@@ -917,9 +899,9 @@ The columns show date, item, item name, stock UOM, incoming, outgoing and balanc
 
 ---
 
-<a id="e-stk-rpt-1-062"></a>
+<a id="e-stk-rpt-1-059"></a>
 
-### E-STK-RPT-1-062 · Batch Item Expiry Status filter validation
+### E-STK-RPT-1-059 · Batch Item Expiry Status filter validation
 
 `validation` · trigger `report:Batch Item Expiry Status` · applies to Batch Item Expiry Status · confidence high
 
@@ -936,9 +918,9 @@ Before running, the report refuses a From Date later than the To Date, a missing
 
 ---
 
-<a id="e-stk-rpt-1-063"></a>
+<a id="e-stk-rpt-1-060"></a>
 
-### E-STK-RPT-1-063 · Batches selected by the expiry status report
+### E-STK-RPT-1-060 · Batches selected by the expiry status report
 
 `report` · trigger `report:Batch Item Expiry Status` · applies to Batch Item Expiry Status, Batch · confidence high
 
@@ -955,9 +937,9 @@ The report lists enabled batches (`disabled` 0) whose stored `batch_qty` is abov
 
 ---
 
-<a id="e-stk-rpt-1-064"></a>
+<a id="e-stk-rpt-1-061"></a>
 
-### E-STK-RPT-1-064 · Batch quantity limited to permitted warehouses
+### E-STK-RPT-1-061 · Batch quantity limited to permitted warehouses
 
 `permission` · trigger `called-by:get_batch_details` · applies to Batch Item Expiry Status, Batch, Warehouse · confidence high
 
@@ -969,9 +951,9 @@ If the user's Warehouse user permissions applicable to Stock Ledger Entry name a
 
 ---
 
-<a id="e-stk-rpt-1-065"></a>
+<a id="e-stk-rpt-1-062"></a>
 
-### E-STK-RPT-1-065 · Net batch quantity across bundled and direct ledger entries
+### E-STK-RPT-1-062 · Net batch quantity across bundled and direct ledger entries
 
 `calculation` · trigger `called-by:set_permitted_batch_qty` · applies to Batch, Stock Ledger Entry, Serial and Batch Bundle · confidence high
 
@@ -985,9 +967,9 @@ batch_qty = sum(bundle entry qty) + sum(actual_qty of rows without a bundle)
 
 ---
 
-<a id="e-stk-rpt-1-066"></a>
+<a id="e-stk-rpt-1-063"></a>
 
-### E-STK-RPT-1-066 · Batch expiry report row values
+### E-STK-RPT-1-063 · Batch expiry report row values
 
 `report` · trigger `report:Batch Item Expiry Status` · applies to Batch Item Expiry Status · confidence high
 
@@ -1001,35 +983,17 @@ days to expiry = expiry date - today
 
 ---
 
-<a id="e-stk-rpt-1-067"></a>
+<a id="e-stk-rpt-1-064"></a>
 
-### E-STK-RPT-1-067 · Batch-Wise Balance History preconditions
-
-`validation` · trigger `report:Batch-Wise Balance History` · applies to Batch-Wise Balance History, Stock Ledger Entry · confidence high
-
-When the estimated count of Stock Ledger Entry rows exceeds `SLE_COUNT_LIMIT` (100000), at least one of the item, warehouse or warehouse type filters is required. Both From Date and To Date are then required, and From Date may not be later than To Date.
-
-**Refused when**
-
-- Large ledger with no item, warehouse or warehouse type filter: the user is asked to select one of them.
-- From Date or To Date missing: the user is told both dates are mandatory.
-- From Date after To Date: the user is told From Date must be before To Date.
-
-**Edge cases**
-
-- The same entry point is run by Stock Reconciliation, which passes a warehouse and so satisfies the size guard.
-
-**Evidence** [batch_wise_balance_history.py L18–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L18-L37) `execute`; [utils.py L23–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L23-L32) `validate_mandatory_date_range`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
-
----
-
-<a id="e-stk-rpt-1-068"></a>
-
-### E-STK-RPT-1-068 · Batch-Wise Balance History rows, rounding and valuation rate
+### E-STK-RPT-1-064 · Batch-Wise Balance History rows, rounding and valuation rate
 
 `calculation` · trigger `report:Batch-Wise Balance History` · applies to Batch-Wise Balance History · confidence high
 
 Rows are ordered by item, then warehouse, then batch. A row is emitted when any of opening, in, out or balance quantity is non-zero before final rounding. Quantities, balance value and valuation rate are rounded to the default `float_precision`, or 3 when it is unset or zero. The valuation rate is balance value divided by balance quantity, or 0 when the quantity is zero. An `item` filter, if passed, limits rows to that item.
+
+**Edge cases**
+
+- A batch whose opening, in, out and balance quantities are all zero is left out even if it still carries a balance value.
 
 **Formula**
 
@@ -1039,9 +1003,9 @@ valuation rate = balance value / balance quantity when the quantity is not zero,
 
 ---
 
-<a id="e-stk-rpt-1-069"></a>
+<a id="e-stk-rpt-1-065"></a>
 
-### E-STK-RPT-1-069 · Batch-Wise Balance History columns and item details
+### E-STK-RPT-1-065 · Batch-Wise Balance History columns and item details
 
 `report` · trigger `report:Batch-Wise Balance History` · applies to Batch-Wise Balance History, Item · confidence high
 
@@ -1055,35 +1019,41 @@ The report shows item, item name, description, warehouse, batch, opening, in, ou
 
 ---
 
-<a id="e-stk-rpt-1-070"></a>
+<a id="e-stk-rpt-1-066"></a>
 
-### E-STK-RPT-1-070 · Batch history starts from the last completed stock closing
+### E-STK-RPT-1-066 · Batch history starts from the last completed stock closing
 
 `calculation` · trigger `called-by:get_item_warehouse_batch_map` · applies to Batch-Wise Balance History, Stock Closing Entry, Stock Closing Balance · confidence high
 
-The report looks for the company's latest submitted Stock Closing Entry with status Completed whose `to_date` is before From Date (newest `to_date`, then creation). When one exists, its closing balances are loaded and only ledger movements after its `to_date` are added. The movements are then read from both directly recorded batches and bundles.
+The report looks for the company's latest submitted Stock Closing Entry with status Completed whose `to_date` is before From Date (newest `to_date`, then creation). When one exists, its closing balances are loaded and only ledger movements after its `to_date` are added. The movements are then read from both directly recorded batches and bundles. A closing balance row carries the closing date as its posting date, which is before From Date, so it counts towards the opening quantity.
 
-**Evidence** [batch_wise_balance_history.py L96–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L96-L107) `get_stock_ledger_entries`; [stock_closing_entry.py L651–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L651-L665) `StockClosing.get_last_stock_closing_entry`
+**Evidence** [batch_wise_balance_history.py L96–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L96-L107) `get_stock_ledger_entries`; [stock_closing_entry.py L651–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L651-L665) `StockClosing.get_last_stock_closing_entry`; [stock_closing_entry.py L394–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L394-L394) `StockClosingEntry.create_stock_closing_balance_entries`; [batch_wise_balance_history.py L253–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L253-L256) `get_item_warehouse_batch_map`
 
 **Tests cited** `TestBatchWiseBalanceHistory.test_group_warehouse_reads_closing_balance_of_its_children`
 
 ---
 
-<a id="e-stk-rpt-1-071"></a>
+<a id="e-stk-rpt-1-067"></a>
 
-### E-STK-RPT-1-071 · Closing balance rows taken into batch history
+### E-STK-RPT-1-067 · Closing balance rows taken into batch history
 
 `report` · trigger `called-by:get_stock_ledger_entries` · applies to Batch-Wise Balance History, Stock Closing Balance · confidence high
 
 Closing balances are filtered by item, company and batch when given. A selected warehouse is expanded to all its descendants plus itself; only when no warehouse is selected does a warehouse type select its non-group warehouses. Only rows of the chosen closing entry that have a batch and no inventory dimension key are used.
 
-**Evidence** [batch_wise_balance_history.py L110–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L110-L128) `get_stock_closing_balance`; [stock_closing_entry.py L725–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L753) `StockClosing.get_stock_closing_balance`; [warehouse.py L360–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L360-L364) `get_child_warehouses`
+**Edge cases**
+
+- A warehouse type with no non-group warehouse passes an empty warehouse list to the closing balance query, whereas the movement queries add no warehouse restriction in that case.
+
+**Evidence** [batch_wise_balance_history.py L110–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L110-L128) `get_stock_closing_balance`; [stock_closing_entry.py L725–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L725-L753) `StockClosing.get_stock_closing_balance`; [warehouse.py L360–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L360-L364) `get_child_warehouses`; [batch_wise_balance_history.py L161–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L161-L169) `get_stock_ledger_entries_for_batch_no`
+
+**Tests cited** `TestBatchWiseBalanceHistory.test_group_warehouse_reads_closing_balance_of_its_children`, `TestBatchWiseBalanceHistory.test_warehouse_type_does_not_widen_the_selected_warehouse`
 
 ---
 
-<a id="e-stk-rpt-1-072"></a>
+<a id="e-stk-rpt-1-068"></a>
 
-### E-STK-RPT-1-072 · Batch movements recorded directly on ledger entries
+### E-STK-RPT-1-068 · Batch movements recorded directly on ledger entries
 
 `calculation` · trigger `called-by:get_stock_ledger_entries` · applies to Batch-Wise Balance History, Stock Ledger Entry · confidence high
 
@@ -1111,9 +1081,9 @@ Direct batch movements are non-cancelled rows with `docstatus` below 2, a non-em
 
 ---
 
-<a id="e-stk-rpt-1-073"></a>
+<a id="e-stk-rpt-1-069"></a>
 
-### E-STK-RPT-1-073 · Batch movements recorded in serial and batch bundles
+### E-STK-RPT-1-069 · Batch movements recorded in serial and batch bundles
 
 `calculation` · trigger `called-by:get_stock_ledger_entries` · applies to Batch-Wise Balance History, Serial and Batch Bundle, Stock Ledger Entry · confidence high
 
@@ -1125,9 +1095,9 @@ Bundled batch movements join non-cancelled ledger rows (`docstatus` below 2, `ha
 
 ---
 
-<a id="e-stk-rpt-1-074"></a>
+<a id="e-stk-rpt-1-070"></a>
 
-### E-STK-RPT-1-074 · Warehouse tree filter used by batch movement queries
+### E-STK-RPT-1-070 · Warehouse tree filter used by batch movement queries
 
 `report` · trigger `called-by:get_stock_ledger_entries_for_batch_no` · applies to Warehouse, Stock Ledger Entry · confidence high
 
@@ -1137,9 +1107,9 @@ A warehouse filter (one name or several) keeps ledger rows whose warehouse lies 
 
 ---
 
-<a id="e-stk-rpt-1-075"></a>
+<a id="e-stk-rpt-1-071"></a>
 
-### E-STK-RPT-1-075 · Opening, in, out and balance per item, warehouse and batch
+### E-STK-RPT-1-071 · Opening, in, out and balance per item, warehouse and batch
 
 `calculation` · trigger `called-by:execute` · applies to Batch-Wise Balance History · confidence high
 
@@ -1153,9 +1123,9 @@ bal_qty = sum(actual_qty); bal_value = sum(stock_value_difference)
 
 ---
 
-<a id="e-stk-rpt-1-076"></a>
+<a id="e-stk-rpt-1-072"></a>
 
-### E-STK-RPT-1-076 · Pooled batches are valued at the warehouse valuation rate
+### E-STK-RPT-1-072 · Pooled batches are valued at the warehouse valuation rate
 
 `calculation` · trigger `called-by:get_item_warehouse_batch_map` · applies to Batch-Wise Balance History, Item, Stock Ledger Entry · confidence high
 
@@ -1175,13 +1145,13 @@ balance value = balance quantity * latest valuation rate of the item in the ware
 
 ---
 
-<a id="e-stk-rpt-1-077"></a>
+<a id="e-stk-rpt-1-073"></a>
 
-### E-STK-RPT-1-077 · Which items have pooled batch valuation
+### E-STK-RPT-1-073 · Which items have pooled batch valuation
 
 `calculation` · trigger `called-by:set_pooled_batch_values` · applies to Batch-Wise Balance History, Item · confidence high
 
-A serial-tracked item (`has_serial_no`) is pooled exactly when `use_serial_no_wise_valuation` is off. Any other item is pooled only when the Stock Settings flag `do_not_use_batchwise_valuation` is on and the item's valuation method is Moving Average. The method is the item's own, otherwise the company's when a company is given, otherwise the Stock Settings method with FIFO as the last fallback.
+A serial-tracked item (`has_serial_no`) is pooled exactly when `use_serial_no_wise_valuation` is off. Any other item is pooled only when the Stock Settings flag `do_not_use_batchwise_valuation` is on and the item's valuation method is Moving Average. The method is the item's own `valuation_method`. When the item has none and a company is given, the company's `valuation_method` is used without any further fallback, so an empty company value does not count as Moving Average. Only when no company is given is the Stock Settings method used, with FIFO as the last fallback.
 
 **Evidence** [batch_wise_balance_history.py L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L318-L325) `is_pooled`; [batch_wise_balance_history.py L273–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L273-L274) `set_pooled_batch_values`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`
 
@@ -1189,9 +1159,9 @@ A serial-tracked item (`has_serial_no`) is pooled exactly when `use_serial_no_wi
 
 ---
 
-<a id="e-stk-rpt-1-078"></a>
+<a id="e-stk-rpt-1-074"></a>
 
-### E-STK-RPT-1-078 · Stock Reconciliation reuses batch history to list batches
+### E-STK-RPT-1-074 · Stock Reconciliation reuses batch history to list batches
 
 `integration` · trigger `called-by:get_itemwise_batch` · applies to Stock Reconciliation, Batch-Wise Balance History · confidence high
 
@@ -1205,13 +1175,18 @@ Stock Reconciliation obtains a warehouse's batch balances by running this report
 
 ---
 
-<a id="e-stk-rpt-1-079"></a>
+<a id="e-stk-rpt-1-075"></a>
 
-### E-STK-RPT-1-079 · BOM Search finds parents containing all chosen items
+### E-STK-RPT-1-075 · BOM Search finds parents containing all chosen items
 
 `report` · trigger `report:BOM Search` · applies to BOM Search, BOM, Product Bundle · confidence high
 
 BOM Search collects the component items of every Product Bundle and BOM, using Product Bundle Item and BOM Item rows, plus BOM Explosion Item rows when `search_sub_assemblies` is set. A parent is listed only when every non-empty item filter value is among its collected components. With no item filter every collected parent is listed. Each result shows the parent name and whether it is a BOM or a Product Bundle.
+
+**Edge cases**
+
+- Every filter value other than `search_sub_assemblies` that is not empty is treated as a required component.
+- The result rows are not sorted by the report.
 
 **Evidence** [bom_search.py L11–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/bom_search/bom_search.py#L11-L47) `execute`
 
@@ -1219,9 +1194,9 @@ BOM Search collects the component items of every Product Bundle and BOM, using P
 
 ---
 
-<a id="e-stk-rpt-1-080"></a>
+<a id="e-stk-rpt-1-076"></a>
 
-### E-STK-RPT-1-080 · Which BOMs and bundles BOM Search may show
+### E-STK-RPT-1-076 · Which BOMs and bundles BOM Search may show
 
 `permission` · trigger `called-by:execute` · applies to BOM Search, BOM, Product Bundle · confidence high
 
@@ -1233,9 +1208,9 @@ Only submitted BOMs (`docstatus` 1) are searched; whether a BOM is active or def
 
 ---
 
-<a id="e-stk-rpt-1-081"></a>
+<a id="e-stk-rpt-1-077"></a>
 
-### E-STK-RPT-1-081 · COGS account and date range
+### E-STK-RPT-1-077 · COGS account and date range
 
 `validation` · trigger `report:COGS By Item Group` · applies to COGS By Item Group, Company · confidence high
 
@@ -1250,9 +1225,9 @@ The report takes the cost of goods sold account from the selected Company's `def
 
 ---
 
-<a id="e-stk-rpt-1-082"></a>
+<a id="e-stk-rpt-1-078"></a>
 
-### E-STK-RPT-1-082 · Vouchers considered for COGS come from the general ledger
+### E-STK-RPT-1-078 · Vouchers considered for COGS come from the general ledger
 
 `report` · trigger `called-by:get_data` · applies to COGS By Item Group, GL Entry · confidence high
 
@@ -1265,6 +1240,7 @@ The voucher list comes from GL Entry rows of the company for the COGS account (w
 **Edge cases**
 
 - If the company has no default expense account, the account condition is not added and vouchers of all accounts are collected.
+- With the opening-entry check in force, a row marked as opening is fetched even when it is dated after To Date, and it is kept because only rows before From Date are discarded.
 
 **Open questions**
 
@@ -1274,21 +1250,25 @@ The voucher list comes from GL Entry rows of the company for the COGS account (w
 
 ---
 
-<a id="e-stk-rpt-1-083"></a>
+<a id="e-stk-rpt-1-079"></a>
 
-### E-STK-RPT-1-083 · Stock value differences of the COGS vouchers
+### E-STK-RPT-1-079 · Stock value differences of the COGS vouchers
 
 `calculation` · trigger `called-by:get_data` · applies to COGS By Item Group, Stock Ledger Entry · confidence high
 
 For those vouchers the report reads non-cancelled Stock Ledger Entry rows, through a permission-aware query, with item, value difference, voucher and voucher row. It keeps only rows booked to the COGS account, then tags each with its item's `item_group`.
 
+**Edge cases**
+
+- The stock ledger rows are selected by voucher number and cancellation flag only; the date range, company and voucher type are not applied again, so rows of another document with the same number would be read too.
+
 **Evidence** [cogs_by_item_group.py L90–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L90-L101) `get_stock_value_difference_list`; [cogs_by_item_group.py L211–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L211-L223) `assign_item_groups_to_svd_list`
 
 ---
 
-<a id="e-stk-rpt-1-084"></a>
+<a id="e-stk-rpt-1-080"></a>
 
-### E-STK-RPT-1-084 · A ledger row counts as COGS only if its voucher booked it to the account
+### E-STK-RPT-1-080 · A ledger row counts as COGS only if its voucher booked it to the account
 
 `calculation` · trigger `called-by:get_stock_value_difference_list` · applies to COGS By Item Group, Stock Reconciliation · confidence high
 
@@ -1300,21 +1280,9 @@ A Stock Reconciliation row counts only when the reconciliation's header `expense
 
 ---
 
-<a id="e-stk-rpt-1-085"></a>
+<a id="e-stk-rpt-1-082"></a>
 
-### E-STK-RPT-1-085 · Voucher types with item-level expense accounts
-
-`calculation` · trigger `called-by:get_rows_booked_to_account` · applies to COGS By Item Group · confidence high
-
-Item-level accounts are read for Delivery Note, Sales Invoice, POS Invoice, Stock Entry, Purchase Invoice, Purchase Receipt and Subcontracting Receipt. A Stock Entry row is looked up in Stock Entry Detail, and a Subcontracting Receipt row in both its item table and its supplied item table.
-
-**Evidence** [cogs_by_item_group.py L23–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L23-L31) `<module>`; [cogs_by_item_group.py L114–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/cogs_by_item_group/cogs_by_item_group.py#L114-L130) `get_rows_booked_to_account`
-
----
-
-<a id="e-stk-rpt-1-086"></a>
-
-### E-STK-RPT-1-086 · Item group tree levels for COGS
+### E-STK-RPT-1-082 · Item group tree levels for COGS
 
 `calculation` · trigger `called-by:get_data` · applies to COGS By Item Group, Item Group · confidence high
 
@@ -1324,9 +1292,9 @@ All Item Groups are ordered by their tree left value and given a depth: walking 
 
 ---
 
-<a id="e-stk-rpt-1-087"></a>
+<a id="e-stk-rpt-1-083"></a>
 
-### E-STK-RPT-1-087 · Own COGS value per item group
+### E-STK-RPT-1-083 · Own COGS value per item group
 
 `calculation` · trigger `called-by:get_data` · applies to COGS By Item Group · confidence high
 
@@ -1344,9 +1312,9 @@ self_value(group) = -sum(stock_value_difference)
 
 ---
 
-<a id="e-stk-rpt-1-088"></a>
+<a id="e-stk-rpt-1-084"></a>
 
-### E-STK-RPT-1-088 · COGS roll-up to parent item groups
+### E-STK-RPT-1-084 · COGS roll-up to parent item groups
 
 `calculation` · trigger `called-by:get_data` · applies to COGS By Item Group, Item Group · confidence medium
 
@@ -1364,9 +1332,9 @@ Aggregated values are built by walking the groups from last to first, excluding 
 
 ---
 
-<a id="e-stk-rpt-1-089"></a>
+<a id="e-stk-rpt-1-085"></a>
 
-### E-STK-RPT-1-089 · COGS report rows
+### E-STK-RPT-1-085 · COGS report rows
 
 `report` · trigger `report:COGS By Item Group` · applies to COGS By Item Group · confidence high
 
@@ -1376,9 +1344,9 @@ In tree order, groups whose aggregated value is exactly 0 are omitted. Each rema
 
 ---
 
-<a id="e-stk-rpt-1-090"></a>
+<a id="e-stk-rpt-1-086"></a>
 
-### E-STK-RPT-1-090 · Delayed Item Report date check and output
+### E-STK-RPT-1-086 · Delayed Item Report date check and output
 
 `report` · trigger `report:Delayed Item Report` · applies to Delayed Item Report · confidence high
 
@@ -1392,9 +1360,9 @@ The report refuses a From Date after the To Date and then lists late deliveries 
 
 ---
 
-<a id="e-stk-rpt-1-091"></a>
+<a id="e-stk-rpt-1-087"></a>
 
-### E-STK-RPT-1-091 · Delivery lines examined for delay
+### E-STK-RPT-1-087 · Delivery lines examined for delay
 
 `report` · trigger `called-by:DelayedItemReport.run` · applies to Delayed Item Report, Delayed Order Report, Delivery Note, Sales Invoice · confidence high
 
@@ -1406,9 +1374,9 @@ Lines are taken from submitted (`docstatus` 1), non-return documents of the Base
 
 ---
 
-<a id="e-stk-rpt-1-092"></a>
+<a id="e-stk-rpt-1-088"></a>
 
-### E-STK-RPT-1-092 · Delayed delivery optional filters
+### E-STK-RPT-1-088 · Delayed delivery optional filters
 
 `report` · trigger `called-by:DelayedItemReport.get_data` · applies to Delayed Item Report, Delayed Order Report · confidence high
 
@@ -1420,9 +1388,9 @@ An item group or customer group filter includes the chosen group and all its des
 
 ---
 
-<a id="e-stk-rpt-1-093"></a>
+<a id="e-stk-rpt-1-089"></a>
 
-### E-STK-RPT-1-093 · Delayed days per delivery line
+### E-STK-RPT-1-089 · Delayed days per delivery line
 
 `calculation` · trigger `called-by:DelayedItemReport.get_data` · applies to Delayed Item Report, Sales Order · confidence high
 
@@ -1442,9 +1410,9 @@ delayed_days = posting_date - delivery_date
 
 ---
 
-<a id="e-stk-rpt-1-094"></a>
+<a id="e-stk-rpt-1-090"></a>
 
-### E-STK-RPT-1-094 · Delayed Order Report measures delay against the order delivery date
+### E-STK-RPT-1-090 · Delayed Order Report measures delay against the order delivery date
 
 `calculation` · trigger `report:Delayed Order Report` · applies to Delayed Order Report, Sales Order · confidence high
 
@@ -1458,9 +1426,9 @@ The order report refuses a From Date after the To Date, then reuses the delayed 
 
 ---
 
-<a id="e-stk-rpt-1-095"></a>
+<a id="e-stk-rpt-1-091"></a>
 
-### E-STK-RPT-1-095 · One row per sales order showing its last late delivery
+### E-STK-RPT-1-091 · One row per sales order showing its last late delivery
 
 `report` · trigger `called-by:DelayedOrderReport.run` · applies to Delayed Order Report · confidence high
 
@@ -1472,9 +1440,9 @@ From the late lines, those with quantity 0 or less are ignored. For each sales o
 
 ---
 
-<a id="e-stk-rpt-1-096"></a>
+<a id="e-stk-rpt-1-092"></a>
 
-### E-STK-RPT-1-096 · Delayed Order Report columns
+### E-STK-RPT-1-092 · Delayed Order Report columns
 
 `report` · trigger `report:Delayed Order Report` · applies to Delayed Order Report · confidence high
 
@@ -1484,9 +1452,9 @@ Each row shows the delivering document, customer, shipping address, expected del
 
 ---
 
-<a id="e-stk-rpt-1-097"></a>
+<a id="e-stk-rpt-1-093"></a>
 
-### E-STK-RPT-1-097 · Delivery Note Trends filter defaults and validation
+### E-STK-RPT-1-093 · Delivery Note Trends filter defaults and validation
 
 `validation` · trigger `report:Delivery Note Trends` · applies to Delivery Note Trends · confidence high
 
@@ -1507,13 +1475,13 @@ The report defaults a missing fiscal year to the one containing today and a miss
 
 ---
 
-<a id="e-stk-rpt-1-098"></a>
+<a id="e-stk-rpt-1-094"></a>
 
-### E-STK-RPT-1-098 · Delivery Note Trends record selection
+### E-STK-RPT-1-094 · Delivery Note Trends record selection
 
 `report` · trigger `report:Delivery Note Trends` · applies to Delivery Note Trends, Delivery Note · confidence high
 
-The trend totals use submitted Delivery Notes (`docstatus` 1) of the company with `posting_date` inside the fiscal year's start and end dates, further limited to documents the user's record permissions allow and to the chosen item codes. Returns are not excluded. When Based On is Project, lines are restricted to those with a non-empty project.
+The trend totals use submitted Delivery Notes (`docstatus` 1) of the company with `posting_date` inside the fiscal year's start and end dates, further limited to documents the user's record permissions allow and to the chosen item codes. Returns are not excluded. When Based On is Project, only documents with a non-empty `project` are counted.
 
 **Evidence** [trends.py L105–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L105-L126) `get_conditions`; [trends.py L129–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L129-L141) `get_base_query`; [trends.py L94–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L94-L102) `get_trans_date`; [trends.py L248–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L248-L252) `get_permission_condition`; [trends.py L149–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L149-L152) `get_data`; [delivery_note_trends.py L14–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delivery_note_trends/delivery_note_trends.py#L14-L15) `execute`
 
@@ -1521,23 +1489,23 @@ The trend totals use submitted Delivery Notes (`docstatus` 1) of the company wit
 
 ---
 
-<a id="e-stk-rpt-1-099"></a>
+<a id="e-stk-rpt-1-095"></a>
 
-### E-STK-RPT-1-099 · Delivery Note Trends period buckets and measures
+### E-STK-RPT-1-095 · Delivery Note Trends period buckets and measures
 
 `calculation` · trigger `report:Delivery Note Trends` · applies to Delivery Note Trends · confidence high
 
-The fiscal year is split into consecutive periods of 1, 3, 6 or 12 months for Monthly, Quarterly, Half-Yearly or Yearly, the last period being cut at the year end. Each period has a quantity column summing `stock_qty` and an amount column summing `base_net_amount`, the company currency net amount; empty periods stay blank. A total quantity and total amount over the whole selection follow. Yearly has one bucket labelled with the fiscal year.
+The fiscal year is split into consecutive periods of 1, 3, 6 or 12 months for Monthly, Quarterly, Half-Yearly or Yearly, the last period being cut at the year end. Each period has a quantity column summing `stock_qty` and an amount column summing `base_net_amount`, the company currency net amount; empty periods stay blank. A total quantity and total amount over the whole selection follow. Yearly has one bucket labelled with the fiscal year. A monthly column is labelled with the month abbreviation, a quarterly or half-yearly column with the first and last month abbreviations.
 
-**Evidence** [trends.py L340–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L340-L360) `get_period_date_ranges`; [trends.py L294–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L294-L308) `period_wise_columns_query`; [trends.py L329–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L329-L336) `get_period_wise_terms`; [delivery_note_trends.py L14–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delivery_note_trends/delivery_note_trends.py#L14-L15) `execute`
+**Evidence** [trends.py L340–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L340-L360) `get_period_date_ranges`; [trends.py L294–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L294-L308) `period_wise_columns_query`; [trends.py L329–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L329-L336) `get_period_wise_terms`; [delivery_note_trends.py L14–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delivery_note_trends/delivery_note_trends.py#L14-L15) `execute`; [trends.py L311–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L311-L326) `get_period_wise_columns`; [trends.py L283–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L283-L284) `get_mon`
 
 **Tests cited** `TestDeliveryNoteTrends.test_monthly_period_buckets`, `TestDeliveryNoteTrends.test_quarterly_period_buckets`
 
 ---
 
-<a id="e-stk-rpt-1-100"></a>
+<a id="e-stk-rpt-1-096"></a>
 
-### E-STK-RPT-1-100 · Delivery Note Trends grouping keys
+### E-STK-RPT-1-096 · Delivery Note Trends grouping keys
 
 `report` · trigger `report:Delivery Note Trends` · applies to Delivery Note Trends · confidence high
 
@@ -1549,13 +1517,17 @@ Based On Item groups by item code and shows the Item master's name. Item Group, 
 
 ---
 
-<a id="e-stk-rpt-1-101"></a>
+<a id="e-stk-rpt-1-097"></a>
 
-### E-STK-RPT-1-101 · Delivery Note Trends group-by breakdown and total row
+### E-STK-RPT-1-097 · Delivery Note Trends group-by breakdown and total row
 
 `calculation` · trigger `report:Delivery Note Trends` · applies to Delivery Note Trends · confidence high
 
-Without Group By, one row per Based On value is followed by a total row summing every quantity and amount column (blank counted as 0), with the company currency in the currency column. With Group By (Item or Customer here), each Based On row is followed by one detail row per distinct Group By value with its own period figures, and a Group By column separates them. The total row is computed from the Based On rows only.
+Without Group By, one row per Based On value is followed by a total row summing every quantity and amount column (blank counted as 0), with the company currency in the currency column. With Group By (Item or Customer here), each Based On row is followed by one detail row per distinct Group By value with its own period figures, and a Group By column separates them. The total row is computed from the Based On rows only. In a detail row the Based On cells are left blank and the currency is repeated.
+
+**Edge cases**
+
+- The total row is appended even when no delivery matches, so the result then consists of a total row of zeros and is never empty.
 
 **Porting notes**
 
@@ -1567,9 +1539,49 @@ Without Group By, one row per Based On value is followed by a total row summing 
 
 ---
 
-<a id="e-stk-rpt-1-102"></a>
+<a id="e-stk-rpt-1-098"></a>
 
-### E-STK-RPT-1-102 · Delivery Note Trends chart
+### E-STK-RPT-1-098 · Batch-Wise Balance History preconditions and size guard
+
+`validation` · trigger `report:Batch-Wise Balance History` · applies to Batch-Wise Balance History, Stock Ledger Entry · confidence high
+
+Before building the Batch-Wise Balance History report, the server takes the database estimate of the number of Stock Ledger Entry rows. When that estimate is strictly greater than 100000 (`SLE_COUNT_LIMIT`), at least one of the filters `item_code`, `warehouse` or `warehouse_type` must have a value. In every case both `from_date` and `to_date` must be present, and `from_date` may not be later than `to_date`; equal dates are accepted. Stock Reconciliation also runs this entry point, and the same checks apply to that call.
+
+**Conditions**
+
+- The size guard applies only when the estimated row count exceeds `SLE_COUNT_LIMIT`.
+
+**Refused when**
+
+- The estimated ledger size exceeds the limit and no item, warehouse or warehouse type is given: the user is told to select one of them.
+- `from_date` or `to_date` is missing: the user is told both dates are mandatory.
+- `from_date` is later than `to_date`: the user is told From Date must be before To Date.
+
+**Edge cases**
+
+- A ledger estimated at exactly 100000 rows or fewer may be reported without any item or warehouse filter.
+- The guard uses an estimate, so near the limit its outcome may differ from an exact count.
+- A missing filter set is treated as an empty one.
+
+**Evidence** [batch_wise_balance_history.py L18–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L18-L37) `execute`; [utils.py L23–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L23-L32) `validate_mandatory_date_range`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [stock_reconciliation.py L1819–1835](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1819-L1835) `get_itemwise_batch`
+
+---
+
+<a id="e-stk-rpt-1-099"></a>
+
+### E-STK-RPT-1-099 · Stock ledger fields read by the FIFO comparison
+
+`report` · trigger `report:FIFO Queue vs Qty After Transaction Comparison` · applies to FIFO Queue vs Qty After Transaction Comparison, Stock Ledger Entry · confidence high
+
+The FIFO comparison reads, for each Stock Ledger Entry, its identity, item, warehouse, posting date and time, creation time, voucher, quantity change (`actual_qty`), running balance (`qty_after_transaction`), stored FIFO queue (`stock_queue`), batch and serial references, company, `stock_value` and `valuation_rate`. Entries are ordered by `posting_datetime` and then `creation`.
+
+**Evidence** [fifo_queue_vs_qty_after_transaction_comparison.py L17–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py#L17-L35) `<module>`; [fifo_queue_vs_qty_after_transaction_comparison.py L77–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py#L77-L82) `get_stock_ledger_entries`
+
+---
+
+<a id="e-stk-rpt-1-100"></a>
+
+### E-STK-RPT-1-100 · Delivery Note Trends chart
 
 `report` · trigger `report:Delivery Note Trends` · applies to Delivery Note Trends · confidence high
 
@@ -1578,14 +1590,16 @@ With no rows there is no chart. With Group By, only rows having a value in the f
 **Edge cases**
 
 - Because the total row is included in the sort and cut, it usually takes one of the 10 places, leaving at most nine bars.
+- With Group By, any Based On row whose first column is empty is left out together with the detail rows.
+- When no delivery matches, the report still holds its zero total row, so a chart is returned with no bars rather than no chart.
 
 **Evidence** [delivery_note_trends.py L22–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/delivery_note_trends/delivery_note_trends.py#L22-L57) `get_chart_data`
 
 ---
 
-<a id="e-stk-rpt-1-103"></a>
+<a id="e-stk-rpt-1-101"></a>
 
-### E-STK-RPT-1-103 · FIFO comparison required filters
+### E-STK-RPT-1-101 · FIFO comparison required filters
 
 `validation` · trigger `report:FIFO Queue vs Qty After Transaction Comparison` · applies to FIFO Queue vs Qty After Transaction Comparison · confidence high
 
@@ -1600,13 +1614,18 @@ The report refuses a From Date after the To Date and then requires at least one 
 
 ---
 
-<a id="e-stk-rpt-1-104"></a>
+<a id="e-stk-rpt-1-102"></a>
 
-### E-STK-RPT-1-104 · FIFO comparison ledger selection
+### E-STK-RPT-1-102 · FIFO comparison ledger selection
 
 `report` · trigger `called-by:get_data` · applies to FIFO Queue vs Qty After Transaction Comparison, Stock Ledger Entry · confidence high
 
 Non-cancelled ledger entries are read for the chosen warehouse and its descendants, and for the chosen item or, only when no item is given, all items of the item group and its descendants. Posting date filters may bound both ends or either one. Entries are ordered by `posting_datetime`, then creation.
+
+**Edge cases**
+
+- No company filter is applied.
+- An item group that contains no item gives an empty item list, so no entry matches.
 
 **Evidence** [fifo_queue_vs_qty_after_transaction_comparison.py L52–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py#L52-L82) `get_stock_ledger_entries`
 
@@ -1614,9 +1633,9 @@ Non-cancelled ledger entries are read for the chosen warehouse and its descendan
 
 ---
 
-<a id="e-stk-rpt-1-105"></a>
+<a id="e-stk-rpt-1-103"></a>
 
-### E-STK-RPT-1-105 · Which ledger entries should carry a FIFO queue
+### E-STK-RPT-1-103 · Which ledger entries should carry a FIFO queue
 
 `calculation` · trigger `called-by:find_first_bad_queue` · applies to FIFO Queue vs Qty After Transaction Comparison, Item, Batch · confidence high
 
@@ -1628,9 +1647,9 @@ An entry is checked when the valuation method is not Moving Average and the item
 
 ---
 
-<a id="e-stk-rpt-1-106"></a>
+<a id="e-stk-rpt-1-104"></a>
 
-### E-STK-RPT-1-106 · FIFO queue totals and differences
+### E-STK-RPT-1-104 · FIFO queue totals and differences
 
 `calculation` · trigger `called-by:find_first_bad_queue` · applies to FIFO Queue vs Qty After Transaction Comparison · confidence high
 
@@ -1644,9 +1663,9 @@ fifo_qty_diff = qty_after_transaction - sum(qty); fifo_value_diff = stock_value 
 
 ---
 
-<a id="e-stk-rpt-1-107"></a>
+<a id="e-stk-rpt-1-105"></a>
 
-### E-STK-RPT-1-107 · First inconsistent FIFO queue per item and warehouse
+### E-STK-RPT-1-105 · First inconsistent FIFO queue per item and warehouse
 
 `report` · trigger `called-by:get_data` · applies to FIFO Queue vs Qty After Transaction Comparison · confidence high
 
@@ -1660,9 +1679,9 @@ Entries are examined per item and warehouse in order. The valuation method is lo
 
 ---
 
-<a id="e-stk-rpt-1-108"></a>
+<a id="e-stk-rpt-1-106"></a>
 
-### E-STK-RPT-1-108 · Incorrect balance report grouping and ledger selection
+### E-STK-RPT-1-106 · Incorrect balance report grouping and ledger selection
 
 `report` · trigger `report:Incorrect Balance Qty After Transaction` · applies to Incorrect Balance Qty After Transaction, Stock Ledger Entry · confidence high
 
@@ -1672,9 +1691,9 @@ Non-cancelled ledger entries are read, filtered by warehouse, item and company w
 
 ---
 
-<a id="e-stk-rpt-1-109"></a>
+<a id="e-stk-rpt-1-107"></a>
 
-### E-STK-RPT-1-109 · Precision and output of the balance check
+### E-STK-RPT-1-107 · Precision and output of the balance check
 
 `calculation` · trigger `called-by:get_data` · applies to Incorrect Balance Qty After Transaction · confidence high
 
@@ -1690,9 +1709,9 @@ Comparisons use the default `float_precision`, or 2 when it is unset or zero. At
 
 ---
 
-<a id="e-stk-rpt-1-110"></a>
+<a id="e-stk-rpt-1-108"></a>
 
-### E-STK-RPT-1-110 · Reconciled quantities used by the balance check
+### E-STK-RPT-1-108 · Reconciled quantities used by the balance check
 
 `report` · trigger `called-by:validate_data` · applies to Incorrect Balance Qty After Transaction, Stock Reconciliation · confidence high
 
@@ -1702,27 +1721,27 @@ For ledger entries from a Stock Reconciliation that reference a row, the report 
 
 ---
 
-<a id="e-stk-rpt-1-111"></a>
+<a id="e-stk-rpt-1-109"></a>
 
-### E-STK-RPT-1-111 · First balance quantity break per item and warehouse
+### E-STK-RPT-1-109 · First balance quantity break per item and warehouse
 
 `calculation` · trigger `called-by:validate_data` · applies to Incorrect Balance Qty After Transaction · confidence high
 
-A running expected quantity adds each entry's `actual_qty`. A Stock Reconciliation entry without a batch and not flagged `is_adjustment_entry` instead resets it to the entry's `qty_after_transaction`; if such an entry has zero `actual_qty` and its reconciliation row is known, it resets to the row's quantity. The first entry where the rounded difference between expected and recorded balance is non-zero is returned with that absolute difference.
+A running expected quantity adds each entry's `actual_qty`. A Stock Reconciliation entry without a batch and not flagged `is_adjustment_entry` instead resets it to the entry's `qty_after_transaction`; if such an entry has zero `actual_qty` and its reconciliation row is known, it resets to the row's quantity. The first entry where the rounded difference between expected and recorded balance is non-zero is returned, with the expected quantity written to `expected_balance_qty` and the absolute difference to `differnce`.
 
 **Formula**
 
-difference = abs(round(round(expected) - round(qty_after_transaction), precision))
+difference = abs(round(expected - qty_after_transaction, precision))
 
-**Evidence** [incorrect_balance_qty_after_transaction.py L61–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.py#L61-L75) `get_incorrect_data`
+**Evidence** [incorrect_balance_qty_after_transaction.py L61–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.py#L61-L75) `get_incorrect_data`; [incorrect_balance_qty_after_transaction.py L71–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.py#L71-L75) `get_incorrect_data`
 
 **Tests cited** `TestIncorrectBalanceQtyAfterTransaction.test_reconciliation_entry_is_checked_against_its_reconciled_qty`
 
 ---
 
-<a id="e-stk-rpt-1-112"></a>
+<a id="e-stk-rpt-1-110"></a>
 
-### E-STK-RPT-1-112 · Incorrect bundle report result
+### E-STK-RPT-1-110 · Incorrect bundle report result
 
 `report` · trigger `report:Incorrect Serial and Batch Bundle` · applies to Incorrect Serial and Batch Bundle, Serial and Batch Bundle · confidence high
 
@@ -1732,9 +1751,9 @@ The report lists submitted bundles that no ledger entry references, followed by 
 
 ---
 
-<a id="e-stk-rpt-1-113"></a>
+<a id="e-stk-rpt-1-111"></a>
 
-### E-STK-RPT-1-113 · Submitted bundles without any ledger entry
+### E-STK-RPT-1-111 · Submitted bundles without any ledger entry
 
 `validation` · trigger `report:Incorrect Serial and Batch Bundle` · applies to Serial and Batch Bundle, Stock Ledger Entry, POS Invoice · confidence high
 
@@ -1744,9 +1763,9 @@ A bundle is reported as unlinked when it is submitted (`docstatus` 1), not cance
 
 ---
 
-<a id="e-stk-rpt-1-114"></a>
+<a id="e-stk-rpt-1-112"></a>
 
-### E-STK-RPT-1-114 · Cancelled bundles still used by live ledger entries
+### E-STK-RPT-1-112 · Cancelled bundles still used by live ledger entries
 
 `validation` · trigger `report:Incorrect Serial and Batch Bundle` · applies to Serial and Batch Bundle, Stock Ledger Entry · confidence high
 
@@ -1756,9 +1775,9 @@ A bundle is reported when it is cancelled (`docstatus` 2 and `is_cancelled` 1) b
 
 ---
 
-<a id="e-stk-rpt-1-115"></a>
+<a id="e-stk-rpt-1-113"></a>
 
-### E-STK-RPT-1-115 · Repair of selected bundle entries
+### E-STK-RPT-1-113 · Repair of selected bundle entries
 
 `state` · trigger `api:erpnext.stock.report.incorrect_serial_and_batch_bundle.incorrect_serial_and_batch_bundle.fix_sabb_entries` · applies to Serial and Batch Bundle · confidence high
 
@@ -1779,13 +1798,13 @@ The repair method accepts POST calls only, requires write permission on Serial a
 
 ---
 
-<a id="e-stk-rpt-1-116"></a>
+<a id="e-stk-rpt-1-114"></a>
 
-### E-STK-RPT-1-116 · Bundle status is written directly
+### E-STK-RPT-1-114 · Bundle status is written directly
 
 `state` · trigger `called-by:fix_sabb_entries` · applies to Serial and Batch Bundle, Serial and Batch Entry · confidence high
 
-The repair writes `docstatus` and `is_cancelled` (1 only for status 2) straight to the bundle and the same `docstatus` to each of its entry rows. No document lifecycle events run and no ledger entry is created or changed.
+The repair writes `docstatus` and `is_cancelled` (1 only for status 2) straight to the bundle and the same `docstatus` to each of its entry rows. No save, submit or cancel processing of the bundle is run, and no ledger entry is created or changed.
 
 **Porting notes**
 
@@ -1795,9 +1814,9 @@ The repair writes `docstatus` and `is_cancelled` (1 only for status 2) straight 
 
 ---
 
-<a id="e-stk-rpt-1-117"></a>
+<a id="e-stk-rpt-1-115"></a>
 
-### E-STK-RPT-1-117 · Incorrect Serial No Valuation run
+### E-STK-RPT-1-115 · Incorrect Serial No Valuation run
 
 `report` · trigger `report:Incorrect Serial No Valuation` · applies to Incorrect Serial No Valuation · confidence high
 
@@ -1811,13 +1830,17 @@ The report refuses a From Date after the To Date, loads serial-bearing ledger en
 
 ---
 
-<a id="e-stk-rpt-1-118"></a>
+<a id="e-stk-rpt-1-116"></a>
 
-### E-STK-RPT-1-118 · Serial ledger entries examined
+### E-STK-RPT-1-116 · Serial ledger entries examined
 
 `report` · trigger `called-by:get_data` · applies to Incorrect Serial No Valuation, Stock Ledger Entry · confidence high
 
 The report reads non-cancelled entries that have serial number text or a bundle, dated on or before To Date and ordered by posting date, time and creation. Each entry's rate is `stock_value_difference` divided by `actual_qty`. No company or lower date limit is applied, so history before From Date is included.
+
+**Edge cases**
+
+- The rate is computed by a division inside the database query, so an entry whose `actual_qty` is zero has no usable rate.
 
 **Evidence** [incorrect_serial_no_valuation.py L111–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L111-L144) `get_stock_ledger_entries`
 
@@ -1825,9 +1848,9 @@ The report reads non-cancelled entries that have serial number text or a bundle,
 
 ---
 
-<a id="e-stk-rpt-1-119"></a>
+<a id="e-stk-rpt-1-117"></a>
 
-### E-STK-RPT-1-119 · Items limited to those moved in the period
+### E-STK-RPT-1-117 · Items limited to those moved in the period
 
 `report` · trigger `called-by:get_stock_ledger_entries` · applies to Incorrect Serial No Valuation · confidence high
 
@@ -1837,14 +1860,60 @@ A selected item code is used as is. Without one, and when both dates are given, 
 
 ---
 
-<a id="e-stk-rpt-1-120"></a>
+<a id="e-stk-rpt-1-118"></a>
 
-### E-STK-RPT-1-120 · Bundle entries supplying serial numbers
+### E-STK-RPT-1-118 · Bundle entries supplying serial numbers
 
 `report` · trigger `called-by:get_data` · applies to Incorrect Serial No Valuation, Serial and Batch Bundle · confidence high
 
 For the entries' bundles, the report loads each Serial and Batch Entry that has a serial number, with its quantity and `incoming_rate`, grouped by bundle.
 
 **Evidence** [incorrect_serial_no_valuation.py L31–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L31-L43) `get_bundles`
+
+---
+
+<a id="e-stk-rpt-1-119"></a>
+
+### E-STK-RPT-1-119 · Signed per-serial movement history
+
+`calculation` · trigger `called-by:get_data` · applies to Incorrect Serial No Valuation · confidence high
+
+Each entry is expanded to one movement per serial number. For a bundled entry, the quantity is the bundle entry's quantity and the value is its `incoming_rate`, negated when the quantity is not above 0. For an entry with serial number text, each number moves +1 when `actual_qty` is above 0 and -1 otherwise, with the entry's rate, negated for outward movements. Entries with neither are skipped.
+
+**Edge cases**
+
+- An entry with serial number text and a zero `actual_qty` is treated as outward; its rate, which comes from a division by that zero quantity, is then negated, which would fail if the database returns an empty value.
+
+**Formula**
+
+movement value = rate * sign(quantity)
+
+**Evidence** [incorrect_serial_no_valuation.py L46–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L46-L68) `prepare_serial_nos`; [incorrect_serial_no_valuation.py L124–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L124-L124) `get_stock_ledger_entries`
+
+---
+
+<a id="e-stk-rpt-1-120"></a>
+
+### E-STK-RPT-1-120 · Serial number flagged as incorrectly valued
+
+`validation` · trigger `called-by:get_incorrect_serial_nos` · applies to Incorrect Serial No Valuation, Serial No · confidence high
+
+Running quantity and running value are accumulated over all movements of a serial number. It is flagged if, after any movement dated on or after From Date (any movement when there is no From Date), the running quantity is 0 while the value is not 0, or the running quantity is below 0. The comparisons are exact, without rounding.
+
+**Evidence** [incorrect_serial_no_valuation.py L96–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L96-L108) `check_incorrect_serial_data`
+
+**Tests cited** `TestIncorrectSerialNoValuation.test_period_discrepancy_uses_opening_balance_without_showing_history`
+
+---
+
+<a id="e-stk-rpt-1-121"></a>
+
+### E-STK-RPT-1-121 · Listing and totals of flagged serial numbers
+
+`report` · trigger `called-by:get_data` · applies to Incorrect Serial No Valuation · confidence high
+
+For each flagged serial number, its movements dated on or after From Date are listed. Its full-history quantity and value are added to an overall balance row. A serial total row and blank separator follow unless both its total quantity and value are exactly 0. The overall balance row is always appended last, even when nothing is flagged.
+
+**Evidence** [incorrect_serial_no_valuation.py L71–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py#L71-L93) `get_incorrect_serial_nos`
 
 ---

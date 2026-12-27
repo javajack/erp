@@ -117,3 +117,19 @@ The automatic check flagged rule 077 folded into rule 184 with two source ranges
 ## 56. Strict requirement re-check, GST-R-087 (27 Dec 2026)
 
 The strict auditor said the requirement had sent portal error 4002 to a direct e-way bill and corrected it. Read the corrected requirement and rule I-EINV-EWB-264: on 4002 the existing bill is fetched by IRN, and only 2148 (returned at first or by that fetch) falls back to a direct bill. The corrected text matches the rule.
+
+## 57. Strict requirement check, GST-R-203 (second round, 27 Dec 2026)
+
+The auditor corrected the requirement to say an intrastate reverse charge account gets minus half the rate. Rule I-TXN-305: the rate is negated for accounts in the negative-rate list, halved for intra-state accounts, kept whole for inter-state accounts. The corrected text matches.
+
+## 58. Fast strict lane on inventory core, part 1
+
+The lane audited 138 requirements in about three minutes and corrected 8, a lower share than the other lanes, so I read three of its "faithful" verdicts against their rules: INV-R-619 (E-STK-SERIAL-315), INV-R-678 (E-STK-SERIAL-216 and 210) and INV-R-829 (E-STK-ITEM-468 including its refusal list, and 200). All three are faithful. Three of 130 is a small sample; it shows no sign that the lane rubber-stamped, not proof that it missed nothing.
+
+## 59. Eleven rules dropped in the second read of E-STK-RPT-2 chunk 0
+
+The lane dropped 11 of 72 rules and its notes did not say why, so I read its drop record: all eleven are recorded as merged into a named rule that says the same thing (first-pass duplicates across overlapping chunks). Read two targets: rule 028 keeps the Batch write permission and the ticked-rows-with-a-difference condition of dropped rule 254; rule 117 keeps the Accounts Manager refusal and the empty-selection refusal of dropped rule 116. Nothing lost in the two checked.
+
+## 60. Consolidation of E-STK-RPT-2 after an id collision in the merge step
+
+The merge step left 11 ids each carried by two different rules; the consolidation lane was told to renumber them. Checked afterwards: no id is carried twice; the seven chunk outputs hold 311 rules and the final file 303, and exactly 8 chunk rules have no rule in the final file with the same opening words, which equals the 8 duplicates the lane says it folded. Read one fold (chunk rule 048 into rule 170): rule 170 states the same numbering, opening test and replay test, with the precision unit as a formula. The automatic check had flagged it only because field names were replaced by words. A scan of all 62 packages finds no other duplicate id.

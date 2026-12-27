@@ -1,22 +1,22 @@
 {
  "package": "E-STK-RPT-1",
  "source": "erpnext",
- "rules": 246,
+ "rules": 250,
  "by_kind": {
-  "report": 130,
-  "defaulting": 5,
+  "report": 135,
+  "defaulting": 6,
   "automation": 2,
-  "validation": 15,
-  "calculation": 76,
-  "permission": 11,
+  "permission": 14,
+  "calculation": 72,
   "state": 4,
+  "validation": 14,
   "integration": 2,
   "data-model": 1
  },
  "india_specific": 0,
  "confidence": {
-  "high": 243,
-  "medium": 3
+  "high": 245,
+  "medium": 5
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -28,7 +28,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 468,
+ "citations": 552,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

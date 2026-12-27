@@ -102,7 +102,7 @@ Every report needs a role (Custom Role replaces the standard list; empty means a
 
 Requires company and ordered date range (I-RPT-085, I-RPT-086). Lines: submitted in-scope invoices (I-RPT-088); invoice totals net of GST refund charges (I-RPT-089). Settle per invoice and rate as in part 2 before any category filter (I-RPT-090); HSN view combines by invoice, HSN, rate, treatment and original unit (before conversion to the GST unit), rounding quantity to 9 and money to 2 (I-RPT-091). Large-consumer and class precedence as in part 2 (I-RPT-092, I-RPT-093, I-RPT-094, I-RPT-095, I-RPT-096, I-RPT-087). Overview: subcategory amounts and distinct counts, parents sum children; a negative adjustment removes counts double-counted across nil, operator and other sets (I-RPT-097, I-RPT-098). Columns and totals: (I-RPT-099, I-RPT-100), export of the summary (I-RPT-110).
 
-- Every unregistered note is "Credit/Debit Notes (Unregistered)", typed EXPWP or EXPWOP for an export and B2CL otherwise; nil-group rows are typed by interstate or intrastate and registered or unregistered recipient (I-RPT-094).
+- An unregistered note that is an export or passes the large-consumer test is "Credit/Debit Notes (Unregistered)", typed EXPWP or EXPWOP for an export and B2CL otherwise, while a smaller domestic unregistered note counts as other consumer sales (nil, exempt and non-GST rows and operator reverse charge are set aside first) (I-RPT-093); nil-group rows are typed by interstate or intrastate and registered or unregistered recipient (I-RPT-094).
 - A category filter tests the requested category directly, so overlapping rows can match (the nil group includes export rows); the operator filter matches any operator GSTIN (I-RPT-095).
 - Overview counts distinct invoice numbers. With the e-commerce operator setting off (the default), a line with an operator GSTIN and reverse charge is missing from the overview amounts (I-RPT-097).
 - The count adjustment is minus the sum of the three pairwise overlaps of the nil, operator and other invoice sets, added only if they overlap, even with the operator setting off (I-RPT-098).
@@ -119,7 +119,7 @@ Outward: company and a GSTIN that belongs to it are required (I-RPT-105, I-RPT-1
 - The filing export needs Sales Invoice access and both dates (I-RPT-111).
 - An end date before the start date is refused; equal or missing dates pass this check. A missing GSTIN, one of another company, or no permission on the company is refused (I-RPT-104, I-RPT-105).
 - Inward drops only lines classed ITC Reversed, so an ineligible line copied for reversal counts once under its own class; all other classes are kept (I-RPT-102).
-- Inward differs from outward: no rounding settlement across an invoice's lines (values are rounded only when summed per group), service lines keep their quantity (outward sets it to zero), purchases applicable for distribution are included (the ITC availed summary excludes them), and documents are picked by posting date unless claim period is chosen (I-RPT-180).
+- Inward differs from outward: no rounding settlement across an invoice's lines (values are rounded only when summed per group), service lines keep their quantity (outward sets it to zero), purchases applicable for distribution are included (the ITC availed summary excludes them), and documents are picked by posting date unless the claim period basis, which the screen selects by default, is chosen (I-RPT-101) (I-RPT-180).
 - The unit is exported as its government code, OTH if unknown; a unit containing a hyphen on a code starting 99 becomes NA (I-RPT-109).
 - The filing export adds tax totals without further rounding. It skips total rows only by the literal label "Total", so a translated label is treated as an HSN line; our system must mark total rows independently of language (I-RPT-112).
 
@@ -135,7 +135,7 @@ Purchase register and GSTR-3B Details: sections 4 and 5; claim period or posting
 
 | Report | Requirement | Rules |
 |---|---|---|
-| Account-wise summary | Submitted documents; non-opening and in scope (bills of entry are not tested for either); item credit = base net x tax rate / 100 + cess; extra tax is spread over pre-GST charges, last takes remainder, and the eligible share of each counts as availed; for purchases, journal reversals subtract availed credit | I-RPT-019, I-RPT-020, I-RPT-021, I-RPT-022, I-RPT-023, I-RPT-024, I-RPT-025, I-RPT-026, I-RPT-027, I-RPT-028, I-RPT-029 |
+| Account-wise summary | Submitted documents; non-opening and in scope (bills of entry are not tested for either, and journals are not tested for scope); item credit = base net x tax rate / 100 + cess; extra tax is spread over pre-GST charges, last takes remainder, and the eligible share of each counts as availed; for purchases, journal reversals subtract availed credit | I-RPT-019, I-RPT-020, I-RPT-021, I-RPT-022, I-RPT-023, I-RPT-024, I-RPT-025, I-RPT-026, I-RPT-027, I-RPT-028, I-RPT-029 |
 | Advance detail | Output accounts required; paid, allocated and converted amounts per payment | I-RPT-030, I-RPT-031, I-RPT-032, I-RPT-033, I-RPT-034, I-RPT-035 |
 | GST balance | Trial (opening, debit, credit, closing) or by registration; company ledger read needed; missing registration warns | I-RPT-036, I-RPT-037, I-RPT-038, I-RPT-039, I-RPT-040, I-RPT-041, I-RPT-042, I-RPT-043, I-RPT-044, I-RPT-045 |
 | Rate-wise summary | Buckets by rate or treatment | I-RPT-114, I-RPT-115, I-RPT-116 |
@@ -144,7 +144,7 @@ Purchase register and GSTR-3B Details: sections 4 and 5; claim period or posting
 - Advance detail: without a period start only payments unallocated today are listed; period mode also lists fully allocated ones (I-RPT-032). Tax sums are in account currency without conversion (I-RPT-033); allocated amounts use the reference amount times the party-side exchange rate, and the summary mode takes only one reference per payment, which can understate them (I-RPT-034).
 - GST balance: a tree dimension selection includes its descendants; only ledger rows with no finance book or the selected book count (I-RPT-041).
 
-Fill missing registrations: unlock fields, set journals that have no registration to the first registration (even when there are several), copy voucher registrations to ledger rows in committed batches of 100,000, relock when none pending; needs Journal Entry write per company: companies without it are skipped and named, and the repair is refused only when none qualifies (I-RPT-046, I-RPT-047, I-RPT-048, I-RPT-049, I-RPT-050, I-RPT-051, I-RPT-052).
+Fill missing registrations: unlock fields, set submitted journals that use a configured GST account and have no registration to the first registration (even when there are several), copy voucher registrations to GST-account ledger rows in committed batches of 100,000, relock when none pending; needs Journal Entry write per company: companies without it are skipped and named, and the repair is refused only when none qualifies (I-RPT-046, I-RPT-047, I-RPT-048, I-RPT-049, I-RPT-050, I-RPT-051, I-RPT-052).
 
 ### GSTR-R-626 ISD register
 
@@ -161,13 +161,13 @@ Customs summary (assessable = taxable - duty, charge columns by account) (I-RPT-
 - Customs summary: company and ordered dates required; submitted bills only (I-RPT-002, I-RPT-003, I-RPT-004).
 - GSTIN status: a party type other than Customer or Supplier is refused; a forced lookup refuses a wrong length or check digit (I-RPT-117, I-RPT-123).
 - The source forced lookup checks no permission on the registration or party; our system must check one. The result is saved ignoring permissions; a portal "not found" answer (FO8000) is stored as status Invalid, and a cancelled registration without a cancellation date takes the registration date (I-RPT-122, I-RPT-124).
-- API usage: the form requires both dates (the report itself does not) (I-RPT-126, I-RPT-127). It counts only India Compliance API requests, the end date included to its last instant, whatever their outcome or company, by URL or by referenced record (I-RPT-127, I-RPT-128, I-RPT-130).
+- API usage: the form requires both dates (the report itself does not) (I-RPT-126, I-RPT-127). It counts only India Compliance API requests, the end date included to its last instant, whatever their outcome or company, grouped by URL, by creation date or by referenced record (I-RPT-127, I-RPT-128, I-RPT-130).
 
 ## Requirements: shared return helpers
 
 ### GSTR-R-631 Mapping of sections and codes
 
-Outward categories map to portal keys and sheets; inward codes keep separate 2A and 2B variants; IMS types map to CDNR and CDNRA (I-REST-165, I-REST-167, I-REST-168). Excluded totals: combined and split HSN, documents issued and section 52; tax totals also exclude reverse-charge B2B and section 9(5) (I-REST-166). Portal field translation emits all fields on full downloads so stale values clear; sparse sends only present ones; replacing a code keeps an unknown one, decoding one blanks an unknown one (a missing differential rate code decodes to 1) (I-REST-154, I-REST-155, I-REST-156, I-REST-157, I-REST-158, I-REST-159, I-REST-162, I-REST-163, I-REST-164). Item amounts accumulate or replace document totals without rounding (I-REST-160, I-REST-161).
+Outward categories map to portal keys and sheets; inward codes keep separate 2A and 2B variants; IMS credit and debit note types map to CDNR and CDNRA (B2B and B2BA keep theirs) (I-REST-165, I-REST-167, I-REST-168). Excluded totals: combined and split HSN, documents issued and section 52; tax totals also exclude reverse-charge B2B and section 9(5) (I-REST-166). Portal field translation emits all fields on full downloads so stale values clear; sparse sends only present ones; replacing a code keeps an unknown one, decoding one blanks an unknown one (a missing differential rate code decodes to 1) (I-REST-154, I-REST-155, I-REST-156, I-REST-157, I-REST-158, I-REST-159, I-REST-162, I-REST-163, I-REST-164). Item amounts accumulate or replace document totals without rounding (I-REST-160, I-REST-161).
 
 - Blank values (null, empty text, empty list or mapping) are dropped from exports while zero and false are kept; a supplied blank overrides a default (I-REST-156, I-REST-164).
 - Replacing a document total writes zero when no item contributes; accumulating adds to the existing total, so it must run only once (I-REST-160, I-REST-161).

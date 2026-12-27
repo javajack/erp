@@ -1,0 +1,554 @@
+[
+ {
+  "id": "INV-R-112",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-113",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-114",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-115",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-116",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-117",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-118",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-119",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-120",
+  "file": "inventory-core-4.md"
+ },
+ {
+  "id": "INV-R-201",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-202",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-203",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-204",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-205",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-206",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-207",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-208",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-209",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-210",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-211",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-212",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-213",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-214",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-215",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-216",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-217",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-218",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-219",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-220",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-221",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-222",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-223",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-224",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-225",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-226",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-227",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-228",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-229",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-230",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-231",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-232",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-233",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-234",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-235",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-236",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-237",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-238",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-239",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-240",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-241",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-242",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-243",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-244",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-245",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-246",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-247",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-248",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-249",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-250",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-251",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-252",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-253",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-254",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-255",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-256",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-257",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-258",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-259",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-260",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-261",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-262",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-263",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-264",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-265",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-266",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-267",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-268",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-269",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-270",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-271",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-272",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-273",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-274",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-275",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-276",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-277",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-278",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-279",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-280",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-281",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-282",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-283",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-284",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-285",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-286",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-287",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-288",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-289",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-290",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-291",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-292",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-293",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-294",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-295",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-296",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-297",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-298",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-299",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-300",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-301",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-302",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-303",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-304",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-305",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-306",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-307",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-308",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-309",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-310",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-311",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-312",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-313",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-314",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-315",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-316",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-317",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-318",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-319",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-320",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-321",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-322",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-323",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-324",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-325",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-326",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-327",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-328",
+  "file": "inventory-core-6.md"
+ },
+ {
+  "id": "INV-R-329",
+  "file": "inventory-core-6.md"
+ }
+]

@@ -59,6 +59,7 @@ The system must compute how many pay periods remain from the slip start to the e
 - Monthly: months = 12 times year difference plus month difference, plus 1 when the end day is at least the start day. Calendar months count even if pay depends on payment days.
 - Other frequencies: inclusive days of the interval divided by inclusive days of the slip period, not rounded or clamped.
 - A later joining date does not shorten the count; an earlier relieving date does ([H-PAY-SLIP-272](/kb/rules/h-pay-slip-3/#h-pay-slip-272)).
+- The total number of periods in the year is counted the same way over the whole payroll period, with no joining or relieving date applied ([H-PAY-SLIP-272](/kb/rules/h-pay-slip-3/#h-pay-slip-272), [H-PAY-RUN-TAX-075](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-075), [H-PAY-RUN-TAX-076](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-076)).
 
 ### Annual taxable income
 
@@ -76,7 +77,7 @@ The system must take income already paid from submitted slips of the employee wh
 - Each taxable earning is split into the structure part (amount less additional increment) and the extra part; a row without an increment counts its default amount in full-cycle mode, and the adjusted amount in payment-day mode. Rows left out of the slip total still count if taxable ([H-PAY-SLIP-315](/kb/rules/h-pay-slip-3/#h-pay-slip-315)).
 - future structured = full-cycle taxable earnings times (remaining periods rounded to the nearest whole, ties to even, minus 1); there is no floor at zero ([H-PAY-SLIP-318](/kb/rules/h-pay-slip-3/#h-pay-slip-318)).
 - A recurring additional increment is projected by months: relieving date if any, else its end date, capped at period end; months = 12 times year difference plus month difference, minus 1 if positive and same month number. Calendar months apply to every frequency ([H-PAY-SLIP-317](/kb/rules/h-pay-slip-3/#h-pay-slip-317)).
-- Exempt deductions reduce structured and extra income in the same way when the slab allows ([H-PAY-SLIP-316](/kb/rules/h-pay-slip-3/#h-pay-slip-316)).
+- Exempt deductions reduce structured and extra income in the same way when the slab allows, with one difference: a deduction without an increment contributes its current amount, not its default amount, even in full-cycle mode, so an amount already reduced for payment days is what gets projected ([H-PAY-SLIP-316](/kb/rules/h-pay-slip-3/#h-pay-slip-316)).
 
 ### PAY-R-307 Exemptions and other income
 
@@ -232,7 +233,7 @@ The system must let an employee claim a benefit and pay it through payroll ([H-P
 The system must keep one ledger of accruals and payouts per employee, component and period ([H-PAY-RUN-TAX-282](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-282), [H-PAY-RUN-TAX-287](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-287)).
 
 - Data: type (Accrual or Payout), posting date (default today), component, amount and yearly amount (not negative), flexible flag, reference, slip ([H-PAY-RUN-TAX-288](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-288), [H-PAY-RUN-TAX-289](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-289), [H-PAY-RUN-TAX-292](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-292), [H-PAY-RUN-TAX-294](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-294), [H-PAY-RUN-TAX-295](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-295), [H-PAY-RUN-TAX-297](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-297)).
-- Only earning components ([H-PAY-RUN-TAX-027](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-027)). Accrual raises the balance, payout lowers it; flexible rows reference the application or assignment ([H-PAY-RUN-TAX-028](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-028), [H-PAY-RUN-TAX-029](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-029)).
+- Only earning components ([H-PAY-RUN-TAX-027](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-027)). Accrual raises the balance, payout lowers it ([H-PAY-RUN-TAX-032](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-032)); flexible rows reference the application or assignment ([H-PAY-RUN-TAX-028](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-028), [H-PAY-RUN-TAX-029](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-029)).
 - Cancelling or deleting a slip deletes its rows; cancelling an arrear or correction deletes rows by reference ([H-PAY-RUN-TAX-030](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-030)).
 - Users read it; no role is granted create ([H-PAY-RUN-TAX-283](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-283)). Design decision: the system writes ledger rows itself as part of the submitting document ([H-PAY-RUN-TAX-028](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-028)).
 

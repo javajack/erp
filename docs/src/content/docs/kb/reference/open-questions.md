@@ -390,14 +390,16 @@ Each rule can carry open questions: points its author could not settle from the 
 |---|---|---|
 | [E-STK-RPT-1-008](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-008) | Batch-Wise Balance History filters | What the framework's batch search returns when the item condition has no value. |
 | [E-STK-RPT-1-011](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-011) | COGS By Item Group filters | Whether the framework enforces the `mandatory` property in the filter form; the other reports of this package use a different property. |
-| [E-STK-RPT-1-049](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-049) | Batch balance from serial and batch bundles is added to the direct balance | Whether a ledger row can carry both a batch number and a bundle for the same quantity, which would count it twice. |
-| [E-STK-RPT-1-072](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-072) | Batch movements recorded directly on ledger entries | Whether the apparent double count of the closing date for direct-batch rows is intended. |
-| [E-STK-RPT-1-082](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-082) | Vouchers considered for COGS come from the general ledger | How row matching against an empty account behaves when the company has no default expense account. |
-| [E-STK-RPT-1-088](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-088) | COGS roll-up to parent item groups | The root total is correct, but intermediate totals on uneven trees look wrong; a re-implementation should confirm whether to reproduce this or to sum true subtrees. |
-| [E-STK-RPT-1-093](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-093) | Delayed days per delivery line | The result for a line whose order item cannot be found or has no delivery date depends on the framework's date difference helper. |
-| [E-STK-RPT-1-128](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-128) | Inventory account resolved per warehouse | The exact fallback order is defined by the warehouse account helper outside this package. |
+| [E-STK-RPT-1-041](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-041) | Reports that add a total row | Which column types the framework includes in the total row. |
+| [E-STK-RPT-1-042](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-042) | Negative Batch Report runs as a prepared report | Whether a site can switch this flag off on the report record. |
+| [E-STK-RPT-1-046](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-046) | Batch balance from serial and batch bundles is added to the direct balance | Whether a ledger row can carry both a batch number and a bundle for the same quantity, which would count it twice. |
+| [E-STK-RPT-1-068](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-068) | Batch movements recorded directly on ledger entries | Whether the apparent double count of the closing date for direct-batch rows is intended. |
+| [E-STK-RPT-1-078](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-078) | Vouchers considered for COGS come from the general ledger | How row matching against an empty account behaves when the company has no default expense account. |
+| [E-STK-RPT-1-084](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-084) | COGS roll-up to parent item groups | The root total is correct, but intermediate totals on uneven trees look wrong; a re-implementation should confirm whether to reproduce this or to sum true subtrees. |
+| [E-STK-RPT-1-089](/kb/rules/e-stk-rpt-1-1/#e-stk-rpt-1-089) | Delayed days per delivery line | The result for a line whose order item cannot be found or has no delivery date depends on the framework's date difference helper. |
 | [E-STK-RPT-1-180](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-180) | Recommended reorder level computation | The dates are optional in the form; what happens to the day count when one is missing depends on the framework's date parsing. |
-| [E-STK-RPT-1-228](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-228) | Finding the sources of a component | When tracing serial numbers, a batch component is looked up in the Serial No master and therefore falls back to its bundle history. |
+| [E-STK-RPT-1-181](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-181) | Order of variant rows within a template | That an unordered permission-aware list uses the document type sort settings is framework behaviour not cited here. |
+| [E-STK-RPT-1-241](/kb/rules/e-stk-rpt-1-2/#e-stk-rpt-1-241) | Finding the sources of a component | When tracing serial numbers, a batch component is looked up in the Serial No master and therefore falls back to its bundle history. |
 
 ## Stock reports (part 2)
 
@@ -405,10 +407,8 @@ Each rule can carry open questions: points its author could not settle from the 
 |---|---|---|
 | [E-STK-RPT-2-021](/kb/rules/e-stk-rpt-2-1/#e-stk-rpt-2-021) | Invariant check filters | The form property used is `mandatory`, not the usual required flag, so whether the form enforces it is decided by the framework. |
 | [E-STK-RPT-2-038](/kb/rules/e-stk-rpt-2-1/#e-stk-rpt-2-038) | Total Stock Summary filters | The company filter is both required and hidden when grouping by Company; how the form treats that is decided by the framework. |
-| [E-STK-RPT-2-148](/kb/rules/e-stk-rpt-2-2/#e-stk-rpt-2-148) | Removal of rows without figures and rounding | What the numeric conversion returns for the currency text is decided by the framework. |
-| [E-STK-RPT-2-157](/kb/rules/e-stk-rpt-2-2/#e-stk-rpt-2-157) | Snapshot stock balance is reached through the snapshot entry point | How the framework decides to call the snapshot entry point is outside this repository. |
-| [E-STK-RPT-2-287](/kb/rules/e-stk-rpt-2-3/#e-stk-rpt-2-287) | Draft Adjustment Entry from the comparison | How the adjustment plans and their rows are computed belongs to the adjustment module and is not described here. |
-| [E-STK-RPT-2-307](/kb/rules/e-stk-rpt-2-3/#e-stk-rpt-2-307) | Warehouses listed and company permission | Whether the framework list call applies further user permissions is outside this repository. |
+| [E-STK-RPT-2-125](/kb/rules/e-stk-rpt-2-1/#e-stk-rpt-2-125) | Transaction reposting for purchase vouchers | A code comment speaks of a silent weekly job calling this helper, but no scheduled caller was found in the application sources. |
+| [E-STK-RPT-2-285](/kb/rules/e-stk-rpt-2-3/#e-stk-rpt-2-285) | Draft Adjustment Entry from the comparison | How the adjustment plans and their rows are computed belongs to the adjustment module and is not described here. |
 
 ## Remaining stock documents, pages and helpers
 

@@ -145,7 +145,7 @@ A cycle selects the company's active employees by department, branch and designa
 - In the source, cancelling feedback, deleting a goal and refreshing goal scores still write to appraisals of a completed cycle, and a cycle never started can be completed. (H-RECRUIT-PERF-310, H-RECRUIT-PERF-311)
 
 ### HR-R-331 Appraisal
-One live appraisal per employee per cycle or overlapping period, not for an Inactive employee, and each weight table with a non-zero total must total 100 after rounding to 2 decimals. Scores are in "Calculations in full". (H-RECRUIT-PERF-286, H-RECRUIT-PERF-287, H-RECRUIT-PERF-288, H-RECRUIT-PERF-289, H-RECRUIT-PERF-292, H-RECRUIT-PERF-293, H-RECRUIT-PERF-294, H-RECRUIT-PERF-295, H-RECRUIT-PERF-296, H-RECRUIT-PERF-297, H-RECRUIT-PERF-315)
+One live appraisal per employee per cycle or overlapping period, not for an Inactive employee, and weight tables must total 100 after rounding to 2 decimals: the key result area and self rating tables whenever they have rows (even if all weights are zero), the manually rated goals table when its total is non-zero. Scores are in "Calculations in full". (H-RECRUIT-PERF-286, H-RECRUIT-PERF-287, H-RECRUIT-PERF-288, H-RECRUIT-PERF-289, H-RECRUIT-PERF-292, H-RECRUIT-PERF-293, H-RECRUIT-PERF-294, H-RECRUIT-PERF-295, H-RECRUIT-PERF-296, H-RECRUIT-PERF-297, H-RECRUIT-PERF-315)
 - A manual goal score above the number of rating stars is refused. (H-RECRUIT-PERF-293)
 - With the formula option ticked, an empty or unevaluable formula stops the save. (H-RECRUIT-PERF-297)
 

@@ -27,6 +27,8 @@ Exclude Amended, TDS, TCS and, by default, Ignore (I-GSTR2-RECO-005). A specific
 | Bill of entry | Submitted, same item rule; SEZ purchases for IMPGSEZ, Overseas otherwise; same window and status | Header taxable total; tax heads are the absolute value of the signed item sums, per head; supplier GSTIN only for SEZ | I-GSTR2-RECO-135, I-GSTR2-RECO-136 |
 | ISD recipient invoice | Submitted, status not Not Applicable, credit flag matching, posting date in window, not already linked by an inward record (Reconciled or Match Found status is not tested) | Distributed tax sums with sign; taxable and reverse charge zero; bill date = posting date | I-GSTR2-RECO-137, I-GSTR2-RECO-138 |
 
+All three are also limited to the company, to the company GSTIN (any populated one for All) and, with ignored rows off, exclude status Ignored (I-GSTR2-RECO-133, I-GSTR2-RECO-135, I-GSTR2-RECO-137).
+
 Window: for automatic matching the start is the GST fiscal year start of (report start minus one year); the end is the report end (I-GSTR2-RECO-141). Links already held are listed by type and name (I-GSTR2-RECO-139). Linked books stay in the report even across registration or dates, but a cancelled or Not Applicable book does not come back (I-GSTR2-RECO-140).
 
 ## Requirements: matching

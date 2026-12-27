@@ -123,7 +123,7 @@ The system must create one draft slip per run employee who does not already have
 
 - Caller needs write permission on the run (H-PAY-RUN-TAX-118, H-PAY-RUN-TAX-618).
 - Up to 30 employees run at once; more, or the force-queue flag, set status Queued and run in the background with a 3,000-second limit (H-PAY-RUN-TAX-118).
-- Each slip takes the run's dates, frequency, company, posting date, exchange rate, currency and the unsubmitted-proof tax switch; the slip itself is computed as in part 2 (H-PAY-RUN-TAX-118, H-PAY-RUN-TAX-605).
+- Each slip takes the run's dates, timesheet mode, frequency, company, posting date, exchange rate, currency and the unsubmitted-proof tax switch; the slip itself is computed as in part 2 (H-PAY-RUN-TAX-118, H-PAY-RUN-TAX-605).
 - The batch is all or nothing: a failure on any slip rolls back every draft of the batch and marks the run Failed (H-PAY-RUN-TAX-119).
 - On success: status Submitted, slips-created flag set, error cleared, even if everyone was excluded; a warning lists excluded employees (H-PAY-RUN-TAX-120).
 - Effects: no accounting entry at this stage (H-PAY-RUN-TAX-119).
@@ -276,7 +276,7 @@ On submission the system must create pay from the hours (H-PAY-RUN-TAX-595, H-PA
 The system must let HR withhold an employee's salary for a number of pay cycles (H-PAY-SLIP-058, H-PAY-SLIP-060, H-PAY-SLIP-061, H-PAY-SLIP-063).
 
 - Data: employee, company, frequency (from the structure of the latest assignment at the start, else at posting date in the form), number of cycles, posting date (default today), from date, to date (computed), reason, cycle rows (from, to, released flag, release journal), status (H-PAY-SLIP-060, H-PAY-SLIP-061, H-PAY-SLIP-206, H-PAY-SLIP-211, H-PAY-SLIP-216).
-- Roles: HR Manager creates, submits and cancels; Employee reads (H-PAY-SLIP-059).
+- Roles: HR Manager creates, submits and cancels; System Manager creates and submits but has no cancel right; Employee reads (H-PAY-SLIP-059).
 - Validation order: resolve frequency, check the cycle limit, rebuild the end and rows, check overlap, set status (H-PAY-SLIP-206).
 - End = start plus (count times one step) minus 1 day; step = 1 month (Monthly), 2 months (Bimonthly), 14 days (Fortnightly), 7 (Weekly), 1 (Daily). A count of 0 or empty counts as 1 (H-PAY-SLIP-209).
 - Rows: starting at the from date, each row runs one step minus a day; the next starts the following day; rows continue while the last row end is before the to date; rows are not clipped (H-PAY-SLIP-210).
@@ -297,7 +297,7 @@ The system must hold back pay for a slip whose period equals an unreleased submi
 The system must release pay through a payment journal.
 
 1. Draft the payment from Withheld slips only, as in PAY-R-218 and PAY-R-219, when the total after loans is above 0; write the journal name to every cycle named by the selected rows. Nothing is released yet (H-PAY-SLIP-212, H-PAY-SLIP-372, H-PAY-RUN-TAX-155).
-2. When the journal is submitted: set slips of those cycles to Submitted, clear the employee's withheld flag on run rows, mark cycles released and recompute the record status. Cancelling the journal restores Withheld, the flag, and clears the journal link (H-PAY-SLIP-213, H-PAY-SLIP-214, H-PAY-SLIP-215).
+2. When the journal is submitted: set slips of those cycles to Submitted, clear the employee's withheld flag on run rows, mark cycles released and recompute the record status. Cancelling the journal sets the slips back to Withheld, sets the employee's withheld flag again, marks the cycles not released, clears their journal link and recomputes the record status (H-PAY-SLIP-213, H-PAY-SLIP-214, H-PAY-SLIP-215).
 3. Status: Draft or Cancelled by document state; submitted is Released when all cycles are released (also when there are none), else Withheld (H-PAY-SLIP-208, H-PAY-RUN-TAX-517). Cancelling a submitted withholding leaves the stored status unchanged (H-PAY-SLIP-208).
 
 - The flag update touches every run of the employee, and slip status is written directly regardless of state (H-PAY-SLIP-214), see part 5.
@@ -340,7 +340,7 @@ The system must let a user reverse unpaid days of a past slip (H-PAY-SLIP-010, H
 
 - Data: employee, company, currency (company default), payroll period, month, slip, working days, payment days, unpaid days, days to reverse, pay date, three row tables (H-PAY-SLIP-012, H-PAY-SLIP-013, H-PAY-SLIP-014).
 - Month list: submitted slips of the employee and company in the period with leave without pay above 0, distinct month names alphabetically; two slips in a month resolve to the first (H-PAY-SLIP-101, H-PAY-SLIP-108, H-PAY-SLIP-109).
-- Roles: HR Manager and HR User create and submit; Employee may create and write but not submit (H-PAY-SLIP-011). Design decision: an employee request must still be approved by HR before it takes effect, which the submit restriction already provides (H-PAY-SLIP-011).
+- Roles: System Manager, HR Manager and HR User create and submit; Employee may create and write but not submit (H-PAY-SLIP-011). Design decision: an employee request must still be approved by HR before it takes effect, which the submit restriction already provides (H-PAY-SLIP-011).
 
 ### PAY-R-251 Correction calculation and checks
 

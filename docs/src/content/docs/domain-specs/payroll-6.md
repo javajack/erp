@@ -118,7 +118,7 @@ This fixes the stored fields and the order around PAY-R-116 to PAY-R-119 ([H-PAY
 2. An empty or zero stored unpaid leave is replaced by the calculated value. A different non-zero value is kept, with a warning. Write unpaid leave and working days.
 3. If preliminary days are at most unpaid leave, set payment days to 0 and skip every absence deduction. Otherwise subtract unpaid leave.
 4. In Attendance mode only (this also governs step 5), subtract recorded absences. When unmarked days count as Absent (an empty setting means Present), add them to absent days and subtract them.
-5. Count submitted Half Day records whose other half is Absent within employment. Unless holidays are both included and counted for attendance, exclude only full holidays, so half holidays still qualify. Add count x half-day wage share (0.5 when empty or zero) to absent days and subtract it. There is no floor.
+5. Count submitted Half Day records whose other half is Absent within employment. Unless holidays are both included and counted for attendance, exclude only full holidays. When holidays are excluded from working days, half holidays therefore still qualify; when they are included, every listed holiday counts as a full holiday and is excluded here. Add count x half-day wage share (0.5 when empty or zero) to absent days and subtract it. There is no floor.
 6. Last, even after the zero case of step 3, add a positive number of reversed days, only if it equals exactly the sum of submitted payroll corrections for the employee on slips with the same two dates (zero when none).
 
 - Refusal: the sums differ; the message gives proposed days, actual days, employee and dates ([H-PAY-RUN-TAX-524](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-524)).
@@ -154,7 +154,7 @@ For gross pay, component rows and the payment-day tax pass, the system must appl
 1. Start with the stored amount and incremental amount.
 2. If the row has neither an additional-pay link nor a default amount, skip proration and substitution.
 3. Otherwise prorate only when there is a structure, the component depends on payment days, whole working days are not zero and the row is not both linked and with a default. An hourly wage also needs a slip that starts before joining or ends after relief. ratio = payment days / integer working days. Round the incremental share and the default share separately at their own precisions, then add them.
-4. When not prorated: a payment-day row that is not an hourly slip and has no paid days gets zero in both values. Otherwise a non-zero incremental replaces a zero amount unless both link and default exist.
+4. When not prorated: a payment-day row other than the hourly wage component gets zero in both values when there are no paid days, on hourly slips too ([H-PAY-SLIP-293](/kb/rules/h-pay-slip-3/#h-pay-slip-293)). Otherwise a non-zero incremental replaces a zero amount unless both link and default exist.
 5. Finally, also for rows that skipped proration at step 2, round each output to whole units when the component asks, using zero for an empty value and the method of PAY-R-408.
 
 ### PAY-R-416 What a written row records
@@ -246,7 +246,7 @@ These add to PAY-R-303 to PAY-R-312.
 
 The annual calculation needs a tax component, a payroll period and a salary structure. In order ([H-PAY-RUN-TAX-527](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-527)):
 
-1. When the slip ends on or after the period end, switch to submitted proofs before computing exemptions, and set unclaimed taxable benefits to zero.
+1. When the slip ends on or after the period end, switch to submitted proofs before computing exemptions. In every case, not only at period end, unclaimed taxable benefits are set to zero ([H-PAY-SLIP-319](/kb/rules/h-pay-slip-3/#h-pay-slip-319), [H-PAY-SLIP-322](/kb/rules/h-pay-slip-3/#h-pay-slip-322)).
 2. Sum taxable non-flexible earnings of the employee's submitted slips whose two dates lie between the period start and this slip's start, inclusive. Add assignment opening earnings only for an assignment starting on or after the period start. When the slab allows exemptions, deduct non-flexible exempt deductions of the same range.
 3. Keep the prior, current and projected structured amounts as they were before exemptions, by adding back their exempt deductions.
 4. future structured = full-cycle structured taxable pay x (remaining periods rounded to the nearest whole, ties to even, minus 1). Current structured and supplemental pay use payment-day values, including future recurring supplements and permitted deductions.
@@ -370,7 +370,7 @@ Setting: benefit application mandatory, default off ([H-PAY-RUN-TAX-555](/kb/rul
 
 ### PAY-R-438 Writing benefit ledger entries
 
-On slip submission each staged movement must be inserted at once, with the normal create permission, link checks and validation. Refusals: create permission missing; invalid link; component missing or not an earning; negative yearly benefit; negative amount (zero is allowed for both). Any failure stops processing of the later components ([H-PAY-RUN-TAX-558](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-558)). The whole submission must then fail together, as PAY-R-160 requires.
+On slip submission each staged movement must be inserted at once, with the normal create permission, link checks and validation. Refusals: create permission missing; invalid link; component missing or not an earning; negative yearly benefit; negative amount (zero is allowed for both). Any failure stops processing of the later components ([H-PAY-RUN-TAX-558](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-558)). The whole submission must then fail together, as PAY-R-160 requires. Because no role is granted create on the ledger, the create-permission refusal describes the source only: under the design decision of PAY-R-342 the new system writes these rows itself ([H-PAY-RUN-TAX-283](/kb/rules/h-pay-run-tax-3/#h-pay-run-tax-283)).
 
 ### Loans through payroll
 

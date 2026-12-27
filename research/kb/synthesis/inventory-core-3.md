@@ -48,10 +48,10 @@ Where a submitted adjustment reconciliation is dated after a movement of the sam
 Negative stock is permitted when the global switch is on or the item's own switch is on (E-STK-LEDGER-359).
 
 #### INV-R-055 Availability at posting
-For every movement when negative stock is not allowed, and for movements with typed serial numbers outside landed cost processing, previous quantity plus movement minus reserved stock must be zero or more at quantity precision. A failing movement must be recorded as a shortage and left unvalued, and after the run all shortages must be raised together, rolling the run back (E-STK-LEDGER-288, E-STK-LEDGER-327, E-STK-LEDGER-328).
+For every movement when negative stock is not allowed, and for movements with typed serial numbers outside landed cost processing, previous quantity plus movement minus reserved stock must be zero or more at float precision. A failing movement must be recorded as a shortage and left unvalued, and after the run all shortages must be raised together, rolling the run back (E-STK-LEDGER-288, E-STK-LEDGER-327, E-STK-LEDGER-328).
 
 #### INV-R-056 Future balances
-When negative stock is not allowed, a back-dated issue or reconciliation must be refused if any later balance of the item and warehouse from its posting instant would be negative (only the first negative balance is rounded, at float precision, default 2, and tested), and likewise the running balance of a named batch. Where reserved stock exists and the global switch is off, the current balance less reserved stock must not be negative, also when only the item's own switch permits negative stock (E-STK-LEDGER-353, E-STK-LEDGER-354, E-STK-LEDGER-355, E-STK-LEDGER-356).
+When negative stock is not allowed, a back-dated issue or reconciliation must be refused if any later balance of the item and warehouse from its posting instant would be negative (only the first negative balance is rounded, at float precision, default 2, and tested), and likewise the running balance of a named batch. Where reserved stock exists and the global switch is off, an issue (and, without any negative stock permission, a reconciliation) must not leave the current balance less reserved stock negative, also when only the item's own switch permits negative stock (E-STK-LEDGER-353, E-STK-LEDGER-354, E-STK-LEDGER-355, E-STK-LEDGER-356).
 
 ### 4.13 Stock balances (bins)
 
@@ -139,11 +139,11 @@ Covered later requests must be marked Skipped, and compatible queued requests of
 Replay must checkpoint its progress (every 2000 entries and after each pair) so it can resume; a timeout or deadlock keeps the request In Progress and other errors mark it Failed, after rollback; a Failed request may be restarted by a user with write access, clearing saved progress (E-STK-LEDGER-124, E-STK-LEDGER-112, E-STK-LEDGER-255, E-STK-LEDGER-270, E-STK-LEDGER-252).
 
 #### INV-R-077 Skip unchanged entries
-When requested, replay must stop for a pair once, after the start point, a balance reset is reached, or an entry's quantity, value, rate and layers equal the saved ones with no pending shift; it resumes at the next entry flagged for rate recalculation on a delivery note, sales invoice, purchase receipt, purchase invoice or subcontracting receipt (E-STK-LEDGER-272, E-STK-LEDGER-273, E-STK-LEDGER-274, E-STK-LEDGER-275, E-STK-LEDGER-276).
+When requested, replay must stop for a pair once, after the start point, a balance reset is reached, or an entry's quantity, value, rate and layers equal the saved ones with no pending shift (this equality is never applied to typed serial numbers or individually valued tracked items); it resumes at the next entry flagged for rate recalculation on a delivery note, sales invoice, purchase receipt, purchase invoice or subcontracting receipt (E-STK-LEDGER-272, E-STK-LEDGER-273, E-STK-LEDGER-274, E-STK-LEDGER-275, E-STK-LEDGER-276).
 
 #### INV-R-078 Accounting after replay
 For every affected voucher (those with entries on the request's items or warehouses from its posting instant, plus recorded dependent vouchers), the system must regenerate accounting when stored entries are missing or differ by account count, account, or debit or credit at precision (2 by default), with perpetual inventory on (E-STK-LEDGER-296, E-STK-LEDGER-399, E-STK-LEDGER-400, E-STK-LEDGER-401, E-STK-LEDGER-402, E-STK-LEDGER-127). How the difference is corrected is an open decision (see section 10).
-- Regeneration deletes the voucher's general and payment ledger entries and writes the expected rows, or only deletes them when none are expected; vouchers no longer submitted are left alone (E-STK-LEDGER-401, E-STK-LEDGER-402).
+- In the source system (not to be copied without that decision), regeneration deletes the voucher's general and payment ledger entries and writes the expected rows, or only deletes them when none are expected; vouchers no longer submitted are left alone (E-STK-LEDGER-401, E-STK-LEDGER-402).
 
 #### INV-R-079 Cancellation around revaluation
 Cancelling a voucher must be refused while its revaluation is In Progress; a Queued one is skipped and cancelled (E-STK-LEDGER-249, E-CTL-STOCK-427). Reversal entries negate the originals, recovering a missing rate from the latest entry of the same item and voucher line (E-STK-LEDGER-245).

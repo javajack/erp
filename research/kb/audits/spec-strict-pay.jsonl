@@ -1,0 +1,174 @@
+{"id":"PAY-R-101","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-102","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-103","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-104","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-105","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-106","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-107","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-108","file":"payroll-2.md","verdict":"minor","detail":"Start-from-timesheet omitted that the structure is taken from the employee's latest-dated assignment among active submitted structures, refused when none (H-PAY-SLIP-260)","fixed":true}
+{"id":"PAY-R-110","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-111","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-112","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-113","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-114","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-115","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-116","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-117","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-118","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-119","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-130","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-131","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-132","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-133","file":"payroll-2.md","verdict":"minor","detail":"Omitted that a non-zero result of a statistical or accrual row is also stored in the actual context whether or not it depends on payment days (H-PAY-SLIP-283); only the day-dependent case was stated","fixed":true}
+{"id":"PAY-R-134","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-135","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-136","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-137","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-138","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-140","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-141","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-142","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-143","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-144","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-145","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-146","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-150","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-151","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-152","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-153","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-160","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-161","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-162","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-163","file":"payroll-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-201","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-202","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-203","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-204","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-205","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-206","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-207","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-208","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-209","file":"payroll-3.md","verdict":"minor","detail":"The list of values each slip takes from the run omitted the timesheet mode (H-PAY-RUN-TAX-118), which later slip submission filters on","fixed":true}
+{"id":"PAY-R-210","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-211","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-212","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-213","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-214","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-215","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-216","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-217","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-218","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-219","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-220","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-221","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-222","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-223","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-230","file":"payroll-3.md","verdict":"minor","detail":"Roles omitted that System Manager also creates and submits (no cancel) (H-PAY-SLIP-059)","fixed":true}
+{"id":"PAY-R-231","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-232","file":"payroll-3.md","verdict":"minor","detail":"Journal cancellation also marks the cycles not released and recomputes the withholding status; only Withheld, the flag and the link were stated (H-PAY-SLIP-215, H-PAY-RUN-TAX-155)","fixed":true}
+{"id":"PAY-R-240","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-241","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-242","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-250","file":"payroll-3.md","verdict":"minor","detail":"Roles omitted that System Manager also creates and submits (H-PAY-SLIP-011)","fixed":true}
+{"id":"PAY-R-251","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-252","file":"payroll-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-301","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-302","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-303","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-304","file":"payroll-4.md","verdict":"minor","detail":"Titled \"periods in the year\" and relied on by PAY-R-143, but did not say how the total number of periods is counted (same method over the whole payroll period, no joining or relieving) (H-PAY-SLIP-272, H-PAY-RUN-TAX-075)","fixed":true}
+{"id":"PAY-R-305","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-306","file":"payroll-4.md","verdict":"wrong","detail":"Said exempt deductions are projected \"in the same way\" as earnings; a deduction without an increment contributes its current (possibly prorated) amount, not its default amount (H-PAY-SLIP-316)","fixed":true}
+{"id":"PAY-R-307","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-308","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-309","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-310","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-311","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-312","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-320","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-321","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-322","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-323","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-324","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-330","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-331","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-340","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-341","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-342","file":"payroll-4.md","verdict":"minor","detail":"\"Accrual raises the balance, payout lowers it\" was not supported by any cited rule; it follows from H-PAY-RUN-TAX-032 (accrual less paid), now cited","fixed":true}
+{"id":"PAY-R-343","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-344","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-350","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-351","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-352","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-355","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-360","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-361","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-362","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-363","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-364","file":"payroll-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-401","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-402","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-403","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-404","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-405","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-406","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-407","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-408","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-409","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-410","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-411","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-412","file":"payroll-6.md","verdict":"wrong","detail":"Step 5 said half holidays still qualify whenever holidays are not both included and counted; when holidays are included the full-holiday list holds every listed holiday, so half holidays are excluded too. Only with holidays excluded do they qualify (H-PAY-RUN-TAX-524, H-PAY-RUN-TAX-523)","fixed":true}
+{"id":"PAY-R-413","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-414","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-415","file":"payroll-6.md","verdict":"wrong","detail":"Step 4 limited the zeroing to slips that are not hourly; the exception is only the hourly wage component, so other payment-day rows on hourly slips are zeroed too (H-PAY-SLIP-293, consistent with PAY-R-137)","fixed":true}
+{"id":"PAY-R-416","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-417","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-418","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-419","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-420","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-421","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-422","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-423","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-424","file":"payroll-6.md","verdict":"minor","detail":"Setting unclaimed taxable benefits to zero was tied to the period-end condition; the rules do it on every annual calculation (H-PAY-SLIP-319, H-PAY-SLIP-322)","fixed":true}
+{"id":"PAY-R-425","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-426","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-427","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-428","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-429","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-430","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-431","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-432","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-433","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-434","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-435","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-436","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-437","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-438","file":"payroll-6.md","verdict":"minor","detail":"Matches H-PAY-RUN-TAX-558 but, as a requirement, the \"create permission missing\" refusal would fail every submission (no role is granted create, H-PAY-RUN-TAX-283) and clashes with the design decision in PAY-R-342; marked that it does not apply to system-written rows","fixed":true}
+{"id":"PAY-R-439","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-440","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-441","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-442","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-443","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-444","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-445","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-446","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-447","file":"payroll-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-001","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-002","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-003","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-004","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-005","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-006","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-010","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-011","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-012","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-015","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-016","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-017","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-018","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-019","file":"payroll.md","verdict":"minor","detail":"Omitted the starting bounds of the bisection: lower 0, upper = scale (1 when scale is 0); they decide which base is returned (H-PAY-SLIP-122)","fixed":true}
+{"id":"PAY-R-020","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-021","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-022","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"PAY-R-030","file":"payroll.md","verdict":"minor","detail":"Roles omitted that System Manager also creates and submits (H-PAY-SLIP-002)","fixed":true}
+{"id":"PAY-R-031","file":"payroll.md","verdict":"minor","detail":"Row 6 omitted that the competing-overwrite check runs only when the record being saved itself has the overwrite flag (H-PAY-SLIP-072)","fixed":true}
+{"id":"PAY-R-032","file":"payroll.md","verdict":"faithful","detail":"","fixed":false}

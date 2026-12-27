@@ -1,5 +1,5 @@
 ---
-title: "E-STK-RPT-2: rules 001 to 120"
+title: "E-STK-RPT-2: rules 001 to 127"
 description: "Rule catalogue for Stock reports (part 2), part 1 of 3."
 sidebar:
   hidden: true
@@ -40,7 +40,7 @@ The warehouse picker offers warehouses narrowed by the chosen warehouse type and
 
 `defaulting` · trigger `client` · applies to Stock Analytics · confidence high
 
-Company, Value Or Qty (`value_quantity`), From Date, To Date and Range are mandatory. Value Or Qty defaults to Value, Range to Monthly (choices Weekly, Monthly, Quarterly, Yearly), company to the user's default, and the dates to the global `year_start_date` and `year_end_date`. The item picker offers only stock items (`is_stock_item` 1) and the warehouse picker only warehouses of the chosen company.
+Company, Value Or Qty (`value_quantity`), From Date, To Date and Range are mandatory. Value Or Qty defaults to Value, Range to Monthly (choices Weekly, Monthly, Quarterly, Yearly), company to the user's default, and the dates to the global `year_start_date` and `year_end_date`. The item picker offers only stock items (`is_stock_item` 1) and the warehouse picker only warehouses of the chosen company. Item group, item, brand and warehouse are optional and have an empty default.
 
 **Evidence** [stock_analytics.js L6–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.js#L6-L59) `<module>`; [stock_analytics.js L60–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.js#L60-L86) `<module>`
 
@@ -52,7 +52,7 @@ Company, Value Or Qty (`value_quantity`), From Date, To Date and Range are manda
 
 `report` · trigger `client` · applies to Stock Analytics · confidence high
 
-The table has row check boxes, and after it is drawn the check box of the first row is clicked. Ticking or unticking a row removes the chart series with that row name if present, otherwise adds a series built from the row's values from the eighth table column onward. The chart is then updated and redrawn after short delays.
+The table has row check boxes, and after it is drawn the check box of the first row is clicked by script. Ticking or unticking a row takes the row name from the third table column and removes the chart series with that name if there is one; otherwise it adds a series built from the row values from the eighth table column onward. The chart labels stay as they were. The chart is updated after 500 milliseconds and redrawn after 1000 milliseconds, and the new data is also stored as the raw chart data of the report.
 
 **Porting notes**
 
@@ -80,7 +80,7 @@ Company is mandatory and defaults to the user's default. As On Date (`as_on_date
 
 `integration` · trigger `client` · applies to Stock and Account Value Comparison, Repost Item Valuation · confidence high
 
-The Repost Stock &amp; GL Entries button takes the ticked rows, asks for confirmation that reposting changes stock account, stock expense and Stock Balance values, and then calls `create_reposting_entries` with the rows and the company filter.
+The Repost Stock &amp; GL Entries button takes the ticked rows, asks for confirmation that reposting changes stock account, stock expense and Stock Balance values, and then calls `create_reposting_entries` with the rows and the company filter. The rows are checked before the confirmation is shown, and the browser code does not reload the report afterwards.
 
 **Evidence** [stock_and_account_value_comparison.js L49–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js#L49-L76) `<module>`
 
@@ -92,7 +92,7 @@ The Repost Stock &amp; GL Entries button takes the ticked rows, asks for confirm
 
 `permission` · trigger `client` · applies to Stock and Account Value Comparison · confidence high
 
-The Repost GL Entries button is shown only to users with the Accounts Manager role. It calls `create_gl_reposting_entries` with the ticked rows and company, without a confirmation step.
+The Repost GL Entries button is added only for users with the Accounts Manager role. It calls `create_gl_reposting_entries` with the ticked rows and the company filter directly, without a confirmation step, and the browser code does not reload the report afterwards.
 
 **Evidence** [stock_and_account_value_comparison.js L78–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js#L78-L95) `<module>`
 
@@ -132,7 +132,7 @@ Company defaults to the default company and is not mandatory in the form. From D
 
 `defaulting` · trigger `client` · applies to Stock Balance, Item, Warehouse · confidence high
 
-Items and warehouses are multi-select. The item picker searches up to 10 stock items (`is_stock_item` 1) within the chosen item group. The warehouse picker is narrowed by warehouse type and company when set.
+Items and warehouses are multi-select. The item picker searches up to 10 stock items (`is_stock_item` 1) within the chosen item group. The warehouse picker is narrowed by warehouse type and company when set. Item results are narrowed by item group only when one is chosen.
 
 **Evidence** [stock_balance.js L37–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.js#L37-L91) `<module>`
 
@@ -168,7 +168,7 @@ A positive outgoing quantity (`out_qty`) is shown in red and a positive incoming
 
 `automation` · trigger `client` · applies to Stock Balance, Stock Ledger, Inventory Dimension · confidence high
 
-Both reports ask the server for the inventory dimensions and add a multi-select filter for each one that has no filter yet (inserted at position 8 in Stock Balance and 10 in Stock Ledger); an existing filter with the same field name is turned into a multi-select. In Stock Balance an added filter shows only when `show_dimension_wise_stock` is ticked.
+Both reports ask the server for the inventory dimensions and add a multi-select filter for each one that has no filter yet (inserted at position 8 in Stock Balance and 10 in Stock Ledger); an existing filter with the same field name is turned into a multi-select. In Stock Balance an added filter shows only when `show_dimension_wise_stock` is ticked. Each added or converted filter takes its choices from the records of the dimension document type, and an added filter is labelled with that document type name. In Stock Ledger an added filter is always shown.
 
 **Evidence** [stock_balance.js L169–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.js#L169-L169) `<module>`; [stock_ledger.js L172–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.js#L172-L172) `<module>`; [utils.js L358–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L358-L392) `<module>`
 
@@ -180,9 +180,9 @@ Both reports ask the server for the inventory dimensions and add a multi-select 
 
 `defaulting` · trigger `client` · applies to Stock Ledger · confidence high
 
-Company, From Date and To Date are mandatory; company defaults to the user's default, From Date to one month before today and To Date to today. Valuation Field Type offers Currency and Float, default Currency. Enable Serial / Batch Bundle (`segregate_serial_batch_bundle`) is off by default.
+Company, From Date and To Date are mandatory; company defaults to the user's default, From Date to one month before today and To Date to today. Valuation Field Type offers Currency and Float, default Currency. Enable Serial / Batch Bundle (`segregate_serial_batch_bundle`) is off by default. Warehouses, items, item group, batch, brand, voucher number (free text), project and Include UOM are optional.
 
-**Evidence** [stock_ledger.js L6–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.js#L6-L27) `<module>`; [stock_ledger.js L116–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.js#L116-L129) `<module>`
+**Evidence** [stock_ledger.js L6–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.js#L6-L27) `<module>`; [stock_ledger.js L116–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.js#L116-L129) `<module>`; [stock_ledger.js L70–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.js#L70-L115) `<module>`
 
 ---
 
@@ -252,7 +252,7 @@ Company is mandatory and defaults to the user's default. From Date, To Date, vou
 
 `integration` · trigger `client` · applies to Stock Ledger Entries of Cancelled Vouchers, Stock Ledger Entry, Serial and Batch Bundle · confidence high
 
-The button Cancel Stock Ledger Entries works on ticked rows. It first asks the user to confirm, warning that the selected vouchers lose their ledger rows and serial and batch bundles by cancellation and that a repost will follow. On confirmation the browser calls `fix_uncancelled_entries`, passing the rows, and then reloads the report.
+The button Cancel Stock Ledger Entries works on ticked rows. It first asks the user to confirm, warning that the selected vouchers lose their ledger rows and serial and batch bundles by cancellation and that a repost will follow. On confirmation the browser calls `fix_uncancelled_entries`, passing the rows, and then reloads the report. The page is frozen while the call runs.
 
 **Refused when**
 
@@ -296,7 +296,7 @@ A cell in one of the difference columns (`difference_in_qty`, `fifo_qty_diff`, `
 
 `integration` · trigger `client` · applies to Stock Ledger Invariant Check, Repost Item Valuation · confidence high
 
-The Create Reposting Entry button accepts exactly one ticked row. After confirmation it calls `create_reposting_entries` with that row and the item and warehouse filter values.
+The Create Reposting Entry button accepts exactly one ticked row. After confirmation it calls `create_reposting_entries` with that row and the item and warehouse filter values. The browser code does not reload the report afterwards.
 
 **Refused when**
 
@@ -313,7 +313,7 @@ The Create Reposting Entry button accepts exactly one ticked row. After confirma
 
 `defaulting` · trigger `client` · applies to Stock Ledger Variance · confidence high
 
-Company is mandatory with the user's default. The item picker offers stock items without serial numbers (`has_serial_no` 0); the warehouse picker offers enabled non-group warehouses. Difference In (`difference_in`) offers Quantity (value Qty), Value and Valuation, and Include Disabled is a check box.
+Company is mandatory with the user's default. The item picker offers stock items without serial numbers (`has_serial_no` 0); the warehouse picker offers enabled non-group warehouses. Difference In (`difference_in`) offers Quantity (value Qty), Value and Valuation, and Include Disabled is a check box. The item, warehouse and Difference In filters are optional and have no default.
 
 **Evidence** [stock_ledger_variance.js L15–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.js#L15-L73) `<module>`
 
@@ -341,7 +341,7 @@ The Create Reposting Entries button needs ticked rows. After confirmation it cal
 
 `defaulting` · trigger `client` · applies to Stock Projected Qty · confidence high
 
-No filter is mandatory. Company defaults to the user's default and limits the warehouse picker. The item picker uses the standard item search; item group, brand and Include UOM are free link filters.
+No filter is mandatory. Company defaults to the user's default and limits the warehouse picker. The item picker uses the standard item search; item group, brand and Include UOM are free link filters. The company value is always passed to the warehouse picker filter, even when the company filter is empty.
 
 **Evidence** [stock_projected_qty.js L5–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_projected_qty/stock_projected_qty.js#L5-L55) `<module>`
 
@@ -393,7 +393,7 @@ Company and warehouse are mandatory; company defaults to the user's default and 
 
 `integration` · trigger `client` · applies to Stock Qty vs Serial No Count, Serial No · confidence high
 
-The Sync Serial No Status button requires a warehouse to be chosen. After the user confirms that warehouse and status of the counted serial numbers will be set to match the stock ledger, it calls `sync_serial_no_status` for that warehouse.
+The Sync Serial No Status button requires a warehouse to be chosen. After the user confirms that warehouse and status of the counted serial numbers will be set to match the stock ledger, it calls `sync_serial_no_status` for that warehouse. Only the warehouse is sent, so no item is passed even though the method accepts one. The page is frozen during the call, and the browser code does not reload the report.
 
 **Refused when**
 
@@ -461,7 +461,7 @@ Repost first calls `get_repost_preview`. Item-warehouses with a `pending_repost`
 
 `report` · trigger `client` · applies to Stock Valuation Comparison · confidence high
 
-After reposting is requested, created repost records are listed with links and failures with reasons; the indicator is orange when any failed and green otherwise. The report is then refreshed.
+After reposting is requested, created repost records are listed with links and failures with reasons; the indicator is orange when any failed and green otherwise. The report is then refreshed. The indicator and lists come from the `created` and `not_created` results, and each created entry links to its `Repost Item Valuation`.
 
 **Evidence** [stock_valuation_comparison.js L192–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.js#L192-L212) `<module>`
 
@@ -473,7 +473,7 @@ After reposting is requested, created repost records are listed with links and f
 
 `defaulting` · trigger `client` · applies to Stock Valuation Comparison, Stock Reconciliation · confidence high
 
-The dialog asks for an adjustment date (mandatory, default today), time (mandatory, default 00:00:00) and an optional difference account limited to non-group accounts of the company, described as defaulting to the company's Stock Adjustment Account. It warns that stock is corrected on that date without reposting, earlier reports keep old values, and no stock transaction can later be posted before it for these items. It then calls `make_adjustment_entry`.
+The dialog asks for an adjustment date (mandatory, default today), time (mandatory, default 00:00:00) and an optional difference account limited to non-group accounts of the company, described as defaulting to the company's Stock Adjustment Account. It warns that stock is corrected on that date without reposting, earlier reports keep old values, and no stock transaction can later be posted before it for these items. It then calls `make_adjustment_entry`. The dialog is closed before the call is made, and the page is frozen while it runs.
 
 **Evidence** [stock_valuation_comparison.js L214–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.js#L214-L264) `<module>`
 
@@ -485,7 +485,7 @@ The dialog asks for an adjustment date (mandatory, default today), time (mandato
 
 `automation` · trigger `client` · applies to Stock Valuation Comparison, Stock Reconciliation · confidence high
 
-Item-warehouses that could not be settled are listed with reasons as needing a repost. When an entry was created, the user is taken to that Stock Reconciliation; otherwise only the message is shown.
+Item-warehouses that could not be settled are listed with their reasons as needing a repost. When no Adjustment Entry was created, a message with an orange indicator is shown and nothing else happens. When one was created, the list (if it is not empty) is shown and the user is taken to the draft `Stock Reconciliation`.
 
 **Evidence** [stock_valuation_comparison.js L266–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.js#L266-L283) `<module>`
 
@@ -497,7 +497,7 @@ Item-warehouses that could not be settled are listed with reasons as needing a r
 
 `defaulting` · trigger `client` · applies to Total Stock Summary · confidence high
 
-Group By is mandatory with choices Warehouse (default) and Company. Company is mandatory with the user's default, and is hidden when grouping by Company.
+Group By is mandatory with choices Warehouse (default) and Company. Company is mandatory with the user's default, and is hidden when grouping by Company. The company filter stays declared mandatory even while it is hidden.
 
 **Open questions**
 
@@ -581,55 +581,19 @@ Four values are compared with their expected values: `qty_after_transaction` (gi
 
 <a id="e-stk-rpt-2-045"></a>
 
-### E-STK-RPT-2-045 · Numeric noise floor and pending repost statuses
-
-`calculation` · trigger `called-by:make_comparison_row` · applies to Stock Valuation Comparison, Repost Item Valuation · confidence high
-
-Differences smaller than the larger of the tolerance and 1e-9 count as zero. Reposts in status Queued or In Progress count as pending.
-
-**Evidence** [stock_valuation_comparison.py L33–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L33-L35) `<module>`; [stock_valuation_comparison.py L165–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L165-L167) `<module>`
-
----
-
-<a id="e-stk-rpt-2-046"></a>
-
-### E-STK-RPT-2-046 · Serial synchronisation chunk size and analytics opening key
-
-`data-model` · trigger `called-by:get_last_bundle_moves` · applies to Stock Qty vs Serial No Count, Stock Analytics · confidence high
-
-Last bundle movements of serial numbers are read in chunks of 1000. Stock Analytics keeps the balance from before the range under an internal key (`OPENING_KEY`) beside the period buckets.
-
-**Evidence** [stock_qty_vs_serial_no_count.py L114–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py#L114-L114) `<module>`; [stock_qty_vs_serial_no_count.py L252–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py#L252-L253) `<module>`; [stock_analytics.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L20-L20) `<module>`
-
----
-
-<a id="e-stk-rpt-2-047"></a>
-
-### E-STK-RPT-2-047 · Snapshot balance item and movement fields
+### E-STK-RPT-2-045 · Snapshot balance item and movement fields
 
 `data-model` · trigger `called-by:StockBalanceSnapshotReport.load_ledger` · applies to Stock Balance, Stock Ledger Entry · confidence high
 
-The snapshot variant keeps for each item its group, stock UOM, name and serial flag, and accumulates eight movement figures: opening, incoming, outgoing and balance quantity, and the same four values. Item codes are looked up in batches of 1000, and `company` and `valuation_rate` are the details carried from a segment's last row.
+The snapshot variant keeps for each item its group, stock UOM, name and serial flag, and accumulates eight movement figures: opening, incoming, outgoing and balance quantity, and the same four values. Item codes are looked up in batches of 1000, and `company` and `valuation_rate` are the details carried from a segment's last row. The eight movement fields are `opening_qty`, `in_qty`, `out_qty`, `bal_qty`, `opening_val`, `in_val`, `out_val` and `bal_val`.
 
 **Evidence** [stock_balance_snapshot.py L22–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L22-L40) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-048"></a>
+<a id="e-stk-rpt-2-047"></a>
 
-### E-STK-RPT-2-048 · Snapshot classification of opening and replayed ledger rows
-
-`calculation` · trigger `called-by:StockBalanceSnapshotReport.load_ledger` · applies to Stock Balance, Stock Ledger Entry · confidence high
-
-Ledger rows are numbered by posting date-time then creation. A row is opening when its `posting_date` is before the From Date, or it belongs to a listed opening Stock Entry or opening Stock Reconciliation. A row must be replayed individually when it is a Stock Reconciliation, or has a negative `actual_qty` or `stock_value_difference` whose absolute value is below the smallest unit.
-
-**Evidence** [stock_balance_snapshot.py L42–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L42-L65) `<module>`
-
----
-
-<a id="e-stk-rpt-2-049"></a>
-
-### E-STK-RPT-2-049 · Snapshot replay data and single-line serial reconciliations
+### E-STK-RPT-2-047 · Snapshot replay data and single-line serial reconciliations
 
 `calculation` · trigger `called-by:StockBalanceSnapshotReport.load_ledger` · applies to Stock Balance, Stock Reconciliation · confidence high
 
@@ -639,37 +603,25 @@ Replayed rows are re-read with their voucher, batch, serial, bundle, balance and
 
 ---
 
-<a id="e-stk-rpt-2-050"></a>
+<a id="e-stk-rpt-2-048"></a>
 
-### E-STK-RPT-2-050 · Snapshot segment sums between replayed rows
+### E-STK-RPT-2-048 · Snapshot segment sums between replayed rows
 
 `calculation` · trigger `called-by:StockBalanceSnapshotReport.get_segments_sql` · applies to Stock Balance · confidence high
 
-Non-replayed rows are summed per item, warehouse, dimension key and segment, where a segment is the run between replayed rows of that item and warehouse. Opening rows go to opening figures. Other rows count as incoming when the quantity or value is zero or more and as outgoing (shown positive) when negative, tested separately for quantity and value. Balance figures sum all rows.
+Rows that are not replayed are summed per item, warehouse, `dimension_key` and segment. The segment number is the count of replayed rows of that item and warehouse up to the row, in `row_no` order, so a segment is the run between replayed rows. Opening quantity and value take the rows flagged as opening. Of the other rows, quantities of zero or more are added to the in quantity and negative quantities, with the sign removed, to the out quantity; values are split the same way, tested separately from quantity. Balance quantity and value are the sums of all rows of the segment. Each summed line takes the smallest `row_no` of its rows as its position. Rule [E-STK-RPT-2-178](/kb/rules/e-stk-rpt-2-2/#e-stk-rpt-2-178) states where its `company`, `valuation_rate` and dimension values come from.
 
 **Formula**
 
-balance qty = sum(actual_qty); balance value = sum(stock_value_difference)
+opening_qty = sum of opening actual_qty; in_qty = sum of non-opening actual_qty &gt;= 0; out_qty = sum of -actual_qty for non-opening actual_qty &lt; 0; bal_qty = sum of actual_qty; values likewise from stock_value_difference
 
-**Evidence** [stock_balance_snapshot.py L99–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L99-L119) `<module>`
-
----
-
-<a id="e-stk-rpt-2-051"></a>
-
-### E-STK-RPT-2-051 · Snapshot latest valuation rate
-
-`calculation` · trigger `called-by:StockBalanceSnapshotReport.get_latest_valuation_rates` · applies to Stock Balance · confidence high
-
-The valuation rate of an item and warehouse is taken from the non-cancelled ledger row with `posting_date` on or before the To Date that is latest by posting date-time, then creation, then name.
-
-**Evidence** [stock_balance_snapshot.py L89–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L89-L97) `<module>`
+**Evidence** [stock_balance_snapshot.py L99–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L99-L119) `<module>`; [stock_balance_snapshot.py L310–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L310-L314) `StockBalanceSnapshotReport.get_segments_sql`; [stock_balance_snapshot.py L40–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L40-L40) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-052"></a>
+<a id="e-stk-rpt-2-050"></a>
 
-### E-STK-RPT-2-052 · Roles of the ageing, analytics, balance and ledger reports
+### E-STK-RPT-2-050 · Roles of the ageing, analytics, balance and ledger reports
 
 `permission` · trigger `report:Stock Ageing` · applies to Stock Ageing, Stock Analytics, Stock Balance, Stock Ledger, Stock Projected Qty, Total Stock Summary, Warehouse wise Item Balance Age and Value, Warehouse Wise Stock Balance · confidence high
 
@@ -679,9 +631,9 @@ Each of these reports lists in its definition the roles that may open it. Stock 
 
 ---
 
-<a id="e-stk-rpt-2-053"></a>
+<a id="e-stk-rpt-2-051"></a>
 
-### E-STK-RPT-2-053 · Roles of the comparison and repair reports
+### E-STK-RPT-2-051 · Roles of the comparison and repair reports
 
 `permission` · trigger `report:Stock and Account Value Comparison` · applies to Stock and Account Value Comparison, Stock Ledger Entries of Cancelled Vouchers, Stock Ledger Invariant Check, Stock Ledger Variance, Stock Qty vs Batch Qty, Stock Qty vs Serial No Count, Stock Valuation Comparison · confidence high
 
@@ -691,49 +643,150 @@ Each of these reports lists in its definition the roles that may open it. Stock 
 
 ---
 
-<a id="e-stk-rpt-2-054"></a>
+<a id="e-stk-rpt-2-052"></a>
 
-### E-STK-RPT-2-054 · Reports with a total row and background preparation
+### E-STK-RPT-2-052 · Reports with a total row and background preparation
 
 `report` · trigger `report:Stock Balance` · applies to Stock Analytics, Stock and Account Value Comparison, Stock Balance, Stock Projected Qty, Warehouse wise Item Balance Age and Value · confidence high
 
-The definitions of Stock Analytics, Stock and Account Value Comparison, Stock Balance, Stock Projected Qty and Warehouse wise Item Balance Age and Value switch on an added total row (`add_total_row`). Stock Balance is also marked as a prepared report (`prepared_report`), run in the background, with its `snapshot_report` option off.
+The definitions of Stock Analytics, Stock and Account Value Comparison, Stock Balance, Stock Projected Qty and Warehouse wise Item Balance Age and Value switch on an added total row (`add_total_row`). Stock Balance is also marked as a prepared report (`prepared_report`), run in the background, with its `snapshot_report` option off. The Stock Balance definition also names `Stock Ledger Entry` as the document type to synchronise (`doctype_to_sync`) for the snapshot variant.
 
-**Evidence** [stock_analytics.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.json#L2-L2) `<module>`; [stock_and_account_value_comparison.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.json#L2-L2) `<module>`; [stock_balance.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.json#L2-L2) `<module>`; [stock_projected_qty.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_projected_qty/stock_projected_qty.json#L2-L2) `<module>`; [warehouse_wise_item_balance_age_and_value.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.json#L2-L2) `<module>`; [stock_balance.json L14–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.json#L14-L22) `<module>`; [stock_balance.js L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.js#L4-L5) `<module>`
+**Evidence** [stock_analytics.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.json#L2-L2) `<module>`; [stock_and_account_value_comparison.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.json#L2-L2) `<module>`; [stock_balance.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.json#L2-L2) `<module>`; [stock_projected_qty.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_projected_qty/stock_projected_qty.json#L2-L2) `<module>`; [warehouse_wise_item_balance_age_and_value.json L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.json#L2-L2) `<module>`; [stock_balance.json L9–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.json#L9-L24) `<module>`; [stock_balance.js L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.js#L4-L5) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-055"></a>
+<a id="e-stk-rpt-2-053"></a>
 
-### E-STK-RPT-2-055 · Stock Ageing report run
+### E-STK-RPT-2-053 · The snapshot report reuses the live report and remembers when the data was synced
+
+`data-model` · trigger `called-by:execute (snapshot)` · applies to Stock Balance report · confidence high
+
+`StockBalanceSnapshotReport` is a subclass of `StockBalanceReport`, so everything it does not override behaves as in the live report. Its constructor runs the live constructor and additionally keeps the DuckDB connection (`conn`) and the creation time of the sync (`synced_at`).
+
+**Porting notes**
+
+- Per the class description, the snapshot adds a whole segment sum to the running balance at once, whereas the live report accumulates one ledger row at a time. Float error therefore builds up differently, and the final shown digits of large balances with many movements may not match between the two.
+
+**Evidence** [stock_balance_snapshot.py L142–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L142-L155) `StockBalanceSnapshotReport.__init__`; [stock_balance_snapshot.py L142–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance_snapshot.py#L142-L150) `StockBalanceSnapshotReport`
+
+---
+
+<a id="e-stk-rpt-2-059"></a>
+
+### E-STK-RPT-2-059 · Preview of the reposts for the selected differences
+
+`report` · trigger `api:erpnext.stock.report.stock_valuation_comparison.stock_valuation_comparison.get_repost_preview` · applies to Stock Valuation Comparison report, Repost Item Valuation · confidence high
+
+The user needs create permission on `Repost Item Valuation`. One row is returned per item and warehouse, taken from its first selected difference, with posting date and time, fiscal year name (empty when none is found), the past fiscal year flag, any pending repost and, only when none is pending, the blocked reason. The past fiscal year flag (`is_past_fiscal_year`) is true when the posting date is before the start of the fiscal year containing today; it is false when no current fiscal year is found.
+
+**Refused when**
+
+- Refused when the user may not create Repost Item Valuation.
+
+**Evidence** [stock_valuation_comparison.py L448–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L448-L480) `get_repost_preview`
+
+---
+
+<a id="e-stk-rpt-2-060"></a>
+
+### E-STK-RPT-2-060 · Creating reposts for the selected differences
+
+`posting` · trigger `api:erpnext.stock.report.stock_valuation_comparison.stock_valuation_comparison.make_repost_entries` · applies to Stock Valuation Comparison report, Repost Item Valuation · confidence high
+
+Callable only by POST with create and submit permission on `Repost Item Valuation`. It rebuilds the preview; rows with a pending repost or a blocked reason are reported as not created with that reason. Every other repost is inserted and submitted; a validation error rolls back that one only and is reported, and the rest continue. The result lists the created and not created rows.
+
+**Refused when**
+
+- Refused when the user may not create Repost Item Valuation.
+- Refused when the user may not submit Repost Item Valuation.
+
+**Edge cases**
+
+- Errors other than validation errors stop the whole request.
+
+**Evidence** [stock_valuation_comparison.py L483–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L483-L515) `make_repost_entries`
+
+---
+
+<a id="e-stk-rpt-2-061"></a>
+
+### E-STK-RPT-2-061 · Differences an adjustment date can settle
+
+`validation` · trigger `api:erpnext.stock.report.stock_valuation_comparison.stock_valuation_comparison.make_adjustment_entry` · applies to Stock Valuation Comparison report, Stock Reconciliation · confidence high
+
+Callable only by POST with create permission on `Stock Reconciliation`. The adjustment moment combines the given date and time. An item and warehouse whose first selected difference is posted at or after that moment is not adjusted and is reported with the difference date. The others go to the draft Adjustment Entry, with the optional `expense_account`. Of those, one without an adjustment plan is reported as having no stock transactions by then, and one whose plan carries a reason is reported with that reason. The result gives the draft name only when the draft has item rows, otherwise nothing.
+
+**Refused when**
+
+- Refused when the user may not create Stock Reconciliation.
+
+**Evidence** [stock_valuation_comparison.py L518–547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.py#L518-L547) `make_adjustment_entry`
+
+---
+
+<a id="e-stk-rpt-2-062"></a>
+
+### E-STK-RPT-2-062 · Reports marked to apply user permissions
+
+`permission` · trigger `report:Stock Ageing` · applies to Stock Ageing, Stock Ledger, Stock Projected Qty, Total Stock Summary, Warehouse wise Item Balance Age and Value · confidence medium
+
+The definitions of Stock Ageing, Stock Ledger, Stock Projected Qty, Total Stock Summary and Warehouse wise Item Balance Age and Value set `apply_user_permissions` to 1. The other report definitions in this package do not set it.
+
+**Porting notes**
+
+- How the framework turns these definition properties into access checks and row filtering is outside this package and must be confirmed against the framework.
+
+**Evidence** [stock_ageing.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.json#L3-L3) `<module>`; [stock_ledger.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.json#L3-L3) `<module>`; [stock_projected_qty.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_projected_qty/stock_projected_qty.json#L3-L3) `<module>`; [total_stock_summary.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/total_stock_summary/total_stock_summary.json#L3-L3) `<module>`; [warehouse_wise_item_balance_age_and_value.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.json#L3-L3) `<module>`; [stock_ageing.js L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.js#L4-L5) `<module>`
+
+---
+
+<a id="e-stk-rpt-2-063"></a>
+
+### E-STK-RPT-2-063 · Reference document type of each report
+
+`permission` · trigger `report:Stock Ageing` · applies to Stock Ageing, all stock reports of the package · confidence medium
+
+Each report definition names a reference document type (`ref_doctype`). It is `Item` for Stock Ageing, Stock Projected Qty, Stock Qty vs Batch Qty and Stock Qty vs Serial No Count. It is `Stock Entry` for Stock Analytics and Total Stock Summary. It is `Stock Ledger Entry` for the other nine reports of the package.
+
+**Porting notes**
+
+- How the framework turns these definition properties into access checks and row filtering is outside this package and must be confirmed against the framework.
+
+**Evidence** [stock_ageing.json L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.json#L16-L16) `<module>`; [stock_projected_qty.json L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_projected_qty/stock_projected_qty.json#L16-L16) `<module>`; [stock_qty_vs_batch_qty.json L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.json#L20-L20) `<module>`; [stock_qty_vs_serial_no_count.json L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.json#L17-L17) `<module>`; [stock_analytics.json L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.json#L17-L17) `<module>`; [total_stock_summary.json L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/total_stock_summary/total_stock_summary.json#L16-L16) `<module>`; [stock_and_account_value_comparison.json L18–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.json#L18-L18) `<module>`; [stock_balance.json L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.json#L24-L24) `<module>`; [stock_ledger.json L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger/stock_ledger.json#L17-L17) `<module>`; [stock_ledger_entries_of_cancelled_vouchers.json L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.json#L20-L20) `<module>`; [stock_ledger_invariant_check.json L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.json#L19-L19) `<module>`; [stock_ledger_variance.json L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.json#L19-L19) `<module>`; [stock_valuation_comparison.json L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.json#L19-L19) `<module>`; [warehouse_wise_item_balance_age_and_value.json L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.json#L16-L16) `<module>`; [warehouse_wise_stock_balance.json L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_stock_balance/warehouse_wise_stock_balance.json#L20-L20) `<module>`; [stock_analytics.js L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.js#L4-L5) `<module>`
+
+---
+
+<a id="e-stk-rpt-2-064"></a>
+
+### E-STK-RPT-2-064 · Stock Ageing report run
 
 `report` · trigger `report:Stock Ageing` · applies to Stock Ageing · confidence high
 
-The report reads the To Date and the age ranges, builds the columns, computes the age slots of every item from the ledger, formats one row per item and adds a chart.
+The report reads the To Date and the age ranges, builds the columns, computes the age slots of every item from the ledger, formats one row per item and adds a chart. The report returns the columns, the rows, no message and the chart. It passes no ready ledger entries and does not ask the engine to ignore permissions.
 
 **Evidence** [stock_ageing.py L42–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L42-L52) `execute`
 
 ---
 
-<a id="e-stk-rpt-2-056"></a>
+<a id="e-stk-rpt-2-065"></a>
 
-### E-STK-RPT-2-056 · Age range parsing and default
+### E-STK-RPT-2-065 · Age range parsing and default
 
 `defaulting` · trigger `called-by:execute` · applies to Stock Ageing · confidence high
 
-The range text is split on commas; only parts made of digits are kept and they are sorted numerically. An empty or missing range means 30, 60, 90. Non-numeric and negative parts are silently dropped.
+The range text (`range`) is split on commas, each part is trimmed, and only parts made of digits are kept; they are sorted by integer value and repeated values are not removed. A missing or empty range means 30, 60, 90. Non-numeric, decimal and negative parts are silently dropped. The default does not apply to a non-empty text with no valid part: the list of limits is then empty.
 
 **Evidence** [stock_ageing.py L55–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L55-L57) `get_age_ranges`
 
 ---
 
-<a id="e-stk-rpt-2-057"></a>
+<a id="e-stk-rpt-2-066"></a>
 
-### E-STK-RPT-2-057 · Which items appear in Stock Ageing
+### E-STK-RPT-2-066 · Which items appear in Stock Ageing
 
 `report` · trigger `called-by:execute` · applies to Stock Ageing · confidence high
 
-An item is left out when its total quantity rounded to the system float precision (`float_precision`) is zero, or when none of its slots has a posting date. Negative totals are kept. Remaining slots are ordered by posting date, oldest first; for batch items each batch slot is reduced to quantity, date and value.
+An item is left out when its total quantity rounded to the system float precision (`float_precision`) is zero, or when none of its slots has a posting date. Negative totals are kept. Remaining slots are ordered by posting date, oldest first; for batch items each batch slot is reduced to quantity, date and value. The posting date is read as the second element from the end of a slot. Whether the batch reduction applies is decided by the `has_batch_no` value of the item row.
 
 **Settings**
 
@@ -743,9 +796,9 @@ An item is left out when its total quantity rounded to the system float precisio
 
 ---
 
-<a id="e-stk-rpt-2-058"></a>
+<a id="e-stk-rpt-2-067"></a>
 
-### E-STK-RPT-2-058 · Stock Ageing row figures
+### E-STK-RPT-2-067 · Stock Ageing row figures
 
 `calculation` · trigger `called-by:format_report_data` · applies to Stock Ageing · confidence high
 
@@ -755,9 +808,9 @@ A row holds item code, name, description, group and brand, the warehouse when `s
 
 ---
 
-<a id="e-stk-rpt-2-059"></a>
+<a id="e-stk-rpt-2-068"></a>
 
-### E-STK-RPT-2-059 · Average age of stock
+### E-STK-RPT-2-068 · Average age of stock
 
 `calculation` · trigger `called-by:get_report_row` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -771,9 +824,9 @@ average age = sum(age days * qty) / sum(qty)
 
 ---
 
-<a id="e-stk-rpt-2-060"></a>
+<a id="e-stk-rpt-2-069"></a>
 
-### E-STK-RPT-2-060 · Ageing buckets for quantity and value
+### E-STK-RPT-2-069 · Ageing buckets for quantity and value
 
 `calculation` · trigger `called-by:get_report_row` · applies to Stock Ageing · confidence high
 
@@ -783,9 +836,9 @@ A slot goes into the first age range whose limit is greater than or equal to its
 
 ---
 
-<a id="e-stk-rpt-2-061"></a>
+<a id="e-stk-rpt-2-070"></a>
 
-### E-STK-RPT-2-061 · Stock Ageing columns and range labels
+### E-STK-RPT-2-070 · Stock Ageing columns and range labels
 
 `report` · trigger `called-by:execute` · applies to Stock Ageing · confidence high
 
@@ -795,21 +848,21 @@ Columns are item, name, description, group, brand, warehouse (only with `show_wa
 
 ---
 
-<a id="e-stk-rpt-2-062"></a>
+<a id="e-stk-rpt-2-071"></a>
 
-### E-STK-RPT-2-062 · Stock Ageing chart and its effect on row order
+### E-STK-RPT-2-071 · Stock Ageing chart and its effect on row order
 
 `report` · trigger `called-by:execute` · applies to Stock Ageing · confidence high
 
-With no rows there is no chart, and in warehouse-wise mode the chart is empty. Otherwise the report rows themselves are sorted by average age, highest first, before the chart takes the first 10 items as bars. So in item-level mode the table is returned in that order.
+With no rows there is no chart, and in warehouse-wise mode the chart is empty. Otherwise the report rows themselves are sorted by average age, highest first, before the chart takes the first 10 items as bars. So in item-level mode the table is returned in that order. The sort is applied to the list of rows that the report returns, so it changes the table order; the cut to 10 affects only the chart. Bar labels are item codes.
 
 **Evidence** [stock_ageing.py L238–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L238-L259) `get_chart_data`; [stock_ageing.py L48–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L48-L52) `execute`; [stock_ageing.py L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L39-L39) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-063"></a>
+<a id="e-stk-rpt-2-072"></a>
 
-### E-STK-RPT-2-063 · Ageing engine inputs and state
+### E-STK-RPT-2-072 · Ageing engine inputs and state
 
 `data-model` · trigger `called-by:execute` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -819,21 +872,21 @@ The ageing engine takes filters, optionally a ready list of ledger entries, and 
 
 ---
 
-<a id="e-stk-rpt-2-064"></a>
+<a id="e-stk-rpt-2-073"></a>
 
-### E-STK-RPT-2-064 · Ageing computation order and item-level aggregation
+### E-STK-RPT-2-073 · Ageing computation order and item-level aggregation
 
 `calculation` · trigger `called-by:FIFOSlots.generate` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-The engine processes the ledger, then re-prices moving average items, then re-spreads batch values. Unless `show_warehouse_wise_stock` is set, the warehouses of each item are then merged into one.
+The engine processes the ledger, then re-prices moving average items, then re-spreads batch values. Unless `show_warehouse_wise_stock` is set, the warehouses of each item are then merged into one. This full computation is used by Stock Ageing, by the Stock Balance report for its ageing data and by the Warehouse wise Item Balance Age and Value report.
 
-**Evidence** [stock_ageing.py L309–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L309-L327) `FIFOSlots.generate`
+**Evidence** [stock_ageing.py L309–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L309-L327) `FIFOSlots.generate`; [stock_balance.py L441–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_balance/stock_balance.py#L441-L441) `StockBalanceReport.prepare_new_data`; [warehouse_wise_item_balance_age_and_value.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L46-L46) `execute`
 
 ---
 
-<a id="e-stk-rpt-2-065"></a>
+<a id="e-stk-rpt-2-074"></a>
 
-### E-STK-RPT-2-065 · Merging warehouses into one item row
+### E-STK-RPT-2-074 · Merging warehouses into one item row
 
 `calculation` · trigger `called-by:FIFOSlots.generate` · applies to Stock Ageing · confidence high
 
@@ -843,25 +896,25 @@ For each item the slot lists of all its warehouses are concatenated and the bala
 
 ---
 
-<a id="e-stk-rpt-2-066"></a>
+<a id="e-stk-rpt-2-075"></a>
 
-### E-STK-RPT-2-066 · Ageing state saved for stock closing
+### E-STK-RPT-2-075 · Ageing state saved for stock closing
 
 `integration` · trigger `called-by:StockClosingEntry.create_stock_closing_balance_entries` · applies to Stock Closing Entry, Stock Closing Balance · confidence high
 
-Stock closing runs the engine without user permission filtering for the company up to the closing date and stores, per item and warehouse, the slots, total and balance quantity, valuation rate and batch first dates as JSON. Serial-numbered items are not stored.
+When a Stock Closing Entry builds its balances, it runs the engine with only the company and the closing end date as filters and without user permission filtering. Because `ignore_closing_balance` is not set, the run itself starts from an earlier completed closing where one exists. The state is taken straight after the ledger replay: the Moving Average re-pricing and the batch value re-spreading of a report run are not applied. For each item and warehouse the slots, total quantity, balance quantity, valuation rate and batch first dates are stored as JSON; serial-numbered items are left out. The JSON is attached only to closing rows that have neither a batch nor an inventory dimension key.
 
-**Evidence** [stock_ageing.py L329–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L329-L345) `FIFOSlots.get_closing_balance_queues`; [stock_closing_entry.py L373–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L373-L375) `StockClosingEntry.create_stock_closing_balance_entries`
+**Evidence** [stock_ageing.py L329–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L329-L345) `FIFOSlots.get_closing_balance_queues`; [stock_closing_entry.py L373–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L373-L375) `StockClosingEntry.create_stock_closing_balance_entries`; [stock_closing_entry.py L380–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L380-L397) `StockClosingEntry.create_stock_closing_balance_entries`; [stock_ageing.py L374–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L374-L376) `FIFOSlots._load_closing_balance`
 
 ---
 
-<a id="e-stk-rpt-2-067"></a>
+<a id="e-stk-rpt-2-076"></a>
 
-### E-STK-RPT-2-067 · Ageing ledger replay and Adjustment Entries
+### E-STK-RPT-2-076 · Ageing ledger replay and Adjustment Entries
 
 `calculation` · trigger `called-by:FIFOSlots.generate` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Entries are replayed one at a time. Adjustment Entry resets are first turned into their net change per batch and serial number, so stock keeps its age. When no entries are passed in, the closing state is loaded and batch and valuation settings are read before a streaming cursor is opened over the ledger.
+Entries are replayed one at a time in the order read. Before the replay the engine collects the old-style serial reconciliation lines, the submitted return Subcontracting Receipts and the float precision. When no ready entries were passed in, it then loads a closing balance, reads all batch and item valuation settings, and opens a streaming cursor over the ledger, because other queries would break that cursor. Adjustment Entry rows are passed through the lot netting (`net_by_lot`) before being processed, so stock keeps its age. Entries passed in by a caller get no closing balance, and their settings are looked up on demand.
 
 **Porting notes**
 
@@ -871,45 +924,45 @@ Entries are replayed one at a time. Adjustment Entry resets are first turned int
 
 ---
 
-<a id="e-stk-rpt-2-068"></a>
+<a id="e-stk-rpt-2-077"></a>
 
-### E-STK-RPT-2-068 · Starting from a stock closing balance
+### E-STK-RPT-2-077 · Starting from a stock closing balance
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Unless `ignore_closing_balance` is set, the latest submitted Completed Stock Closing Entry of the company dated on or before the To Date supplies opening slots. Serial items are skipped. If any stored state is not in the current format, the closing is abandoned and the whole ledger is replayed.
+Unless `ignore_closing_balance` is set, the latest submitted Completed Stock Closing Entry of the company dated on or before the To Date supplies opening slots. Serial items are skipped. If any stored state is not in the current format, the closing is abandoned and the whole ledger is replayed. The latest closing is the one with the greatest `to_date`, and only closings not limited by `warehouse`, `item_code`, `item_group` or `warehouse_type` qualify. A row with no stored state counts as not in the current format. When abandoned, nothing from the closing is kept. When loaded, the engine also notes whether any item within the item and brand filters is serial-numbered.
 
-**Evidence** [stock_ageing.py L374–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L374-L397) `FIFOSlots._load_closing_balance`; [stock_closing_entry.py L87–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L87-L103) `get_completed_closing_entry`
+**Evidence** [stock_ageing.py L374–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L374-L397) `FIFOSlots._load_closing_balance`; [stock_closing_entry.py L87–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L87-L103) `get_completed_closing_entry`; [stock_closing_entry.py L26–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py#L26-L35) `apply_unscoped_filters`
 
 ---
 
-<a id="e-stk-rpt-2-069"></a>
+<a id="e-stk-rpt-2-078"></a>
 
-### E-STK-RPT-2-069 · Restoring a stored ageing state
+### E-STK-RPT-2-078 · Restoring a stored ageing state
 
 `calculation` · trigger `called-by:FIFOSlots._load_closing_balance` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-A stored state restores the valuation method and rate and converts slot and batch dates to dates. Batch slots with negative quantity mark their batch and warehouse as owing stock.
+A stored state restores the valuation method and rate and converts slot and batch dates to dates. Batch slots with negative quantity mark their batch and warehouse as owing stock. The valuation method comes from the item row, falling back to the shared default. The stored slots, total quantity, balance quantity and batch dates are used as they are otherwise.
 
 **Evidence** [stock_ageing.py L399–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L399-L417) `FIFOSlots._get_item_dict_from_closing`
 
 ---
 
-<a id="e-stk-rpt-2-070"></a>
+<a id="e-stk-rpt-2-079"></a>
 
-### E-STK-RPT-2-070 · Closing balance rows read for ageing
+### E-STK-RPT-2-079 · Closing balance rows read for ageing
 
 `report` · trigger `called-by:FIFOSlots._load_closing_balance` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Only the item and warehouse level rows of the closing are used (no batch and no inventory dimension key), joined to the filtered items and restricted by the warehouse conditions.
+Only the item and warehouse level rows of the closing are used (no batch and no inventory dimension key), joined to the filtered items and restricted by the warehouse conditions. The warehouse, warehouse type and User Permission restrictions of the ledger read apply to these rows as well.
 
 **Evidence** [stock_ageing.py L419–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L419-L447) `FIFOSlots._get_closing_balance_query`
 
 ---
 
-<a id="e-stk-rpt-2-071"></a>
+<a id="e-stk-rpt-2-080"></a>
 
-### E-STK-RPT-2-071 · Ledger period covered by ageing
+### E-STK-RPT-2-080 · Ledger period covered by ageing
 
 `calculation` · trigger `called-by:FIFOSlots._get_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -919,9 +972,9 @@ Entries up to the end of the To Date are read. With a closing in use only entrie
 
 ---
 
-<a id="e-stk-rpt-2-072"></a>
+<a id="e-stk-rpt-2-081"></a>
 
-### E-STK-RPT-2-072 · Moving average items take the latest rate on all slots
+### E-STK-RPT-2-081 · Moving average items take the latest rate on all slots
 
 `calculation` · trigger `called-by:FIFOSlots.generate` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -935,9 +988,9 @@ slot value = slot qty * latest valuation_rate
 
 ---
 
-<a id="e-stk-rpt-2-073"></a>
+<a id="e-stk-rpt-2-082"></a>
 
-### E-STK-RPT-2-073 · Batch value spread over its slots
+### E-STK-RPT-2-082 · Batch value spread over its slots
 
 `calculation` · trigger `called-by:FIFOSlots.generate` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -951,37 +1004,37 @@ slot value = slot qty * pool value / pool qty
 
 ---
 
-<a id="e-stk-rpt-2-074"></a>
+<a id="e-stk-rpt-2-083"></a>
 
-### E-STK-RPT-2-074 · Processing one ledger entry for ageing
+### E-STK-RPT-2-083 · Processing one ledger entry for ageing
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Each entry belongs to an item and warehouse queue. A positive quantity is treated as a receipt and anything else as an issue, which takes from the newest slots for LIFO items and from the oldest otherwise. Then reconciliation revaluation, balance update and serial trimming follow.
+Each entry belongs to an item and warehouse queue. A positive quantity is treated as a receipt and anything else as an issue, which takes from the newest slots for LIFO items and from the oldest otherwise. Then reconciliation revaluation, balance update and serial trimming follow. An entry with zero quantity therefore goes down the issue path.
 
 **Evidence** [stock_ageing.py L498–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L498-L515) `FIFOSlots._process_stock_ledger_entry`
 
 ---
 
-<a id="e-stk-rpt-2-075"></a>
+<a id="e-stk-rpt-2-084"></a>
 
-### E-STK-RPT-2-075 · Movement quantity of a Stock Reconciliation
+### E-STK-RPT-2-084 · Movement quantity of a Stock Reconciliation
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-For a Stock Reconciliation that is not an adjustment entry, the movement is the recorded balance minus the previous balance. Exception: a serial item reconciliation line with a single ledger entry (old style) empties the queue and receives the whole balance at the entry's valuation rate.
+For a `Stock Reconciliation` row that is not an adjustment entry, the movement quantity is replaced by the recorded balance (`qty_after_transaction`) minus the previous balance of the same item and warehouse, taken as 0 for the first entry; the value difference is left as recorded. The exception applies to a serial item whose row has no batch, or has serial text or a bundle, and whose line is listed as old style (rule [E-STK-RPT-2-085](/kb/rules/e-stk-rpt-2-1/#e-stk-rpt-2-085)). Its value difference becomes balance times valuation rate, its movement becomes the whole balance, the stored balance and total quantity are reset to 0 and the queue is emptied.
 
 **Formula**
 
 movement = qty_after_transaction - previous balance
 
-**Evidence** [stock_ageing.py L517–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L517-L536) `FIFOSlots._set_stock_reconciliation_actual_qty`
+**Evidence** [stock_ageing.py L517–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L517-L536) `FIFOSlots._set_stock_reconciliation_actual_qty`; [stock_ageing.py L498–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L498-L502) `FIFOSlots._process_stock_ledger_entry`
 
 ---
 
-<a id="e-stk-rpt-2-076"></a>
+<a id="e-stk-rpt-2-085"></a>
 
-### E-STK-RPT-2-076 · Old serial reconciliation lines
+### E-STK-RPT-2-085 · Old serial reconciliation lines
 
 `data-model` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Reconciliation · confidence high
 
@@ -991,33 +1044,33 @@ A serial item reconciliation line counts as old style when exactly one non-cance
 
 ---
 
-<a id="e-stk-rpt-2-077"></a>
+<a id="e-stk-rpt-2-086"></a>
 
-### E-STK-RPT-2-077 · Revaluation by Stock Reconciliation
+### E-STK-RPT-2-086 · Revaluation by Stock Reconciliation
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-After a reconciliation of a non-serial item without batches, every slot is re-priced at the entry's valuation rate. For batch items (not adjustment entries) with a positive movement, a batch is re-priced at the reconciliation's value per unit only when its slots add up to the reconciled quantity within float precision.
+After a reconciliation of a non-serial item without batches, every slot is re-priced at the entry's valuation rate. For batch items (not adjustment entries) with a positive movement, a batch is re-priced at the reconciliation's value per unit only when its slots add up to the reconciled quantity within float precision. The non-batch re-pricing applies to adjustment entries too. For batch items, a bundle or batch line with zero quantity is skipped, and the price is the line value difference divided by the line quantity.
 
 **Evidence** [stock_ageing.py L538–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L538-L553) `FIFOSlots._revalue_stock_reconciliation_slots`; [stock_ageing.py L555–570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L555-L570) `FIFOSlots._revalue_reconciled_batch_slots`
 
 ---
 
-<a id="e-stk-rpt-2-078"></a>
+<a id="e-stk-rpt-2-087"></a>
 
-### E-STK-RPT-2-078 · Serial and batch numbers of an entry
+### E-STK-RPT-2-087 · Serial and batch numbers of an entry
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Numbers come from the entry's serial text and batch field; a batch carries its batch-wise flag and the absolute quantity and value. If the entry has a Serial and Batch Bundle, serial items use the bundle's serial numbers and batch-only items its batches. Serial and batch numbers are upper-cased.
+Numbers come from the entry's serial text and batch field; a batch carries its batch-wise flag and the absolute quantity and value. If the entry has a Serial and Batch Bundle, serial items use the bundle's serial numbers and batch-only items its batches. Serial and batch numbers are upper-cased. An item that is both serial and batch tracked takes only the serial numbers from its bundle. Serial numbers looked up directly from a bundle are those of its lines that have a serial number, in line order, then sorted.
 
-**Evidence** [stock_ageing.py L572–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L572-L606) `FIFOSlots._get_serial_and_batch_nos`; [stock_ageing.py L618–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L618-L620) `FIFOSlots.uppercase_serial_nos`; [stock_ageing.py L595–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L595-L606) `FIFOSlots._get_row_batch_nos`
+**Evidence** [stock_ageing.py L572–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L572-L606) `FIFOSlots._get_serial_and_batch_nos`; [stock_ageing.py L618–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L618-L620) `FIFOSlots.uppercase_serial_nos`; [stock_ageing.py L595–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L595-L606) `FIFOSlots._get_row_batch_nos`; [serial_batch_bundle.py L705–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L705-L720) `get_serial_nos`
 
 ---
 
-<a id="e-stk-rpt-2-079"></a>
+<a id="e-stk-rpt-2-088"></a>
 
-### E-STK-RPT-2-079 · Serial queue capped at the balance
+### E-STK-RPT-2-088 · Serial queue capped at the balance
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1027,21 +1080,21 @@ For serial items, a balance of zero or less empties the queue; a queue longer th
 
 ---
 
-<a id="e-stk-rpt-2-080"></a>
+<a id="e-stk-rpt-2-089"></a>
 
-### E-STK-RPT-2-080 · Batch and valuation method lookups
+### E-STK-RPT-2-089 · Batch and valuation method lookups
 
 `defaulting` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Whether a batch is valued batch-wise comes from its `use_batchwise_valuation`, read in advance for all batches in scope. The valuation method is the item's own, else the company's, else the Stock Settings method or FIFO; the shared default is looked up once.
+Whether a batch is valued batch-wise comes from the `use_batchwise_valuation` field of `Batch`, read in advance for all batches in the covered ledger rows. The valuation method is the `valuation_method` of the item. When the item has none, a company given to the lookup supplies its own `valuation_method`; Stock Settings, or FIFO when that is empty too, is consulted only when no company is given. The fallback does not apply when a given company has an empty method, so the result is then empty. The shared default is looked up once per run.
 
 **Evidence** [stock_ageing.py L622–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L622-L656) `FIFOSlots._get_batchwise_valuation`; [stock_ageing.py L658–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L658-L700) `FIFOSlots._get_item_valuation_method`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [stock_ageing.py L632–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L632-L656) `FIFOSlots._prefetch_batchwise_valuations`; [stock_ageing.py L670–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L670-L689) `FIFOSlots._prefetch_valuation_methods`; [stock_ageing.py L691–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L691-L700) `FIFOSlots._set_valuation_method`
 
 ---
 
-<a id="e-stk-rpt-2-081"></a>
+<a id="e-stk-rpt-2-090"></a>
 
-### E-STK-RPT-2-081 · Queue keys and transfer pairing window
+### E-STK-RPT-2-090 · Queue keys and transfer pairing window
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1051,33 +1104,33 @@ Queues are kept per item and warehouse. Stock issued is remembered per voucher, 
 
 ---
 
-<a id="e-stk-rpt-2-082"></a>
+<a id="e-stk-rpt-2-091"></a>
 
-### E-STK-RPT-2-082 · Adding a receipt to the age queue
+### E-STK-RPT-2-091 · Adding a receipt to the age queue
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-A receipt first reuses stock issued by the same voucher from the same item and warehouse. Otherwise serial items get one slot per serial number and batch items batch slots; else if the oldest slot is zero or negative the receipt is added to it and takes the new date; else a new slot of quantity, posting date and value is appended.
+A receipt first reuses stock issued by the same voucher from the same item and warehouse. Otherwise serial items get one slot per serial number and batch items batch slots; else if the oldest slot is zero or negative the receipt is added to it and takes the new date; else a new slot of quantity, posting date and value is appended. The test on the head slot is made only on a quantity slot, and an appended slot holds the movement quantity, the posting date and the value difference.
 
 **Evidence** [stock_ageing.py L719–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L719-L742) `FIFOSlots._compute_incoming_stock`; [stock_ageing.py L829–832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L829-L832) `FIFOSlots._add_to_negative_fifo_head`
 
 ---
 
-<a id="e-stk-rpt-2-083"></a>
+<a id="e-stk-rpt-2-092"></a>
 
-### E-STK-RPT-2-083 · Serial and batch receipt slots
+### E-STK-RPT-2-092 · Serial and batch receipt slots
 
 `calculation` · trigger `called-by:FIFOSlots._compute_incoming_stock` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Each serial slot is priced at the entry's value divided by quantity and keeps the date the serial was first seen in that warehouse. A batch slot keeps the date the batch was first seen for the item and warehouse; quantity used up against negative stock creates no slot.
+Each serial slot is priced at the entry's value divided by quantity and keeps the date the serial was first seen in that warehouse. A batch slot keeps the date the batch was first seen for the item and warehouse; quantity used up against negative stock creates no slot. The first-seen date of a serial number is kept for the whole run, so a serial that leaves a warehouse and returns through this path keeps its old date. Batch first dates are kept per item and warehouse and are stored with the closing state.
 
 **Evidence** [stock_ageing.py L744–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L744-L761) `FIFOSlots._add_serial_fifo_slots`; [stock_ageing.py L750–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L750-L761) `FIFOSlots._add_batch_fifo_slots`
 
 ---
 
-<a id="e-stk-rpt-2-084"></a>
+<a id="e-stk-rpt-2-093"></a>
 
-### E-STK-RPT-2-084 · Receipts repay negative batch stock
+### E-STK-RPT-2-093 · Receipts repay negative batch stock
 
 `calculation` · trigger `called-by:FIFOSlots._add_batch_fifo_slots` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1087,69 +1140,73 @@ When a batch in a warehouse owes stock, a receipt first fills its negative slots
 
 ---
 
-<a id="e-stk-rpt-2-085"></a>
+<a id="e-stk-rpt-2-094"></a>
 
-### E-STK-RPT-2-085 · Which slots an issue consumes
+### E-STK-RPT-2-094 · Which slots an issue consumes
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-An issue with serial numbers removes exactly those serial slots. An issue with batches consumes batch slots. Any other issue consumes quantity slots.
+An issue with serial numbers removes exactly those serial slots. An issue with batches consumes batch slots. Any other issue consumes quantity slots. Removing serial slots records nothing for a later receipt of the same voucher to take back. For serial and batch issues the LIFO direction has no effect.
 
 **Evidence** [stock_ageing.py L834–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L834-L852) `FIFOSlots._compute_outgoing_stock`
 
 ---
 
-<a id="e-stk-rpt-2-086"></a>
+<a id="e-stk-rpt-2-095"></a>
 
-### E-STK-RPT-2-086 · Consuming batch slots
+### E-STK-RPT-2-095 · Consuming batch slots
 
 `calculation` · trigger `called-by:FIFOSlots._compute_outgoing_stock` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-For a batch-wise valued batch only its own positive slots are consumed; otherwise any positive slot of non-batch-wise batches. Whole slots are taken first; a partly used slot loses the quantity and the remaining ledger value of the issue. Unmet quantity becomes a negative slot dated at the issue, and the batch is marked as owing stock. Consumed parts are remembered for same-voucher receipts.
+For a batch-wise valued batch only its own positive slots are consumed; otherwise any positive slot of non-batch-wise batches. Whole slots are taken first; a partly used slot loses the quantity and the remaining ledger value of the issue. Unmet quantity becomes a negative slot dated at the issue, and the batch is marked as owing stock. Consumed parts are remembered for same-voucher receipts. When an issue line is used up exactly by whole slots and another eligible slot follows, that next slot loses no quantity, but any value of the issue not yet accounted for is subtracted from it, and a zero-quantity part is remembered.
+
+**Edge cases**
+
+- A leftover value difference between the issue and the consumed slots moves onto the next eligible slot; with no further eligible slot it is dropped.
 
 **Evidence** [stock_ageing.py L854–897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L854-L897) `FIFOSlots._consume_batch_fifo_slots`; [stock_ageing.py L899–928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L899-L928) `FIFOSlots._can_consume_batch_slot`; [stock_ageing.py L911–928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L911-L928) `FIFOSlots._append_negative_batch_slot`
 
 ---
 
-<a id="e-stk-rpt-2-087"></a>
+<a id="e-stk-rpt-2-096"></a>
 
-### E-STK-RPT-2-087 · Consuming quantity slots
+### E-STK-RPT-2-096 · Consuming quantity slots
 
 `calculation` · trigger `called-by:FIFOSlots._compute_outgoing_stock` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-The issue quantity and value (absolute) are taken from the head of the queue, or the tail for LIFO: whole positive slots first, then part of the next. With an empty queue a negative slot dated at the issue is created. Returns first use the return rule.
+The issue quantity and value (absolute) are taken from the head of the queue, or the tail for LIFO: whole positive slots first, then part of the next. With an empty queue a negative slot dated at the issue is created. Returns first use the return rule. A head slot that is zero or negative takes the whole remaining issue and becomes more negative, keeping its date. An issue of zero quantity changes nothing, even if it carries a value.
 
 **Evidence** [stock_ageing.py L930–965](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L930-L965) `FIFOSlots._consume_fifo_slots`
 
 ---
 
-<a id="e-stk-rpt-2-088"></a>
+<a id="e-stk-rpt-2-097"></a>
 
-### E-STK-RPT-2-088 · Returns consume the stock bought at the same rate
+### E-STK-RPT-2-097 · Returns consume the stock bought at the same rate
 
 `calculation` · trigger `called-by:FIFOSlots._consume_fifo_slots` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-A Purchase Receipt or Purchase Invoice issue, or an issue of a submitted return Subcontracting Receipt, first takes from positive slots whose unit value is within 0.01 of the issue's unit value, scanning from the queue head (tail for LIFO) and taking value in proportion. The rest is consumed normally.
+A Purchase Receipt or Purchase Invoice issue, or an issue of a submitted return Subcontracting Receipt, first takes from positive slots whose unit value is within 0.01 of the issue's unit value, scanning from the queue head (tail for LIFO) and taking value in proportion. The rest is consumed normally. Slots with zero or negative quantity are skipped. A slot whose quantity reaches zero is removed. The return rule applies only to quantity slots, not to serial or batch issues.
 
 **Evidence** [stock_ageing.py L967–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L967-L980) `FIFOSlots._get_subcontracting_returns`; [stock_ageing.py L982–1004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L982-L1004) `FIFOSlots._consume_slots_at_return_rate`; [stock_ageing.py L38–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L38-L38) `<module>`; [stock_ageing.py L976–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L976-L980) `FIFOSlots._is_return_entry`
 
 ---
 
-<a id="e-stk-rpt-2-089"></a>
+<a id="e-stk-rpt-2-098"></a>
 
-### E-STK-RPT-2-089 · Receipts that take back transferred stock
+### E-STK-RPT-2-098 · Receipts that take back transferred stock
 
 `calculation` · trigger `called-by:FIFOSlots._compute_incoming_stock` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-The receipt takes remembered issued parts in order, keeping their dates: a whole part with its value while it fits, otherwise a share of the first part using the remaining receipt value. When the parts run out, the rest is dated at the receipt.
+The receipt takes remembered issued parts in order, keeping their dates: a whole part with its value while it fits, otherwise a share of the first part using the remaining receipt value. When the parts run out, the rest is dated at the receipt. A remembered part with zero or smaller quantity is not consumed whole: the remaining receipt quantity and value are subtracted from it and the new slots take its date.
 
 **Evidence** [stock_ageing.py L1006–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1006-L1065) `FIFOSlots._adjust_incoming_transfer_qty`; [stock_ageing.py L1067–1080](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1067-L1080) `FIFOSlots._add_incoming_transfer_slots`
 
 ---
 
-<a id="e-stk-rpt-2-090"></a>
+<a id="e-stk-rpt-2-099"></a>
 
-### E-STK-RPT-2-090 · Shaping transferred stock into slots
+### E-STK-RPT-2-099 · Shaping transferred stock into slots
 
 `calculation` · trigger `called-by:FIFOSlots._add_incoming_transfer_slots` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1159,9 +1216,9 @@ For serial receipts one slot per serial is created with the value split evenly a
 
 ---
 
-<a id="e-stk-rpt-2-091"></a>
+<a id="e-stk-rpt-2-100"></a>
 
-### E-STK-RPT-2-091 · Placing transferred slots in the queue
+### E-STK-RPT-2-100 · Placing transferred slots in the queue
 
 `calculation` · trigger `called-by:FIFOSlots._add_incoming_transfer_slots` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1171,9 +1228,9 @@ A quantity slot is merged into a zero or negative head slot and takes the incomi
 
 ---
 
-<a id="e-stk-rpt-2-092"></a>
+<a id="e-stk-rpt-2-101"></a>
 
-### E-STK-RPT-2-092 · Running totals kept per queue
+### E-STK-RPT-2-101 · Running totals kept per queue
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entry` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1183,9 +1240,9 @@ After each entry the queue records the ledger balance, adds the movement to its 
 
 ---
 
-<a id="e-stk-rpt-2-093"></a>
+<a id="e-stk-rpt-2-102"></a>
 
-### E-STK-RPT-2-093 · Ledger entries read for ageing
+### E-STK-RPT-2-102 · Ledger entries read for ageing
 
 `report` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1195,9 +1252,9 @@ Non-cancelled entries of the company within the covered period are joined to the
 
 ---
 
-<a id="e-stk-rpt-2-094"></a>
+<a id="e-stk-rpt-2-103"></a>
 
-### E-STK-RPT-2-094 · Bundle rows collapsed into one entry
+### E-STK-RPT-2-103 · Bundle rows collapsed into one entry
 
 `calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
@@ -1207,37 +1264,37 @@ Rows of the same ledger entry are combined into one, collecting its bundle seria
 
 ---
 
-<a id="e-stk-rpt-2-095"></a>
+<a id="e-stk-rpt-2-104"></a>
 
-### E-STK-RPT-2-095 · Warehouse, company and permission restrictions in ageing
+### E-STK-RPT-2-104 · Warehouse, company and permission restrictions in ageing
 
 `permission` · trigger `called-by:FIFOSlots._get_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Unless permissions are ignored, User Permissions on Warehouse (applicable to Item) and on Company (applicable to Stock Ledger Entry) restrict entries. A warehouse filter then includes its descendants; otherwise a warehouse type filter selects non-group warehouses of that type, and adds no restriction if there are none.
+Unless permissions are ignored, User Permissions on Warehouse (applicable to Item) and on Company (applicable to Stock Ledger Entry) restrict entries. A warehouse filter then includes its descendants; otherwise a warehouse type filter selects non-group warehouses of that type, and adds no restriction if there are none. A User Permission counts when it is applicable to all document types or to the one named.
 
-**Evidence** [stock_ageing.py L1279–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1279-L1309) `FIFOSlots._apply_warehouse_conditions`; [stock_ageing.py L1390–1391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1390-L1391) `FIFOSlots._get_warehouse_conditions`; [warehouse.py L382–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L382-L414) `apply_warehouse_filter`; [stock_ageing.py L1297–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1297-L1309) `FIFOSlots._apply_permission_conditions`
+**Evidence** [stock_ageing.py L1279–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1279-L1309) `FIFOSlots._apply_warehouse_conditions`; [stock_ageing.py L1390–1391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1390-L1391) `FIFOSlots._get_warehouse_conditions`; [warehouse.py L382–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/warehouse/warehouse.py#L382-L414) `apply_warehouse_filter`; [stock_ageing.py L1297–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1297-L1309) `FIFOSlots._apply_permission_conditions`; [permissions.py L814–826](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L814-L826) `filter_allowed_docs_for_doctype`
 
 ---
 
-<a id="e-stk-rpt-2-096"></a>
+<a id="e-stk-rpt-2-105"></a>
 
-### E-STK-RPT-2-096 · Item filters in ageing
+### E-STK-RPT-2-105 · Item filters in ageing
 
 `report` · trigger `called-by:FIFOSlots._get_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Stock Closing Entry, Warehouse wise Item Balance Age and Value · confidence high
 
-Items are narrowed by the item code filter (a single value or a list) and by brand; no filter means all items.
+Items are narrowed by the item code filter (a single value or a list) and by brand; no filter means all items. No filter on item group, stock item flag or disabled state is applied here.
 
 **Evidence** [stock_ageing.py L1358–1388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1358-L1388) `FIFOSlots._get_item_query`; [stock_ageing.py L1380–1388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L1380-L1388) `FIFOSlots._apply_filter`
 
 ---
 
-<a id="e-stk-rpt-2-097"></a>
+<a id="e-stk-rpt-2-106"></a>
 
-### E-STK-RPT-2-097 · Stock Analytics run
+### E-STK-RPT-2-106 · Stock Analytics run
 
 `report` · trigger `report:Stock Analytics` · applies to Stock Analytics · confidence high
 
-The report refuses a From Date after the To Date, warns if an item valuation repost is queued or running, and returns period columns, one row per item and a line chart.
+The report refuses a From Date after the To Date, warns if an item valuation repost is queued or running, and returns period columns, one row per item and a line chart. The check is made only when both dates are present, and filters are turned into an attribute dictionary before the columns, rows and chart are built.
 
 **Refused when**
 
@@ -1247,37 +1304,49 @@ The report refuses a From Date after the To Date, warns if an item valuation rep
 
 ---
 
-<a id="e-stk-rpt-2-098"></a>
+<a id="e-stk-rpt-2-107"></a>
 
-### E-STK-RPT-2-098 · Stock Analytics columns and chart frame
+### E-STK-RPT-2-107 · Adjustment Entry rows are netted by serial number and batch for ageing
+
+`calculation` · trigger `called-by:FIFOSlots._process_stock_ledger_entries` · applies to Stock Ageing, Stock Balance, Warehouse wise Item Balance Age and Value · confidence high
+
+Rows of one Adjustment Entry (a `Stock Reconciliation` flagged `is_adjustment_entry` whose voucher is in the list of such entries) that follow each other for the same item and warehouse are first merged: quantity and value difference are summed and the last balance quantity and valuation rate are kept. Where lot changes are known for the voucher, item and warehouse, the merged row is then replaced by up to several rows without a bundle: one for the serial numbers that left, one for those that arrived, one per batch in batch order, and one for any quantity left over. Changes smaller in size than `QTY_NOISE` are skipped, so a serial number or batch counted out and back unchanged produces nothing. Without lot changes the merged row is processed as it is.
+
+**Evidence** [valuation_adjustment.py L765–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L765-L799) `AdjustmentNetting.net`; [valuation_adjustment.py L801–815](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L801-L815) `AdjustmentNetting.net_by_lot`; [valuation_adjustment.py L857–891](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L857-L891) `split_by_lot`; [valuation_adjustment.py L747–763](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L747-L763) `AdjustmentNetting.__init__`; [stock_ageing.py L368–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_ageing/stock_ageing.py#L368-L369) `FIFOSlots._process_stock_ledger_entries`
+
+---
+
+<a id="e-stk-rpt-2-108"></a>
+
+### E-STK-RPT-2-108 · Stock Analytics columns and chart frame
 
 `report` · trigger `called-by:execute` · applies to Stock Analytics · confidence high
 
-Fixed columns are item, item name, item group, brand and UOM, followed by one numeric column per period named after the period. The chart is a line chart with the period labels and no series; the browser adds series.
+Fixed columns are item, item name, item group, brand and UOM, followed by one numeric column per period named after the period. The chart is a line chart with the period labels and no series; the browser adds series. Each period column field name is derived from the period name, and the item, item name and item group columns are links.
 
 **Evidence** [stock_analytics.py L36–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L36-L73) `get_period_columns`; [stock_analytics.py L285–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L285-L290) `get_chart_data`; [stock_analytics.py L50–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L50-L73) `get_columns`
 
 ---
 
-<a id="e-stk-rpt-2-099"></a>
+<a id="e-stk-rpt-2-109"></a>
 
-### E-STK-RPT-2-099 · Period boundaries
+### E-STK-RPT-2-109 · Period boundaries
 
 `calculation` · trigger `called-by:get_period_date_ranges` · applies to Stock Analytics, Production Analytics · confidence high
 
-The From Date is rounded down to the start of its month, quarter, week or fiscal year according to the range. Periods then run for 7 days (Weekly) or 1, 3, 6 or 12 months (default 1), and the last is cut at the To Date.
+The From Date is rounded down to the start of its month, quarter, week or fiscal year according to the range. Periods then run for 7 days (Weekly) or 1, 3, 6 or 12 months (default 1), and the last is cut at the To Date. Any other range value, such as Half-Yearly, keeps the From Date unchanged. A Yearly start falls back to the From Date itself when the fiscal year lookup returns nothing. The period functions are also imported by manufacturing reports.
 
 **Edge cases**
 
 - If the date is in no fiscal year, the framework lookup decides whether an error is raised.
 
-**Evidence** [stock_analytics.py L76–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L76-L99) `get_period_date_ranges`; [stock_analytics.py L102–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L102-L123) `round_down_to_nearest_frequency`
+**Evidence** [stock_analytics.py L76–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L76-L99) `get_period_date_ranges`; [stock_analytics.py L102–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L102-L123) `round_down_to_nearest_frequency`; [work_order_summary.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/work_order_summary/work_order_summary.py#L11-L11) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-100"></a>
+<a id="e-stk-rpt-2-110"></a>
 
-### E-STK-RPT-2-100 · Period names
+### E-STK-RPT-2-110 · Period names
 
 `naming` · trigger `called-by:get_periodic_data` · applies to Stock Analytics · confidence medium
 
@@ -1291,9 +1360,9 @@ Weekly periods are named by ISO week number and year of the week's last day, mon
 
 ---
 
-<a id="e-stk-rpt-2-101"></a>
+<a id="e-stk-rpt-2-111"></a>
 
-### E-STK-RPT-2-101 · Period of a posting date
+### E-STK-RPT-2-111 · Period of a posting date
 
 `calculation` · trigger `called-by:get_periodic_data` · applies to Stock Analytics · confidence high
 
@@ -1303,13 +1372,13 @@ A date is assigned to the range that contains it; a date outside all ranges is n
 
 ---
 
-<a id="e-stk-rpt-2-102"></a>
+<a id="e-stk-rpt-2-112"></a>
 
-### E-STK-RPT-2-102 · Period balances per item and warehouse
+### E-STK-RPT-2-112 · Period balances per item and warehouse
 
 `calculation` · trigger `called-by:get_data` · applies to Stock Analytics · confidence high
 
-Ledger entries are accumulated per item and warehouse in order. For Quantity, the movement is `actual_qty`, except for a Stock Reconciliation without batch, where it is the recorded balance minus the running balance. For Value it is the stock value difference. The running balance is written to the entry's period, and entries before the first range are remembered as the opening.
+Ledger entries are accumulated per item and warehouse in order. For Quantity, the movement is `actual_qty`, except for a Stock Reconciliation without batch, where it is the recorded balance minus the running balance. For Value it is the stock value difference. The running balance is written to the entry's period, and entries before the first range are remembered as the opening. When a period first appears for an item it starts as a copy of the running balances of all its warehouses. A warehouse with no running balance yet counts as 0 for the reconciliation difference. The opening is a copy of the running balances taken after each entry dated before the start of the first range.
 
 **Formula**
 
@@ -1319,9 +1388,9 @@ period balance = running sum of movements per item and warehouse
 
 ---
 
-<a id="e-stk-rpt-2-103"></a>
+<a id="e-stk-rpt-2-113"></a>
 
-### E-STK-RPT-2-103 · Carrying balances through empty periods
+### E-STK-RPT-2-113 · Carrying balances through empty periods
 
 `calculation` · trigger `called-by:get_periodic_data` · applies to Stock Analytics · confidence high
 
@@ -1331,54 +1400,54 @@ Before an entry is added, each earlier report period of the item that has no dat
 
 ---
 
-<a id="e-stk-rpt-2-104"></a>
+<a id="e-stk-rpt-2-114"></a>
 
-### E-STK-RPT-2-104 · Stock Analytics row values
+### E-STK-RPT-2-114 · Stock Analytics row values
 
 `calculation` · trigger `called-by:execute` · applies to Stock Analytics · confidence high
 
-One row per item returned by the item lookup. Each period shows the sum of its warehouse balances; a period without data repeats the previous value (starting from the opening sum) if it has begun by today, and is blank if it lies in the future.
+One row per item returned by the item lookup. Each period shows the sum of its warehouse balances; a period without data repeats the previous value (starting from the opening sum) if it has begun by today, and is blank if it lies in the future. Rows are produced even when every period is zero or blank, and the opening sum is 0 when there is none.
 
 **Evidence** [stock_analytics.py L253–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L253-L282) `get_data`
 
 ---
 
-<a id="e-stk-rpt-2-105"></a>
+<a id="e-stk-rpt-2-115"></a>
 
-### E-STK-RPT-2-105 · Items selected for Stock Analytics
+### E-STK-RPT-2-115 · Items selected for Stock Analytics
 
 `report` · trigger `called-by:get_data` · applies to Stock Analytics · confidence high
 
-An item filter is used as given. Otherwise stock items are selected, narrowed by item group including its descendants and by brand, without permission checks. When nothing matches, the empty list removes the item restriction from the ledger query.
+An item filter is used as given. Otherwise stock items are selected, narrowed by item group including its descendants and by brand, without permission checks. When nothing matches, the empty list removes the item restriction from the ledger query. The same function is also used by the Warehouse wise Item Balance Age and Value report.
 
 **Edge cases**
 
 - A group or brand with no stock items therefore shows all items with ledger entries.
 
-**Evidence** [stock_analytics.py L293–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L293-L305) `get_items`; [stock_analytics.py L333–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L333-L334) `get_stock_ledger_entries`
+**Evidence** [stock_analytics.py L293–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L293-L305) `get_items`; [stock_analytics.py L333–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L333-L334) `get_stock_ledger_entries`; [warehouse_wise_item_balance_age_and_value.py L18–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L18-L22) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-106"></a>
+<a id="e-stk-rpt-2-116"></a>
 
-### E-STK-RPT-2-106 · Stock Analytics ledger selection
+### E-STK-RPT-2-116 · Stock Analytics ledger selection
 
 `report` · trigger `called-by:get_data` · applies to Stock Analytics · confidence high
 
-Non-cancelled entries with `docstatus` below 2 are read in posting order, limited to the items. The From Date is required but does not limit the query; entries up to the end of the To Date are read.
+Non-cancelled entries with `docstatus` below 2 are read in posting order, limited to the items. The From Date is required but does not limit the query; entries up to the end of the To Date are read. The same function is also used by the Warehouse wise Item Balance Age and Value report.
 
 **Refused when**
 
 - From Date is missing.
 - To Date is missing.
 
-**Evidence** [stock_analytics.py L308–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L308-L351) `get_stock_ledger_entries`
+**Evidence** [stock_analytics.py L308–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L308-L351) `get_stock_ledger_entries`; [warehouse_wise_item_balance_age_and_value.py L18–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L18-L22) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-107"></a>
+<a id="e-stk-rpt-2-117"></a>
 
-### E-STK-RPT-2-107 · Company and warehouse restrictions in Stock Analytics
+### E-STK-RPT-2-117 · Company and warehouse restrictions in Stock Analytics
 
 `permission` · trigger `called-by:get_stock_ledger_entries` · applies to Stock Analytics · confidence high
 
@@ -1388,21 +1457,21 @@ The company filter applies when given. User Permissions on Warehouse (applicable
 
 ---
 
-<a id="e-stk-rpt-2-108"></a>
+<a id="e-stk-rpt-2-118"></a>
 
-### E-STK-RPT-2-108 · Item details and company restrictions in Stock Analytics
+### E-STK-RPT-2-118 · Item details and company restrictions in Stock Analytics
 
 `permission` · trigger `called-by:get_data` · applies to Stock Analytics · confidence high
 
-Details are read for the selected items, or for all items present in the ledger rows when none were selected, limited by the Item master company restriction. Items excluded by it get no row.
+Details are read for the selected items, or for all items present in the ledger rows when none were selected, limited by the Item master company restriction. Items excluded by it get no row. The same function is also used by the Warehouse wise Item Balance Age and Value report.
 
-**Evidence** [stock_analytics.py L376–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L376-L407) `get_item_details`
+**Evidence** [stock_analytics.py L376–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_analytics/stock_analytics.py#L376-L407) `get_item_details`; [warehouse_wise_item_balance_age_and_value.py L18–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py#L18-L22) `<module>`
 
 ---
 
-<a id="e-stk-rpt-2-109"></a>
+<a id="e-stk-rpt-2-119"></a>
 
-### E-STK-RPT-2-109 · Value comparison needs perpetual inventory
+### E-STK-RPT-2-119 · Value comparison needs perpetual inventory
 
 `validation` · trigger `report:Stock and Account Value Comparison` · applies to Stock and Account Value Comparison · confidence high
 
@@ -1416,29 +1485,33 @@ The report is refused for a company without perpetual inventory. The As On Date 
 
 ---
 
-<a id="e-stk-rpt-2-110"></a>
+<a id="e-stk-rpt-2-120"></a>
 
-### E-STK-RPT-2-110 · Stock versus account value per voucher
+### E-STK-RPT-2-120 · Stock versus account value per voucher
 
 `calculation` · trigger `called-by:execute` · applies to Stock and Account Value Comparison · confidence high
 
-Non-cancelled entries of the company up to the As On Date (between From Date and As On Date when a From Date is given) are compared per voucher. The difference is the summed stock value difference minus the voucher's stock account value; rows are kept when its absolute value exceeds 0.1. Vouchers found only in the general ledger are appended.
+Non-cancelled entries of the company up to the As On Date (between From Date and As On Date when a From Date is given) are compared per voucher. The difference is the summed stock value difference minus the voucher's stock account value; rows are kept when its absolute value exceeds 0.1. Vouchers found only in the general ledger are appended. A voucher that has stock entries is removed from the general ledger list whether or not its row is kept. The 0.1 threshold is fixed and the currency precision setting has no effect on it. A data patch also calls the data function per company and reposts the `Subcontracting Receipt` rows it returns.
 
 **Refused when**
 
 - From Date is after As On Date.
 
+**Edge cases**
+
+- The report entry point supplies today as the As On Date; a direct caller of the data function that omits it gets no such default.
+
 **Formula**
 
 difference = stock value - account value
 
-**Evidence** [stock_and_account_value_comparison.py L31–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L31-L69) `get_data`
+**Evidence** [stock_and_account_value_comparison.py L31–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L31-L69) `get_data`; [fix_subcontracting_receipt_gl_entries.py L11–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v14_0/fix_subcontracting_receipt_gl_entries.py#L11-L31) `execute`
 
 ---
 
-<a id="e-stk-rpt-2-111"></a>
+<a id="e-stk-rpt-2-121"></a>
 
-### E-STK-RPT-2-111 · Vouchers with accounting entries but no stock entries
+### E-STK-RPT-2-121 · Vouchers with accounting entries but no stock entries
 
 `report` · trigger `called-by:get_data` · applies to Stock and Account Value Comparison · confidence high
 
@@ -1448,13 +1521,13 @@ Each remaining general ledger voucher is listed with stock value 0 and a differe
 
 ---
 
-<a id="e-stk-rpt-2-112"></a>
+<a id="e-stk-rpt-2-122"></a>
 
-### E-STK-RPT-2-112 · Stock value read per voucher
+### E-STK-RPT-2-122 · Stock value read per voucher
 
 `report` · trigger `called-by:get_data` · applies to Stock and Account Value Comparison · confidence high
 
-Stock ledger value differences are summed per voucher type and number, ordered by posting date and time. With an account filter only warehouses mapped to that account are read; the report is refused if none is.
+Stock ledger value differences are summed per voucher type and number, ordered by posting date and time. With an account filter only warehouses mapped to that account are read; the report is refused if none is. The posting date and time shown are those the database returns for the grouped voucher.
 
 **Refused when**
 
@@ -1464,120 +1537,80 @@ Stock ledger value differences are summed per voucher type and number, ordered b
 
 ---
 
-<a id="e-stk-rpt-2-113"></a>
+<a id="e-stk-rpt-2-123"></a>
 
-### E-STK-RPT-2-113 · Account value read per voucher
+### E-STK-RPT-2-123 · Account value read per voucher
 
 `report` · trigger `called-by:get_data` · applies to Stock and Account Value Comparison · confidence high
 
-General ledger entries on the chosen account, or on all non-group Stock accounts of the company, are summed per voucher as debit minus credit in account currency, using the same company and date filters.
+General ledger entries on the chosen account, or on all non-group Stock accounts of the company, are summed per voucher as debit minus credit in account currency, using the same company and date filters. The warehouse restriction used for the stock ledger is removed first. The account value is in account currency.
 
 **Evidence** [stock_and_account_value_comparison.py L115–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L115-L147) `get_gl_data`; [utils.py L2009–2012](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2009-L2012) `get_stock_accounts`
 
 ---
 
-<a id="e-stk-rpt-2-114"></a>
+<a id="e-stk-rpt-2-124"></a>
 
-### E-STK-RPT-2-114 · Item and warehouse reposting from selected rows
+### E-STK-RPT-2-124 · Item and warehouse reposting from selected rows
 
 `posting` · trigger `api:erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_value_comparison.create_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
 
-Purchase Receipt and Purchase Invoice rows are reposted by transaction. For other vouchers, all their ledger entries are read and, per item and warehouse, the earliest posting is taken; a queued Repost Item Valuation allowing negative stock is submitted for each. Duplicates are ignored and created entries are listed.
-
-**Refused when**
-
-- No refusal: a message lists the created reposting entries, if any.
+The POST method takes the selected rows, as a list or JSON text, and the company. Purchase Receipt and Purchase Invoice rows are handled by transaction reposting. For the voucher numbers of all other rows, the ledger entries are read by voucher number alone, with no company, voucher type or cancellation filter. For each item and warehouse the entry with the earliest `posting_datetime` is taken, and a queued `Repost Item Valuation` based on item and warehouse, with that posting date and time and negative stock allowed, is submitted. A duplicate entry error is ignored, without a savepoint. One message lists the created documents of both kinds; when there are none, no message is shown.
 
 **Edge cases**
 
 - The function performs no role check of its own; permission is that of submitting the document.
 
-**Evidence** [stock_and_account_value_comparison.py L198–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L198-L243) `create_reposting_entries`; [stock_reposting_settings.py L101–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L101-L106) `get_stock_ledgers`
+**Evidence** [stock_and_account_value_comparison.py L197–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L197-L243) `create_reposting_entries`; [stock_reposting_settings.py L104–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py#L104-L109) `get_stock_ledgers`
 
 ---
 
-<a id="e-stk-rpt-2-115"></a>
+<a id="e-stk-rpt-2-125"></a>
 
-### E-STK-RPT-2-115 · Transaction reposting for purchase vouchers
+### E-STK-RPT-2-125 · Transaction reposting for purchase vouchers
 
 `posting` · trigger `called-by:create_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
 
 For each distinct Purchase Receipt or Purchase Invoice row (invoices with `update_stock` off are skipped) a queued transaction repost is submitted with the row's posting date and time, negative stock allowed and valuation rate recalculation. A duplicate rolls back to a savepoint and the loop continues.
 
+**Open questions**
+
+- A code comment speaks of a silent weekly job calling this helper, but no scheduled caller was found in the application sources.
+
 **Evidence** [stock_and_account_value_comparison.py L246–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L246-L286) `repost_based_on_transaction`
 
 ---
 
-<a id="e-stk-rpt-2-116"></a>
+<a id="e-stk-rpt-2-126"></a>
 
-### E-STK-RPT-2-116 · GL-only reposting: role and input checks
+### E-STK-RPT-2-126 · GL-only reposting of selected vouchers
 
-`permission` · trigger `api:erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_value_comparison.create_gl_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
+`posting` · trigger `api:erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_value_comparison.create_gl_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
 
-Only users with the Accounts Manager role may repost accounting entries alone, and at least one row must be given. Rows that are not objects with text voucher type and number are ignored.
+The POST method refuses users without the Accounts Manager role. It takes the rows as a list or JSON text and refuses an empty selection. Rows that are not objects with a text voucher type and number are ignored. Vouchers without active stock entries in the company are skipped, as are those posted before an optional From Date, duplicates, and vouchers already queued. Closed periods are checked first. Each remaining voucher gets a submitted transaction repost flagged `repost_only_accounting_ledgers`. The message lists up to 20 entries or says none were created. Vouchers are handled in the order selected, and each repost is submitted with the posting date and time found for the voucher. Submission errors are not caught, so one failure stops the request.
 
 **Refused when**
 
 - The user lacks the Accounts Manager role.
 - No rows were selected.
 
-**Evidence** [stock_and_account_value_comparison.py L289–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L289-L327) `<module>`
+**Evidence** [stock_and_account_value_comparison.py L290–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L290-L327) `create_gl_reposting_entries`; [stock_and_account_value_comparison.py L329–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L329-L381) `create_gl_reposting_entries`
 
 ---
 
-<a id="e-stk-rpt-2-117"></a>
+<a id="e-stk-rpt-2-127"></a>
 
-### E-STK-RPT-2-117 · GL-only reposting of selected vouchers
-
-`posting` · trigger `api:erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_value_comparison.create_gl_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
-
-Vouchers without active stock entries in the company are skipped, as are those posted before an optional From Date, duplicates, and vouchers already queued. Closed periods are checked first. Each remaining voucher gets a submitted transaction repost flagged `repost_only_accounting_ledgers`. The message lists up to 20 entries or says none were created.
-
-**Refused when**
-
-- No refusal at this stage: the message reports the created entries.
-- No refusal: the message says no entry was created.
-
-**Evidence** [stock_and_account_value_comparison.py L329–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L329-L381) `create_gl_reposting_entries`
-
----
-
-<a id="e-stk-rpt-2-118"></a>
-
-### E-STK-RPT-2-118 · Closed periods block GL reposting
+### E-STK-RPT-2-127 · Closed periods block GL reposting
 
 `validation` · trigger `called-by:create_gl_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
 
-The request is refused if any voucher is posted on or before the latest submitted Period Closing Voucher end date, or inside a closed Accounting Period for its document type. All offending rows are listed together.
+The request is refused if any voucher is posted on or before the latest submitted Period Closing Voucher end date, or inside a closed Accounting Period for its document type. All offending rows are listed together. With no vouchers nothing is checked.
 
 **Refused when**
 
-- Some selected vouchers fall in a closed book period or closed Accounting Period.
+- A selected voucher is posted on or before the latest Period Closing Voucher end date: the user is told the books are closed and which rows to remove.
+- A selected voucher falls in a closed Accounting Period for its document type: the user is told which rows and periods.
 
 **Evidence** [stock_and_account_value_comparison.py L384–430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L384-L430) `validate_closed_periods`
-
----
-
-<a id="e-stk-rpt-2-119"></a>
-
-### E-STK-RPT-2-119 · Closed Accounting Periods considered
-
-`validation` · trigger `called-by:validate_closed_periods` · applies to Accounting Period · confidence high
-
-Periods of the company that are not disabled and have the document type marked closed apply, except those whose `exempted_role` the user holds.
-
-**Evidence** [stock_and_account_value_comparison.py L433–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L433-L448) `get_closed_accounting_periods`
-
----
-
-<a id="e-stk-rpt-2-120"></a>
-
-### E-STK-RPT-2-120 · Posting date and time of selected vouchers
-
-`report` · trigger `called-by:create_gl_reposting_entries` · applies to Repost Item Valuation, Stock and Account Value Comparison · confidence high
-
-Vouchers are looked up in batches of 1000 among non-cancelled ledger entries of the company; each keeps the minimum posting date and minimum posting time, and only exact type and number pairs count.
-
-**Evidence** [stock_and_account_value_comparison.py L451–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py#L451-L479) `get_stock_voucher_postings`
 
 ---

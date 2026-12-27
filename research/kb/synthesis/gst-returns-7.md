@@ -21,7 +21,7 @@ Fetching lines needs a draft, then a non-empty selection, write on bill of entry
 
 ### GSTR-R-503 Defaults
 
-Unnamed items get a 10-character name, duty numeric (I-GSTR3B-ISD-022); empty accounts default from company (I-GSTR3B-ISD-023); a missing input IGST charge row is added On Net Total with template rate or zero; with no Input account row at all this errors, and with a row but no input IGST account nothing is added (I-GSTR3B-ISD-024). An item tax template outside its applicability is replaced by the first candidate, checked before taxable value is recomputed (I-GSTR3B-ISD-005); candidates are ranked by effective date descending, positive maximum first, within inclusive limits (I-GSTR3B-ISD-344).
+Unnamed items get a 10-character name, duty numeric (I-GSTR3B-ISD-022); empty accounts default from company (I-GSTR3B-ISD-023); a missing input IGST charge row is added On Net Total with template rate or zero; with no Input account row at all this errors, and with a row but no input IGST account nothing is added (I-GSTR3B-ISD-024). An item tax template outside its applicability is replaced by the first candidate, checked before taxable value is recomputed (I-GSTR3B-ISD-005); candidates are enabled templates of the company effective on or before the bill date, within inclusive limits (a zero or missing maximum skips both limits), ranked by effective date descending, positive maximum first (I-GSTR3B-ISD-344).
 
 ### GSTR-R-504 Calculation order
 
@@ -73,7 +73,7 @@ On submit (stock quantity unchanged):
 | Duty per item (item dimensions) | Customs expense | | I-GSTR3B-ISD-036 |
 | Each charge, header cost centre | Charge account | | I-GSTR3B-ISD-037 |
 | Total payable | | Customs payable | I-GSTR3B-ISD-038 |
-| Ineligible input tax (registered Indian company, not opening) | GST expense, then item expense for non-asset lines that are non-stock (all non-asset lines without perpetual inventory) | Input tax accounts | I-GSTR3B-ISD-039 |
+| Ineligible input tax (registered Indian company, not opening) | GST expense, and, for non-asset lines that are non-stock (all non-asset lines without perpetual inventory) with a purchase expense account, a second pair debiting that item expense account and crediting GST expense | Input tax accounts | I-GSTR3B-ISD-039 |
 
 Post, then refresh pending quantities; cancel reverses first (I-GSTR3B-ISD-035). Missing default GST expense account stops posting of ineligible tax (I-GSTR3B-ISD-039). Rows use posting date fiscal year, no party, item dimensions for duty only, and must pass the rupee check; two fiscal years on the date stops (I-GSTR3B-ISD-379). Batches: budget check, dimension offsets, closed period and disabled accounts, cost centre distribution, merge (zero rows dropped), negative normalisation; at least two rows (I-GSTR3B-ISD-365, I-GSTR3B-ISD-366). Imbalance above 0.5 refuses, within it goes to round-off; freeze, period closing and dimension checks apply (I-GSTR3B-ISD-395).
 
@@ -114,11 +114,11 @@ Party fields and precision, invoice number warning, addresses, turnover, source 
 | Company and party GSTINs differ | I-GSTR3B-ISD-067 |
 | Same PAN (characters 3 to 12) | I-GSTR3B-ISD-068 |
 
-Locations and address text are overwritten from the addresses (I-GSTR3B-ISD-069). Interstate = SEZ or Overseas receiver, or unequal places (even if one missing) (I-GSTR3B-ISD-101). Status check: a queued remote refresh for a missing, unknown or stale record when API refresh is available, otherwise check the stored record (I-GSTR3B-ISD-351); accept from registration date inclusive, cancelled only before cancellation; other statuses and a record without registration date refused (I-GSTR3B-ISD-352).
+Locations and address text are overwritten from the addresses (I-GSTR3B-ISD-069). Interstate = SEZ or Overseas receiver, or unequal places (even if one missing) (I-GSTR3B-ISD-101). Status check: a queued remote refresh for a missing, unknown or stale record when API refresh is available, otherwise check the stored record (I-GSTR3B-ISD-351); accept from registration date inclusive, cancelled only before cancellation; other statuses and a record without registration date refused, while a missing record or transaction date passes the date checks (I-GSTR3B-ISD-352).
 
 ### GSTR-R-544 Turnover and share
 
-Total turnover > 0 (I-GSTR3B-ISD-070); branch > 0 and at most total (I-GSTR3B-ISD-071). Displayed percentage = round(100 x branch / total) (unsigned); allocation uses the unrounded fraction, negative for a credit note, zero for a zero total (I-GSTR3B-ISD-072). Once a purchase has a submitted distribution its total turnover (rounded) is frozen across all later ones, including credit notes and the other eligibility class (I-GSTR3B-ISD-137).
+Total turnover > 0 (I-GSTR3B-ISD-070); branch > 0 and at most total (I-GSTR3B-ISD-071). Displayed percentage = 100 x branch / total rounded to the field precision (unsigned); allocation uses the unrounded fraction, negative for a credit note, zero for a zero total (I-GSTR3B-ISD-072). Once a purchase has a submitted distribution its total turnover (rounded) is frozen across all later ones, including credit notes and the other eligibility class (I-GSTR3B-ISD-137).
 
 ### GSTR-R-545 Source purchase
 
@@ -152,7 +152,7 @@ One live (draft or submitted) credit note per original (I-GSTR3B-ISD-098); only 
 
 ### GSTR-R-551 Submit, cancel and purchase progress
 
-Submit posts, updates the purchase distributed percentage and queues branch turnover (I-GSTR3B-ISD-128). Percentage = round(100 x net credit / original tax of all lines), 100 for a zero base; a rounded 100 that is not exactly complete is reduced by one unit (I-GSTR3B-ISD-131). Cancel reverses the voucher and recomputes without the invoice; turnover is not restored (I-GSTR3B-ISD-130, I-GSTR3B-ISD-087). Deletion refuses while cancelled repost entries refer (I-GSTR3B-ISD-391) and removes ledger rows only with the switch on (I-GSTR3B-ISD-088).
+Submit posts, updates the purchase distributed percentage and queues branch turnover (I-GSTR3B-ISD-128). Percentage = round(100 x net credit / original tax of all lines), 100 for a zero base; a rounded 100 that is not exactly complete is reduced by one unit of the last decimal place (field precision) (I-GSTR3B-ISD-131). Cancel reverses the voucher and recomputes without the invoice; turnover is not restored (I-GSTR3B-ISD-130, I-GSTR3B-ISD-087). Deletion refuses while cancelled repost entries refer (I-GSTR3B-ISD-391) and removes ledger rows only with the switch on (I-GSTR3B-ISD-088).
 
 ### GSTR-R-552 Posting
 
@@ -182,7 +182,7 @@ Needs create on distribution, read on purchase, create on turnover (I-GSTR3B-ISD
 
 Auto-created and submitted on distribution submit (company mode, setting default on); any refusal rolls back the distribution (I-GSTR3B-ISD-129). Manual mapping needs read on the source and create (I-GSTR3B-ISD-156); one live receipt per distribution (I-GSTR3B-ISD-157); copy fields, empty taxes, swap addresses, carry date and reference (I-GSTR3B-ISD-155, I-GSTR3B-ISD-158). Intercompany: resolve represented company and reverse party, replace foreign defaults; a party without a represented company stops the receipt (I-GSTR3B-ISD-153, I-GSTR3B-ISD-154).
 
-Receipt validation: party fields, signs, reversal, distribution reference, external identity, accounts, taxes, claim, reset match on drafts (I-GSTR3B-ISD-161). Each tax component and the expense nonpositive on a credit note, else nonnegative (I-GSTR3B-ISD-164). Without a reference the external number is required (I-GSTR3B-ISD-165) and unique by party GSTIN, number, credit flag and eligibility (I-GSTR3B-ISD-166). With one: unique submitted receipt (I-GSTR3B-ISD-167), source submitted (I-GSTR3B-ISD-168), inverted GSTINs (I-GSTR3B-ISD-169), same credit flag (I-GSTR3B-ISD-170), each head within 0.01 in binary floating point (I-GSTR3B-ISD-171). Cancel releases matches (I-GSTR3B-ISD-162). Filed flag shown (I-GSTR3B-ISD-160).
+Receipt validation: party fields, addresses, signs, reversal, distribution reference, external identity, accounts, taxes, claim, reset match on drafts (I-GSTR3B-ISD-161). Each tax component and the expense nonpositive on a credit note, else nonnegative (I-GSTR3B-ISD-164). Without a reference the external number is required (I-GSTR3B-ISD-165) and unique by party GSTIN, number, credit flag and eligibility (I-GSTR3B-ISD-166). With one: unique submitted receipt (I-GSTR3B-ISD-167), source submitted (I-GSTR3B-ISD-168), inverted GSTINs (I-GSTR3B-ISD-169), same credit flag (I-GSTR3B-ISD-170), each head within 0.01 in binary floating point (I-GSTR3B-ISD-171). Cancel releases matches (I-GSTR3B-ISD-162). Filed flag shown (I-GSTR3B-ISD-160).
 
 ### GSTR-R-556 Screen behaviour
 

@@ -39,7 +39,7 @@ Three sources by posting date only (I-GSTR3B-ISD-236):
 
 1. Submitted in-scope sales invoices in company, GSTIN and date bounds, with no other exclusion: returns, debit notes, opening and same-company invoices are all read (I-GSTR3B-ISD-237).
 2. Purchases under reverse charge (I-GSTR3B-ISD-236).
-3. Advances received and adjusted, from payment ledger movements (I-GSTR3B-ISD-241).
+3. Advances received and adjusted, from general ledger rows of payment entries on the output tax accounts (I-GSTR3B-ISD-241).
 
 ### GSTR-R-407 Outward classification
 

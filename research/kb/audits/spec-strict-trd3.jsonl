@@ -1,0 +1,136 @@
+{"id":"TRD-R-201","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-202","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-203","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-204","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-205","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-206","file":"trade-cycles-3.md","verdict":"minor","detail":"\"a rounded total exists\" reads as a value test; E-CTL-TRADE-035 tests that the document has the field and E-CTL-TRADE-173 spells an empty selling rounded total as zero","fixed":true}
+{"id":"TRD-R-207","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-208","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-209","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-210","file":"trade-cycles-3.md","verdict":"minor","detail":"\"only stock and fixed asset items keep an item tax amount\" is wrong for stored values: E-CTL-TRADE-036 writes the amount only to those rows; a non-stock row keeps what it held and its consumed share is lost","fixed":true}
+{"id":"TRD-R-211","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-212","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-213","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-214","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-215","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-216","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-217","file":"trade-cycles-3.md","verdict":"minor","detail":"\"Cancellation reverses the entry\" is not stated by E-CTL-TRADE-033/034; added E-CTL-TRADE-444 (cancellation reverses accounting) to support it","fixed":true}
+{"id":"TRD-R-218","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-219","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-220","file":"trade-cycles-3.md","verdict":"minor","detail":"zero converted quantity requests removal of the row bundle regardless of its entries; only the resize is limited to an owned single batch-only entry (E-CTL-TRADE-015)","fixed":true}
+{"id":"TRD-R-221","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-222","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-223","file":"trade-cycles-3.md","verdict":"minor","detail":"the formula round((accepted + rejected) x factor) was attached to the exclusion case; it is the combined case (E-CTL-TRADE-067)","fixed":true}
+{"id":"TRD-R-224","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-225","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-226","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-227","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-228","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-229","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-230","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-231","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-232","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-233","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-234","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-235","file":"trade-cycles-3.md","verdict":"minor","detail":"omitted that the comparison runs only in the current-valuation lookup path, after the zero-cost exceptions (E-CTL-TRADE-195)","fixed":true}
+{"id":"TRD-R-236","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-237","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-238","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-239","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-240","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-241","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-242","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-243","file":"trade-cycles-3.md","verdict":"minor","detail":"batch quantities held by other deliveries are protected too and free quantity is delivered quantity minus protected units (E-CTL-TRADE-229)","fixed":true}
+{"id":"TRD-R-244","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-245","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-246","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-247","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-248","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-249","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-250","file":"trade-cycles-3.md","verdict":"minor","detail":"the discount amount is set from the percentage for any percentage, including zero; only the clearing and recompute are limited to non-zero (E-CTL-TRADE-303)","fixed":true}
+{"id":"TRD-R-251","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-252","file":"trade-cycles-3.md","verdict":"minor","detail":"a negative input is warned about and the calculation abandoned; the rule does not say the value itself is rejected (E-CTL-TRADE-273)","fixed":true}
+{"id":"TRD-R-253","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-254","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-255","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-256","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-257","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-258","file":"trade-cycles-3.md","verdict":"wrong","detail":"E-CTL-TRADE-274 recalculates totals when a tax row's category (valuation/total) or add/deduct changes; the page said \"tax category\", a different record that drives tax determination","fixed":true}
+{"id":"TRD-R-259","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-260","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-261","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-262","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-263","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-264","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-265","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-266","file":"trade-cycles-3.md","verdict":"minor","detail":"E-CTL-TRADE-315 requires the company and customer fields where the document supports them, not any party","fixed":true}
+{"id":"TRD-R-267","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-268","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-269","file":"trade-cycles-3.md","verdict":"minor","detail":"omitted that purchase receipt supplied-material rows are skipped by serial counting (E-CTL-TRADE-321), and that a stock quantity edit does not itself refresh price per stock unit (E-CTL-TRADE-343)","fixed":true}
+{"id":"TRD-R-270","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-271","file":"trade-cycles-3.md","verdict":"minor","detail":"omitted that list-rate processing then reapplies the price list outside an active price request (E-CTL-TRADE-338)","fixed":true}
+{"id":"TRD-R-272","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-273","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-274","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-275","file":"trade-cycles-3.md","verdict":"minor","detail":"the default-warehouse sentence was garbled: each header default overwrites its own field (reserve on supplied-material rows, ordinary and target on item and packed rows, source on item rows) (E-CTL-TRADE-373)","fixed":true}
+{"id":"TRD-R-276","file":"trade-cycles-3.md","verdict":"wrong","detail":"when the reply names a non-empty cross-item list, the whole ordinary field pass (not only the cross-item fields) is limited to listed item codes (E-CTL-TRADE-353)","fixed":true}
+{"id":"TRD-R-277","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-278","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-279","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-280","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-281","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-282","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-283","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-284","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-285","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-286","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-287","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-288","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-289","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-290","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-291","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-292","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-293","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-294","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-295","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-296","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-297","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-298","file":"trade-cycles-3.md","verdict":"minor","detail":"\"Cancellation reverses it\" is not stated by E-CTL-TRADE-392/393; added E-CTL-TRADE-076 (cancellation negates the prepared movements)","fixed":true}
+{"id":"TRD-R-299","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-300","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-301","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-302","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-303","file":"trade-cycles-3.md","verdict":"minor","detail":"the future-balance test includes balances at the posting time itself, not only later ones (E-CTL-TRADE-423)","fixed":true}
+{"id":"TRD-R-304","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-305","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-306","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-307","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-308","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-309","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-310","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-311","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-312","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-313","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-314","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-315","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-316","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-317","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-318","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-319","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-320","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-321","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-322","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-323","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-324","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-325","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-326","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-327","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-328","file":"trade-cycles-3.md","verdict":"minor","detail":"when either account or cost centre is missing on a coded row, E-CTL-TRADE-488 replaces both from the defaults, not only the missing one","fixed":true}
+{"id":"TRD-R-329","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-330","file":"trade-cycles-3.md","verdict":"minor","detail":"omitted that when the current movement has no ledger creation time, an active ledger link suffices at an equal timestamp (E-CTL-TRADE-493)","fixed":true}
+{"id":"TRD-R-331","file":"trade-cycles-3.md","verdict":"minor","detail":"the zero-units fallback is the absolute value change per unit (E-CTL-TRADE-497)","fixed":true}
+{"id":"TRD-R-332","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-333","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-334","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-335","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-336","file":"trade-cycles-3.md","verdict":"faithful","detail":"","fixed":false}

@@ -41,9 +41,9 @@ If the stored IMS decision is non-empty and differs from the previous portal act
 
 1. Counterpart section: for an amendment, the first original code (order B2B, CDNR, ISD, IMPG, IMPGSEZ, ECOM) contained in its classification, so IMPGSEZ resolves to IMPG; for an original, the A-suffixed code (imports map to themselves) ([I-GSTR2-RECO-015](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-015)).
 2. Predecessor: original number and exact date, supplier GSTIN, counterpart class; else another amendment with those coordinates; recipient not restricted ([I-GSTR2-RECO-016](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-016)).
-3. New amendment: if the predecessor already points to another amendment, move that pointer to the new one and treat that earlier amendment as the predecessor from here on. Unless the predecessor is already Amended, mark it Amended with No Action, point it to the successor and copy its match status, action and link fields to the successor ([I-GSTR2-RECO-017](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-017)).
+3. New amendment: if the predecessor already points to another amendment, move that pointer to the new one and treat that earlier amendment as the predecessor from here on. Unless the predecessor is already Amended, mark it Amended with No Action, point it to the successor and copy its match status, action and link fields to the successor, filling a missing other return period from the supplier period ([I-GSTR2-RECO-017](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-017)).
 4. Original arriving after its amendment (not flagged amended, with another return period): mark it Amended with No Action even if no amendment is found, and link to the amendment if found ([I-GSTR2-RECO-018](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-018)).
-5. Receiver GSTIN changed: clear the link, mark Amended, warn about reversal (when a link existed) without blocking and without changing the book ([I-GSTR2-RECO-019](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-019)).
+5. Receiver GSTIN changed: clear the link, mark Amended with No Action, warn about reversal (when the predecessor had a link) without blocking and without changing the book ([I-GSTR2-RECO-019](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-019)).
 
 ## Requirements: downloads and uploads
 

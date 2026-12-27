@@ -35,7 +35,7 @@ Selling default filling must run the general defaults first, then resolve lead o
 Party data precedence: an explicit customer wins. On an opportunity, origin Customer means customer and any other origin means lead; a quotation accepts only Customer or Lead. For a customer, party details are requested with document, company, posting date, addresses and contact; payment terms are requested only when the company changed; team data is dropped on documents with no sales team, and the partner commission rate is dropped when a partner is already set; only gaps are filled. For a lead, gaps are filled with the transaction date (before the posting date) as date context. Unless permissions are bypassed, the lookup is refused when the user cannot access the customer or lead, or the customer is not allowed for the company. ([E-CTL-TRADE-170](/kb/rules/e-ctl-trade-2/#e-ctl-trade-170))
 
 ### TRD-R-206 Totals in words
-Where a document has a field for the total in words, the system must spell the absolute rounded total when rounding is enabled and a rounded total exists, else the absolute grand total; the base-currency text uses company currency and the other the document currency, so returns lose their sign. The document's own rounded-total switch applies when it has one, otherwise the global setting. On selling documents a missing amount counts as zero. ([E-CTL-TRADE-035](/kb/rules/e-ctl-trade-1/#e-ctl-trade-035), [E-CTL-TRADE-173](/kb/rules/e-ctl-trade-2/#e-ctl-trade-173))
+Where a document has a field for the total in words, the system must spell the absolute rounded total when rounding is enabled and the document has a rounded total field, else the absolute grand total; the base-currency text uses company currency and the other the document currency, so returns lose their sign. The document's own rounded-total switch applies when it has one, otherwise the global setting. On selling documents a missing amount counts as zero. ([E-CTL-TRADE-035](/kb/rules/e-ctl-trade-1/#e-ctl-trade-035), [E-CTL-TRADE-173](/kb/rules/e-ctl-trade-2/#e-ctl-trade-173))
 
 ### TRD-R-207 Subcontracting inputs on purchase documents
 A subcontracted purchase document must refuse any row that also names a source (from) warehouse. ([E-CTL-TRADE-031](/kb/rules/e-ctl-trade-1/#e-ctl-trade-031))
@@ -55,7 +55,7 @@ When a standalone debit note is priced, the exchange divisor must be 1 if the cu
 ## B. Valuation of purchased goods
 
 ### TRD-R-210 Which rows are valued and the valued quantity
-Charge shares and valuation must be computed on every goods receipt and purchase invoice, including invoices that move no stock. A row without an item code, or with neither accepted nor rejected quantity, gets a zero valuation rate and consumes no tax. Only stock and fixed asset items keep an item tax amount and a valuation rate. ([E-CTL-TRADE-036](/kb/rules/e-ctl-trade-1/#e-ctl-trade-036), [E-CTL-TRADE-037](/kb/rules/e-ctl-trade-1/#e-ctl-trade-037), [E-CTL-TRADE-038](/kb/rules/e-ctl-trade-1/#e-ctl-trade-038))
+Charge shares and valuation must be computed on every goods receipt and purchase invoice, including invoices that move no stock. A row without an item code, or with neither accepted nor rejected quantity, gets a zero valuation rate and consumes no tax. Only stock and fixed asset rows receive a computed item tax amount and a valuation rate; a coded non-stock row still consumes its share of net-total tax, is valued at zero and keeps any item tax amount it already held. ([E-CTL-TRADE-036](/kb/rules/e-ctl-trade-1/#e-ctl-trade-036), [E-CTL-TRADE-037](/kb/rules/e-ctl-trade-1/#e-ctl-trade-037), [E-CTL-TRADE-038](/kb/rules/e-ctl-trade-1/#e-ctl-trade-038))
 
 Valued stock units = accepted quantity x conversion factor (rounded to stock quantity precision), plus rejected quantity x factor (rounded likewise) only on a stock-moving purchase invoice with rejected quantity, outside same-company internal supply, when both "bill for rejected quantity" and "value rejected material" are on. ([E-CTL-TRADE-041](/kb/rules/e-ctl-trade-1/#e-ctl-trade-041))
 
@@ -92,7 +92,7 @@ The system must precompute the total net-total tax and give each qualifying row 
 The amount capitalised from each valuation tax with a non-zero signed amount must be: for item-wise taxes, the sum of shares on stock and asset rows; for actual charges not flagged to go wholly to stock, the stock and asset share of an allocation over all coded rows; otherwise the whole signed amount. The result is not rounded. ([E-CTL-TRADE-048](/kb/rules/e-ctl-trade-1/#e-ctl-trade-048))
 
 ### TRD-R-217 Purchase expense entry
-With "book stock expense entries" on, a goods receipt or stock-moving purchase invoice must, for each stock item row, post: debit purchase expense, credit purchase expense contra, amount = round(valuation rate x signed accepted stock quantity) minus round(landed cost amount), both at base amount precision, the difference not rounded again; skip when zero. Returns give negative amounts in the same columns. Cancellation reverses the entry. Rejected quantity is not part of it. Accounts are validated before the amount is tested. ([E-CTL-TRADE-034](/kb/rules/e-ctl-trade-1/#e-ctl-trade-034))
+With "book stock expense entries" on, a goods receipt or stock-moving purchase invoice must, for each stock item row, post: debit purchase expense, credit purchase expense contra, amount = round(valuation rate x signed accepted stock quantity) minus round(landed cost amount), both at base amount precision, the difference not rounded again; skip when zero. Returns give negative amounts in the same columns. Cancellation reverses the entry with the rest of the voucher accounting ([E-CTL-TRADE-444](/kb/rules/e-ctl-trade-4/#e-ctl-trade-444)). Rejected quantity is not part of it. Accounts are validated before the amount is tested. ([E-CTL-TRADE-034](/kb/rules/e-ctl-trade-1/#e-ctl-trade-034))
 
 Both accounts are resolved for item and company: item defaults first; if the expense account is missing, the pair is replaced by item group and then brand defaults; each remaining gap is filled from the company. A still-missing account refuses the posting and names it. ([E-CTL-TRADE-033](/kb/rules/e-ctl-trade-1/#e-ctl-trade-033))
 
@@ -111,7 +111,7 @@ Except on returns: a zero converted rejected quantity removes the rejection bund
 Serial exclusions between the two parts: accepted serials are read only from the accepted bundle; rejected serials only when rejected quantity is non-zero, from the rejection bundle or else the typed list split on commas and line breaks, trimmed, blanks discarded. ([E-CTL-TRADE-016](/kb/rules/e-ctl-trade-1/#e-ctl-trade-016))
 
 ### TRD-R-220 Keeping draft bundles in step
-When the converted quantity of a saved row changes, a bundle owned by the row with exactly one batch-only entry must take the new quantity; zero removes it; other bundles are left unchanged. ([E-CTL-TRADE-015](/kb/rules/e-ctl-trade-1/#e-ctl-trade-015))
+When the converted quantity of a saved row changes, a new quantity of zero must remove the row's bundle, whatever its entries; otherwise a bundle owned by the row with exactly one batch-only entry must take the new quantity, and other bundles are left unchanged. ([E-CTL-TRADE-015](/kb/rules/e-ctl-trade-1/#e-ctl-trade-015))
 
 After valuation, every row with a draft accepted bundle on a non-return internal receipt must match the required warehouse and direction (outward at the source warehouse when the transit bundle is kept, else inward at the accepted warehouse). A mismatched bundle is rebuilt from the delivery package where found, else from itself, excluding earlier consumption, and the old one is deleted. Missing, submitted or cancelled bundles are skipped. ([E-CTL-TRADE-017](/kb/rules/e-ctl-trade-1/#e-ctl-trade-017))
 
@@ -132,7 +132,7 @@ Accepted stock units = accepted quantity x conversion factor, rounded to stock q
 
 The remaining posted balance of an original row is the sum of its active movements (selected warehouse on receipts, otherwise all original, linked and earlier matching delivery warehouses), signed, rounded, never below zero, less the share of earlier matching rows of the same document. It needs an original row reference and an active original posting. ([E-CTL-TRADE-062](/kb/rules/e-ctl-trade-1/#e-ctl-trade-062))
 
-The quantity leaving the source warehouse is the accepted stock quantity, plus rejected units only on internal receipts with rejected stock; an accepted bundle without a rejected bundle excludes them: round((accepted + rejected) x factor). ([E-CTL-TRADE-067](/kb/rules/e-ctl-trade-1/#e-ctl-trade-067))
+The quantity leaving the source warehouse is the accepted stock quantity, plus rejected units only on internal receipts with rejected stock, as round((accepted + rejected) x factor); an accepted bundle without a rejected bundle excludes the rejected units. ([E-CTL-TRADE-067](/kb/rules/e-ctl-trade-1/#e-ctl-trade-067))
 
 ### TRD-R-224 Capping to what is still in transit
 An internal stock receipt whose rows have no serial or batch package, referencing a delivery row (or a receipt row on returns), must be capped: receipts to min(quantity, remaining transit), returns to max(quantity, negative remaining return capacity); a zero, absent or negative limit leaves the quantity unchanged. Cancellation and reposting reuse the previously posted movement (negated), falling back to the computed quantity. ([E-CTL-TRADE-063](/kb/rules/e-ctl-trade-1/#e-ctl-trade-063))
@@ -222,7 +222,7 @@ The system must build a draft bundle for a return row at the row warehouse for i
 On every save and submit, after missing values are set, the system must determine an incoming cost for stock rows (item rows and packed rows) of delivery notes, of sales invoices that move stock or are internal transfers, and of standalone point-of-sale returns (which therefore also need stock movement). Other items keep their rates. Only a sales invoice or delivery note of an internal customer that represents the billing company counts as internal here. ([E-CTL-TRADE-193](/kb/rules/e-ctl-trade-2/#e-ctl-trade-193))
 
 ### TRD-R-235 Invalidating a stale cost
-Against the previously saved version, the system must reset a row's incoming cost to zero when item, warehouse, quantity, typed serial or batch, bundle serial list or bundle batch quantities changed; unchanged or unmatched rows are left alone. Quantity for comparison is the component quantity for a current packed row, else the first non-zero of stock, actual and row quantity; for the previously saved row that fallback order always applies. ([E-CTL-TRADE-195](/kb/rules/e-ctl-trade-2/#e-ctl-trade-195))
+In the current-valuation path (TRD-R-236), after the zero-cost exceptions, the system must compare with the previously saved version and reset a row's incoming cost to zero when item, warehouse, quantity, typed serial or batch, bundle serial list or bundle batch quantities changed; unchanged or unmatched rows are left alone. Quantity for comparison is the component quantity for a current packed row, else the first non-zero of stock, actual and row quantity; for the previously saved row that fallback order always applies. ([E-CTL-TRADE-195](/kb/rules/e-ctl-trade-2/#e-ctl-trade-195))
 
 ### TRD-R-236 Looking up current valuation
 When there is no original transaction, or for untracked moving-average returns, the system must ask current stock valuation for the cost when the cost is missing, the document is new or submitted and not standalone, it is an internal transfer, or it is a linked moving-average return. Item, warehouse, posting (or transaction) date and time, tracking, company and voucher row are passed; the units passed are the selected quantity on returns and its negative otherwise, so both normally pass a negative quantity. A standalone request demands a rate and disables fallbacks; others may fall back. ([E-CTL-TRADE-196](/kb/rules/e-ctl-trade-2/#e-ctl-trade-196))
@@ -258,7 +258,7 @@ The bundle is linked to the row at once; the row incoming rate is set to the bun
 ### TRD-R-243 Restoring reservations on cancellation
 On cancelling a delivery the system must, for each row (stock or row quantity): first release tracked units (serials, batches) that no other delivery holds; then release quantity reservations in order, the lesser of delivered units and remaining demand; then apply any remainder to matching tracked entries without protecting other holdings. ([E-CTL-TRADE-228](/kb/rules/e-ctl-trade-2/#e-ctl-trade-228))
 
-Releasing tracked units: serials held by other deliveries are protected once each; a free serial is released when at least one unit remains; a batch releases the minimum of free, matching and remaining quantity, snapping to the full balance when short by less than one quantity precision unit (9-place comparison). Reservation and entry delivered quantities are reduced by the snapped amount; demand and batch totals by the raw amount. ([E-CTL-TRADE-229](/kb/rules/e-ctl-trade-2/#e-ctl-trade-229))
+Releasing tracked units: serials held by other deliveries are protected once each, and batch quantities they hold are protected as the lesser of held and delivered (snapped as below), free quantity being the delivered quantity minus the protected units; a free serial is released when at least one unit remains; a batch releases the minimum of free, matching and remaining quantity, snapping to the full balance when short by less than one quantity precision unit (9-place comparison). Reservation and entry delivered quantities are reduced by the snapped amount; demand and batch totals by the raw amount. ([E-CTL-TRADE-229](/kb/rules/e-ctl-trade-2/#e-ctl-trade-229))
 
 The delivered tracking of a row is read from its bundle (serials, and absolute quantities per batch), else from typed serials and typed batch with the stock or row quantity. The same reading serves stock entries, subcontracting receipts and ledger cancellation. ([E-CTL-TRADE-230](/kb/rules/e-ctl-trade-2/#e-ctl-trade-230))
 
@@ -308,7 +308,7 @@ Without a comparison, clear margin, adjusted price and discounts. Then update co
 ### TRD-R-250 Discount inputs
 A price list change reapplies prices. Editing a discount percentage clears the amount and editing an amount clears the percentage; the list rate is then re-evaluated. On selling documents the header discount field is not handled by the row rule, and a coupon change zeroes the document discount amount and additional percentage without itself re-running pricing rules. ([E-CTL-TRADE-272](/kb/rules/e-ctl-trade-3/#e-ctl-trade-272), [E-CTL-TRADE-289](/kb/rules/e-ctl-trade-3/#e-ctl-trade-289))
 
-An additional discount percentage needs a discount basis (refused otherwise): for a non-zero percentage, clear mapped item discount allocations and any existing amount, recompute, then set discount amount = round(selected total x percentage / 100). ([E-CTL-TRADE-303](/kb/rules/e-ctl-trade-3/#e-ctl-trade-303))
+An additional discount percentage needs a discount basis (refused otherwise): for a non-zero percentage first clear mapped item discount allocations and any existing amount and recompute; then, for any percentage including zero, set discount amount = round(selected total x percentage / 100). ([E-CTL-TRADE-303](/kb/rules/e-ctl-trade-3/#e-ctl-trade-303))
 
 Changing a tax rate rebuilds item tax rates; editing tax amount or row reference recalculates; changing the discount basis clears mapped allocations unless the new basis is net total, then reapplies the percentage or recalculates; editing the discount amount zeroes allocations and, unless the percentage handler is active, clears the percentage. ([E-CTL-TRADE-302](/kb/rules/e-ctl-trade-3/#e-ctl-trade-302))
 
@@ -316,7 +316,7 @@ Changing a tax rate rebuilds item tax rates; editing tax amount or row reference
 When a rate edit leaves a row with an item and a non-zero rate, the system must request the item tax template for company, base net rate, tax category, current template and posting, bill and transaction dates, and set what is returned, even when empty. ([E-CTL-TRADE-301](/kb/rules/e-ctl-trade-3/#e-ctl-trade-301))
 
 ### TRD-R-252 Received, accepted and rejected entry
-On receipts and stock-moving purchase invoices, editing accepted quantity, and on any document editing rejected quantity, must round both inputs and set received quantity = round(accepted + rejected) and received stock quantity = round(factor) x round(received), each by the configured rounding. On a non-return a negative input is refused and the recalculation stops (later quantity handling still runs). ([E-CTL-TRADE-273](/kb/rules/e-ctl-trade-3/#e-ctl-trade-273))
+On receipts and stock-moving purchase invoices, editing accepted quantity, and on any document editing rejected quantity, must round both inputs and set received quantity = round(accepted + rejected) and received stock quantity = round(factor) x round(received), each by the configured rounding. On a non-return a negative input draws a warning naming the item and field and the recalculation stops (later quantity handling still runs). ([E-CTL-TRADE-273](/kb/rules/e-ctl-trade-3/#e-ctl-trade-273))
 
 ### TRD-R-253 Choosing serial and batch packages
 Choosing a package for a tracked row must mark it accepted or rejected, set its direction (purchase accepted: inward for a positive quantity, else outward; rejected: outward on returns, else inward; sales: outward for positive, else inward), disable typed tracking fields and set the row quantity from the package total: absolute total, negated on returns, divided by the conversion factor (1 when empty, then rounded at factor precision). The accepted and sales pickers may set the warehouse (purchase) or copy the average rate as incoming rate (sales); the rejected picker may set the rejected warehouse. ([E-CTL-TRADE-277](/kb/rules/e-ctl-trade-3/#e-ctl-trade-277), [E-CTL-TRADE-278](/kb/rules/e-ctl-trade-3/#e-ctl-trade-278), [E-CTL-TRADE-294](/kb/rules/e-ctl-trade-3/#e-ctl-trade-294))
@@ -344,7 +344,7 @@ Supplier changes and dispatch address changes on buying documents reassess taxes
 A new buying form defaults "disable rounded total" from the field default or else the system default. ([E-CTL-TRADE-266](/kb/rules/e-ctl-trade-3/#e-ctl-trade-266))
 
 ### TRD-R-258 Propagating warehouses, projects and cost centres
-Buying: rows without a project take the header or edited project; a parent rejected warehouse fills the rows; changes to tax category or add/deduct recalculate totals; stock figures are fetched with item select permission and warehouse access. ([E-CTL-TRADE-274](/kb/rules/e-ctl-trade-3/#e-ctl-trade-274))
+Buying: rows without a project take the header or edited project; a parent rejected warehouse fills the rows; changes to a tax row's category (valuation, total or both) or to its add/deduct choice recalculate totals; stock figures are fetched with item select permission and warehouse access. ([E-CTL-TRADE-274](/kb/rules/e-ctl-trade-3/#e-ctl-trade-274))
 
 Selling: editing a warehouse on a standalone draft return clears the incoming rate; a changed warehouse refreshes stock figures and, for a non-packed row, sets the warehouse on its packed rows. ([E-CTL-TRADE-292](/kb/rules/e-ctl-trade-3/#e-ctl-trade-292))
 
@@ -382,7 +382,7 @@ Fetching a terms template replaces the terms. Fetching tax charges fills missing
 A barcode typed on a row must set the resolved item code with quantity 1; a scan is handed to the barcode scanner service. The "has items" indicator looks at the first row only. ([E-CTL-TRADE-312](/kb/rules/e-ctl-trade-3/#e-ctl-trade-312))
 
 ### TRD-R-266 Selecting an item on a row
-When an item code is set, weight, unit, factor, barcode and any mapped discount of the row are reset first. Company and party must be present (not required for purchase orders, purchase invoices or where the check is switched off); otherwise the edit is refused and the row removed. A valid row clears earlier pricing rules. ([E-CTL-TRADE-315](/kb/rules/e-ctl-trade-3/#e-ctl-trade-315))
+When an item code is set, weight, unit, factor, barcode and any mapped discount of the row are reset first. Company and, where the document has a customer field, the customer must be present (not required for purchase orders, purchase invoices or where the check is switched off); otherwise the edit is refused and the row removed. A valid row clears earlier pricing rules. ([E-CTL-TRADE-315](/kb/rules/e-ctl-trade-3/#e-ctl-trade-315))
 
 The returned details are applied: typed tracking per user preference on drafts, tax rates, free items; for internal parties with valuation pricing enabled the valuation replaces list pricing; then conversion is refreshed without refetching prices, obsolete rule effects removed and cross-item rules propagated. ([E-CTL-TRADE-317](/kb/rules/e-ctl-trade-3/#e-ctl-trade-317))
 
@@ -395,7 +395,7 @@ A discount edit on a row without a list rate is zeroed. Changing the rounded-tot
 For internal customers and suppliers with the accounts setting on, the row rate must be fetched from stock valuation for the posting or transaction date and time (source warehouse on purchase invoices and receipts, else the row warehouse), negative quantity only for a non-return internal customer, and rate = stock rate x conversion factor. Only the newest reply per row applies, and for internal customers not if the quantity changed. ([E-CTL-TRADE-320](/kb/rules/e-ctl-trade-3/#e-ctl-trade-320))
 
 ### TRD-R-269 Quantities, units and weight
-Outside returns and when the row has a conversion factor (defaulted to 1 for no unit or the stock unit), typed serial numbers set the stock quantity to the number of non-empty lines (commas as line breaks, no trimming or de-duplication) and quantity = count / factor; a serial string also turns on typed tracking; with no item code an item lookup runs. ([E-CTL-TRADE-321](/kb/rules/e-ctl-trade-3/#e-ctl-trade-321))
+Except on purchase receipt supplied-material rows, outside returns and when the row has a conversion factor (defaulted to 1 for no unit or the stock unit), typed serial numbers set the stock quantity to the number of non-empty lines (commas as line breaks, no trimming or de-duplication) and quantity = count / factor; a serial string also turns on typed tracking; with no item code an item lookup runs. ([E-CTL-TRADE-321](/kb/rules/e-ctl-trade-3/#e-ctl-trade-321))
 
 Changing a unit requests the conversion factor: 1 for an absent item or the stock unit, else the item or template conversion, else the general conversion, 1 for an unresolved non-stock item; a missing conversion is an error and the factor becomes 0. A reply for a changed item or unit is ignored. A successful reply sets the factor, reapplies prices and requests internal valuation; the price per stock unit is refreshed at once from the current factor, without waiting for the reply. ([E-CTL-TRADE-339](/kb/rules/e-ctl-trade-3/#e-ctl-trade-339))
 
@@ -403,7 +403,7 @@ Stock quantity = round(rounded quantity x rounded factor); except on material re
 
 A quantity change on a mapped row only recalculates conversion and totals; otherwise it removes the previous rule, refreshes conversion, reapplies the price list, updates the stock-unit price, applies pricing rules and, for internal customers, fetches valuation. ([E-CTL-TRADE-342](/kb/rules/e-ctl-trade-3/#e-ctl-trade-342))
 
-Editing stock quantity sets factor = round(stock quantity / quantity, factor precision) (1 when stock quantity is zero) without recomputing totals; price per stock unit = rate / factor, only for a non-zero rate. ([E-CTL-TRADE-343](/kb/rules/e-ctl-trade-3/#e-ctl-trade-343))
+Editing stock quantity sets factor = round(stock quantity / quantity, factor precision) (1 when stock quantity is zero) without itself recomputing totals or the price per stock unit; where other edits refresh that price it is rate / factor, only for a non-zero rate. ([E-CTL-TRADE-343](/kb/rules/e-ctl-trade-3/#e-ctl-trade-343))
 
 When a whole bundle quantity is rebuilt from stock units, keep the existing row quantity if converting it gives the requested stock quantity, else divide and round; negate on returns except stock entries. ([E-CTL-TRADE-376](/kb/rules/e-ctl-trade-4/#e-ctl-trade-376))
 
@@ -419,7 +419,7 @@ A currency change (or an unmapped load, inter-company reference or "transaction 
 
 Company currency forces parity; when list currency equals document currency the two rates are kept equal; a positive rate recalculates totals or reapplies the price list; rate editing is allowed only when stale rates are allowed. ([E-CTL-TRADE-333](/kb/rules/e-ctl-trade-3/#e-ctl-trade-333))
 
-A change to a list currency other than company currency, outside a mapped-document load, requests a rate at the posting date (skipped when no posting date, so documents dated only by transaction date are not refreshed); in all other cases the list rate is set to 1 for company currency, or copied to the document rate when the currencies match and the list rate is populated and neither 1 nor equal to it. ([E-CTL-TRADE-338](/kb/rules/e-ctl-trade-3/#e-ctl-trade-338))
+A change to a list currency other than company currency, outside a mapped-document load, requests a rate at the posting date (skipped when no posting date, so documents dated only by transaction date are not refreshed); in all other cases the list rate is set to 1 for company currency, or copied to the document rate when the currencies match and the list rate is populated and neither 1 nor equal to it; outside an active price request the price list is then reapplied keeping that conversion. ([E-CTL-TRADE-338](/kb/rules/e-ctl-trade-3/#e-ctl-trade-338))
 
 A quote is requested "for selling" on quotation, sales order, delivery, sales and point-of-sale invoice, "for buying" on supplier quotation, purchase order, receipt and purchase invoice, and without direction otherwise. ([E-CTL-TRADE-337](/kb/rules/e-ctl-trade-3/#e-ctl-trade-337))
 
@@ -455,7 +455,7 @@ For internal same-company documents that move stock, the company's in-transit wa
 
 A company change: on purchase orders, receipts and invoices without a shipping address and no supplier-delivered row, resolve the shipping address first (company required); sales and purchase invoices with a party fetch the receivable or payable account; then party currency, item tax mapping, default taxes, pricing, terms and letterhead run in sequence. Documents from inter-company or internal references skip the address request. None of the account or later steps run when the shipping address is missing and a row is supplier-delivered, or when the account request fails or returns nothing. ([E-CTL-TRADE-326](/kb/rules/e-ctl-trade-3/#e-ctl-trade-326))
 
-A default warehouse overwrites every supplied row for reservation, ordinary and target warehouses on items and packed rows, and source warehouse on items; clearing the default leaves rows. ([E-CTL-TRADE-373](/kb/rules/e-ctl-trade-4/#e-ctl-trade-373))
+A header default warehouse overwrites that warehouse on every row: the reservation default on supplied-material rows, the ordinary and target defaults on item and packed rows, and the source default on item rows; clearing the default leaves rows. ([E-CTL-TRADE-373](/kb/rules/e-ctl-trade-4/#e-ctl-trade-373))
 
 A dimension value is copied to item rows whose field is empty. ([E-CTL-TRADE-375](/kb/rules/e-ctl-trade-4/#e-ctl-trade-375))
 
@@ -468,7 +468,7 @@ Rules are applied to documents with coded items (never to requests for quotation
 
 Price requests skip material requests and requests for quotation, clear the list exchange rate first unless told to keep it, need items or a price list and no request already running, and apply returned rows. ([E-CTL-TRADE-356](/kb/rules/e-ctl-trade-3/#e-ctl-trade-356))
 
-Returned values: list rate and rate, then rule list, then other fields (the cross-item fields only for listed codes); discount amount is not set when a percentage is given; list rate and percentage are rounded; rows that lose their rules get the price list reapplied or cleanup. ([E-CTL-TRADE-353](/kb/rules/e-ctl-trade-3/#e-ctl-trade-353))
+Returned values: list rate and rate, then rule list, then the other fields, this pass running for a row only when the reply names no cross-item list or the list includes its item code; discount amount is not set when a percentage is given; list rate and percentage are rounded; rows that lose their rules get the price list reapplied or cleanup. ([E-CTL-TRADE-353](/kb/rules/e-ctl-trade-3/#e-ctl-trade-353))
 
 Cross-item price promotions copy the truthy rule fields to the rows matching the rule's target list; other promotions copy only the rule names. ([E-CTL-TRADE-354](/kb/rules/e-ctl-trade-3/#e-ctl-trade-354))
 
@@ -570,7 +570,7 @@ On receipts and stock-updating invoices, each row's landed cost must be the sum 
 ### TRD-R-298 Supplied material cost and issue (old subcontracting)
 Supplied cost of a finished row = sum over its supplied rows of round(consumed quantity x rate, amount precision). Stock materials flagged to reset are repriced from the supplier warehouse valuation at posting time; only a positive rate replaces the old; failure to find a rate refuses. ([E-CTL-TRADE-392](/kb/rules/e-ctl-trade-4/#e-ctl-trade-392))
 
-Each supplied row must post minus consumed quantity at the supplier warehouse, linked to the finished row and project; incoming rate is the material rate on returns (with recalculation), else zero. Cancellation reverses it. ([E-CTL-TRADE-393](/kb/rules/e-ctl-trade-4/#e-ctl-trade-393))
+Each supplied row must post minus consumed quantity at the supplier warehouse, linked to the finished row and project; incoming rate is the material rate on returns (with recalculation), else zero. Cancellation reverses it with the other movements of the voucher ([E-CTL-TRADE-076](/kb/rules/e-ctl-trade-1/#e-ctl-trade-076)). ([E-CTL-TRADE-393](/kb/rules/e-ctl-trade-4/#e-ctl-trade-393))
 
 ### TRD-R-299 Purchase expense entries: placement and currency
 On submission the expense pair joins the ledger entries only when the conditions of section B hold; a receipt needs perpetual inventory with stock rows, provisional non-stock accounting or fixed assets. It is added after item and tax lines on receipts and after payment, write-off and rounding lines on invoices; paid or write-off invoices do not update outstanding. ([E-CTL-TRADE-394](/kb/rules/e-ctl-trade-4/#e-ctl-trade-394))
@@ -593,7 +593,7 @@ Each movement must carry its dimensions: rejected-warehouse purchase rows copy t
 ### TRD-R-303 Negative stock and future balances
 Negative stock is allowed by explicit request, stock setting or item. Typed serials are still validated, and all entries when negative stock is not allowed: available = balance before + movement - submitted reservations not yet delivered, transferred or consumed; a negative rounded result records a shortage for that warehouse and stops that entry. ([E-CTL-TRADE-422](/kb/rules/e-ctl-trade-4/#e-ctl-trade-422))
 
-Explicit permission skips future checks. With permission from settings only and global negative stock off, non-cancelled outflows with reserved stock are checked against reservations. Without permission, an outflow is refused when any later active balance of the item and warehouse on another voucher, or of its batch, is negative, or when the free balance after reservations is negative (rounded at float precision or 2). The refusal names item, date, place and shortage. ([E-CTL-TRADE-423](/kb/rules/e-ctl-trade-4/#e-ctl-trade-423))
+Explicit permission skips future checks. With permission from settings only and global negative stock off, non-cancelled outflows with reserved stock are checked against reservations. Without permission, an outflow is refused when any active balance at or after the posting time of the item and warehouse on another voucher, or of its batch, is negative, or when the free balance after reservations is negative (rounded at float precision or 2). The refusal names item, date, place and shortage. ([E-CTL-TRADE-423](/kb/rules/e-ctl-trade-4/#e-ctl-trade-423))
 
 Architecture-neutral requirement: these checks and the posting must be serialised per item and warehouse. ([E-CTL-TRADE-422](/kb/rules/e-ctl-trade-4/#e-ctl-trade-422), [E-CTL-TRADE-423](/kb/rules/e-ctl-trade-4/#e-ctl-trade-423))
 
@@ -708,7 +708,7 @@ Commitments are summed over the whole fiscal year: submitted not-closed purchase
 Check purchase orders, requests and actuals (each where enabled), annual before accumulated monthly; cumulative checking compares their sum, monthly first. Excess = amount - limit rounded at budget precision; only a positive excess acts. A holder of the company exception role gets a warning; otherwise Warn warns, Stop refuses, others do nothing, naming dimension, account, limit and excess. ([E-CTL-TRADE-487](/kb/rules/e-ctl-trade-5/#e-ctl-trade-487))
 
 ### TRD-R-328 Legacy budget check
-Skipped when no budgets exist, credit exceeds debit, or no budget covers the fiscal year. Missing account or expense account mirror each other; a missing account or cost centre on a coded row takes item, item group, then company defaults. Only expense-root accounts with project, cost centre or dimension qualify; budgets match account, date and the dimension or a tree ancestor. ([E-CTL-TRADE-488](/kb/rules/e-ctl-trade-5/#e-ctl-trade-488))
+Skipped when no budgets exist, credit exceeds debit, or no budget covers the fiscal year. Missing account or expense account mirror each other; when either the account or the cost centre is missing on a coded row, both are replaced from item defaults, with unresolved values filled from item group then company defaults. Only expense-root accounts with project, cost centre or dimension qualify; budgets match account, date and the dimension or a tree ancestor. ([E-CTL-TRADE-488](/kb/rules/e-ctl-trade-5/#e-ctl-trade-488))
 
 For non-zero budgets use request or order actions (else general), Stop or Warn only, annual then accumulated monthly; compare ledger actuals (monthly through month end) plus outstanding orders (orders) or orders and requests (requests); act on a positive rounded excess, reporting actual or projected excess; the exception role turns Stop into a warning. ([E-CTL-TRADE-489](/kb/rules/e-ctl-trade-5/#e-ctl-trade-489))
 
@@ -722,14 +722,14 @@ When any matched budget has a Stop action, the check must detect concurrent comm
 ### TRD-R-330 Positive and history-based values
 For positive requested units both providers use the bundle total; otherwise history. Unit cost = absolute value change / units; batch providers without units use available balances, else 0. ([E-CTL-TRADE-492](/kb/rules/e-ctl-trade-5/#e-ctl-trade-492))
 
-History with a posting timestamp includes earlier entries and, at the same time, only bundles whose active ledger entry was created strictly before the current one. ([E-CTL-TRADE-493](/kb/rules/e-ctl-trade-5/#e-ctl-trade-493))
+History with a posting timestamp includes earlier entries and, at the same time, only bundles with an active ledger entry, created strictly before the current one when the current creation time is known (otherwise the active link suffices). ([E-CTL-TRADE-493](/kb/rules/e-ctl-trade-5/#e-ctl-trade-493))
 
 Serials: latest submitted active inward rate per serial (excluding the current voucher), summed per occurrence including zero; only a missing rate falls back. ([E-CTL-TRADE-494](/kb/rules/e-ctl-trade-5/#e-ctl-trade-494)) Fallback (not on cancellation): the serial master's same-company purchase rate if non-zero (suppressible during reposting), else the latest active receipt ledger entry, up to the posting time, of the same company, item and warehouse that has no bundle and carries the serial; no match adds nothing. ([E-CTL-TRADE-495](/kb/rules/e-ctl-trade-5/#e-ctl-trade-495))
 
 ### TRD-R-331 Batch valuation
 Batches are split into individually valued and pooled (moving average with pooling puts all in the pool; an explicit individual list wins). Individual history may be seeded from stock closing balances when posting is after the company's closing, starting the next day. ([E-CTL-TRADE-496](/kb/rules/e-ctl-trade-5/#e-ctl-trade-496))
 
-Individual batch rate = total value / units of locked inward and outward bundle entries (not pick lists) plus direct ledger entries, excluding the current row; with zero units use the latest non-zero entry's change per unit, else 0; add rate x signed units. ([E-CTL-TRADE-497](/kb/rules/e-ctl-trade-5/#e-ctl-trade-497))
+Individual batch rate = total value / units of locked inward and outward bundle entries (not pick lists) plus direct ledger entries, excluding the current row; with zero units use the absolute value change per unit of the latest non-zero entry, else 0; add rate x signed units. ([E-CTL-TRADE-497](/kb/rules/e-ctl-trade-5/#e-ctl-trade-497))
 
 Pooled batch rate: value / quantity when both positive; else warehouse balance less individual batches if both residuals are positive, else the original warehouse ratio, else 0; each draw updates the pool. ([E-CTL-TRADE-498](/kb/rules/e-ctl-trade-5/#e-ctl-trade-498), [E-CTL-TRADE-499](/kb/rules/e-ctl-trade-5/#e-ctl-trade-499))
 

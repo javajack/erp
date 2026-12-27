@@ -164,7 +164,7 @@ The system must refresh public filing history for a registration and apply it to
 
 1. Request the history for a financial year, by default that of the preceding period. A failure propagates by default; in non-strict use it is logged. An empty reply does nothing. (I-EINV-EWB-167)
 2. Outward returns first: keep the last entry per period and registration. Insert a missing record with company, GSTIN, period, type, status, acknowledgement and filing date (read day-month-year). Update type, status, acknowledgement and date of an existing record only when the acknowledgement changed. (I-EINV-EWB-432)
-3. Advance the filed-up-to date to the greatest Filed period (by year, then month), counting unchanged entries too. It only moves forward (part 3, architecture-neutral requirements). (I-EINV-EWB-432, I-EINV-EWB-120)
+3. Advance the filed-up-to date to the last day of the month of the greatest Filed period (by year, then month), counting unchanged entries too. It only moves forward (part 3, architecture-neutral requirements). (I-EINV-EWB-432, I-EINV-EWB-120)
 4. Then summary returns, Filed entries only, in source order: load or create the record and write period, company, registration, type, Filed, acknowledgement and date, even when the acknowledgement repeats. (I-EINV-EWB-433)
 
 - An invalid filing date interrupts processing. (I-EINV-EWB-432, I-EINV-EWB-433)
@@ -260,8 +260,8 @@ The system must write a status reply into the GSTIN's record of GST-R-099, outsi
 A check from a document must refresh only when due and must otherwise judge the stored record. (I-EINV-EWB-122, I-EINV-EWB-475)
 
 - Background path: no GSTIN, stop. Use the transaction date, else posting date, and apply the refresh policy as for a draft, even on a submitted document. When not due (also when API access is off or sandbox is on) validate the stored record strictly; with no record or date nothing is checked. When due, queue a job after commit that refreshes and validates non-strictly, so it only logs. (I-EINV-EWB-122)
-- The job is named by GSTIN, date and hour but is not de-duplicated by that name, so the same refresh can be queued again. (I-EINV-EWB-122)
-- Design decision: de-duplicate by GSTIN, date and hour, as GST-R-007 intends. (I-EINV-EWB-122)
+- The job is named by GSTIN, date and hour; the rules do not state that this name prevents a second refresh in the same hour. (I-EINV-EWB-122)
+- Design decision: de-duplicate by GSTIN, date and hour. (I-EINV-EWB-122)
 - Form path: with no GSTIN return nothing. Unless forced (off by default) or due, return the stored record without validating. Otherwise refresh at once without a validation callback, raising lookup errors only when forced. No permission check is made. (I-EINV-EWB-475)
 - Design decision: require permission for a forced refresh, since it calls a portal. (I-EINV-EWB-475)
 
@@ -395,7 +395,7 @@ Fetching a bill must store the reply on its log, mark it latest and set the vali
 - A reply without validity clears the stored validity. A malformed non-empty value fails before anything is written. (I-EINV-EWB-284)
 
 #### GST-R-442 Meanings of e-way bill error codes [India]
-The system must describe the portal's error codes (GST-R-061), one per line, splitting the reply at commas and trimming each code; an unknown code is shown as its own description. These describe portal checks and must not become local refusals. (I-EINV-EWB-407, I-EINV-EWB-409, I-EINV-EWB-410, I-EINV-EWB-411, I-EINV-EWB-412, I-EINV-EWB-413, I-EINV-EWB-414, I-EINV-EWB-415, I-EINV-EWB-416)
+The system must describe the portal's error codes (GST-R-061), one per line, splitting the reply at commas and trimming each code; an unknown code is shown as its own description. Design decision: treat these as descriptions of portal checks only, not as local refusals. (I-EINV-EWB-407, I-EINV-EWB-409, I-EINV-EWB-410, I-EINV-EWB-411, I-EINV-EWB-412, I-EINV-EWB-413, I-EINV-EWB-414, I-EINV-EWB-415, I-EINV-EWB-416)
 
 | Codes | Subject | Rule |
 |---|---|---|

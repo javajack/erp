@@ -136,7 +136,7 @@ For registered, export, large consumer and note sections one record exists per s
 
 ### GSTR-R-015 Operator records
 
-The system must total the five amounts per operator supply type and operator GSTIN. Each invoice's column sum is rounded to 2, added to the running total and rounded again. The operator name comes from the supplier holding the GSTIN, else a supplier linked to an address with it, else blank. Refusal: a user without read access to suppliers stops the whole books build. No document count or HSN detail is stored (I-GSTR1-045, I-GSTR1-044).
+The system must total the five amounts per operator supply type and operator GSTIN. Each invoice's column sum is rounded to 2, added to the running total and rounded again. The operator name comes from the supplier holding the GSTIN, else a supplier linked to an address with it, else blank. Refusal: once there is an operator line to total, a user without read access to suppliers stops the whole books build. No document count or HSN detail is stored (I-GSTR1-045, I-GSTR1-044).
 
 ### GSTR-R-016 Party names
 

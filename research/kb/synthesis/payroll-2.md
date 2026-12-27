@@ -86,7 +86,7 @@ For an hourly structure the system must list the employee's timesheets whose sta
 
 - Calculation: wage = hourly rate × total hours, not rounded explicitly. Base-currency hourly rate = hourly rate × exchange rate (H-PAY-SLIP-232).
 - The amount goes to the structure's wage component: replace the amount of the first matching earning (its default amount is not changed and no proration is applied), else add a row whose amount and default are rate × hours (H-PAY-SLIP-233).
-- Starting a slip from one timesheet: require read access to the sheet; require an active submitted structure that is hourly and names a wage component; then run full loading, which can pull in other sheets of the period (H-PAY-SLIP-260, H-PAY-SLIP-261).
+- Starting a slip from one timesheet: require read access to the sheet; take the structure of the employee's latest-dated assignment to an active submitted structure and refuse when there is none; require it to be hourly and to name a wage component; then run full loading, which can pull in other sheets of the period (H-PAY-SLIP-260, H-PAY-SLIP-261).
 - Warn, without blocking, when total hours are strictly above the integer value of the maximum-hours setting (H-PAY-SLIP-221).
 
 ### Payable days
@@ -195,7 +195,7 @@ Regional hooks do nothing unless a region supplies one (H-PAY-SLIP-273).
 
 ### PAY-R-133 Statistical and accrual rows
 
-A statistical or accrual row must not create a pay row. Its full-cycle result (0 when the condition fails) is stored under its abbreviation in the default context. When it depends on payment days it is scaled by payment days ÷ whole working days (0 when the original count is zero or empty) and the value rounded to row precision is stored in the actual context (H-PAY-SLIP-283).
+A statistical or accrual row must not create a pay row. Its full-cycle result (0 when the condition fails) is stored under its abbreviation in the default context, and a non-zero result is stored in the actual context as well, with or without day dependence. When it depends on payment days it is scaled by payment days ÷ whole working days (0 when the original count is zero or empty) and the value rounded to row precision is stored in the actual context (H-PAY-SLIP-283).
 
 - For an accrual component in earnings whose condition did not fail, record an accrued-benefit row and stage an Accrual movement for the benefit ledger, even when the amount is 0 (H-PAY-SLIP-284).
 - In hourly mode the wage component is skipped here (H-PAY-SLIP-283).

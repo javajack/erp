@@ -104,7 +104,7 @@ An advance must refuse an inactive employee, a zero or negative amount, an accou
 Paid and returned totals must be rebuilt from the advance payment ledger. Paid must not exceed requested (equality allowed); returned must not exceed paid less claimed. Claimed is the sum of allocations on submitted, approved claims. (H-CLAIMS-LIFECYCLE-040, H-CLAIMS-LIFECYCLE-041, H-CLAIMS-LIFECYCLE-042, H-CLAIMS-LIFECYCLE-043, H-CLAIMS-LIFECYCLE-044, H-CLAIMS-LIFECYCLE-319, H-CLAIMS-LIFECYCLE-321)
 
 ### HR-R-203 Status and pending amount
-Status follows the table above, compared at money precision. The document must show the employee's unpaid advance amount over submitted advances posted on or before its posting date (itself included). (H-CLAIMS-LIFECYCLE-037, H-CLAIMS-LIFECYCLE-045)
+Status follows the table above, compared at money precision. The document must show the employee's unpaid advance amount (requested less paid) over submitted advances with status Unpaid or Partially Paid posted on or before its posting date (itself included). (H-CLAIMS-LIFECYCLE-037, H-CLAIMS-LIFECYCLE-045)
 
 ### HR-R-204 Payment of an advance
 The system must draft an outgoing payment from a permitted bank or cash account for the outstanding amount, converting with the applicable rates. It posts nothing until submitted by the payment document. (H-CLAIMS-LIFECYCLE-302, H-CLAIMS-LIFECYCLE-303, H-CLAIMS-LIFECYCLE-304, H-CLAIMS-LIFECYCLE-305, H-CLAIMS-LIFECYCLE-306, H-CLAIMS-LIFECYCLE-307)
@@ -135,7 +135,7 @@ Lines are rounded, rejected claims have sanction zero, claimed and sanctioned to
 Allocation lines must be built per payment, oldest first, after claims already made. Each allocation must belong to the employee, be in the claim currency, have a receivable account, a real payment and full payment links, not exceed unclaimed less returned, and in total not exceed sanction plus tax. Only paid advances in the claim currency that still have an open balance are offered, and allocation is proposed up to sanction plus tax in row order (H-CLAIMS-LIFECYCLE-203, H-CLAIMS-LIFECYCLE-213). Design decision: a return must be deducted once across an advance's payments, check balances at save time, and refuse negative allocations, because the source does not. (H-CLAIMS-LIFECYCLE-160, H-CLAIMS-LIFECYCLE-161, H-CLAIMS-LIFECYCLE-162, H-CLAIMS-LIFECYCLE-163, H-CLAIMS-LIFECYCLE-164, H-CLAIMS-LIFECYCLE-165, H-CLAIMS-LIFECYCLE-166, H-CLAIMS-LIFECYCLE-193, H-CLAIMS-LIFECYCLE-194, H-CLAIMS-LIFECYCLE-196, H-CLAIMS-LIFECYCLE-197, H-CLAIMS-LIFECYCLE-198, H-CLAIMS-LIFECYCLE-203, H-CLAIMS-LIFECYCLE-213)
 
 ### HR-R-214 Accounts and dimensions
-Each line's account must come from its expense type for the company (refuse if missing), empty accounting dimensions take company defaults, and mandatory ones must be present. (H-CLAIMS-LIFECYCLE-167, H-CLAIMS-LIFECYCLE-169, H-CLAIMS-LIFECYCLE-201, H-CLAIMS-LIFECYCLE-202, H-CLAIMS-LIFECYCLE-591)
+A line with no account takes its expense type's account for the company (refuse if missing), and an account already on the line is kept when the claim is saved; empty accounting dimensions take company defaults, and mandatory ones must be present. (H-CLAIMS-LIFECYCLE-167, H-CLAIMS-LIFECYCLE-169, H-CLAIMS-LIFECYCLE-201, H-CLAIMS-LIFECYCLE-202, H-CLAIMS-LIFECYCLE-591)
 - An expense type mapping is refused when the account belongs to another company or a company is listed twice. (H-CLAIMS-LIFECYCLE-201, H-CLAIMS-LIFECYCLE-202)
 - A dimension value that the account's dimension filter does not allow is refused. (H-CLAIMS-LIFECYCLE-591)
 
@@ -171,7 +171,7 @@ When advances were paid at rates that differ from the claim, the system must pos
 - The posting is refused without a company exchange gain or loss account in company currency. (H-CLAIMS-LIFECYCLE-188)
 
 ### HR-R-220 Approval notices and sharing
-The approver is notified of a claim and the employee of the decision; the draft is shared with the current approver only. (H-CLAIMS-LIFECYCLE-151, H-CLAIMS-LIFECYCLE-152, H-CLAIMS-LIFECYCLE-153, H-CLAIMS-LIFECYCLE-273)
+The approver is notified of a claim and the employee of the decision; the draft is shared with a current approver who cannot submit it, and a replaced approver loses the share (clearing the approver leaves it). (H-CLAIMS-LIFECYCLE-151, H-CLAIMS-LIFECYCLE-152, H-CLAIMS-LIFECYCLE-153)
 
 ### Travel and vehicles
 
@@ -393,7 +393,7 @@ The unconnected checklist class (H-CLAIMS-LIFECYCLE-072 to H-CLAIMS-LIFECYCLE-10
 | HR-R-217 | H-CLAIMS-LIFECYCLE-175, H-CLAIMS-LIFECYCLE-176, H-CLAIMS-LIFECYCLE-186, H-CLAIMS-LIFECYCLE-593 | Cancel a claim with exchange difference: net ledger zero. Source test: test claimed status. |
 | HR-R-218 | H-CLAIMS-LIFECYCLE-189, H-CLAIMS-LIFECYCLE-190, H-CLAIMS-LIFECYCLE-191, H-CLAIMS-LIFECYCLE-192, H-CLAIMS-LIFECYCLE-609, H-CLAIMS-LIFECYCLE-610, H-CLAIMS-LIFECYCLE-611 | Two lines of 40 against 50 outstanding refused. Source test: test expense claim status as payment from journal entry. |
 | HR-R-219 | H-CLAIMS-LIFECYCLE-187, H-CLAIMS-LIFECYCLE-188 | Differences 2 and 3 post 5, not 7. Source test: test advance claim multicurrency gain loss. |
-| HR-R-220 | H-CLAIMS-LIFECYCLE-151, H-CLAIMS-LIFECYCLE-152, H-CLAIMS-LIFECYCLE-153, H-CLAIMS-LIFECYCLE-273 | Changing the approver removes the old share. Source test: test expense approver perms. |
+| HR-R-220 | H-CLAIMS-LIFECYCLE-151, H-CLAIMS-LIFECYCLE-152, H-CLAIMS-LIFECYCLE-153 | Changing the approver removes the old share. Source test: test expense approver perms. |
 | HR-R-221 | H-CLAIMS-LIFECYCLE-247, H-CLAIMS-LIFECYCLE-546, H-CLAIMS-LIFECYCLE-547 | Inactive traveller refused. |
 | HR-R-222 | H-CLAIMS-LIFECYCLE-248, H-CLAIMS-LIFECYCLE-249, H-CLAIMS-LIFECYCLE-250, H-CLAIMS-LIFECYCLE-253 | Second claim for one log refused. Source test: test make vehicle log and syncing of odometer value. |
 | HR-R-223 | H-CLAIMS-LIFECYCLE-199, H-CLAIMS-LIFECYCLE-641 | Trip without employee offers no claim. Source test: test expense claim against delivery trip. |

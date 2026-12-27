@@ -28,15 +28,16 @@ When an item is created from a source record that holds a classification code, t
 - Design decision: tie the pending code to the one item being created from that source. The source keeps it for the whole request, so the next item validated receives it, whether or not it came from that record. ([I-TXN-028](/kb/rules/i-txn-1/#i-txn-028), [I-TXN-029](/kb/rules/i-txn-1/#i-txn-029))
 
 #### GST-R-203 Filling item tax template rates on the form [India]
-When the user changes the GST rate of a tax template, the form must recompute every account row. ([I-TXN-305](/kb/rules/i-txn-3/#i-txn-305))
+When the user changes the GST rate of a tax template, the form must recompute every account row. ([I-TXN-305](/kb/rules/i-txn-3/#i-txn-305), [I-CONST-SETUP-472](/kb/rules/i-const-setup-4/#i-const-setup-472))
 
 | Case | Row rate ([I-TXN-305](/kb/rules/i-txn-3/#i-txn-305)) |
 |---|---|
 | New rate is 0 | 0 on every row, including non-GST accounts |
-| Account in the negative-rate list | the rate negated |
 | Intrastate account | half the rate, not rounded |
 | Interstate account | the full rate |
 | Any other account | unchanged |
+
+- For an account in the negative-rate list the rate is negated first and then halved or kept as above, so an intrastate reverse charge account gets minus half the rate. ([I-TXN-305](/kb/rules/i-txn-3/#i-txn-305), [I-CONST-SETUP-472](/kb/rules/i-const-setup-4/#i-const-setup-472))
 
 - For a saved template whose treatment is not Non-GST, the form lists the company GST accounts that have no row. A fill action removes rows without an account and adds one row per missing account with its computed rate. A missing account that is neither intrastate nor interstate (a cess account) is added with an empty rate when the template rate is not 0. ([I-TXN-305](/kb/rules/i-txn-3/#i-txn-305))
 - The save-time check of GST-R-012 still applies. ([I-TXN-033](/kb/rules/i-txn-1/#i-txn-033))
@@ -119,7 +120,7 @@ The setup must add only what is missing and resolve each account named in a temp
 - Transaction rows default to category Total, On Net Total, the company cost centre and Add on purchases. A row with an embedded account and no description gets one from the label and rate. Only absent row values are filled. An embedded account's rate applies unless the row states one. ([I-TXN-260](/kb/rules/i-txn-3/#i-txn-260))
 - Account resolution: root defaults to Liability; reuse the first account of the company and root with the same name or number. Otherwise find a company group of type Tax under the root, else Duties and Taxes (liabilities) or Tax Assets; else create a Tax group under the first top-level balance sheet group of that root. Then create a ledger account of type Tax under it. ([I-TXN-261](/kb/rules/i-txn-3/#i-txn-261))
 - Company account registration looks up accounts by company and twelve labels, with no filter for disabled or group accounts. When a label repeats, the last record returned wins; the default order is creation ascending. ([I-TXN-288](/kb/rules/i-txn-3/#i-txn-288))
-- The inserts skip permission, link and duplicate checks. Design decision: reuse only an enabled ledger account, and fail with a message when the root has no group; the source may reuse a group or disabled account and can fail on a missing root. ([I-TXN-261](/kb/rules/i-txn-3/#i-txn-261), [I-TXN-288](/kb/rules/i-txn-3/#i-txn-288))
+- The template and account inserts skip validation, permission, link and duplicate checks; sales and purchase templates and new ledger accounts also skip mandatory-field checks. Design decision: reuse only an enabled ledger account, and fail with a message when the root has no group; the source may reuse a group or disabled account and can fail on a missing root. ([I-TXN-261](/kb/rules/i-txn-3/#i-txn-261), [I-TXN-288](/kb/rules/i-txn-3/#i-txn-288))
 
 ### Transaction validation and derivation
 
@@ -203,14 +204,14 @@ The system must rebuild line taxable values (GST-R-027) only for supplier quotat
 - Design decision: refuse a missing, zero or out-of-range reference with a message naming the row. ([I-TXN-276](/kb/rules/i-txn-3/#i-txn-276))
 
 #### GST-R-221 Numeric conversion and the other rounding methods [India]
-Besides the legacy banker method of part 3, the system must apply the configured commercial or banker method as follows. Zero is returned unchanged in both. ([I-TXN-237](/kb/rules/i-txn-2/#i-txn-237), [I-TXN-236](/kb/rules/i-txn-2/#i-txn-236))
+Besides the legacy banker method of part 3, the system must apply the configured commercial or banker method as follows. Zero is returned unchanged in both. ([I-TXN-237](/kb/rules/i-txn-2/#i-txn-237), [I-TXN-236](/kb/rules/i-txn-2/#i-txn-236), [I-TXN-289](/kb/rules/i-txn-3/#i-txn-289))
 
 | Method | Procedure ([I-TXN-237](/kb/rules/i-txn-2/#i-txn-237)) |
 |---|---|
 | Commercial | move the value by one floating-point step away from zero, then round natively. For finite values whose step is at least a quarter of the rounding step, round the exact value half up in decimal arithmetic instead |
 | Banker | scale the magnitude, round to 12 places, take the even neighbour for near halves (within epsilon, when epsilon is below one half), else the nearest integer; rescale and restore the sign. Epsilon = 2 to the power (binary logarithm of the scaled magnitude minus 52) |
 
-- Ordinary number conversion removes commas, turns empty or unreadable values into 0, rounds only when a precision is given and raises an error for an unknown method. ([I-TXN-237](/kb/rules/i-txn-2/#i-txn-237))
+- Ordinary number conversion removes commas, turns empty or unreadable values into 0, rounds only when a precision is given and raises an error for an unknown method. ([I-TXN-289](/kb/rules/i-txn-3/#i-txn-289))
 - Architecture-neutral requirement: use exact decimal arithmetic with a defined half rule and keep these results for amounts that must match. ([I-TXN-237](/kb/rules/i-txn-2/#i-txn-237))
 
 #### GST-R-222 Rates from item tax templates, per account [India]
@@ -228,14 +229,14 @@ When rates are refreshed, the system must take each line's account rate from its
 Movement documents and bills of entry hold, on each tax row, a map of rates per item. The system must expand the map into one record per item, tax row and rate before computing amounts. ([I-TXN-233](/kb/rules/i-txn-2/#i-txn-233), [I-TXN-234](/kb/rules/i-txn-2/#i-txn-234))
 
 - Live calculation: set line treatments first; clear the earlier temporary details; expand every typed row, finding the line by item name with no fallback and skipping names not found; where names repeat, the last line is used. Then compute treatment and amounts as in GST-R-025 to GST-R-028, using the tax row's own tax amount as the row total. On a bill of entry this runs after its invoice and tax checks and the reconciliation reset. ([I-TXN-233](/kb/rules/i-txn-2/#i-txn-233))
-- Bulk reconstruction: keep unresolved names (the later join discards them), use the same tax amount and the allocation of GST-R-029. The source migration works in batches, skips empty results and commits each batch on its own. ([I-TXN-234](/kb/rules/i-txn-2/#i-txn-234))
+- Bulk reconstruction: keep unresolved names (the later join discards them), use the same tax amount and the allocation of GST-R-029. ([I-TXN-234](/kb/rules/i-txn-2/#i-txn-234))
 
 #### GST-R-224 Order of totals on movement documents [India]
 On movement and subcontracting documents the system must refresh, in this order: rates, additional values, taxable values, tax amounts, base grand total. ([I-TXN-225](/kb/rules/i-txn-2/#i-txn-225), [I-TXN-222](/kb/rules/i-txn-2/#i-txn-222))
 
 - The line amount of an asset movement is read from taxable value. A default applies only when a mapped field is absent; a present but empty value stays empty. ([I-TXN-225](/kb/rules/i-txn-2/#i-txn-225))
 - On a stock entry set the additional taxable value of every line to 0 first. Recompute it only for Subcontracting Delivery (GST-R-225) and Return Raw Material to Customer (GST-R-226). This runs on every validation, even when GST checks are bypassed or e-way bills are off. ([I-TXN-222](/kb/rules/i-txn-2/#i-txn-222))
-- The source never fills the mapped total taxable field in this step. ([I-TXN-225](/kb/rules/i-txn-2/#i-txn-225))
+- The source never reads the mapped total taxable field in this step. ([I-TXN-225](/kb/rules/i-txn-2/#i-txn-225))
 
 #### GST-R-225 Customer-supplied material consumed in delivered goods [India]
 On a stock entry for Subcontracting Delivery the system must add the value of customer-supplied materials consumed to each delivered line's additional taxable value. Taxable value is amount plus this addition. ([I-TXN-223](/kb/rules/i-txn-2/#i-txn-223))
@@ -300,7 +301,7 @@ Full validation of a movement document must run, after the repeated-item check o
 - Refusals: missing company address; missing GSTIN or place of supply; missing category (directs to party or address set-up). ([I-TXN-205](/kb/rules/i-txn-2/#i-txn-205))
 
 #### GST-R-231 Account and charge checks on movement documents [India]
-On movement documents the system must apply to tax rows with a GST type and non-zero amount, in this order: account direction, same-registration restriction, local against interstate accounts. It then applies only the per-quantity cess charge checks. No other sales, purchase or item template check of part 1 runs. ([I-TXN-206](/kb/rules/i-txn-2/#i-txn-206))
+On movement documents the system must apply to tax rows with a GST type and non-zero amount, in this order: account direction, same-registration restriction, local against interstate accounts. It then applies only the per-quantity cess charge checks. No other sales, purchase or item template check of part 1 runs. The account checks use the sales-side account defaults, on every movement document. ([I-TXN-206](/kb/rules/i-txn-2/#i-txn-206))
 
 - The geography check uses the sales-side company address choice even on subcontracting orders and receipts. ([I-TXN-206](/kb/rules/i-txn-2/#i-txn-206))
 - Equal company and party GSTIN are allowed on asset movements and on non-return material transfer and material issue. Otherwise the two are compared only when the party value is filled, and equality blocks GST at the first GST row. ([I-TXN-207](/kb/rules/i-txn-2/#i-txn-207))
@@ -507,7 +508,7 @@ When a document with portal records is cancelled and API access is available, th
 
 - The boundary is included and a missing time is rejected. Either candidate schedules the joint handling; each cancellation checks its eligibility again and uses the configured reason (default Data Entry Mistake) with a blank remark. ([I-TXN-264](/kb/rules/i-txn-3/#i-txn-264))
 - Only the age limit is tested, so a future time qualifies. ([I-TXN-264](/kb/rules/i-txn-3/#i-txn-264))
-- Cancelling an IRN automatically first cancels its linked e-way bill, even when automatic e-way bill cancellation is off; if that fails, the IRN request is not sent. ([I-EINV-EWB-214](/kb/rules/i-einv-ewb-2/#i-einv-ewb-214))
+- Cancelling an IRN automatically first cancels its linked e-way bill, even when automatic e-way bill cancellation is off; if that fails, the IRN request is not sent. The e-way bill cancellation is committed before the IRN request, so it stands even if the IRN request then fails. ([I-EINV-EWB-214](/kb/rules/i-einv-ewb-2/#i-einv-ewb-214))
 
 #### GST-R-252 E-way bill cancellation and removal of its print [India]
 Before sending a cancellation the system must require a bill number and that the bill's time plus one day is not before now. It then records the cancellation in the log, creating it when missing, and defers the cleanup until after commit. ([I-TXN-299](/kb/rules/i-txn-3/#i-txn-299))
@@ -535,7 +536,7 @@ Loading a document must show its portal evidence and rendered addresses under th
 - A purchase receipt shows the ineligibility reason computed as for a purchase invoice (GST-R-043). ([I-TXN-127](/kb/rules/i-txn-2/#i-txn-127))
 
 #### GST-R-254 Deterministic choice among equal records [India]
-Where the source picks one of several records, it takes the framework order: the record type's own sort, else creation descending, with no second key to break ties, and no row limit unless one is given. Unrestricted reads skip permission checks; reference searches for subcontracting and reconciliation keep them. ([I-TXN-301](/kb/rules/i-txn-3/#i-txn-301))
+Where the source picks one of several records, it takes the framework order: the record type's own sort, else creation descending, with no second key to break ties, and no row limit unless one is given. This applies where the lookup asks for no order or limit of its own. Unrestricted reads skip permission checks; reference searches for subcontracting and reconciliation keep them. ([I-TXN-301](/kb/rules/i-txn-3/#i-txn-301))
 
 - On one of the source's databases grouped results lose this ordering. ([I-TXN-301](/kb/rules/i-txn-3/#i-txn-301), [I-TXN-283](/kb/rules/i-txn-3/#i-txn-283))
 - Architecture-neutral requirement: every "first" or "last wins" choice in this specification needs a stated, total order. ([I-TXN-301](/kb/rules/i-txn-3/#i-txn-301), [I-TXN-227](/kb/rules/i-txn-2/#i-txn-227), [I-TXN-288](/kb/rules/i-txn-3/#i-txn-288))

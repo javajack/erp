@@ -1,0 +1,183 @@
+{"id":"GSTR-R-001","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-002","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-003","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-004","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-005","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-006","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-007","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-008","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-009","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-010","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-011","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-012","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-013","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-014","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-015","file":"gst-returns-2.md","verdict":"minor","detail":"Supplier read refusal was stated unconditionally; the lookup runs only when there are operator rows (I-GSTR1-045)","fixed":true}
+{"id":"GSTR-R-016","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-017","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-018","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-019","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-020","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-021","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-022","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-023","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-024","file":"gst-returns-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-101","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-102","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-103","file":"gst-returns-3.md","verdict":"minor","detail":"General mapper: stated zero and False are kept, omitting that discard-if-zero fields with false values are skipped (I-GSTR1-093)","fixed":true}
+{"id":"GSTR-R-104","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-105","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-106","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-107","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-108","file":"gst-returns-3.md","verdict":"minor","detail":"Renewal also writes the new session key, which was omitted (I-GSTR1-308)","fixed":true}
+{"id":"GSTR-R-109","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-110","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-111","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-112","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-113","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-114","file":"gst-returns-3.md","verdict":"minor","detail":"Required cache files omitted that each detail file needs its summary (I-GSTR1-106)","fixed":true}
+{"id":"GSTR-R-115","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-116","file":"gst-returns-3.md","verdict":"minor","detail":"Preference lookup: no matching quarter yields null, not Monthly (I-GSTR1-143)","fixed":true}
+{"id":"GSTR-R-117","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-118","file":"gst-returns-3.md","verdict":"minor","detail":"Omitted that for grouped sections the portal side uses only its first row and identity fields of the comparable row are cleared (I-GSTR1-136)","fixed":true}
+{"id":"GSTR-R-119","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-120","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-121","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-122","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-123","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-124","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-125","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-126","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-127","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-128","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-129","file":"gst-returns-3.md","verdict":"minor","detail":"Trigger \"after filing\" not supported by cited rules; added I-GSTR1-233 and I-GSTR1-239 which support it (also mark-as-filed)","fixed":true}
+{"id":"GSTR-R-130","file":"gst-returns-3.md","verdict":"minor","detail":"Date window undefined: quarterly filers use the whole quarter in the closing month (I-GSTR1-184)","fixed":true}
+{"id":"GSTR-R-131","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-132","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-133","file":"gst-returns-3.md","verdict":"wrong","detail":"Said rules state no permission check for government spreadsheet and reconciliation workbook; I-GSTR1-192 and I-GSTR1-202 require registration access and export permission","fixed":true}
+{"id":"GSTR-R-134","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-135","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-136","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-137","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-138","file":"gst-returns-3.md","verdict":"wrong","detail":"Implied changed nil flag selects Reset only outside Not Filed/Uploaded/Ready to File; it also overrides proceed and file (I-GSTR1-219)","fixed":true}
+{"id":"GSTR-R-139","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-140","file":"gst-returns-3.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-201","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-202","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-203","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-204","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-205","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-206","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-207","file":"gst-returns-4.md","verdict":"minor","detail":"Omitted filling missing other period on transfer; warning depends on predecessor link and No Action also set (I-GSTR2-RECO-017, -019)","fixed":true}
+{"id":"GSTR-R-208","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-209","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-210","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-211","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-212","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-213","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-214","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-215","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-216","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-217","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-218","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-219","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-220","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-221","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-222","file":"gst-returns-4.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-301","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-302","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-303","file":"gst-returns-5.md","verdict":"minor","detail":"Candidate table omitted the company, company GSTIN and ignored-status filters (I-GSTR2-RECO-133, -135, -137)","fixed":true}
+{"id":"GSTR-R-304","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-305","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-306","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-307","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-308","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-309","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-310","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-311","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-312","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-313","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-314","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-315","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-316","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-317","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-318","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-319","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-320","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-321","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-322","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-323","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-324","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-325","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-326","file":"gst-returns-5.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-401","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-402","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-403","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-404","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-405","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-406","file":"gst-returns-6.md","verdict":"minor","detail":"\"Payment ledger movements\" points at the wrong ledger; advances come from GL entries of Payment Entries on output tax accounts (I-GSTR3B-ISD-241)","fixed":true}
+{"id":"GSTR-R-407","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-408","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-409","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-410","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-411","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-412","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-413","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-414","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-415","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-416","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-417","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-418","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-419","file":"gst-returns-6.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-501","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-502","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-503","file":"gst-returns-7.md","verdict":"minor","detail":"Template candidates: omitted that zero/missing maximum bypasses both rate limits, and enabled/company/effective-date filter (I-GSTR3B-ISD-344)","fixed":true}
+{"id":"GSTR-R-504","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-505","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-506","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-507","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-508","file":"gst-returns-7.md","verdict":"minor","detail":"Ineligible tax expense transfer was ambiguous: the second entry also credits GST expense (I-GSTR3B-ISD-039)","fixed":true}
+{"id":"GSTR-R-509","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-510","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-541","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-542","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-543","file":"gst-returns-7.md","verdict":"minor","detail":"Omitted that a missing registration record or transaction date bypasses the date checks (I-GSTR3B-ISD-352)","fixed":true}
+{"id":"GSTR-R-544","file":"gst-returns-7.md","verdict":"minor","detail":"Displayed percentage rounding precision (field precision) was missing (I-GSTR3B-ISD-072)","fixed":true}
+{"id":"GSTR-R-545","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-546","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-547","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-548","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-549","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-550","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-551","file":"gst-returns-7.md","verdict":"minor","detail":"\"Reduced by one unit\" ambiguous (could read as 1 percent); it is one last-place unit at field precision (I-GSTR3B-ISD-131)","fixed":true}
+{"id":"GSTR-R-552","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-553","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-554","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-555","file":"gst-returns-7.md","verdict":"minor","detail":"Receipt validation order omitted the address checks (I-GSTR3B-ISD-161)","fixed":true}
+{"id":"GSTR-R-556","file":"gst-returns-7.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-601","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-602","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-603","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-604","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-605","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-606","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-611","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-612","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-613","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-614","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-615","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-616","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-617","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-621","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-622","file":"gst-returns-8.md","verdict":"wrong","detail":"Said every unregistered note is Credit/Debit Notes (Unregistered); small domestic unregistered notes fall in other consumer sales (I-RPT-093; matches is_b2cs_invoice/is_cdnur_invoice in gstr_1_data.py)","fixed":true}
+{"id":"GSTR-R-623","file":"gst-returns-8.md","verdict":"minor","detail":"Omitted that the inward HSN screen defaults to ITC Claim Period basis (I-RPT-101)","fixed":true}
+{"id":"GSTR-R-625","file":"gst-returns-8.md","verdict":"wrong","detail":"Registration repair said all journals without a registration are updated; only submitted journals using a configured GST account, and only GST-account ledger rows (I-RPT-048, I-RPT-049); journals also skip the scope test (I-RPT-021)","fixed":true}
+{"id":"GSTR-R-626","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-627","file":"gst-returns-8.md","verdict":"minor","detail":"API usage grouping omitted the Date mode (I-RPT-126, I-RPT-129)","fixed":true}
+{"id":"GSTR-R-631","file":"gst-returns-8.md","verdict":"minor","detail":"\"IMS types map to CDNR and CDNRA\" over-broad; only B2BCN/B2BDN and amendments do (I-REST-168)","fixed":true}
+{"id":"GSTR-R-632","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-633","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-634","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-635","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-636","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"GSTR-R-637","file":"gst-returns-8.md","verdict":"faithful","detail":"","fixed":false}
