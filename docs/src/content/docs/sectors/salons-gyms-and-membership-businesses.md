@@ -487,7 +487,7 @@ Checks named here are at the default level and the entity may raise them. When a
 |---|---|---|
 | SEC-MEM-R-017 [India] | A gift card sale must post to a liability with no GST and must not print as a tax invoice. | `S-MEM-016` |
 | SEC-MEM-R-018 [India] | Redemption must tax the underlying service or product at the rate on the redemption date. | `S-MEM-016` |
-| SEC-MEM-R-019 | A redemption that would take a card balance below zero is a check at level warn, and the negative balance shows on the exception list; a part-payment by card must be one tender in a split payment. [decision SWEEP-SEC4-31] | Design decision: overspending must be visible |
+| SEC-MEM-R-019 | A redemption that would take a card balance below zero is a check at level warn, and the negative balance shows on the exception list; the same redemption is never counted twice; a part-payment by card must be one tender in a split payment. [decision SWEEP-SEC4-31] | Design decision: overspending must be visible |
 | SEC-MEM-R-020 [India] | Cards are for the issuing legal entity by default; allowing other sellers with no recorded legal approval is a check at level warn that shows the consequence. [decision SWEEP-SEC4-36] | `S-MEM-028` |
 | SEC-MEM-R-021 | Redeeming a card for cash where the terms do not allow it asks for a reason (level: ask for a reason); the entity may set ask for approval. [decision SWEEP-SEC4-1] | Design decision: fraud control |
 | SEC-MEM-R-022 [India] | Commission paid to a card reseller acting as agent must be booked as a purchase of service; a principal-to-principal sale at discount must book the discount, not a service. | `S-MEM-017` |
@@ -525,7 +525,7 @@ Checks named here are at the default level and the entity may raise them. When a
 |---|---|---|
 | SEC-MEM-R-040 [India] | A mandate record must hold rail, reference, maximum, validity and status; a debit above the maximum or past validity must not be sent. This stays a block: the mandate is the customer's permission to debit, and no more than it gives may be drawn. [decision SWEEP-SEC4-40] | `S-MEM-025` |
 | SEC-MEM-R-041 [India] | For card and UPI debits above the free limit parameter, the software must expect customer authentication and not treat the debit as collected until confirmed. | `S-MEM-027` |
-| SEC-MEM-R-042 [India] | A debit date should be at least mandate.predebit_notice_hours after the request to the issuer; an earlier date is a check at level warn, and the user is told before the request is sent. [decision SWEEP-SEC4-41] | `S-MEM-026` |
+| SEC-MEM-R-042 [India] | A debit date should be at least mandate.predebit_notice_hours after the request to the issuer; an earlier date is a check at level warn, and the user is told before the request is sent that the issuer gives notice at least 24 hours before a debit (`S-MEM-026`). [decision SWEEP-SEC4-41] | `S-MEM-026` |
 | SEC-MEM-R-043 | A failed debit must reopen the receivable, store the reason, stop retries after a set number and suspend access only as the terms allow. | Design decision: no surprise debits or lockouts |
 | SEC-MEM-R-044 | Withdrawal of a mandate must stop future debits but must not cancel the contract by itself. | Design decision: payment permission and contract are separate |
 | SEC-MEM-R-045 | Gateway settlements must reconcile gross, fee, GST on fee and net, item by item. | Design decision: core bank reconciliation |
@@ -593,6 +593,7 @@ The levels named here are defaults; the entity may raise them.
 - The RBI's draft 2026 prepaid instrument directions were not found in final form; re-check the closed system text.
 - GST rates for make-up, skin care and other cosmetics; read the rate table by HSN.
 - Whether tax is deducted on rent excluding GST, and how this applies to co-working fees (rent or contract).
+- Whether the central bank's rules for closed-system prepaid instruments allow a card to be redeemed for cash has not been verified. Review the level of the check in SEC-MEM-R-021 once it is.
 - Treatment of tips in GST value where they appear on the bill.
 - State licences for salons, spas and gyms, police or municipal rules, and music licences.
 - The Ind AS 115 text was read from a copy; the MCA site refused automated access. The Payment and Settlement Systems Act text is a PRS India copy.

@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Entity type is the first configuration choice and it changes more than labels: the capital structure in the chart, the method of accounting the law expects, the statement formats, the filings and the audit data. Choosing another method is a check at level warn that shows the consequence; the entity may raise it. [decision SWEEP-CMP-2] Every override of a check is recorded and shown on the exception list.
+Entity type is the first configuration choice and it changes more than labels: the capital structure in the chart, the method of accounting the law allows, the statement formats, the filings and the audit data. Choosing another method is a check at level warn that shows the consequence; the entity may raise it. [decision SWEEP-CMP-2] Every override of a check is recorded and shown on the exception list.
 
 ## Entity profiles
 

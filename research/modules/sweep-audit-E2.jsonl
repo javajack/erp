@@ -1,0 +1,46 @@
+{"id":"SWEEP-SEC2-1","verdict":"problem","class":"MATCHES","note":"Pharmacy R-058, restaurant R-054 and travel R-028 omitted the legal consequence the record promises; added.","fixed":true}
+{"id":"SWEEP-SEC2-3","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-4","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-5","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-7","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-8","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-9","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-11","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-12","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-13","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-15","verdict":"problem","class":"LAW UNCHANGED","note":"Edit added [India] to clinics SEC-HLT-R-051, narrowing its scope with nothing in the record; removed.","fixed":true}
+{"id":"SWEEP-SEC2-16","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-17","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-19","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-20","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-21","verdict":"problem","class":"CASE RIGHT","note":"Money held for a student (caution, security deposit) was at warn; F10 gives ask for a reason. Page, record, register updated.","fixed":true}
+{"id":"SWEEP-SEC2-23","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-24","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-25","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-27","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-28","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-29","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-31","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-32","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-33","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-35","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-36","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-37","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-39","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-40","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-41","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-43","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-44","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-45","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-48","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-49","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-51","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-52","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-53","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-55","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-56","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-57","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-59","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}
+{"id":"SWEEP-SEC2-60","verdict":"problem","class":"LAW UNCHANGED","note":"Valuation option \"locked for the year\" had become only a default; the check now says the option is taken for the whole financial year.","fixed":true}
+{"id":"SWEEP-SEC2-61","verdict":"problem","class":"CASE RIGHT","note":"Taking a patient deposit to income without a bill was at warn; money held for a patient takes ask for a reason (F10). Page, record, register updated.","fixed":true}
+{"id":"SWEEP-SEC2-63","verdict":"ok","note":"Tagged text matches the record; no firm point, law or figure problem found.","fixed":false}

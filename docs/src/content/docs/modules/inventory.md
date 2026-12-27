@@ -99,7 +99,7 @@ Negative stock means that an issue takes more than is on hand. It is offered, at
 - At warn the issue goes through. The override is recorded (who, when, what the check said, any reason) and shown on the exception list. [decision INV-1]
 - The quantity not on hand is valued provisionally, which means at an estimate that is corrected later: the latest known value of the item at that location, else its standard or last purchase value, else zero. [decision INV-1]
 - When the receipt arrives, a linked valuation adjustment on the short issue corrects the value, as in the [module contract](/modules/module-contract/#negative-stock) (C3). Until then the shortage shows as an exception. [decision INV-1]
-- Serial and batch items follow the same rule, with the serial or batch marked "not yet received". [decision INV-1]
+- Serial and batch items follow the same rule, with the serial or batch marked "not yet received". [decision INV-1] A serial that the records show as already sold and not returned is not "not yet received". The same unit is never counted as sold twice: the bill still goes through with the serial left to be confirmed, and an exception asks someone to correct it. [decision SWEEP-SEC4-7]
 - An entity may raise or lower the level, and may set stop per location or item group. [decision INV-1]
 - A level of stop applies to entry made online. A bill made offline and synced later still posts, because the sale has already happened, and raises an exception. [decision INV-1]
 
@@ -350,7 +350,7 @@ Settings are declared in the registry, dated and audited.
 
 1. Is negative stock offered at all?
 
-   Decision (27 December 2026): Offered, at level warn by default. The issue goes through, is valued provisionally, is corrected when the receipt arrives and shows as an exception until then. Serial and batch items follow the same rule, with the serial or batch marked "not yet received". An entity may set stop per location or item group. [decision INV-1] Stop applies to entry made online. A bill made offline and synced later still posts and raises an exception. [decision INV-1]
+   Decision (27 December 2026): Offered, at level warn by default. The issue goes through, is valued provisionally, is corrected when the receipt arrives and shows as an exception until then. Serial and batch items follow the same rule, with the serial or batch marked "not yet received". An entity may set stop per location or item group. [decision INV-1] A serial that the records show as already sold and not returned is not "not yet received". The same unit is never counted as sold twice: the bill still goes through with the serial left to be confirmed, and an exception asks someone to correct it. [decision SWEEP-SEC4-7] Stop applies to entry made online. A bill made offline and synced later still posts and raises an exception. [decision INV-1]
 
 2. Is LIFO offered in India?
 

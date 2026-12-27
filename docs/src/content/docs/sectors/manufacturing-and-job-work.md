@@ -512,7 +512,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 |---|---|---|
 | SEC-MFG-R-037 | A tool record must hold owner, location, life used and asset link; movement to a job worker or customer must update location only. | `S-MFG-002`, `S-MFG-019` |
 | SEC-MFG-R-038 | A customer-funded tool must be configurable as customer property (advance and custody) or factory asset with tooling income, chosen per contract. Changing it after the first posting is a check at level warn; the change posts a new entry and leaves history as it was. [decision SWEEP-SEC3-34] | Design decision: the contract decides ownership. |
-| SEC-MFG-R-039 | [India] Where the tax component of a capital item is capitalised for depreciation, no credit is taken on it by default. Taking it is a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-8] | `01-212` |
+| SEC-MFG-R-039 | [India] One tax amount is counted once: it sits in the depreciation base or in credit, never both. Where the tax component of a capital item is capitalised for depreciation, no credit is taken on it by default. Taking it is a check at level warn that shows the statutory consequence; if the user goes on, a new entry takes that tax out of the depreciation base. [decision SWEEP-SEC3-8] | `01-212` |
 | SEC-MFG-R-040 | [India] Sale of a capital item on which credit was taken must compare reduced credit with tax on price and charge the higher. | `11-011`, `11-012` |
 
 ### Small suppliers and exports

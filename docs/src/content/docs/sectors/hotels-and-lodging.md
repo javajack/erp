@@ -365,7 +365,7 @@ A small lodge with preceding-year turnover up to ₹50 lakh may opt for the serv
 
 ### Returns, invoices and e-invoice
 
-Outward supplies go in GSTR-1 and GSTR-3B (`01-388`); eligible small taxpayers may use quarterly returns (`01-016`). E-invoicing applies to business-to-business invoices above the turnover boundary (`01-084`), so a corporate folio invoice should carry the company GSTIN before check-out. Checking out without it is a check at level warn that shows the consequence. [decision SWEEP-SEC1-10] HSN or SAC digits depend on turnover (`01-029`).
+Outward supplies go in GSTR-1 and GSTR-3B (`01-388`); eligible small taxpayers may use quarterly returns (`01-016`). E-invoicing applies to business-to-business invoices above the turnover boundary (`01-084`), so a corporate folio invoice needs the company GSTIN before check-out. Checking out without it is a check at level warn that shows the consequence. [decision SWEEP-SEC1-10] HSN or SAC digits depend on turnover (`01-029`).
 
 ## Income tax and other levies
 
@@ -489,7 +489,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-011 | Packages that are not naturally bundled must be split into lines with their own rates, with the allocation basis stored. [India] | Design decision: allocation must be explainable. |
 | SEC-HTL-R-012 | Each outlet charge must take the rate of its own supply class and the premises status on the business date. [India] | `S-HTL-014`, `S-HTL-015`, `S-HTL-016`, `S-HTL-017`, `01-034` |
 | SEC-HTL-R-013 | Liquor lines must carry no GST and must post to state tax accounts under the state pack. [India] | `S-HTL-035` |
-| SEC-HTL-R-014 | Place of supply for lodging and function accommodation is the property location; an out-of-State company GSTIN must not switch the invoice to integrated tax by itself. A person who sets integrated tax by hand is warned. [India] [decision SWEEP-SEC1-26] | `S-HTL-018`, `01-040` |
+| SEC-HTL-R-014 | Place of supply for lodging and function accommodation is the property location; an out-of-State company GSTIN must not switch the invoice to integrated tax by itself. A person who sets integrated tax by hand is warned and gives a reason, as for any [tax override](/core/tax-engine/). [India] [decision SWEEP-SEC1-26] | `S-HTL-018`, `01-040` |
 | SEC-HTL-R-015 | Invoice tax must be computed per line and rounded at invoice level to the configured method, with the rounding difference in its own account. | Design decision: a folio has many nights and outlets. |
 | SEC-HTL-R-016 | Every rate and threshold must come from a dated rule-pack parameter, and a reprint must use the parameters of the original date. | `S-HTL-007`, `S-HTL-008` |
 
@@ -521,7 +521,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-HTL-R-028 | On the final invoice the system must reverse the advance tax and charge tax on the full supply, without taxing twice. [India] | `S-HTL-032` |
 | SEC-HTL-R-029 | A refund with no supply must create a refund voucher and reverse the advance tax within the allowed time. [India] | `S-HTL-031` |
 | SEC-HTL-R-030 | A retained cancellation or no-show amount must be billed at the rate of the booked service and posted to a separate revenue head. [India] | `S-HTL-029`, `S-HTL-030` |
-| SEC-HTL-R-031 | A rate change after invoice must raise a credit or debit note linked to the invoice. After the time limit a credit note is proposed with no tax adjustment; a user who adds one is warned that the law does not allow it, and the note still stands in the books. [India] [decision SWEEP-SEC1-7] | `S-HTL-033` |
+| SEC-HTL-R-031 | A rate change after invoice must raise a credit or debit note linked to the invoice. After the time limit a credit note is proposed with no tax adjustment; a person may add one with a reason, as for any [tax override](/core/tax-engine/), and is warned that the law does not allow it; the note still stands in the books. [India] [decision SWEEP-SEC1-7] | `S-HTL-033` |
 
 ### Online travel agents and travel agents
 
@@ -562,7 +562,7 @@ A check on this page is at level warn unless another level is stated; the entity
 |---|---|---|
 | SEC-HTL-R-049 | Purchases must be tagged to rooms, outlets, common or capital use so credit can be apportioned between lower-rate rooms and taxable supplies. [India] | `S-HTL-010`, `S-HTL-034` |
 | SEC-HTL-R-050 | Credit on construction of the building on own account is treated as blocked by default, with plant and machinery tagged separately. A person who claims it overrides the computed figure with a reason, after a warning. [India] [decision SWEEP-SEC1-36] | `S-HTL-027` |
-| SEC-HTL-R-051 | Same-line credit is computed only for accommodation bought to resell as accommodation, capped at `gst.hotel.same_line_itc_cap`, from its effective date. A person who claims more overrides the figure with a reason, after a warning. [India] [decision SWEEP-SEC1-36] | `S-HTL-011`, `01-278` |
+| SEC-HTL-R-051 | Same-line credit is computed only for accommodation bought to resell as accommodation, capped at `gst.hotel.same_line_itc_cap`, from its effective date. A person who claims more overrides the figure with a reason, after a warning. The claim never exceeds the tax charged on that purchase, and the same tax is never claimed twice. [India] [decision SWEEP-SEC1-36] | `S-HTL-011`, `01-278` |
 
 ### Composition and long stay
 
@@ -597,7 +597,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 2 | Extra bed takes a ₹7,000 night to ₹8,000 | The whole unit value of ₹8,000 takes 18%: Dr Guest ledger ₹9,440, Cr Room revenue ₹8,000, CGST ₹720, SGST ₹720. |
 | 3 | Same stay, ₹7,200 on one night and ₹9,000 on the next | Rate each night separately; print both. |
 | 4 | Premises crosses the test in December | Status changes from the next financial year, not at once. |
-| 5 | Company GSTIN is in another State | Propose the property's State tax on the lodging line and tell the company; integrated tax set by hand is warned [decision SWEEP-SEC1-26] |
+| 5 | Company GSTIN is in another State | Propose the property's State tax on the lodging line and tell the company; integrated tax set by hand is warned and needs a reason [decision SWEEP-SEC1-26] |
 | 6 | Advance received, guest cancels with full refund | Refund voucher; Dr Advance deposits ₹4,000, Dr CGST ₹100, Dr SGST ₹100, Cr Bank ₹4,200. |
 | 7 | OTA charges commission on a no-show that paid one night | Match to the retained amount; hold the difference in dispute, no accrual above contract. |
 | 8 | OTA virtual card settles less than booking minus commission | Keep the shortfall open against the booking: Dr OTA receivable stays; a write-off is at level ask for a reason, with approval as an option [decision SWEEP-SEC1-8] |

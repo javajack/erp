@@ -11,8 +11,8 @@ The register has 391 entries from 52 pages. The decisions taken on the core and 
 
 | Kind | Entries | What it means |
 |---|---|---|
-| Statutory check | 169 | The system used to refuse because the law would not accept the document. It now warns and shows the consequence; the user decides. Checks that protect a patient, money held for a client or subscriber, a lender or a donor ask for a reason. |
-| Business rule | 96 | A limit, ceiling, sequence or match. Now a check at level warn that the entity may raise. |
+| Statutory check | 170 | The system used to refuse because the law would not accept the document. It now warns and shows the consequence; the user decides. Checks that protect a patient, money held for a client or subscriber, a lender or a donor ask for a reason. |
+| Business rule | 95 | A limit, ceiling, sequence or match. Now a check at level warn that the entity may raise. |
 | Missing set-up | 47 | Something was not configured. The event now goes on to a named holding place and an exception asks someone to clear it. |
 | Approval | 20 | The product required a second person. The default is now ask for a reason; approval is an option the entity may set. |
 | Close or filing gate | 15 | A step had to be complete before a close or a filing. Now a check at level ask for a reason. |
@@ -34,7 +34,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC4-4 | Market-yard sale with no market fee rate on file was refused | Billed with the latest earlier rate marked provisional, else no fee line marked undetermined; exception; fee may be entered by hand. | Missing set-up |
 | SWEEP-SEC4-5 | Cash receipts, loans, payments and deposits over statutory limits were refused or blocked | Check at level warn showing the bar or disallowance; a user who goes on posts the entry, which shows on the exception list. | Statutory check |
 | SWEEP-SEC4-6 | Departing from the pack tax treatment (rate, exemption, export mark, rent GST, blocked refund) was refused | Pack treatment is the default; departing from it is a check at level warn with the consequence shown. | Statutory check |
-| SWEEP-SEC4-7 | Releasing, selling or loading more than the recorded stock, or an unknown serial, was refused | Check at level warn; the negative balance, or serial marked not yet received, shows as an exception. | Business rule |
+| SWEEP-SEC4-7 | Releasing, selling or loading more than the recorded stock, or an unknown serial, was refused | Check at level warn; the negative balance, or serial marked not yet received, shows as an exception. A serial already sold and not returned is not recorded as sold twice: the line goes through with the serial to be confirmed. | Business rule |
 | SWEEP-SEC4-8 | Pledged quantity could not be released without the lender release | Check at level ask for a reason by default; the release and reason show on the exception list; a lender release is never invented. The entity may raise it to ask for approval or stop. | Statutory check |
 | SWEEP-SEC4-9 | Purchase or bill held from final posting or printing until an invoice reference number existed | It warns and posts at e-invoice status pending with an exception; the number comes only from the portal. | Statutory check |
 | SWEEP-SEC4-10 | Fertiliser invoice held when the PoS sale failed | The invoice stands with an exception and is not treated as subsidised until the PoS confirms. | Statutory check |
@@ -45,35 +45,35 @@ Facts about what the law, a government portal or a bank does were not changed an
 |---|---|---|---|
 | SWEEP-SEC3-1 | Marking a vehicle delivered without temporary or permanent registration recorded. | Delivery is a check at level warn showing the statutory consequence; the user may go on. | Statutory check |
 | SWEEP-SEC3-2 | Saving a second unit in open stock with the same chassis or engine number. | Kept: the second unit is not saved. | Kept |
-| SWEEP-SEC3-3 | Billing a vehicle not in stock, including a unit marked stolen. | Check at level warn; the unit is marked not yet received, as with negative stock. | Business rule |
+| SWEEP-SEC3-3 | Billing a vehicle not in stock, including a unit marked stolen. | Check at level warn; the unit is marked not yet received, as with negative stock. A unit already billed is not billed again unless that sale is reversed; a stolen unit is first taken back into stock. | Business rule |
 | SWEEP-SEC3-4 | Computed tax or credit treatment fixed by the pack, with credit or exemption blocked. | Pack treatment is the default; a person may override with a reason, recorded, as the tax engine already allows. | Statutory check |
 | SWEEP-SEC3-5 | Recording cash at or above a statutory cash limit. | Check at level warn with the consequence; cash that moved is recorded and flagged. | Statutory check |
 | SWEEP-SEC3-6 | Billing the customer on job card lines other than paid or insurer. | Default stays; billing another line type is a check at level warn. | Business rule |
 | SWEEP-SEC3-7 | Posting a manufacturer scheme payout before it is classified. | Unclassified payout posts to unassigned postings with an exception asking for the class. | Missing set-up |
-| SWEEP-SEC3-8 | Taking both tax credit and depreciation on the same tax amount. | Check at level warn showing the statutory consequence. | Statutory check |
+| SWEEP-SEC3-8 | Taking both tax credit and depreciation on the same tax amount. | One tax amount is counted once, in the depreciation base or in credit; claiming the other is a check at level warn and moves it by a new entry. | Statutory check |
 | SWEEP-SEC3-9 | Receiving a vehicle whose chassis differs from the manufacturer invoice. | Warn; default holds in transit, but the user may receive the actual chassis, listed as an exception. | Business rule |
 
 ### [sectors/chit-funds-and-nidhi-companies](/sectors/chit-funds-and-nidhi-companies/)
 
 | Tag | What was refused | Now | Kind |
 |---|---|---|---|
-| SWEEP-SEC5-1 | Draw refused until sanction, registration, security and commencement certificate were recorded. | Check at level warn showing what the law requires; no number is made up. | Statutory check |
+| SWEEP-SEC5-1 | Draw refused until sanction, registration, security and commencement certificate were recorded. | Check at level ask for a reason by default (F10) showing what the law requires; no number is made up. | Statutory check |
 | SWEEP-SEC5-2 | Group terms, aggregate chit amount or bids above the legal or agreed ceilings. | Check at level warn showing the limit. | Statutory check |
 | SWEEP-SEC5-3 | Draw without two subscribers could not close; tie without a recorded lot. | Check at level warn; the failure or missing lot is recorded. | Statutory check |
 | SWEEP-SEC5-4 | Payment to a prized subscriber held until security or deduction. | Check at level ask for a reason by default, showing what the law expects; reason, user and time on the exception list; the entity may raise it to ask for approval or stop. | Statutory check |
-| SWEEP-SEC5-5 | Releasing or transferring chit money for a use not permitted. | Check at level warn showing what the law forbids. | Statutory check |
+| SWEEP-SEC5-5 | Releasing or transferring chit money for a use not permitted. | Check at level ask for a reason by default, showing that it is subscribers' money and what the law forbids; reason, user and time on the exception list; the entity may raise it to ask for approval or stop. | Statutory check |
 | SWEEP-SEC5-6 | Held contribution payable only to the removed subscriber. | Owed to the removed subscriber, and the page says the law has it paid only to that subscriber; paying anyone else is a check at level ask for a reason by default, showing whose money it is; the entity may raise it to ask for approval or stop. | Statutory check |
 | SWEEP-SEC5-7 | Consolidated claim on a defaulter without a written demand. | Check at level warn. | Statutory check |
 | SWEEP-SEC5-8 | Dividend blocked until reserve transfer posted; reserve use needed approval. | Each is a check at level warn. | Statutory check |
 | SWEEP-SEC5-9 | Deletion of chit, identity or transaction records within the retention period. | Kept: deletion within retention stays blocked. | Kept |
 | SWEEP-SEC5-10 | Deposits, loans, admissions or transfers for ineligible or incompletely documented members. | Check at level warn showing the rule; a missing identity proof stays on the exception list. | Statutory check |
 | SWEEP-SEC5-11 | Creating a current account or unregulated deposit product was impossible. | Not offered by default; creating one is a check at level warn. | Statutory check |
-| SWEEP-SEC5-12 | Deposits or loans beyond the NOF multiple, NDH-4 bar, term or rate limits. | Check at level warn showing the bar in law. | Statutory check |
+| SWEEP-SEC5-12 | Deposits or loans beyond the NOF multiple, NDH-4 bar, term or rate limits. | Check at level ask for a reason by default (F10) showing the bar in law. | Statutory check |
 | SWEEP-SEC5-13 | Brokerage or incentive payment for deposits or loans. | Check at level warn. | Statutory check |
 | SWEEP-SEC5-14 | Loans over slab, without security, or beyond tenor, value or rate limits. | Check at level warn; a liquid deposit shortfall is warned before lending. | Statutory check |
 | SWEEP-SEC5-15 | Dividend above ceiling; branches outside the permitted conditions. | Check at level warn. | Statutory check |
 | SWEEP-SEC5-16 | Cash receipts, payments, loans or repayments at or above statutory limits. | Check at level warn showing the consequence; the entry saves; related receipts are still counted together. | Statutory check |
-| SWEEP-SEC5-17 | Breaking unencumbered deposits required a recorded approval. | Approval is still expected; breaking without one warns and is flagged. | Statutory check |
+| SWEEP-SEC5-17 | Breaking unencumbered deposits required a recorded approval. | Approval is still expected; breaking without one is a check at level ask for a reason by default (F10) and is flagged. | Statutory check |
 
 ### [sectors/clinics-hospitals-and-diagnostics](/sectors/clinics-hospitals-and-diagnostics/)
 
@@ -91,14 +91,14 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC2-10 | Closing a settlement with an unexplained amount | Ask for a reason; the amount posts to the unassigned postings account with an exception. | Close or filing gate |
 | SWEEP-SEC2-11 | Creating a referral commission payout | Check at level ask for a reason by default, showing what the conduct regulation forbids; the entity may raise it to ask for approval or stop. | Statutory check |
 | SWEEP-SEC2-12 | Selling, dispatching or restocking expired or recalled stock | Check at level ask for a reason by default, showing what the law forbids; the entity may raise it to ask for approval or stop. Returning such stock to the supplier or writing it off is not checked. | Statutory check |
-| SWEEP-SEC2-13 | Billing above ceiling price, MRP or pro-rata price | Check at level warn showing the excess. | Statutory check |
+| SWEEP-SEC2-13 | Billing above ceiling price, MRP or pro-rata price | Check at level ask for a reason by default (F10) showing the excess. | Statutory check |
 | SWEEP-SEC2-14 | Booking a purchase line without a credit-use tag | Line is taken as common use and an exception asks for the tag. | Missing set-up |
 | SWEEP-SEC2-15 | Entry without a fund or department | Entity default, else blank, with an exception; the entry is never stopped. | Missing set-up |
 | SWEEP-SEC2-16 | Package bill without a room component value | Warns, raises an exception for the value and lets the bill go through. | Missing set-up |
 | SWEEP-SEC2-17 | Write-off only with approval | Ask for a reason by default; approval is an option the entity may set. | Approval |
 | SWEEP-SEC2-27 | Stock, issue or purchase line missing batch, licence or serial details | Accepted, marked "not recorded" and raised as an exception until completed. | Missing set-up |
 | SWEEP-SEC2-51 | Sale, cost or charge line without a file or episode | Accepted and raised as an exception until linked. | Missing set-up |
-| SWEEP-SEC2-61 | Moving a deposit to income other than through a bill | Check at level warn. | Business rule |
+| SWEEP-SEC2-61 | Moving a deposit to income other than through a bill | Check at level ask for a reason by default; the entity may raise it to ask for approval or stop. | Business rule |
 
 ### [sectors/construction-and-real-estate](/sectors/construction-and-real-estate/)
 
@@ -113,11 +113,11 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC3-16 | Billing before the client-material value setting is chosen. | Bill goes through with the material left out, marked provisional, with an exception. | Missing set-up |
 | SWEEP-SEC3-17 | Posting a project line without project and cost code. | Posts with the default cost centre if any; an exception asks for project and code. | Missing set-up |
 | SWEEP-SEC3-18 | Recognising developer revenue before approvals and the three guidance-note tests pass. | Excluded from the run by default; including it is a check at level warn showing the statement effect. | Statutory check |
-| SWEEP-SEC3-19 | Correcting one contract without reversing the whole revenue run. | Whole-run reversal is the default; a single contract may be corrected by a new adjustment with a reason. | Second way offered |
-| SWEEP-SEC3-20 | Booking a unit in a project that needs RERA registration and has none. | Check at level warn showing the statutory consequence. | Statutory check |
+| SWEEP-SEC3-19 | Correcting one contract without reversing the whole revenue run. | Whole-run reversal is the default; a single contract may be corrected by a new linked adjustment with a reason, counted by later runs and reversals. | Second way offered |
+| SWEEP-SEC3-20 | Booking a unit in a project that needs RERA registration and has none. | Check at level ask for a reason by default (F10); the statutory consequence is shown. | Statutory check |
 | SWEEP-SEC3-21 | Using a different land value without an advice reference. | Check at level warn. | Statutory check |
-| SWEEP-SEC3-22 | Taking a buyer advance above the RERA limit without a registered agreement. | Check at level warn showing the statutory consequence. | Statutory check |
-| SWEEP-SEC3-23 | Project account withdrawal without certificates or above the certified percentage. | Check at level warn shown before any payment instruction is sent. | Statutory check |
+| SWEEP-SEC3-22 | Taking a buyer advance above the RERA limit without a registered agreement. | Check at level ask for a reason by default (F10); the statutory consequence is shown. | Statutory check |
+| SWEEP-SEC3-23 | Project account withdrawal without certificates or above the certified percentage. | Check at level ask for a reason, shown before any payment instruction is sent. | Statutory check |
 | SWEEP-SEC3-24 | Paying site cess again after the client deducted it. | Paying above the remaining liability is a check at level warn. | Business rule |
 | SWEEP-SEC3-25 | An agent posting or filing without a person approving. | Kept: how far an agent may act on its own is an access matter. | Kept |
 | SWEEP-SEC3-26 | Reducing tax by credit note after the time limit. | Default is no tax reversal or a financial credit note; a tax credit note is a check at level warn. | Statutory check |
@@ -147,7 +147,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC2-18 | Concession without an approver | Ask for a reason; approval by a named approver is an option. | Approval |
 | SWEEP-SEC2-19 | Raising a locked coaching fee or billing material separately | Not done by default; doing it is a check at level warn. | Statutory check |
 | SWEEP-SEC2-20 | Advance fee beyond the current semester or year | Check at level warn. | Statutory check |
-| SWEEP-SEC2-21 | Reducing caution money by refund slabs | Slabs are not applied; reducing by hand is a check at level warn. | Statutory check |
+| SWEEP-SEC2-21 | Reducing caution money by refund slabs | Slabs are not applied; reducing by hand is a check at level ask for a reason by default; the entity may raise it to ask for approval or stop. | Statutory check |
 | SWEEP-SEC2-22 | Tax adjustment on a credit note after the time limit | No tax adjustment by default; choosing one is a check at level warn. | Statutory check |
 | SWEEP-SEC2-23 | Restricted fund payment outside purpose or balance without approver | Ask for a reason; approval is an option the entity may set. | Approval |
 | SWEEP-SEC2-24 | Receipts, payments or transfers against foreign contribution rules | Check at level ask for a reason by default, showing the legal consequence; receipts are recorded, with an FCRA exception. The entity may raise it to ask for approval or stop. | Statutory check |
@@ -196,13 +196,13 @@ Facts about what the law, a government portal or a bank does were not changed an
 
 | Tag | What was refused | Now | Kind |
 |---|---|---|---|
-| SWEEP-SEC1-41 | Fund use, waiver or rate without a resolution reference | Check at level warn | Business rule |
+| SWEEP-SEC1-41 | Fund use, waiver or rate without a resolution reference | Check at level ask for a reason by default (F10); the consequence is shown. | Business rule |
 | SWEEP-SEC1-42 | Tax position or counting default changed without adviser approval | Dated record with reason; level ask for a reason; approval optional | Approval |
 | SWEEP-SEC1-43 | Arrears interest above the legal cap | Cap is the default; higher rate or other basis is a warning | Statutory check |
 | SWEEP-SEC1-44 | Bill run blocked by one unit with missing data | Other units billed; that bill kept as draft with exception | Missing set-up |
 | SWEEP-SEC1-45 | Sinking or repair contribution below the minimum | Check at level warn | Statutory check |
 | SWEEP-SEC1-46 | Receipt allocation fixed to the stated order | Stated order by default; other allocation after a warning | Second way offered |
-| SWEEP-SEC1-47 | Fund use above the fund balance | Check at level warn; levy or another fund offered | Business rule |
+| SWEEP-SEC1-47 | Fund use above the fund balance | Check at level ask for a reason by default (F10); the consequence is shown; levy or another fund offered. | Business rule |
 | SWEEP-SEC1-48 | Transfer premium above limit, donation, or premium on exempt transfers | Check at level warn; zero premium stays the default | Statutory check |
 | SWEEP-SEC1-49 | Tax report blocked by an untagged income account | Report produced at level ask for a reason; untagged shown separately with exception | Close or filing gate |
 | SWEEP-SEC1-50 | Payment without the authorised signatories | KEPT. An access right the entity sets | Kept |
@@ -217,7 +217,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC5-21 | Upfront commission type and presumptive computation could not be set up or offered. | Not offered by default; choosing either is a check at level warn. | Statutory check |
 | SWEEP-SEC5-22 | Recovery had to link to an original payout. | An untraceable recovery saves unlinked with an exception. | Missing set-up |
 | SWEEP-SEC5-23 | Sub-agent recovery only where the terms allow. | Proposed only where terms allow; entering one otherwise is a check at level warn. | Business rule |
-| SWEEP-SEC5-24 | Tax-reducing credit note after the time limit. | No tax reduction by default; a tax credit note is a check at level warn. | Statutory check |
+| SWEEP-SEC5-24 | Tax-reducing credit note after the time limit. | No tax reduction by default, and the page says the law allows the reduction only within the time limit; a tax credit note is a check at level warn. | Statutory check |
 | SWEEP-SEC5-25 | Tax treatment, rate or document type fixed by the rule pack with no hand change. | Rule pack gives the default; changing it by hand is a check at level warn. | Statutory check |
 | SWEEP-SEC5-26 | POSP treatment had no default and no behaviour while unset. | Document saves marked tax undetermined, with an exception. | Missing set-up |
 | SWEEP-SEC5-27 | Payout released only after the principal paid. | Default stays; releasing earlier is a check at level warn. | Business rule |
@@ -242,7 +242,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC5-41 | Old gold from a business seller held before posting. | Posts with no automatic reverse charge; an exception asks for tax review. | Business rule |
 | SWEEP-SEC5-42 | Margin scheme allowed only for eligible unmelted second-hand pieces. | Offered by default only for those; other use is a check at level warn. | Statutory check |
 | SWEEP-SEC5-43 | Booked rate limited to the booked weight. | Default stays; using it on excess weight is a check at level warn. | Business rule |
-| SWEEP-SEC5-44 | Long scheme tenure, cash payout with return and forfeiture refused. | Check at level warn showing the law. | Statutory check |
+| SWEEP-SEC5-44 | Long scheme tenure, cash payout with return and forfeiture refused. | Check at level ask for a reason by default (F10) showing the law. | Statutory check |
 | SWEEP-SEC5-45 | Bill above the PAN limit refused without PAN or Form 97. | Check at level warn; it posts and stays on the exception list until captured. | Statutory check |
 | SWEEP-SEC5-46 | Walk-in identity capture required. | Check at level warn; stays on the exception list until captured. | Statutory check |
 | SWEEP-SEC5-47 | Karigar receipt that does not add up refused. | Ask for a reason; difference held as unaccounted metal, value on unassigned postings, with an exception. | Business rule |
@@ -333,7 +333,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC4-18 | Deal, shift, trip or period close was stopped, or mandatory, until checks were complete | Close checks at level ask for a reason. | Close or filing gate |
 | SWEEP-SEC4-19 | Deletion of transaction and identity records within the retention period stays blocked | Kept: deletion within retention stays blocked. | Kept |
 | SWEEP-SEC4-20 | Disputed broker shares were frozen until the owner recorded the split rule | Shares marked disputed; paying one first is a check at level warn. | Business rule |
-| SWEEP-SEC4-21 | Prorating a part-month rent limit required the accountant | Not prorated by default; prorating is a check at level warn, marked for the accountant. | Business rule |
+| SWEEP-SEC4-21 | Prorating a part-month rent limit required the accountant | Not prorated by default; prorating is a check at level warn that states the month or part of a month test, marked for the accountant. | Statutory check |
 
 ### [sectors/restaurants-and-food-service](/sectors/restaurants-and-food-service/)
 
@@ -358,7 +358,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC4-22 | Billing above MRP or a reduced price was refused, with no override | Check at level warn showing the breach; the entity may raise it. | Statutory check |
 | SWEEP-SEC4-23 | Store was mandatory on every income, stock and tender line | A missing store takes the entity default, else stays blank, with an exception. | Missing set-up |
 | SWEEP-SEC4-24 | Tax invoice required buyer details above the threshold | Missing detail is a check at level warn; the bill goes through with an exception. | Statutory check |
-| SWEEP-SEC4-25 | Invoice numbers over the maximum length were not allowed | A longer series is a check at level warn; numbers stay unique. | Statutory check |
+| SWEEP-SEC4-25 | Invoice numbers over the maximum length were not allowed | A longer series is a check at level warn that shows the sixteen-character legal limit; numbers stay unique. | Statutory check |
 | SWEEP-SEC4-26 | Bill refused when tenders did not equal the total | Shortfall posts to the customer or walk-in account with exception; excess is change or advance. | Missing set-up |
 | SWEEP-SEC4-27 | Only one open shift per counter | One open shift per counter is the default; opening a second is a check at level warn, with no cash counted twice. | Business rule |
 | SWEEP-SEC4-28 | UPI or card receipt had to carry a provider reference | Missing reference is a check at level warn. | Business rule |
@@ -430,7 +430,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | SWEEP-SEC3-58 | Changing freight term after issue without authorisation or losing the old value. | Kept: the right to amend is a permission and the old value is history. | Kept |
 | SWEEP-SEC3-59 | Recording a forward charge option filed outside its window. | Check at level warn showing the statutory consequence. | Statutory check |
 | SWEEP-SEC3-60 | Settling a carrier claim above the liability cap. | Capped by default with excess disputed; settling above is a check at level warn. | Statutory check |
-| SWEEP-SEC3-61 | Recipient posting reverse charge against a forward charge invoice. | Check at level warn; the user may go on. | Statutory check |
+| SWEEP-SEC3-61 | Recipient posting reverse charge against a forward charge invoice. | Check at level warn; going on replaces the invoice's forward charge tax with reverse charge by a new entry, so the tax is counted once. | Statutory check |
 
 ### [sectors/travel-agents-and-tour-operators](/sectors/travel-agents-and-tour-operators/)
 
@@ -561,7 +561,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 |---|---|---|---|
 | SWEEP-CMP-3 | Unregistered covered invoice not final and not sent to the customer | Posts, stays pending with an exception; sending it is a warning; the number comes only from the portal | Statutory check |
 | SWEEP-CMP-4 | Creating back-dated documents too old to register | Warn; user told before sending that the portal will not register it; document stands in the books | Statutory check |
-| SWEEP-CMP-5 | Credit denied on a tax component claimed in depreciation | Law stated as fact; claiming both is a check at warn with the consequence | Statutory check |
+| SWEEP-CMP-5 | Credit denied on a tax component claimed in depreciation | Law stated as fact; one tax amount is counted once, in the depreciation base or in credit; claiming the second is a check at warn, and going on moves the tax by a new entry | Statutory check |
 | SWEEP-CMP-6 | Reclaiming more credit than was reversed | KEPT. The same credit is never counted twice | Kept |
 | SWEEP-CMP-7 | Close and filing order, readiness and consolidation matrix gates | Check at level ask for a reason; the entity may raise it | Close or filing gate |
 | SWEEP-CMP-8 | Changes to a filed, locked or disabled period | Never refused: posts on the date with the right, else first open period, linked, with a note | Closed date |
@@ -578,7 +578,7 @@ Facts about what the law, a government portal or a bank does were not changed an
 | Tag | What was refused | Now | Kind |
 |---|---|---|---|
 | SWEEP-CMP-11 | Deduction under an unverified state rule blocked until confirmed | No automatic deduction; pay run goes on with an exception; a person confirms or enters the amount | Missing set-up |
-| SWEEP-CMP-12 | Cross-charge or date override needs approval | Default ask for a reason; approval is an option the entity may set | Approval |
+| SWEEP-CMP-12 | Cross-charge or date override needs approval | Default ask for a reason; approval is an option the entity may set; approvals that separate duties are access rights and are not lowered | Approval |
 | SWEEP-CMP-13 | Unverified proofs dropped from the projection | Dropped by default; a user may keep one with a warning | Business rule |
 
 ### [compliance/withholding-tax](/compliance/withholding-tax/)

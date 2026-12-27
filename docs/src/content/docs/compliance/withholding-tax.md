@@ -42,7 +42,7 @@ flowchart TD
 | Overlapping categories | Apply each overlap rule. For covered tours, collection is excluded if the buyer is liable to deduct and has deducted (`02-083`) |
 | Lower or nil deduction certificates | Stored with validity dates, rate and amount limit (`02-109`, `02-112`, `02-289`); the limit is consumed per payment |
 | Invalid or missing tax identity | Check PAN at the deduction event, including earlier credit. Apply higher rates subject to exceptions (`02-020`, `02-113`, `02-114`) |
-| Non-residents | Treaty rate expects residency evidence on file. Without it the domestic rate is the default, and applying the treaty rate is a check at level warn that shows the consequence; gross-up when the contract is net of tax [decision SWEEP-CMP-14] |
+| Non-residents | Treaty rate needs residency evidence on file. Without it the domestic rate is the default, and applying the treaty rate is a check at level warn that shows the consequence; gross-up when the contract is net of tax [decision SWEEP-CMP-14] |
 | Goods purchases and specified sales | Qualifying buyers withhold on excess purchases. General seller collection ended from April 2025. Test specified §394 sales separately (`02-043`, `02-147`, `02-263`) |
 | Partners | Remuneration, interest and similar credits to partners have their own row and threshold |
 | Property and rent | Tests on consideration or stamp value; payer-type variations |

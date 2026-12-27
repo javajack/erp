@@ -104,7 +104,7 @@ Societies under the Maharashtra model bye-laws prepare a receipts and payments s
 
 ### Fund treatment
 
-The pack credits fund contributions straight to the fund account, not to income. Use of a fund asks for a resolution reference, and going on without it is a check at level warn [decision SWEEP-SEC1-41]; the spend is charged to income and expenditure and an equal transfer is taken from the fund. This is a design decision. Whether a given auditor prefers routing contributions through income must be settled per society.
+The pack credits fund contributions straight to the fund account, not to income. Use of a fund asks for a resolution reference, and going on without it is a check at level ask for a reason by default [decision SWEEP-SEC1-41]; the spend is charged to income and expenditure and an equal transfer is taken from the fund. For that check the screen states in plain words that the fund is restricted and that no resolution is recorded for this use. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. This is a design decision. Whether a given auditor prefers routing contributions through income must be settled per society.
 
 ### Worked journals
 
@@ -387,7 +387,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-SOC-R-003 [India] | For Maharashtra societies, service charges must default to equal per flat. | `S-SOC-010` |
 | SEC-SOC-R-004 [India] | Sinking and repair contributions must be checked against the minimum percentages of certified construction cost. A lower rate is a check at level warn. [decision SWEEP-SEC1-45] | `S-SOC-014`, `S-SOC-015` |
 | SEC-SOC-R-005 [India] | Non-occupancy charge must be computed as the parameter percentage of service charges only, and billed only while the unit is marked not owner-occupied. | `S-SOC-017` |
-| SEC-SOC-R-006 | Rates must carry an effective date and ask for the general body resolution reference; saving a rate without it is a check at level warn. Past bills must not change. [decision SWEEP-SEC1-41] | Design decision: auditability |
+| SEC-SOC-R-006 | Rates must carry an effective date and ask for the general body resolution reference; saving a rate without it is a check at level ask for a reason by default. The screen states in plain words that no general body resolution is recorded for the rate. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Past bills must not change. [decision SWEEP-SEC1-41] | Design decision: auditability |
 | SEC-SOC-R-007 | A bill run must show a preview with totals by head before posting, and must be idempotent for a unit and period. | Design decision: prevents double billing |
 | SEC-SOC-R-008 | Head amounts must be rounded to the rupee per unit, with the rounding difference posted to a stated account. | Design decision: member bills are paid in rupees |
 | SEC-SOC-R-009 | Change of ownership mid-period must split or assign the bill by a chosen rule and keep both members' ledgers. | Design decision: dues follow the record |
@@ -400,7 +400,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-SOC-R-011 | Receipts are adjusted by default in the order the society's rule states (design default: interest, then oldest principal). A user may allocate otherwise, after a check at level warn. [decision SWEEP-SEC1-46] | Design decision: order must be explicit and visible |
 | SEC-SOC-R-012 | Every receipt must print and carry a serial that cannot be reused. | `S-SOC-028` |
 | SEC-SOC-R-013 | Advances must be held as a liability and applied to later bills. | Design decision: not income until billed |
-| SEC-SOC-R-014 | Write-off or waiver of dues asks for a general body resolution reference; going on without it is a check at level warn. [decision SWEEP-SEC1-41] | Design decision: members' money |
+| SEC-SOC-R-014 | Write-off or waiver of dues asks for a general body resolution reference; going on without it is a check at level ask for a reason by default. The screen states in plain words that this is members' money and that no general body resolution is recorded for the write-off or waiver. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC1-41] | Design decision: members' money |
 | SEC-SOC-R-015 [India] | Cash receipts at or above parameter it.cash_receipt.limit per person per day, transaction or occasion are a check at level warn that shows what the law requires. [decision SWEEP-SEC1-11] | `02-137` |
 
 ### GST
@@ -421,7 +421,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-SOC-R-024 | Each fund must have its own ledger and show the investments held against it. | `S-SOC-028` |
-| SEC-SOC-R-025 | Using a fund asks for a resolution reference; going on without it is a check at level warn. [decision SWEEP-SEC1-41] Using more than the fund's balance is also a check at level warn. [decision SWEEP-SEC1-47] | Design decision: funds are restricted |
+| SEC-SOC-R-025 | Using a fund asks for a resolution reference; going on without it is a check at level ask for a reason by default. The screen states in plain words that the fund is restricted and that no resolution is recorded for this use. [decision SWEEP-SEC1-41] Using more than the fund's balance is also a check at level ask for a reason by default. The screen states in plain words that the amount is more than the restricted fund holds. [decision SWEEP-SEC1-47] For both checks, the reason, the user and the time are recorded and shown on the exception list, and the entity may raise either to ask for approval or stop. | Design decision: funds are restricted |
 | SEC-SOC-R-026 [India] | Entrance fees, transfer fees and premium must post to the reserve fund. | `S-SOC-019` |
 | SEC-SOC-R-027 [India] | A transfer premium above the parameter for the local-body class, or an added donation head on a transfer, is a check at level warn that shows the limit. [decision SWEEP-SEC1-48] | `S-SOC-022`, `S-SOC-023` |
 | SEC-SOC-R-028 [India] | Premium is zero by default for family, death and mutual-exchange transfers; charging one is a check at level warn. [decision SWEEP-SEC1-48] | `S-SOC-024` |
@@ -468,7 +468,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 10. Flat let out mid-month | Apply non-occupancy from the date rule the general body set; keep the leave and licence reference |
 | 11. Club earns bank interest from a bank that is a member | Taxable (`S-SOC-032`) |
 | 12. Society earns rent from a telecom tower | Tag as non-mutual income for tax review; it counts towards turnover. If the society is unregistered and the tenant registered, the tenant pays GST under reverse charge (`01-073`, `01-269`) |
-| 13. Sinking fund balance lower than the repair bill | Warn on the excess transfer and offer a special levy or another fund by resolution [decision SWEEP-SEC1-47] |
+| 13. Sinking fund balance lower than the repair bill | The excess transfer is a check at level ask for a reason by default; the screen states in plain words that the repair bill is more than the sinking fund holds. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. Offer a special levy or another fund by resolution [decision SWEEP-SEC1-47] |
 | 14. Adviser adopts the Kerala position, then a higher court reverses | Both computations are on record; raise the supplementary tax invoice or payment per advice |
 | 15. Audit finds an unbilled period | Post a dated supplementary bill; do not edit the closed year |
 

@@ -1,0 +1,43 @@
+{"id":"SWEEP-SEC3-1","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-3","verdict":"problem","class":"FIRM POINTS","note":"A unit already sold is also \"not in stock\", so warn allowed the same vehicle to be billed twice; a written-off stolen unit could be expensed twice. Both closed on the page.","fixed":true}
+{"id":"SWEEP-SEC3-4","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-5","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-7","verdict":"problem","class":"MATCHES","note":"SEC-AUT-R-032 said \"must be classified before posting\" and then posted unclassified payouts; reworded as the default.","fixed":true}
+{"id":"SWEEP-SEC3-8","verdict":"problem","class":"FIRM POINTS","note":"Automobile R-039 and manufacturing R-039 let one tax amount count in both credit and depreciation base at warn; now counted once, switched by a new entry.","fixed":true}
+{"id":"SWEEP-SEC3-9","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-11","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-12","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-13","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-15","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-16","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-17","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-19","verdict":"problem","class":"FIRM POINTS","note":"Single-contract adjustment followed by a whole-run reversal could reverse or recognise the same amount twice; adjustment now linked to the run.","fixed":true}
+{"id":"SWEEP-SEC3-20","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-21","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-23","verdict":"problem","class":"CASE RIGHT","note":"Project account is money held for buyers (F10), so the level is ask for a reason, not warn (R-034 and edge case 10).","fixed":true}
+{"id":"SWEEP-SEC3-24","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-27","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-28","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-31","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-32","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-33","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-35","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-36","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-37","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-39","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-40","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-41","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-43","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-44","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-45","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-47","verdict":"problem","class":"LAW UNCHANGED","note":"SEC-TRN-R-026 weakened the Part B rule from \"omission allowed only within 50 km\" to \"expected only\"; the rule is stated again.","fixed":true}
+{"id":"SWEEP-SEC3-48","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-51","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-52","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-53","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-55","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-56","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-57","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-59","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-60","verdict":"ok","note":"Page matches the record; no figure or claim id changed; no firm point affected.","fixed":false}
+{"id":"SWEEP-SEC3-61","verdict":"problem","class":"FIRM POINTS","note":"Going on posted reverse charge on top of forward charge tax on one supply; reverse charge now replaces the charged tax by a new entry.","fixed":true}

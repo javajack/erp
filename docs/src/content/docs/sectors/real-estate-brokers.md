@@ -538,7 +538,7 @@ The levels named here are defaults; the entity may raise them.
 12. **Agent firm below ₹20 lakh last year crosses it mid-year.** PMLA and possibly GST duties start; the system raises tasks and does not rewrite past entries.
 13. **Developer cancels the empanelment with fees unbilled.** Sanctioned notes stay as claims; unsanctioned expected fees are closed with a reason.
 14. **Flat bought by three co-owners from two sellers for ₹60 lakh.** The test applies to the total, then shares are apportioned (`02-028`).
-15. **Rent for part of a month.** The tenant worksheet applies the per month or part test and does not prorate the limit by default; prorating it is a check at level warn, marked for the accountant. [decision SWEEP-SEC4-21]
+15. **Rent for part of a month.** The tenant worksheet applies the per month or part test and does not prorate the limit by default. The law sets the limit for a month or part of a month (`02-027`), so prorating it is a check at level warn that says so, and the case is marked for the accountant. [decision SWEEP-SEC4-21]
 
 ## Not verified and open questions
 

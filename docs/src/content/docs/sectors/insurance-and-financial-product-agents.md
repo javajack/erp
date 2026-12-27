@@ -417,7 +417,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-FIN-R-017 | A recovery links to the original payout and its sub-agent share. One whose payout cannot be found saves unlinked, with an exception until linked. [decision SWEEP-SEC5-22] | `S-FIN-029`; Design decision: traceability |
 | SEC-FIN-R-018 | Recovery of sub-agent share is proposed only where the sub-agent's terms allow. Entering one the terms do not allow is a check at level warn. [decision SWEEP-SEC5-23] | Design decision: contract |
 | SEC-FIN-R-019 | A provision for likely clawback must be optional and reversible. | Design decision: accounting policy |
-| SEC-FIN-R-020 | A forward-charge clawback issues a tax credit note within the tax time limit. After it, the default is no reduction of output tax; a tax-reducing note is a check at level warn that shows the consequence before sending. [decision SWEEP-SEC5-24] | `01-070` |
+| SEC-FIN-R-020 | A forward-charge clawback issues a tax credit note within the tax time limit, and a credit note reduces output tax only within that limit (`01-070`). After it, the default is no reduction of output tax; a tax-reducing note is a check at level warn that shows the consequence before sending. [decision SWEEP-SEC5-24] | `01-070` |
 
 ### GST
 

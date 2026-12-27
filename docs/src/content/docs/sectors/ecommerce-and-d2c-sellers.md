@@ -233,7 +233,7 @@ Treated as compensation for lost stock; the GST character of the claim needs the
 | Chargeback loss | ₹5,900 | |
 | Bank | | ₹5,900 |
 
-The pack proposes no output-tax reversal without a valid credit note. A manual one by a user permitted to post to tax accounts is a check at level warn. [decision SWEEP-SEC1-1]
+The pack proposes no output-tax reversal without a valid credit note. A manual one by a user permitted to post to tax accounts is a check at level warn. The reversals for a sale never exceed the tax booked on it, and a credit note issued later for the same event takes the manual reversal into account, so the tax is reversed once. [decision SWEEP-SEC1-1]
 
 **10. Stock of cost ₹1,00,000 sent to own registration in another state at taxable value ₹1,00,000**
 
@@ -452,7 +452,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-ECM-R-026 | A return must link to the original order line and record whether goods arrived, their condition and the refund | `S-ECM-013` |
-| SEC-ECM-R-027 [India] | A credit note after the tax cutoff is proposed with no tax adjustment. A user who adds one is warned that the law does not allow it in the return; the document still stands in the books. [decision SWEEP-SEC1-7] | `01-070` |
+| SEC-ECM-R-027 [India] | A credit note after the tax cutoff is proposed with no tax adjustment. A person may add one with a reason, as for any [tax override](/core/tax-engine/), and is warned that the law does not allow it in the return; the document still stands in the books. [decision SWEEP-SEC1-7] | `01-070` |
 | SEC-ECM-R-028 | Stock must be re-entered only on physical receipt, never on the return request | Design decision: stock accuracy |
 | SEC-ECM-R-029 [India] | Writing off damaged or lost goods must propose the input credit reversal | `01-217` |
 | SEC-ECM-R-030 | Claims for lost or damaged stock must be tracked from filing to settlement | Design decision: recovery |
@@ -475,7 +475,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | SEC-ECM-R-037 | Deductions on a platform payment must become draft debit or credit notes. Posting one is at level ask for a reason; approval is an option the entity may set. [decision SWEEP-SEC1-8] | Design decision: no silent write-off |
 | SEC-ECM-R-038 | Agents may parse reports and propose matches and claims, but must not submit returns or write off beyond their autonomy level | Design decision: control |
 | SEC-ECM-R-039 | Every report figure must drill to the order line and source file | Design decision: audit |
-| SEC-ECM-R-040 | A social-channel UPI receipt with no matching order is kept as an unallocated advance with an exception. A user may record it as a sale without an order, after a check at level warn. [decision SWEEP-SEC1-9] | Design decision: avoids unexplained receipts |
+| SEC-ECM-R-040 | A social-channel UPI receipt with no matching order is kept as an unallocated advance with an exception. A user may record it as a sale without an order, after a check at level warn. That sale takes up the advance, and an order recorded later is linked to it, so no second sale is booked. [decision SWEEP-SEC1-9] | Design decision: avoids unexplained receipts |
 
 ### Documents, cash and filing
 
@@ -492,7 +492,7 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | # | Situation | Treatment |
 |---|---|---|
-| 1 | Return arrives after the 30 November cutoff | Propose a commercial credit note; a user who chooses a tax credit note is warned that the adjustment cannot be declared (`01-070`) [decision SWEEP-SEC1-7] |
+| 1 | Return arrives after the 30 November cutoff | Propose a commercial credit note; a person who chooses a tax credit note gives a reason and is warned that the adjustment cannot be declared (`01-070`) [decision SWEEP-SEC1-7] |
 | 2 | Return in a later month exceeds that month's sales through the operator | TCS net value is not negative; the excess is ignored for TCS (`S-ECM-003`) |
 | 3 | Settlement covers orders not yet imported | Take in the file; lines for missing orders stay unmatched on the settlement clearing account with an exception, and match when the orders are imported [decision SWEEP-SEC1-12] |
 | 4 | RTO before delivery | Credit note for the invoice; stock back on receipt; reverse shipping expensed |
@@ -506,7 +506,7 @@ A check on this page is at level warn unless another level is stated; the entity
 | 12 | Promotion shared between operator and seller | Book only the seller-funded part; the operator-funded part is the operator's |
 | 13 | Payout arrives in the next financial year | Sale stays in the year of supply; receivable carries over |
 | 14 | Price changed between order and dispatch for a rate change | Apply the change-of-rate rule (`01-045`) |
-| 15 | Same order settled twice in two files | A line already posted from the first file is counted once and listed. A second line for the order that differs in settlement reference or amount is a check at level warn [decision SWEEP-SEC1-13] |
+| 15 | Same order settled twice in two files | A line already posted from the first file (same settlement reference, order item and line type) is counted once and listed. If it arrives again with a different amount it is a correction: the first is reversed and reposted, not added to. A second line under a different settlement reference is a check at level warn [decision SWEEP-SEC1-13] |
 
 ## Not verified and open questions
 

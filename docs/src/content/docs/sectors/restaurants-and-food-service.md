@@ -549,7 +549,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-RST-R-053 | It must track turnover against composition, FSSAI, e-invoice and audit thresholds and warn before each is crossed. [India] | `01-012`, `S-RST-048`, `01-084`, `02-130` |
-| SEC-RST-R-054 | A cash receipt that takes one person, day or event to `it.cash.receipt.limit` or above, counting earlier receipts, is a check at level warn. [India] [decision SWEEP-SEC2-1] | `02-137` |
+| SEC-RST-R-054 | A cash receipt that takes one person, day or event to `it.cash.receipt.limit` or above, counting earlier receipts, is a check at level warn that shows the consequence in law. [India] [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-RST-R-055 | It must flag a cash payment to one payee in one day above the expense limit. [India] | `02-139` |
 | SEC-RST-R-056 | It must show calories, veg or non-veg mark and allergens on menu output where the business is covered. [India] | `S-RST-053` |
 | SEC-RST-R-057 | It must print or label a best-before date for loose sweets on tray labels. [India] | `S-RST-052` |

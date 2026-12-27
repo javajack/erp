@@ -1,0 +1,31 @@
+{"id":"SWEEP-SEC4-1","verdict":"ok","note":"All tagged places read as ask for a reason with approval optional.","fixed":false}
+{"id":"SWEEP-SEC4-3","verdict":"ok","note":"Invoice posts; registration requirement still stated; level warn.","fixed":false}
+{"id":"SWEEP-SEC4-4","verdict":"ok","note":"Provisional or undetermined fee with exception; no rate invented.","fixed":false}
+{"id":"SWEEP-SEC4-5","verdict":"ok","note":"Cash bars still stated on every tagged page; warn and post; split receipts still counted together.","fixed":false}
+{"id":"SWEEP-SEC4-7","verdict":"problem","class":"FIRM POINTS","note":"Retail R-043 let a serial already sold and not returned be sold again at warn; that unit now counts once and the line goes through with the serial to be confirmed.","fixed":true}
+{"id":"SWEEP-SEC4-8","verdict":"ok","note":"Ask for a reason (lender); no lender release is recorded.","fixed":false}
+{"id":"SWEEP-SEC4-9","verdict":"ok","note":"Posts at e-invoice pending; number only from the portal.","fixed":false}
+{"id":"SWEEP-SEC4-11","verdict":"ok","note":"Client money checks at ask for a reason; negative principal balance on exception list.","fixed":false}
+{"id":"SWEEP-SEC4-12","verdict":"ok","note":"RERA duty still in the duty column; warn.","fixed":false}
+{"id":"SWEEP-SEC4-13","verdict":"ok","note":"Draft with exception or manual split with reason.","fixed":false}
+{"id":"SWEEP-SEC4-15","verdict":"ok","note":"Default is no tax reduction; tax-reducing note is warn.","fixed":false}
+{"id":"SWEEP-SEC4-16","verdict":"ok","note":"Payroll default; sub-brokerage is warn.","fixed":false}
+{"id":"SWEEP-SEC4-17","verdict":"ok","note":"Tax left blank, not invented; exception.","fixed":false}
+{"id":"SWEEP-SEC4-20","verdict":"ok","note":"Shares marked disputed; paying first is warn.","fixed":false}
+{"id":"SWEEP-SEC4-21","verdict":"problem","class":"CASE RIGHT","note":"Month or part of a month is a statutory test, not a business rule; case h changed to c and the consequence added to brokers scenario 15.","fixed":true}
+{"id":"SWEEP-SEC4-23","verdict":"ok","note":"Default store or blank with exception.","fixed":false}
+{"id":"SWEEP-SEC4-24","verdict":"ok","note":"Missing buyer detail is warn with exception; rule 46 detail still stated on the page.","fixed":false}
+{"id":"SWEEP-SEC4-25","verdict":"problem","class":"LAW UNCHANGED","note":"Retail R-007 dropped the legal limit at the rule and said only that the portal may not accept it (unsupported); now states the sixteen-character law (S-RET-014).","fixed":true}
+{"id":"SWEEP-SEC4-28","verdict":"ok","note":"Missing provider reference is warn; no reference invented.","fixed":false}
+{"id":"SWEEP-SEC4-29","verdict":"problem","class":"LAW UNCHANGED","note":"Retail R-028 and wholesale R-023 showed the legal bar only as a default with no consequence; the check now states it (S-RET-023, S-WHL-003).","fixed":true}
+{"id":"SWEEP-SEC4-31","verdict":"problem","class":"MATCHES","note":"Salons R-019 did not say the same redemption is never counted twice, which the record promises for that page; added.","fixed":true}
+{"id":"SWEEP-SEC4-32","verdict":"ok","note":"Warn; no tax; no double count.","fixed":false}
+{"id":"SWEEP-SEC4-33","verdict":"ok","note":"Warn; claim close only.","fixed":false}
+{"id":"SWEEP-SEC4-35","verdict":"ok","note":"Warn; default stays stock gain with no input credit.","fixed":false}
+{"id":"SWEEP-SEC4-36","verdict":"ok","note":"Warn; closed system law still stated.","fixed":false}
+{"id":"SWEEP-SEC4-37","verdict":"ok","note":"Money held unreleased in deferred revenue with exception.","fixed":false}
+{"id":"SWEEP-SEC4-39","verdict":"ok","note":"Warn and offer to cancel bookings.","fixed":false}
+{"id":"SWEEP-SEC4-41","verdict":"problem","class":"LAW UNCHANGED","note":"Salons R-042 turned must into should without showing the issuer notice rule in the check; 24-hour notice added (S-MEM-026).","fixed":true}
+{"id":"SWEEP-SEC4-43","verdict":"ok","note":"Level warn.","fixed":false}
+{"id":"SWEEP-SEC4-44","verdict":"ok","note":"Warned before sending; portal fact and document in books kept.","fixed":false}
+{"id":"SWEEP-SEC4-45","verdict":"ok","note":"Over limit warn; unreconciled trip is ask for a reason.","fixed":false}

@@ -405,7 +405,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 | --- | --- | --- |
-| SEC-HLT-R-015 | Deposits must post to a liability per patient episode and reach income through a bill. Moving a deposit to income any other way is a check at level warn. [decision SWEEP-SEC2-61] | Design decision: unearned money is not revenue |
+| SEC-HLT-R-015 | Deposits must post to a liability per patient episode and reach income through a bill. Moving a deposit to income any other way is a check at level ask for a reason by default. The screen states in plain words that the deposit is the patient’s money until it is billed. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-61] | Design decision: unearned money is not revenue |
 | SEC-HLT-R-016 | The system must list unsettled deposits by age, and a discharged episode with a balance must appear on the list the same day. | Design decision: refunds are otherwise forgotten |
 | SEC-HLT-R-017 | [India] The system must check at level warn a cash receipt that takes receipts from one person in a day, on a single transaction, or for one admission or event to the cash limit parameter (currently ₹2,00,000 or more), counting all counters and branches of the entity. The warning shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-HLT-R-018 | [India] A cash deposit or refund at or above the cash loan and deposit limit parameter (currently ₹20,000) is a check at level warn. It posts as a patient deposit or its refund, and an exception asks the accountant to classify it. [decision SWEEP-SEC2-6] | `02-138` and Design decision: whether a patient deposit is a specified sum or advance needs a CA view |
@@ -446,7 +446,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-HLT-R-038 | [India] A hospital holding essential narcotic drugs must keep patient-wise and daily accounts and prompt the annual return by the due-date parameter (currently 31 March). | `S-HLT-033` |
 | SEC-HLT-R-039 | Implants and high-value consumables must record serial or lot against the patient. An issue without it is accepted, marked "not recorded" and raised as an exception until completed. [decision SWEEP-SEC2-27] | Design decision: recall tracing and claim proof |
 | SEC-HLT-R-054 | [India] A coronary stent must bill as its own line showing its cost, brand, manufacturer or importer and batch, even inside a package bill. | `S-HLT-042` |
-| SEC-HLT-R-055 | [India] Price-controlled implants and drugs used or sold by the hospital must be checked against the dated ceiling or margin-capped price in the rule pack. Billing above it is a check at level warn that shows the excess. [decision SWEEP-SEC2-13] | `S-HLT-043` `S-HLT-044` |
+| SEC-HLT-R-055 | [India] Price-controlled implants and drugs used or sold by the hospital must be checked against the dated ceiling or margin-capped price in the rule pack. Billing above it is a check at level ask for a reason by default. The screen shows the excess and states in plain words that the price is above the dated ceiling or margin-capped price. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC2-13] | `S-HLT-043` `S-HLT-044` |
 
 ### GST credit and returns
 
@@ -473,7 +473,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 | --- | --- | --- |
 | SEC-HLT-R-050 | Every document and ledger line must carry branch and department, with tariffs and licences held per branch. A missing department takes the entity’s default, else is left blank, with an exception. [decision SWEEP-SEC2-15] | Design decision: see /multi-entity/patterns/ |
-| SEC-HLT-R-051 | [India] A trust or society hospital must tag each receipt as fee, restricted grant, corpus or general donation, and each spend with the fund it uses. A missing tag takes the entity’s default, else is left blank, with an exception; it never stops the entry. [decision SWEEP-SEC2-15] | `S-HLT-026` and Design decision: application of income must be provable |
+| SEC-HLT-R-051 | A trust or society hospital must tag each receipt as fee, restricted grant, corpus or general donation, and each spend with the fund it uses. A missing tag takes the entity’s default, else is left blank, with an exception; it never stops the entry. [decision SWEEP-SEC2-15] | `S-HLT-026` and Design decision: application of income must be provable |
 | SEC-HLT-R-052 | [India] Donations without donor identity must be totalled and tested against the anonymous donation limit parameter. | `S-HLT-027` |
 | SEC-HLT-R-053 | Free and concessional treatment must be recorded at tariff with the concession shown, not left unbilled. | Design decision: trustees and regulators ask for the value of charity |
 

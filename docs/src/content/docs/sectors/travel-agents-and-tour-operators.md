@@ -449,7 +449,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-016 [India] | A foreign-supplier bill must be classified by place of supply; hotel abroad must not raise reverse charge; platform and software fees must. | `S-TRV-017`, `S-TRV-019`, `S-TRV-022` |
 | SEC-TRV-R-017 [India] | From parameter einvoice.rcm.effective_from, a covered taxpayer's self-invoice for import of services must be sent for e-invoice registration. | `01-309` |
 | SEC-TRV-R-018 [India] | Intermediary services must take the place-of-supply rule in force on their time of supply, from dated parameter gst.intermediary.pos_rule. | `01-287`, `S-TRV-042` |
-| SEC-TRV-R-019 [India] | Money changing without a recorded licence is a check at level warn that shows what the law requires. The valuation option is kept for the year by default; changing it within the year is also a check at level warn. [decision SWEEP-SEC2-60] | `S-TRV-004`, `S-TRV-032` |
+| SEC-TRV-R-019 [India] | Money changing without a recorded licence is a check at level warn that shows what the law requires. The valuation option is kept for the year by default; changing it within the year is also a check at level warn that says the option is taken for the whole financial year. [decision SWEEP-SEC2-60] | `S-TRV-004`, `S-TRV-032` |
 | SEC-TRV-R-020 [India] | An advance must raise a receipt voucher and tax; the invoice must adjust it without double tax. | `S-TRV-024`, `11-077` |
 
 ### TCS, TDS and remittance
@@ -463,7 +463,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-TRV-R-025 [India] | A cancellation must show TCS already collected and whether it is returned or left for the buyer to claim; the rule is a reviewed setting. | Design decision: treatment not verified |
 | SEC-TRV-R-026 [India] | The pack must give the data for Form 143 and certificates, reconciled to the TCS payable account. | `02-093`, `02-103` |
 | SEC-TRV-R-027 [India] | Airline TDS must be booked per commission line and matched to the tax credit statement. | `02-025` |
-| SEC-TRV-R-028 [India] | A cash receipt at or above parameter it.cash_receipt.limit per person per day, transaction or occasion is a check at level warn. [decision SWEEP-SEC2-1] | `02-137` |
+| SEC-TRV-R-028 [India] | A cash receipt at or above parameter it.cash_receipt.limit per person per day, transaction or occasion is a check at level warn that shows the consequence in law. [decision SWEEP-SEC2-1] | `02-137` |
 | SEC-TRV-R-029 [India] | Forex remittances must record purpose, traveller PAN and LRS use declared by the traveller. | `S-TRV-030`, `S-TRV-031` |
 
 ### BSP, suppliers and refunds

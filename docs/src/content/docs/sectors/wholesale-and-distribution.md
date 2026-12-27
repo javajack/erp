@@ -482,7 +482,7 @@ Module detail is in [selling, buying and pricing](/domain-specs/trade-cycles/), 
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-WHL-R-022 | Every credit note must be classed as tax or financial at creation; a financial note must carry no tax lines. [India] | `S-WHL-001`, `01-341` |
-| SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction stays provisional by default until acceptance or evidence of reversal, and taking it earlier is a check at level warn [decision SWEEP-SEC4-29]; rejection must restore the liability and flag the bill. [India] | `S-WHL-003`, `01-158` |
+| SEC-WHL-R-023 | For a tax credit note to a registered buyer, output tax reduction stays provisional by default until acceptance or evidence of reversal, and taking it earlier is a check at level warn that says the law does not allow the reduction until the buyer has reversed the credit it availed (`S-WHL-003`) [decision SWEEP-SEC4-29]; rejection must restore the liability and flag the bill. [India] | `S-WHL-003`, `01-158` |
 | SEC-WHL-R-024 | A tax credit note past `gst.cn_cutoff` is offered as a financial note by default; going on with a tax note is a check at level warn, with the consequence shown before anything is sent. [India] [decision SWEEP-SEC4-15] | `01-070` |
 | SEC-WHL-R-025 | The discount rule must be chosen by the credit note date; notes for earlier supplies must be flagged for review. [India] | `S-WHL-002` |
 | SEC-WHL-R-026 | Incoming tax credit notes must be matched to IMS records and the reversal quantum recorded as full, partial or nil with a remark. [India] | `01-261` |

@@ -324,7 +324,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-001 | Each vehicle must be a serialised stock unit keyed by chassis and engine number, with model, variant, colour, fuel, engine capacity, length, month of manufacture, status and location. | `S-AUT-001`, `S-AUT-002`; Design decision: capacity and length drive the rate. |
-| SEC-AUT-R-002 | The system must not save a second unit in open stock with the same chassis or engine number, because two units cannot share one identity. [decision SWEEP-SEC3-2] Billing a unit not in stock is a check at level warn; as with [negative stock](/modules/inventory/#decisions-taken), the unit is marked "not yet received" until its receipt arrives. [decision SWEEP-SEC3-3] | Design decision: stock control of high-value units. |
+| SEC-AUT-R-002 | The system must not save a second unit in open stock with the same chassis or engine number, because two units cannot share one identity. [decision SWEEP-SEC3-2] Billing a unit not in stock is a check at level warn; as with [negative stock](/modules/inventory/#decisions-taken), the unit is marked "not yet received" until its receipt arrives. A unit already billed is not billed again unless the earlier sale has been reversed, so that one vehicle sale is counted once. [decision SWEEP-SEC3-3] | Design decision: stock control of high-value units. |
 | SEC-AUT-R-003 | A vehicle master must carry HSN, engine capacity, length, seating capacity and electric flag, and derive the rate from rule-pack parameters. | `S-AUT-001`, `S-AUT-002`, `S-AUT-003`, `S-AUT-004` |
 | SEC-AUT-R-004 | A customer master must hold identity, GSTIN, address for place of supply, hypothecation party and any exchange vehicle. | `S-AUT-023`; Design decision. |
 | SEC-AUT-R-005 | Spare parts must carry part number, supersession, HSN, warranty flag and bin. | Design decision: parts are searched by number. |
@@ -379,7 +379,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-AUT-R-032 | Each manufacturer scheme payout must be classified as price discount, financial credit note, tax credit note or service fee before posting. An unclassified payout does not wait: it posts to the unassigned postings account and an exception asks for the class. [decision SWEEP-SEC3-7] | `S-AUT-019`, `S-AUT-020`, `S-AUT-021` |
+| SEC-AUT-R-032 | Each manufacturer scheme payout is classified as price discount, financial credit note, tax credit note or service fee, by default before posting. An unclassified payout does not wait: it posts to the unassigned postings account and an exception asks for the class. [decision SWEEP-SEC3-7] | `S-AUT-019`, `S-AUT-020`, `S-AUT-021` |
 | SEC-AUT-R-033 | [India] A financial credit note must reduce cost without reversing input credit; a section 34 credit note must reverse credit. | `S-AUT-019`, `S-AUT-021` |
 | SEC-AUT-R-034 | [India] A payment for explicitly agreed promotional service must be invoiced with tax. | `S-AUT-020` |
 | SEC-AUT-R-035 | [India] Benefits in kind received from a manufacturer must be recorded at value, with the 10% deduction shown when the manufacturer is a specified person and the value is over ₹20,000. | `S-AUT-008` |
@@ -391,7 +391,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | Id | Requirement | Basis |
 |---|---|---|
 | SEC-AUT-R-038 | [India] Demo vehicles must be capitalised as a separate class, with credit taken as allowed; on later sale the system must compute both the tax on the price and the capital-goods reversal amount and post the required one. | `S-AUT-014`, `S-AUT-015`, `S-AUT-038` |
-| SEC-AUT-R-039 | Claiming depreciation on tax paid where credit is taken on the same amount must be a check at level warn that shows the statutory consequence. [decision SWEEP-SEC3-8] | `S-AUT-014` |
+| SEC-AUT-R-039 | One tax amount is counted once: it sits in the depreciation base or in credit, never both. Claiming credit on tax already in the depreciation base, or depreciation on tax already taken as credit, is a check at level warn that shows the statutory consequence; if the user goes on, a new entry moves that tax from the one to the other. [decision SWEEP-SEC3-8] | `S-AUT-014` |
 | SEC-AUT-R-040 | Each branch, sub-dealer and workshop must have own stock location and series; transfer to a different GSTIN must raise a tax invoice. | Design decision: follows the multi-entity patterns. |
 | SEC-AUT-R-041 | The pack must give stock ageing by chassis with funding cost, pending registrations, warranty claims open, job card revenue and vehicle gross margin reports. | Design decision. |
 | SEC-AUT-R-042 | Imports from manufacturer and dealer systems must be idempotent by chassis and job card number. | Design decision: avoid double posting. |
@@ -408,7 +408,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 8. **Free service within contract.** No customer invoice; cost goes to warranty or free-service cost.
 9. **Demo car sold after use.** Dr Customer 7,08,000, Cr Demo vehicles at book value 6,00,000, Cr Output CGST 54,000, Cr Output SGST 54,000, here the sale price equals book value of ₹6,00,000, plus 18%. Before posting, compare this tax with the section 18(6) amount and pay the higher `S-AUT-038`.
 10. **OEM later issues a tax credit note.** Reverse the matching input credit, unlike a financial note `S-AUT-019`, `S-AUT-021`.
-11. **Funded vehicle stolen from yard.** Mark the unit stolen, so that a later bill for it is a check at level warn [decision SWEEP-SEC3-3]; Dr Loss or insurance claim 8,00,000, Cr New vehicle stock 8,00,000; review credit reversal under core rules.
+11. **Funded vehicle stolen from yard.** Mark the unit stolen, so that a later bill for it is a check at level warn; if the user goes on, a new entry first takes the unit back into stock and reverses the write-off, so its cost is charged once [decision SWEEP-SEC3-3]; Dr Loss or insurance claim 8,00,000, Cr New vehicle stock 8,00,000; review credit reversal under core rules.
 12. **Chassis mismatch between OEM invoice and truck.** Warn. By default hold it in transit; the user may receive the unit under the chassis actually on the truck, and the difference goes to the exception list. [decision SWEEP-SEC3-9]
 13. **Sub-dealer sells and collects on the dealer's behalf.** Post to agent settlement, not the sub-dealer's sales.
 

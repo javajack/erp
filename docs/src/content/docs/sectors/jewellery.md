@@ -352,7 +352,7 @@ The cash receipt limit under income tax is far lower than the reporting threshol
 
 - A company's advance for goods is not a deposit if appropriated within 365 days `S-JWL-049`.
 - The ban on unregulated deposit schemes excludes advances for goods that are repayable if the goods are not supplied `S-JWL-050`.
-- The pack must therefore set the scheme tenure limit and redemption in goods as the defaults, and warn on a longer tenure or a cash redemption with return. [decision SWEEP-SEC5-44] Firms and proprietors need legal review of their scheme terms.
+- The pack must therefore set the scheme tenure limit and redemption in goods as the defaults, and make a longer tenure or a cash redemption with return a check at level ask for a reason by default. The screen states in plain words the consequence in law. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] Firms and proprietors need legal review of their scheme terms.
 
 ### Gold metal loans
 
@@ -454,8 +454,8 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | SEC-JWL-R-021 | The order register must show rate-fixed weight and money separately from rate-open money. | Design decision: price exposure differs |
 | SEC-JWL-R-022 | A booked rate applies by default only to the booked weight, and excess weight is priced at the rate on delivery. Using the booked rate on the excess is a check at level warn. [decision SWEEP-SEC5-43] | Design decision: common dispute point, made explicit |
 | SEC-JWL-R-023 | A scheme must define instalment, number of instalments, maturity, bonus and whether it accumulates money or grams, and the version a member joined must be frozen. | `S-JWL-053`; Design decision: terms must not move |
-| SEC-JWL-R-024 | For a company, a scheme whose tenure would exceed the statutory appropriation period from any instalment date is a check at level warn that shows the consequence in law. [decision SWEEP-SEC5-44] | `S-JWL-049` [India] |
-| SEC-JWL-R-025 | Scheme balances are by default redeemed against goods. A cash payout with any return above the money paid is a check at level warn that shows the law. A refund of principal asks for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-44] [decision SWEEP-SEC5-35] | `S-JWL-050` [India]; Design decision: conservative pending legal review |
+| SEC-JWL-R-024 | For a company, a scheme whose tenure would exceed the statutory appropriation period from any instalment date is a check at level ask for a reason by default. The screen states in plain words the consequence in law. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] | `S-JWL-049` [India] |
+| SEC-JWL-R-025 | Scheme balances are by default redeemed against goods. A cash payout with any return above the money paid is a check at level ask for a reason by default. The screen states in plain words what the law says about such a payout. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. A refund of principal asks for a reason; approval is an option the entity may set. [decision SWEEP-SEC5-44] [decision SWEEP-SEC5-35] | `S-JWL-050` [India]; Design decision: conservative pending legal review |
 | SEC-JWL-R-026 | A scheme instalment in cash must count towards the cash receipt limit for that person and transaction. | `S-JWL-025` [India]; Design decision: aggregate across the scheme |
 
 ### Identity, cash and reporting
@@ -516,7 +516,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 11 | Tag missing at stock count | Hold as suspected theft; on write-off, which asks for a reason (approval is an option), Dr Loss, Cr Finished jewellery at cost, with input credit reversal review [decision SWEEP-SEC5-32] |
 | 12 | Old gold tests lower at the refiner than at the counter | Post the shortfall to purity variance; do not restate the seller's voucher |
 | 13 | Jeweller receives a customer's own gold to make bangles | Memorandum register only; bill making as job work at the job work rate `S-JWL-005` |
-| 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; forfeiting without terms and review warns `S-JWL-049` [decision SWEEP-SEC5-44] |
+| 14 | Company scheme member stops paying at month seven | Balance stays a liability; apply by the redemption date or refund; forfeiting without terms and review is a check at level ask for a reason by default `S-JWL-049`; the screen states in plain words that no terms and review are recorded for the forfeiture. The reason, the user and the time are recorded and shown on the exception list. The entity may raise the check to ask for approval or stop. [decision SWEEP-SEC5-44] |
 | 15 | Silver article sold without HUID | Allowed, silver hallmarking is voluntary `S-JWL-048` |
 | 16 | District is added to mandatory hallmarking with old stock on the shelf | On the effective date list every unmarked tag in that branch; selling one before it is marked or exempt warns [decision SWEEP-SEC5-39] |
 | 17 | Kerala branch sends ₹12,00,000 of jewellery for hallmarking | Part A e-way bill plus delivery challan `S-JWL-018`, `S-JWL-019` |

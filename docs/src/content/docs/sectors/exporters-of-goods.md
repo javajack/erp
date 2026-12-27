@@ -448,7 +448,7 @@ A check on this page is at level warn unless another level is stated; the entity
 
 | Id | Requirement | Basis |
 |---|---|---|
-| SEC-EXP-R-033 | Incentive accrual must take rate, cap and validity from parameters dated by shipping bill. With no valid parameter nothing accrues by itself and an exception is raised; a user may enter an accrual by hand with a reason. [decision SWEEP-SEC1-14] | `S-EXP-024`; Design decision: never guess a rate. |
+| SEC-EXP-R-033 | Incentive accrual must take rate, cap and validity from parameters dated by shipping bill. With no valid parameter nothing accrues by itself and an exception is raised; a user may enter an accrual by hand with a reason. A hand entry names its shipping bill, and an accrual worked later for that bill takes it into account, so the incentive on a bill is accrued once. [decision SWEEP-SEC1-14] | `S-EXP-024`; Design decision: never guess a rate. |
 | SEC-EXP-R-034 | Accrual must be recognised only when collection is reasonably certain, and reversed with a reason if the claim fails. | `S-EXP-042` |
 | SEC-EXP-R-035 | A RoDTEP scrip must have its own ledger of generation, use and balance; use must tie to a bill of entry. | `S-EXP-025` |
 | SEC-EXP-R-036 | Drawback on unrealised proceeds must raise a repayment review. [India] | `S-EXP-026` |

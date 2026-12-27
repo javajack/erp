@@ -1,0 +1,29 @@
+{"id":"SWEEP-CMP-1","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-3","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-4","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-5","verdict":"problem","class":"FIRM POINTS","note":"Allowed the same tax amount to be taken both as credit and in the depreciation base at warn; now counted once, matching the sector and purchase-scenario pages","fixed":true}
+{"id":"SWEEP-CMP-7","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-8","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-9","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-11","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-12","verdict":"problem","class":"FIRM POINTS","note":"Rule-packs row gave every approval a default of ask for a reason, which would lower separation-of-duties approvals (access rights)","fixed":true}
+{"id":"SWEEP-CMP-13","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-15","verdict":"ok","note":"Unresolved line posts without withholding and with an exception; matching rules stop a second deduction","fixed":false}
+{"id":"SWEEP-CMP-16","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-17","verdict":"ok","note":"Judgement call: the old cash-limit row required a reason to override; warn matches the sector pages, so left","fixed":false}
+{"id":"SWEEP-CMP-19","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-20","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-25","verdict":"ok","note":"Old soft warning is now worded as inform; levels valid","fixed":false}
+{"id":"SWEEP-CMP-28","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-29","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-31","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-32","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-35","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-39","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-40","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-CMP-41","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-PLT-1","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-PLT-3","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-PLT-4","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-PLT-6","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}
+{"id":"SWEEP-PLT-7","verdict":"ok","note":"Page matches the record; no law, figure or firm point affected","fixed":false}

@@ -62,7 +62,7 @@ The specification was written before this principle. On 27 December 2026 it was 
 
 1. Every point that had been left as an open decision was decided, and the 31 core and module pages those decisions touch were rewritten and then read in full by independent reviewers.
 2. The 53 most significant refusals the reviewers found on those pages were decided. Three were kept whole and one in part, each with its reason; the rest were revised.
-3. The other pages that contained refusals (25 sector packs, workflows and scenarios, reports, compliance, adaptability, platform, AI and product pages) were read in full and revised, and the result is the register. Independent audits then checked a sample of each part, and every record for the workflow pages.
+3. The other pages that contained refusals (25 sector packs, workflows and scenarios, reports, compliance, adaptability, platform, AI and product pages) were read in full and revised, and the result is the register. Independent audits then checked every entry in the register against the page and against the version before the change. They corrected 52 of the 388 entries they read; the most serious kind was a change that would have let the same event be counted twice.
 
 What is not revised:
 

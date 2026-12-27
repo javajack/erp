@@ -564,7 +564,7 @@ Checks on this page follow the [flexibility principle](/product/flexibility-prin
 | 8 | Customer rejects a lot for shade variation | Credit note or reprint; link to the job and record cost bearer |
 | 9 | Election posters ordered without the publisher's declaration | Warn on release to production that the declaration is required (`S-PRT-050`); the job stays on the exception list until it is on file [decision SWEEP-SEC5-55] |
 | 10 | Publisher returns unsold books to a school-book distributor account | Return against original bill of supply; reverse royalty accrued |
-| 11 | Author registers mid-year and asks to charge GST | Forward charge applies by default only as the declaration conditions allow (`S-PRT-030`); applying it outside them warns [decision SWEEP-SEC5-25] |
+| 11 | Author registers mid-year and asks to charge GST | Forward charge applies by default only as the declaration conditions allow (`S-PRT-030`); applying it outside them warns. Forward charge then replaces the publisher's reverse charge on that royalty, so one supply is never taxed both ways [decision SWEEP-SEC5-25] |
 | 12 | Laminate converter buys from a film supplier with no portal registration | Warn if the firm is obligated (`S-PRT-060`) [decision SWEEP-SEC5-56] |
 | 13 | Aluminium plate scrap changes hands | A registered seller charges GST and collects tax at source. A registered buyer from an unregistered seller pays reverse charge (`01-381`, `02-268`) |
 | 14 | Books and labels printed on one press | Common capital goods reversal each month (`S-PRT-035`) |
