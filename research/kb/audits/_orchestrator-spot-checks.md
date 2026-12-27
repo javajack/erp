@@ -105,3 +105,15 @@ My own web search (secondary sources and an RBI notification listing; pages not 
 ## 53. Fuel stations: Delhi petrol build-up (S-PET-017)
 
 81.06 + 4.47 + 16.59 = 102.12, and 16.59 / (81.06 + 4.47) = 19.4%, consistent with VAT charged on price plus commission. My own web search found the 102.12 retail price on aggregator sites for November 2026; it did not find an official component breakdown for that date, so the three components are supported only by the lane's vendor source.
+
+## 54. Consolidation of E-ACC-RPT-CORE-1 (second read, 27 Dec 2026)
+
+The automatic check flagged rule 100 folded into rule 109 with the name AccountsReceivableSummary missing from the text. Read rule 109: it states the behaviour of both summary reports in words and keeps the class name in its source anchors; twelve rules still name the class. Nothing lost.
+
+## 55. Consolidation of E-ACC-RPT-CORE-2
+
+The automatic check flagged rule 077 folded into rule 184 with two source ranges lost (trial_balance.py 69-110 and the dimension-wise report 18-20). Read rule 184: it cites trial_balance.py 69-91 and 93-108 and the dimension-wise report 18-19, and its statement covers the fiscal year requirement, the date defaults, the order check and the clamping with a message. The ranges were narrowed, not dropped. Nothing lost.
+
+## 56. Strict requirement re-check, GST-R-087 (27 Dec 2026)
+
+The strict auditor said the requirement had sent portal error 4002 to a direct e-way bill and corrected it. Read the corrected requirement and rule I-EINV-EWB-264: on 4002 the existing bill is fetched by IRN, and only 2148 (returned at first or by that fetch) falls back to a direct bill. The corrected text matches the rule.

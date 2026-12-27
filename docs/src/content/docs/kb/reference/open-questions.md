@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **658 questions in 60 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **662 questions in 61 packages**.
 
 ## Accounts controller and tax totals
 
@@ -220,9 +220,18 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-ACC-RPT-CORE-2-016](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-016) | Financial Ratios: heading rows | The effect of the lasting column type change on numeric rows formatted afterwards was not run. |
-| [E-ACC-RPT-CORE-2-066](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-066) | Deferred report: defaults when no filters are given and recognition method | The default branch passes the result of the fiscal year lookup as the record name; whether it works was not run. |
-| [E-ACC-RPT-CORE-2-100](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-100) | Financial Ratios: balance read for an account type | With no account of the type the account list is empty; the resulting query was not run. |
+| [E-ACC-RPT-CORE-2-015](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-015) | Financial Ratios: heading rows | The effect of the lasting column type change on numeric rows formatted afterwards was not run. |
+| [E-ACC-RPT-CORE-2-061](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-061) | Deferred report: defaults when no filters are given and recognition method | The default branch passes the result of the fiscal year lookup as the record name; whether it works was not run. |
+| [E-ACC-RPT-CORE-2-073](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-073) | Deferred report: period totals of a line | The marker of database rows comes from a bare column object named posted in the select list; that it yields the constant text is inferred from the tests expecting actual figures, not from running the query. |
+| [E-ACC-RPT-CORE-2-088](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-088) | Financial Ratios: passed period dates and the closing balance shortcut | This follows from reading the code; it was not run, and no test for it was found. |
+| [E-ACC-RPT-CORE-2-099](/kb/rules/e-acc-rpt-core-2-1/#e-acc-rpt-core-2-099) | Financial Ratios: balance read for an account type | With no account of the type the account list is empty; the resulting query was not run. |
+
+## Registers, margin, tax and other accounting reports
+
+| Rule | Subject | Open question |
+|---|---|---|
+| [E-ACC-RPT-OTHER-109](/kb/rules/e-acc-rpt-other-1/#e-acc-rpt-other-109) | Netting a return into its original line | Whether returns are meant to net only once across sales person or payment term copies of a line is not stated in the code. |
+| [E-ACC-RPT-OTHER-215](/kb/rules/e-acc-rpt-other-2/#e-acc-rpt-other-215) | Outstanding in company currency | Without a company filter the company currency lookup may return nothing, so every outstanding would be multiplied by the conversion rate; the lookup behaviour was not checked. |
 
 ## Remaining accounting documents and helpers
 

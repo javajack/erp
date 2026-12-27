@@ -1,0 +1,18 @@
+{"where":"Intro (rule ids)","old":"E-ACC-RPT-CORE-1-086","new":"E-ACC-RPT-CORE-1-085","action":"re-pointed","detail":"Example id now points to the ageing bucket rule"}
+{"where":"Day book: Particulars","old":"E-ACC-RPT-OTHER-081","new":"E-ACC-RPT-OTHER-082","action":"re-pointed","detail":"Describing-leg choice"}
+{"where":"Day book: Particulars","old":"none","new":"E-ACC-RPT-OTHER-083","action":"citation added","detail":"Source voucher row shows the describing leg net amount, not a voucher total; total is our design"}
+{"where":"Ledger account: Opening balance","old":"E-ACC-RPT-CORE-2-136","new":"E-ACC-RPT-CORE-2-135","action":"re-pointed","detail":"Old id is now voucher consolidation"}
+{"where":"Ledger account: Running balance","old":"E-ACC-RPT-CORE-2-140","new":"E-ACC-RPT-CORE-2-139","action":"re-pointed","detail":"Debit less credit running sum; Dr label worded as our display"}
+{"where":"Outstanding: Past date","old":"E-ACC-RPT-CORE-1-076","new":"E-ACC-RPT-CORE-1-087, E-ACC-RPT-CORE-1-075","action":"re-pointed","detail":"Ledger rows up to report date; stored term paid amounts ignored for a past date"}
+{"where":"Outstanding: Credit note","old":"E-ACC-RPT-CORE-1-084","new":"E-ACC-RPT-CORE-1-058, E-ACC-RPT-CORE-1-083","action":"claim corrected","detail":"Added: payments against the return follow it, and a return keeping its own outstanding is not folded"}
+{"where":"Outstanding: Unbalanced books","old":"E-ACC-RPT-CORE-1-114","new":"E-ACC-RPT-CORE-1-114","action":"re-pointed","detail":"Checked; id unchanged and still supports the claim"}
+{"where":"Ageing: Buckets","old":"E-ACC-RPT-CORE-1-086","new":"E-ACC-RPT-CORE-1-085","action":"re-pointed","detail":"First bucket whose boundary is not below the age"}
+{"where":"Ageing: Not due","old":"none","new":"E-ACC-RPT-CORE-1-085, E-ACC-RPT-CORE-1-086","action":"citation added","detail":"Source ages an amount due on the as-on date (age 0) in the first bucket; only a later basis date is not yet aged"}
+{"where":"Ageing: default limits","old":"E-ACC-RPT-CORE-1-048","new":"E-ACC-RPT-CORE-1-047","action":"re-pointed","detail":"Engine default 30, 60, 90, 120; wording now says defaults to"}
+{"where":"Requirements: RPT-R-203","old":"E-ACC-RPT-CORE-2-136","new":"E-ACC-RPT-CORE-2-135","action":"re-pointed","detail":"Single pass tag removed, package re-read"}
+{"where":"Requirements: RPT-R-231","old":"E-ACC-RPT-OTHER-081","new":"E-ACC-RPT-OTHER-082, E-ACC-RPT-OTHER-083","action":"re-pointed","detail":"Stated that the source shows the line amount; single pass tag removed"}
+{"where":"Requirements: RPT-R-240","old":"E-ACC-RPT-CORE-2-140","new":"E-ACC-RPT-CORE-2-139","action":"re-pointed","detail":"Single pass tag removed"}
+{"where":"Requirements: RPT-R-272","old":"E-ACC-RPT-CORE-1-076","new":"E-ACC-RPT-CORE-1-087, E-ACC-RPT-CORE-1-075","action":"re-pointed","detail":"Single pass tag removed"}
+{"where":"Requirements: RPT-R-274","old":"E-ACC-RPT-CORE-1-086","new":"E-ACC-RPT-CORE-1-085, E-ACC-RPT-CORE-1-086","action":"claim corrected","detail":"Not due for an item due on the as-on date is our design, not the source; single pass tag removed"}
+{"where":"Verification","old":"none","new":"none","action":"claim corrected","detail":"Sentence about eight cited ids was stale after consolidation"}
+{"where":"research/kb/synthesis/finance-gap-periodic.md: GP-A-027","old":"E-ACC-RPT-CORE-2-127","new":"E-ACC-RPT-CORE-2-126","action":"re-pointed","detail":"Old id is now grouping by party"}

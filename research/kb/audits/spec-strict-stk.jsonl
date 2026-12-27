@@ -130,3 +130,47 @@
 {"id":"STK-R-027","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
 {"id":"STK-R-028","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
 {"id":"STK-R-026","file":"inventory-documents.md","verdict":"minor","detail":"an empty earlier-operation pool does not refuse; the line is left unchanged without a message (E-STK-ENTRY-260)","fixed":true}
+{"id":"STK-R-029","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-030","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-031","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-032","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-033","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-035","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-036","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-037","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-039","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-040","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-041","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-042","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-043","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-044","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-045","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-034","file":"inventory-documents.md","verdict":"minor","detail":"pooled balance for a batch not valued on its own was not defined (depends on Moving Average and batch-wise setting), and the setting that switches batch-wise valuation off was omitted (E-STK-ENTRY-448, E-STK-ENTRY-449)","fixed":true}
+{"id":"STK-R-038","file":"inventory-documents.md","verdict":"minor","detail":"customer cost is rounded at basic rate precision, which was omitted (E-STK-ENTRY-375)","fixed":true}
+{"id":"STK-R-046","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-047","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-048","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-049","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-050","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-051","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-052","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-053","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-054","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-055","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-057","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-058","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-059","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-060","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-061","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-062","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-063","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-064","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-065","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-066","file":"inventory-documents.md","verdict":"minor","detail":"the re-averaged rate is rounded at the customer cost precision, which was omitted (E-STK-ENTRY-384)","fixed":true}
+{"id":"STK-R-068","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-069","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-070","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-071","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-072","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-073","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"STK-R-075","file":"inventory-documents.md","verdict":"faithful","detail":"","fixed":false}

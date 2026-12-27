@@ -235,7 +235,7 @@ For assets that are neither existing nor composite, the purchase amount is copie
 3. Prefer the stored row, then the first row whose base net rate, or valuation rate × conversion factor (default 1), multiplied by asset quantity equals the net amount after rounding both to net purchase precision.
 4. Otherwise use the sole candidate, or leave unset.
 
-When a user picks a purchase document, the quotation returns the first row (current row first) with a strictly positive remaining quantity, with net amount = valuation rate × conversion factor (or 1) × remaining quantity, plus company, posting date, cost center and location; it refuses when no quantity remains. (E-ASSETS-072) Only receipts and invoices are accepted, and the user needs write on assets, read on the document, a matching item row and, if an asset is given, write on it. (E-ASSETS-071)
+When a user picks a purchase document, the lookup returns the first row (current row first) with a strictly positive remaining quantity, with net amount = valuation rate × conversion factor (or 1) × remaining quantity, plus company, posting date, cost center and location; it refuses when no quantity remains. (E-ASSETS-072) Only receipts and invoices are accepted, and the user needs write on assets, read on the document, a matching item row and, if an asset is given, write on it. (E-ASSETS-071)
 
 - On entry, a draft asset names either a receipt or an invoice: choosing one clears and locks the other and requires its item row; with neither chosen both are asked for. Existing and composite assets have these references cleared while unsubmitted, and all of them are read-only after submission. (E-ASSETS-366)
 
@@ -246,7 +246,7 @@ An asset that is not composite must have a non-zero net purchase amount; composi
 With calculation on, the asset must have finance books, must not be flagged fully depreciated and must have an availability date; except for existing assets, availability must not be before purchase (equality allowed). (E-ASSETS-011) Opening accumulated depreciation and opening count are cleared on all types except existing assets. An existing asset without automatic calculation may carry an opening balance up to and including the net purchase amount. (E-ASSETS-012)
 
 ### AST-R-011 Several finance books
-With more than one book, book names must be unique and not blank (duplicate test first, per row). (E-ASSETS-018)
+With depreciation calculated and more than one book, book names must be unique and not blank (duplicate test first, per row). (E-ASSETS-018)
 
 ### AST-R-012 Salvage value and percentage
 Salvage value and salvage percentage must be kept consistent; skip for splits, when calculation is off, and at zero net cost. (E-ASSETS-019)

@@ -102,6 +102,8 @@ The framework calls the snapshot method for reports marked as snapshot reports. 
 
 **Tests cited** `TestBalanceSheet.test_snapshot_with_report_template`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-128"></a>
@@ -230,6 +232,8 @@ Every function registered under the hook `get_entries_for_bank_clearance_summary
 
 **Evidence** [bank_clearance_summary.py L59–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py#L59-L74) `get_entries`; [hooks.py L714–714](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L714-L714) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-136"></a>
@@ -255,6 +259,8 @@ Submitted payment entries posted in the range that pay from or into the account 
 **Evidence** [bank_clearance_summary.py L107–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py#L107-L129) `get_entries_for_bank_clearance_summary`
 
 **Tests cited** `TestBankClearanceSummary.test_payment_entry_amount_after_taxes`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -287,6 +293,8 @@ Payment rows of submitted sales invoices posted in the range that use the select
 **Evidence** [bank_clearance_summary.py L161–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py#L161-L185) `get_pos_entries`; [bank_clearance_summary.py L188–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py#L188-L191) `get_amount_in_bank_currency`
 
 **Tests cited** `TestBankClearanceSummary.test_pos_invoice_payment_into_bank`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -388,7 +396,7 @@ Paid purchase invoices of the company on this cash or bank account, submitted, p
 
 `report` · trigger `called-by:bank_reconciliation_statement.get_entries` · applies to Sales Invoice · confidence high
 
-With POS transactions included, payment rows on the account of submitted sales invoices of the company, posted up to the report date and uncleared, are listed with the amount as debit, zero credit and the receivable account as against account. A negative amount stays negative in the debit column. The amount is the company currency amount (`base_amount`) when the bank account currency equals the company currency, and the payment row `amount` otherwise.
+With POS transactions included, payment rows on the account of submitted sales invoices of the company, posted up to the report date and uncleared, are listed with the amount as debit, zero credit and the receivable account as against account. A negative amount stays negative in the debit column. The amount is the company currency amount (`base_amount`) when the bank account currency equals the company currency, and the payment row `amount` otherwise. A payment row counts as uncleared when its clearance date is empty or is later than the report date. Within this source the rows are ordered by posting date, and rows of the same date by payment row name in descending order.
 
 **Evidence** [bank_reconciliation_statement.py L245–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L245-L274) `get_pos_entries`; [bank_reconciliation_statement.py L361–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L361-L367) `get_amount_in_bank_currency`; [bank_reconciliation_statement.py L258–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L258-L258) `get_pos_entries`
 
@@ -443,6 +451,8 @@ The finance book condition of the journal queries always admits Journal Entries 
 **Evidence** [bank_reconciliation_statement.py L355–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L355-L360) `get_finance_book_condition`; [bank_reconciliation_statement.py L170–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L170-L170) `get_journal_entries`; [bank_reconciliation_statement.py L306–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L306-L306) `get_amounts_not_reflected_in_system_for_bank_reconciliation_statement`
 
 **Tests cited** `TestBankReconciliationStatement.test_finance_book_filter_includes_selected_book`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -653,6 +663,8 @@ month actual = sum(debit - credit), added once per covering distribution row
 
 **Evidence** [budget_variance_report.py L80–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/budget_variance_report/budget_variance_report.py#L80-L83) `build_budget_map`; [budget_variance_report.py L97–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/budget_variance_report/budget_variance_report.py#L97-L118) `build_budget_map`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-160"></a>
@@ -674,6 +686,8 @@ Actual entries of a dimension value are ledger entries (GL Entry) that are not c
 **Evidence** [budget_variance_report.py L121–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/budget_variance_report/budget_variance_report.py#L121-L167) `get_actual_transactions`
 
 **Tests cited** `TestBudgetVarianceReport.test_period_closing_entries_are_not_actuals`, `TestBudgetVarianceReport.test_entries_of_other_finance_books_are_not_actuals`, `TestBudgetVarianceReport.test_actual_expense_updates_actual_and_variance`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -828,6 +842,7 @@ The movement of a row is the sum of credit minus the sum of debit of ledger entr
 **Edge cases**
 
 - The query itself puts no condition on the cancelled flag of ledger entries.
+- The movement query states no condition that leaves out cancelled entries, unlike the opening cash balance query of [E-ACC-RPT-CORE-1-177](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-177).
 
 **Formula**
 
@@ -1155,6 +1170,8 @@ The party total row is bold, has party type Total, an empty party and company, a
 
 **Tests cited** `TestConsolidatedAccountsReceivableSummary.test_total_matches_individual_company_summaries`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-190"></a>
@@ -1230,6 +1247,8 @@ For each company the opening difference starts at 0. For each of the Asset, Liab
 
 **Tests cited** `TestConsolidatedFinancialStatement.test_unclosed_year_message_only_with_opening_balance`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-194"></a>
@@ -1257,6 +1276,8 @@ The first row whose `account_name` equals the root account name supplies the com
 The root account of a company for a root type is found among its group accounts of that root type that have no parent account. The `account_name` of the first one returned is used, and nothing is returned when there is none. No sort order is specified by these lines.
 
 **Evidence** [consolidated_financial_statement.py L163–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L163-L177) `get_root_account_name`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1371,6 +1392,8 @@ Profit in the consolidated cash flow is translated at transaction rates while th
 row[company] = -round(reserve[company], 3)
 
 **Evidence** [consolidated_financial_statement.py L308–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L308-L317) `get_translation_difference_row`; [consolidated_financial_statement.py L238–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L238-L240) `get_cash_flow_data`; [consolidated_financial_statement.py L849–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L849-L852) `set_group_company_total`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1495,6 +1518,8 @@ One currency column is made per company. Its currency is the presentation curren
 The consolidated statement columns are the account link (300 wide), a hidden currency column and then one column per company in tree order.
 
 **Evidence** [consolidated_financial_statement.py L418–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L418-L438) `get_columns`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1648,6 +1673,8 @@ An entry keeps the rate of its transaction when its account's report type is Pro
 
 **Evidence** [consolidated_financial_statement.py L630–631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L630-L631) `uses_transaction_rate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-224"></a>
@@ -1770,9 +1797,9 @@ The columns are the selected company and every company under it, in tree order. 
 
 `calculation` · trigger `called-by:consolidated_financial_statement.get_data` · applies to Consolidated Financial Statement report · confidence high
 
-Each account becomes a row named number - name, both translated, carrying the presentation currency filter as its currency. For a credit balance side, each non-zero column value is negated; values are then rounded to 3 decimals. The single opening balance is negated for a credit side, while the per column opening balances are carried over unchanged. A row has a value when some column is at least the zero cutoff of the presentation currency in absolute terms, and its total adds only those columns, subject to the group company total rule [E-ACC-RPT-CORE-1-234](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-234).
+Each account becomes a row named number - name, both translated, carrying the presentation currency filter as its currency. For a credit balance side, each non-zero column value is negated; values are then rounded to 3 decimals. The single opening balance is negated for a credit side, while the per column opening balances are carried over unchanged. A row has a value when some column is at least the zero cutoff of the presentation currency in absolute terms, and its total adds only those columns, subject to the group company total rule [E-ACC-RPT-CORE-1-234](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-234). Each row also carries the translated account record name as `account`, the translated parent account, the indent, the root type and the report start and end dates as `year_start_date` and `year_end_date`; the start date is empty for the Balance Sheet. The sign change for a credit side is written into the account column values themselves, not only into the output row.
 
-**Evidence** [consolidated_financial_statement.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L804-L846) `prepare_data`; [utils.py L1355–1357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1355-L1357) `get_zero_cutoff`
+**Evidence** [consolidated_financial_statement.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L804-L846) `prepare_data`; [utils.py L1355–1357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1355-L1357) `get_zero_cutoff`; [consolidated_financial_statement.py L456–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L456-L462) `get_data`
 
 ---
 
@@ -1785,6 +1812,8 @@ Each account becomes a row named number - name, both translated, carrying the pr
 When accumulating into group companies, the total of a row is the selected company's column rounded to 3 decimals, because that column already contains the subsidiaries.
 
 **Evidence** [consolidated_financial_statement.py L849–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py#L849-L852) `set_group_company_total`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

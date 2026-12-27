@@ -365,7 +365,7 @@ The system must check the whole design first and report all problems together, t
 
 Problems that stop creation include: unmapped finished good or used part; no materials (in the operation plan: neither materials nor operations); two assemblies mapped to one item (in the part tree only when their materials differ; in the operation plan in any case); a part mapped to the item of one of its ancestors; sibling rows sharing an item when either has children; an operation without workstation type, positive time or (when producing an item at each operation, and not last) output item; a dependency loop. (E-MFG-BOM-PLAN-346, E-MFG-BOM-PLAN-347, E-MFG-BOM-PLAN-348, E-MFG-BOM-PLAN-355, E-MFG-BOM-PLAN-356, E-MFG-BOM-PLAN-357, E-MFG-BOM-PLAN-358)
 
-- Creation is also refused when BOMs already exist from this design; they must be cancelled first. (E-MFG-BOM-PLAN-322)
+- A Completed design (every needed BOM already exists) is refused until those BOMs are cancelled; when only some exist, they are reused. (E-MFG-BOM-PLAN-322, E-MFG-BOM-PLAN-336, E-MFG-BOM-PLAN-337)
 
 #### MFG-R-026 Design revisions
 A posted design may be changed only while its status is Submitted or Failed, and imported CAD parts may never be removed. Later changes need a new revision (only from a submitted design, and at most one draft or submitted revision of it), which marks parts Added or Quantity Changed against the previous one. (E-MFG-BOM-PLAN-309, E-MFG-BOM-PLAN-310, E-MFG-BOM-PLAN-311, E-MFG-BOM-PLAN-312, E-MFG-BOM-PLAN-313)
@@ -376,7 +376,7 @@ A posted design may be changed only while its status is Submitted or Failed, and
 Saving a design must recompute exchange rates, unit factors and an estimated raw material cost rolled up the part tree (the sum of the child costs x the row's unit factor, else the sub BOM cost per good unit x unit factor / design conversion rate when the part is to be exploded and is not supplier sourced, else a looked-up rate), times the design quantity (1 if empty). For a design that produces an item at each operation, this cost is then replaced by the cost of the operation plan materials. Operation costs are not included. (E-MFG-BOM-PLAN-369, E-MFG-BOM-PLAN-370, E-MFG-BOM-PLAN-371, E-MFG-BOM-PLAN-372, E-MFG-BOM-PLAN-373, E-MFG-BOM-PLAN-374, E-MFG-BOM-PLAN-375, E-MFG-BOM-PLAN-376, E-MFG-BOM-PLAN-378, E-MFG-BOM-PLAN-379)
 
 - Rows under an unmapped or excluded assembly add nothing. (E-MFG-BOM-PLAN-373)
-- Costing by price list without a buying price list is refused. (E-MFG-BOM-PLAN-376)
+- Costing by price list without a buying price list is refused. (E-MFG-BOM-PLAN-376, E-MFG-BOM-PLAN-237)
 
 ### Demand forecast and master schedule
 
@@ -434,7 +434,7 @@ Consolidated rows are split over their order lines in order, each up to its own 
 The system must explode each assembly row level by level, only following lines that have a sub BOM, starting from the planned quantity (grossed up for BOM loss when loss is considered, and then rounded up for a whole-number stock unit). (E-MFG-BOM-PLAN-529, E-MFG-BOM-PLAN-530, E-MFG-BOM-PLAN-531, E-MFG-BOM-PLAN-532, E-MFG-BOM-PLAN-533, E-MFG-BOM-PLAN-534, E-MFG-BOM-PLAN-535)
 
 - Required = line stock quantity / parent BOM quantity x quantity to produce.
-- When stock netting is on (default, E-MFG-BOM-PLAN-061), projected stock of the sub-assembly warehouse and below is consumed once across all rows; a negative figure does not raise the need. The netted need of a row is rounded up to a whole number for whole-number stock units, and its children are expanded from that figure. (E-MFG-BOM-PLAN-534)
+- When stock netting is on (default, E-MFG-BOM-PLAN-061), projected stock of the sub-assembly warehouse and below is consumed once across all rows; a negative figure does not raise the need. The netted need of a row is rounded up to a whole number for whole-number stock units, and its children are expanded from that figure (grossed up again for the row's BOM loss when loss is considered). (E-MFG-BOM-PLAN-534)
 - A phantom line yields no row but its children are expanded.
 - Each row gets a manufacturing type: In House, Subcontract (default for a subcontracted item) or Material Request, and a default supplier for subcontract rows. (E-MFG-BOM-PLAN-536, E-MFG-BOM-PLAN-535, E-MFG-REST-034)
 - Optional consolidation merges rows of the same item, warehouse, BOM and type. (E-MFG-BOM-PLAN-537)
@@ -502,7 +502,7 @@ Pending = unrounded order quantity - committed of draft and posted work orders (
 Each assembly row's produced quantity must equal the sum over posted work orders, pending = planned - produced, and the plan totals and status follow. Subcontract sub-assembly rows record the accepted quantity received, recomputed from posted subcontracting receipts net of returns. (E-MFG-BOM-PLAN-482, E-MFG-BOM-PLAN-483, E-MFG-BOM-PLAN-484, E-MFG-BOM-PLAN-639, E-MFG-BOM-PLAN-640)
 
 #### MFG-R-046 Plan reserved quantity in stock
-Each item and warehouse must carry a quantity reserved for open plans, which lowers projected quantity: the plan's gross need less what its posted work orders already require, unmatched work order need being deducted proportionally from other warehouses. It is recomputed on posting, cancelling, closing and completion. (E-MFG-BOM-PLAN-492, E-MFG-BOM-PLAN-493, E-MFG-BOM-PLAN-499, E-MFG-BOM-PLAN-502, E-MFG-BOM-PLAN-611, E-MFG-BOM-PLAN-612, E-MFG-BOM-PLAN-613, E-MFG-BOM-PLAN-614, E-MFG-BOM-PLAN-615)
+Each item and warehouse must carry a quantity reserved for open plans, which lowers projected quantity: the plan's gross need less what its posted work orders already require, unmatched work order need being deducted proportionally from other warehouses. It is recomputed on posting, cancelling, closing and completion. (E-MFG-BOM-PLAN-492, E-MFG-BOM-PLAN-493, E-MFG-BOM-PLAN-499, E-MFG-BOM-PLAN-502, E-MFG-BOM-PLAN-611, E-MFG-BOM-PLAN-612, E-MFG-BOM-PLAN-613, E-MFG-BOM-PLAN-614, E-MFG-BOM-PLAN-615, E-MFG-BOM-PLAN-484)
 
 #### MFG-R-047 Stock reservation for a plan
 A posted plan with reservation on must reserve, per sub-assembly and material row, min(required, available), available being the stock balance less other reservations. Partial reservation happens only if allowed; a shortfall is a warning, not a refusal. Cancelling releases the plan's reservations; closing releases only those still in status Reserved or Partially Reserved. Manual reserve and unreserve need write permission. (E-MFG-BOM-PLAN-494, E-MFG-BOM-PLAN-501, E-MFG-BOM-PLAN-631, E-MFG-BOM-PLAN-632, E-MFG-BOM-PLAN-633, E-MFG-BOM-PLAN-634, E-MFG-BOM-PLAN-636)
@@ -535,7 +535,7 @@ Design decision: only an active, posted BOM may be chosen, with or without a pro
 #### MFG-R-051 Required materials
 The system must build required rows from the BOM for the order quantity (flattened when multi-level is on, default on), with source warehouse taken from the BOM line, else the order, else the item default, else the item group default. An order-level source warehouse overrides the lines when the caller resets them, or when it is set and either the order is subcontracting inward or it differs from the BOM's default; in an inward order, items not customer provided use the item default warehouse. (E-MFG-WO-002, E-MFG-WO-357, E-MFG-WO-358, E-MFG-WO-266)
 
-A setting decides whether users may edit required rows; if so, edited rows are kept on save, otherwise (or when the order has no rows) rows are regenerated. (E-MFG-WO-256, E-MFG-WO-359, E-MFG-WO-360)
+A setting decides whether users may edit required rows; if so, edited rows are kept on save, otherwise rows are built from the BOM when the order has none, and existing rows only have their quantities reset. (E-MFG-WO-256, E-MFG-WO-359, E-MFG-WO-360)
 
 Variant substitutions on single-level orders replace or append material rows for the chosen variants. (E-MFG-WO-413, E-MFG-WO-414, E-MFG-WO-361)
 
@@ -608,7 +608,7 @@ A generated stock entry other than a disassembly pre-fills the finished good's s
 #### MFG-R-060 Material demand documents
 For a posted order the system must be able to raise a material request (transfer to the WIP warehouse), a pick list, only for what is uncovered, or a stock transfer entry (E-MFG-WO-418). (E-MFG-WO-452, E-MFG-WO-453, E-MFG-WO-454, E-MFG-WO-455, E-MFG-WO-458, E-MFG-WO-464, E-MFG-WO-465)
 
-Per item: pool = target required - requested - picked - transferred; demand = min(required x fraction of order, pool), split over (item, source warehouse, operation) groups, each getting the smaller of its own required x fraction and its pool share by required quantity; whole units round up. Creation is refused when nothing is left uncovered. (E-MFG-WO-453, E-MFG-WO-454, E-MFG-WO-458)
+Per item: pool = target required - requested - picked - transferred; demand = min(required x fraction of order, pool), split over (item, source warehouse, operation) groups, each getting the smaller of its own required x fraction and its pool share by required quantity, and never more than what is left of the item's demand; whole units round up. Creation is refused when nothing is left uncovered. (E-MFG-WO-453, E-MFG-WO-454, E-MFG-WO-458)
 
 - The fraction of the order is the requested quantity / order quantity, with no upper cap; a quantity that is not positive is refused, and a material request without a quantity asks for everything still uncovered. A stock transfer entry defaults to order quantity - produced. (E-MFG-WO-452, E-MFG-WO-464, E-MFG-WO-418)
 
@@ -640,14 +640,14 @@ A manufactured finished good is reserved for one demand, chosen in this order: o
 #### MFG-R-065 What a manufacture entry must receive
 To record production or consumption, manufacturing must supply the inventory engine with: the order, BOM, finished quantity, process loss, raw materials and their warehouses, secondary items, and additional cost rows. Default quantity = order quantity - produced. Consumption basis = the BOM's value, else the setting (BOM, or material transferred). A group WIP warehouse is not used. (E-MFG-WO-208, E-MFG-WO-418, E-MFG-WO-419, E-MFG-WO-209, E-MFG-WO-304) (E-MFG-BOM-PLAN-289)
 
-- For a job card's entry each material is: on the BOM basis, required x (entry quantity / card quantity, at most 1), capped at required - consumed; otherwise (unless transfer is skipped) transferred - consumed, refused when negative. (E-MFG-WO-208)
+- For a job card's entry each material is: on the BOM basis, or whenever transfer is skipped, required x (entry quantity / card quantity, at most 1), capped at required - consumed; otherwise transferred - consumed, refused when negative. (E-MFG-WO-208)
 - A material consumption entry is offered only when the consumption setting is on. The source enforces this in the form, which falls back to a manufacture entry; the new system must refuse it on the server. (E-MFG-REST-392)
 
 #### MFG-R-066 Disassembly
 Disassembly must not exceed produced quantity, in total and per source manufacture entry (available = finished - loss - already disassembled), and a manufacture entry cannot be cancelled below the disassembled quantity. (E-MFG-WO-299, E-MFG-WO-300, E-MFG-WO-420)
 
 #### MFG-R-067 BOM from actual production
-The system must be able to draft a BOM from an order's actual consumption and operation times, for the produced quantity (else order quantity). Fixed-time operations, and operations that create job cards by batch size and have a batch size, keep the source BOM's time. (E-MFG-WO-380, E-MFG-WO-382, E-MFG-WO-383, E-MFG-WO-384, E-MFG-WO-385)
+The system must be able to draft a BOM from an order's actual consumption and operation times, for the produced quantity (else order quantity). Fixed-time operations, and operations that create job cards by batch size and have a batch size, keep the source BOM's time (only operations of the order's own BOM; sub-assembly BOM operations are always recalculated). (E-MFG-WO-380, E-MFG-WO-382, E-MFG-WO-383, E-MFG-WO-384, E-MFG-WO-385)
 
 - Other operations take the actual time / completed quantity x new BOM quantity; without actuals, planned time / order quantity x new BOM quantity. (E-MFG-WO-385)
 
@@ -699,12 +699,12 @@ A card must not process more than earlier operations (smaller sequence) allow: c
 - Without step tracking, a draft card with time logs or loss is already refused when an earlier operation has nothing completed or less than this operation's completed quantity (loss not counted). The later-operations test runs on posting as well as on cancel. (E-MFG-WO-180, E-MFG-WO-184)
 
 #### MFG-R-074 Posting a job card
-Posting must refuse: a Stopped order (and saving at all under a Closed or Stopped one); a paused card; no time logs (not needed on a semi-finished subcontracted card), or incomplete logs when time logs are enforced; quantities that do not reconcile; components not transferred (on a card with no step item that is not corrective, unless step tracking skips transfer); on a tracked, not subcontracted card that needs transfer, nothing transferred; on a tracked card, completed, loss and pending all zero (E-MFG-WO-104); a quality inspection, required when both the BOM and the work order operation ask for one, that is missing, or not accepted when the setting says Stop. (E-MFG-WO-144, E-MFG-WO-145, E-MFG-WO-146, E-MFG-WO-147, E-MFG-WO-148, E-MFG-WO-149, E-MFG-WO-150, E-MFG-WO-188)
+Posting must refuse: a Stopped order (and saving at all under a Closed or Stopped one); a paused card; no time logs (not needed on a semi-finished subcontracted card), or incomplete logs when time logs are enforced; quantities that do not reconcile; components not transferred (on a card with no step item that is not corrective, unless step tracking skips transfer); on a tracked, not subcontracted card that needs transfer, nothing transferred; on a tracked, not subcontracted card, completed, loss and pending all zero (E-MFG-WO-104); a quality inspection, required when both the BOM and the work order operation ask for one, that is missing, or not accepted when the setting says Stop. (E-MFG-WO-144, E-MFG-WO-145, E-MFG-WO-146, E-MFG-WO-147, E-MFG-WO-148, E-MFG-WO-149, E-MFG-WO-150, E-MFG-WO-188)
 
 #### MFG-R-075 Card roll-up to the work order
 Posting and cancelling must update the operation row (completed, loss, pending, minutes, actual start and end, cost, status) and order dates. Operation status: Pending at zero, Work in Progress below target, Completed at target or within over-production; above that is refused. (E-MFG-WO-155, E-MFG-WO-156, E-MFG-WO-159, E-MFG-WO-344, E-MFG-WO-345)
 
-Target = operation quantity - upstream process loss. Upstream loss adds the largest loss of each earlier sequence group (capped after the first group by what the previous group completed); it is zero when steps are tracked. (E-MFG-WO-444, E-MFG-WO-445)
+Target = operation quantity - upstream process loss. Upstream loss adds the largest loss of each earlier sequence group (after the first group each row's loss is first capped at the previous group's smallest completed quantity less the row's own completed quantity, not below zero); it is zero when steps are tracked. (E-MFG-WO-444, E-MFG-WO-445)
 
 - With semi-finished goods tracked, a card counts as completed the larger of its manufactured and completed quantity, and the manufactured total of the cards making the order's own item becomes the order's produced quantity. Corrective cards update cost only, and only when the corrective cost setting is on. (E-MFG-WO-155, E-MFG-WO-156)
 
@@ -814,7 +814,7 @@ Rows must be netted in delivery-date order: first safety stock (once per item, w
 Design decision: there must be one lead-time definition shared with the master schedule; the source uses two different ones (see the last section). (E-MFG-REST-316) (E-MFG-BOM-PLAN-443)
 
 - Safety stock reserved from free stock is min(safety stock, free stock not below 0); the rest is added to the requirement. (E-MFG-REST-293)
-- Supply: work orders quantity - produced, dated planned end; purchase lines (quantity - received) x conversion factor and subcontracting lines quantity - received, dated schedule date; closed and stopped documents are excluded. (E-MFG-REST-296, E-MFG-REST-297, E-MFG-REST-298)
+- Supply: work orders quantity - produced, dated planned end; purchase lines (quantity - received) x conversion factor and subcontracting lines quantity - received, dated schedule date; only posted documents count, and closed, stopped or completed ones (and fully received purchase orders) are excluded. (E-MFG-REST-296, E-MFG-REST-297, E-MFG-REST-298)
 - A component row takes the parent's release date as its delivery date and explodes the sub BOM named on the BOM line. A Manufacture row with nothing required has zero lead time. (E-MFG-REST-301, E-MFG-REST-316)
 
 #### MFG-R-093 Order creation from the plan of requirements
@@ -829,7 +829,7 @@ Design decision: the server must re-read the rows and check permission for each 
 ### Blanket orders
 
 #### MFG-R-094 Blanket order
-A blanket order (a price and quantity agreement over a period) must be Selling or Purchasing with that party, from and to dates (from not after to), currency and one row per item; only the to date may change after posting. (E-MFG-REST-002, E-MFG-REST-003, E-MFG-REST-124, E-MFG-REST-125, E-MFG-REST-126, E-MFG-REST-127)
+A blanket order (a price and quantity agreement over a period) must be Selling or Purchasing with that party, from and to dates (from not after to), company, currency and one row per item; only the to date may change after posting. (E-MFG-REST-002, E-MFG-REST-003, E-MFG-REST-124, E-MFG-REST-125, E-MFG-REST-126, E-MFG-REST-127, E-MFG-REST-004)
 
 - A negative row quantity is refused. (E-MFG-REST-127)
 

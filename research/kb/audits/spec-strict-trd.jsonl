@@ -1,0 +1,146 @@
+{"id":"TRD-R-001","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-035","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-096","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-110","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-051","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-024","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-107","file":"trade-cycles-2.md","verdict":"minor","detail":"E-CTL-TRADE-049/198: source-cost rule also covers stock-updating purchase invoices, and purchase-side returns leave prices unchanged; page named only deliveries and receipts and no return exception.","fixed":true}
+{"id":"TRD-R-016","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-038","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-078","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-072","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-093","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-017","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-068","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-067","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-074","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-004","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-065","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-340","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-106","file":"trade-cycles-2.md","verdict":"minor","detail":"E-ACC-PRICE-TAX-469: a typed rate turns into a margin or discount only when no automatic pricing rule applies; page stated it unconditionally.","fixed":true}
+{"id":"TRD-R-130","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-127","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-061","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-111","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-076","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-059","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-013","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-056","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-047","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-053","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-136","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-066","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-079","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-091","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-114","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-341","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-129","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-115","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-023","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-123","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-008","file":"trade-cycles.md","verdict":"minor","detail":"E-BUY-024: with the setting off a purchase order also keeps a stored unit-price mark and still accepts zero rows; page named only the sales order.","fixed":true}
+{"id":"TRD-R-043","file":"trade-cycles.md","verdict":"minor","detail":"E-SELL-ORDER-461: required = max(0, qty - (available - safety stock)), so a chosen safety stock raises the need even when existing stock is not counted; page did not say so.","fixed":true}
+{"id":"TRD-R-118","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-147","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-048","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-080","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-071","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-073","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-044","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-151","file":"trade-cycles-2.md","verdict":"unsupported","detail":"No cited rule supports keeping manual entries under the override flag (it is E-ACC-PRICE-TAX-388), and E-ACC-PRICE-TAX-413 shows manual rows are still discarded on an ineligible voucher.","fixed":true}
+{"id":"TRD-R-148","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-133","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-103","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-092","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-039","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-049","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-055","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-099","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-014","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-132","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-090","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-083","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-138","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-045","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-026","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-031","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-046","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-054","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-088","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-117","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-105","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-119","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-145","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-082","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-087","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-116","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-143","file":"trade-cycles-2.md","verdict":"minor","detail":"E-ACC-PRICE-TAX-413/417: an invoice line counts only when the line itself has the apply flag as well as a category; page required only a category.","fixed":true}
+{"id":"TRD-R-098","file":"trade-cycles.md","verdict":"minor","detail":"E-CTL-TRADE-137: when no serial remains after subtraction the copied original list is kept, including already returned numbers; page omitted this.","fixed":true}
+{"id":"TRD-R-032","file":"trade-cycles.md","verdict":"wrong","detail":"E-BUY-224: returns are exempt from the supplier hold block; page applied the refusal to every transaction.","fixed":true}
+{"id":"TRD-R-020","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-069","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-019","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-011","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-085","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-131","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-018","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-036","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-042","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-112","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-126","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-134","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-122","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-125","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-012","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-058","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-338","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-060","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-025","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-337","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-015","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-077","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-005","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-007","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-144","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-041","file":"trade-cycles.md","verdict":"unsupported","detail":"Cost centre statement (project, replaced by item or item group selling cost centre) was supported by no cited rule; it is E-SELL-ORDER-455.","fixed":true}
+{"id":"TRD-R-108","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-141","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-150","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-022","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-028","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-102","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-070","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-050","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-135","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-109","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-037","file":"trade-cycles.md","verdict":"wrong","detail":"E-SELL-ORDER-054: all instalments due before today count, summed in their company-currency amount; page said only instalments \"in company currency\" are past due.","fixed":true}
+{"id":"TRD-R-149","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-009","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-027","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-057","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-097","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-120","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-128","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-124","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-064","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-030","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-021","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-101","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-113","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-002","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-010","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-339","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-034","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-084","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-140","file":"trade-cycles-2.md","verdict":"minor","detail":"E-ACC-PRICE-TAX-460 only computes the grand-total discrepancy; that it is added to the last cumulative total to give the grand total is E-CTL-ACC-322, which was not cited.","fixed":true}
+{"id":"TRD-R-095","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-142","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-146","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-003","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-040","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-121","file":"trade-cycles-2.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-029","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-086","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"TRD-R-137","file":"trade-cycles-2.md","verdict":"wrong","detail":"E-ACC-PRICE-TAX-217: a rule on a customer or supplier group also matches parties in its descendant groups; page required every supplied fact to equal the rule value.","fixed":true}
+{"id":"TRD-R-139","file":"trade-cycles-2.md","verdict":"wrong","detail":"E-ACC-PRICE-TAX-451 and E-CTL-TRADE-472: selection is by the transaction tax category (with a kept-template fallback); page omitted the tax category entirely.","fixed":true}
+{"id":"TRD-R-094","file":"trade-cycles.md","verdict":"faithful","detail":"","fixed":false}

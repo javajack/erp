@@ -1,18 +1,18 @@
 {
  "package": "E-ACC-RPT-OTHER",
  "source": "erpnext",
- "rules": 272,
+ "rules": 277,
  "by_kind": {
   "defaulting": 1,
-  "report": 137,
-  "data-model": 10,
+  "report": 141,
+  "data-model": 11,
   "validation": 13,
   "calculation": 103,
   "permission": 8
  },
  "india_specific": 0,
  "confidence": {
-  "high": 267,
+  "high": 272,
   "medium": 5
  },
  "dispositions": 0,
@@ -25,7 +25,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 418,
+ "citations": 495,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

@@ -1,0 +1,103 @@
+{"id":"MFG-R-001","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-002","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-003","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-004","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-005","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-006","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-007","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-008","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-009","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-010","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-011","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-013","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-014","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-015","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-016","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-017","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-018","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-019","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-020","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-021","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-022","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-023","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-024","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-025","file":"manufacturing.md","verdict":"wrong","detail":"Bullet said creation is refused whenever BOMs already exist from the design; only a Completed design (all BOMs exist) is refused, partial ones are reused (E-MFG-BOM-PLAN-322, 336, 337)","fixed":true}
+{"id":"MFG-R-027","file":"manufacturing.md","verdict":"minor","detail":"Price-list-without-buying-list refusal not stated by cited E-MFG-BOM-PLAN-376; added E-MFG-BOM-PLAN-237","fixed":true}
+{"id":"MFG-R-028","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-029","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-030","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-031","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-032","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-033","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-034","file":"manufacturing.md","verdict":"minor","detail":"Child quantities also grossed up for the row's BOM loss when loss is considered (E-MFG-BOM-PLAN-534)","fixed":true}
+{"id":"MFG-R-036","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-037","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-039","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-040","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-041","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-042","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-043","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-044","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-045","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-046","file":"manufacturing.md","verdict":"minor","detail":"Recompute on completion not supported by cited rules; added E-MFG-BOM-PLAN-484","fixed":true}
+{"id":"MFG-R-047","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-048","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-050","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-051","file":"manufacturing.md","verdict":"minor","detail":"Existing rows are not regenerated, only quantities reset (E-MFG-WO-255, 256)","fixed":true}
+{"id":"MFG-R-052","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-053","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-054","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-056","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-057","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-058","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-059","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-060","file":"manufacturing.md","verdict":"minor","detail":"Omitted cap of each group at the item's remaining demand (E-MFG-WO-454)","fixed":true}
+{"id":"MFG-R-061","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-062","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-064","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-065","file":"manufacturing.md","verdict":"minor","detail":"BOM-share consumption also applies when transfer is skipped (E-MFG-WO-208)","fixed":true}
+{"id":"MFG-R-066","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-067","file":"manufacturing.md","verdict":"minor","detail":"Keeping source BOM time applies only to the order BOM's operations, not sub-assembly BOM rows (E-MFG-WO-383)","fixed":true}
+{"id":"MFG-R-068","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-069","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-071","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-072","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-073","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-074","file":"manufacturing.md","verdict":"minor","detail":"All-zero quantity refusal omitted 'not subcontracted' (E-MFG-WO-104)","fixed":true}
+{"id":"MFG-R-075","file":"manufacturing.md","verdict":"wrong","detail":"Upstream-loss cap stated as 'what the previous group completed'; rule caps each row at previous group's smallest completed less the row's own completed, floored at 0 (E-MFG-WO-444)","fixed":true}
+{"id":"MFG-R-077","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-078","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-079","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-080","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-081","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-082","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-084","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-085","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-086","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-087","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-088","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-089","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-090","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-091","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-092","file":"manufacturing.md","verdict":"minor","detail":"Supply also excludes completed documents, unposted ones and fully received purchase orders (E-MFG-REST-296, 297, 298)","fixed":true}
+{"id":"MFG-R-093","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-094","file":"manufacturing.md","verdict":"unsupported","detail":"Mandatory currency not supported by any cited rule and mandatory company omitted; added E-MFG-REST-004 and company (E-MFG-REST-003)","fixed":true}
+{"id":"MFG-R-096","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-097","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-098","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-099","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-100","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-101","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-102","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-103","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-104","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-105","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-106","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-107","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-108","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-109","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-110","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-111","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-112","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-113","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}
+{"id":"MFG-R-114","file":"manufacturing.md","verdict":"faithful","detail":"","fixed":false}

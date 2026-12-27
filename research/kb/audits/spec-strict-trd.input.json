@@ -1,0 +1,586 @@
+[
+ {
+  "id": "TRD-R-001",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-035",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-096",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-107",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-110",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-051",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-024",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-016",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-038",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-078",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-072",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-093",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-017",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-068",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-067",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-106",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-074",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-004",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-065",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-340",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-130",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-127",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-061",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-111",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-076",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-059",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-013",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-056",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-047",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-053",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-136",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-066",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-079",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-091",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-114",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-341",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-129",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-008",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-043",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-115",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-023",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-123",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-151",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-118",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-147",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-048",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-080",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-071",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-073",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-044",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-148",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-133",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-103",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-092",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-039",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-049",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-055",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-099",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-014",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-132",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-090",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-083",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-138",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-045",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-026",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-031",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-046",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-054",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-143",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-098",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-088",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-117",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-105",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-032",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-119",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-145",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-082",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-087",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-116",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-020",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-069",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-019",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-011",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-085",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-131",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-018",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-036",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-042",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-112",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-126",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-134",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-122",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-125",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-012",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-058",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-338",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-060",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-025",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-041",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-337",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-015",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-077",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-005",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-007",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-144",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-108",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-141",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-150",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-037",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-022",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-028",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-102",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-070",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-050",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-135",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-109",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-149",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-009",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-027",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-057",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-097",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-120",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-128",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-124",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-064",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-030",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-021",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-101",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-113",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-002",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-010",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-140",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-339",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-034",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-084",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-095",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-142",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-146",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-003",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-040",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-121",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-029",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-137",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-086",
+  "hint": "trade-cycles.md"
+ },
+ {
+  "id": "TRD-R-139",
+  "hint": "trade-cycles-2.md"
+ },
+ {
+  "id": "TRD-R-094",
+  "hint": "trade-cycles.md"
+ }
+]

@@ -39,7 +39,7 @@ Any scaled charge is amount × (end − start + 1 day) / full days, where full d
 | Quantity | Definition | Rules |
 |---|---|---|
 | Regular date | start + index (from 0) × frequency months; a month-end start stays at month end | (E-ASSETS-179) |
-| Fiscal year of a row | fiscal end initialised from the start year and advanced a year each time a row's month end exceeds it; the opening value of the year is reset at each change; above index 1 the previous charge is reread from the prior stored row | (E-ASSETS-179) |
+| Fiscal year of a row | fiscal end initialised as the end of the fiscal year containing the depreciation start date and advanced a year each time a row's month end exceeds it; the opening value of the year is reset at each change; above index 1 the previous charge is reread from the prior stored row | (E-ASSETS-179) |
 | Period day count | end of interval (start + (index − 1) periods, advanced one period) and its start (month-end starts: both month ends, lower end plus one day); days = upper − lower + 1. Fiscal year days count both ends | (E-ASSETS-185) |
 | Company fiscal dates | the asset company's fiscal year; if none, the current fiscal start shifted by floor((inclusive months − 1) / 12) whole years, ending a day before the next anniversary | (E-ASSETS-186) |
 | Month opening | a date equal to the first of its month | (E-ASSETS-168) |

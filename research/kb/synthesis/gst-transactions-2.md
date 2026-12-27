@@ -435,7 +435,7 @@ The system must generate through the e-invoice service (from the IRN) only for a
 - Outage and slow-portal handling are as in GST-R-073, per portal. Auto-Retry applies only to sales invoices; other documents become Failed. (I-EINV-EWB-262, I-EINV-EWB-266)
 - From the form, supplied transport values are saved and committed before any check, then generation is strict; without values it is non-strict. The saved values stay even when generation then fails or is refused. (I-EINV-EWB-260)
 - A distance in the direct reply's alert replaces the distance. (I-EINV-EWB-039)
-- Errors 3028 and 3029 follow GST-R-076; On 4002 the existing bill is fetched by IRN; only 2148, returned at first or by that fetch, falls back from the IRN route to a direct bill. (I-EINV-EWB-263, I-EINV-EWB-264)
+- Errors 3028 and 3029 follow GST-R-076; on 4002 the existing bill is fetched by IRN; only 2148, returned at first or by that fetch, falls back from the IRN route to a direct bill. (I-EINV-EWB-263, I-EINV-EWB-264)
 - Failure statuses follow GST-R-077 with the e-way bill status. (I-EINV-EWB-267, I-EINV-EWB-268)
 
 #### GST-R-088 Recording, fetching and printing a bill [India]

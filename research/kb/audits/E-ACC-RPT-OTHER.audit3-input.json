@@ -1,0 +1,1606 @@
+{
+ "package": "E-ACC-RPT-OTHER",
+ "round": 3,
+ "population": {
+  "rules": 277,
+  "money_rules": 103,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-RPT-OTHER-134",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Delivery note cost figures per invoice line",
+   "kind": "calculation",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "report:Gross Profit",
+   "statement": "For the loaded invoices, submitted Delivery Note lines made from them are summed per invoice line (`si_detail`): total incoming value (stock quantity times incoming rate) and total stock quantity.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "GrossProfitGenerator.get_delivery_notes",
+     "start": 1318,
+     "end": 1343,
+     "anchors": [
+      "si_detail",
+      "total_incoming_value",
+      "total_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-145",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Eligible items",
+   "kind": "report",
+   "applies_to": [
+    "Inactive Sales Items report"
+   ],
+   "trigger": "report:Inactive Sales Items",
+   "statement": "Only enabled stock items that are not templates are listed, optionally limited to an item group with its sub-groups or to one item, and to items open to the companies the user is restricted to. Items are ordered by name.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/inactive_sales_items/inactive_sales_items.py",
+     "symbol": "get_items",
+     "start": 158,
+     "end": 179,
+     "anchors": [
+      "is_stock_item",
+      "has_variants",
+      "get_allowed_masters_condition"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/company_restriction/company_restriction.py",
+     "symbol": "get_allowed_masters_condition",
+     "start": 83,
+     "end": 97,
+     "anchors": [
+      "allowed_companies",
+      "RESTRICTABLE_MASTER_DOCTYPES"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/inactive_sales_items/test_inactive_sales_items.py",
+     "symbol": "TestInactiveSalesItems.test_item_group_includes_child_groups"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/inactive_sales_items/test_inactive_sales_items.py",
+     "symbol": "TestInactiveSalesItems.test_item_templates_are_excluded"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-068",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Report entry point",
+   "kind": "report",
+   "applies_to": [
+    "Calculated Discount Mismatch report"
+   ],
+   "trigger": "report:Calculated Discount Mismatch",
+   "statement": "The report takes no filters into account: whatever is passed, every run examines all affected document types, which are POS Invoice, Purchase Invoice, Sales Invoice, Purchase Order, Supplier Quotation, Quotation, Sales Order, Delivery Note and Purchase Receipt.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "execute",
+     "start": 29,
+     "end": 33,
+     "anchors": [
+      "get_data",
+      "get_columns"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 25,
+     "anchors": [
+      "AFFECTED_DOCTYPES"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_data",
+     "start": 76,
+     "end": 82,
+     "anchors": [
+      "AFFECTED_DOCTYPES"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-153",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Expense account and receipt reference of a purchase line",
+   "kind": "report",
+   "applies_to": [
+    "Item-wise Purchase Register report"
+   ],
+   "trigger": "report:Item-wise Purchase Register",
+   "statement": "On each purchase register line the expense account is the invoice's unrealized profit and loss account, else the line expense account, else the `stock_received_but_not_billed` account of the invoice company. The purchase receipt is the receipt named on the line; otherwise, when the line has a purchase order line (`po_detail`), it is every submitted Purchase Receipt that has a line for that order line, joined by commas, with no date or return filter. It is empty when there is neither.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py",
+     "symbol": "_execute",
+     "start": 54,
+     "end": 63,
+     "anchors": [
+      "unrealized_profit_loss_account",
+      "po_pr_map",
+      "aii_account_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py",
+     "symbol": "get_aii_accounts",
+     "start": 361,
+     "end": 362,
+     "anchors": [
+      "stock_received_but_not_billed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py",
+     "symbol": "get_purchase_receipts_against_purchase_order",
+     "start": 365,
+     "end": 385,
+     "anchors": [
+      "purchase_order_item",
+      "docstatus"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_purchase_register/test_item_wise_purchase_register.py",
+     "symbol": "TestItemWisePurchaseRegister.test_purchase_receipts_for_invoice_made_from_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-213",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Expense, unrealized and tax columns",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Register report"
+   ],
+   "trigger": "report:Purchase Register",
+   "statement": "For every expense account column the row takes the amount collected for the invoice and that account, forced to 0 when the invoice is an internal transfer. Net total is the sum of these, and when that sum is 0 (including every internal transfer) it is the voucher's `base_net_total`. Each unrealized profit and loss account column takes the internal amount for that invoice and account, or 0. Each tax account that is not an expense account takes its collected tax, and these are added into total tax. Grand total and rounded total are `base_grand_total` and `base_rounded_total`.",
+   "conditions": [],
+   "steps": [],
+   "formula": "net total = sum(expense columns) or base net total; total tax = sum(tax columns not among expense accounts)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An internal transfer therefore shows zero expense columns but its base net total as net total, and its tax columns are not zeroed.",
+    "Tax on an account that is also an expense account counts in net total, not in total tax."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/purchase_register.py",
+     "symbol": "_execute",
+     "start": 106,
+     "end": 147,
+     "anchors": [
+      "base_net_total",
+      "is_internal_transfer",
+      "total_tax"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/test_purchase_register.py",
+     "symbol": "TestPurchaseRegister.test_internal_transfer_invoice_columns"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/test_purchase_register.py",
+     "symbol": "TestPurchaseRegister.test_purchase_register_ignores_tax_rows_from_other_doctype"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-175",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Stable column keys for accounts",
+   "kind": "report",
+   "applies_to": [
+    "Item-wise Sales Register report"
+   ],
+   "trigger": "report:Item-wise Sales Register",
+   "statement": "The column key is the scrubbed account name. When another account in the books scrubs to the same key, a suffix of 8 hexadecimal characters of a SHA-256 hash of the account name is appended, so each account keeps its own column whatever the filters.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py",
+     "symbol": "get_column_key",
+     "start": 676,
+     "end": 687,
+     "anchors": [
+      "scrub",
+      "sha256"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py",
+     "symbol": "has_scrubbed_name_clash",
+     "start": 690,
+     "end": 694,
+     "anchors": [
+      "similar_accounts"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/item_wise_sales_register/test_item_wise_sales_register.py",
+     "symbol": "TestItemWiseSalesRegister.test_accounts_with_same_scrubbed_name_keep_their_own_columns"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-141",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Non-stock items",
+   "kind": "data-model",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "report:Gross Profit",
+   "statement": "Items with `is_stock_item` 0 are collected to decide which lines are costed from purchase rates.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "GrossProfitGenerator.load_non_stock_items",
+     "start": 1566,
+     "end": 1567,
+     "anchors": [
+      "is_stock_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-030",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Value bucket for each asset disposal status",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Depreciations and Balances report"
+   ],
+   "trigger": "called-by:report:Asset Depreciations and Balances",
+   "statement": "The Asset Depreciations and Balances report sorts the value of a disposed asset into a column chosen by its disposal status. Sold goes to `value_of_sold_asset`, Scrapped to `value_of_scrapped_asset` and Capitalized to `value_of_capitalized_asset`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 17,
+     "anchors": [
+      "DISPOSAL_VALUE_FIELDS",
+      "value_of_sold_asset"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-024",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Filters of Purchase Register",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Register report"
+   ],
+   "trigger": "client",
+   "statement": "The Purchase Register has a From Date (default one month before today) and a To Date (default today), neither mandatory. Optional filters are `supplier`, `supplier_group`, `company` (pre-filled with the user default), `mode_of_payment`, `cost_center`, `warehouse` and `item_group`. The checkbox `include_payments`, labelled as a ledger view, is off by default. Accounting dimension filters are added at position 7 (see E-ACC-RPT-OTHER-001).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The screen marks none of these filters as required."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/purchase_register.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 71,
+     "anchors": [
+      "supplier",
+      "include_payments",
+      "add_dimensions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-088",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Layout of gross, non-gross and net profit",
+   "kind": "report",
+   "applies_to": [
+    "Gross and Net Profit Report report"
+   ],
+   "trigger": "report:Gross and Net Profit Report",
+   "statement": "When any account is included in gross profit, the gross section comes first; otherwise a single line says nothing is included in gross. Then follow a blank line, the income accounts not included in gross, a blank line, the expense accounts not included in gross, and, when there is one, the net profit line.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.py",
+     "symbol": "execute",
+     "start": 55,
+     "end": 90,
+     "anchors": [
+      "get_revenue",
+      "get_net_profit",
+      "gross_income"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_and_net_profit_report/test_gross_and_net_profit_report.py",
+     "symbol": "TestGrossAndNetProfitReport.test_gross_profit_excludes_non_gross_accounts"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_and_net_profit_report/test_gross_and_net_profit_report.py",
+     "symbol": "TestGrossAndNetProfitReport.test_nothing_included_in_gross_when_no_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-219",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Columns of the purchase register",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Register report"
+   ],
+   "trigger": "report:Purchase Register",
+   "statement": "Every layout starts with voucher type, voucher, posting date, supplier and supplier name, then expense account columns, unrealized account columns, Net Total, tax account columns and Total Tax, and ends with remarks. Outside the ledger view (`include_payments` not set) it also shows caller-supplied extra columns, supplier group, tax id, payable account, payment mode, project, bill number and date, purchase order, receipt, currency, grand total, rounded total and outstanding. The ledger view shows payable account, debit, credit and balance instead.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The column list is built even when no record is found, without account columns."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/purchase_register.py",
+     "symbol": "get_columns",
+     "start": 207,
+     "end": 352,
+     "anchors": [
+      "include_payments",
+      "additional_table_columns",
+      "balance",
+      "outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-194",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Payment ledger rows counted as payments",
+   "kind": "report",
+   "applies_to": [
+    "Payment Period Based On Invoice Date report"
+   ],
+   "trigger": "report:Payment Period Based On Invoice Date",
+   "statement": "The ledger part of the report lists payment ledger entries that are not delinked, whose voucher is a Payment Entry or a Journal Entry. When the payment type is Outgoing they must be against a Purchase Invoice for party type Supplier; for any other value they must be against a Sales Invoice for party type Customer. The party, From Date, To Date (both inclusive) and company filters apply when given. The amount shown is the ledger `amount` with its sign reversed, so a payment is positive and a refund negative. The rows of payments recorded on invoices (E-ACC-RPT-OTHER-196) are appended after these.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "No ordering is applied to the ledger rows.",
+    "An empty payment type selects Sales Invoices here, while the invoice dates are then read from Purchase Invoices (E-ACC-RPT-OTHER-197), so those rows get no age."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py",
+     "symbol": "get_conditions",
+     "start": 149,
+     "end": 173,
+     "anchors": [
+      "delinked",
+      "against_voucher_type",
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py",
+     "symbol": "get_entries",
+     "start": 188,
+     "end": 207,
+     "anchors": [
+      "amount",
+      "get_paid_invoice_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/payment_period_based_on_invoice_date/test_payment_period_based_on_invoice_date.py",
+     "symbol": "TestPaymentPeriodBasedOnInvoiceDate.test_only_payments_are_listed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-067",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Receipt returns per invoice or receipt row",
+   "kind": "calculation",
+   "applies_to": [
+    "Billed Items To Be Received report"
+   ],
+   "trigger": "report:Billed Items To Be Received",
+   "statement": "For the Billed Items To Be Received report, the system sums the quantity sent back by Purchase Receipt returns. Only submitted return receipts posted on or before the as-on date count, and each return row is joined to the original receipt row named in its `purchase_receipt_item`. The summed value is the negated `received_qty` of the return rows, used as stored with no unit-of-measure conversion. The sum is grouped by a chosen field of the original row: its invoice row (`purchase_invoice_item`) when netting receipts made from an invoice, or the original receipt row itself (`name`) when netting invoices made from a receipt. Original rows where that field is empty are left out.",
+   "conditions": [
+    "The return receipt is submitted (`docstatus` 1), has `is_return` set and `posting_date` on or before `as_on_date`.",
+    "The grouping field of the original row is not empty."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py",
+     "symbol": "get_receipt_returns_as_on",
+     "start": 192,
+     "end": 217,
+     "anchors": [
+      "linked_by",
+      "purchase_receipt_item",
+      "is_return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py",
+     "symbol": "get_data",
+     "start": 29,
+     "end": 32,
+     "anchors": [
+      "get_receipt_returns_as_on",
+      "purchase_invoice_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py",
+     "symbol": "get_receipt_first_received_as_on",
+     "start": 158,
+     "end": 162,
+     "anchors": [
+      "receipt_returns",
+      "name"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/billed_items_to_be_received/test_billed_items_to_be_received.py",
+     "symbol": "TestBilledItemsToBeReceived.test_receipt_return_reopens_invoice_made_from_receipt"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/billed_items_to_be_received/test_billed_items_to_be_received.py",
+     "symbol": "TestBilledItemsToBeReceived.test_receipt_return_reopens_invoice_received_later"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-041",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Which entries are cost adjustments",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset Depreciation Ledger report"
+   ],
+   "trigger": "report:Asset Depreciation Ledger",
+   "statement": "Cost adjustments are general ledger entries of the company on any account of type Fixed Asset, posted on or before `to_date` (with no lower limit), not cancelled, matching the finance book choice. They are the entries booked against the listed assets, plus the stock consumed by their repairs. The entry whose voucher is the scrap journal of the asset (`journal_entry_for_scrap`) is left out. The amount is debit minus credit in account currency.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py",
+     "symbol": "get_cost_adjustments",
+     "start": 140,
+     "end": 158,
+     "anchors": [
+      "fixed_asset_accounts",
+      "journal_entry_for_scrap",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py",
+     "symbol": "get_fixed_asset_entries",
+     "start": 186,
+     "end": 197,
+     "anchors": [
+      "SUB",
+      "amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/asset_depreciation_ledger/test_asset_depreciation_ledger.py",
+     "symbol": "TestAssetDepreciationLedger.test_revaluation_on_scrap_date_is_included"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-122",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Cost of supplier-delivered and non-stock lines",
+   "kind": "calculation",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "report:Gross Profit",
+   "statement": "A supplier-delivered line (`delivered_by_supplier`) is costed at its quantity times the drop-ship buying rate of its sales order line when a rate is recorded, even if it is 0; without a recorded rate costing continues as for other lines. A non-stock item on a line that has a project or cost center is then costed at quantity times the last purchase rate. A non-stock item without project and cost center follows the stock costing order.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "GrossProfitGenerator.get_buying_amount",
+     "start": 945,
+     "end": 955,
+     "anchors": [
+      "delivered_by_supplier",
+      "non_stock_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "GrossProfitGenerator.get_drop_ship_buying_amount",
+     "start": 1054,
+     "end": 1058,
+     "anchors": [
+      "drop_ship_buying_rates",
+      "so_detail"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/test_gross_profit.py",
+     "symbol": "TestGrossProfit.test_drop_ship"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/test_gross_profit.py",
+     "symbol": "TestGrossProfit.test_non_stock_item_uses_discounted_purchase_rate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-071",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Flagging a tampered discount amount",
+   "kind": "report",
+   "applies_to": [
+    "Calculated Discount Mismatch report"
+   ],
+   "trigger": "report:Calculated Discount Mismatch",
+   "statement": "For each candidate document the matching versions are read newest first. The search ends without listing the document at the first version whose stored text mentions `additional_discount_percentage`. A version with no list of changed values, or with no change of `discount_amount`, is passed over. At the first change of `discount_amount`, the new value is compared as text with the current amount formatted the way that field is displayed in the document currency; if they are equal the document is listed once with its type, name, current percentage, current amount, currency and the previous amount as the suspected amount. If they differ the document is not listed. In both cases the search for that document ends.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_data",
+     "start": 113,
+     "end": 158,
+     "anchors": [
+      "suspected_discount_amount",
+      "format_value",
+      "changed"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/test_calculated_discount_mismatch.py",
+     "symbol": "TestCalculatedDiscountMismatch.test_tampered_discount_is_flagged"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/test_calculated_discount_mismatch.py",
+     "symbol": "TestCalculatedDiscountMismatch.test_consistent_discount_is_not_flagged"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-247",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Invoice filters of the payment summary",
+   "kind": "report",
+   "applies_to": [
+    "Sales Payment Summary report"
+   ],
+   "trigger": "report:Sales Payment Summary",
+   "statement": "The payment summary reads submitted Sales Invoices. It filters by From Date and To Date (inclusive), company, customer, owner and the POS flag, each only when given; restricted users are limited further (E-ACC-RPT-OTHER-248).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An unticked POS flag does not exclude POS invoices."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/sales_payment_summary/sales_payment_summary.py",
+     "symbol": "get_conditions",
+     "start": 108,
+     "end": 121,
+     "anchors": [
+      "from_date",
+      "customer",
+      "is_pos"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/sales_payment_summary/sales_payment_summary.py",
+     "symbol": "get_invoices",
+     "start": 223,
+     "end": 231,
+     "anchors": [
+      "get_conditions",
+      "docstatus"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-138",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Packed items loaded for bundles",
+   "kind": "data-model",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "report:Gross Profit",
+   "statement": "All submitted Packed Item rows, of every document with no company or date restriction, are read and grouped by parent document type, document and bundle item. Each carries the negated packed quantity and a selling amount of rate times quantity.",
+   "conditions": [],
+   "steps": [],
+   "formula": "base_amount = rate * qty",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The unrestricted read grows with the whole history of the site."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "GrossProfitGenerator.load_product_bundle",
+     "start": 1480,
+     "end": 1505,
+     "anchors": [
+      "parent_item",
+      "total_qty",
+      "base_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-204",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "POS subtotal rows",
+   "kind": "calculation",
+   "applies_to": [
+    "POS Register report"
+   ],
+   "trigger": "report:POS Register",
+   "statement": "Each group is followed by a subtotal row that carries the grouping value, the sum of the group's grand totals and the sum of its paid amounts, marked bold, and then by an empty row. No rounding is applied to the sums.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/pos_register/pos_register.py",
+     "symbol": "add_subtotal_row",
+     "start": 125,
+     "end": 136,
+     "anchors": [
+      "grand_total",
+      "paid_amount",
+      "bold"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-186",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Amounts billed per order line or per delivery or receipt line",
+   "kind": "report",
+   "applies_to": [
+    "Delivered and Received Items To Be Billed report"
+   ],
+   "trigger": "report:Delivered and Received Items To Be Billed",
+   "statement": "Both billing queries read lines of submitted invoices and group them by the given link. They sum the line `amount` in two ways: over all invoices (`amount`), and over only those posted on or before the as-on date (`amount_then`). A return invoice is counted only when its billing flag (the field named by `billing_flag`) equals 1. For billing made against delivery or receipt lines, the query keeps the lines whose row link is one of the given row names, and returns nothing without querying when there are no rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": "amount = sum(line amount); amount_then = sum(line amount where invoice posting date <= as-on date)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The sums use the invoice line `amount`, not a base amount; conversion is applied later to the difference."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/order_billing_as_on.py",
+     "symbol": "OrderBillingAsOn.get_billed_against_order_lines",
+     "start": 113,
+     "end": 123,
+     "anchors": [
+      "update_stock",
+      "qty_then"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/order_billing_as_on.py",
+     "symbol": "OrderBillingAsOn.get_billed_against_rows",
+     "start": 125,
+     "end": 130,
+     "anchors": [
+      "row_names"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/order_billing_as_on.py",
+     "symbol": "OrderBillingAsOn.get_billed_query",
+     "start": 132,
+     "end": 147,
+     "anchors": [
+      "billing_flag",
+      "amount_then"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/order_billing_as_on.py",
+     "symbol": "OrderBillingAsOn.sum_till_date",
+     "start": 149,
+     "end": 150,
+     "anchors": [
+      "as_on_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-069",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Candidate transactions with a percentage discount",
+   "kind": "permission",
+   "applies_to": [
+    "Calculated Discount Mismatch report"
+   ],
+   "trigger": "report:Calculated Discount Mismatch",
+   "statement": "For each affected document type on which the user has permission, the report lists, subject to the user's record permissions and with no row limit of its own, the documents that are draft or submitted (`docstatus` below 2), have `additional_discount_percentage` above 0, have a `discount_amount` other than 0, and were modified after the fixed threshold date 2025-05-30. A type on which the user has no permission contributes nothing and causes no error. When no type yields a document, the report is empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_transactions_with_discount_percentage",
+     "start": 161,
+     "end": 181,
+     "anchors": [
+      "has_permission",
+      "discount_amount",
+      "LAST_MODIFIED_DATE_THRESHOLD"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_data",
+     "start": 75,
+     "end": 85,
+     "anchors": [
+      "AFFECTED_DOCTYPES",
+      "transactions_with_discount_percentage"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 26,
+     "anchors": [
+      "LAST_MODIFIED_DATE_THRESHOLD"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/test_calculated_discount_mismatch.py",
+     "symbol": "TestCalculatedDiscountMismatch.test_unreadable_transactions_are_hidden"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-094",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Gross Profit entry and grouping column sets",
+   "kind": "report",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "report:Gross Profit",
+   "statement": "The Gross Profit report refuses a From Date later than the To Date, takes the company default currency as the report currency, computes the figures and then lays out the columns of the grouping chosen in `group_by`. Invoice: invoice or item, customer, customer group, customer name, posting date, item code, item name, item group, brand, description, warehouse, quantity, selling rate, buying rate, selling amount, buying amount, gross profit, percentage, project. Item code: item code, item name, brand, description, then the seven figure columns (quantity, two rates, two amounts, profit, percentage). Warehouse, brand, item group, customer group and monthly: that one field and the seven figures. Customer: customer, customer group, customer name and the seven figures. Sales person: sales person, `allocated_amount` and the seven figures. Project, cost center, territory and payment term: that field, selling amount, buying amount, profit and percentage only. Invoice grouping is assembled differently from all the other groupings.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The From Date is later than the To Date: the user is told that the From Date must be before the To Date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "execute",
+     "start": 24,
+     "end": 34,
+     "anchors": [
+      "validate_date_range",
+      "default_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "execute",
+     "start": 35,
+     "end": 167,
+     "anchors": [
+      "group_wise_columns",
+      "payment_term",
+      "allocated_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+     "symbol": "execute",
+     "start": 169,
+     "end": 177,
+     "anchors": [
+      "group_by",
+      "get_data_when_grouped_by_invoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "from_date",
+      "to_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-253",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Empty sales register and its reuse",
+   "kind": "report",
+   "applies_to": [
+    "Sales Register report",
+    "Electronic Invoice Register report"
+   ],
+   "trigger": "report:Sales Register, report:Electronic Invoice Register",
+   "statement": "When neither invoices nor payment rows are found, the user is told that no record was found and only the columns are returned. The Electronic Invoice Register runs this same computation with the same filters and no extra columns, after checking the date order and requiring a company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No invoices or payments match: a message says no record was found.",
+    "The Electronic Invoice Register is run without a company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/sales_register/sales_register.py",
+     "symbol": "_execute",
+     "start": 45,
+     "end": 51,
+     "anchors": [
+      "msgprint",
+      "additional_table_columns"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/regional/report/electronic_invoice_register/electronic_invoice_register.py",
+     "symbol": "execute",
+     "start": 10,
+     "end": 17,
+     "anchors": [
+      "company",
+      "_execute"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-214",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Debit, credit and outstanding of a purchase row",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Register report"
+   ],
+   "trigger": "report:Purchase Register",
+   "statement": "For a Purchase Invoice row, debit is what the invoice settles itself (E-ACC-RPT-OTHER-218), credit is the payable it creates (E-ACC-RPT-OTHER-216), and outstanding is converted to company currency (E-ACC-RPT-OTHER-215) and rounded to the precision of the Purchase Invoice field `outstanding_amount` for the company currency, or 2 when none is found. Payment entry and journal entry rows carry their own debit and credit and have no outstanding figure.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/purchase_register.py",
+     "symbol": "_execute",
+     "start": 134,
+     "end": 161,
+     "anchors": [
+      "outstanding_precision",
+      "get_payable_credit",
+      "get_in_invoice_payable_debit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-216",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Payable credit of an invoice",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Register report"
+   ],
+   "trigger": "report:Purchase Register",
+   "statement": "The credit shown for a purchase invoice is 0 for an internal transfer. Otherwise it is `base_rounded_total` when both `base_rounding_adjustment` and `base_rounded_total` are non-zero, and `base_grand_total` in all other cases.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_register/purchase_register.py",
+     "symbol": "get_payable_credit",
+     "start": 182,
+     "end": 190,
+     "anchors": [
+      "base_rounding_adjustment",
+      "base_rounded_total",
+      "base_grand_total"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-013",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Tree and row display of Gross Profit",
+   "kind": "report",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "client",
+   "statement": "Gross Profit rows are shown as a tree keyed by `parent` with parent `parent_invoice`, expanded to an initial depth of 3. In the `sales_invoice` column, when the column is declared as a link to Item and the row is at indent 0, the value is linked as a Sales Invoice instead. Rows at indent 0, and rows whose second cell reads Total, are shown in bold.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.js",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 114,
+     "anchors": [
+      "parent_invoice",
+      "sales_invoice",
+      "indent"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-070",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Version history that is examined",
+   "kind": "report",
+   "applies_to": [
+    "Calculated Discount Mismatch report"
+   ],
+   "trigger": "report:Calculated Discount Mismatch",
+   "statement": "The report reads the change history (Version) records of the candidate documents that were created after the threshold date 2025-05-30 and whose stored data contains the quoted name `discount_amount` or `additional_discount_percentage`. They are read newest first and grouped per document, so result rows follow the order of each document's newest matching version. When there is no such record, the report is empty; a candidate with no matching record is never listed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_data",
+     "start": 87,
+     "end": 111,
+     "anchors": [
+      "VERSION",
+      "additional",
+      "version_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 26,
+     "anchors": [
+      "LAST_MODIFIED_DATE_THRESHOLD"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_data",
+     "start": 117,
+     "end": 118,
+     "anchors": [
+      "version_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "get_data",
+     "start": 119,
+     "end": 128,
+     "anchors": [
+      "additional_discount_percentage",
+      "discount_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-011",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Main filters and grouping choices of Gross Profit",
+   "kind": "report",
+   "applies_to": [
+    "Gross Profit report"
+   ],
+   "trigger": "client",
+   "statement": "The Gross Profit report asks for company (mandatory, user default) and From Date and To Date (mandatory, defaulting to the start and end of the current fiscal year). `group_by` offers Invoice (default), Item Code, Item Group, Brand, Warehouse, Customer, Customer Group, Territory, Sales Person, Project, Cost Center, Monthly and Payment Term. The checkbox `include_returned_invoices`, for stand-alone returns, is ticked by default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/gross_profit/gross_profit.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 93,
+     "anchors": [
+      "group_by",
+      "include_returned_invoices"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-072",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Reading a formatted amount from history",
+   "kind": "calculation",
+   "applies_to": [
+    "Calculated Discount Mismatch report"
+   ],
+   "trigger": "report:Calculated Discount Mismatch",
+   "statement": "A value that is not text is used as a number. A text value has the currency symbol (the stored symbol, or else the currency code) and surrounding spaces removed, then the thousands separator of the site number format, and the decimal separator, when the format has one, replaced by a point, before conversion to a number.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Change history stores amounts as formatted text, so parsing depends on the current number format of the site."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/calculated_discount_mismatch.py",
+     "symbol": "parse_formatted_amount",
+     "start": 184,
+     "end": 194,
+     "anchors": [
+      "thousands_separator",
+      "decimal_separator",
+      "symbol"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/calculated_discount_mismatch/test_calculated_discount_mismatch.py",
+     "symbol": "TestCalculatedDiscountMismatch.test_amounts_parse_in_formats_without_decimal_separator"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-OTHER-177",
+   "package": "E-ACC-RPT-OTHER",
+   "title": "Unbilled rows: which lines qualify",
+   "kind": "report",
+   "applies_to": [
+    "Delivered and Received Items To Be Billed report"
+   ],
+   "trigger": "report:Delivered and Received Items To Be Billed",
+   "statement": "The document must be submitted, of the company, dated on or before the as-on date and not Closed. A Completed one is kept only if it has billing after that date. The line amount must be positive, the item a stock item or fixed asset, and pending must be above 0 or have order-level billing that moved after the date. The reference filter narrows to one document. Rows are ordered by the field and direction the calling report supplies.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Return documents drop out because their line amounts are not positive."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/non_billed_report.py",
+     "symbol": "get_ordered_to_be_billed_data",
+     "start": 94,
+     "end": 116,
+     "anchors": [
+      "Closed",
+      "Completed",
+      "is_fixed_asset"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/non_billed_report.py",
+     "symbol": "get_ordered_to_be_billed_data",
+     "start": 61,
+     "end": 61,
+     "anchors": [
+      "reference_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/non_billed_report.py",
+     "symbol": "get_ordered_to_be_billed_data",
+     "start": 108,
+     "end": 108,
+     "anchors": [
+      "order_by"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/received_items_to_be_billed/test_received_items_to_be_billed.py",
+     "symbol": "TestReceivedItemsToBeBilled.test_reference_field_filter_limits_to_single_receipt"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/received_items_to_be_billed/test_received_items_to_be_billed.py",
+     "symbol": "TestReceivedItemsToBeBilled.test_posting_date_cutoff_excludes_later_receipts"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/received_items_to_be_billed/test_received_items_to_be_billed.py",
+     "symbol": "TestReceivedItemsToBeBilled.test_fixed_asset_receipt_is_listed"
+    }
+   ],
+   "confidence": "medium",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+   "symbol": "GrossProfitGenerator.prepare_invoice_query",
+   "start": 1166,
+   "end": 1254,
+   "rule_ids": [
+    "E-ACC-RPT-OTHER-109",
+    "E-ACC-RPT-OTHER-130",
+    "E-ACC-RPT-OTHER-131"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/gross_profit/gross_profit.py",
+   "symbol": "GrossProfitGenerator.load_drop_ship_buying_rates",
+   "start": 986,
+   "end": 1024,
+   "rule_ids": [
+    "E-ACC-RPT-OTHER-124"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py",
+   "symbol": "get_asset_value_adjustment_map_by_category",
+   "start": 371,
+   "end": 399,
+   "rule_ids": [
+    "E-ACC-RPT-OTHER-051"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.py",
+   "symbol": "get_net_profit",
+   "start": 209,
+   "end": 252,
+   "rule_ids": [
+    "E-ACC-RPT-OTHER-093"
+   ]
+  }
+ ]
+}

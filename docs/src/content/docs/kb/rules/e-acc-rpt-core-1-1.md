@@ -28,7 +28,7 @@ The Account Balance report has a `company` filter prefilled with the user defaul
 
 `report` · trigger `client` · applies to Accounts Receivable · confidence high
 
-`company` is mandatory (user default) and `report_date` defaults to today. Optional filters are finance book, cost centers and projects (lists limited to the company), a `party_account` restricted to non-group accounts of type `Receivable` of the company, customer group and territory lists, payment terms template, sales partner and sales person.
+`company` is mandatory (user default) and `report_date` defaults to today. Optional filters are finance book, cost centers and projects (lists limited to the company), a `party_account` restricted to non-group accounts of type `Receivable` of the company, customer group and territory lists, payment terms template, sales partner and sales person. The party type and party pickers are further filters, stated in [E-ACC-RPT-CORE-1-006](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-006).
 
 **Evidence** [accounts_receivable.js L7–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.js#L7-L49) `<module>`; [accounts_receivable.js L77–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.js#L77-L92) `<module>`; [accounts_receivable.js L113–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.js#L113-L148) `<module>`
 
@@ -40,7 +40,7 @@ The Account Balance report has a `company` filter prefilled with the user defaul
 
 `report` · trigger `client` · applies to Accounts Payable · confidence high
 
-`company` is mandatory (user default) and `report_date` defaults to today. Optional filters are finance book, cost centers and projects of the company, a `party_account` restricted to non-group accounts of type `Payable` of the company, payment terms template and a supplier group list.
+`company` is mandatory (user default) and `report_date` defaults to today. Optional filters are finance book, cost centers and projects of the company, a `party_account` restricted to non-group accounts of type `Payable` of the company, payment terms template and a supplier group list. The party type and party pickers are further filters, stated in [E-ACC-RPT-CORE-1-007](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-007).
 
 **Evidence** [accounts_payable.js L5–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable/accounts_payable.js#L5-L63) `<module>`; [accounts_payable.js L84–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_payable/accounts_payable.js#L84-L131) `<module>`
 
@@ -128,9 +128,11 @@ Each of these reports adds, at a fixed position, one multi-select filter per acc
 
 `report` · trigger `client` · applies to Accounts Receivable Summary · confidence high
 
-Filters are company (user default, not marked mandatory), report date (today), ageing basis `Due Date` or `Posting Date`, age as on report date or today, range `30, 60, 90, 120`, finance book, cost centers, projects, party type and party, a single customer group, payment terms template, territories, sales partner and sales person.
+Filters are company (user default, not marked mandatory), report date (today), ageing basis `Due Date` or `Posting Date`, age as on report date or today, range `30, 60, 90, 120`, finance book, cost centers, projects, party type and party, a single customer group, payment terms template, territories, sales partner and sales person. This list is not complete: the summary check boxes and what a change of party type does are stated in [E-ACC-RPT-CORE-1-012](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-012).
 
 **Evidence** [accounts_receivable_summary.js L5–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js#L5-L66) `<module>`; [accounts_receivable_summary.js L67–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js#L67-L126) `<module>`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -208,6 +210,8 @@ Party types come from `Party Type` records filtered by `account_type` `Receivabl
 
 **Evidence** [bank_reconciliation_statement.js L5–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.js#L5-L54) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-017"></a>
@@ -228,7 +232,7 @@ The row of the `payment_entry` column reading cheques and deposits incorrectly c
 
 `report` · trigger `client` · applies to Budget Variance Report · confidence high
 
-Mandatory filters are `company`, `from_fiscal_year` and `to_fiscal_year` (both default to the current fiscal year), `period` (Monthly, Quarterly, Half-Yearly or Yearly, default Yearly) and `budget_against` (default `Cost Center`). `show_cumulative` is off by default.
+Mandatory filters are `company`, `from_fiscal_year` and `to_fiscal_year` (both default to the current fiscal year), `period` (Monthly, Quarterly, Half-Yearly or Yearly, default Yearly) and `budget_against` (default `Cost Center`). `show_cumulative` is off by default. The optional dimension value filter is stated in [E-ACC-RPT-CORE-1-019](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-019).
 
 **Evidence** [budget_variance_report.js L41–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/budget_variance_report/budget_variance_report.js#L41-L78) `<module>`; [budget_variance_report.js L79–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/budget_variance_report/budget_variance_report.js#L79-L113) `<module>`
 
@@ -255,6 +259,8 @@ The `budget_against` choices are the dimensions returned for the user including 
 In columns whose field name contains the variance marker, negative values are red and positive ones green; zero is unstyled.
 
 **Evidence** [budget_variance_report.js L6–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/budget_variance_report/budget_variance_report.js#L6-L18) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -529,6 +535,8 @@ Financial statements built on the shared client settings are shown as a tree key
 
 **Evidence** [financial_statements.js L12–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L12-L15) `<module>`; [financial_statements.js L328–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/financial_statements.js#L328-L331) `<module>`; [balance_sheet.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.js#L6-L6) `<module>`; [cash_flow.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/cash_flow/cash_flow.js#L6-L9) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-042"></a>
@@ -744,6 +752,8 @@ The bucket takes its cost center and project from a ledger row that refers to it
 
 **Tests cited** `TestAccountsReceivable.test_cost_center_on_report_output`, `TestAccountsReceivable.test_cost_center_on_payment_before_invoice`, `TestAccountsReceivable.test_project_on_report_output`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-055"></a>
@@ -792,7 +802,7 @@ While amounts are accumulated, a ledger row is skipped under a sales person rest
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
-A ledger row is applied to the bucket of the voucher it settles, identified by account (unless accounts are ignored), type, number and party. If it settles a Sales Invoice or Purchase Invoice that is itself a return with a recorded original (`return_against`), the row is applied to the original invoice instead, so a payment against a credit note reduces the original invoice. If no bucket is found, the row is applied to the bucket of its own voucher, as a stand-alone invoice, payment or credit note. The chosen bucket takes the row's party type.
+A ledger row is applied to the bucket of the voucher it settles, identified by account (unless accounts are ignored), type, number and party. If it settles a Sales Invoice or Purchase Invoice that is itself a return with a recorded original (`return_against`), the row is applied to the original invoice instead, so a payment against a credit note reduces the original invoice. If no bucket is found, the row is applied to the bucket of its own voucher, as a stand-alone invoice, payment or credit note. The chosen bucket takes the row's party type. When the referenced voucher has no bucket, some reference types first get a new bucket of their own, which takes precedence over this fallback (see [E-ACC-RPT-CORE-1-059](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-059)).
 
 **Evidence** [accounts_receivable.py L254–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L254-L273) `ReceivablePayableReport.get_voucher_balance`; [accounts_receivable.py L288–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L288-L296) `ReceivablePayableReport.get_voucher_balance`
 
@@ -892,6 +902,8 @@ When grouping by party, each row is added to its party subtotal, and when the pa
 **Evidence** [accounts_receivable.py L404–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L404-L416) `ReceivablePayableReport.append_row`; [accounts_receivable.py L343–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L343-L349) `ReceivablePayableReport.append_subtotal_row`; [accounts_receivable.py L399–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L399-L402) `ReceivablePayableReport.build_data`
 
 **Tests cited** `TestAccountsReceivable.test_group_by_party`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1029,7 +1041,11 @@ Payment term rows are built from copies of the invoice row taken before the adva
 
 `calculation` · trigger `report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports` · applies to Payment Schedule · confidence high
 
-A term row's invoiced amount and paid amount come from the company currency fields of the schedule (`base_payment_amount`, `base_paid_amount`). The transaction currency fields are used instead only when party currency is requested and the invoice currency equals the party account currency, unless company, invoice and party account currencies are all the same. The row carries the due date, the description or else the payment term name, a zero credit note, paid equal to paid plus discounted amount, and outstanding equal to invoiced minus both. The invoice's own invoiced total is kept as the invoice grand total.
+A term row's invoiced amount comes from the company currency field of the schedule (`base_payment_amount`). The paid amount comes from `base_paid_amount` and the discount from `discounted_amount`, but only when the report date is today or later; when the report date is before today, both are replaced by 0, so the term starts with nothing paid and its outstanding equals its invoiced amount (see [E-ACC-RPT-CORE-1-075](/kb/rules/e-acc-rpt-core-1-1/#e-acc-rpt-core-1-075)). The transaction currency fields (`payment_amount`, `paid_amount`) are used instead of the company currency fields only when party currency is requested and the invoice currency equals the party account currency, unless company, invoice and party account currencies are all the same. The row carries the due date, the description or else the payment term name, a zero credit note, paid equal to the schedule paid plus the discount, and outstanding equal to invoiced minus both. The invoice's own invoiced total is kept as the invoice grand total.
+
+**Conditions**
+
+- The stored paid and discounted amounts count only when the report date is not before today.
 
 **Edge cases**
 
@@ -1038,9 +1054,11 @@ A term row's invoiced amount and paid amount come from the company currency fiel
 
 **Formula**
 
-term outstanding = term invoiced - schedule paid - discount
+term outstanding = term invoiced - schedule paid - discount, where schedule paid = discount = 0 when report date &lt; today
 
-**Evidence** [accounts_receivable.py L614–648](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L614-L648) `ReceivablePayableReport.append_payment_term`
+**Evidence** [accounts_receivable.py L614–648](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L614-L648) `ReceivablePayableReport.append_payment_term`; [accounts_receivable.py L653–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L653-L654) `ReceivablePayableReport.is_historical_report`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1324,6 +1342,8 @@ For each party type of the report the common filters are added, then customer fi
 
 **Tests cited** `TestAccountsReceivable.test_project_filter`, `TestAccountsPayable.test_project_filter`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-093"></a>
@@ -1389,6 +1409,8 @@ A supplier group filter limits parties to suppliers in the chosen groups or belo
 The invoices with the template are limited to the company and further by the party group (with sub-groups), the selected parties, the cost centers (with children) and the party account, matched on `debit_to` for sales invoices and `credit_to` for purchase invoices. No document status is filtered.
 
 **Evidence** [accounts_receivable.py L1122–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L1122-L1155) `ReceivablePayableReport.add_payment_term_template_filters`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1739,7 +1761,7 @@ After the data, the period columns, the chart and the summary cards are produced
 
 `calculation` · trigger `report:Balance Sheet; called-by:consolidated financial statement; called-by:get_provisional_profit_loss` · applies to Balance Sheet report · confidence high
 
-It is computed only when there are asset rows. For each period it is the asset total minus the liability total plus equity total, a section without a total row counting as 0. The total credit row holds, per period, the provisional figure plus liabilities and equity, which equals the asset total.
+It is computed only when there are asset rows. For each period it is the asset total minus the liability total plus equity total, a section without a total row counting as 0. The total credit row holds, per period, the provisional figure plus liabilities and equity, which equals the asset total. These are the figures before any profit or loss of unclosed earlier years is taken out of the provisional figure (see [E-ACC-RPT-CORE-1-124](/kb/rules/e-acc-rpt-core-1-2/#e-acc-rpt-core-1-124)).
 
 **Edge cases**
 
@@ -1750,5 +1772,7 @@ It is computed only when there are asset rows. For each period it is the asset t
 provisional = total assets - (total liabilities + total equity)
 
 **Evidence** [balance_sheet.py L132–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.py#L132-L155) `get_provisional_profit_loss`
+
+**Audit** round 3 (after the re-read): faithful, then corrected
 
 ---

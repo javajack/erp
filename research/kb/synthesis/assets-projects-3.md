@@ -51,7 +51,7 @@ sequenceDiagram
 ~~~
 
 ### AST-R-065 Disposal cancels tax-book depreciation of the disposal year [India]
-When an asset is depreciated up to its disposal date (E-ASSETS-097), not when it is restored, under the India override, for the active schedule of each named tax-flagged book, cancel every linked journal dated on or after the start of the disposal fiscal year (no upper bound). The region is that of the flagged company country, else system country. (E-ASSETS-098)
+When an asset is depreciated up to its disposal date (E-ASSETS-097), not when it is restored, under the India override, for the active schedule of each named tax-flagged book, cancel every journal linked from a schedule row dated on or after the start of the disposal fiscal year (no upper bound). The region is that of the flagged company country, else system country. (E-ASSETS-098)
 
 ## Requirements: splitting an asset
 

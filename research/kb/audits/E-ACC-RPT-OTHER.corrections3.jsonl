@@ -1,0 +1,11 @@
+{"ref":"E-ACC-RPT-OTHER-186","source":"audit","action":"corrected","severity":"high","note":"Order-line conditions and quantity sums (order_billing_as_on.py 113-123) now stated; row query described separately (125-130)."}
+{"ref":"E-ACC-RPT-OTHER-177","source":"audit","action":"corrected","severity":"medium","note":"Rounding of billed amount to billed_amt precision (non_billed_report.py 44-49, 104) and the exclusion and later-billing removal (113-116) now stated, referencing rules 179 and 178."}
+{"ref":"erpnext/accounts/report/gross_profit/gross_profit.py:GrossProfitGenerator.prepare_invoice_query","source":"audit","action":"added","severity":null,"note":"Rule 131: schedule row without payment term is also labelled No Terms (gross_profit.py 1240)."}
+{"ref":"E-ACC-RPT-OTHER-048","source":"pattern","action":"corrected","severity":null,"note":"asset_category filter omitted (asset_depreciations_and_balances.py 317-323)."}
+{"ref":"E-ACC-RPT-OTHER-049","source":"pattern","action":"corrected","severity":null,"note":"Opening query filters omitted (asset_depreciations_and_balances.py 317-330)."}
+{"ref":"E-ACC-RPT-OTHER-058","source":"pattern","action":"corrected","severity":null,"note":"Opening query filters omitted (asset_depreciations_and_balances.py 673-684)."}
+{"ref":"E-ACC-RPT-OTHER-117","source":"pattern","action":"corrected","severity":null,"note":"Submitted-only condition on packed items omitted (gross_profit.py load_product_bundle)."}
+{"ref":"E-ACC-RPT-OTHER-121","source":"pattern","action":"corrected","severity":null,"note":"Company condition on stock ledger read omitted (gross_profit.py get_stock_ledger_entries)."}
+{"ref":"E-ACC-RPT-OTHER-123","source":"pattern","action":"corrected","severity":null,"note":"Quantity weighting of the order-line average not referenced (gross_profit.py 1060-1079); now references rule 126."}
+{"ref":"E-ACC-RPT-OTHER-147","source":"pattern","action":"corrected","severity":null,"note":"Account and voucher number filters applied by build_query_filters not referenced (invalid_ledger_entries.py 82-92); now references rule 148."}
+{"ref":"E-ACC-RPT-OTHER-240","source":"pattern","action":"corrected","severity":null,"note":"Invoice filters applied inside the summary read not referenced (sales_partners_commission.py 51-59); now references rule 241."}

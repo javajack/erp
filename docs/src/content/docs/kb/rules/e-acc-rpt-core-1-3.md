@@ -264,6 +264,8 @@ The fiscal year data is the earliest start date and the latest end date among fi
 
 **Evidence** [financial_statements.py L304–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L304-L318) `get_fiscal_year_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-264"></a>
@@ -325,6 +327,8 @@ Periods are 12, 6, 3 or 1 months long for Yearly, Half-Yearly, Quarterly or Mont
 The period key is the short month and year of the end date in lower case, with the day appended when that key repeats, and spaces and hyphens replaced by underscores. Non-accumulated monthly periods are labelled with month and year; other non-accumulated periods by their own from and to dates. Accumulated periods are labelled from the later of their fiscal year start and the span start when resetting at fiscal year change, or else from the first period, up to the period end. Every period also carries the span start and end as `year_start_date` and `year_end_date`.
 
 **Evidence** [financial_statements.py L271–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L271-L301) `get_period_list`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -474,14 +478,16 @@ Accounts of the company and root type are read in tree order and arranged depth 
 
 `report` · trigger `called-by:filter_accounts` · applies to Account · confidence high
 
-When the first word of the first account's sort key (the account name) in a comparison is all digits, the two keys are compared as text. Otherwise, among root accounts, the first account goes ahead when it is a Balance Sheet account and the other is not, when it is Asset and the other is not, when it is Liability against Equity, or Income against Expense; in every other case it goes after. Non-root siblings are compared by the key as text.
+Sibling accounts are compared by a sort key which is by default the account record name (`name`, the record ID), not the descriptive account title; the account tree view passes `value` as the key instead. When the first word of the first account's key in a comparison is all digits, as on a numbered chart whose record names begin with the number, the two keys are compared as text. Otherwise, among root accounts, the first account goes ahead when it is a Balance Sheet account and the other is not, when it is Asset and the other is not, when it is Liability against Equity, or Income against Expense; in every other case it goes after. Non-root siblings are compared by the key as text.
 
 **Edge cases**
 
 - Numbers are compared as text, not by numeric value.
 - The root comparison never reports equality.
 
-**Evidence** [financial_statements.py L599–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L599-L620) `sort_accounts`; [financial_statements.py L602–618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L602-L618) `sort_accounts.compare_accounts`
+**Evidence** [financial_statements.py L599–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L599-L620) `sort_accounts`; [financial_statements.py L602–618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L602-L618) `sort_accounts.compare_accounts`; [utils.py L1514–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1514-L1515) `get_children`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -559,7 +565,7 @@ Ignoring closing entries excludes Period Closing Voucher rows, or closing balanc
 
 `validation` · trigger `called-by:get_accounting_entries` · applies to GL Entry, Finance Book · confidence high
 
-With default book entries included, rows of the chosen book, the company default book or no book are taken; otherwise the chosen book or no book. Each filled dimension filter must match, tree values with descendants.
+With default book entries included, rows of the chosen book, the company default book or no book are taken; otherwise the chosen book or no book. Each filled dimension filter must match, tree values with descendants. For a tree dimension, the list expanded with its descendants is also written back into the filters.
 
 **Refused when**
 
@@ -759,7 +765,7 @@ When no rate is found the report is refused with a message naming both currencie
 
 `calculation` · trigger `called-by:Balance Sheet, Profit and Loss Statement, Trial Balance, General Ledger, financial statements` · applies to GL Entry · confidence high
 
-For each entry, debit and credit are each divided by the exchange rate from the presentation currency to the company currency at the single report date, not at the posting date. The converted value replaces debit or credit only when the original is non-zero. The entries are returned in their original order.
+For each entry, debit and credit are each divided by the exchange rate from the presentation currency to the company currency at the single report date, not at the posting date. The converted value replaces debit or credit only when the original is non-zero. The entries are returned in their original order. An exception that keeps the account currency amounts without any conversion is stated in [E-ACC-RPT-CORE-1-297](/kb/rules/e-acc-rpt-core-1-3/#e-acc-rpt-core-1-297).
 
 **Refused when**
 
@@ -778,6 +784,8 @@ For each entry, debit and credit are each divided by the exchange rate from the 
 When the caller sets `use_account_currency`, all entries are on accounts of one currency equal to the presentation currency and `show_amount_in_company_currency` is off, debit and credit are taken from the account currency amounts. This is not done when the account filter is exactly the company `exchange_gain_loss_account`.
 
 **Evidence** [utils.py L150–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L150-L174) `convert_to_presentation_currency`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -819,6 +827,8 @@ For the parties on the report the tax id is read, plus the supplier group for su
 
 **Evidence** [utils.py L252–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L252-L263) `get_party_details`; [sales_register.py L63–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/sales_register/sales_register.py#L63-L64) `_execute`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-acc-rpt-core-1-301"></a>
@@ -830,6 +840,8 @@ For the parties on the report the tax id is read, plus the supplier group for su
 The distinct non-empty tax account heads of submitted tax rows of the listed invoices are read in order. Purchase taxes count only the Total and Valuation and Total categories, sales taxes all rows, and other tax tables only charges On Paid Amount or Actual.
 
 **Evidence** [utils.py L267–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L267-L286) `get_taxes_query`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

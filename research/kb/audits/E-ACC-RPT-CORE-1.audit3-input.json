@@ -1,0 +1,1519 @@
+{
+ "package": "E-ACC-RPT-CORE-1",
+ "round": 3,
+ "population": {
+  "rules": 312,
+  "money_rules": 118,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-RPT-CORE-1-300",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Party details for registers",
+   "kind": "report",
+   "applies_to": [
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "called-by:Sales Register, Purchase Register",
+   "statement": "For the parties on the report the tax id is read, plus the supplier group for suppliers or the customer group and territory for others.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "get_party_details",
+     "start": 252,
+     "end": 263,
+     "anchors": [
+      "supplier_group",
+      "customer_group",
+      "territory"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/sales_register/sales_register.py",
+     "symbol": "_execute",
+     "start": 63,
+     "end": 64,
+     "anchors": [
+      "get_party_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-074",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Amounts of a payment term row",
+   "kind": "calculation",
+   "applies_to": [
+    "Payment Schedule"
+   ],
+   "trigger": "report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports",
+   "statement": "A term row's invoiced amount and paid amount come from the company currency fields of the schedule (`base_payment_amount`, `base_paid_amount`). The transaction currency fields are used instead only when party currency is requested and the invoice currency equals the party account currency, unless company, invoice and party account currencies are all the same. The row carries the due date, the description or else the payment term name, a zero credit note, paid equal to paid plus discounted amount, and outstanding equal to invoiced minus both. The invoice's own invoiced total is kept as the invoice grand total.",
+   "conditions": [],
+   "steps": [],
+   "formula": "term outstanding = term invoiced - schedule paid - discount",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A party account filter alone does not switch the term amounts to account currency, although the invoice balances are then in account currency.",
+    "The discounted amount is never converted between currencies."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.append_payment_term",
+     "start": 614,
+     "end": 648,
+     "anchors": [
+      "base_payment_amount",
+      "discounted_amount",
+      "in_party_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-150",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Bank Reconciliation Statement: finance book condition",
+   "kind": "report",
+   "applies_to": [
+    "Journal Entry"
+   ],
+   "trigger": "called-by:bank_reconciliation_statement journal queries",
+   "statement": "The finance book condition of the journal queries always admits Journal Entries whose `finance_book` is empty or missing. When a finance book is selected, Journal Entries of that book are admitted as well. When none is selected, Journal Entries that carry any finance book are left out. The company default finance book is not added.",
+   "conditions": [
+    "The condition is applied to Journal Entries only, both in the list of uncleared entries and in the total of vouchers cleared by the report date but posted after it."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py",
+     "symbol": "get_finance_book_condition",
+     "start": 355,
+     "end": 360,
+     "anchors": [
+      "finance_book",
+      "isnull"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py",
+     "symbol": "get_journal_entries",
+     "start": 170,
+     "end": 170,
+     "anchors": [
+      "get_finance_book_condition"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py",
+     "symbol": "get_amounts_not_reflected_in_system_for_bank_reconciliation_statement",
+     "start": 306,
+     "end": 306,
+     "anchors": [
+      "get_finance_book_condition"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_reconciliation_statement/test_bank_reconciliation_statement.py",
+     "symbol": "TestBankReconciliationStatement.test_finance_book_filter_includes_selected_book"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-160",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Budget Variance: ledger entries counted as actual",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "called-by:budget_variance_report.build_budget_map",
+   "statement": "Actual entries of a dimension value are ledger entries (GL Entry) that are not cancelled, are not Period Closing Voucher entries, have a fiscal year between the chosen from and to years, and are on an account for which some submitted Budget exists with that dimension value; results are grouped by ledger entry so each counts once. Only entries whose finance book is empty, missing or equal to the company default finance book are counted. For Cost Center the entry may be on that cost center or any cost center below it; for any other dimension the entry's dimension value must equal the Budget's. The query has no company condition of its own.",
+   "conditions": [
+    "The Budget used to select accounts is submitted, but is not restricted by company or fiscal year in this query."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The month name comes from the database function MONTHNAME and is matched against month names formatted in the application."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/budget_variance_report.py",
+     "symbol": "get_actual_transactions",
+     "start": 121,
+     "end": 167,
+     "anchors": [
+      "voucher_type",
+      "default_finance_book",
+      "get_cost_center_with_children"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/test_budget_variance_report.py",
+     "symbol": "TestBudgetVarianceReport.test_period_closing_entries_are_not_actuals"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/test_budget_variance_report.py",
+     "symbol": "TestBudgetVarianceReport.test_entries_of_other_finance_books_are_not_actuals"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/test_budget_variance_report.py",
+     "symbol": "TestBudgetVarianceReport.test_actual_expense_updates_actual_and_variance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-041",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Shared statement tree layout and PDF format choice",
+   "kind": "report",
+   "applies_to": [
+    "Balance Sheet",
+    "Cash Flow"
+   ],
+   "trigger": "client",
+   "statement": "Financial statements built on the shared client settings are shown as a tree keyed by `account` under `parent_account`, expanded to depth 3; Cash Flow replaces the two keys (see E-ACC-RPT-CORE-1-023). When a report template is selected, no custom PDF format is used and the default PDF layout applies; otherwise the custom format passed in is used.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/financial_statements.js",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 15,
+     "anchors": [
+      "get_pdf_format",
+      "report_template"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/financial_statements.js",
+     "symbol": "<module>",
+     "start": 328,
+     "end": 331,
+     "anchors": [
+      "name_field",
+      "parent_field",
+      "initial_depth"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/balance_sheet/balance_sheet.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 6,
+     "anchors": [
+      "erpnext.financial_statements"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/cash_flow/cash_flow.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 9,
+     "anchors": [
+      "parent_section"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-016",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Bank Reconciliation Statement filters",
+   "kind": "report",
+   "applies_to": [
+    "Bank Reconciliation Statement"
+   ],
+   "trigger": "client",
+   "statement": "`company` is mandatory, `finance_book` optional, `report_date` mandatory with today as default, and `include_pos_transactions` a check box. `account` is mandatory, defaults to the company default bank account and lists only enabled non-group `Bank` or `Cash` accounts of the company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 54,
+     "anchors": [
+      "default_bank_account",
+      "include_pos_transactions",
+      "disabled",
+      "report_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-159",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Budget Variance: attaching actuals to budget months",
+   "kind": "calculation",
+   "applies_to": [
+    "Budget",
+    "GL Entry"
+   ],
+   "trigger": "called-by:budget_variance_report.execute",
+   "statement": "The actual ledger entries of a budget's dimension value are read once per Budget. Each time a month share of the budget is added, the debit minus credit of the entries of the budget's account with the same month name and fiscal year is added to that month's actual, missing amounts counting as 0. Actuals therefore appear only in months covered by a distribution row. When two rows or two budgets cover the same dimension value, account and month, the same actuals are added once for each.",
+   "conditions": [],
+   "steps": [],
+   "formula": "month actual = sum(debit - credit), added once per covering distribution row",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Spending in a month without a budget distribution is silently absent from the report.",
+    "One ledger query runs per budget record."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/budget_variance_report.py",
+     "symbol": "build_budget_map",
+     "start": 80,
+     "end": 83,
+     "anchors": [
+      "get_actual_transactions",
+      "actual_amt"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/budget_variance_report.py",
+     "symbol": "build_budget_map",
+     "start": 97,
+     "end": 118,
+     "anchors": [
+      "month_name",
+      "fiscal_year",
+      "actual"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-263",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Fiscal year span",
+   "kind": "calculation",
+   "applies_to": [
+    "Fiscal Year"
+   ],
+   "trigger": "called-by:get_period_list and the consolidated financial statement",
+   "statement": "The fiscal year data is the earliest start date and the latest end date among fiscal years that start on or after the start of the from fiscal year and end on or before the end of the to fiscal year. When no year qualifies, the values are empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_fiscal_year_data",
+     "start": 304,
+     "end": 318,
+     "anchors": [
+      "year_start_date",
+      "year_end_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-010",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Receivable summary filters",
+   "kind": "report",
+   "applies_to": [
+    "Accounts Receivable Summary"
+   ],
+   "trigger": "client",
+   "statement": "Filters are company (user default, not marked mandatory), report date (today), ageing basis `Due Date` or `Posting Date`, age as on report date or today, range `30, 60, 90, 120`, finance book, cost centers, projects, party type and party, a single customer group, payment terms template, territories, sales partner and sales person.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 66,
+     "anchors": [
+      "company",
+      "report_date",
+      "ageing_based_on",
+      "range"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js",
+     "symbol": "<module>",
+     "start": 67,
+     "end": 126,
+     "anchors": [
+      "party_type",
+      "customer_group",
+      "territory",
+      "sales_person"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-137",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Bank Clearance Summary: payment entries",
+   "kind": "report",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:bank_clearance_summary.get_entries",
+   "statement": "Submitted payment entries posted in the range that pay from or into the account are listed. Money paid from the account is the negative of `paid_amount_after_tax`; otherwise the amount is `received_amount_after_tax`. The against column shows the party.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py",
+     "symbol": "get_entries_for_bank_clearance_summary",
+     "start": 107,
+     "end": 129,
+     "anchors": [
+      "paid_amount_after_tax",
+      "received_amount_after_tax",
+      "paid_from"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/test_bank_clearance_summary.py",
+     "symbol": "TestBankClearanceSummary.test_payment_entry_amount_after_taxes"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-189",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Consolidated receivable summary: party total row",
+   "kind": "calculation",
+   "applies_to": [
+    "Consolidated Accounts Receivable Summary report"
+   ],
+   "trigger": "called-by:ConsolidatedReceivablePayableSummary.get_data",
+   "statement": "The party total row is bold, has party type Total, an empty party and company, and the currency of the party's first row. It adds every integer or decimal value, excluding true or false values, of all the party's rows field by field, without rounding; other non-numeric fields are not carried over.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The advance amount is included even when it arrives as the integer zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_accounts_receivable_summary/consolidated_accounts_receivable_summary.py",
+     "symbol": "ConsolidatedReceivablePayableSummary.total_row",
+     "start": 56,
+     "end": 71,
+     "anchors": [
+      "bold",
+      "isinstance",
+      "party_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_accounts_receivable_summary/test_consolidated_accounts_receivable_summary.py",
+     "symbol": "TestConsolidatedAccountsReceivableSummary.test_total_matches_individual_company_summaries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-278",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Sorting sibling accounts",
+   "kind": "report",
+   "applies_to": [
+    "Account"
+   ],
+   "trigger": "called-by:filter_accounts",
+   "statement": "When the first word of the first account's sort key (the account name) in a comparison is all digits, the two keys are compared as text. Otherwise, among root accounts, the first account goes ahead when it is a Balance Sheet account and the other is not, when it is Asset and the other is not, when it is Liability against Equity, or Income against Expense; in every other case it goes after. Non-root siblings are compared by the key as text.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Numbers are compared as text, not by numeric value.",
+    "The root comparison never reports equality."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "sort_accounts",
+     "start": 599,
+     "end": 620,
+     "anchors": [
+      "is_root",
+      "cmp_to_key"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "sort_accounts.compare_accounts",
+     "start": 602,
+     "end": 618,
+     "anchors": [
+      "report_type",
+      "root_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-020",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Variance colouring",
+   "kind": "report",
+   "applies_to": [
+    "Budget Variance Report"
+   ],
+   "trigger": "client",
+   "statement": "In columns whose field name contains the variance marker, negative values are red and positive ones green; zero is unstyled.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/budget_variance_report/budget_variance_report.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 18,
+     "anchors": [
+      "variance",
+      "red",
+      "green"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-267",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Period keys and labels",
+   "kind": "naming",
+   "applies_to": [
+    "Financial statement reports"
+   ],
+   "trigger": "called-by:get_period_list",
+   "statement": "The period key is the short month and year of the end date in lower case, with the day appended when that key repeats, and spaces and hyphens replaced by underscores. Non-accumulated monthly periods are labelled with month and year; other non-accumulated periods by their own from and to dates. Accumulated periods are labelled from the later of their fiscal year start and the span start when resetting at fiscal year change, or else from the first period, up to the period end. Every period also carries the span start and end as `year_start_date` and `year_end_date`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_period_list",
+     "start": 271,
+     "end": 301,
+     "anchors": [
+      "used_keys",
+      "reset_period_on_fy_change",
+      "year_start_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-195",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Consolidated root account name",
+   "kind": "report",
+   "applies_to": [
+    "Account"
+   ],
+   "trigger": "called-by:prepare_companywise_opening_balance",
+   "statement": "The root account of a company for a root type is found among its group accounts of that root type that have no parent account. The `account_name` of the first one returned is used, and nothing is returned when there is none. No sort order is specified by these lines.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "get_root_account_name",
+     "start": 163,
+     "end": 177,
+     "anchors": [
+      "root_type",
+      "parent_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-096",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Invoices matched by payment terms template",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports",
+   "statement": "The invoices with the template are limited to the company and further by the party group (with sub-groups), the selected parties, the cost centers (with children) and the party account, matched on `debit_to` for sales invoices and `credit_to` for purchase invoices. No document status is filtered.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.add_payment_term_template_filters",
+     "start": 1122,
+     "end": 1155,
+     "anchors": [
+      "payment_terms_template",
+      "credit_to",
+      "debit_to"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-223",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Which entries keep the transaction rate",
+   "kind": "calculation",
+   "applies_to": [
+    "Consolidated Financial Statement report"
+   ],
+   "trigger": "called-by:consolidated statements",
+   "statement": "An entry keeps the rate of its transaction when its account's report type is Profit and Loss, or when its root type or its account type is Equity. All other entries are translated at the closing rate.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "uses_transaction_rate",
+     "start": 630,
+     "end": 631,
+     "anchors": [
+      "Profit and Loss",
+      "Equity",
+      "root_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-297",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Using account currency amounts in place of conversion",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry",
+    "Account"
+   ],
+   "trigger": "called-by:General Ledger",
+   "statement": "When the caller sets `use_account_currency`, all entries are on accounts of one currency equal to the presentation currency and `show_amount_in_company_currency` is off, debit and credit are taken from the account currency amounts. This is not done when the account filter is exactly the company `exchange_gain_loss_account`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "convert_to_presentation_currency",
+     "start": 150,
+     "end": 174,
+     "anchors": [
+      "account_currencies",
+      "exchange_gain_or_loss",
+      "show_amount_in_company_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-121",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Provisional profit or loss",
+   "kind": "calculation",
+   "applies_to": [
+    "Balance Sheet report"
+   ],
+   "trigger": "report:Balance Sheet; called-by:consolidated financial statement; called-by:get_provisional_profit_loss",
+   "statement": "It is computed only when there are asset rows. For each period it is the asset total minus the liability total plus equity total, a section without a total row counting as 0. The total credit row holds, per period, the provisional figure plus liabilities and equity, which equals the asset total.",
+   "conditions": [],
+   "steps": [],
+   "formula": "provisional = total assets - (total liabilities + total equity)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "In consolidated use the period itself is the column key."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/balance_sheet/balance_sheet.py",
+     "symbol": "get_provisional_profit_loss",
+     "start": 132,
+     "end": 155,
+     "anchors": [
+      "total_assets",
+      "effective_liability",
+      "has_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-234",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Consolidated row total when accumulating",
+   "kind": "calculation",
+   "applies_to": [
+    "Consolidated Financial Statement report"
+   ],
+   "trigger": "called-by:consolidated statements",
+   "statement": "When accumulating into group companies, the total of a row is the selected company's column rounded to 3 decimals, because that column already contains the subsidiaries.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "set_group_company_total",
+     "start": 849,
+     "end": 852,
+     "anchors": [
+      "accumulated_in_group_company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-301",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Tax account columns of invoices",
+   "kind": "report",
+   "applies_to": [
+    "Sales Taxes and Charges",
+    "Purchase Taxes and Charges",
+    "Advance Taxes and Charges"
+   ],
+   "trigger": "called-by:Sales Register, Purchase Register",
+   "statement": "The distinct non-empty tax account heads of submitted tax rows of the listed invoices are read in order. Purchase taxes count only the Total and Valuation and Total categories, sales taxes all rows, and other tax tables only charges On Paid Amount or Actual.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "get_taxes_query",
+     "start": 267,
+     "end": 286,
+     "anchors": [
+      "account_head",
+      "Valuation and Total",
+      "On Paid Amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-212",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Consolidated statement: column order",
+   "kind": "report",
+   "applies_to": [
+    "Consolidated Financial Statement report"
+   ],
+   "trigger": "report:Consolidated Financial Statement",
+   "statement": "The consolidated statement columns are the account link (300 wide), a hidden currency column and then one column per company in tree order.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "get_columns",
+     "start": 418,
+     "end": 438,
+     "anchors": [
+      "company_columns"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-064",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Party subtotals and grand total rows",
+   "kind": "report",
+   "applies_to": [
+    "Accounts Receivable report",
+    "Accounts Payable report"
+   ],
+   "trigger": "report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports",
+   "statement": "When grouping by party, each row is added to its party subtotal, and when the party changes the previous party's subtotal is appended with a blank row after it and is added into the Total subtotal. After the last row the last party's subtotal is appended, and if there is any data the Total row follows. The Total subtotal is not set up when amounts are in party currency, and then an empty row is appended in its place.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Grouping relies on the ledger query being ordered by party first."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.append_row",
+     "start": 404,
+     "end": 416,
+     "anchors": [
+      "previous_party",
+      "append_subtotal_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.append_subtotal_row",
+     "start": 343,
+     "end": 349,
+     "anchors": [
+      "sub_total_row",
+      "Total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.build_data",
+     "start": 399,
+     "end": 402,
+     "anchors": [
+      "group_by_party",
+      "total_row_map"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/test_accounts_receivable.py",
+     "symbol": "TestAccountsReceivable.test_group_by_party"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-054",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Cost center and project of a bucket, and subtotal setup",
+   "kind": "defaulting",
+   "applies_to": [
+    "Payment Ledger Entry",
+    "Payment Entry",
+    "Journal Entry"
+   ],
+   "trigger": "report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports",
+   "statement": "The bucket takes its cost center and project from a ledger row that refers to its own voucher, or from a Payment Entry or Journal Entry row that is booked against an advance document type (the order document types). When grouping by party, a zeroed subtotal for the party is created if missing; a grand subtotal named Total is also created, but only when amounts are not shown in party currency.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.init_voucher_balance",
+     "start": 196,
+     "end": 209,
+     "anchors": [
+      "against_voucher_type",
+      "advance_payment_doctypes",
+      "group_by_party"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.init_subtotal_row",
+     "start": 221,
+     "end": 226,
+     "anchors": [
+      "total_row_map",
+      "bold"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.get_currency_fields",
+     "start": 228,
+     "end": 238,
+     "anchors": [
+      "future_amount",
+      "remaining_balance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/test_accounts_receivable.py",
+     "symbol": "TestAccountsReceivable.test_cost_center_on_report_output"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/test_accounts_receivable.py",
+     "symbol": "TestAccountsReceivable.test_cost_center_on_payment_before_invoice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/test_accounts_receivable.py",
+     "symbol": "TestAccountsReceivable.test_project_on_report_output"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-139",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Bank Clearance Summary: POS sales invoice payments",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:bank_clearance_summary.get_entries",
+   "statement": "Payment rows of submitted sales invoices posted in the range that use the selected account are listed with the customer, payment reference and clearance date. The amount is the payment amount when the invoice currency equals the bank account currency and the company currency amount otherwise. They are always included.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "None of the four sources filters by company; the account identifies the company."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py",
+     "symbol": "get_pos_entries",
+     "start": 161,
+     "end": 185,
+     "anchors": [
+      "reference_no",
+      "clearance_date",
+      "base_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py",
+     "symbol": "get_amount_in_bank_currency",
+     "start": 188,
+     "end": 191,
+     "anchors": [
+      "account_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/test_bank_clearance_summary.py",
+     "symbol": "TestBankClearanceSummary.test_pos_invoice_payment_into_bank"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-127",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Balance Sheet snapshot: when the live report is used instead",
+   "kind": "report",
+   "applies_to": [
+    "Balance Sheet report"
+   ],
+   "trigger": "report:Balance Sheet (snapshot report execution)",
+   "statement": "The framework calls the snapshot method for reports marked as snapshot reports. The snapshot path is not used, and the live report runs, when a report template is chosen or the user has any permission condition on GL Entry, because the snapshot copy cannot apply it.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/balance_sheet/balance_sheet.py",
+     "symbol": "execute_snapshot_report",
+     "start": 309,
+     "end": 311,
+     "anchors": [
+      "report_template",
+      "has_gl_entry_restrictions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "has_gl_entry_restrictions",
+     "start": 520,
+     "end": 524,
+     "anchors": [
+      "build_match_conditions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/core/doctype/report/report.py",
+     "symbol": "Report.execute_script_report",
+     "start": 215,
+     "end": 219,
+     "anchors": [
+      "snapshot_report"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/balance_sheet/test_balance_sheet.py",
+     "symbol": "TestBalanceSheet.test_snapshot_with_report_template"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-092",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Assembly of the ledger filters",
+   "kind": "report",
+   "applies_to": [
+    "Accounts Receivable report",
+    "Accounts Payable report"
+   ],
+   "trigger": "report:Accounts Receivable; report:Accounts Payable; called-by:AccountsReceivableSummary.get_data; called-by:ProcessStatementOfAccounts statement builder; called-by:customer_overview.receivables; called-by:supplier_overview.payables; called-by:consolidated receivable and payable reports",
+   "statement": "For each party type of the report the common filters are added, then customer filters and the exclusion of employee rows for a receivable report, or supplier filters for a payable report. After that come the cost center filter, the project filter (exact match on any selected project), party user permissions and accounting dimension filters. If there is no party type at all, none of the common filters are added.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.prepare_conditions",
+     "start": 988,
+     "end": 1010,
+     "anchors": [
+      "add_common_filters",
+      "exclude_employee_transaction",
+      "project"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+     "symbol": "ReceivablePayableReport.exclude_employee_transaction",
+     "start": 1096,
+     "end": 1097,
+     "anchors": [
+      "Employee"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_receivable/test_accounts_receivable.py",
+     "symbol": "TestAccountsReceivable.test_project_filter"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/accounts_payable/test_accounts_payable.py",
+     "symbol": "TestAccountsPayable.test_project_filter"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-135",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Bank Clearance Summary: entry sources and ordering",
+   "kind": "report",
+   "applies_to": [
+    "Bank Clearance Summary report"
+   ],
+   "trigger": "report:Bank Clearance Summary",
+   "statement": "Every function registered under the hook `get_entries_for_bank_clearance_summary` by any installed application contributes entries; an empty result counts as no entries. The combined list is sorted by posting date, oldest first; entries of the same date keep the order in which their sources returned them.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "This is an extension point for other applications."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py",
+     "symbol": "get_entries",
+     "start": 59,
+     "end": 74,
+     "anchors": [
+      "get_entries_for_bank_clearance_summary",
+      "getdate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 714,
+     "end": 714,
+     "anchors": [
+      "get_entries_for_bank_clearance_summary"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-204",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Consolidated cash flow: translation reserve row",
+   "kind": "calculation",
+   "applies_to": [
+    "Consolidated Financial Statement report"
+   ],
+   "trigger": "called-by:consolidated_financial_statement.get_cash_flow_data",
+   "statement": "Profit in the consolidated cash flow is translated at transaction rates while the cash movements are converted at closing rates, and a reconciling row covers the difference. If any column's translation reserve, accumulated while computing income and expense, is non-zero at 3 decimals, a row labelled Foreign Currency Translation Reserve is made with each company's negated reserve rounded to 3 decimals. Its total is the sum over the companies, replaced by the selected company's value when `accumulated_in_group_company` is set. Otherwise no row is made.",
+   "conditions": [],
+   "steps": [],
+   "formula": "row[company] = -round(reserve[company], 3)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "get_translation_difference_row",
+     "start": 308,
+     "end": 317,
+     "anchors": [
+      "translator",
+      "reserve",
+      "set_group_company_total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "get_cash_flow_data",
+     "start": 238,
+     "end": 240,
+     "anchors": [
+      "translator",
+      "get_translation_difference_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "set_group_company_total",
+     "start": 849,
+     "end": 852,
+     "anchors": [
+      "accumulated_in_group_company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-1-193",
+   "package": "E-ACC-RPT-CORE-1",
+   "title": "Consolidated opening difference per company",
+   "kind": "calculation",
+   "applies_to": [
+    "Consolidated Financial Statement report"
+   ],
+   "trigger": "called-by:consolidated_financial_statement.get_balance_sheet_data",
+   "statement": "For each company the opening difference starts at 0. For each of the Asset, Liability and Equity row sets that is not empty, the root account name of that root type, taken from the set's first row, is looked up for the company, and the company's opening balance found on that row set is added without changing sign, nothing found counting as 0. If any company's difference is non zero at 3 decimals, the report message says the previous financial year is not closed and the unrounded differences of all companies are returned; otherwise the message is empty and no differences are returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A row set that is empty, or a company without a root account of that type, is skipped."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+     "symbol": "prepare_companywise_opening_balance",
+     "start": 137,
+     "end": 154,
+     "anchors": [
+      "opening_value",
+      "get_root_account_name"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/consolidated_financial_statement/test_consolidated_financial_statement.py",
+     "symbol": "TestConsolidatedFinancialStatement.test_unclosed_year_message_only_with_opening_balance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/report/accounts_receivable/accounts_receivable.py",
+   "symbol": "ReceivablePayableReport.get_invoice_details",
+   "start": 473,
+   "end": 534,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-1-060",
+    "E-ACC-RPT-CORE-1-068",
+    "E-ACC-RPT-CORE-1-069"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/financial_statements.py",
+   "symbol": "apply_additional_conditions",
+   "start": 786,
+   "end": 838,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-1-283",
+    "E-ACC-RPT-CORE-1-284"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py",
+   "symbol": "get_pos_entries",
+   "start": 245,
+   "end": 274,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-1-146",
+    "E-ACC-RPT-CORE-1-149"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py",
+   "symbol": "prepare_data",
+   "start": 804,
+   "end": 846,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-1-194",
+    "E-ACC-RPT-CORE-1-233"
+   ]
+  }
+ ]
+}

@@ -7,7 +7,7 @@ sidebar:
 
 This page specifies the accounting books and the receivable and payable reports. An accountant who knows Tally-class tools must recognise each one at once. All of them are views over the [ledger](/core/ledger-kernel/) and [open items](/core/open-items/), built by the one report engine in [Reporting](/workflows/reporting/). Financial statements and the trial balance are specified separately in [Financial statements](/reports/financial-statements/).
 
-Rule ids such as (E-ACC-RPT-CORE-1-086) describe how a mature open-source ERP computes a report. They are evidence of logic, not our design. Where they differ from our core pages, the core pages win.
+Rule ids such as (E-ACC-RPT-CORE-1-085) describe how a mature open-source ERP computes a report. They are evidence of logic, not our design. Where they differ from our core pages, the core pages win.
 
 ## The specimen data
 
@@ -119,7 +119,7 @@ Each voucher shows one amount, its total, on the side taken by the account named
 
 | Sign and options | Detail |
 |---|---|
-| Particulars | The party line with the largest amount; else the largest debit; else the largest line (E-ACC-RPT-OTHER-081) |
+| Particulars | The party line with the largest amount; else the largest debit; else the largest line (E-ACC-RPT-OTHER-082). The source ERP shows that line's net amount, not the voucher total (E-ACC-RPT-OTHER-083); showing the total is our design |
 | Options | Detailed, narration, voucher type filter, accounting vouchers only or all (`R-BK-050`, `R-BK-051`), entered-by, altered or reversed only, stock vouchers |
 | Columns | Date, particulars, voucher type, number, debit, credit (`R-BK-052`, low confidence) |
 
@@ -194,7 +194,7 @@ The list also reports, per series, the first and last number, issued, cancelled 
 
 ### Verification
 
-Independent check on 27 December 2026. Claims (`R-BK`): 67 confirmed, 5 corrected, 0 unconfirmed, including claims added by the check. All eight rule ids cited on this page exist and say what is stated.
+Independent check on 27 December 2026. Claims (`R-BK`): 67 confirmed, 5 corrected, 0 unconfirmed, including claims added by the check. The eight rule ids then cited existed and said what was stated. The rule records were later consolidated; the citations on this page were re-checked against the current records on 27 December 2026.
 
 - Seven tax years retention applies to every person keeping books under rule 46, not only the listed professions.
 - The rule 46(2) profession list differs from section 62(4).
@@ -246,8 +246,8 @@ Date    Particulars                 Vch Type     Vch No.       Debit      Credit
 
 | Item | Rule |
 |---|---|
-| Opening balance | Net of lines before the from date and opening entries (E-ACC-RPT-CORE-2-136) |
-| Running balance | Previous balance plus debit less credit; positive is Dr (E-ACC-RPT-CORE-2-140). The running balance is shown on request in TallyPrime (`R-BK-054`); we default it on |
+| Opening balance | Net of lines before the from date and opening entries (E-ACC-RPT-CORE-2-135) |
+| Running balance | Previous balance plus debit less credit; positive is shown as Dr (E-ACC-RPT-CORE-2-139). The running balance is shown on request in TallyPrime (`R-BK-054`); we default it on |
 | To and By | Optional prefixes: To for a debit line, By for a credit line. Design decision: familiar book-keeping usage |
 | Foreign currency | A party or account in another currency shows that currency and its own running balance beside the rupee columns. Both are summed separately and never converted afresh |
 | Bill-wise view | The same ledger can show pending bills (see outstanding) |
@@ -463,15 +463,15 @@ The view by bill groups the settlements of one bill under it. Payables use the s
 |---|---|
 | Overdue | Due date before the as-on date and balance above zero; a bill due today is not overdue ([open items](/core/open-items/#instalments-and-overdue)) |
 | Instalments | One row per instalment when the option is on; earliest first |
-| Past date | Built from settlements effective on or before the date, not from today's paid amounts (E-ACC-RPT-CORE-1-076) |
-| Credit note | Reduces its bill up to the open balance; the excess stays as its own item. The source ERP folds a linked return into the original invoice (E-ACC-RPT-CORE-1-084); ours follows open items |
+| Past date | Built from settlements effective on or before the date, not from today's paid amounts (E-ACC-RPT-CORE-1-087, E-ACC-RPT-CORE-1-075) |
+| Credit note | Reduces its bill up to the open balance; the excess stays as its own item. The source ERP folds a linked return, and payments booked against it, into the original invoice unless the return keeps its own outstanding (E-ACC-RPT-CORE-1-058, E-ACC-RPT-CORE-1-083); ours follows open items |
 | Foreign currency | Show bill currency pending and rupee carrying value; revaluation differences appear as their own column |
 | Unbalanced books | The report total must equal the control account balances; show any difference and block sharing (E-ACC-RPT-CORE-1-114 computes such a difference) |
 | Options | By party, bill or due date; only overdue (`R-BK-065`); post-dated receipts as a separate column; disputed and on-hold flags; salesperson and branch grouping |
 
 ## Ageing
 
-**Purpose.** Outstanding split by how old it is. **Who.** Management; Schedule III for companies. **Basis.** Bill date or due date, chosen by the user (`R-BK-063`). **Buckets.** Configurable upper limits; the default is 30, 60, 90, 180. An amount falls in the first bucket whose upper limit is not below its age in days (E-ACC-RPT-CORE-1-086). By due date, anything not yet past due is in "Not due". Advances and on-account amounts are not aged; they have their own column.
+**Purpose.** Outstanding split by how old it is. **Who.** Management; Schedule III for companies. **Basis.** Bill date or due date, chosen by the user (`R-BK-063`). **Buckets.** Configurable upper limits; the default is 30, 60, 90, 180. An amount falls in the first bucket whose upper limit is not below its age in days (E-ACC-RPT-CORE-1-085). By due date, anything not yet past due is in "Not due". The source ERP differs on the boundary: an amount due on the as-on date is aged at 0 days into the first bucket, and only a later basis date counts as not yet aged (E-ACC-RPT-CORE-1-085, E-ACC-RPT-CORE-1-086). Advances and on-account amounts are not aged; they have their own column.
 
 ### By due date
 
@@ -489,7 +489,7 @@ The view by bill groups the settlements of one bill under it. Payables use the s
 | Bharat Retail | 63,000 | - | 1,36,000 | - | - | 1,99,000 |
 | **Total** | **1,69,200** | **-** | **1,36,000** | **-** | **(50,000)** | **2,55,200** |
 
-Both tables merge the empty 91 to 180 and over 180 columns into "Over 90". The default limits are a design decision; the source ERP uses 30, 60, 90 and 120 (E-ACC-RPT-CORE-1-048). Comparative: the same buckets as on an earlier date, side by side.
+Both tables merge the empty 91 to 180 and over 180 columns into "Over 90". The default limits are a design decision; the source ERP defaults to 30, 60, 90 and 120 (E-ACC-RPT-CORE-1-047). Comparative: the same buckets as on an earlier date, side by side.
 
 ~~~yaml
 report: outstanding
@@ -714,7 +714,7 @@ drill: stock_ledger
 | RPT-R-200 | Every report must be a report definition run by the one engine, never separate code per report | Design decision: same question, same number ([Reporting](/workflows/reporting/)) |
 | RPT-R-201 | Every figure must drill to the ledger lines, the voucher and the source document | Design decision: accountants verify figures at source |
 | RPT-R-202 | Books must use posted journals of the statutory layer; provisional entries only on request and labelled | Design decision: [ledger kernel](/core/ledger-kernel/) |
-| RPT-R-203 | Opening balance must be all lines before the from date plus opening entries, with income and expense restarting each financial year | (E-ACC-RPT-CORE-2-136) [single pass]; Design decision for the yearly restart |
+| RPT-R-203 | Opening balance must be all lines before the from date plus opening entries, with income and expense restarting each financial year | (E-ACC-RPT-CORE-2-135); Design decision for the yearly restart |
 | RPT-R-204 | Balances must show Dr or Cr; debit and credit columns must hold no negative figures | Design decision: [ledger kernel](/core/ledger-kernel/) records sides, not signs |
 | RPT-R-205 | Amounts must use Indian digit grouping and keep paise | Design decision: familiar books; rounding is for statements only |
 | RPT-R-206 | Print and export must carry entity name, address, GSTIN, report name, period, basis, print time and page numbers, with carried-forward totals | Design decision: a loose page must identify itself |
@@ -737,10 +737,10 @@ drill: stock_ledger
 | Id | Requirement | Basis |
 |---|---|---|
 | RPT-R-230 | The day book must list one row per voucher with a detailed view of all lines | `R-BK-050`, `R-BK-052` |
-| RPT-R-231 | The day book must name the party line with the largest amount, else the largest debit | (E-ACC-RPT-OTHER-081) [single pass]; Design decision: show the voucher total, not the line |
+| RPT-R-231 | The day book must name the party line with the largest amount, else the largest debit | (E-ACC-RPT-OTHER-082); Design decision: show the voucher total, not the line's amount as the source ERP does (E-ACC-RPT-OTHER-083) |
 | RPT-R-232 | Registers must offer month-wise, voucher-wise and columnar views with ledger columns | `R-BK-058`, `R-BK-059`, `R-BK-060` |
 | RPT-R-233 | The voucher list must show counts by type and the number range, cancelled and net count per series | `R-BK-021`; Design decision for the series check |
-| RPT-R-240 | The ledger account must show opening balance, each line with the opposite account, running balance with Dr or Cr, totals and closing balance | `R-BK-054`, (E-ACC-RPT-CORE-2-140) [single pass] |
+| RPT-R-240 | The ledger account must show opening balance, each line with the opposite account, running balance with Dr or Cr, totals and closing balance | `R-BK-054`, (E-ACC-RPT-CORE-2-139) |
 | RPT-R-241 | Monthly and group summaries must reconcile to the ledger and drill down to it | `R-BK-053`, `R-BK-073` |
 | RPT-R-242 | A foreign-currency ledger must carry both currencies with separate running balances from stored amounts | Design decision: [ledger kernel](/core/ledger-kernel/) never derives one line's amount from another |
 | RPT-R-243 | Filters that drop lines must suppress running and closing balances | Design decision: a partial balance misleads |
@@ -763,9 +763,9 @@ drill: stock_ledger
 |---|---|---|
 | RPT-R-270 | Outstanding must show bill date, reference, party, original, pending, due date and overdue days, by party, bill and due date | `R-BK-061`, `R-BK-062` |
 | RPT-R-271 | Advances, on-account money and unadjusted notes must show separately and never be silently netted or aged | `R-BK-077`; Design decision |
-| RPT-R-272 | A past as-on date must be rebuilt from settlements effective by that date | (E-ACC-RPT-CORE-1-076) [single pass] |
+| RPT-R-272 | A past as-on date must be rebuilt from settlements effective by that date | (E-ACC-RPT-CORE-1-087, E-ACC-RPT-CORE-1-075) |
 | RPT-R-273 | Ageing must run by bill date or due date with user-set buckets | `R-BK-063` |
-| RPT-R-274 | An item must fall in the first bucket whose upper limit is not below its age; by due date, items not past due must show as Not due | (E-ACC-RPT-CORE-1-086) [single pass]; [open items](/core/open-items/#instalments-and-overdue) |
+| RPT-R-274 | An item must fall in the first bucket whose upper limit is not below its age; by due date, items not past due must show as Not due | (E-ACC-RPT-CORE-1-085, E-ACC-RPT-CORE-1-086); [open items](/core/open-items/#instalments-and-overdue); Design decision: an item due on the as-on date is Not due, where the source ERP ages it in the first bucket |
 | RPT-R-275 | The outstanding total must equal the control accounts; a difference must be shown | Design decision: [open items proof](/core/ledger-kernel/#projections-and-integrity-checks) |
 | RPT-R-280 | Overdue interest must be simple interest by days on the overdue principal, sliced at each settlement, with rate, grace and day count stored | `R-BK-066`, `R-BK-067`, `R-BK-068` |
 | RPT-R-281 | The interest report must post nothing; a charge must be a debit note with tax decided by the tax engine | `R-BK-027`, `R-BK-028` |

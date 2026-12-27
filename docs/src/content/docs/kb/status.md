@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,755**. Audit after the line-by-line re-read (30 core packages, a fresh random sample of 30 rules each): **811 of 900** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **12 of 889** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,757**. Audit after the line-by-line re-read (33 core packages, a fresh random sample of 30 rules each): **895 of 990** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **19 of 974** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -25,9 +25,9 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-ACC-PAY](/kb/accounting/e-acc-pay/) | Payments, reconciliation, payment requests and terms | 8739 | 544 | pass | done | 40 of 70 | not run | 26 of 30, 7 rules then corrected | 1 of 34 (after re-read) |
 | [E-ACC-BANK](/kb/accounting/e-acc-bank/) | Banking, statement import and bank reconciliation | 6498 | 430 | pass | done | not run | not run | not run | not run |
 | [E-ACC-PRICE-TAX](/kb/accounting/e-acc-price-tax/) | Pricing rules, promotions, tax rules, tax templates and tax withholding | 6225 | 523 | pass | done | not run | not run | not run | not run |
-| [E-ACC-RPT-CORE-1](/kb/accounting/e-acc-rpt-core-1/) | Financial statements, ledgers and receivable or payable reports (part 1) | 7244 | 312 | fail | single pass | not run | not run | not run | not run |
-| [E-ACC-RPT-CORE-2](/kb/accounting/e-acc-rpt-core-2/) | Financial statements, ledgers and receivable or payable reports (part 2) | 5688 | 216 | pass | single pass | not run | not run | not run | not run |
-| [E-ACC-RPT-OTHER](/kb/accounting/e-acc-rpt-other/) | Registers, margin, tax and other accounting reports | 8713 | 272 | pass | single pass | not run | not run | not run | not run |
+| [E-ACC-RPT-CORE-1](/kb/accounting/e-acc-rpt-core-1/) | Financial statements, ledgers and receivable or payable reports (part 1) | 7244 | 312 | pass | done | not run | not run | 27 of 30, 12 rules then corrected | 5 of 29 (after re-read) |
+| [E-ACC-RPT-CORE-2](/kb/accounting/e-acc-rpt-core-2/) | Financial statements, ledgers and receivable or payable reports (part 2) | 5688 | 213 | pass | done | not run | not run | 29 of 30, 15 rules then corrected | 1 of 24 (after re-read) |
+| [E-ACC-RPT-OTHER](/kb/accounting/e-acc-rpt-other/) | Registers, margin, tax and other accounting reports | 8713 | 277 | pass | done | not run | not run | 28 of 30, 11 rules then corrected | 1 of 32 (after re-read) |
 | [E-ACC-REST](/kb/accounting/e-acc-rest/) | Remaining accounting documents and helpers | 1259 | 120 | pass | done | not run | not run | 29 of 30, 3 rules then corrected | 0 of 29 (after re-read) |
 | [E-STK-LEDGER](/kb/inventory/e-stk-ledger/) | Stock ledger, valuation, bins, reposting and stock closing | 10742 | 488 | pass | done | 45 of 70 | not run | 26 of 30, 52 rules then corrected | 0 of 27 (after re-read) |
 | [E-STK-SERIAL](/kb/inventory/e-stk-serial/) | Serial numbers, batches and serial-batch bundles | 8007 | 343 | pass | done | not run | not run | not run | not run |

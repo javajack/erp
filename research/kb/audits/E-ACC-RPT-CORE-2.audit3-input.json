@@ -1,0 +1,1653 @@
+{
+ "package": "E-ACC-RPT-CORE-2",
+ "round": 3,
+ "population": {
+  "rules": 213,
+  "money_rules": 68,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-RPT-CORE-2-107",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Ledger comparison: which rows are reported",
+   "kind": "calculation",
+   "applies_to": [
+    "General and Payment Ledger Comparison"
+   ],
+   "trigger": "called-by:General_Payment_Ledger_Comparison.run",
+   "statement": "Balances of both account sets are pooled per ledger. A row is a difference unless the other ledger has a row with the same identity and exactly the same two amounts; no tolerance is applied. Differences are keyed by identity and carry the general ledger amounts and the payment ledger amounts. A row found only in the payment ledger shows zero general ledger amounts, and one found only in the general ledger has no payment ledger amounts.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A row that exists on one side only is reported even when both of its amounts are 0."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.compare",
+     "start": 184,
+     "end": 208,
+     "anchors": [
+      "gle_balances",
+      "ple_balances",
+      "pl_balance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/test_general_and_payment_ledger_comparison.py",
+     "symbol": "TestGeneralAndPaymentLedger.test_01_basic_report_functionality"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-114",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "General Ledger: grouping compatibility and exclusions",
+   "kind": "validation",
+   "applies_to": [
+    "General Ledger"
+   ],
+   "trigger": "report:General Ledger, called-by:process_statement_of_accounts",
+   "statement": "If no `categorize_by` is given but an older `group_by` value is, that value is taken over with the words Group by replaced by Categorize by. Grouping by account is refused when a chosen account is a non-group account. Grouping by voucher (the unconsolidated form) is refused together with a voucher number filter. The grouping by account check runs only when accounts are chosen.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A ledger (non-group) account is chosen while grouping by account.",
+    "A voucher number is given while grouping by voucher."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The account check reads the chosen accounts themselves, so a group account is accepted while grouping by account and its ledgers are included later.",
+    "The unconsolidated voucher grouping is the only one refused with a voucher number filter."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "validate_filters",
+     "start": 77,
+     "end": 88,
+     "anchors": [
+      "categorize_by",
+      "group_by",
+      "is_group",
+      "voucher_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-075",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Deferred report: rows",
+   "kind": "report",
+   "applies_to": [
+    "Deferred Revenue and Expense"
+   ],
+   "trigger": "report:Deferred Revenue and Expense",
+   "statement": "For each invoice an unindented row shows the invoice, its amount and its period totals, followed by one indented row per line with the item name, service dates, net amount and period totals. After an empty row comes a total row, named Total Deferred Income for Revenue and Total Deferred Expense for Expense, with the sum of invoice amounts and the report period totals.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Item.report_data",
+     "start": 48,
+     "end": 59,
+     "anchors": [
+      "item_name",
+      "indent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Invoice.report_data",
+     "start": 242,
+     "end": 253,
+     "anchors": [
+      "inv_total",
+      "amount_total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Revenue_and_Expense_Report.generate_report_data",
+     "start": 435,
+     "end": 459,
+     "anchors": [
+      "Total Deferred Income",
+      "Total Deferred Expense",
+      "amount_total"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-182",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Trial Balance: entry sequence",
+   "kind": "report",
+   "applies_to": [
+    "Trial Balance"
+   ],
+   "trigger": "report:Trial Balance",
+   "statement": "The report first checks the company permission, then the fiscal year and date filters, then builds the data and the columns.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance/trial_balance.py",
+     "symbol": "execute",
+     "start": 43,
+     "end": 48,
+     "anchors": [
+      "validate_company_permission",
+      "validate_filters",
+      "get_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-062",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Deferred report: period buckets",
+   "kind": "calculation",
+   "applies_to": [
+    "Deferred Revenue and Expense"
+   ],
+   "trigger": "called-by:Deferred_Revenue_and_Expense_Report.run",
+   "statement": "The report periods come from the shared period list function with the from and to fiscal years, the start and end dates, the filter basis, the periodicity and the company. On the Fiscal Year basis the range runs from the earliest start to the latest end of the fiscal years lying between the two chosen years; otherwise it is the given start and end date. Period length is 12, 6, 3 or 1 months for Yearly, Half-Yearly, Quarterly and Monthly; each period ends the day before the next begins and the last is cut at the range end. For a Date Range with Monthly periodicity the first period ends at the end of the start month. A fiscal year is looked up for every period. Each period key is the abbreviated month and year of its end date, with the day appended when a key repeats.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Fiscal Year basis: no fiscal year falls in the chosen range, so the start or end date is missing; the user is told both years are mandatory.",
+    "Fiscal Year basis: the resulting end date is before the start date; the user is told the end year cannot precede the start year.",
+    "Date Range basis: the start or end date is missing; the user is told both are mandatory.",
+    "Date Range basis: the start date is after the end date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Revenue_and_Expense_Report.get_period_list",
+     "start": 290,
+     "end": 302,
+     "anchors": [
+      "filter_based_on",
+      "periodicity"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_period_list",
+     "start": 236,
+     "end": 258,
+     "anchors": [
+      "months_to_add",
+      "year_end_date",
+      "get_first_day"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_period_list",
+     "start": 273,
+     "end": 277,
+     "anchors": [
+      "used_keys",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_period_list",
+     "start": 227,
+     "end": 250,
+     "anchors": [
+      "validate_fiscal_year",
+      "validate_dates",
+      "months_to_add"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_fiscal_year_data",
+     "start": 304,
+     "end": 333,
+     "anchors": [
+      "get_fiscal_year_data",
+      "validate_fiscal_year",
+      "validate_dates"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "from_date",
+      "get_datetime"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-219",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party ledger summary: tree filters expanded to all descendants",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer Ledger Summary",
+    "Supplier Ledger Summary"
+   ],
+   "trigger": "called-by:PartyLedgerSummaryReport.validate_filters",
+   "statement": "For each non-empty filter among Customer Group, Territory, Supplier Group, Sales Partner, Sales Person and Cost Center, where the filter key is the snake-case form of the type name, the value is replaced by the chosen nodes plus all their descendants, with duplicates removed. A list is used as it is; a single text is trimmed, split at commas, empty pieces are dropped and each piece is trimmed. Descendants are the records strictly inside the node's tree range that the current user is allowed to list; a node with no room for children returns none without a list query.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A node without descendants contributes only itself.",
+    "A value that names no existing record has no tree range and the descendant lookup fails.",
+    "Because a single chosen value is turned into a list here, the later party and ledger conditions can treat every one of these filters as a list."
+   ],
+   "porting_notes": [
+    "The result order is not defined because the values pass through a set.",
+    "The descendant lookup is a framework function that applies the user permissions."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 21,
+     "anchors": [
+      "TREE_DOCTYPES",
+      "Sales Partner"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "PartyLedgerSummaryReport.update_hierarchical_filters",
+     "start": 59,
+     "end": 63,
+     "anchors": [
+      "scrub",
+      "get_children"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "get_children",
+     "start": 508,
+     "end": 518,
+     "anchors": [
+      "get_descendants_of",
+      "split",
+      "set"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "get_descendants_of",
+     "start": 455,
+     "end": 470,
+     "anchors": [
+      "ignore_permissions",
+      "get_list",
+      "rgt"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/test_customer_ledger_summary.py",
+     "symbol": "TestCustomerLedgerSummary.test_several_group_cost_centers_include_all_their_children"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/test_customer_ledger_summary.py",
+     "symbol": "TestCustomerLedgerSummary.test_several_group_cost_centers_include_all_their_children"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-102",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Ledger comparison: entry and run order",
+   "kind": "report",
+   "applies_to": [
+    "General and Payment Ledger Comparison"
+   ],
+   "trigger": "report:General and Payment Ledger Comparison",
+   "statement": "The report refuses a start date later than the end date. It then collects the accounts, applies the account filter, reads both ledgers, compares them, removes parties the user may not see and returns columns and differences.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The start date is later than the end date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "execute",
+     "start": 419,
+     "end": 427,
+     "anchors": [
+      "validate_date_range",
+      "period_start_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.run",
+     "start": 406,
+     "end": 416,
+     "anchors": [
+      "get_accounts",
+      "compare",
+      "remove_restricted_parties"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.__init__",
+     "start": 20,
+     "end": 23,
+     "anchors": [
+      "gle",
+      "ple",
+      "filters"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "get_datetime"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+     "symbol": "General_Payment_Ledger_Comparison.__init__",
+     "start": 20,
+     "end": 23,
+     "anchors": [
+      "filters",
+      "gle",
+      "ple"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-004",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Customer Ledger Summary: period and company filters",
+   "kind": "report",
+   "applies_to": [
+    "Customer Ledger Summary"
+   ],
+   "trigger": "client",
+   "statement": "The Customer Ledger Summary report requires a company, a from date and a to date. The company defaults to the user default company, the from date to one month before today and the to date to today. The finance book filter is optional.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 35,
+     "anchors": [
+      "from_date",
+      "add_months",
+      "finance_book"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-198",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Trial Balance: hiding group accounts",
+   "kind": "report",
+   "applies_to": [
+    "Trial Balance"
+   ],
+   "trigger": "called-by:prepare_data",
+   "statement": "Without `show_group_accounts` only non group accounts are listed, all at indent zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The screen defaults `show_group_accounts` to on."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance/trial_balance.py",
+     "symbol": "hide_group_accounts",
+     "start": 611,
+     "end": 617,
+     "anchors": [
+      "is_group_account",
+      "indent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance/trial_balance.py",
+     "symbol": "prepare_data",
+     "start": 509,
+     "end": 510,
+     "anchors": [
+      "show_group_accounts",
+      "hide_group_accounts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-053",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party ledger summary: return invoices",
+   "kind": "data-model",
+   "applies_to": [
+    "Customer Ledger Summary",
+    "Supplier Ledger Summary"
+   ],
+   "trigger": "called-by:PartyLedgerSummaryReport.run",
+   "statement": "The report builds the set of submitted return invoices (`is_return` is 1) of the selected parties posted on or before the to date: Sales Invoices for customers and Purchase Invoices for suppliers. Returns posted before the from date are included, because a refund in the period can refer to them. The set is not restricted by company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "PartyLedgerSummaryReport.get_return_invoices",
+     "start": 414,
+     "end": 426,
+     "anchors": [
+      "is_return",
+      "docstatus",
+      "posting_date",
+      "return_invoices"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/test_customer_ledger_summary.py",
+     "symbol": "TestCustomerLedgerSummary.test_refund_of_credit_note_from_before_the_period_is_a_negative_payment"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-209",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party Trial Balance: which rows appear and totals",
+   "kind": "calculation",
+   "applies_to": [
+    "Trial Balance for Party"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "With `exclude_zero_balance_parties` a party with zero closing on both sides is dropped, even when it had movement. Every other party appears only when at least one of its six amounts is non-zero or `show_zero_values` is set. The six amounts of the listed rows are summed into a final Totals row that is always added; the totals are not netted, so both closing totals can be non-zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The screen defaults `exclude_zero_balance_parties` to on."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py",
+     "symbol": "get_data",
+     "start": 90,
+     "end": 106,
+     "anchors": [
+      "exclude_zero_balance_parties",
+      "show_zero_values",
+      "total_row"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance_for_party/test_trial_balance_for_party.py",
+     "symbol": "TestTrialBalanceForParty.test_exclude_zero_balance_parties"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance_for_party/test_trial_balance_for_party.py",
+     "symbol": "TestTrialBalanceForParty.test_totals_row_sums_party_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-014",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Financial Ratios: filters",
+   "kind": "report",
+   "applies_to": [
+    "Financial Ratios"
+   ],
+   "trigger": "client",
+   "statement": "The report requires company, a start fiscal year and an end fiscal year, both years defaulting to the fiscal year of today. The periodicity is a hidden mandatory value fixed by default to Yearly. Two hidden dates, `period_start_date` and `period_end_date`, default to the start and end of the current fiscal year.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_ratios/financial_ratios.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 53,
+     "anchors": [
+      "from_fiscal_year",
+      "periodicity",
+      "period_start_date",
+      "Yearly"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-128",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "General Ledger: date range and when earlier entries are read",
+   "kind": "report",
+   "applies_to": [
+    "General Ledger"
+   ],
+   "trigger": "called-by:get_conditions",
+   "statement": "Entries are limited to posting dates up to the to date. A lower limit of the from date applies when opening balance calculation is disabled, or when no account and no party is chosen and the grouping is neither by account nor by party. Otherwise all earlier entries are read for the opening balance. Entries flagged as opening pass both date limits unless Accounts Settings `ignore_is_opening_check_for_reporting` is set. Both limits are inclusive.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `ignore_is_opening_check_for_reporting`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "With opening balance calculation disabled and the opening check active, opening-flagged entries dated before the from date are still read and count in the opening figures.",
+    "The account and party test is made after the chosen accounts have been expanded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_conditions",
+     "start": 245,
+     "end": 245,
+     "anchors": [
+      "ignore_is_opening_check_for_reporting"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_conditions",
+     "start": 304,
+     "end": 325,
+     "anchors": [
+      "disable_opening_balance_calculation",
+      "Categorize by Account",
+      "from_date",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_accountwise_gle",
+     "start": 585,
+     "end": 597,
+     "anchors": [
+      "from_date",
+      "is_opening"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-191",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Trial Balance: unclosed profit and loss and closing entries in openings",
+   "kind": "calculation",
+   "applies_to": [
+    "Trial Balance"
+   ],
+   "trigger": "called-by:get_rootwise_opening_balances",
+   "statement": "Unless `show_unclosed_fy_pl_balances` is set, Profit and Loss openings from ledger entries only start at the fiscal year start. Unless `with_period_closing_entry_for_opening` is set, period closing entries are excluded from openings, both in closing balance records and in ledger entries.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The screen defaults `with_period_closing_entry_for_opening` to on."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance/trial_balance.py",
+     "symbol": "get_opening_balance",
+     "start": 324,
+     "end": 335,
+     "anchors": [
+      "show_unclosed_fy_pl_balances",
+      "year_start_date",
+      "is_period_closing_voucher_entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-216",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Voucher-wise Balance: date, company and permission checks",
+   "kind": "validation",
+   "applies_to": [
+    "Voucher-wise Balance"
+   ],
+   "trigger": "report:Voucher-wise Balance",
+   "statement": "The from date may not be later than the to date when both are given; this is checked first. A company is then required, and the user must be permitted to view it: the report is refused when the user lacks select permission on Company, or has user permissions on Company that do not include this one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No company is given.",
+    "The user is not permitted to view the company.",
+    "The from date is later than the to date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py",
+     "symbol": "execute",
+     "start": 12,
+     "end": 21,
+     "anchors": [
+      "validate_date_range",
+      "validate_company_permission",
+      "company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance/trial_balance.py",
+     "symbol": "validate_company_permission",
+     "start": 62,
+     "end": 66,
+     "anchors": [
+      "has_permission",
+      "allowed_companies"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 42,
+     "end": 43,
+     "anchors": [
+      "from_date",
+      "to_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/voucher_wise_balance/test_voucher_wise_balance.py",
+     "symbol": "TestVoucherWiseBalance.test_company_is_mandatory"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-073",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Deferred report: period totals of a line",
+   "kind": "calculation",
+   "applies_to": [
+    "Deferred Revenue and Expense"
+   ],
+   "trigger": "called-by:Deferred_Invoice.calculate_invoice_revenue_expense_for_period",
+   "statement": "For each report period the total of a line is the sum of the posting amounts dated from the period start to the period end inclusive, simulated ones included. The actual figure counts only postings whose `posted` marker equals posted: the ledger query gives its rows that marker, while simulated postings carry not. Postings outside all periods are ignored.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "A line without postings has no posting date; the date helper then yields today, which changes nothing because its amount is zero."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Item.calculate_item_revenue_expense_for_period",
+     "start": 174,
+     "end": 189,
+     "anchors": [
+      "period_sum",
+      "actual",
+      "posted"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Revenue_and_Expense_Report.get_invoices",
+     "start": 309,
+     "end": 310,
+     "anchors": [
+      "posted",
+      "Column"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Item.make_dummy_gle",
+     "start": 141,
+     "end": 143,
+     "anchors": [
+      "gle_posting_date",
+      "posted"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/test_deferred_revenue_and_expense.py",
+     "symbol": "TestDeferredRevenueAndExpense.test_deferred_revenue"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/test_deferred_revenue_and_expense.py",
+     "symbol": "TestDeferredRevenueAndExpense.test_deferred_expense"
+    }
+   ],
+   "confidence": "medium",
+   "open_questions": [
+    "The marker of database rows comes from a bare column object named posted in the select list; that it yields the constant text is inferred from the tests expecting actual figures, not from running the query."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-054",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party ledger summary: signed amount, opening and closing balance",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer Ledger Summary",
+    "Supplier Ledger Summary"
+   ],
+   "trigger": "called-by:PartyLedgerSummaryReport.get_data",
+   "statement": "For each ledger entry the signed amount is debit minus credit for customers and credit minus debit for suppliers, in company currency. Every entry adds to the closing balance. An entry dated before the from date, or flagged as opening (`is_opening` is Yes), also adds to the opening balance and to nothing else. Each party row starts with zero amounts, the company default currency and the party name from the master.",
+   "conditions": [],
+   "steps": [],
+   "formula": "amount = debit - credit (customer) or credit - debit (supplier); closing = sum of all amounts",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Amounts are added without any rounding. The opening test uses a posting date strictly before the from date; an entry flagged as opening counts in the opening balance even when its date is inside the period.",
+    "Rows appear in the order in which each party is first met in the ledger entries."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "PartyLedgerSummaryReport.get_data",
+     "start": 251,
+     "end": 281,
+     "anchors": [
+      "default_currency",
+      "invoice_dr_or_cr",
+      "closing_balance",
+      "opening_balance"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-132",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "General Ledger: opening, total and closing labels",
+   "kind": "report",
+   "applies_to": [
+    "General Ledger"
+   ],
+   "trigger": "called-by:get_data_with_opening_closing",
+   "statement": "The summary rows carry translated labels Opening, Total and Closing (Opening + Total) in the account column, wrapped in single quotes.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_translated_labels_for_totals",
+     "start": 416,
+     "end": 431,
+     "anchors": [
+      "wrap_in_quotes",
+      "closing",
+      "labels"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_data_with_opening_closing.add_total_to_data",
+     "start": 428,
+     "end": 431,
+     "anchors": [
+      "totals",
+      "labels"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-134",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "General Ledger: layout of the result rows",
+   "kind": "report",
+   "applies_to": [
+    "General Ledger"
+   ],
+   "trigger": "called-by:get_result",
+   "statement": "The overall Opening row comes first and the overall Total and Closing rows last. In between: with no grouping, the entries of all groups; with consolidated voucher grouping, the consolidated rows; with any other grouping, for every group that has entries an empty row, the group opening, its entries, its total and its closing, followed by one final empty row. Group opening and closing rows are left out when grouping by voucher; group totals are always shown. Without grouping the entries are still clustered by voucher type and number, in the order each voucher first appears.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The empty separator rows carry only the two transaction currency fields with no value."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_data_with_opening_closing",
+     "start": 427,
+     "end": 463,
+     "anchors": [
+      "categorize_by",
+      "set_opening_closing",
+      "set_total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_data_with_opening_closing",
+     "start": 464,
+     "end": 487,
+     "anchors": [
+      "set_total",
+      "closing",
+      "entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "get_group_by_fields",
+     "start": 498,
+     "end": 504,
+     "anchors": [
+      "voucher_type",
+      "voucher_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-034",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Share Balance: filters",
+   "kind": "report",
+   "applies_to": [
+    "Share Balance"
+   ],
+   "trigger": "client",
+   "statement": "The Share Balance report requires a date, defaulting to today, and can be limited to one shareholder.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/share_balance/share_balance.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 21,
+     "anchors": [
+      "shareholder",
+      "get_today",
+      "reqd"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-057",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party ledger summary: vouchers examined for adjustments",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer Ledger Summary",
+    "Supplier Ledger Summary"
+   ],
+   "trigger": "called-by:PartyLedgerSummaryReport.run",
+   "statement": "Adjustments are searched only in vouchers, identified by voucher type and number, that have an entry of a selected party dated from the from date to the to date and not flagged as opening. For those vouchers the report reads the ledger entries dated in the same range that have no party, are not cancelled and have document status below 2, under the same company, finance book, cost centre, project and dimension conditions, and adds them to the party entries of the voucher. If there is no such voucher, nothing is calculated and no adjustment columns appear.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "PartyLedgerSummaryReport.get_party_adjustment_amounts",
+     "start": 428,
+     "end": 472,
+     "anchors": [
+      "current_period_vouchers",
+      "round_off_account",
+      "prepare_conditions",
+      "party_adjustment_accounts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-031",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Profitability Analysis: filters",
+   "kind": "report",
+   "applies_to": [
+    "Profitability Analysis"
+   ],
+   "trigger": "client",
+   "statement": "The report requires company, `based_on` (Cost Center by default, Project, or Accounting Dimension) and fiscal year (that of today). Optional are an accounting dimension, from date and to date (defaulting to the fiscal year start and end), finance book, `include_default_book_entries` (ticked by default) and `show_zero_values`. Choosing a basis other than Accounting Dimension clears the `accounting_dimension` filter. Changing the fiscal year to a non-empty value overwrites both dates with its start and end.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/profitability_analysis/profitability_analysis.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 56,
+     "anchors": [
+      "based_on",
+      "accounting_dimension",
+      "fiscal_year",
+      "year_start_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/profitability_analysis/profitability_analysis.js",
+     "symbol": "<module>",
+     "start": 57,
+     "end": 86,
+     "anchors": [
+      "include_default_book_entries",
+      "show_zero_values",
+      "from_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-006",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Customer Ledger Summary: tax id and name follow the chosen customer",
+   "kind": "defaulting",
+   "applies_to": [
+    "Customer Ledger Summary"
+   ],
+   "trigger": "client",
+   "statement": "When the customer filter changes, the screen reads `tax_id` and `customer_name` of that customer and stores them in two hidden filters of the same names. When the customer filter is cleared, both hidden filters are set to empty text.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 53,
+     "anchors": [
+      "on_change",
+      "tax_id",
+      "customer_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js",
+     "symbol": "<module>",
+     "start": 84,
+     "end": 95,
+     "anchors": [
+      "tax_id",
+      "customer_name",
+      "hidden"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-179",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Share Balance: share number ranges still held",
+   "kind": "calculation",
+   "applies_to": [
+    "Share Balance"
+   ],
+   "trigger": "called-by:get_all_shares",
+   "statement": "Each received range adds one and each sent range subtracts one over its share numbers, per share type. Ranges are split at every transfer boundary, and a segment is held when its running count is above zero. The result does not depend on the order in which the transfers were entered. The blocks come out ordered by share type and first share number, and neighbouring held segments are not joined into one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/share_balance/share_balance.py",
+     "symbol": "get_held_ranges",
+     "start": 125,
+     "end": 140,
+     "anchors": [
+      "held_count",
+      "to_no",
+      "pairwise"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-066",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Deferred report: invoice object",
+   "kind": "data-model",
+   "applies_to": [
+    "Deferred Revenue and Expense"
+   ],
+   "trigger": "called-by:Deferred_Revenue_and_Expense_Report.get_invoices",
+   "statement": "An invoice takes its posting date from its first row, its type Sales or Purchase from the deferred account present, builds one line object per distinct item line and sums their `base_net_amount` as the invoice amount.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The lines of an invoice are built from a set of line identifiers, so their order within the invoice is not defined."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py",
+     "symbol": "Deferred_Invoice.__init__",
+     "start": 193,
+     "end": 218,
+     "anchors": [
+      "uniq_items",
+      "amount_total",
+      "base_net_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-056",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party ledger summary: rows shown, adjustment columns and balance side",
+   "kind": "report",
+   "applies_to": [
+    "Customer Ledger Summary",
+    "Supplier Ledger Summary"
+   ],
+   "trigger": "called-by:PartyLedgerSummaryReport.get_data",
+   "statement": "A party is listed only when at least one of its opening, invoiced, paid, return or closing amounts is not zero. The total of its adjustment amounts is subtracted from the paid amount, and each adjustment account gets its own column value, 0 when the party has none. The balance side shows Dr for a positive and Cr for a negative closing balance for customers, the opposite for suppliers, and is blank at zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The non-zero test is made before the adjustments are subtracted and compares unrounded sums, so a tiny floating point residue keeps a party listed.",
+    "Adjustments change only the paid amount; the opening and closing balances stay as computed from the party entries."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py",
+     "symbol": "PartyLedgerSummaryReport.get_data",
+     "start": 302,
+     "end": 329,
+     "anchors": [
+      "total_party_adjustment",
+      "dr_or_cr",
+      "party_adjustment_accounts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-018",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "General Ledger: company, period, finance book and accounts",
+   "kind": "report",
+   "applies_to": [
+    "General Ledger"
+   ],
+   "trigger": "client",
+   "statement": "The General Ledger requires company (user default), from date (default one month before today) and to date (default today). Finance book is optional. Several accounts of the company can be chosen.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 45,
+     "anchors": [
+      "from_date",
+      "finance_book",
+      "MultiSelectList"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-005",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Customer Ledger Summary: party, classification and dimension filters",
+   "kind": "report",
+   "applies_to": [
+    "Customer Ledger Summary"
+   ],
+   "trigger": "client",
+   "statement": "The report can be narrowed by customer (`party`), `customer_group`, `payment_terms_template`, `territory`, `sales_partner`, `sales_person`, several cost centres and several projects. Cost centre and project choices are limited to the chosen company. The check `ignore_cr_dr_notes` asks to leave out system generated credit and debit notes and starts unticked. Accounting dimension filters are added at position 14.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 83,
+     "anchors": [
+      "customer_group",
+      "payment_terms_template",
+      "sales_partner",
+      "sales_person"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js",
+     "symbol": "<module>",
+     "start": 96,
+     "end": 126,
+     "anchors": [
+      "ignore_cr_dr_notes",
+      "cost_center",
+      "add_dimensions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-208",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "Party Trial Balance: rows and closing balance",
+   "kind": "calculation",
+   "applies_to": [
+    "Trial Balance for Party"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Each party has its opening and period debit and credit rounded to the currency precision. Closing is opening plus period on each side, netted onto the larger side. An account filter includes descendant accounts. Amounts are in the company default currency. The closing figures are computed from the rounded opening and period figures and rounded again. An empty account filter limits nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": "closing = net(opening + period)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py",
+     "symbol": "get_data",
+     "start": 47,
+     "end": 54,
+     "anchors": [
+      "get_accounts_with_children",
+      "get_currency_precision",
+      "default_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py",
+     "symbol": "get_data",
+     "start": 68,
+     "end": 88,
+     "anchors": [
+      "toggle_debit_credit",
+      "closing_debit",
+      "opening_credit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/trial_balance_for_party/test_trial_balance_for_party.py",
+     "symbol": "TestTrialBalanceForParty.test_receipt_nets_invoice_in_closing"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-RPT-CORE-2-113",
+   "package": "E-ACC-RPT-CORE-2",
+   "title": "General Ledger: mandatory filters, accounts and date range",
+   "kind": "validation",
+   "applies_to": [
+    "General Ledger"
+   ],
+   "trigger": "report:General Ledger, called-by:process_statement_of_accounts",
+   "statement": "Company, from date and to date are required. Each chosen account (a JSON list) must exist. The from date may not be later than the to date. Project and cost centre filters given as JSON text are parsed into lists.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No company is given.",
+    "The from date or the to date is missing.",
+    "A chosen account does not exist.",
+    "The from date is later than the to date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "validate_filters",
+     "start": 62,
+     "end": 75,
+     "anchors": [
+      "from_date",
+      "account_details",
+      "parse_json"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+     "symbol": "validate_filters",
+     "start": 90,
+     "end": 96,
+     "anchors": [
+      "validate_date_range",
+      "project",
+      "cost_center"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "get_datetime"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/report/payment_ledger/payment_ledger.py",
+   "symbol": "PaymentLedger.get_columns",
+   "start": 169,
+   "end": 261,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-2-155"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/general_ledger/general_ledger.py",
+   "symbol": "get_data_with_opening_closing",
+   "start": 427,
+   "end": 487,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-2-134"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/trial_balance/trial_balance.py",
+   "symbol": "_extra_gl_conditions",
+   "start": 669,
+   "end": 710,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-2-220"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py",
+   "symbol": "General_Payment_Ledger_Comparison.get_columns",
+   "start": 284,
+   "end": 404,
+   "rule_ids": [
+    "E-ACC-RPT-CORE-2-110"
+   ]
+  }
+ ]
+}

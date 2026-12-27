@@ -25,13 +25,11 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 663,
+ "citations": 666,
  "verifier_version": 2,
- "errors": 1,
+ "errors": 0,
  "warnings": [],
- "error_list": [
-  "E-ACC-RPT-CORE-1: the chapter refers to rule ids that do not exist: E-ACC-RPT-CORE-1-100, E-ACC-RPT-CORE-1-148"
- ],
+ "error_list": [],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

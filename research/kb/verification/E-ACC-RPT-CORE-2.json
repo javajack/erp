@@ -1,19 +1,19 @@
 {
  "package": "E-ACC-RPT-CORE-2",
  "source": "erpnext",
- "rules": 216,
+ "rules": 213,
  "by_kind": {
-  "report": 106,
-  "defaulting": 9,
-  "data-model": 10,
-  "calculation": 69,
-  "validation": 14,
+  "report": 105,
+  "defaulting": 10,
+  "data-model": 9,
+  "validation": 13,
+  "calculation": 68,
   "permission": 8
  },
  "india_specific": 0,
  "confidence": {
-  "high": 212,
-  "medium": 4
+  "high": 207,
+  "medium": 6
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -25,7 +25,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 373,
+ "citations": 455,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],
