@@ -12,7 +12,7 @@ A **pack** is a versioned bundle of everything jurisdiction- or industry-specifi
 | Artefact | What it is | Example (India pack) |
 |---|---|---|
 | Reference data | Effective-dated tables | Tax rates by classification; state codes; withholding rates and thresholds; statutory wage ceilings; due dates; holiday calendars |
-| Decision tables | Conditions to outcomes | Which tax components apply; credit eligibility; reverse charge applicability; e-invoice applicability; which approval applies where the entity has set approval, the default being to ask for a reason [decision SWEEP-CMP-12] |
+| Decision tables | Conditions to outcomes | Which tax components apply; credit eligibility; reverse charge applicability; e-invoice applicability; which approval applies where the entity has set approval, the default being to ask for a reason; approvals that separate duties, such as for a payment, a bank detail change or a claim that pays the person who raised it, are access rights that this default does not lower [decision SWEEP-CMP-12] |
 | Formulas | Named computations | Interest on late payment; depreciation methods; rounding conventions |
 | Posting rules | Event to journal templates | Tax lines, withholding lines, statutory payroll liabilities |
 | Document definitions | Types, mandatory fields, statutory sub-states, number-series constraints | Tax invoice, bill of supply, self-invoice, receipt voucher |

@@ -1,6 +1,6 @@
 ---
 title: "Sector packs: overview"
-description: "What a sector pack is, the twenty-five packs researched so far, how they were checked and where they stop."
+description: "What a sector pack is, the thirty-five packs researched so far, how they were checked and where they stop."
 sidebar:
   order: 0
 ---
@@ -62,20 +62,30 @@ A pack never changes the kernel. It may contain only these kinds of artefact:
 | [Chit funds and nidhi companies](/sectors/chit-funds-and-nidhi-companies/) | Registered chit fund companies and nidhi companies | 45 | 91 | 80 | 81 | 1 |
 | [Textile and garment trade](/sectors/textile-and-garment-trade/) | Fabric, saree and garment wholesalers and brands, textile agents, processing job workers | 54 | 68 | 50 | 53 | 2 |
 | [Printing and packaging](/sectors/printing-and-packaging/) | Commercial printers, packaging converters, signage printers, book publishers and printers | 53 | 82 | 68 | 57 | 3 |
-| **Total** | | **1,297** | **1,307** | **817** | **1,107** | **50** |
+| [Manpower, security and facility-service agencies](/sectors/manpower-security-and-facility-agencies/) | Staffing and contract-labour suppliers, security agencies, housekeeping and facility-management firms | 56 | 67 | 58 | 59 | 3 |
+| [Electronics, mobile and appliance retail](/sectors/electronics-mobile-and-appliance-retail/) | Mobile phone shops, consumer electronics and appliance dealers, computer and accessory shops, single stores and small chains | 50 | 36 | 31 | 29 | 4 |
+| [Hardware, paint, tiles and building-material dealers](/sectors/hardware-paint-and-building-material-dealers/) | Hardware stores, paint dealers, cement and steel dealers, tiles, sanitaryware, plywood and electrical-goods dealers | 47 | 55 | 42 | 51 | 6 |
+| [Agri-input dealers](/sectors/agri-input-dealers/) | Retailers and wholesalers of fertiliser, seeds, pesticides and farm equipment, including co-operative outlets | 47 | 63 | 48 | 58 | 7 |
+| [Scrap, metal and recycling traders](/sectors/scrap-metal-and-recycling-traders/) | Scrap dealers and aggregators, metal traders, e-waste and plastic recyclers, and rolling mills that buy scrap | 58 | 44 | 38 | 36 | 3 |
+| [Importers and traders of imported goods](/sectors/importers-and-import-traders/) | Trading firms and small manufacturers that import goods | 54 | 63 | 53 | 54 | 10 |
+| [Government contractors and suppliers](/sectors/government-contractors-and-suppliers/) | Small contractors and suppliers to government departments, local bodies and public sector undertakings, including sellers on the government e-marketplace | 50 | 61 | 50 | 55 | 4 |
+| [IT, software and SaaS companies](/sectors/it-software-and-saas-companies/) | Software services firms, SaaS product companies, IT-enabled services and small outsourcing units, selling in India and abroad | 50 | 42 | 26 | 37 | 2 |
+| [Charities, NGOs and religious trusts](/sectors/charities-ngos-and-religious-trusts/) | Public charitable trusts, societies and section 8 companies other than educational institutions, and religious trusts and temples | 58 | 75 | 9 | 75 | 13 |
+| [Dairies, farmer producer companies and agro-processing mills](/sectors/dairies-farmer-producer-companies-and-agro-mills/) | Milk collection centres and small dairies, farmer producer companies and co-operatives, and rice, flour, dal and oil mills | 51 | 58 | 37 | 51 | 3 |
+| **Total** | | **1,818** | **1,871** | **1,209** | **1,612** | **105** |
 
 Each page has the same fifteen sections: who it covers, how money moves, masters and documents, accounting treatment with worked journals, GST, income tax and other levies, licences and registers, branches and franchises, reports, pain points, what the pack contains, requirements, edge cases, what was not verified, and sources. Requirement ids have the form SEC-RET-R-001. Claim ids have the form S-RET-001 and resolve to a line in research/sectors/ in the repository, with the source that was opened.
 
 ## How the packs were made and checked
 
 1. **Research and writing.** An AI agent researched each sector on the web on 27 December 2026 and wrote the page. It was told to write nothing statutory from memory, to open every source it relied on, to prefer notifications, circulars, Acts and regulator pages, and to state statutory numbers as dated rule-pack parameters. It also reused checked claims from the earlier research (ids such as 08-184).
-2. **Independent verification.** A second AI agent that had not written the page re-opened the source of every statutory claim, looked for a primary source where the author had used a secondary one, and corrected the page. Across the twenty-five packs it re-checked 1,107 claims: 1,055 confirmed, 50 corrected and 2 left unconfirmed. It also added rules the first author had missed. Each page ends with a Verification section listing what changed.
-3. **Checks by the orchestrating model.** A script checked that every cited claim exists and that requirement ids are unique. The orchestrating model added up the fifteen worked journals of one pack by hand and looked up two of the newly added claims independently. For the ten packs added later on 27 December 2026 it added up the ten chit fund journals, checked the fuel price build-up arithmetic and looked up two claims independently; one lookup found a longer realisation period for rupee-invoiced exports that the exporters page did not have, now listed there as not verified.
+2. **Independent verification.** A second AI agent that had not written the page re-opened the source of every statutory claim, looked for a primary source where the author had used a secondary one, and corrected the page. Across the thirty-five packs it re-checked 1,612 claims: 1,504 confirmed, 105 corrected and 3 left unconfirmed. It also added rules the first author had missed. Each page ends with a Verification section listing what changed.
+3. **Checks by the orchestrating model.** A script checked that every cited claim exists and that requirement ids are unique. The orchestrating model added up the fifteen worked journals of one pack by hand and looked up two of the newly added claims independently. For the ten packs added later on 27 December 2026 it added up the ten chit fund journals, checked the fuel price build-up arithmetic and looked up two claims independently; one lookup found a longer realisation period for rupee-invoiced exports that the exporters page did not have, now listed there as not verified. For the ten packs added in the third batch (27 and 28 December 2026) a script added up all 128 worked journals and found every one in balance, and the orchestrating model looked up two claims independently: the tax deduction on metal scrap was confirmed against the notification, and the five-year validity of a fertiliser authorisation could not be confirmed, which the agri-input page now says.
 
 ## Limits
 
 - **AI wrote these pages and AI checked them.** No chartered accountant, tax practitioner or person who works in these sectors has reviewed them. The verification agent confirmed far more than it corrected; that may mean the first drafts were good, or that the check was lenient.
-- **Many confirmations rest on secondary sources.** Of 1,307 claims, 817 cite a primary source. The education, e-commerce and housing-society packs lean most on secondary sources.
+- **Many confirmations rest on secondary sources.** Of 1,871 claims, 1,209 cite a primary source. The charities, education, e-commerce and housing-society packs lean most on secondary sources; in the charities pack only 9 of 75 claims cite a primary source, because the income-tax and foreign-contribution sites refused automated reading.
 - **The law is as read on 27 December 2026.** Several pages rely on changes made in late 2026 and on Bills not yet enacted; each says so. Statutory values must be loaded into rule packs from the notified text, not from these pages.
 - **State rules are mostly not researched.** State excise, market fees, professional tax, road tax, shop and establishment rules and State e-way bill limits are named as parameters with few values.
 - **Every page lists what could not be confirmed** under "Not verified and open questions". Read that section before building from a page.
@@ -83,6 +93,13 @@ Each page has the same fifteen sections: who it covers, how money moves, masters
 
 ## Sectors not yet researched
 
-The ten sectors this page listed as pending on 27 December 2026 (fuel stations, exporters, membership businesses, travel, housing societies, real-estate brokers, insurance and financial-product agents, chit funds and nidhi companies, textiles, printing and packaging) now have packs above.
+Every sector this page listed as pending on 27 December 2026 now has a pack above, except four: cinemas and entertainment; mining, quarrying and brick kilns; liquor trade under State excise; and non-bank lenders and microfinance.
 
-Sectors still without a pack. This list is the author's own, not the result of research into demand: manpower, security and facility-service agencies; advertising, media and event agencies; cinemas and entertainment; mining, quarrying and brick kilns; liquor trade under State excise; farmer producer companies and dairies; non-bank lenders and microfinance; charities other than education trusts; telecom, cable and internet franchisees; courier and logistics franchisees.
+Sectors still without a pack. This list is the author's own, not the result of research into demand.
+
+- **Trade:** liquor trade under State excise; timber and plywood dealers; LPG distributors; books, stationery and publishers; furniture and home furnishing made to order; optical, surgical and medical-device distributors.
+- **Agri and food processing:** cold storage and warehousing; poultry, fisheries and meat processing; bakeries, sweets and packaged-food makers; tea, coffee and spice estates and traders.
+- **Manufacturing and extraction:** mining, quarrying, stone crushers and brick kilns; handloom, handicraft and artisan units; leather and footwear; chemicals, plastics and foundries; pharma contract manufacturing.
+- **Contracting:** electrical, solar and works contractors to private clients.
+- **Services:** advertising, media, event and wedding agencies; coaching centres and edtech; banquet halls, caterers and decorators; cinemas, amusement and gaming zones; telecom, cable, internet and recharge franchisees and banking correspondents; courier and logistics franchisees; taxi fleets, car rental and cab-aggregator partners; customs brokers, freight forwarders and clearing agents; coworking, hostels and rental-property owners; repair, service-centre and maintenance-contract businesses; freelancers, creators and influencers.
+- **Structures and finance:** franchise networks (franchisor and franchisee); funded startups (investor reporting, employee stock options); co-operative credit societies; non-bank lenders, microfinance and gold-loan shops.
