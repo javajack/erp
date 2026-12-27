@@ -1,5 +1,5 @@
 ---
-title: "E-SETUP: rules 241 to 360"
+title: "E-SETUP: rules 264 to 388"
 description: "Rule catalogue for Company, masters, authorisation and setup, part 3 of 5."
 sidebar:
   hidden: true
@@ -10,51 +10,9 @@ pagefind: true
 
 Part 3 of 5 for [Company, masters, authorisation and setup](/kb/setup-crm/e-setup/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
-<a id="e-setup-241"></a>
+<a id="e-setup-264"></a>
 
-### E-SETUP-241 · Data removed when a company without ledger history is deleted
-
-`state` · trigger `on_trash` · applies to Company, Account, Cost Center, Budget, Warehouse · confidence high
-
-If no GL Entry of any status exists for the company, its accounts, cost centers, budgets with their budget accounts and party account rows are deleted directly from the database. If no Stock Ledger Entry exists, item reorder rows for its warehouses are removed, references to them as warehouse group are cleared and the warehouses are deleted. When ledger entries exist, the respective records are kept.
-
-**Porting notes**
-
-- Rows are deleted without document hooks or link checks.
-
-**Evidence** [company.py L885–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L885-L900) `Company.on_trash`
-
-**Tests cited** `TestCompany.test_company_deletion_clears_item_reorder_rows`
-
----
-
-<a id="e-setup-242"></a>
-
-### E-SETUP-242 · Settings and templates removed with a company
-
-`state` · trigger `on_trash` · applies to Company, Global Defaults, Item Default, Department · confidence high
-
-Deleting a company also clears it as a user default, deletes its Mode of Payment Account and Item Default rows, blanks the default company in Global Defaults and the company in Chart of Accounts Importer, and deletes its departments, tax withholding account rows and transaction deletion records. Its sales and purchase tax templates and item tax templates are deleted with their detail rows, including Item Tax rows that point to a deleted item tax template.
-
-**Evidence** [company.py L902–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L902-L937) `Company.on_trash`
-
----
-
-<a id="e-setup-243"></a>
-
-### E-SETUP-243 · Final cleanup on company deletion
-
-`state` · trigger `on_trash` · applies to Company, Process Deferred Accounting, Purchase Receipt · confidence high
-
-If the company has no GL Entry, its Process Deferred Accounting records are deleted. If the deleted company had provisional accounting for non-stock items enabled, the provisional expense field visibility is recalculated as if it were disabled.
-
-**Evidence** [company.py L939–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L939-L944) `Company.on_trash`
-
----
-
-<a id="e-setup-244"></a>
-
-### E-SETUP-244 · Names suffixed with the company abbreviation
+### E-SETUP-264 · Names suffixed with the company abbreviation
 
 `naming` · trigger `called-by:CostCenter.before_rename` · applies to Cost Center, Company · confidence high
 
@@ -64,9 +22,9 @@ The name is split at every occurrence of a space, hyphen, space. If the last par
 
 ---
 
-<a id="e-setup-245"></a>
+<a id="e-setup-265"></a>
 
-### E-SETUP-245 · Country-specific company setup
+### E-SETUP-265 · Country-specific company setup
 
 `integration` · trigger `called-by:Company.on_update and the chart of accounts importer` · applies to Company · confidence high
 
@@ -80,9 +38,9 @@ The system calls the setup routine of the regional module named after the countr
 
 ---
 
-<a id="e-setup-246"></a>
+<a id="e-setup-266"></a>
 
-### E-SETUP-246 · Current month sales total of a company
+### E-SETUP-266 · Current month sales total of a company
 
 `calculation` · trigger `called-by:Sales Invoice on_submit and on_cancel, and the daily company sales job` · applies to Company, Sales Invoice · confidence high
 
@@ -98,9 +56,9 @@ total_monthly_sales = sum(base_grand_total) for the current month
 
 ---
 
-<a id="e-setup-247"></a>
+<a id="e-setup-267"></a>
 
-### E-SETUP-247 · Monthly sales history of a company
+### E-SETUP-267 · Monthly sales history of a company
 
 `calculation` · trigger `scheduler:daily_maintenance` · applies to Company, Sales Invoice · confidence high
 
@@ -110,21 +68,21 @@ The monthly history sums `base_grand_total` by month and year of `posting_date` 
 
 ---
 
-<a id="e-setup-248"></a>
+<a id="e-setup-268"></a>
 
-### E-SETUP-248 · Cached annual transaction history
+### E-SETUP-268 · Cached annual transaction history
 
 `automation` · trigger `called-by:daily company history job and the company timeline` · applies to Company · confidence high
 
-The annual transaction counts of a company are recomputed and stored as JSON in `transactions_annual_history`. The change is committed immediately only when the caller asks for it and the system is not running tests.
+The annual transaction counts of a company are recomputed and stored as JSON in `transactions_annual_history`. The change is committed immediately only when the caller asks for it and the system is not running tests. The company timeline asks for a recompute with an immediate commit when the stored history is missing or unreadable.
 
-**Evidence** [company.py L1030–1036](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1030-L1036) `update_transactions_annual_history`
+**Evidence** [company.py L1030–1036](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1030-L1036) `update_transactions_annual_history`; [company.py L1150–1165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1150-L1165) `get_timeline_data`
 
 ---
 
-<a id="e-setup-249"></a>
+<a id="e-setup-269"></a>
 
-### E-SETUP-249 · Daily refresh of company sales figures
+### E-SETUP-269 · Daily refresh of company sales figures
 
 `automation` · trigger `scheduler:daily_maintenance` · applies to Company · confidence high
 
@@ -134,9 +92,9 @@ The daily maintenance job lists the companies and, for each, refreshes the month
 
 ---
 
-<a id="e-setup-250"></a>
+<a id="e-setup-270"></a>
 
-### E-SETUP-250 · When the scheduled job refreshes the month total
+### E-SETUP-270 · When the scheduled job refreshes the month total
 
 `automation` · trigger `called-by:cache_companies_monthly_sales_history` · applies to Company, Selling Settings · confidence high
 
@@ -150,33 +108,65 @@ With Selling Settings `sales_update_frequency` set to Daily the month total is r
 
 ---
 
-<a id="e-setup-251"></a>
+<a id="e-setup-271"></a>
 
-### E-SETUP-251 · Company tree listing
+### E-SETUP-271 · A company added from the tree goes through the normal save checks
 
-`report` · trigger `api:erpnext.setup.doctype.company.company.get_children` · applies to Company · confidence high
+`validation` · trigger `api:erpnext.setup.doctype.company.company.add_node` · applies to Company · confidence high
 
-The tree view lists companies whose `parent_company` equals the requested parent; with no parent or All Companies it lists companies without a parent. The caller's permissions apply. Each entry gives the company name and whether it is a group.
+A company added from the company tree ([E-SETUP-194](/kb/rules/e-setup-2/#e-setup-194)) is inserted through the ordinary document save, so the company checks apply to it. In particular, a chosen parent company must have the group flag (`is_group`), and the insert is refused otherwise. The method returns nothing to the caller.
 
-**Evidence** [company.py L1062–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1062-L1075) `get_children`; [company_tree.js L2–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company_tree.js#L2-L4) `<module>`
+**Refused when**
 
----
+- The chosen parent company is not a group company.
 
-<a id="e-setup-252"></a>
-
-### E-SETUP-252 · Adding a company from the tree view
-
-`integration` · trigger `api:erpnext.setup.doctype.company.company.add_node` · applies to Company · confidence high
-
-The POST-only method builds a record from the submitted form values, forces its type to Company, turns a parent of All Companies into no parent and inserts it with normal permission checks and validation.
-
-**Evidence** [company.py L1078–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1078-L1092) `add_node`
+**Evidence** [company.py L1079–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1079-L1092) `add_node`; [company.py L711–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L711-L716) `Company.validate_parent_company`
 
 ---
 
-<a id="e-setup-253"></a>
+<a id="e-setup-272"></a>
 
-### E-SETUP-253 · Yearly activity counts for the company timeline
+### E-SETUP-272 · Inputs ignored by the company tree listing
+
+`report` · trigger `api:erpnext.setup.doctype.company.company.get_children` · applies to Company · confidence medium
+
+The company tree listing ([E-SETUP-193](/kb/rules/e-setup-2/#e-setup-193)) accepts a company and a root flag but uses neither: only the requested parent decides which companies are returned. Because the listing applies the caller permissions, a user restricted to some companies sees only those, level by level.
+
+**Edge cases**
+
+- A permitted company whose parent is not permitted appears only when its parent is requested directly.
+
+**Evidence** [company.py L1063–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1063-L1075) `get_children`
+
+---
+
+<a id="e-setup-273"></a>
+
+### E-SETUP-273 · Default accounts after a chart of accounts import
+
+`automation` · trigger `called-by:chart of accounts import` · applies to Company, Chart of Accounts Importer · confidence high
+
+After a chart of accounts is imported, the company receives as receivable and payable defaults a non-group account of type Receivable and Payable in the company default currency, and as provisional default a non-group account of type Service Received But Not Billed. These three values are written even if empty and even if a value was already there. The company is then saved, the default account step is run as for a new company, the cash account is linked to the cash mode of payment when one is set, the country fixtures are installed and the default tax templates are created.
+
+**Steps**
+
+1. Set the receivable, payable and provisional defaults and save the company.
+2. Set the new-record flag and run the default account step.
+3. Link the cash mode of payment when a default cash account exists.
+4. Install country fixtures.
+5. Create default tax templates through the role-restricted method.
+
+**Refused when**
+
+- The importing user has neither the System Manager nor the Accounts Manager role when the tax template method is reached.
+
+**Evidence** [chart_of_accounts_importer.py L504–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L504-L541) `set_default_accounts`; [company.py L303–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L303-L306) `Company.create_default_tax_template`
+
+---
+
+<a id="e-setup-274"></a>
+
+### E-SETUP-274 · Yearly activity counts for the company timeline
 
 `calculation` · trigger `called-by:update_transactions_annual_history` · applies to Company, Quotation, Sales Order, Delivery Note, Sales Invoice, Issue, Project · confidence medium
 
@@ -190,9 +180,9 @@ Activity is counted over Quotations and Sales Orders by transaction date, Delive
 
 ---
 
-<a id="e-setup-254"></a>
+<a id="e-setup-275"></a>
 
-### E-SETUP-254 · Company dashboard timeline data
+### E-SETUP-275 · Company dashboard timeline data
 
 `report` · trigger `client: company dashboard heat map (framework timeline request)` · applies to Company · confidence high
 
@@ -202,62 +192,9 @@ The timeline reads the cached annual history of the company. If it is empty, has
 
 ---
 
-<a id="e-setup-255"></a>
+<a id="e-setup-276"></a>
 
-### E-SETUP-255 · Default address of a company
-
-`defaulting` · trigger `api:erpnext.setup.doctype.company.company.get_default_company_address; client: company address on sales documents and Dunning` · applies to Company, Address · confidence high
-
-The method accepts a sort key of `is_primary_address` or `is_shipping_address` and returns nothing for any other key. The caller needs select permission on the named company. Among all enabled addresses linked to the company, an existing address given by the caller is kept if it is one of them; otherwise the first address with the highest value of the sort flag is returned, or nothing if the company has none.
-
-**Refused when**
-
-- The caller lacks select permission on the company.
-
-**Edge cases**
-
-- An address is returned even when none carries the requested flag.
-- The query has no ordering, so ties are resolved by database order.
-
-**Evidence** [company.py L1170–1199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1170-L1199) `get_default_company_address`; [sales_common.js L133–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L133-L150) `<module>`
-
-**Tests cited** `TestCompany.test_primary_address`
-
----
-
-<a id="e-setup-256"></a>
-
-### E-SETUP-256 · Billing and shipping addresses for buying documents
-
-`defaulting` · trigger `api:erpnext.setup.doctype.company.company.get_billing_shipping_address; client: company change on buying documents` · applies to Company, Address · confidence high
-
-The method returns a primary address, chosen by the company default address logic with the current billing address as the preferred existing one, and a shipping address chosen likewise with the current shipping address. When the company changes on a buying form that has a billing address field, the form writes the billing address, and writes the shipping address only if the field exists and no item row is delivered by the supplier.
-
-**Evidence** [company.py L1202–1207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1202-L1207) `get_billing_shipping_address`; [buying.js L172–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L172-L196) `<module>`
-
----
-
-<a id="e-setup-257"></a>
-
-### E-SETUP-257 · Requesting deletion of all transactions of a company
-
-`permission` · trigger `api:erpnext.setup.doctype.company.company.create_transaction_deletion_request` · applies to Company, Transaction Deletion Record · confidence high
-
-The POST-only method requires the System Manager role and delete permission on the company. It refuses if any submitted Transaction Deletion Record, for any company, is Running or Queued. It then inserts a record for the company without permission checks, generates the list of document types to delete, reloads it, submits it and shows a link to it.
-
-**Refused when**
-
-- The caller is not a System Manager.
-- The caller lacks delete permission on the company.
-- Another deletion is queued or running.
-
-**Evidence** [company.py L1210–1235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1210-L1235) `create_transaction_deletion_request`; [transaction_deletion_record.py L1292–1311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L1292-L1311) `is_deletion_doc_running`
-
----
-
-<a id="e-setup-258"></a>
-
-### E-SETUP-258 · Company dashboard configuration
+### E-SETUP-276 · Company dashboard configuration
 
 `report` · trigger `client: company dashboard` · applies to Company · confidence high
 
@@ -267,9 +204,9 @@ The company dashboard shows a sales goal graph summing `base_grand_total` of sub
 
 ---
 
-<a id="e-setup-259"></a>
+<a id="e-setup-277"></a>
 
-### E-SETUP-259 · Name of a currency exchange record
+### E-SETUP-277 · Name of a currency exchange record
 
 `naming` · trigger `autoname` · applies to Currency Exchange · confidence high
 
@@ -279,9 +216,9 @@ An empty date is set to today. The name is the date in year-month-day form, the 
 
 ---
 
-<a id="e-setup-260"></a>
+<a id="e-setup-278"></a>
 
-### E-SETUP-260 · Currency exchange record validity
+### E-SETUP-278 · Currency exchange record validity
 
 `validation` · trigger `validate` · applies to Currency Exchange · confidence high
 
@@ -297,9 +234,9 @@ The exchange rate (`exchange_rate`) must be greater than 0, the two currencies m
 
 ---
 
-<a id="e-setup-261"></a>
+<a id="e-setup-279"></a>
 
-### E-SETUP-261 · Customer group tree position and name
+### E-SETUP-279 · Customer group tree position and name
 
 `validation` · trigger `validate` · applies to Customer Group · confidence high
 
@@ -316,9 +253,9 @@ An empty parent is set to the root of the Customer Group tree unless this group 
 
 ---
 
-<a id="e-setup-262"></a>
+<a id="e-setup-280"></a>
 
-### E-SETUP-262 · Party account rows of a customer group
+### E-SETUP-280 · Party account rows of a customer group
 
 `validation` · trigger `validate` · applies to Customer Group, Party Account · confidence high
 
@@ -338,9 +275,9 @@ Each company may appear only once in the accounts table. Every filled default or
 
 ---
 
-<a id="e-setup-263"></a>
+<a id="e-setup-281"></a>
 
-### E-SETUP-263 · Customer group credit limits and price list
+### E-SETUP-281 · Customer group credit limits and price list
 
 `validation` · trigger `validate` · applies to Customer Group · confidence high
 
@@ -357,9 +294,9 @@ Only one credit limit row is allowed per company. A default price list, if set, 
 
 ---
 
-<a id="e-setup-264"></a>
+<a id="e-setup-282"></a>
 
-### E-SETUP-264 · Receivable and advance accounts share one currency
+### E-SETUP-282 · Receivable and advance accounts share one currency
 
 `validation` · trigger `validate` · applies to Customer Group · confidence high
 
@@ -373,9 +310,9 @@ In each accounts row where both the receivable account and the advance account h
 
 ---
 
-<a id="e-setup-265"></a>
+<a id="e-setup-283"></a>
 
-### E-SETUP-265 · Customer group rename and single root
+### E-SETUP-283 · Customer group rename and single root
 
 `validation` · trigger `before_rename, on_update` · applies to Customer Group · confidence high
 
@@ -392,9 +329,9 @@ Renaming runs the tree checks first and is refused when a Customer already has t
 
 ---
 
-<a id="e-setup-266"></a>
+<a id="e-setup-284"></a>
 
-### E-SETUP-266 · Ancestors of a customer group
+### E-SETUP-284 · Ancestors of a customer group
 
 `report` · trigger `called-by:tax rule matching` · applies to Customer Group, Tax Rule · confidence high
 
@@ -404,9 +341,9 @@ Given a customer group, the system returns that group and all its ancestors, fou
 
 ---
 
-<a id="e-setup-267"></a>
+<a id="e-setup-285"></a>
 
-### E-SETUP-267 · Index for customer group tree searches
+### E-SETUP-285 · Index for customer group tree searches
 
 `data-model` · trigger `called-by:schema update of Customer Group` · applies to Customer Group · confidence high
 
@@ -416,9 +353,9 @@ The Customer Group table has an index on the tree boundary columns `lft` and `rg
 
 ---
 
-<a id="e-setup-268"></a>
+<a id="e-setup-286"></a>
 
-### E-SETUP-268 · Department naming with company abbreviation
+### E-SETUP-286 · Department naming with company abbreviation
 
 `naming` · trigger `autoname` · applies to Department · confidence high
 
@@ -428,9 +365,9 @@ A department with a company is named by its department name, a space, a hyphen, 
 
 ---
 
-<a id="e-setup-269"></a>
+<a id="e-setup-287"></a>
 
-### E-SETUP-269 · Department company and parent rules
+### E-SETUP-287 · Department company and parent rules
 
 `validation` · trigger `validate` · applies to Department · confidence high
 
@@ -442,71 +379,55 @@ The company of an existing department cannot be changed. An empty parent is set 
 - The parent department is not a group.
 - The parent belongs to another company.
 
-**Evidence** [department.py L41–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L41-L57) `Department.validate`
+**Edge cases**
+
+- Unlike the customer group default, this default does not exclude the root itself: saving a root department with an empty parent would name the record as its own parent.
+
+**Evidence** [department.py L41–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L41-L57) `Department.validate`; [utils.py L275–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L275-L282) `set_root_as_default_parent`
 
 **Tests cited** `TestDepartment.test_parent_must_be_group_in_same_company`, `TestDepartment.test_company_is_immutable_and_rename_keeps_suffix`
 
 ---
 
-<a id="e-setup-270"></a>
+<a id="e-setup-288"></a>
 
-### E-SETUP-270 · Department rename keeps the company suffix
+### E-SETUP-288 · Department rename keeps the company suffix
 
 `naming` · trigger `before_rename` · applies to Department · confidence high
 
 If a new department name does not already end with the company abbreviation suffix, the suffix is appended before renaming.
 
+**Edge cases**
+
+- The department rename hook replaces the tree rename hook and does not call it, so the checks the tree makes before a merge (no merge into an own descendant, group only with group) are not run for departments.
+
 **Open questions**
 
 - For a department without a company the code still looks up an abbreviation and appends a suffix; the value used in that case depends on the framework lookup.
 
-**Evidence** [department.py L59–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L59-L64) `Department.before_rename`
+**Evidence** [department.py L59–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L59-L64) `Department.before_rename`; [nestedset.py L359–377](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L359-L377) `NestedSet.before_rename`
 
 **Tests cited** `TestDepartment.test_company_is_immutable_and_rename_keeps_suffix`
 
 ---
 
-<a id="e-setup-271"></a>
+<a id="e-setup-289"></a>
 
-### E-SETUP-271 · Department tree maintenance and deletion
+### E-SETUP-289 · Department tree maintenance and deletion
 
 `state` · trigger `on_update, on_trash` · applies to Department · confidence high
 
-After a save the tree positions are updated, except during bulk creation or the setup wizard. Deleting a department runs the tree deletion checks and removes the references to it from calendar events. The table is indexed on `lft` and `rgt`.
+After a save the tree positions are updated, except during bulk creation or the setup wizard. Deleting a department runs the tree deletion checks and then deletes every calendar Event that has the department among its participants, the whole event and not only the reference. The table is indexed on `lft` and `rgt`.
 
-**Evidence** [department.py L66–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L66-L68) `Department.on_update`; [department.py L70–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L70-L72) `Department.on_trash`; [department.py L75–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L75-L76) `on_doctype_update`
+**Evidence** [department.py L66–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L66-L68) `Department.on_update`; [department.py L70–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L70-L72) `Department.on_trash`; [department.py L75–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L75-L76) `on_doctype_update`; [transaction_base.py L749–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L749-L767) `delete_events`
 
 **Tests cited** `TestDepartment.test_remove_department_data`
 
 ---
 
-<a id="e-setup-272"></a>
+<a id="e-setup-290"></a>
 
-### E-SETUP-272 · Department tree listing
-
-`report` · trigger `api:erpnext.setup.doctype.department.department.get_children` · applies to Department · confidence high
-
-When the requested company equals the parent value, the list holds only the root department. With a company and another parent, it holds that parent's children of that company; without a company, all children of the parent. Disabled departments are left out unless requested. The caller's permissions apply and results are ordered by name.
-
-**Evidence** [department.py L85–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L85-L107) `get_children`; [department_tree.js L2–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department_tree.js#L2-L4) `<module>`
-
----
-
-<a id="e-setup-273"></a>
-
-### E-SETUP-273 · Adding a department from the tree view
-
-`integration` · trigger `api:erpnext.setup.doctype.department.department.add_node` · applies to Department · confidence high
-
-The POST-only method builds a record from the submitted values, forces its type to Department, drops a parent equal to the company name (the company pseudo-node) and inserts it with normal permissions and validation.
-
-**Evidence** [department.py L110–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L110-L124) `add_node`
-
----
-
-<a id="e-setup-274"></a>
-
-### E-SETUP-274 · Driver licence dates
+### E-SETUP-290 · Driver licence dates
 
 `validation` · trigger `validate` · applies to Driver · confidence high
 
@@ -522,9 +443,9 @@ When both the issuing date and the expiry date of the licence are given, the exp
 
 ---
 
-<a id="e-setup-275"></a>
+<a id="e-setup-291"></a>
 
-### E-SETUP-275 · Driver user follows the employee
+### E-SETUP-291 · Driver user follows the employee
 
 `defaulting` · trigger `validate` · applies to Driver, Employee · confidence high
 
@@ -536,9 +457,9 @@ If the driver's employee has a user, the driver `user` is set to it, replacing a
 
 ---
 
-<a id="e-setup-276"></a>
+<a id="e-setup-292"></a>
 
-### E-SETUP-276 · New transporter brings its default address
+### E-SETUP-292 · New transporter brings its default address
 
 `defaulting` · trigger `validate` · applies to Driver, Supplier, Address · confidence high
 
@@ -550,21 +471,21 @@ When a transporter is set and has changed, and no address was supplied in the sa
 
 ---
 
-<a id="e-setup-277"></a>
+<a id="e-setup-293"></a>
 
-### E-SETUP-277 · Email digest period and currency on load
+### E-SETUP-293 · Email digest period and currency on load
 
 `defaulting` · trigger `called-by:every load of an Email Digest` · applies to Email Digest · confidence high
 
-When a digest is loaded, its reporting period and comparison period are derived from the frequency, the account list cache is emptied and the currency is set to the default currency of its company. Daily reports yesterday and compares with the day before. Weekly reports the previous Monday to Sunday and compares with the week before. Other frequencies report the previous calendar month and compare with the month before it.
+When a digest is loaded, its reporting period and comparison period are derived from the frequency, the account list cache is emptied and the currency is set to the default currency of its company. Daily reports yesterday and compares with the day before. Weekly reports the previous Monday to Sunday and compares with the week before. Other frequencies report the previous calendar month and compare with the month before it. The periods are derived from the current date. The reporting period is also the one used to work out the next sending date ([E-SETUP-326](/kb/rules/e-setup-3/#e-setup-326)).
 
 **Evidence** [email_digest.py L78–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L78-L84) `EmailDigest.__init__`; [email_digest.py L944–963](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L944-L963) `EmailDigest.get_from_to_date`; [email_digest.py L965–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L965-L977) `EmailDigest.set_dates`
 
 ---
 
-<a id="e-setup-278"></a>
+<a id="e-setup-294"></a>
 
-### E-SETUP-278 · Digest recipients must be enabled system users
+### E-SETUP-294 · Digest recipients must be enabled system users
 
 `validation` · trigger `validate` · applies to Email Digest · confidence high
 
@@ -580,57 +501,31 @@ Every recipient row must name a user who is enabled and of type System User. The
 
 ---
 
-<a id="e-setup-279"></a>
+<a id="e-setup-295"></a>
 
-### E-SETUP-279 · Manual sending of a digest
-
-`integration` · trigger `api:erpnext.setup.doctype.email_digest.email_digest.EmailDigest.send` · applies to Email Digest · confidence high
-
-A user with read access to the digest can send it through a POST call. It runs the recipient loop without the continue-on-error option, so the first failure is raised to the caller.
-
-**Refused when**
-
-- The caller lacks read permission on the digest.
-
-**Evidence** [email_digest.py L106–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L106-L108) `EmailDigest.send`; [handler.py L321–329](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L321-L329) `run_doc_method`
-
----
-
-<a id="e-setup-280"></a>
-
-### E-SETUP-280 · Recipient loop with per-recipient rollback
+### E-SETUP-295 · Recipient loop with per-recipient rollback
 
 `automation` · trigger `called-by:EmailDigest.send and the scheduled digest job` · applies to Email Digest · confidence high
 
-Rows whose user is no longer eligible are skipped. Each other recipient is processed inside a database savepoint. On failure the work for that recipient is rolled back; the error is then raised, or, when the caller asked to continue on errors, logged and the next recipient is processed. The scheduled job asks to continue and runs a digest only on its next sending date.
+Rows whose user is no longer eligible are skipped. Each other recipient is processed inside a database savepoint. On failure the work for that recipient is rolled back; the error is then raised, or, when the caller asked to continue on errors, logged and the next recipient is processed. The scheduled job asks to continue and runs a digest only on its next sending date. The manual send method ([E-SETUP-199](/kb/rules/e-setup-2/#e-setup-199)) runs this same loop without asking to continue.
 
-**Evidence** [email_digest.py L110–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L110-L122) `EmailDigest._send`; [email_digest.py L1045–1058](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1045-L1058) `send`; [hooks.py L569–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L595) `<module>`
+**Evidence** [email_digest.py L110–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L110-L122) `EmailDigest._send`; [email_digest.py L1045–1058](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1045-L1058) `send`; [hooks.py L569–595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L595) `<module>`; [email_digest.py L106–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L106-L108) `EmailDigest.send`
 
 **Tests cited** `TestEmailDigest.test_send_skips_recipients_who_are_no_longer_eligible`, `TestEmailDigest.test_scheduler_continues_after_a_digest_fails`
 
 ---
 
-<a id="e-setup-281"></a>
+<a id="e-setup-297"></a>
 
-### E-SETUP-281 · Each digest is rendered as its recipient
-
-`permission` · trigger `called-by:EmailDigest._send` · applies to Email Digest · confidence high
-
-For each recipient the session is switched to that user. If the user may not receive the financial cards of this digest, nothing is sent; otherwise the content is rendered with that user's permissions. The original session and request values are restored in all cases. A non-empty message is emailed with a subject made of the frequency followed by the word Digest, referencing the digest and offering unsubscribe.
-
-**Evidence** [email_digest.py L124–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L124-L144) `EmailDigest.send_to_recipient`
-
-**Tests cited** `TestEmailDigest.test_send_renders_each_recipients_todos`, `TestEmailDigest.test_send_isolates_private_calendar_events`
-
----
-
-<a id="e-setup-282"></a>
-
-### E-SETUP-282 · Company-wide cards require sight of all company records
+### E-SETUP-297 · Company-wide cards require sight of all company records
 
 `permission` · trigger `called-by:EmailDigest.send_to_recipient` · applies to Email Digest, Account, GL Entry, Sales Order, Purchase Order, Sales Invoice, Purchase Invoice, Quotation · confidence high
 
 Each enabled card needs certain document types: the income, expense, bank, credit, invoiced and payables cards need Account and GL Entry; order cards need Sales Order or Purchase Order; invoice cards need the invoice type; new and pending quotation cards need Quotation. If no card is enabled the recipient passes. Otherwise the recipient needs read access to the company and to each needed type, and the number of company records visible to the recipient must equal the total number for the company; any shortfall blocks the whole digest.
+
+**Edge cases**
+
+- The issue, project, to-do, calendar, notification and overdue item sections are not part of this gate.
 
 **Evidence** [email_digest.py L146–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L146-L191) `EmailDigest.can_receive_financial_cards`
 
@@ -638,23 +533,23 @@ Each enabled card needs certain document types: the income, expense, bank, credi
 
 ---
 
-<a id="e-setup-283"></a>
+<a id="e-setup-298"></a>
 
-### E-SETUP-283 · Rendering guard for account permission flag
+### E-SETUP-298 · Rendering guard for account permission flag
 
 `permission` · trigger `called-by:EmailDigest.send_to_recipient and the digest preview` · applies to Email Digest · confidence high
 
-Building the digest content restores the request flag that ignores account permissions (`ignore_account_permission`) to its earlier value even if rendering fails.
+Building the digest content restores the request flag that ignores account permissions (`ignore_account_permission`) to its earlier value even if rendering fails. The preview method applies a read permission check on the digest and then builds the content through this same routine for the calling user.
 
-**Evidence** [email_digest.py L193–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L193-L199) `EmailDigest.get_msg_html`
+**Evidence** [email_digest.py L193–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L193-L199) `EmailDigest.get_msg_html`; [email_digest.py L1061–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1061-L1065) `get_digest_msg`
 
 **Tests cited** `TestEmailDigest.test_render_failure_restores_user_and_account_permission_flag`
 
 ---
 
-<a id="e-setup-284"></a>
+<a id="e-setup-299"></a>
 
-### E-SETUP-284 · Sections included in the digest
+### E-SETUP-299 · Sections included in the digest
 
 `report` · trigger `called-by:EmailDigest.get_msg_html` · applies to Email Digest · confidence high
 
@@ -664,9 +559,9 @@ The content always holds the title, style and accounting cards and a random quot
 
 ---
 
-<a id="e-setup-285"></a>
+<a id="e-setup-300"></a>
 
-### E-SETUP-285 · Digest titles and presentation
+### E-SETUP-300 · Digest titles and presentation
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest · confidence high
 
@@ -676,9 +571,9 @@ Daily digests are titled as daily reminders, Weekly as a summary of the week and
 
 ---
 
-<a id="e-setup-286"></a>
+<a id="e-setup-301"></a>
 
-### E-SETUP-286 · Open notification counts in the digest
+### E-SETUP-301 · Open notification counts in the digest
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest · confidence high
 
@@ -688,9 +583,9 @@ The open counts per document type of the current user are sorted ascending by co
 
 ---
 
-<a id="e-setup-287"></a>
+<a id="e-setup-302"></a>
 
-### E-SETUP-287 · Upcoming calendar events in the digest
+### E-SETUP-302 · Upcoming calendar events in the digest
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest, Event · confidence high
 
@@ -700,9 +595,9 @@ Events are taken from today to today for a daily digest, to one week ahead for W
 
 ---
 
-<a id="e-setup-288"></a>
+<a id="e-setup-303"></a>
 
-### E-SETUP-288 · Open to-do items and count
+### E-SETUP-303 · Open to-do items and count
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest, ToDo · confidence medium
 
@@ -711,18 +606,23 @@ The list holds up to 20 Open ToDo records that the user owns or assigned, ordere
 **Edge cases**
 
 - A record with an empty or other priority sorts before High in this ordering.
+- The query takes records the user owns or assigned to others; it does not select by the person a record is allocated to, and it is not limited to the digest company.
 
 **Evidence** [email_digest.py L293–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L293-L309) `EmailDigest.get_todo_list`; [email_digest.py L311–320](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L311-L320) `EmailDigest.get_todo_count`
 
 ---
 
-<a id="e-setup-289"></a>
+<a id="e-setup-304"></a>
 
-### E-SETUP-289 · Open issues in the digest
+### E-SETUP-304 · Open issues in the digest
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest, Issue · confidence high
 
 Only users who can read Issue see them. The list holds up to 10 issues with status Replied or Open, oldest first, filtered by the user's permissions, each with a link; without access the list is absent. The count of all visible Open or Replied issues is shown separately and is 0 without access.
+
+**Edge cases**
+
+- Neither the list nor the count is limited to the digest company.
 
 **Evidence** [email_digest.py L322–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L322-L342) `EmailDigest.get_issue_list`; [email_digest.py L344–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L344-L350) `EmailDigest.get_issue_count`
 
@@ -730,13 +630,17 @@ Only users who can read Issue see them. The list holds up to 10 issues with stat
 
 ---
 
-<a id="e-setup-290"></a>
+<a id="e-setup-305"></a>
 
-### E-SETUP-290 · Open external projects in the digest
+### E-SETUP-305 · Open external projects in the digest
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest, Project · confidence high
 
 Only users who can read Project see them. The list holds up to 10 projects with status Open and project type External, oldest first, with links, and is empty without access. The count of all such visible projects is shown separately and is 0 without access.
+
+**Edge cases**
+
+- Neither the list nor the count is limited to the digest company.
 
 **Evidence** [email_digest.py L352–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L352-L372) `EmailDigest.get_project_list`; [email_digest.py L374–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L374-L382) `EmailDigest.get_project_count`
 
@@ -744,9 +648,9 @@ Only users who can read Project see them. The list holds up to 10 projects with 
 
 ---
 
-<a id="e-setup-291"></a>
+<a id="e-setup-306"></a>
 
-### E-SETUP-291 · Accounting cards ignore account permissions while being built
+### E-SETUP-306 · Accounting cards ignore account permissions while being built
 
 `permission` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest, Account · confidence high
 
@@ -756,13 +660,13 @@ While the accounting cards are computed the flag `ignore_account_permission` is 
 
 ---
 
-<a id="e-setup-292"></a>
+<a id="e-setup-307"></a>
 
-### E-SETUP-292 · Accounting cards: selection, change indicator and formatting
+### E-SETUP-307 · Accounting cards: selection, change indicator and formatting
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest · confidence high
 
-Cards are produced in a fixed order for each ticked option: income, expenses booked, income and expense year to date, bank balance, credit balance, invoiced amount, payables, sales and purchase orders to bill, sales and purchase orders, orders to deliver and to receive, sales and purchase invoices, new and pending quotations. When the card has a non-zero previous value, the change is the difference divided by the previous value times 100, truncated to a whole number; a negative result is marked as a loss and others get a plus sign. Amounts are formatted in the company currency as absolute values, except bank and credit balances which keep the sign; the credit balance and its previous value are multiplied by -1 first for display.
+Cards are produced in a fixed order for each ticked option: income, expenses booked, income and expense year to date, bank balance, credit balance, invoiced amount, payables, sales and purchase orders to bill, sales and purchase orders, orders to deliver and to receive, sales and purchase invoices, new and pending quotations. When the card has a non-zero previous value, the change is the difference divided by the previous value times 100, truncated to a whole number; a negative result is marked as a loss and others get a plus sign. Amounts are formatted in the company currency as absolute values, except bank and credit balances which keep the sign; the credit balance and its previous value are multiplied by -1 first for display. The formatting helper shows the absolute value unless its caller asks to keep the sign.
 
 **Edge cases**
 
@@ -777,9 +681,9 @@ change % = int((value - last_value) / last_value x 100)
 
 ---
 
-<a id="e-setup-293"></a>
+<a id="e-setup-308"></a>
 
-### E-SETUP-293 · Billed and delivered percentages on cards
+### E-SETUP-308 · Billed and delivered percentages on cards
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest · confidence medium
 
@@ -793,9 +697,9 @@ percentage = int(part / value x 100)
 
 ---
 
-<a id="e-setup-294"></a>
+<a id="e-setup-309"></a>
 
-### E-SETUP-294 · Card caching attempt
+### E-SETUP-309 · Card caching attempt
 
 `automation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest · confidence medium
 
@@ -809,9 +713,9 @@ A computed card is stored in the cache for 24 hours under a key made of company,
 
 ---
 
-<a id="e-setup-295"></a>
+<a id="e-setup-310"></a>
 
-### E-SETUP-295 · Income card for the period
+### E-SETUP-310 · Income card for the period
 
 `report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Account · confidence high
 
@@ -825,37 +729,25 @@ Income is summed over the root group accounts of root type Income of the company
 
 ---
 
-<a id="e-setup-296"></a>
+<a id="e-setup-311"></a>
 
-### E-SETUP-296 · Income year-to-date card
-
-`report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Account · confidence high
-
-The card sums, over all leaf Income accounts of the company, the balance at the reporting period end counted from the start of the fiscal year, and the matching voucher count; it is 0 when no fiscal year applies. It links to the Profit and Loss Statement in the company currency.
-
-**Evidence** [email_digest.py L485–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L485-L487) `EmailDigest.get_income_year_to_date`; [email_digest.py L493–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L493-L520) `EmailDigest.get_year_to_date_balance`; [email_digest.py L797–806](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L797-L806) `EmailDigest.get_root_type_accounts`
-
----
-
-<a id="e-setup-297"></a>
-
-### E-SETUP-297 · Year-to-date balance card computation
+### E-SETUP-311 · Year-to-date balance card computation
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Account · confidence high
 
-The year-to-date card finds the fiscal year of the reporting period end. When one exists, it sums, over all non-group accounts of the root type in the company, the balance at the period end counted from the fiscal year start, and the count of entries up to that date. Without a fiscal year both are 0. The card links to the Profit and Loss Statement in the company currency.
+The year-to-date card finds the fiscal year of the reporting period end. When one exists, it sums, over all non-group accounts of the root type in the company, the balance at the period end counted from the fiscal year start, and the count of entries up to that date. Without a fiscal year both are 0. The card links to the Profit and Loss Statement in the company currency. The income year-to-date card is this computation for root type income, taken over the leaf Income accounts of the company.
 
 **Edge cases**
 
 - The account list is cached on the digest object per root type.
 
-**Evidence** [email_digest.py L493–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L493-L520) `EmailDigest.get_year_to_date_balance`; [email_digest.py L797–806](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L797-L806) `EmailDigest.get_root_type_accounts`
+**Evidence** [email_digest.py L493–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L493-L520) `EmailDigest.get_year_to_date_balance`; [email_digest.py L797–806](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L797-L806) `EmailDigest.get_root_type_accounts`; [email_digest.py L485–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L485-L487) `EmailDigest.get_income_year_to_date`
 
 ---
 
-<a id="e-setup-298"></a>
+<a id="e-setup-312"></a>
 
-### E-SETUP-298 · Expense year-to-date card
+### E-SETUP-312 · Expense year-to-date card
 
 `report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest · confidence high
 
@@ -865,9 +757,9 @@ The expense year-to-date card is the year-to-date computation for root type expe
 
 ---
 
-<a id="e-setup-299"></a>
+<a id="e-setup-313"></a>
 
-### E-SETUP-299 · Bank and credit balance cards
+### E-SETUP-313 · Bank and credit balance cards
 
 `report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Account · confidence high
 
@@ -877,9 +769,9 @@ The bank balance card covers non-group accounts of type Bank with root type Asse
 
 ---
 
-<a id="e-setup-300"></a>
+<a id="e-setup-314"></a>
 
-### E-SETUP-300 · Payables and invoiced amount cards
+### E-SETUP-314 · Payables and invoiced amount cards
 
 `report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Account · confidence high
 
@@ -889,9 +781,9 @@ The payables card covers all non-group accounts of type Payable and the invoiced
 
 ---
 
-<a id="e-setup-301"></a>
+<a id="e-setup-315"></a>
 
-### E-SETUP-301 · Expenses booked card for the period
+### E-SETUP-315 · Expenses booked card for the period
 
 `report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Account · confidence high
 
@@ -905,9 +797,9 @@ Expenses are summed over the root group accounts of root type Expense for the re
 
 ---
 
-<a id="e-setup-302"></a>
+<a id="e-setup-316"></a>
 
-### E-SETUP-302 · Amount of an account for a digest period
+### E-SETUP-316 · Amount of an account for a digest period
 
 `calculation` · trigger `called-by:EmailDigest.get_period_amounts` · applies to Email Digest, Account · confidence high
 
@@ -921,39 +813,9 @@ amount = B(to) if from = fy_start; B(to) - B(from-1) if from &gt; fy_start; B(to
 
 ---
 
-<a id="e-setup-303"></a>
+<a id="e-setup-317"></a>
 
-### E-SETUP-303 · Entry count of an account for a digest period
-
-`calculation` · trigger `called-by:EmailDigest.get_period_amounts` · applies to Email Digest · confidence high
-
-The count for a period follows the same three cases as the period amount, applied to cumulative entry counts: the count at the period end, adjusted by the count before the period start and, when the period begins before the fiscal year, by the count at the previous year end. With no fiscal year it is 0.
-
-**Evidence** [email_digest.py L1091–1108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1091-L1108) `get_count_for_period`
-
----
-
-<a id="e-setup-304"></a>
-
-### E-SETUP-304 · Fiscal year used by the digest
-
-`defaulting` · trigger `called-by:digest amount and count helpers` · applies to Email Digest, Fiscal Year · confidence high
-
-The digest looks up the fiscal year of the date without raising. If none is found and the date is before the earliest fiscal year start, there is no fiscal year and amounts are zero. Any other date without a fiscal year raises the normal missing fiscal year error.
-
-**Refused when**
-
-- The date lies outside all fiscal years and is not before the first one.
-
-**Evidence** [email_digest.py L1111–1119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1111-L1119) `get_digest_fiscal_year`
-
-**Tests cited** `TestEmailDigest.test_dates_before_first_fiscal_year_have_zero_income_and_count`, `TestEmailDigest.test_missing_future_fiscal_year_still_raises`
-
----
-
-<a id="e-setup-305"></a>
-
-### E-SETUP-305 · Sales orders still to bill card
+### E-SETUP-317 · Sales orders still to bill card
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Sales Order · confidence high
 
@@ -965,9 +827,9 @@ The value is the sum of `base_grand_total` minus the sum of `base_grand_total` t
 
 ---
 
-<a id="e-setup-306"></a>
+<a id="e-setup-318"></a>
 
-### E-SETUP-306 · Sales orders still to deliver card
+### E-SETUP-318 · Sales orders still to deliver card
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Sales Order · confidence high
 
@@ -977,9 +839,9 @@ The value is the undelivered part of submitted Sales Orders: `base_grand_total` 
 
 ---
 
-<a id="e-setup-307"></a>
+<a id="e-setup-319"></a>
 
-### E-SETUP-307 · Purchase orders still to receive card
+### E-SETUP-319 · Purchase orders still to receive card
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Purchase Order · confidence high
 
@@ -991,9 +853,9 @@ The value is `base_grand_total` less its received share (`per_received` divided 
 
 ---
 
-<a id="e-setup-308"></a>
+<a id="e-setup-320"></a>
 
-### E-SETUP-308 · Purchase orders still to bill card
+### E-SETUP-320 · Purchase orders still to bill card
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Purchase Order · confidence high
 
@@ -1005,13 +867,17 @@ The value is `base_grand_total` less its billed share (`per_billed` divided by 1
 
 ---
 
-<a id="e-setup-309"></a>
+<a id="e-setup-321"></a>
 
-### E-SETUP-309 · Cards for documents booked in the period
+### E-SETUP-321 · Cards for documents booked in the period
 
 `report` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Sales Order, Purchase Order, Sales Invoice, Purchase Invoice, Quotation · confidence high
 
 Sales order, purchase order, sales invoice, purchase invoice and new quotation cards each return the company-currency total and count of submitted, non-cancelled documents of the company in the reporting period, and the total of the comparison period as previous value. Invoices are dated by `posting_date` and the others by `transaction_date`, with both period ends included. The card links to a report of the type for the reporting period.
+
+**Porting notes**
+
+- The period totals are read without the permission filtering of the current user.
 
 **Evidence** [email_digest.py L811–812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L811-L812) `EmailDigest.get_sales_order`; [email_digest.py L808–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L808-L809) `EmailDigest.get_purchase_order`; [email_digest.py L820–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L820-L821) `EmailDigest.get_sales_invoice`; [email_digest.py L823–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L823-L824) `EmailDigest.get_purchase_invoice`; [email_digest.py L826–827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L826-L827) `EmailDigest.get_new_quotations`; [email_digest.py L901–926](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L901-L926) `EmailDigest.get_summary_of_doc`; [email_digest.py L928–942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L928-L942) `EmailDigest.get_total_on`
 
@@ -1019,9 +885,9 @@ Sales order, purchase order, sales invoice, purchase invoice and new quotation c
 
 ---
 
-<a id="e-setup-310"></a>
+<a id="e-setup-322"></a>
 
-### E-SETUP-310 · Pending orders summary
+### E-SETUP-322 · Pending orders summary
 
 `report` · trigger `called-by:get_pending_sales_orders and get_pending_purchase_orders` · applies to Sales Order, Purchase Order · confidence high
 
@@ -1031,9 +897,9 @@ For submitted orders of the company dated up to the reporting period end, with s
 
 ---
 
-<a id="e-setup-311"></a>
+<a id="e-setup-323"></a>
 
-### E-SETUP-311 · Pending quotations card
+### E-SETUP-323 · Pending quotations card
 
 `calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest, Quotation · confidence high
 
@@ -1045,57 +911,25 @@ The value and count cover submitted quotations of the company dated up to the re
 
 ---
 
-<a id="e-setup-312"></a>
+<a id="e-setup-326"></a>
 
-### E-SETUP-312 · Digest reporting period
-
-`calculation` · trigger `called-by:EmailDigest load and next sending date` · applies to Email Digest · confidence high
-
-The period is derived from the current date. Daily covers yesterday. Weekly covers Monday to Sunday of the previous week. Any other frequency covers the first to the last day of the previous month.
-
-**Evidence** [email_digest.py L944–963](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L944-L963) `EmailDigest.get_from_to_date`
-
----
-
-<a id="e-setup-313"></a>
-
-### E-SETUP-313 · Digest comparison period
-
-`calculation` · trigger `called-by:EmailDigest load` · applies to Email Digest · confidence high
-
-The comparison period precedes the reporting period: for Daily it is the single day before; for Weekly it starts one week before the reporting start and ends the day before it; otherwise it starts one month before the reporting start and ends the day before it.
-
-**Evidence** [email_digest.py L965–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L965-L977) `EmailDigest.set_dates`
-
----
-
-<a id="e-setup-314"></a>
-
-### E-SETUP-314 · Next sending date of a digest
+### E-SETUP-326 · Next sending date of a digest
 
 `calculation` · trigger `onload, scheduler:daily_maintenance` · applies to Email Digest · confidence high
 
 The send date is the day after the reporting period end. The form shows as next sending the send date plus one day, one week or one month according to the frequency, labelled as at midnight. The function returns the current send date, which the scheduled job compares with today. It is also recomputed each time the form is loaded.
 
-**Evidence** [email_digest.py L979–992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L979-L992) `EmailDigest.get_next_sending`; [email_digest.py L994–995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L994-L995) `EmailDigest.onload`
+**Edge cases**
+
+- Because the send date is the day after the reporting period, a daily digest is due every day, a weekly digest on Mondays and a monthly digest on the first of the month.
+
+**Evidence** [email_digest.py L979–992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L979-L992) `EmailDigest.get_next_sending`; [email_digest.py L994–995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L994-L995) `EmailDigest.onload`; [email_digest.py L944–963](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L944-L963) `EmailDigest.get_from_to_date`
 
 ---
 
-<a id="e-setup-315"></a>
+<a id="e-setup-328"></a>
 
-### E-SETUP-315 · Digest amount formatting
-
-`calculation` · trigger `called-by:EmailDigest.set_accounting_cards` · applies to Email Digest · confidence high
-
-Card amounts are formatted as money in the digest currency. By default the absolute value is shown; the caller can ask to keep the sign.
-
-**Evidence** [email_digest.py L997–1001](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L997-L1001) `EmailDigest.fmt_money`
-
----
-
-<a id="e-setup-316"></a>
-
-### E-SETUP-316 · Overdue purchase order items section
+### E-SETUP-328 · Overdue purchase order items section
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest, Purchase Order · confidence high
 
@@ -1111,9 +945,9 @@ missing_qty = qty - received_qty
 
 ---
 
-<a id="e-setup-317"></a>
+<a id="e-setup-329"></a>
 
-### E-SETUP-317 · Scheduled digest dispatch
+### E-SETUP-329 · Scheduled digest dispatch
 
 `automation` · trigger `scheduler:daily_maintenance` · applies to Email Digest · confidence high
 
@@ -1125,41 +959,120 @@ The daily maintenance job takes every enabled Email Digest with document status 
 
 ---
 
-<a id="e-setup-318"></a>
+<a id="e-setup-330"></a>
 
-### E-SETUP-318 · Preview of a digest
+### E-SETUP-330 · Company addresses filled on transaction forms
 
-`permission` · trigger `api:erpnext.setup.doctype.email_digest.email_digest.get_digest_msg` · applies to Email Digest · confidence medium
+`defaulting` · trigger `client` · applies to Company, Dunning, buying documents, selling documents · confidence high
 
-The method loads the digest, requires permission on it for the caller and returns the rendered content for the current user. It does not apply the recipient check on company-wide cards.
+The default company address lookup ([E-SETUP-195](/kb/rules/e-setup-2/#e-setup-195)) is used by the forms when the company is set. Selling forms that have a company address field, and Dunning, send the current company address as the existing choice and write the result to `company_address`, writing an empty value when nothing is returned. Buying forms with a billing address field use the combined billing and shipping lookup ([E-SETUP-196](/kb/rules/e-setup-2/#e-setup-196)).
 
 **Refused when**
 
-- The caller may not read the digest.
+- The caller lacks select permission on the company.
 
-**Open questions**
-
-- Whether a caller with access to the digest but not to the company records can see company totals in this preview was not tested.
-
-**Evidence** [email_digest.py L1061–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1061-L1065) `get_digest_msg`; [email_digest.js L13–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.js#L13-L15) `<module>`
+**Evidence** [company.py L1170–1199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1170-L1199) `get_default_company_address`; [company.py L1202–1207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1202-L1207) `get_billing_shipping_address`; [sales_common.js L133–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L133-L154) `<module>`; [dunning.js L93–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.js#L93-L103) `<module>`; [buying.js L172–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L172-L195) `<module>`
 
 ---
 
-<a id="e-setup-319"></a>
+<a id="e-setup-331"></a>
 
-### E-SETUP-319 · Calendar window of a digest
+### E-SETUP-331 · State of a deletion request created from the company
 
-`calculation` · trigger `called-by:EmailDigest.get_calendar_events` · applies to Email Digest · confidence high
+`state` · trigger `api:erpnext.setup.doctype.company.company.create_transaction_deletion_request` · applies to Company, Transaction Deletion Record · confidence high
 
-The calendar window starts today and ends today for Daily, one week later for Weekly and one month later for Monthly.
+The deletion record created for a company ([E-SETUP-493](/kb/rules/e-setup-4/#e-setup-493)) is inserted with only the company given. Its validation requires the System Manager role and, because no keep list was given, fills `doctypes_to_be_ignored` with the standard list. After the delete list is generated the record is submitted, which sets its status to Queued and starts the deletion tasks, all within the one request.
 
-**Evidence** [email_digest.py L1122–1130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1122-L1130) `get_future_date_for_calendaer_event`
+**Refused when**
+
+- Another deletion record is queued or running when the record is submitted.
+- Both the delete list and the keep list are empty at submission.
+
+**Evidence** [company.py L1210–1235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1210-L1235) `create_transaction_deletion_request`; [transaction_deletion_record.py L164–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L164-L168) `TransactionDeletionRecord.validate`; [transaction_deletion_record.py L278–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L278-L291) `TransactionDeletionRecord.before_submit`; [transaction_deletion_record.py L309–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L309-L311) `TransactionDeletionRecord.on_submit`
 
 ---
 
-<a id="e-setup-320"></a>
+<a id="e-setup-332"></a>
 
-### E-SETUP-320 · Random quote of the digest
+### E-SETUP-332 · A department added from the tree goes through the department checks
+
+`validation` · trigger `api:erpnext.setup.doctype.department.department.add_node` · applies to Department · confidence high
+
+A department added from the tree ([E-SETUP-198](/kb/rules/e-setup-2/#e-setup-198)) is inserted through the ordinary save. When the chosen parent was the company pseudo node the parent is emptied, and validation then places the department under the root department. A parent that is not a group or belongs to another company refuses the insert.
+
+**Refused when**
+
+- The company of an existing department is changed; this check cannot fire on the insert made from the tree.
+- The parent department is not a group.
+- The parent department belongs to another company.
+
+**Evidence** [department.py L110–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L110-L124) `add_node`; [department.py L41–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L41-L57) `Department.validate`
+
+---
+
+<a id="e-setup-333"></a>
+
+### E-SETUP-333 · Inputs of the department tree listing
+
+`report` · trigger `api:erpnext.setup.doctype.department.department.get_children` · applies to Department · confidence high
+
+The department tree listing ([E-SETUP-197](/kb/rules/e-setup-2/#e-setup-197)) accepts a root flag that it does not use. A disabled-inclusion argument (`include_disabled`) sent as text is parsed as JSON before it is tested. The disabled filter applies to the root request as well, so a disabled root department is not listed unless disabled records are requested.
+
+**Evidence** [department.py L85–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L85-L107) `get_children`
+
+---
+
+<a id="e-setup-334"></a>
+
+### E-SETUP-334 · Entry count of an account for a digest period
+
+`calculation` · trigger `called-by:EmailDigest.get_period_amounts` · applies to Email Digest · confidence high
+
+The entry count of one account for a digest period is built from cumulative counts. It is 0 when the period end has no digest fiscal year. When the period starts on the fiscal year start, it is the count at the period end; when it starts later, it is the count at the period end minus the count on the day before the start; when it starts earlier, it is the count at the period end plus the count at the day before the fiscal year start, minus the count on the day before the period start. The cumulative count (`get_count_on`) reads ledger entries that are not cancelled, dated up to the given date, of the account or of all accounts under a group account, and for a profit and loss account only from the start of that date's fiscal year and without period closing vouchers.
+
+**Conditions**
+
+- Reading the account requires read permission unless the flag `ignore_account_permission` is set.
+
+**Steps**
+
+1. For the fields `invoiced_amount` and `payables` only open entries are counted: entries with no against voucher, against a Sales Order or Purchase Order, or pointing at their own voucher with a positive amount on the debit side (invoiced) or credit side (payables).
+2. Such an entry is counted when its own net amount less the other entries against its voucher and party up to the date differs from zero by more than 0.1 / 10 to the power of the currency precision (2 when not set).
+3. For every other field each ledger entry counts once.
+
+**Refused when**
+
+- The session user may not read the account and the permission flag is not set.
+
+**Edge cases**
+
+- A cumulative count at a date that is not after today and lies in no fiscal year is 0; for a later date the current fiscal year start is used.
+
+**Evidence** [email_digest.py L1091–1108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1091-L1108) `get_count_for_period`; [utils.py L359–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L359-L407) `get_count_on`; [utils.py L409–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L409-L441) `get_count_on`; [utils.py L366–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L366-L376) `get_count_on`
+
+---
+
+<a id="e-setup-335"></a>
+
+### E-SETUP-335 · Fiscal year used by the digest
+
+`defaulting` · trigger `called-by:digest amount and count helpers` · applies to Email Digest, Fiscal Year · confidence high
+
+The digest looks up the fiscal year of the date without raising. If none is found and the date is before the earliest fiscal year start, there is no fiscal year and amounts are zero. Any other date without a fiscal year raises the normal missing fiscal year error.
+
+**Refused when**
+
+- The date lies outside all fiscal years and is not before the first one.
+
+**Evidence** [email_digest.py L1111–1119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1111-L1119) `get_digest_fiscal_year`
+
+**Tests cited** `TestEmailDigest.test_dates_before_first_fiscal_year_have_zero_income_and_count`, `TestEmailDigest.test_missing_future_fiscal_year_still_raises`
+
+---
+
+<a id="e-setup-337"></a>
+
+### E-SETUP-337 · Random quote of the digest
 
 `report` · trigger `called-by:EmailDigest._get_msg_html` · applies to Email Digest · confidence high
 
@@ -1169,9 +1082,9 @@ One quotation is picked at random from a fixed list built into the program; it h
 
 ---
 
-<a id="e-setup-321"></a>
+<a id="e-setup-338"></a>
 
-### E-SETUP-321 · Employee naming and self reference
+### E-SETUP-338 · Employee naming and self reference
 
 `naming` · trigger `autoname, validate, after_rename` · applies to Employee · confidence high
 
@@ -1181,9 +1094,9 @@ An Employee is named from its naming series and the name is copied into the `emp
 
 ---
 
-<a id="e-setup-322"></a>
+<a id="e-setup-339"></a>
 
-### E-SETUP-322 · Employee full name
+### E-SETUP-339 · Employee full name
 
 `defaulting` · trigger `validate` · applies to Employee · confidence high
 
@@ -1193,9 +1106,9 @@ The full name (`employee_name`) is rebuilt on each save from the non-empty first
 
 ---
 
-<a id="e-setup-323"></a>
+<a id="e-setup-340"></a>
 
-### E-SETUP-323 · Employee status values and disabled department
+### E-SETUP-340 · Employee status values and disabled department
 
 `validation` · trigger `validate` · applies to Employee, Department · confidence high
 
@@ -1212,23 +1125,31 @@ The status must be Active, Inactive, Suspended or Left. Assigning a department t
 
 ---
 
-<a id="e-setup-324"></a>
+<a id="e-setup-341"></a>
 
-### E-SETUP-324 · Order of employee validation and unlinking a user
+### E-SETUP-341 · Order of employee validation and unlinking a user
 
 `state` · trigger `validate` · applies to Employee, User · confidence high
 
-Validation checks dates, email formats, status and the reporting manager, then sets and checks the preferred email. With a linked user the user details are checked. When the link is being removed (the stored record had a `user_id` and the new one has none), only a permitted editor may do it; employee roles are removed from that user, the user is saved without permission checks and the Employee user permission for this record is deleted.
+Validation checks the status, copies the name into `employee`, rebuilds the full name, then checks dates, email formats, the relieving conditions, the reporting manager and the department, and finally sets and checks the preferred email. With a `user_id` the linked-user checks run. Without one, the stored record is read: if it had a user, the link is being removed, so the admin-user protection is applied to that previous user, the employee roles are taken off that user even if another employee record also names it, the user is saved without permission checks and the user's Employee permission for this record is deleted. The user's Company permission is not removed on this path.
 
-**Evidence** [employee.py L127–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L127-L151) `Employee.validate`
+**Conditions**
+
+- The unlink branch runs only when the incoming record has no `user_id` and the stored record has one.
+
+**Refused when**
+
+- A session user who is not a System Manager removes the link to a user holding an administrative role that the session user lacks.
+
+**Evidence** [employee.py L127–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L127-L151) `Employee.validate`; [employee.py L403–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L403-L418) `validate_employee_role`; [employee.py L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L170-L181) `Employee.validate_user_access`
 
 **Tests cited** `TestEmployee.test_hr_user_cannot_unlink_or_reenable_admin_users`
 
 ---
 
-<a id="e-setup-325"></a>
+<a id="e-setup-342"></a>
 
-### E-SETUP-325 · Checks for a linked user
+### E-SETUP-342 · Checks for a linked user
 
 `validation` · trigger `validate` · applies to Employee, User · confidence high
 
@@ -1238,9 +1159,9 @@ When a user is linked, the user must exist and must not already belong to anothe
 
 ---
 
-<a id="e-setup-326"></a>
+<a id="e-setup-343"></a>
 
-### E-SETUP-326 · Linked user must exist
+### E-SETUP-343 · Linked user must exist
 
 `validation` · trigger `validate` · applies to Employee · confidence high
 
@@ -1254,13 +1175,13 @@ When an employee record names a user in `user_id`, the save is refused if no Use
 
 ---
 
-<a id="e-setup-327"></a>
+<a id="e-setup-344"></a>
 
-### E-SETUP-327 · One active employee per user
+### E-SETUP-344 · One active employee per user
 
 `validation` · trigger `validate` · applies to Employee · confidence high
 
-Saving is refused when another employee with status Active already has the same `user_id`.
+Saving is refused when a different employee record with status Active already carries the same `user_id`. The status of the record being saved is not considered, so an inactive or left employee also cannot take a user held by an active one.
 
 **Refused when**
 
@@ -1270,9 +1191,9 @@ Saving is refused when another employee with status Active already has the same 
 
 ---
 
-<a id="e-setup-328"></a>
+<a id="e-setup-345"></a>
 
-### E-SETUP-328 · Only a System Manager may manage admin users through Employee
+### E-SETUP-345 · Only a System Manager may manage admin users through Employee
 
 `permission` · trigger `validate` · applies to Employee, User, Role · confidence high
 
@@ -1288,26 +1209,26 @@ A session user without System Manager may not link, unlink or update a user who 
 
 ---
 
-<a id="e-setup-329"></a>
+<a id="e-setup-346"></a>
 
-### E-SETUP-329 · Employee date order
+### E-SETUP-346 · Employee date order
 
-`validation` · trigger `validate` · applies to Employee · confidence high
+`validation` · trigger `validate; client (date picker of date of birth)` · applies to Employee · confidence high
 
-The date of birth may not be after today. When both dates of a pair are filled, the later one may not precede the earlier: birth before joining, joining before retirement, joining before relieving and joining before contract end. Equal dates are allowed.
+The date of birth may not be after today. When both dates of a pair are filled, the later one may not precede the earlier: birth before joining, joining before retirement, joining before relieving and joining before contract end. Equal dates are allowed. The form also stops the date picker of the date of birth at today.
 
 **Refused when**
 
 - The date of birth is in the future.
 - A date pair is out of order.
 
-**Evidence** [employee.py L267–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L267-L274) `Employee.validate_date`; [document.py L2272–2290](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2290) `Document.validate_from_to_dates`
+**Evidence** [employee.py L267–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L267-L274) `Employee.validate_date`; [document.py L2272–2290](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2290) `Document.validate_from_to_dates`; [employee.js L46–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L46-L47) `<module>`
 
 ---
 
-<a id="e-setup-330"></a>
+<a id="e-setup-347"></a>
 
-### E-SETUP-330 · Employee email formats
+### E-SETUP-347 · Employee email formats
 
 `validation` · trigger `validate` · applies to Employee · confidence high
 
@@ -1321,21 +1242,21 @@ A filled company email or personal email must be a valid email address.
 
 ---
 
-<a id="e-setup-331"></a>
+<a id="e-setup-348"></a>
 
-### E-SETUP-331 · Preferred contact email
+### E-SETUP-348 · Preferred contact email
 
 `defaulting` · trigger `validate and client` · applies to Employee · confidence high
 
-The stored preferred address (`prefered_email`) is the value of the field named by the preferred contact choice, or empty when no choice is made. If a choice is made but that field is empty, a message asks to enter it without blocking the save. On the form, a change of the choice or an email field copies the chosen value, defaulting to the user id.
+On each validation the stored preferred address (`prefered_email`) is replaced by the value of the field whose name is the scrubbed form of the preferred contact choice (`prefered_contact_email`: company email, personal email or user id), or by nothing when no choice is made. If a choice is made but that field is empty, a message asks to enter it and the save continues. On the form, a change of the choice, the personal email, the company email or the user id copies the chosen field into the preferred address, using the user id when no choice is made; the server result differs in that last case because it stores nothing.
 
-**Evidence** [employee.py L282–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L282-L284) `Employee.set_preferred_email`; [employee.py L380–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L380-L382) `Employee.validate_preferred_email`; [employee.js L105–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L105-L128) `<module>`
+**Evidence** [employee.py L282–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L282-L284) `Employee.set_preferred_email`; [employee.py L380–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L380-L382) `Employee.validate_preferred_email`; [employee.js L108–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L108-L127) `<module>`
 
 ---
 
-<a id="e-setup-332"></a>
+<a id="e-setup-349"></a>
 
-### E-SETUP-332 · Relieving an employee
+### E-SETUP-349 · Relieving an employee
 
 `validation` · trigger `validate` · applies to Employee · confidence high
 
@@ -1352,9 +1273,9 @@ Setting the status to Left is refused while active employees still report to thi
 
 ---
 
-<a id="e-setup-333"></a>
+<a id="e-setup-350"></a>
 
-### E-SETUP-333 · An employee cannot report to themself
+### E-SETUP-350 · An employee cannot report to themself
 
 `validation` · trigger `validate` · applies to Employee · confidence high
 
@@ -1368,9 +1289,9 @@ The reporting manager (`reports_to`) may not be the employee itself.
 
 ---
 
-<a id="e-setup-334"></a>
+<a id="e-setup-351"></a>
 
-### E-SETUP-334 · Automatic user creation needs an email
+### E-SETUP-351 · Automatic user creation needs an email
 
 `validation` · trigger `before_insert` · applies to Employee · confidence high
 
@@ -1384,9 +1305,9 @@ A new employee with automatic user creation enabled must have a preferred, compa
 
 ---
 
-<a id="e-setup-335"></a>
+<a id="e-setup-352"></a>
 
-### E-SETUP-335 · User created after insert
+### E-SETUP-352 · User created after insert
 
 `automation` · trigger `after_insert` · applies to Employee, User · confidence high
 
@@ -1398,21 +1319,21 @@ If automatic creation is enabled and no user is linked, a user is created from t
 
 ---
 
-<a id="e-setup-336"></a>
+<a id="e-setup-353"></a>
 
-### E-SETUP-336 · Employee follow-up after save
+### E-SETUP-353 · Employee follow-up after save
 
 `automation` · trigger `on_update` · applies to Employee · confidence high
 
-After a save the reporting tree positions are updated and all caches cleared. With a linked user the user record, its user permissions and its enabled state are synchronised. The employee contact cache is then reset.
+After a save, the reporting tree routine runs, which assigns tree positions to a new record and moves the record when its manager changed. All caches are cleared. With a `user_id` the user record is updated, then the user permissions, then the user's enabled state. Last, the employee contact cache is reset.
 
-**Evidence** [employee.py L196–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L196-L203) `Employee.on_update`; [employee.py L193–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L193-L194) `Employee.update_nsm_model`
+**Evidence** [employee.py L196–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L196-L203) `Employee.on_update`; [employee.py L193–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L193-L194) `Employee.update_nsm_model`; [nestedset.py L51–63](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L51-L63) `update_nsm`
 
 ---
 
-<a id="e-setup-337"></a>
+<a id="e-setup-354"></a>
 
-### E-SETUP-337 · User permissions follow the employee option
+### E-SETUP-354 · User permissions follow the employee option
 
 `permission` · trigger `on_update` · applies to Employee, User Permission, Company · confidence high
 
@@ -1421,20 +1342,26 @@ Only when the linked user or the create-user-permission option changed: if an Em
 **Edge cases**
 
 - A change of the linked user does not remove the permissions of the previous user here.
+- When the Employee permission already exists and the option stays on, a missing Company permission is not added again.
+- Removing a permission that does not exist does nothing; adding one that exists adds nothing.
 
-**Evidence** [employee.py L221–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L221-L234) `Employee.update_user_permissions`; [permissions.py L649–655](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L649-L655) `remove_user_permission`
+**Evidence** [employee.py L221–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L221-L234) `Employee.update_user_permissions`; [permissions.py L649–655](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L649-L655) `remove_user_permission`; [permissions.py L633–646](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L633-L646) `add_user_permission`; [delete_doc.py L88–92](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L88-L92) `delete_doc`
 
 **Tests cited** `TestEmployee.test_employee_user_permission`
 
 ---
 
-<a id="e-setup-338"></a>
+<a id="e-setup-355"></a>
 
-### E-SETUP-338 · Employee details copied to the user
+### E-SETUP-355 · Employee details copied to the user
 
 `automation` · trigger `on_update` · applies to Employee, User · confidence high
 
-The user gets the role Employee if missing. When the user lacks a first or last name, the employee name is split at spaces: the first part is the first name, with three or more parts the second is the middle name and the rest the last name, and with two the second is the last name. Date of birth and gender are copied when filled. The image is copied when the user has none or the employee image changed. The user is saved ignoring permissions.
+The user gets the role Employee if missing. When the user lacks a first or last name, the employee name is split at spaces: the first part is the first name, with three or more parts the second is the middle name and the rest the last name, and with two the second is the last name. Date of birth and gender are copied when filled. The image is copied when the user has none or the employee image changed. The user is saved ignoring permissions. When the name has only one part, only the first name is set, so a user without a last name has the first name rewritten on every save of the employee.
+
+**Conditions**
+
+- The employee is saved and has a `user_id`.
 
 **Evidence** [employee.py L236–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L236-L265) `Employee.update_user`
 
@@ -1442,9 +1369,9 @@ The user gets the role Employee if missing. When the user lacks a first or last 
 
 ---
 
-<a id="e-setup-339"></a>
+<a id="e-setup-356"></a>
 
-### E-SETUP-339 · Employee status enables or disables the user
+### E-SETUP-356 · Employee status enables or disables the user
 
 `state` · trigger `on_update` · applies to Employee, User · confidence high
 
@@ -1456,9 +1383,9 @@ When the status or linked user changed, the user is enabled for status Active an
 
 ---
 
-<a id="e-setup-340"></a>
+<a id="e-setup-357"></a>
 
-### E-SETUP-340 · Who may re-enable a user through Employee
+### E-SETUP-357 · Who may re-enable a user through Employee
 
 `permission` · trigger `called-by:Employee.update_user_status` · applies to Employee, User · confidence high
 
@@ -1470,9 +1397,9 @@ Re-enabling is allowed if the session user can write the User. Otherwise the lat
 
 ---
 
-<a id="e-setup-341"></a>
+<a id="e-setup-358"></a>
 
-### E-SETUP-341 · Employee contact cache reset
+### E-SETUP-358 · Employee contact cache reset
 
 `automation` · trigger `on_update` · applies to Employee · confidence high
 
@@ -1482,35 +1409,39 @@ When the mobile number or linked user changed, the cached employee-by-number ent
 
 ---
 
-<a id="e-setup-342"></a>
+<a id="e-setup-359"></a>
 
-### E-SETUP-342 · Employee deletion
+### E-SETUP-359 · Employee deletion
 
 `state` · trigger `on_trash` · applies to Employee · confidence high
 
-Deleting an employee updates the reporting tree and removes references to the employee from calendar events.
+Deleting an employee runs the reporting tree routine and permanently deletes every calendar event that lists the employee as a participant, the whole event and not only the participant row. The tree routine does not clear the manager first: it moves or adds nodes only when the record has no positions or its manager differs from the previously stored one, so an ordinary deletion does not close the gap in the tree positions. This deletion hook itself does not check for reporting employees.
 
-**Evidence** [employee.py L376–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L376-L378) `Employee.on_trash`
+**Porting notes**
+
+- The framework's own linked-record checks on deletion are separate from this hook.
+
+**Evidence** [employee.py L376–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L376-L378) `Employee.on_trash`; [employee.py L193–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L193-L194) `Employee.update_nsm_model`; [nestedset.py L51–63](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L51-L63) `update_nsm`; [transaction_base.py L749–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L749-L767) `delete_events`
 
 ---
 
-<a id="e-setup-343"></a>
+<a id="e-setup-360"></a>
 
-### E-SETUP-343 · Employee roles removed from users without an employee
+### E-SETUP-360 · Employee roles removed from users without an employee
 
 `permission` · trigger `validate (User event hook), called-by:Employee.validate on unlink` · applies to User, Employee · confidence high
 
-When a User is saved and no Employee is linked to it, or when an employee link is being removed, the roles Employee and Employee Self Service are removed from the user with a message.
+Every validation of a User record, through the application's hook, removes the roles Employee and Employee Self Service when no employee record of any status carries that user in `user_id`, with one message per removed role. When an employee link is being removed, the same removal is called with the lookup skipped (`ignore_emp_check`), so the roles are removed even if another employee record names the user. Only the first row of each role is removed.
 
-**Evidence** [employee.py L403–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L403-L418) `validate_employee_role`; [hooks.py L452–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L452-L453) `<module>`
+**Evidence** [employee.py L403–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L403-L418) `validate_employee_role`; [hooks.py L452–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L452-L453) `<module>`; [hooks.py L451–454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L451-L454) `<module>`
 
 **Tests cited** `TestEmployee.test_user_has_employee`
 
 ---
 
-<a id="e-setup-344"></a>
+<a id="e-setup-361"></a>
 
-### E-SETUP-344 · Email address of an employee record
+### E-SETUP-361 · Email address of an employee record
 
 `defaulting` · trigger `called-by:no caller found in the sources` · applies to Employee · confidence high
 
@@ -1520,13 +1451,13 @@ A helper returns the user id, else the personal email, else the company email.
 
 ---
 
-<a id="e-setup-345"></a>
+<a id="e-setup-362"></a>
 
-### E-SETUP-345 · Holiday list of an employee
+### E-SETUP-362 · Holiday list of an employee
 
-`defaulting` · trigger `called-by:is_holiday and maintenance schedule` · applies to Employee, Company, Holiday List · confidence high
+`defaulting` · trigger `called-by: is_holiday and maintenance schedule holiday check, which asks for no error` · applies to Employee, Company, Holiday List · confidence high
 
-If another application registers the hook `employee_holiday_list`, the last registered function decides. Otherwise the employee's own `holiday_list` is used; without it, the default holiday list of the employee's company, or of the default company when no employee is given. A missing list raises an error unless the caller turned that off.
+If another application registers the hook `employee_holiday_list`, the last registered function decides. Otherwise the employee's own `holiday_list` is used; without it, the default holiday list of the employee's company, or of the default company when no employee is given. A missing list raises an error unless the caller turned that off. The date argument is passed only to an overriding function; the built-in lookup ignores it.
 
 **Refused when**
 
@@ -1538,56 +1469,21 @@ If another application registers the hook `employee_holiday_list`, the last regi
 
 ---
 
-<a id="e-setup-346"></a>
+<a id="e-setup-363"></a>
 
-### E-SETUP-346 · Whether a date is a holiday for an employee
+### E-SETUP-363 · Whether a date is a holiday for an employee
 
 `calculation` · trigger `called-by:no direct caller in this application` · applies to Employee, Holiday List · confidence high
 
-The date defaults to today. Without a holiday list the answer is no. Otherwise it is yes if the list has a row on that date, half days included; the caller may exclude weekly offs and may also ask for the descriptions.
+The date defaults to today. Without a holiday list the answer is no. Otherwise it is yes if the list has a row on that date, half days included; the caller may exclude weekly offs and may also ask for the descriptions. Without a holiday list the plain answer no is returned even when descriptions were asked for, so a caller cannot rely on getting a pair.
 
 **Evidence** [employee.py L449–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L449-L474) `is_holiday`
 
 ---
 
-<a id="e-setup-347"></a>
+<a id="e-setup-364"></a>
 
-### E-SETUP-347 · Disable the sales person of a relieved employee
-
-`automation` · trigger `api:erpnext.setup.doctype.employee.employee.deactivate_sales_person; client: employee status change` · applies to Employee, Sales Person · confidence high
-
-The caller needs write permission on the employee. When the given status is Left, the Sales Person linked to the employee is set disabled by a direct field write, without running the sales person checks. The form calls this on every status change.
-
-**Refused when**
-
-- The caller may not write the employee.
-
-**Evidence** [employee.py L477–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L477-L483) `deactivate_sales_person`; [employee.js L129–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L129-L138) `<module>`
-
----
-
-<a id="e-setup-348"></a>
-
-### E-SETUP-348 · Creating a user from an employee
-
-`integration` · trigger `api:erpnext.setup.doctype.employee.employee.create_user; also called after insert` · applies to Employee, User · confidence high
-
-The caller needs write permission on the employee, which must have no linked user; an email is required and validated. An enabled user is created with names split from the employee name, gender, birth date, mobile number, biography and the role Employee. The employee is updated with the user and the permission option and saved. If the option is set, Employee and Company user permissions are added. The new user name is returned.
-
-**Refused when**
-
-- The employee already has a linked user.
-- No email is given.
-- The email is invalid.
-- The caller may not write the employee.
-
-**Evidence** [employee.py L486–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L486-L533) `create_user`; [employee.js L80–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L80-L88) `<module>`
-
----
-
-<a id="e-setup-349"></a>
-
-### E-SETUP-349 · Email list of a company's active employees
+### E-SETUP-364 · Email list of a company's active employees
 
 `report` · trigger `called-by:no caller found in the sources` · applies to Employee · confidence high
 
@@ -1597,9 +1493,9 @@ For each Active employee of a company the user id, else company email, else pers
 
 ---
 
-<a id="e-setup-350"></a>
+<a id="e-setup-365"></a>
 
-### E-SETUP-350 · Email addresses of selected employees
+### E-SETUP-365 · Email addresses of selected employees
 
 `report` · trigger `called-by:supplier scorecard notification` · applies to Employee, Supplier Scorecard · confidence high
 
@@ -1609,21 +1505,9 @@ For a list of employees, empty entries are skipped and the user id, else company
 
 ---
 
-<a id="e-setup-351"></a>
+<a id="e-setup-366"></a>
 
-### E-SETUP-351 · Employee tree listing
-
-`report` · trigger `api:erpnext.setup.doctype.employee.employee.get_children` · applies to Employee · confidence high
-
-The tree lists Active employees, optionally of one company, under the caller's permissions, ordered by name. With a parent different from the company, their direct reports are listed; otherwise, and at the root, employees without a manager. Each entry is marked expandable when anyone reports to it.
-
-**Evidence** [employee.py L569–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L569-L590) `get_children`; [employee_tree.js L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee_tree.js#L2-L2) `<module>`
-
----
-
-<a id="e-setup-352"></a>
-
-### E-SETUP-352 · Employee tree index
+### E-SETUP-366 · Employee tree index
 
 `data-model` · trigger `called-by:schema update of Employee` · applies to Employee · confidence high
 
@@ -1633,9 +1517,9 @@ The Employee table is indexed on the tree boundary columns `lft` and `rgt`.
 
 ---
 
-<a id="e-setup-353"></a>
+<a id="e-setup-367"></a>
 
-### E-SETUP-353 · Lookup of an employee user permission
+### E-SETUP-367 · Lookup of an employee user permission
 
 `permission` · trigger `called-by:no caller found in the sources` · applies to Employee, User Permission · confidence high
 
@@ -1645,9 +1529,9 @@ A helper tells whether a User Permission exists that allows the given user the g
 
 ---
 
-<a id="e-setup-354"></a>
+<a id="e-setup-368"></a>
 
-### E-SETUP-354 · Who may upload files to an employee record
+### E-SETUP-368 · Who may upload files to an employee record
 
 `permission` · trigger `upload permission hook` · applies to Employee · confidence high
 
@@ -1657,30 +1541,13 @@ Upload is allowed if the user's document permissions grant the requested access,
 
 ---
 
-<a id="e-setup-355"></a>
+<a id="e-setup-369"></a>
 
-### E-SETUP-355 · Contact details of an employee
-
-`integration` · trigger `api:erpnext.setup.doctype.employee.employee.get_contact_details; client: employee party contact` · applies to Employee, Payment Entry · confidence high
-
-An employee must be named and the caller must have read permission on it. The method returns the employee contact details used on transactions.
-
-**Refused when**
-
-- No employee is given.
-- The caller may not read the employee.
-
-**Evidence** [employee.py L616–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L616-L632) `get_contact_details`; [party.js L370–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L370-L376) `<module>`
-
----
-
-<a id="e-setup-356"></a>
-
-### E-SETUP-356 · Employee contact fields and email priority
+### E-SETUP-369 · Employee contact fields and email priority
 
 `defaulting` · trigger `called-by:get_contact_details and party contact completion` · applies to Employee · confidence high
 
-The details are the employee name as contact display, the first filled of preferred email, company email, personal email and user id, the mobile number, designation and department. An unknown employee is refused. No permission is checked in this helper.
+The details are the employee name as contact display, the first filled of preferred email, company email, personal email and user id, the mobile number, designation and department. An unknown employee is refused. No permission is checked in this helper. When this is used to complete the contact fields of a transaction whose party type is Employee, the contact person and contact phone are set to nothing.
 
 **Refused when**
 
@@ -1690,9 +1557,9 @@ The details are the employee name as contact display, the first filled of prefer
 
 ---
 
-<a id="e-setup-357"></a>
+<a id="e-setup-370"></a>
 
-### E-SETUP-357 · Employee appears once in a group
+### E-SETUP-370 · Employee appears once in a group
 
 `validation` · trigger `validate` · applies to Employee Group · confidence high
 
@@ -1708,9 +1575,9 @@ An Employee Group may not list the same employee twice; rows without an employee
 
 ---
 
-<a id="e-setup-358"></a>
+<a id="e-setup-371"></a>
 
-### E-SETUP-358 · Enabling the item search index needs a capable database library
+### E-SETUP-371 · Enabling the item search index needs a capable database library
 
 `validation` · trigger `validate` · applies to Global Defaults · confidence high
 
@@ -1724,9 +1591,9 @@ When `enable_item_search_index` is newly switched on, the server must have an SQ
 
 ---
 
-<a id="e-setup-359"></a>
+<a id="e-setup-372"></a>
 
-### E-SETUP-359 · Global Defaults become system defaults
+### E-SETUP-372 · Global Defaults become system defaults
 
 `automation` · trigger `on_update` · applies to Global Defaults, Currency · confidence high
 
@@ -1736,14 +1603,237 @@ On save the system defaults company, currency, country, `hide_currency_symbol`, 
 
 ---
 
-<a id="e-setup-360"></a>
+<a id="e-setup-373"></a>
 
-### E-SETUP-360 · Reading the effective defaults
+### E-SETUP-373 · Hiding rounded totals
 
-`integration` · trigger `api:erpnext.setup.doctype.global_defaults.global_defaults.GlobalDefaults.get_defaults` · applies to Global Defaults · confidence high
+`state` · trigger `on_update` · applies to Global Defaults, Quotation, Sales Order, Sales Invoice, Delivery Note, Supplier Quotation, Purchase Order, Purchase Invoice, Purchase Receipt · confidence high
 
-The method returns all default values of the current user as provided by the framework.
+For the eight selling and buying documents, the base rounded total is hidden according to `disable_rounded_total` and always hidden on print. The rounded total is hidden on screen and print according to the setting, and the default of each document's own disable-rounded-total field is set to it. These are stored as field property overrides.
 
-**Evidence** [global_defaults.py L65–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.py#L65-L67) `GlobalDefaults.get_defaults`
+**Evidence** [global_defaults.py L69–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.py#L69-L93) `GlobalDefaults.toggle_rounded_total`; [global_defaults.py L95–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.py#L95-L119) `GlobalDefaults.toggle_rounded_total`
+
+---
+
+<a id="e-setup-374"></a>
+
+### E-SETUP-374 · Hiding amounts in words
+
+`state` · trigger `on_update` · applies to Global Defaults, Payment Entry, Subcontracting Receipt · confidence high
+
+The amount in words field is hidden according to `disable_in_words` on quotations, orders, invoices, delivery and receipt documents, supplier quotations, Payment Entry and Subcontracting Receipt. Its print visibility is changed the same way except on Payment Entry and Subcontracting Receipt, which keep their standard print setting.
+
+**Evidence** [global_defaults.py L121–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.py#L121-L157) `GlobalDefaults.toggle_in_words`
+
+**Tests cited** `TestGlobalDefaults.test_disable_in_words_preserves_payment_and_subcontracting_print_defaults`
+
+---
+
+<a id="e-setup-375"></a>
+
+### E-SETUP-375 · Holiday list save pipeline
+
+`state` · trigger `validate` · applies to Holiday List · confidence high
+
+Saving a holiday list checks the date range, recomputes the total, rejects duplicate dates and then sorts the rows.
+
+**Evidence** [holiday_list.py L43–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L43-L47) `HolidayList.validate`
+
+---
+
+<a id="e-setup-376"></a>
+
+### E-SETUP-376 · Holiday list date range
+
+`validation` · trigger `validate` · applies to Holiday List · confidence high
+
+The end date may not be before the start date, and every holiday must lie between them, both inclusive.
+
+**Refused when**
+
+- The end date precedes the start date.
+- A holiday lies outside the list period.
+
+**Evidence** [holiday_list.py L126–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L126-L136) `HolidayList.validate_days`
+
+---
+
+<a id="e-setup-377"></a>
+
+### E-SETUP-377 · Total holidays with half days
+
+`calculation` · trigger `validate; get_weekly_off_dates, get_local_holidays, clear_table; client` · applies to Holiday List · confidence high
+
+The total counts 0.5 for each half-day row and 1 for every other row, weekly offs included. The form recomputes the same total on refresh and when a row is added, removed or has its half-day flag changed. Choosing a start date on the form also fills an empty end date, as described in [E-SETUP-423](/kb/rules/e-setup-4/#e-setup-423).
+
+**Formula**
+
+total_holidays = sum(0.5 if is_half_day else 1)
+
+**Evidence** [holiday_list.py L49–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L49-L50) `HolidayList.update_total_holidays`; [holiday_list.js L4–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L4-L11) `<module>`; [holiday_list.js L4–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L4-L15) `<module>`; [holiday_list.js L28–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L28-L33) `<module>`; [holiday_list.js L53–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L53-L63) `<module>`
+
+**Tests cited** `TestHolidayList.test_total_holidays_includes_half_days`
+
+---
+
+<a id="e-setup-378"></a>
+
+### E-SETUP-378 · Duplicate holiday dates refused
+
+`validation` · trigger `validate` · applies to Holiday List · confidence high
+
+Two rows of a holiday list may not carry the same date, comparing calendar dates whether entered as text or dates.
+
+**Refused when**
+
+- A holiday date appears more than once.
+
+**Evidence** [holiday_list.py L165–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L165-L173) `HolidayList.validate_duplicate_date`; [holiday_list.py L123–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L123-L124) `HolidayList.get_holidays`
+
+**Tests cited** `TestHolidayList.test_duplicate_date_on_saved_list_with_string_date`
+
+---
+
+<a id="e-setup-379"></a>
+
+### E-SETUP-379 · Holidays are sorted by date
+
+`state` · trigger `validate` · applies to Holiday List · confidence high
+
+Rows are ordered by date ascending and renumbered starting at 1.
+
+**Evidence** [holiday_list.py L118–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L118-L121) `HolidayList.sort_holidays`
+
+---
+
+<a id="e-setup-380"></a>
+
+### E-SETUP-380 · Adding weekly off days
+
+`automation` · trigger `api:HolidayList.get_weekly_off_dates (form button)` · applies to Holiday List · confidence high
+
+A weekly off day must be selected. Every date of that weekday from the first occurrence on or after the start date up to and including the end date, stepping 7 days, that is not yet listed, is appended with the weekday name as description, marked as weekly off and with the list's half-day flag. The total is updated; nothing is saved by the method.
+
+**Refused when**
+
+- No weekly off day is selected.
+
+**Edge cases**
+
+- An empty start or end date is read as today.
+- Dates already listed are skipped whatever their description or flags.
+
+**Evidence** [holiday_list.py L52–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L52-L73) `HolidayList.get_weekly_off_dates`; [holiday_list.py L138–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L138-L158) `HolidayList.get_weekly_off_date_list`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
+
+**Tests cited** `TestHolidayList.test_weekly_off`, `TestHolidayList.test_weekly_off_updates_total_without_saving`
+
+---
+
+<a id="e-setup-381"></a>
+
+### E-SETUP-381 · Countries offered for public holidays
+
+`integration` · trigger `api:erpnext.setup.doctype.holiday_list.holiday_list.HolidayList.get_supported_countries` · applies to Holiday List · confidence high
+
+The method returns the countries supported by the holiday data library, each with its name in the user's language (the code when no name is known), and their subdivisions.
+
+**Evidence** [holiday_list.py L75–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L75-L87) `HolidayList.get_supported_countries`; [holiday_list.py L235–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L235-L239) `local_country_name`
+
+**Tests cited** `TestHolidayList.test_localized_country_names`
+
+---
+
+<a id="e-setup-382"></a>
+
+### E-SETUP-382 · Full holiday check
+
+`calculation` · trigger `called-by: project task date shifting and appointment holiday check` · applies to Holiday List · confidence high
+
+A date, today by default, is a holiday of a list when the list has a row on it that is not a half day. Without a list the answer is no. The lookup is cached. The project caller moves a date forward one day at a time while it is a holiday of the project's list, or else of the company default list.
+
+**Evidence** [holiday_list.py L207–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L207-L218) `is_holiday`; [project.py L186–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L186-L192) `Project.update_if_holiday`
+
+---
+
+<a id="e-setup-383"></a>
+
+### E-SETUP-383 · Half holiday check
+
+`calculation` · trigger `called-by:no caller found in this application` · applies to Holiday List · confidence high
+
+A date, today by default, is a half holiday when the list has a half-day row on it; without a list the answer is no.
+
+**Evidence** [holiday_list.py L221–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L221-L232) `is_half_holiday`
+
+---
+
+<a id="e-setup-384"></a>
+
+### E-SETUP-384 · Records linked from a holiday list
+
+`data-model` · trigger `client: holiday list dashboard` · applies to Holiday List, Company, Employee, Workstation, Service Level Agreement · confidence high
+
+The holiday list dashboard shows Companies (through `default_holiday_list`), Employees, Workstations and Service Level Agreements that use the list.
+
+**Evidence** [holiday_list_dashboard.py L1–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list_dashboard.py#L1-L13) `get_data`
+
+---
+
+<a id="e-setup-385"></a>
+
+### E-SETUP-385 · Seeding the standard delivery terms
+
+`automation` · trigger `after_install; patch create_incoterms_and_migrate_shipment` · applies to Incoterm · confidence high
+
+At installation each row of the bundled file of delivery terms (code and title) is inserted as an Incoterm unless one with that code exists.
+
+**Evidence** [incoterm.py L25–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.py#L25-L38) `create_incoterms`; [install.py L34–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L34-L34) `after_install`; [create_incoterms_and_migrate_shipment.py L3–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v14_0/create_incoterms_and_migrate_shipment.py#L3-L7) `<module>`
+
+---
+
+<a id="e-setup-386"></a>
+
+### E-SETUP-386 · Default parent of an item group
+
+`defaulting` · trigger `validate` · applies to Item Group · confidence high
+
+Outside test runs, a group without a parent is placed under the first top-level group node (lowest left boundary) unless it is that node. Its default rows and tax rows are then validated.
+
+**Evidence** [item_group.py L34–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L34-L42) `ItemGroup.validate`
+
+---
+
+<a id="e-setup-387"></a>
+
+### E-SETUP-387 · No duplicate item tax template per tax category
+
+`validation` · trigger `validate` · applies to Item Group · confidence high
+
+Among the tax rows of an item group, the pair of item tax template and tax category may appear only once. Rows without a template are ignored.
+
+**Refused when**
+
+- A tax template is entered twice for the same tax category.
+
+**Evidence** [item_group.py L44–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L44-L57) `ItemGroup.check_item_tax`
+
+---
+
+<a id="e-setup-388"></a>
+
+### E-SETUP-388 · Item group default rows
+
+`validation` · trigger `validate` · applies to Item Group · confidence high
+
+The default rows of an item group follow the rules of item defaults. No two rows may name the same company. Each linked warehouse, cost center or account that has a company must belong to the company of the row. A default inventory account must be a Stock account that is not a group. The purchase expense account, its contra account, the account for expenses added to stock and its contra account must each be in the default currency of the row's company.
+
+**Refused when**
+
+- Two default rows name one company.
+- A linked warehouse, cost center or account belongs to another company.
+- The default inventory account is a group or not of account type Stock.
+- One of the four expense pair accounts is not in the company currency.
+
+**Evidence** [item_group.py L71–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L71-L74) `ItemGroup.validate_item_group_defaults`; [item.py L1929–1934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1929-L1934) `validate_item_defaults`; [item.py L1937–1958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1937-L1958) `validate_item_default_company_links`; [item.py L1965–1985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1965-L1985) `validate_expense_pair_account_currency`; [item.py L1989–2001](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1989-L2001) `validate_default_inventory_account`
 
 ---

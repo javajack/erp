@@ -1,0 +1,1551 @@
+{
+ "package": "H-HR-RPT",
+ "round": 3,
+ "population": {
+  "rules": 207,
+  "money_rules": 55,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "H-HR-RPT-144",
+   "package": "H-HR-RPT",
+   "title": "Expired leaves in the period",
+   "kind": "calculation",
+   "applies_to": [
+    "Leave Ledger Entry"
+   ],
+   "trigger": "called-by:get_allocated_and_expired_leaves",
+   "statement": "Expired leaves are the absolute value of the sum of submitted Leave Allocation expiry entries (`is_expired`) whose from date or to date lies in the period; 0 when none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/employee_leave_balance/employee_leave_balance.py",
+     "symbol": "get_expired_leaves",
+     "start": 258,
+     "end": 272,
+     "anchors": [
+      "Leave",
+      "leaves",
+      "Allocation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-076",
+   "package": "H-HR-RPT",
+   "title": "Attaching a used upload",
+   "kind": "state",
+   "applies_to": [
+    "File"
+   ],
+   "trigger": "called-by:clean_photo;called-by:request_bank_details_change;called-by:upload_document",
+   "statement": "An accepted upload is attached by writing the target document type, name and optional field name directly on the File record.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "attach_file",
+     "start": 674,
+     "end": 679,
+     "anchors": [
+      "name",
+      "field",
+      "File"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-082",
+   "package": "H-HR-RPT",
+   "title": "Children and roots of the chart",
+   "kind": "report",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "api:hrms.hr.page.organizational_chart.organizational_chart.get_children;client",
+   "statement": "With a parent, the chart returns the Active employees of the company who report to it. Without one, it returns every Active employee whose manager is not itself an Active employee of the same company (no manager, a manager elsewhere or inactive). If there is no such root, the result is empty. The chart access check for the company runs first, and employees are read in order of `employee_name`. For the top level the server reads the name and `reports_to` of every Active employee of the company and takes as roots those whose manager is not in that set, so a reporting loop has no member among the roots.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user may not see the chart of the company (chart access rule)."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "get_children",
+     "start": 123,
+     "end": 139,
+     "anchors": [
+      "company",
+      "parent",
+      "chart"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "check_access",
+     "start": 39,
+     "end": 56,
+     "anchors": [
+      "check_access",
+      "System User",
+      "companies"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "get_employees",
+     "start": 233,
+     "end": 246,
+     "anchors": [
+      "employee_name",
+      "Active"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "get_children",
+     "start": 124,
+     "end": 139,
+     "anchors": [
+      "check_access",
+      "reports_to",
+      "roots"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/test_organizational_chart.py",
+     "symbol": "TestOrganizationalChart.test_get_children"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/test_organizational_chart.py",
+     "symbol": "TestOrganizationalChart.test_employee_with_manager_outside_chart_is_a_root"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-234",
+   "package": "H-HR-RPT",
+   "title": "Resume link check on the application form",
+   "kind": "validation",
+   "applies_to": [
+    "Job Applicant"
+   ],
+   "trigger": "client",
+   "statement": "On the job application web form, a change of `resume_link` to a value that is not a URL makes the browser show a warning. It does not block submission, and the form's server script performs no such check.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/web_form/job_application/job_application.json",
+     "symbol": "<module>",
+     "start": 10,
+     "end": 10,
+     "anchors": [
+      "resume_link",
+      "is_url",
+      "msgprint"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/web_form/job_application/job_application.py",
+     "symbol": "get_context",
+     "start": 4,
+     "end": 12,
+     "anchors": [
+      "get_context",
+      "job_title"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "Whether the Job Applicant document type validates the link on save is outside this chunk."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-047",
+   "package": "H-HR-RPT",
+   "title": "Record query for hiring and attrition",
+   "kind": "calculation",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "For one date field the chart reads employees of the company whose date lies from `from_date` to `to_date`, both inclusive, grouped by that date and ordered ascending, with the number of employees per date. The query applies the user's record permissions and does not replace empty values with a default when comparing, so employees without the date are not matched. No status filter is applied, so employees who have since left are included in the hiring series.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/dashboard_chart_source/hiring_vs_attrition_count/hiring_vs_attrition_count.py",
+     "symbol": "get_records",
+     "start": 61,
+     "end": 78,
+     "anchors": [
+      "from_date",
+      "to_date",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-049",
+   "package": "H-HR-RPT",
+   "title": "Period labels",
+   "kind": "calculation",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "A period is labelled from its ending date according to the interval: Monthly as short month name and year, Quarterly as quarter number (month minus 1, integer divided by 3, plus 1) and year, Yearly as the year, and Daily or Weekly as day, month and two digit year.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/dateutils.py",
+     "symbol": "get_period",
+     "start": 137,
+     "end": 147,
+     "anchors": [
+      "date",
+      "interval",
+      "Monthly"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/dashboard_chart_source/hiring_vs_attrition_count/hiring_vs_attrition_count.py",
+     "symbol": "get_data",
+     "start": 53,
+     "end": 53,
+     "anchors": [
+      "time_interval",
+      "hiring_data",
+      "get_period"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-073",
+   "package": "H-HR-RPT",
+   "title": "Cleaning a link",
+   "kind": "validation",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:clean_section",
+   "statement": "A link address is trimmed and must use the http or https scheme. The title falls back to the address and is cut to 140 characters, the address is cut to 1000 characters and the note to 140.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The address does not start with http or https."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "clean_link",
+     "start": 636,
+     "end": 644,
+     "anchors": [
+      "scheme",
+      "http",
+      "https"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 44,
+     "anchors": [
+      "MAX_TITLE"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-064",
+   "package": "H-HR-RPT",
+   "title": "Preparing a bank request for display",
+   "kind": "report",
+   "applies_to": [
+    "Bank Details Change Request",
+    "File"
+   ],
+   "trigger": "called-by:get_open_bank_request;called-by:get_decided_bank_request",
+   "statement": "Before a request is returned, its account number and IBAN are masked, the file name of its proof is looked up among files attached to that request, and the name of the last modifier is removed from the record.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "prepare_bank_request",
+     "start": 399,
+     "end": 412,
+     "anchors": [
+      "request",
+      "mask",
+      "proof"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-194",
+   "package": "H-HR-RPT",
+   "title": "Standard working hours required",
+   "kind": "validation",
+   "applies_to": [
+    "HR Settings"
+   ],
+   "trigger": "called-by:calculate_cost_and_profit",
+   "statement": "The report reads HR Settings `standard_working_hours` and refuses to run when it is empty or zero. The check happens before the rows are processed, so it also applies when there are no rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "HR Settings `standard_working_hours`."
+   ],
+   "errors": [
+    "Standard Working Hours is not set; the message asks to set it in HR Settings."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/project_profitability/project_profitability.py",
+     "symbol": "get_standard_working_hours",
+     "start": 106,
+     "end": 116,
+     "anchors": [
+      "standard_working_hours",
+      "Settings",
+      "report"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/project_profitability/project_profitability.py",
+     "symbol": "calculate_cost_and_profit",
+     "start": 81,
+     "end": 84,
+     "anchors": [
+      "standard_working_hours",
+      "get_standard_working_hours",
+      "float_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-081",
+   "package": "H-HR-RPT",
+   "title": "Test for reading every employee",
+   "kind": "permission",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:get_allowed_companies",
+   "statement": "A user counts as able to read all employees when there is at least one candidate company, the user has read permission on Employee and has no user permission restricting Employee records. If the framework adds no record condition for Employee this suffices; otherwise the number of Active employees of the candidate companies the user can see must equal the total number of Active employees there.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When the candidate companies have no Active employee, both counts are zero and the user counts as able to read all."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "can_read_all_employees",
+     "start": 74,
+     "end": 95,
+     "anchors": [
+      "companies",
+      "Employee",
+      "read"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-162",
+   "package": "H-HR-RPT",
+   "title": "Attendance sheet cell colouring and report roles",
+   "kind": "report",
+   "applies_to": [
+    "Attendance"
+   ],
+   "trigger": "client",
+   "statement": "In the detailed view the browser colours the day cells: HD/P purple, HD/A orange, P and WFH green, A red, L blue and every other value grey. With `group_by` set, the second column (index 1) is shown in bold and colouring starts after column index 3 instead of 2. The report is defined on Attendance for the roles System Manager, HR User and HR Manager. The colouring applies only when `summarized_view` is off; the summarized view has no day colouring. Holidays and weekly offs fall in the grey group.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js",
+     "symbol": "<module>",
+     "start": 158,
+     "end": 181,
+     "anchors": [
+      "formatter",
+      "summarized_view",
+      "colIndex"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.json",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 29,
+     "anchors": [
+      "ref_doctype",
+      "Attendance",
+      "roles"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js",
+     "symbol": "<module>",
+     "start": 158,
+     "end": 181,
+     "anchors": [
+      "default_formatter",
+      "summarized_view",
+      "query_report"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-237",
+   "package": "H-HR-RPT",
+   "title": "Edit and review flags returned with a profile",
+   "kind": "permission",
+   "applies_to": [
+    "Employee",
+    "Bank Details Change Request",
+    "Asset Request",
+    "Asset Movement"
+   ],
+   "trigger": "called-by:get_profile",
+   "statement": "The profile marks `is_self` when the person's `user_id` is non-empty and equals the session user. `can_manage` is true only when the user has the private part and write permission on the Employee. Only the person may edit the public part (`can_edit`); details may be edited by the person or a manager of the record (`can_edit_details`); `can_open_record` equals private access. For a private viewer who is not the person, review rights on each request type follow the submit permission on that type, and asset assignment follows create permission on Asset Movement; for the person themselves all of these are false.",
+   "conditions": [
+    "Choice lists (`options`, rule H-HR-RPT-238) are attached only when the viewer is the person or can manage the record."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "get_profile",
+     "start": 105,
+     "end": 130,
+     "anchors": [
+      "is_self",
+      "person",
+      "user_id"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "<module>",
+     "start": 82,
+     "end": 82,
+     "anchors": [
+      "Asset",
+      "REQUESTS",
+      "Details"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/test_employee_profile.py",
+     "symbol": "TestEmployeeProfile.test_self_sees_and_edits_their_own"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-176",
+   "package": "H-HR-RPT",
+   "title": "Holidays collected per employee",
+   "kind": "calculation",
+   "applies_to": [
+    "Holiday List Assignment",
+    "Holiday",
+    "Employee"
+   ],
+   "trigger": "called-by:get_data (Monthly Attendance Sheet and Employees working on a holiday)",
+   "statement": "The holiday list ranges of all employees are resolved at once for the period (rule H-HR-RPT-155), for the sheet using each employee's `company`. All Holiday entries of the lists involved, between the earliest range start and latest range end, are read in one query ordered by date, and each employee receives only the entries falling inside their own ranges for that list, both ends inclusive. Weekly offs are included. Employees with no holidays are absent from the result, and with no employees or no ranges it is empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_employee_holiday_map",
+     "start": 436,
+     "end": 447,
+     "anchors": [
+      "employee_details",
+      "get_date_range_from_filters",
+      "get_holidays_in_ranges_map"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/utils/holiday_list.py",
+     "symbol": "get_holidays_in_ranges_map",
+     "start": 76,
+     "end": 117,
+     "anchors": [
+      "all_ranges",
+      "holidays_by_list",
+      "weekly_off"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/test_monthly_attendance_sheet.py",
+     "symbol": "TestMonthlyAttendanceSheet.test_multiple_holiday_list_assignments_in_detailed_view"
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/test_monthly_attendance_sheet.py",
+     "symbol": "TestMonthlyAttendanceSheet.test_multiple_holiday_list_assignments_in_summarized_view"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-202",
+   "package": "H-HR-RPT",
+   "title": "Openings per plan",
+   "kind": "report",
+   "applies_to": [
+    "Job Opening"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "For the distinct staffing plan names, the report reads Job Openings through a permission-checked list, keeping those whose `staffing_plan` is one of the names and whose `company` is the filtered company. They are grouped by plan in the order returned and their names are collected for the applicant read. Opening status and publication are not filtered.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/recruitment_analytics/recruitment_analytics.py",
+     "symbol": "get_job_opening",
+     "start": 156,
+     "end": 174,
+     "anchors": [
+      "job_opening_filters",
+      "get_list",
+      "sp_jo_map"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-131",
+   "package": "H-HR-RPT",
+   "title": "Employee names and departments",
+   "kind": "report",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:EmployeeHoursReport.generate_data",
+   "statement": "Names and departments of all employees in the result are read in one query without permission filtering; an id with no Employee record gets neither. With no rows nothing is read.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/employee_hours_utilization_based_on_timesheet/employee_hours_utilization_based_on_timesheet.py",
+     "symbol": "EmployeeHoursReport.set_employee_department_and_name",
+     "start": 181,
+     "end": 197,
+     "anchors": [
+      "employee",
+      "Employee",
+      "department"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/employee_hours_utilization_based_on_timesheet/test_employee_util.py",
+     "symbol": "TestEmployeeUtilization.test_employee_metadata_is_fetched_in_one_query"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-196",
+   "package": "H-HR-RPT",
+   "title": "Profitability columns",
+   "kind": "report",
+   "applies_to": [
+    "Timesheet"
+   ],
+   "trigger": "report:Project Profitability",
+   "statement": "The columns are customer, employee, employee name, Sales Invoice, timesheet, project, Bill Amount (`base_grand_total`), Cost (`base_gross_pay`, the whole gross pay), profit, utilisation, fractional cost (typed Int), total billed hours (typed Int), start date, end date and Currency. The money columns take their currency from the `currency` field, which the row query does not fill.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The amounts are company-currency (base) values, shown without a row currency."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/project_profitability/project_profitability.py",
+     "symbol": "get_columns",
+     "start": 138,
+     "end": 219,
+     "anchors": [
+      "employee",
+      "timesheet",
+      "project"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-165",
+   "package": "H-HR-RPT",
+   "title": "Attendance sheet columns",
+   "kind": "report",
+   "applies_to": [
+    "Attendance"
+   ],
+   "trigger": "called-by:execute; called-by:set_defaults_for_summarized_view",
+   "statement": "With `group_by` set, the first column is the grouping field (a link to Branch, Employee Grade for Grade, Department or Designation); then come employee and employee name. The summarised view adds Total Present, Total Leaves, Total Absent, Total Holidays and Unmarked Days, one column per Leave Type (rule H-HR-RPT-166), and Total Late Entries and Total Early Exits, all of type Float. The detailed view instead adds a Shift column and one column per date of the period (rule H-HR-RPT-252).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_columns",
+     "start": 108,
+     "end": 188,
+     "anchors": [
+      "options_mapping",
+      "total_present",
+      "total_early_exits"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/test_monthly_attendance_sheet.py",
+     "symbol": "TestMonthlyAttendanceSheet.test_summarized_view"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-163",
+   "package": "H-HR-RPT",
+   "title": "Monthly Attendance Sheet run",
+   "kind": "report",
+   "applies_to": [
+    "Attendance",
+    "Company"
+   ],
+   "trigger": "report:Monthly Attendance Sheet",
+   "statement": "After the filter checks, the companies searched are the chosen `company` plus, when `include_company_descendants` is on, the descendants of that company that the user may list. The attendance map (rule H-HR-RPT-174) is built first: when it is empty a non-blocking orange alert is shown and no columns, rows or chart are returned. Otherwise columns and rows are built; when there is no row, a second orange alert is shown and only the columns are returned. The status legend is returned only in the detailed view (blank text in the summarised view) and the chart is built from the attendance map in both views.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Not a refusal: an alert says no attendance records were found.",
+    "Not a refusal: an alert says no records match the criteria."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An employee with no attendance at all is never enough to produce a report: if nobody has attendance in the period, the sheet is empty even though holidays exist."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "execute",
+     "start": 60,
+     "end": 80,
+     "anchors": [
+      "include_company_descendants",
+      "get_descendants_of",
+      "attendance_map"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "get_descendants_of",
+     "start": 455,
+     "end": 470,
+     "anchors": [
+      "get_descendants_of",
+      "ignore_permissions",
+      "lft"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/test_monthly_attendance_sheet.py",
+     "symbol": "TestMonthlyAttendanceSheet.test_monthly_attendance_sheet_report"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-084",
+   "package": "H-HR-RPT",
+   "title": "Verifying or rejecting a document",
+   "kind": "state",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "api:hrms.hr.page.employee_profile.employee_profile.review_document;client",
+   "statement": "A user with write permission on the Employee marks an uploaded document Verified or Rejected, never their own. Verification stamps `verified_on` with today. Remarks are trimmed, cut to 5000 characters, and replace any previous remarks. The private part of the profile is returned. The checks run in this order: the `status` value, write permission, not the user's own record, then a document row with an `attachment`. The row's current status is not checked, so it can be reviewed again.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The status is neither Verified nor Rejected.",
+    "The user has no write permission on the Employee.",
+    "The user is reviewing their own document.",
+    "No row with an attachment exists for that type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Rejecting a previously verified document leaves its verification date in place."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "review_document",
+     "start": 824,
+     "end": 843,
+     "anchors": [
+      "status",
+      "remarks",
+      "document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 43,
+     "anchors": [
+      "MAX_TEXT"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "review_document",
+     "start": 825,
+     "end": 843,
+     "anchors": [
+      "check_permission",
+      "get_user_employee",
+      "attachment"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/test_employee_profile.py",
+     "symbol": "TestEmployeeProfile.test_hr_checks_and_asks_for_documents"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-183",
+   "package": "H-HR-RPT",
+   "title": "Detailed day cells",
+   "kind": "report",
+   "applies_to": [
+    "Attendance",
+    "Holiday"
+   ],
+   "trigger": "called-by:get_rows",
+   "statement": "In the detailed view each shift row has one cell per date of the period, holding the code of the recorded status. Only when nothing is recorded and the employee has holidays is the date's holiday or weekly off code used (rule H-HR-RPT-184). A status without a code, such as a Half Day with no `half_day_status`, and a date with neither, are left blank; in the former case the holiday is not used.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The joining date is not considered, and future holidays are shown."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_attendance_status_for_detailed_view",
+     "start": 637,
+     "end": 659,
+     "anchors": [
+      "status_dict",
+      "get_holiday_status",
+      "status_map"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 35,
+     "anchors": [
+      "status_map",
+      "Half",
+      "Present"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_attendance_records",
+     "start": 324,
+     "end": 333,
+     "anchors": [
+      "half_day_status",
+      "when"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/test_monthly_attendance_sheet.py",
+     "symbol": "TestMonthlyAttendanceSheet.test_detailed_view"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-123",
+   "package": "H-HR-RPT",
+   "title": "Exit decision chart",
+   "kind": "calculation",
+   "applies_to": [
+    "Exit Interview"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "With rows, a donut counts decisions: Employee Retained, Exit Confirmed, and everything else (including no interview) as Decision Pending. Without rows there is no chart.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/employee_exits/employee_exits.py",
+     "symbol": "get_chart_data",
+     "start": 183,
+     "end": 208,
+     "anchors": [
+      "Employee",
+      "Retained",
+      "Exit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-247",
+   "package": "H-HR-RPT",
+   "title": "Shared employee read of the chart",
+   "kind": "report",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:get_children;called-by:get_nodes;called-by:get_path",
+   "statement": "Chart reads select Active employees of the company with the added filters, only the directory fields by default, ordered by employee name by default and without a row limit. They do not apply record permissions, so access must be checked first.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "get_employees",
+     "start": 233,
+     "end": 246,
+     "anchors": [
+      "company",
+      "fields",
+      "Active"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/organizational_chart/organizational_chart.py",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 36,
+     "anchors": [
+      "name",
+      "department_name",
+      "employee_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-185",
+   "package": "H-HR-RPT",
+   "title": "Leave totals by type",
+   "kind": "calculation",
+   "applies_to": [
+    "Attendance",
+    "Leave Type"
+   ],
+   "trigger": "called-by:get_rows",
+   "statement": "Leave totals by type sum the employee's Attendance with docstatus 1 in the searched companies and period that has a `leave_type`, grouped by type: a Half Day counts 0.5 and any other record 1. Totals are keyed by the scrubbed leave type name. No record permission condition is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The half is counted whether or not a leave application backs it.",
+    "The type condition lets an empty-text leave type through; only a null one is excluded.",
+    "These columns are computed independently of Total Leaves and need not add up to it."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_leave_summary",
+     "start": 675,
+     "end": 703,
+     "anchors": [
+      "leave",
+      "type",
+      "Half"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-200",
+   "package": "H-HR-RPT",
+   "title": "Opening rows",
+   "kind": "report",
+   "applies_to": [
+    "Job Opening"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "For a staffing plan, each of its openings adds a row holding only the plan and the opening, immediately followed by that opening's applicant rows (rule H-HR-RPT-201). A plan that is not in the opening map adds nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/recruitment_analytics/recruitment_analytics.py",
+     "symbol": "get_parent_row",
+     "start": 84,
+     "end": 95,
+     "anchors": [
+      "get_parent_row",
+      "staffing_plan",
+      "get_child_row"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-061",
+   "package": "H-HR-RPT",
+   "title": "Asset requests listed on a profile",
+   "kind": "report",
+   "applies_to": [
+    "Asset Request",
+    "Asset Movement"
+   ],
+   "trigger": "called-by:get_private",
+   "statement": "The list holds, in this order: all draft requests of the employee (newest first); among the 20 newest submitted Approved requests, those whose Asset Movement referencing the request is not yet submitted, each carrying the draft movement's name when one exists; and recently rejected requests (rule H-HR-RPT-062). Cancelled movements are ignored. An approved request with a submitted movement is dropped.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When several non-cancelled movements reference one request, the last one read decides, because the movement query has no ordering."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/employee_profile.py",
+     "symbol": "get_asset_requests",
+     "start": 275,
+     "end": 324,
+     "anchors": [
+      "employee",
+      "list",
+      "requests"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/page/employee_profile/test_employee_profile.py",
+     "symbol": "TestEmployeeProfile.test_approved_asset_request_waits_for_its_movement"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-116",
+   "package": "H-HR-RPT",
+   "title": "Parameter values",
+   "kind": "report",
+   "applies_to": [
+    "Branch",
+    "Employee Grade",
+    "Department",
+    "Designation",
+    "Employment Type"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "The chart categories are all record names of the parameter's document type; Grade maps to Employee Grade. This read applies no permission or company filter.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/employee_analytics/employee_analytics.py",
+     "symbol": "get_parameters",
+     "start": 60,
+     "end": 65,
+     "anchors": [
+      "parameter",
+      "Grade",
+      "Employee"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-169",
+   "package": "H-HR-RPT",
+   "title": "Days in the month",
+   "kind": "calculation",
+   "applies_to": [
+    "Attendance"
+   ],
+   "trigger": "called-by:get_dates_in_period;called-by:get_date_range_from_filters",
+   "statement": "The number of days in the month is the calendar length of the chosen `month` in the chosen `year` (both converted to integers), leap years included.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_total_days_in_month",
+     "start": 228,
+     "end": 229,
+     "anchors": [
+      "monthrange",
+      "cint",
+      "year"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-045",
+   "package": "H-HR-RPT",
+   "title": "Age of each employee",
+   "kind": "calculation",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "For each birth date read for the chart, the age is the number of completed years between that date and the current date. Employees with no date of birth are left out entirely, so they appear in no bracket.",
+   "conditions": [],
+   "steps": [],
+   "formula": "age = completed years of (today - birth date)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/dashboard_chart_source/employees_by_age/employees_by_age.py",
+     "symbol": "get_age_list",
+     "start": 58,
+     "end": 66,
+     "anchors": [
+      "years",
+      "relativedelta",
+      "get_age_list"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-187",
+   "package": "H-HR-RPT",
+   "title": "Years offered by the sheet filter",
+   "kind": "report",
+   "applies_to": [
+    "Attendance"
+   ],
+   "trigger": "api:hrms.hr.report.monthly_attendance_sheet.monthly_attendance_sheet.get_attendance_years;client",
+   "statement": "`get_attendance_years` returns the distinct years of all Attendance records, latest first, one per line; with no attendance it returns the current year. It applies no company, document status or permission filter. The browser sets these as the year choices and selects the first. The years are loaded when the report page opens.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_attendance_years",
+     "start": 734,
+     "end": 747,
+     "anchors": [
+      "whitelist",
+      "year_list",
+      "reverse"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js",
+     "symbol": "<module>",
+     "start": 146,
+     "end": 155,
+     "anchors": [
+      "get_attendance_years",
+      "split",
+      "set_input"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js",
+     "symbol": "<module>",
+     "start": 66,
+     "end": 71,
+     "anchors": [
+      "depends_on",
+      "filter_based_on",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js",
+     "symbol": "<module>",
+     "start": 146,
+     "end": 156,
+     "anchors": [
+      "monthly_attendance_sheet",
+      "get_attendance_years",
+      "year_filter"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+     "symbol": "get_attendance_years",
+     "start": 734,
+     "end": 747,
+     "anchors": [
+      "get_attendance_years",
+      "year_list",
+      "from_"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-HR-RPT-224",
+   "package": "H-HR-RPT",
+   "title": "Unpaid claims grouped with totals",
+   "kind": "calculation",
+   "applies_to": [
+    "Expense Claim"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "Rows are grouped by the lower-case field of the `group_by` choice (employee, department or branch), groups appearing in the order first met. Each group has a bold header at indent 0 holding the sums of sanctioned, paid and outstanding amounts (a missing amount counting as 0), followed by its claims at indent 1. The header label is put in the employee column: id and name for an Employee group (id alone without a name), otherwise the group value, and Not Set when it is empty. A final bold Total row adds up the group sums. No rounding or currency conversion is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Claims of different companies with different currencies are added together as plain numbers."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/report/unpaid_expense_claim/unpaid_expense_claim.py",
+     "symbol": "build_grouped_result",
+     "start": 94,
+     "end": 160,
+     "anchors": [
+      "group_key_field",
+      "group_totals",
+      "grand_total"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "hrms/hr/page/employee_profile/employee_profile.py",
+   "symbol": "upload_document",
+   "start": 788,
+   "end": 821,
+   "rule_ids": [
+    "H-HR-RPT-079"
+   ]
+  },
+  {
+   "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+   "symbol": "get_rows",
+   "start": 460,
+   "end": 498,
+   "rule_ids": [
+    "H-HR-RPT-178"
+   ]
+  },
+  {
+   "path": "hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py",
+   "symbol": "get_leave_summary",
+   "start": 675,
+   "end": 703,
+   "rule_ids": [
+    "H-HR-RPT-185"
+   ]
+  },
+  {
+   "path": "hrms/hr/report/unpaid_expense_claim/unpaid_expense_claim.py",
+   "symbol": "build_grouped_result",
+   "start": 94,
+   "end": 160,
+   "rule_ids": [
+    "H-HR-RPT-224"
+   ]
+  }
+ ]
+}

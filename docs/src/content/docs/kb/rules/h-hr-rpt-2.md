@@ -68,6 +68,8 @@ The number of days in the month is the calendar length of the chosen `month` in 
 
 **Evidence** [monthly_attendance_sheet.py L228–229](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L228-L229) `get_total_days_in_month`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-170"></a>
@@ -183,6 +185,8 @@ The holiday list ranges of all employees are resolved at once for the period (ru
 **Evidence** [monthly_attendance_sheet.py L436–447](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L436-L447) `get_employee_holiday_map`; [holiday_list.py L76–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L76-L117) `get_holidays_in_ranges_map`
 
 **Tests cited** `TestMonthlyAttendanceSheet.test_multiple_holiday_list_assignments_in_detailed_view`, `TestMonthlyAttendanceSheet.test_multiple_holiday_list_assignments_in_summarized_view`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -310,6 +314,8 @@ In the detailed view each shift row has one cell per date of the period, holding
 
 **Tests cited** `TestMonthlyAttendanceSheet.test_detailed_view`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-184"></a>
@@ -340,6 +346,8 @@ Leave totals by type sum the employee's Attendance with docstatus 1 in the searc
 
 **Evidence** [monthly_attendance_sheet.py L675–703](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L675-L703) `get_leave_summary`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-186"></a>
@@ -363,6 +371,8 @@ For the employee's Attendance with docstatus 1 in the searched companies and per
 `get_attendance_years` returns the distinct years of all Attendance records, latest first, one per line; with no attendance it returns the current year. It applies no company, document status or permission filter. The browser sets these as the year choices and selects the first. The years are loaded when the report page opens.
 
 **Evidence** [monthly_attendance_sheet.py L734–747](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L734-L747) `get_attendance_years`; [monthly_attendance_sheet.js L146–155](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js#L146-L155) `<module>`; [monthly_attendance_sheet.js L66–71](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js#L66-L71) `<module>`; [monthly_attendance_sheet.js L146–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js#L146-L156) `<module>`; [monthly_attendance_sheet.py L734–747](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L734-L747) `get_attendance_years`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -508,6 +518,8 @@ The report reads HR Settings `standard_working_hours` and refuses to run when it
 
 **Evidence** [project_profitability.py L106–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/project_profitability/project_profitability.py#L106-L116) `get_standard_working_hours`; [project_profitability.py L81–84](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/project_profitability/project_profitability.py#L81-L84) `calculate_cost_and_profit`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-195"></a>
@@ -535,6 +547,8 @@ The columns are customer, employee, employee name, Sales Invoice, timesheet, pro
 - The amounts are company-currency (base) values, shown without a row currency.
 
 **Evidence** [project_profitability.py L138–219](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/project_profitability/project_profitability.py#L138-L219) `get_columns`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -598,6 +612,8 @@ For a staffing plan, each of its openings adds a row holding only the plan and t
 
 **Evidence** [recruitment_analytics.py L84–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/recruitment_analytics/recruitment_analytics.py#L84-L95) `get_parent_row`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-201"></a>
@@ -625,6 +641,8 @@ Each applicant of an opening is a row indented by 1 with the applicant id, name 
 For the distinct staffing plan names, the report reads Job Openings through a permission-checked list, keeping those whose `staffing_plan` is one of the names and whose `company` is the filtered company. They are grouped by plan in the order returned and their names are collected for the applicant read. Opening status and publication are not filtered.
 
 **Evidence** [recruitment_analytics.py L156–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/recruitment_analytics/recruitment_analytics.py#L156-L174) `get_job_opening`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -973,6 +991,8 @@ Rows are grouped by the lower-case field of the `group_by` choice (employee, dep
 
 **Evidence** [unpaid_expense_claim.py L94–160](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/unpaid_expense_claim/unpaid_expense_claim.py#L94-L160) `build_grouped_result`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-225"></a>
@@ -1136,6 +1156,8 @@ On the job application web form, a change of `resume_link` to a value that is no
 
 **Evidence** [job_application.json L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/web_form/job_application/job_application.json#L10-L10) `<module>`; [job_application.py L4–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/web_form/job_application/job_application.py#L4-L12) `get_context`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-235"></a>
@@ -1182,6 +1204,8 @@ The profile marks `is_self` when the person's `user_id` is non-empty and equals 
 **Evidence** [employee_profile.py L105–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L105-L130) `get_profile`; [employee_profile.py L82–82](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L82-L82) `<module>`
 
 **Tests cited** `TestEmployeeProfile.test_self_sees_and_edits_their_own`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1344,6 +1368,8 @@ Chart reads select Active employees of the company with the added filters, only 
 
 **Evidence** [organizational_chart.py L233–246](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L233-L246) `get_employees`; [organizational_chart.py L27–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L27-L36) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-248"></a>
@@ -1369,8 +1395,9 @@ Only submitted, Approved leave applications that end today or later and start no
 **Edge cases**
 
 - When more than one approved application covers today, the first one the unordered query returns decides whether it is a half day.
+- When more than one approved application covers today, the most recently created one decides whether today is a half day. The read names no order, so the framework applies the default sort of Leave Application, which is `creation` descending, and the first application in that order that covers today is used.
 
-**Evidence** [organizational_chart.py L340–369](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L340-L369) `get_leave_status`; [organizational_chart.py L379–383](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L379-L383) `get_leave_status`; [organizational_chart.py L397–398](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L397-L398) `get_leave_on`; [organizational_chart.py L401–402](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L401-L402) `is_half_day`; [organizational_chart.py L22–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L22-L22) `<module>`
+**Evidence** [organizational_chart.py L340–369](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L340-L369) `get_leave_status`; [organizational_chart.py L379–383](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L379-L383) `get_leave_status`; [organizational_chart.py L397–398](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L397-L398) `get_leave_on`; [organizational_chart.py L401–402](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L401-L402) `is_half_day`; [organizational_chart.py L22–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L22-L22) `<module>`; [query.py L1345–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1369) `Engine._apply_default_order_by`; [leave_application.json L350–351](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L350-L351) `<module>`
 
 **Tests cited** `TestOrganizationalChart.test_leave_status`
 

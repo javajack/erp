@@ -1,5 +1,5 @@
 ---
-title: "E-SETUP: rules 121 to 240"
+title: "E-SETUP: rules 121 to 263"
 description: "Rule catalogue for Company, masters, authorisation and setup, part 2 of 5."
 sidebar:
   hidden: true
@@ -100,9 +100,9 @@ Default warehouses by purpose; the choices exclude group and disabled warehouses
 
 `naming` · trigger `on-definition:Employee` · applies to Employee · confidence high
 
-An Employee record holds personal, employment and exit data; employees form a reporting tree. Employee is a regular master or document, a tree linked through reports_to, not submittable, named from a naming series, changes are tracked, records may be renamed, bulk import is allowed.
+An Employee record holds personal, employment and exit data; employees form a reporting tree. Employee is a regular master or document, a tree linked through reports_to, not submittable, named from a naming series, changes are tracked, records may be renamed, bulk import is allowed. The record is displayed by its `employee_name` (title field).
 
-**Evidence** [employee.json L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L4-L6) `<module>`; [employee.json L847–847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L847-L847) `<module>`; [employee.json L852–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L852-L852) `<module>`; [employee.json L854–854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L854-L854) `<module>`; [employee.json L938–938](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L938-L938) `<module>`; [employee.py L17–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L17-L24) `EmployeeUserDisabledError`
+**Evidence** [employee.json L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L4-L6) `<module>`; [employee.json L847–847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L847-L847) `<module>`; [employee.json L852–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L852-L852) `<module>`; [employee.json L854–854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L854-L854) `<module>`; [employee.json L938–938](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L938-L938) `<module>`; [employee.py L17–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L17-L24) `EmployeeUserDisabledError`; [employee.json L937–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.json#L937-L937) `<module>`
 
 ---
 
@@ -266,11 +266,15 @@ On opening the form and when the transaction changes, the role, user and value f
 
 ### E-SETUP-142 · Authorization Rule: lookup restrictions
 
-`validation` · trigger `ui:Authorization Rule form` · applies to Authorization Rule · confidence high
+`validation` · trigger `ui:Authorization Rule form` · applies to Authorization Rule · confidence medium
 
-User pickers list users through the standard user search. Both role pickers exclude the roles Administrator, Guest and All. The master picker lists customers that are not cancelled, items through the item search, or only non-group item groups; with any other basis it offers nothing.
+The system user and approving user pickers use the standard user search, and the employee picker (`to_emp`) uses the employee search. The restricted role picker (`system_role`) excludes the roles Administrator, Guest and All. The script gives the approving role picker (`approving_role`) the query of the restricted role picker before that query has been assigned, so as written the approving role picker receives no exclusion. The master picker lists customers that are not cancelled, items through the item search, or only non-group item groups; with any other basis it offers nothing.
 
-**Evidence** [authorization_rule.js L48–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_rule/authorization_rule.js#L48-L94) `<module>`
+**Open questions**
+
+- Whether the approving role picker ends up filtered could depend on form framework behaviour outside this script; the order of the two assignments indicates it does not.
+
+**Evidence** [authorization_rule.js L48–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_rule/authorization_rule.js#L48-L93) `<module>`
 
 ---
 
@@ -316,9 +320,9 @@ For a saved company the default currency is editable only while the server repor
 
 `defaulting` · trigger `ui:Company form` · applies to Company · confidence high
 
-While a company is new, the abbreviation is proposed from the first letter of each space-separated word of the company name. After saving, the abbreviation and the chart creation fields are read-only.
+While a company is new, the abbreviation is proposed from the first letter of each space-separated word of the company name. After saving, the abbreviation and the chart creation fields are read-only. Renaming a company from the form is placed on the long background queue.
 
-**Evidence** [company.js L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L83-L92) `<module>`; [company.js L115–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L115-L117) `<module>`
+**Evidence** [company.js L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L83-L92) `<module>`; [company.js L115–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L115-L117) `<module>`; [company.js L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L36-L36) `<module>`
 
 ---
 
@@ -354,22 +358,6 @@ A saved company shows addresses and contacts and links to Cost Centers, Chart of
 
 ---
 
-<a id="e-setup-149"></a>
-
-### E-SETUP-149 · Company: confirmation before deleting transactions
-
-`validation` · trigger `ui:Company form` · applies to Company · confidence high
-
-Deleting a company's transactions first checks that no deletion is already running, then asks for the user's password and requires typing the exact company name; a mismatch aborts. Only then is a transaction deletion request created on the server.
-
-**Refused when**
-
-- The typed company name differs from the company.
-
-**Evidence** [company.js L209–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L209-L256) `<module>`
-
----
-
 <a id="e-setup-150"></a>
 
 ### E-SETUP-150 · Company: chart of accounts template choices
@@ -388,16 +376,26 @@ When a country is set, the chart template choices are loaded for that country in
 
 `validation` · trigger `ui:Company form` · applies to Company · confidence high
 
-Every default account and cost centre picker is limited to non-group records of the company with a required type: bank, cash, receivable, payable, income, expense, depreciation, stock, capital work in progress, round off for opening and advance accounts each demand their own root or account type, and disposal requires a Profit and Loss account.
+Each time the form is refreshed, the default account and cost centre pickers of a company are limited to non-group records (`is_group` 0) of that company, with extra conditions on root type, account type or report type for most accounts. These are form filters only; this script does not check values entered by other means.
 
 **Steps**
 
-1. Bank and Cash accounts require the matching account type.
-2. Receivable is Asset type Receivable and payable is Liability type Payable.
-3. Advance received is Liability type Receivable and advance paid is Asset type Payable.
-4. Round off and exchange gain or loss accept Expense or Income roots; unrealised exchange also accepts Equity or Liability.
+1. Bank and cash defaults require account type Bank and Cash. Inventory requires account type Stock.
+2. Receivable requires root Asset with type Receivable; payable requires root Liability with type Payable. Advance received requires root Liability with type Receivable; advance paid requires root Asset with type Payable.
+3. Expense, write off, purchase expense, purchase expense contra, service expense, expenses added to stock and its contra account require root Expense. Income requires root Income.
+4. Round off and exchange gain or loss accept root Expense or Income. Unrealised exchange gain or loss accepts Expense, Income, Equity or Liability.
+5. Round off for opening requires root Liability with account type Round Off for Opening.
+6. Accumulated depreciation requires root Asset with type Accumulated Depreciation; depreciation expense requires root Expense with type Depreciation; disposal requires report type Profit and Loss.
+7. Capital work in progress and asset received but not billed require the account type of the same name.
+8. Unrealised profit and loss and provisional accounts accept root Liability or Asset.
+9. Deferred revenue, deferred expense and default discount accounts, and the three cost centre fields, have no condition beyond company and non-group.
 
-**Evidence** [company.js L280–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L280-L327) `<module>`; [company.js L349–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L349-L364) `<module>`
+**Edge cases**
+
+- The script also registers filters for discount_allowed_account and discount_received_account (root Expense and Income).
+- No filter is registered here for the purchase price variance or manufacturing variance accounts.
+
+**Evidence** [company.js L280–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L280-L329) `<module>`; [company.js L349–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L349-L366) `<module>`; [company.js L111–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L111-L111) `<module>`
 
 ---
 
@@ -553,18 +551,6 @@ Ticking automatic user creation clears and locks the user field. The preferred e
 
 ---
 
-<a id="e-setup-164"></a>
-
-### E-SETUP-164 · Employee: status change notifies the sales person
-
-`automation` · trigger `ui:Employee form` · applies to Employee · confidence high
-
-Changing the status in the form calls the server routine deactivate_sales_person with the employee and new status.
-
-**Evidence** [employee.js L129–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L129-L137) `<module>`
-
----
-
 <a id="e-setup-165"></a>
 
 ### E-SETUP-165 · Employee: list and tree views
@@ -574,50 +560,6 @@ Changing the status in the form calls the server routine deactivate_sales_person
 The list shows active employees by default with a coloured status and offers data import while no employee exists and the user may create. The reporting tree is filtered by company and does not allow adding nodes inline.
 
 **Evidence** [employee_list.js L1–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee_list.js#L1-L24) `<module>`; [employee_tree.js L1–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee_tree.js#L1-L36) `<module>`
-
----
-
-<a id="e-setup-166"></a>
-
-### E-SETUP-166 · Global Defaults: distance unit choices and session refresh
-
-`validation` · trigger `ui:Global Defaults form` · applies to Global Defaults · confidence medium
-
-The default distance unit may only be one of up to 500 target units of conversion factors in the Length category. After validation the form refreshes the system defaults held in the session.
-
-**Edge cases**
-
-- The category filter uses a translated name, so a translated session may find no units.
-
-**Evidence** [global_defaults.js L5–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.js#L5-L31) `<module>`
-
----
-
-<a id="e-setup-167"></a>
-
-### E-SETUP-167 · Holiday List: total recount and end date default
-
-`calculation` · trigger `ui:Holiday List form` · applies to Holiday List · confidence high
-
-The form recounts total holidays on opening and on row changes, counting a half day as 0.5 and any other row as 1. Choosing a start date with no end date sets the end to one day before the same date 12 months later.
-
-**Formula**
-
-total_holidays = sum(0.5 if is_half_day else 1)
-
-**Evidence** [holiday_list.js L4–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L4-L15) `<module>`; [holiday_list.js L28–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L28-L33) `<module>`; [holiday_list.js L53–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L53-L63) `<module>`
-
----
-
-<a id="e-setup-168"></a>
-
-### E-SETUP-168 · Holiday List: country and subdivision choices
-
-`defaulting` · trigger `ui:Holiday List form` · applies to Holiday List · confidence high
-
-Supported countries are loaded from the server and sorted by name. Changing country clears the subdivision, which is offered only when the country has subdivisions and hidden otherwise.
-
-**Evidence** [holiday_list.js L17–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L17-L26) `<module>`; [holiday_list.js L34–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.js#L34-L50) `<module>`
 
 ---
 
@@ -633,18 +575,6 @@ Holidays can be shown on a calendar, filtered by holiday list, each as an entry 
 
 ---
 
-<a id="e-setup-170"></a>
-
-### E-SETUP-170 · Item Group: account, warehouse and cost centre lookups
-
-`validation` · trigger `ui:Item Group form` · applies to Item Group · confidence high
-
-The parent must be a group other than itself. Per-company defaults are limited to the row company: warehouses, cost centres and accounts must be non-group where filtered; inventory accounts have type Stock, provisional accounts a Liability or Asset root, discount accounts a Profit and Loss report type, and purchase, cost of goods and stock expense accounts an Expense root.
-
-**Evidence** [item_group.js L9–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.js#L9-L126) `<module>`
-
----
-
 <a id="e-setup-171"></a>
 
 ### E-SETUP-171 · Item Group: root protection and navigation
@@ -653,31 +583,11 @@ The parent must be a group other than itself. Per-company defaults are limited t
 
 The root item group is read-only in the form. Buttons open the item group tree and, for a saved group, the items in it.
 
-**Evidence** [item_group.js L128–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.js#L128-L150) `<module>`
+**Edge cases**
 
----
+- The script also registers the framework page-name-change warning (`warn_page_name_change`) for the form.
 
-<a id="e-setup-172"></a>
-
-### E-SETUP-172 · Party Type: document type choices
-
-`validation` · trigger `ui:Party Type form` · applies to Party Type · confidence high
-
-Only document types that are neither child tables nor submittable can be chosen as a party type in the form.
-
-**Evidence** [party_type.js L5–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/party_type/party_type.js#L5-L13) `<module>`
-
----
-
-<a id="e-setup-173"></a>
-
-### E-SETUP-173 · Sales Partner: panels, distribution lookup and referral code
-
-`defaulting` · trigger `ui:Sales Partner form` · applies to Sales Partner · confidence high
-
-Address and contact panels appear only on saved partners. The distribution picker of a target row is limited to distributions of the row's fiscal year. The referral code is upper-cased on entry.
-
-**Evidence** [sales_partner.js L5–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.js#L5-L30) `<module>`
+**Evidence** [item_group.js L128–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.js#L128-L150) `<module>`; [item_group.js L150–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.js#L150-L150) `<module>`
 
 ---
 
@@ -702,90 +612,6 @@ A saved sales person shows total contribution amounts against orders and against
 The parent must be a group other than itself, employees are searched through the employee search, and target distributions are limited to the row's fiscal year. New tree nodes ask for a name, an optional employee and a group flag.
 
 **Evidence** [sales_person.js L25–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.js#L25-L33) `<module>`; [sales_person.js L54–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person.js#L54-L65) `<module>`; [sales_person_tree.js L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_person/sales_person_tree.js#L1-L18) `<module>`
-
----
-
-<a id="e-setup-176"></a>
-
-### E-SETUP-176 · Supplier Group: lookups and root protection
-
-`validation` · trigger `ui:Supplier Group form` · applies to Supplier Group · confidence high
-
-The parent must be a group other than itself. Payable accounts must be non-group Liability accounts of type Payable and advance accounts non-group Asset accounts of type Payable, of the row company. The root group is read-only in the form.
-
-**Evidence** [supplier_group.js L5–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.js#L5-L48) `<module>`
-
----
-
-<a id="e-setup-177"></a>
-
-### E-SETUP-177 · Territory: lookups and root protection
-
-`validation` · trigger `ui:Territory form` · applies to Territory · confidence high
-
-The parent must be a group other than itself, target distributions are limited to the row's fiscal year, and the root territory is read-only in the form.
-
-**Evidence** [territory.js L5–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.js#L5-L37) `<module>`
-
----
-
-<a id="e-setup-178"></a>
-
-### E-SETUP-178 · Transaction Deletion Record: selectable document types
-
-`validation` · trigger `ui:Transaction Deletion Record form` · applies to Transaction Deletion Record · confidence high
-
-A type to delete cannot be a child table, virtual type, the deletion record itself, a protected type or one already on the keep list. On a draft the keep list is filled from the server when it is empty.
-
-**Evidence** [transaction_deletion_record.js L5–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js#L5-L64) `<module>`; [transaction_deletion_record.js L326–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js#L326-L335) `<module>`
-
----
-
-<a id="e-setup-179"></a>
-
-### E-SETUP-179 · Transaction Deletion Record: confirmation at submission
-
-`validation` · trigger `ui:Transaction Deletion Record form` · applies to Transaction Deletion Record · confidence high
-
-Submitting a saved draft requires a non-empty delete list and an explicit confirmation warning that deletion cannot be undone, that types with a company field lose only that company's records while types without one are emptied, and that a backup should be made. Deletion starts on submission.
-
-**Refused when**
-
-- The delete list has not been generated.
-
-**Evidence** [transaction_deletion_record.js L68–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js#L68-L111) `<module>`
-
----
-
-<a id="e-setup-180"></a>
-
-### E-SETUP-180 · Transaction Deletion Record: draft tools and retry
-
-`automation` · trigger `ui:Transaction Deletion Record form` · applies to Transaction Deletion Record · confidence high
-
-On a draft the delete list can be generated by the server, exported or imported as a CSV template, and rows with zero document count removed (to be saved afterwards). A submitted record whose status is Failed offers a retry that restarts the deletion tasks.
-
-**Refused when**
-
-- There are no rows with a zero document count.
-
-**Evidence** [transaction_deletion_record.js L113–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js#L113-L225) `<module>`
-
----
-
-<a id="e-setup-181"></a>
-
-### E-SETUP-181 · Transaction Deletion Record: row details and duplicates
-
-`validation` · trigger `ui:Transaction Deletion Record form` · applies to Transaction Deletion Record · confidence high
-
-Choosing a type in a delete row fills the company field when exactly one company link exists (asking for a choice when several do) and fetches child tables and document count. The same type and company field pair may appear only once: a duplicate clears the company field; otherwise the count is recalculated.
-
-**Refused when**
-
-- The type and company field combination is already listed.
-
-**Evidence** [transaction_deletion_record.js L229–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js#L229-L282) `<module>`; [transaction_deletion_record.js L284–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js#L284-L323) `<module>`
 
 ---
 
@@ -817,18 +643,6 @@ These tree views do not ask for the parent field again when a node is added from
 
 ---
 
-<a id="e-setup-184"></a>
-
-### E-SETUP-184 · Global Defaults keys mirrored to system defaults
-
-`defaulting` · trigger `config:Global Defaults` · applies to Global Defaults · confidence high
-
-The settings mirrored into system defaults are: company from default_company, currency from default_currency, and country, hide_currency_symbol, disable_rounded_total and disable_in_words under their own names.
-
-**Evidence** [global_defaults.py L13–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.py#L13-L21) `<module>`
-
----
-
 <a id="e-setup-185"></a>
 
 ### E-SETUP-185 · Ledger types and lock lifetime for transaction deletion
@@ -841,18 +655,6 @@ GL Entry, Payment Ledger Entry and Stock Ledger Entry are treated as the ledger 
 
 ---
 
-<a id="e-setup-186"></a>
-
-### E-SETUP-186 · Document types protected from transaction deletion
-
-`permission` · trigger `config:transaction deletion` · applies to Transaction Deletion Record, Company · confidence high
-
-A fixed list of system types can never be deleted by a deletion request: type metadata and customisations, users, roles and permissions, modules, workflows, system settings, files, versions and logs, scheduled jobs, scripts, data import and export, reports, print formats, email templates, assignment rules, workspaces, dashboards, deletion records themselves and Company.
-
-**Evidence** [transaction_deletion_record.py L25–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L25-L67) `<module>`
-
----
-
 <a id="e-setup-187"></a>
 
 ### E-SETUP-187 · Email digest content that is specific to each recipient
@@ -862,30 +664,6 @@ A fixed list of system types can never be deleted by a deletion request: type me
 Calendar events and the to-do list are the digest blocks marked as specific to the individual user.
 
 **Evidence** [email_digest.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L28-L28) `<module>`
-
----
-
-<a id="e-setup-188"></a>
-
-### E-SETUP-188 · Success actions installed for submitted documents
-
-`defaulting` · trigger `on-install` · applies to Purchase Receipt, Purchase Invoice, Quotation, Sales Order, Delivery Note, Sales Invoice · confidence high
-
-Success actions are defined for Purchase Receipt, Purchase Invoice, Quotation, Sales Order, Delivery Note and Sales Invoice.
-
-**Evidence** [default_success_action.py L3–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/default_success_action.py#L3-L10) `<module>`
-
----
-
-<a id="e-setup-189"></a>
-
-### E-SETUP-189 · Default role profiles
-
-`permission` · trigger `on-install` · applies to Role Profile · confidence high
-
-Default role bundles are: Inventory (Stock User, Stock Manager, Item Manager), Manufacturing (Stock User, Manufacturing User, Manufacturing Manager), Accounts (Accounts User, Accounts Manager), Sales (Sales User, Stock User, Sales Manager) and Purchase (Item Manager, Stock User, Purchase User, Purchase Manager).
-
-**Evidence** [install.py L432–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L432-L458) `<module>`
 
 ---
 
@@ -907,7 +685,283 @@ A default footer is defined for outgoing mail that states it was sent through th
 
 <a id="e-setup-191"></a>
 
-### E-SETUP-191 · Default success actions for transaction documents
+### E-SETUP-191 · Whether a company already has transactions
+
+`validation` · trigger `api:erpnext.setup.doctype.company.company.Company.check_if_transactions_exist, called-by:Company.validate_currency` · applies to Company · confidence high
+
+A company has transactions if any non-cancelled GL Entry or Stock Ledger Entry exists for it, or if at least one submitted Sales Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order or Supplier Quotation belongs to it. The method returns true or false and writes nothing. The company form calls it for saved companies and disables the default currency field when it is true.
+
+**Evidence** [company.py L149–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L149-L175) `Company.check_if_transactions_exist`; [company.js L26–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L26-L30) `<module>`
+
+**Tests cited** `TestCompany.test_currency_change_checks_ledger_entries`
+
+---
+
+<a id="e-setup-192"></a>
+
+### E-SETUP-192 · Manual creation of default tax templates
+
+`automation` · trigger `api:erpnext.setup.doctype.company.company.Company.create_default_tax_template; also after a chart of accounts import` · applies to Company · confidence high
+
+Only users with the System Manager or Accounts Manager role may call this method. It sets up the country's default tax data for the company: the country entry of the bundled tax file is looked up, nothing happens when the country has none, a simple entry is first expanded into the detailed form, the records are created from it and regional tax settings are then updated.
+
+**Refused when**
+
+- The caller has neither of the two roles.
+- The company does not exist.
+
+**Evidence** [company.py L303–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L303-L306) `Company.create_default_tax_template`; [taxes_setup.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/taxes_setup.py#L12-L30) `setup_taxes_and_charges`; [chart_of_accounts_importer.py L540–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L540-L541) `set_default_accounts`
+
+**Tests cited** `TestCompany.test_tax_setup_requires_manager_role`
+
+---
+
+<a id="e-setup-193"></a>
+
+### E-SETUP-193 · Company tree listing
+
+`report` · trigger `api:erpnext.setup.doctype.company.company.get_children` · applies to Company · confidence high
+
+The tree view lists companies whose `parent_company` equals the requested parent; with no parent or All Companies it lists companies without a parent. The caller's permissions apply. Each entry gives the company name and whether it is a group.
+
+**Evidence** [company.py L1062–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1062-L1075) `get_children`; [company_tree.js L2–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company_tree.js#L2-L4) `<module>`
+
+---
+
+<a id="e-setup-194"></a>
+
+### E-SETUP-194 · Adding a company from the tree view
+
+`integration` · trigger `api:erpnext.setup.doctype.company.company.add_node` · applies to Company · confidence high
+
+The POST-only method builds a record from the submitted form values, forces its type to Company, turns a parent of All Companies into no parent and inserts it with normal permission checks and validation.
+
+**Evidence** [company.py L1078–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1078-L1092) `add_node`
+
+---
+
+<a id="e-setup-195"></a>
+
+### E-SETUP-195 · Default address of a company
+
+`defaulting` · trigger `api:erpnext.setup.doctype.company.company.get_default_company_address; client: company address on sales documents and Dunning` · applies to Company, Address · confidence high
+
+The method accepts a sort key of `is_primary_address` or `is_shipping_address` and returns nothing for any other key. The caller needs select permission on the named company. Among all enabled addresses linked to the company, an existing address given by the caller is kept if it is one of them; otherwise the first address with the highest value of the sort flag is returned, or nothing if the company has none.
+
+**Refused when**
+
+- The caller lacks select permission on the company.
+
+**Edge cases**
+
+- An address is returned even when none carries the requested flag.
+- The query has no ordering, so ties are resolved by database order.
+
+**Evidence** [company.py L1170–1199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1170-L1199) `get_default_company_address`; [sales_common.js L133–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/sales_common.js#L133-L150) `<module>`
+
+**Tests cited** `TestCompany.test_primary_address`
+
+---
+
+<a id="e-setup-196"></a>
+
+### E-SETUP-196 · Billing and shipping addresses for buying documents
+
+`defaulting` · trigger `api:erpnext.setup.doctype.company.company.get_billing_shipping_address; client: company change on buying documents` · applies to Company, Address · confidence high
+
+The method returns a primary address, chosen by the company default address logic with the current billing address as the preferred existing one, and a shipping address chosen likewise with the current shipping address. When the company changes on a buying form that has a billing address field, the form writes the billing address, and writes the shipping address only if the field exists and no item row is delivered by the supplier.
+
+**Evidence** [company.py L1202–1207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L1202-L1207) `get_billing_shipping_address`; [buying.js L172–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L172-L196) `<module>`
+
+---
+
+<a id="e-setup-197"></a>
+
+### E-SETUP-197 · Department tree listing
+
+`report` · trigger `api:erpnext.setup.doctype.department.department.get_children` · applies to Department · confidence high
+
+When the requested company equals the parent value, the list holds only the root department. With a company and another parent, it holds that parent's children of that company; without a company, all children of the parent. Disabled departments are left out unless requested. The caller's permissions apply and results are ordered by name.
+
+**Evidence** [department.py L85–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L85-L107) `get_children`; [department_tree.js L2–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department_tree.js#L2-L4) `<module>`
+
+---
+
+<a id="e-setup-198"></a>
+
+### E-SETUP-198 · Adding a department from the tree view
+
+`integration` · trigger `api:erpnext.setup.doctype.department.department.add_node` · applies to Department · confidence high
+
+The POST-only method builds a record from the submitted values, forces its type to Department, drops a parent equal to the company name (the company pseudo-node) and inserts it with normal permissions and validation.
+
+**Evidence** [department.py L110–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L110-L124) `add_node`
+
+---
+
+<a id="e-setup-199"></a>
+
+### E-SETUP-199 · Manual sending of a digest
+
+`integration` · trigger `api:erpnext.setup.doctype.email_digest.email_digest.EmailDigest.send` · applies to Email Digest · confidence high
+
+A user with read access to the digest can send it through a POST call. It runs the recipient loop without the continue-on-error option, so the first failure is raised to the caller.
+
+**Refused when**
+
+- The caller lacks read permission on the digest.
+
+**Evidence** [email_digest.py L106–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L106-L108) `EmailDigest.send`; [handler.py L321–329](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L321-L329) `run_doc_method`
+
+---
+
+<a id="e-setup-200"></a>
+
+### E-SETUP-200 · Preview of a digest
+
+`permission` · trigger `api:erpnext.setup.doctype.email_digest.email_digest.get_digest_msg` · applies to Email Digest · confidence medium
+
+The method loads the digest, requires permission on it for the caller and returns the rendered content for the current user. It does not apply the recipient check on company-wide cards.
+
+**Refused when**
+
+- The caller may not read the digest.
+
+**Open questions**
+
+- Whether a caller with access to the digest but not to the company records can see company totals in this preview was not tested.
+
+**Evidence** [email_digest.py L1061–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.py#L1061-L1065) `get_digest_msg`; [email_digest.js L13–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/email_digest/email_digest.js#L13-L15) `<module>`
+
+---
+
+<a id="e-setup-201"></a>
+
+### E-SETUP-201 · Disable the sales person of a relieved employee
+
+`automation` · trigger `api:erpnext.setup.doctype.employee.employee.deactivate_sales_person; client: employee status change` · applies to Employee, Sales Person · confidence high
+
+The caller needs write permission on the employee. When the given status is Left, the Sales Person linked to the employee is set disabled by a direct field write, without running the sales person checks. The form calls this on every status change.
+
+**Refused when**
+
+- The caller may not write the employee.
+
+**Edge cases**
+
+- Only one sales person is looked up, so if several are linked to the employee the others stay enabled.
+- The status is the value sent by the caller; the form sends it on change, so the sales person is disabled even if the employee form is never saved.
+- Nothing enables the sales person again when the status is changed back or the employee save is abandoned.
+- A change of status made by import or an interface call without the form does not run this.
+
+**Porting notes**
+
+- The lookup names the field with a capital letter and relies on the database treating column names without regard to case.
+
+**Evidence** [employee.py L477–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L477-L483) `deactivate_sales_person`; [employee.js L129–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L129-L138) `<module>`
+
+---
+
+<a id="e-setup-202"></a>
+
+### E-SETUP-202 · Creating a user from an employee
+
+`integration` · trigger `api:erpnext.setup.doctype.employee.employee.create_user; also called after insert` · applies to Employee, User · confidence high
+
+The caller needs write permission on the employee, which must have no linked user; an email is required and validated. An enabled user is created with names split from the employee name, gender, birth date, mobile number, biography and the role Employee. The employee is updated with the user and the permission option and saved. If the option is set, Employee and Company user permissions are added. The new user name is returned.
+
+**Steps**
+
+1. The employee user field is first written directly with the email, then the user is inserted under the caller's normal create permission, then the employee is updated with the new user name and saved. The first name is the first word of the employee name; with three or more words the second is the middle name and the rest the last name; with two the second is the last name. The user phone is taken from the employee mobile number.
+
+**Refused when**
+
+- The employee already has a linked user.
+- No email is given.
+- The email is invalid.
+- The caller may not write the employee.
+
+**Evidence** [employee.py L486–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L486-L533) `create_user`; [employee.js L80–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L80-L88) `<module>`
+
+---
+
+<a id="e-setup-203"></a>
+
+### E-SETUP-203 · Employee tree listing
+
+`report` · trigger `api:erpnext.setup.doctype.employee.employee.get_children` · applies to Employee · confidence high
+
+The reporting tree lists employees with status Active, optionally of one company (the value All Companies applies no company filter), under the caller's permissions and ordered by name. Direct reports of the requested parent are listed only when a parent and a company are both given and differ; in every other case, including at the root or when no company is passed, only employees without a manager are listed. Each entry is marked expandable when any employee, of any status, reports to it. The tree view offers a company filter that includes All Companies, and does not allow adding nodes from it.
+
+**Edge cases**
+
+- A call with a parent but no company returns top-level employees, not the parent's reports.
+- A node whose only reports are not Active is shown as expandable but opens empty.
+
+**Evidence** [employee.py L569–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L569-L590) `get_children`; [employee_tree.js L2–2](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee_tree.js#L2-L2) `<module>`; [employee_tree.js L1–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee_tree.js#L1-L13) `<module>`
+
+---
+
+<a id="e-setup-204"></a>
+
+### E-SETUP-204 · Contact details of an employee
+
+`integration` · trigger `api:erpnext.setup.doctype.employee.employee.get_contact_details; client: employee party contact` · applies to Employee, Payment Entry · confidence high
+
+An employee must be named and the caller must have read permission on it. The method returns the employee contact details used on transactions.
+
+**Refused when**
+
+- No employee is given.
+- The caller may not read the employee.
+
+**Evidence** [employee.py L616–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L616-L632) `get_contact_details`; [party.js L370–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L370-L376) `<module>`
+
+---
+
+<a id="e-setup-205"></a>
+
+### E-SETUP-205 · Reading the effective defaults
+
+`integration` · trigger `api:erpnext.setup.doctype.global_defaults.global_defaults.GlobalDefaults.get_defaults` · applies to Global Defaults · confidence high
+
+The method returns all default values of the current user as provided by the framework.
+
+**Evidence** [global_defaults.py L65–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.py#L65-L67) `GlobalDefaults.get_defaults`
+
+---
+
+<a id="e-setup-207"></a>
+
+### E-SETUP-207 · Clearing a holiday list
+
+`state` · trigger `api:erpnext.setup.doctype.holiday_list.holiday_list.HolidayList.clear_table` · applies to Holiday List · confidence high
+
+The method removes all holiday rows from the open record and recomputes the total, without saving.
+
+**Evidence** [holiday_list.py L160–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/holiday_list/holiday_list.py#L160-L163) `HolidayList.clear_table`
+
+---
+
+<a id="e-setup-212"></a>
+
+### E-SETUP-212 · Employee form: related bank account and naming series display
+
+`defaulting` · trigger `client` · applies to Employee, Bank Account · confidence high
+
+The Employee form lets a user create a Bank Account for the employee being viewed, passing the record type and record name of the employee to the shared bank account maker. On each refresh of the form the shared naming series visibility routine is run.
+
+**Open questions**
+
+- What the two shared routines do is defined outside this package.
+
+**Evidence** [employee.js L24–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L24-L26) `<module>`; [employee.js L31–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.js#L31-L33) `<module>`
+
+---
+
+<a id="e-setup-213"></a>
+
+### E-SETUP-213 · Default success actions for transaction documents
 
 `defaulting` · trigger `called-by:create_default_success_action (after_install and a data patch)` · applies to Success Action, Purchase Receipt, Purchase Invoice, Quotation, Sales Order, Delivery Note, Sales Invoice · confidence high
 
@@ -917,13 +971,13 @@ At installation the system creates one Success Action for each of Purchase Recei
 
 ---
 
-<a id="e-setup-192"></a>
+<a id="e-setup-214"></a>
 
-### E-SETUP-192 · Approval check runs only when authorisation rules exist
+### E-SETUP-214 · Approval check runs only when authorisation rules exist
 
 `permission` · trigger `called-by:on_submit of Sales Order, Quotation, Delivery Note, Sales Invoice, Purchase Order, Purchase Invoice and Purchase Receipt, and the update-items action on submitted orders and quotations` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice, Purchase Order, Purchase Invoice, Purchase Receipt · confidence high
 
-When one of these documents is submitted, or its items are updated after submission, the approval check receives the document type, the company and the company-currency grand total (`base_grand_total`). If the table of Authorization Rule records is completely empty the check ends at once. Otherwise it evaluates user-specific, role-specific and general rules as described in the following rules. Purchase Order, Purchase Invoice and Purchase Receipt do not pass the document itself, so no discount figure or customer is available for them.
+When one of these documents is submitted, or its items are updated after submission, the approval check receives the document type, the company and the company-currency grand total (`base_grand_total`). If the table of Authorization Rule records is completely empty the check ends at once. Otherwise it evaluates user-specific, role-specific and general rules as described in the following rules. On submit, Purchase Order, Purchase Invoice and Purchase Receipt do not pass the document itself, so no discount figure or customer is available for them. The update-items action passes the parent document for whatever record type it is updating, a Purchase Order included.
 
 **Evidence** [authorization_control.py L163–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_control/authorization_control.py#L163-L165) `AuthorizationControl.validate_approving_authority`; [sales_order.py L605–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L605-L607) `SalesOrder.on_submit`; [quotation.py L342–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L342-L344) `Quotation.on_submit`; [delivery_note.py L506–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L506-L508) `DeliveryNote.on_submit`; [sales_invoice.py L566–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L566-L568) `SalesInvoice.on_submit`; [purchase_order.py L589–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L589-L591) `PurchaseOrder.on_submit`; [purchase_invoice.py L994–996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L994-L996) `PurchaseInvoice.on_submit`; [purchase_receipt.py L401–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L401-L403) `PurchaseReceipt.on_submit`; [accounts_controller.py L5390–5392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5390-L5392) `update_child_qty_rate`
 
@@ -931,9 +985,9 @@ When one of these documents is submitted, or its items are updated after submiss
 
 ---
 
-<a id="e-setup-193"></a>
+<a id="e-setup-215"></a>
 
-### E-SETUP-193 · Average discount used by approval rules
+### E-SETUP-215 · Average discount used by approval rules
 
 `calculation` · trigger `called-by:validate_approving_authority` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice · confidence high
 
@@ -954,13 +1008,13 @@ average discount = 100 - (sum(base_rate x qty) - base_discount_amount) x 100 / s
 
 ---
 
-<a id="e-setup-194"></a>
+<a id="e-setup-216"></a>
 
-### E-SETUP-194 · Approval rule levels: user first, then role, then general
+### E-SETUP-216 · Approval rule levels: user first, then role, then general
 
 `permission` · trigger `called-by:validate_approving_authority` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice, Purchase Order, Purchase Invoice, Purchase Receipt · confidence high
 
-The bases considered are Grand Total, Average Discount, Customerwise Discount, Itemwise Discount and Item Group wise Discount; Not Applicable is ignored. First the system collects the distinct bases of rules for this transaction type whose `system_user` is the session user, for the company or with no company, excluding cancelled records, and evaluates each. It then does the same for rules whose `system_role` is one of the user's roles, considering only the bases still left, and evaluates each returned row. Finally every remaining basis is evaluated against general rules. A Grand Total, Average Discount or Customerwise Discount basis found at a more specific level is removed from the later levels; the two item-based bases are never removed and are checked at every level.
+The bases considered are Grand Total, Average Discount, Customerwise Discount, Itemwise Discount and Item Group wise Discount; Not Applicable is ignored. First the system collects the distinct bases of rules for this transaction type whose `system_user` is the session user, for the company or with no company, excluding cancelled records, and evaluates each. It then does the same for rules whose `system_role` is one of the user's roles, considering only the bases still left, and evaluates each returned row. Finally every remaining basis is evaluated against general rules. A Grand Total, Average Discount or Customerwise Discount basis found at a more specific level is removed from the later levels; the two item-based bases are never removed and are checked at every level. The removal happens because a rule of that basis exists at the level, whether or not any threshold was reached there: a user-specific Grand Total rule with a high threshold therefore stops lower role or general Grand Total rules from applying to that user.
 
 **Steps**
 
@@ -978,9 +1032,9 @@ The bases considered are Grand Total, Average Discount, Customerwise Discount, I
 
 ---
 
-<a id="e-setup-195"></a>
+<a id="e-setup-217"></a>
 
-### E-SETUP-195 · Which value and which rules each approval basis uses
+### E-SETUP-217 · Which value and which rules each approval basis uses
 
 `permission` · trigger `called-by:validate_approving_authority` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice, Purchase Order, Purchase Invoice, Purchase Receipt · confidence high
 
@@ -996,9 +1050,9 @@ For each basis and level the system restricts rules to that level: the session u
 
 ---
 
-<a id="e-setup-196"></a>
+<a id="e-setup-218"></a>
 
-### E-SETUP-196 · Item-wise and item-group-wise discount measurement
+### E-SETUP-218 · Item-wise and item-group-wise discount measurement
 
 `calculation` · trigger `called-by:validate_approving_authority` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice · confidence high
 
@@ -1007,6 +1061,7 @@ For the Itemwise Discount and Item Group wise Discount bases, every item row of 
 **Edge cases**
 
 - Margins added to the rate can make the computed discount negative, in which case the stored discount percentage wins.
+- The item group compared is the one on the row; parent item groups are not looked up.
 
 **Formula**
 
@@ -1018,9 +1073,9 @@ row discount = max(discount_percentage, round(100 x (1 - rate / price_list_rate)
 
 ---
 
-<a id="e-setup-197"></a>
+<a id="e-setup-219"></a>
 
-### E-SETUP-197 · Selecting the thresholds that the value has reached
+### E-SETUP-219 · Selecting the thresholds that the value has reached
 
 `permission` · trigger `called-by:bifurcate_based_on_type` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice, Purchase Order, Purchase Invoice, Purchase Receipt · confidence high
 
@@ -1035,9 +1090,9 @@ Given a tested value, the system looks for non-cancelled rules of the transactio
 
 ---
 
-<a id="e-setup-198"></a>
+<a id="e-setup-220"></a>
 
-### E-SETUP-198 · Only a listed approver may pass a reached threshold
+### E-SETUP-220 · Only a listed approver may pass a reached threshold
 
 `permission` · trigger `called-by:validate_auth_rule` · applies to Sales Order, Quotation, Delivery Note, Sales Invoice, Purchase Order, Purchase Invoice, Purchase Receipt · confidence medium
 
@@ -1051,6 +1106,7 @@ When at least one threshold was reached, the system takes the largest reached va
 
 - Because rules with a threshold above the tested value are also read, approvers of higher tiers are accepted too.
 - If the reached thresholds came from company-less rules but company rules with higher thresholds exist, the approvers are taken from those company rules.
+- The approver query carries the same subject restriction as the threshold query (the item or item group, an empty subject, or the customer).
 
 **Open questions**
 
@@ -1060,9 +1116,9 @@ When at least one threshold was reached, the system takes the largest reached va
 
 ---
 
-<a id="e-setup-199"></a>
+<a id="e-setup-221"></a>
 
-### E-SETUP-199 · Employee-based authorisation rule lookup
+### E-SETUP-221 · Employee-based authorisation rule lookup
 
 `permission` · trigger `called-by:no caller found in the sources (controller method of Authorization Control)` · applies to Authorization Rule, Employee · confidence high
 
@@ -1080,9 +1136,9 @@ The lookup takes a transaction type, an employee, a claimed amount and a company
 
 ---
 
-<a id="e-setup-200"></a>
+<a id="e-setup-222"></a>
 
-### E-SETUP-200 · Authorisation rule needs a valid approver
+### E-SETUP-222 · Authorisation rule needs a valid approver
 
 `validation` · trigger `validate` · applies to Authorization Rule · confidence high
 
@@ -1098,9 +1154,9 @@ Saving an Authorization Rule requires an approving role or an approving user. Th
 
 ---
 
-<a id="e-setup-201"></a>
+<a id="e-setup-223"></a>
 
-### E-SETUP-201 · Restrictions on discount-based authorisation rules
+### E-SETUP-223 · Restrictions on discount-based authorisation rules
 
 `validation` · trigger `validate` · applies to Authorization Rule · confidence high
 
@@ -1118,9 +1174,9 @@ Rules based on Average Discount, Customerwise Discount, Itemwise Discount or Ite
 
 ---
 
-<a id="e-setup-202"></a>
+<a id="e-setup-224"></a>
 
-### E-SETUP-202 · Subject of an authorisation rule follows its basis
+### E-SETUP-224 · Subject of an authorisation rule follows its basis
 
 `defaulting` · trigger `before link validation on every insert and save` · applies to Authorization Rule · confidence high
 
@@ -1132,9 +1188,9 @@ Before links are checked, the type of the rule subject (`customer_or_item`) is s
 
 ---
 
-<a id="e-setup-203"></a>
+<a id="e-setup-225"></a>
 
-### E-SETUP-203 · Duplicate authorisation rules are refused
+### E-SETUP-225 · Duplicate authorisation rules are refused
 
 `validation` · trigger `validate` · applies to Authorization Rule · confidence high
 
@@ -1154,9 +1210,9 @@ After the approver checks, the save is refused if another Authorization Rule of 
 
 ---
 
-<a id="e-setup-204"></a>
+<a id="e-setup-226"></a>
 
-### E-SETUP-204 · Empty authorisation threshold is stored as zero
+### E-SETUP-226 · Empty authorisation threshold is stored as zero
 
 `defaulting` · trigger `validate` · applies to Authorization Rule · confidence high
 
@@ -1166,26 +1222,28 @@ At the end of validation an empty threshold (`value`) of an Authorization Rule i
 
 ---
 
-<a id="e-setup-205"></a>
+<a id="e-setup-227"></a>
 
-### E-SETUP-205 · Brand defaults: one row per company with matching links
+### E-SETUP-227 · Brand defaults: one row per company with matching links
 
 `validation` · trigger `validate` · applies to Brand · confidence high
 
-A Brand may hold at most one default row (`brand_defaults`) per company. In each row, a selected warehouse, cost center or account that belongs to a company must belong to the company of that row.
+A Brand may hold at most one default row (`brand_defaults`) per company. In each row, a selected warehouse, cost center or account that belongs to a company must belong to the company of that row. Each row is also refused if its default inventory account is not a non-group account of type Stock, or if any of its purchase expense, purchase expense contra, expenses added to stock or its contra account is not in the currency of the row company.
 
 **Refused when**
 
 - Two default rows name the same company.
 - A warehouse, cost center or account in a row belongs to a different company.
+- The default inventory account of a row is a group account or not of type Stock.
+- An expense or expense contra account of a row is not in the company currency.
 
-**Evidence** [brand.py L28–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L28-L31) `Brand.validate`; [item.py L1929–1934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1929-L1934) `validate_item_defaults`; [item.py L1937–1958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1937-L1958) `validate_item_default_company_links`
+**Evidence** [brand.py L28–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/brand/brand.py#L28-L31) `Brand.validate`; [item.py L1929–1934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1929-L1934) `validate_item_defaults`; [item.py L1937–1958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1937-L1958) `validate_item_default_company_links`; [item.py L1963–1985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1963-L1985) `validate_expense_pair_account_currency`; [item.py L1988–2003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1988-L2003) `validate_default_inventory_account`
 
 ---
 
-<a id="e-setup-206"></a>
+<a id="e-setup-228"></a>
 
-### E-SETUP-206 · Brand default row used for an item
+### E-SETUP-228 · Brand default row used for an item
 
 `defaulting` · trigger `called-by:item detail, stock, buying, asset and manufacturing default resolution` · applies to Item, Brand · confidence high
 
@@ -1195,9 +1253,9 @@ To find brand defaults for an item and company, the system reads the cached Item
 
 ---
 
-<a id="e-setup-207"></a>
+<a id="e-setup-229"></a>
 
-### E-SETUP-207 · Address and contact lists shown on the company form
+### E-SETUP-229 · Address and contact lists shown on the company form
 
 `integration` · trigger `onload` · applies to Company · confidence high
 
@@ -1207,23 +1265,9 @@ When a Company is opened, the addresses and contacts linked to it are loaded and
 
 ---
 
-<a id="e-setup-208"></a>
+<a id="e-setup-230"></a>
 
-### E-SETUP-208 · Whether a company already has transactions
-
-`validation` · trigger `api:erpnext.setup.doctype.company.company.Company.check_if_transactions_exist, called-by:Company.validate_currency` · applies to Company · confidence high
-
-A company has transactions if any non-cancelled GL Entry or Stock Ledger Entry exists for it, or if at least one submitted Sales Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order or Supplier Quotation belongs to it. The method returns true or false and writes nothing. The company form calls it for saved companies and disables the default currency field when it is true.
-
-**Evidence** [company.py L149–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L149-L175) `Company.check_if_transactions_exist`; [company.js L26–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L26-L30) `<module>`
-
-**Tests cited** `TestCompany.test_currency_change_checks_ledger_entries`
-
----
-
-<a id="e-setup-209"></a>
-
-### E-SETUP-209 · Order of company validation and new-record flag
+### E-SETUP-230 · Order of company validation and new-record flag
 
 `state` · trigger `validate` · applies to Company · confidence high
 
@@ -1252,13 +1296,17 @@ On save, a changed or new default selling terms (`default_selling_terms`) or buy
 - A newly selected terms template is disabled.
 - A newly selected terms template is not applicable to selling or buying.
 
-**Evidence** [company.py L177–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L177-L200) `Company.validate`; [terms_and_conditions.py L187–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L187-L198) `validate_terms_and_conditions`
+**Porting notes**
+
+- With the hrms application installed, a further handler from that application also runs on Company validate.
+
+**Evidence** [company.py L177–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L177-L200) `Company.validate`; [terms_and_conditions.py L187–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L187-L198) `validate_terms_and_conditions`; [hooks.py L182–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L182-L190) `<module>`
 
 ---
 
-<a id="e-setup-210"></a>
+<a id="e-setup-231"></a>
 
-### E-SETUP-210 · Valuation method cannot change once used
+### E-SETUP-231 · Valuation method cannot change once used
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
@@ -1272,9 +1320,9 @@ For a saved company whose previous `valuation_method` was set and now differs, t
 
 ---
 
-<a id="e-setup-211"></a>
+<a id="e-setup-232"></a>
 
-### E-SETUP-211 · Item-wise inventory account switch is locked by stock history
+### E-SETUP-232 · Item-wise inventory account switch is locked by stock history
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
@@ -1288,9 +1336,9 @@ For a saved company, changing `enable_item_wise_inventory_account` in either dir
 
 ---
 
-<a id="e-setup-212"></a>
+<a id="e-setup-233"></a>
 
-### E-SETUP-212 · Default warehouses must be usable warehouses of the company
+### E-SETUP-233 · Default warehouses must be usable warehouses of the company
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
@@ -1309,9 +1357,9 @@ The seven default warehouse fields `default_warehouse`, `sample_retention_wareho
 
 ---
 
-<a id="e-setup-213"></a>
+<a id="e-setup-234"></a>
 
-### E-SETUP-213 · Company abbreviation is derived, mandatory and unique
+### E-SETUP-234 · Company abbreviation is derived, mandatory and unique
 
 `naming` · trigger `validate` · applies to Company · confidence high
 
@@ -1330,28 +1378,9 @@ An empty abbreviation (`abbr`) is built from the first character of each word of
 
 ---
 
-<a id="e-setup-214"></a>
+<a id="e-setup-235"></a>
 
-### E-SETUP-214 · Manual creation of default tax templates
-
-`automation` · trigger `api:erpnext.setup.doctype.company.company.Company.create_default_tax_template; also after a chart of accounts import` · applies to Company · confidence high
-
-Only users with the System Manager or Accounts Manager role may call this method. It sets up the country's default tax data for the company: the country entry of the bundled tax file is looked up, nothing happens when the country has none, a simple entry is first expanded into the detailed form, the records are created from it and regional tax settings are then updated.
-
-**Refused when**
-
-- The caller has neither of the two roles.
-- The company does not exist.
-
-**Evidence** [company.py L303–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L303-L306) `Company.create_default_tax_template`; [taxes_setup.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/taxes_setup.py#L12-L30) `setup_taxes_and_charges`; [chart_of_accounts_importer.py L540–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L540-L541) `set_default_accounts`
-
-**Tests cited** `TestCompany.test_tax_setup_requires_manager_role`
-
----
-
-<a id="e-setup-215"></a>
-
-### E-SETUP-215 · Allowed account kinds for company default accounts
+### E-SETUP-235 · Allowed account kinds for company default accounts
 
 `validation` · trigger `validate` · applies to Company, Account · confidence high
 
@@ -1370,9 +1399,9 @@ Each filled default account field is checked only when the company is new or the
 
 ---
 
-<a id="e-setup-216"></a>
+<a id="e-setup-236"></a>
 
-### E-SETUP-216 · Kinds for asset, stock, advance and clearing default accounts
+### E-SETUP-236 · Kinds for asset, stock, advance and clearing default accounts
 
 `validation` · trigger `validate` · applies to Company, Account · confidence high
 
@@ -1382,9 +1411,9 @@ Further required kinds are: accumulated depreciation needs Asset of type Accumul
 
 ---
 
-<a id="e-setup-217"></a>
+<a id="e-setup-237"></a>
 
-### E-SETUP-217 · Default accounts must be in the company currency
+### E-SETUP-237 · Default accounts must be in the company currency
 
 `validation` · trigger `validate` · applies to Company, Account · confidence high
 
@@ -1398,9 +1427,9 @@ A default account is also checked for currency when the field is new or changed,
 
 ---
 
-<a id="e-setup-218"></a>
+<a id="e-setup-238"></a>
 
-### E-SETUP-218 · Default cost centers must be leaf cost centers of the company
+### E-SETUP-238 · Default cost centers must be leaf cost centers of the company
 
 `validation` · trigger `validate` · applies to Company, Cost Center · confidence high
 
@@ -1416,27 +1445,27 @@ When the field is new or changed, `cost_center`, `round_off_cost_center` and `de
 
 ---
 
-<a id="e-setup-219"></a>
+<a id="e-setup-239"></a>
 
-### E-SETUP-219 · Company currency is locked by transactions
+### E-SETUP-239 · Company currency is locked by transactions
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
-For a saved company, the currency counts as changed when both the previously stored and the new default currency are set and differ. Such a change is refused if the company has transactions as determined by its transaction check. New companies are not checked.
+For a saved company, the currency counts as changed when both the previously stored and the new default currency are set and differ. Such a change is refused if the company has transactions as determined by its transaction check. New companies are not checked. The transaction check is true when any non-cancelled GL Entry or Stock Ledger Entry exists for the company, or otherwise any submitted Sales Invoice, Delivery Note, Sales Order, Quotation, Purchase Invoice, Purchase Receipt, Purchase Order or Supplier Quotation of the company; other document types are not examined.
 
 **Refused when**
 
 - The default currency is changed while transactions exist; they must be cancelled first.
 
-**Evidence** [company.py L411–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L411-L427) `Company.validate_currency`
+**Evidence** [company.py L411–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L411-L427) `Company.validate_currency`; [company.py L150–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L150-L175) `Company.check_if_transactions_exist`
 
 **Tests cited** `TestCompany.test_currency_change_checks_ledger_entries`
 
 ---
 
-<a id="e-setup-220"></a>
+<a id="e-setup-240"></a>
 
-### E-SETUP-220 · Currency change carries over to accounts
+### E-SETUP-240 · Currency change carries over to accounts
 
 `state` · trigger `on_update` · applies to Company, Account · confidence high
 
@@ -1448,33 +1477,41 @@ After a company is saved, the tree position is updated first. If the currency ch
 
 ---
 
-<a id="e-setup-221"></a>
+<a id="e-setup-241"></a>
 
-### E-SETUP-221 · New company gets chart of accounts and warehouses
+### E-SETUP-241 · New company gets chart of accounts and warehouses
 
 `automation` · trigger `on_update` · applies to Company, Account, Warehouse · confidence high
 
 If the company has no Account with document status below 2 and the flag that suppresses chart creation (`ignore_chart_of_accounts`) is not set, the system marks a country change, synchronises financial report templates for the chosen chart or existing company, creates the accounts and then the default warehouses. If the company has no non-group Cost Center, default cost centers are created.
 
-**Evidence** [company.py L441–449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L441-L449) `Company.on_update`
+**Edge cases**
+
+- The template synchronisation does nothing when the chart is copied from an existing company.
+
+**Evidence** [company.py L441–449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L441-L449) `Company.on_update`; [financial_report_template.py L140–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L140-L149) `sync_financial_report_templates`
 
 ---
 
-<a id="e-setup-222"></a>
+<a id="e-setup-242"></a>
 
-### E-SETUP-222 · Company follow-up steps after every save
+### E-SETUP-242 · Company follow-up steps after every save
 
 `automation` · trigger `on_update` · applies to Company, Department, Currency · confidence high
 
-When the country-change flag is set, the country's fixtures are installed and tax templates created. Default departments are created if the company has none. Unless chart handling is suppressed, default accounts are set and, when a default cash account exists, it is linked to the cash mode of payment. The default currency is enabled. A cached perpetual inventory flag for the company is refreshed, the company tree is rebuilt if the parent changed, and all caches are cleared.
+When the country-change flag is set, the country's fixtures are installed and tax templates created. Default departments are created if the company has none. Unless chart handling is suppressed, default accounts are set and, when a default cash account exists, it is linked to the cash mode of payment. The default currency is enabled. A cached perpetual inventory flag for the company is refreshed, the company tree is rebuilt if the parent changed, and all caches are cleared. The automatic tax setup calls the setup helper directly, so the role restriction on the manual tax template method ([E-SETUP-192](/kb/rules/e-setup-2/#e-setup-192)) does not apply here.
 
-**Evidence** [company.py L451–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L451-L477) `Company.on_update`
+**Porting notes**
+
+- With the hrms and india-compliance applications installed, their own handlers also run when a Company is updated.
+
+**Evidence** [company.py L451–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L451-L477) `Company.on_update`; [company.py L303–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L303-L306) `Company.create_default_tax_template`; [hooks.py L182–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L182-L190) `<module>`; [hooks.py L177–184](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L177-L184) `<module>`
 
 ---
 
-<a id="e-setup-223"></a>
+<a id="e-setup-243"></a>
 
-### E-SETUP-223 · Default warehouses of a company
+### E-SETUP-243 · Default warehouses of a company
 
 `automation` · trigger `called-by:Company.on_update` · applies to Company, Warehouse · confidence high
 
@@ -1488,35 +1525,44 @@ The system creates a group warehouse All Warehouses and the warehouses Stores, W
 
 ---
 
-<a id="e-setup-224"></a>
+<a id="e-setup-244"></a>
 
-### E-SETUP-224 · Default chart of accounts and party accounts
+### E-SETUP-244 · Default chart of accounts and party accounts
 
 `automation` · trigger `called-by:Company.on_update` · applies to Company, Account · confidence high
 
 Creating default accounts turns off the check that accounts must first exist in the root company, builds the chart from the chosen template or the existing company, and then stores the first non-group Receivable account and the first non-group Payable account of the company as `default_receivable_account` and `default_payable_account`.
 
+**Edge cases**
+
+- Both party account fields are written even when they already hold a value, and are stored empty when no matching account is found.
+
 **Evidence** [company.py L520–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L520-L536) `Company.create_default_accounts`
 
 ---
 
-<a id="e-setup-225"></a>
+<a id="e-setup-245"></a>
 
-### E-SETUP-225 · Default departments of a company
+### E-SETUP-245 · Default departments of a company
 
 `automation` · trigger `called-by:Company.on_update` · applies to Company, Department · confidence high
 
 The root department is the existing root of the department tree, or All Departments, which is created if missing. Under it, for this company, the departments Accounts, Marketing, Sales, Purchase, Operations, Production, Dispatch, Customer Service, Human Resources, Management, Quality Management, Research &amp; Development and Legal are created, with translated names. Tree positions are not maintained during the bulk insert and the whole department tree is rebuilt afterwards.
 
-**Evidence** [company.py L538–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L538-L635) `Company.create_default_departments`
+**Edge cases**
+
+- Each department is inserted without permission checks and with duplicates ignored; a failing insert is rolled back to a savepoint and logged, and the company save continues.
+- Departments of a company are named with the company abbreviation as a suffix, while the root department has no company.
+
+**Evidence** [company.py L538–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L538-L635) `Company.create_default_departments`; [setup_wizard.py L699–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/page/setup_wizard/setup_wizard.py#L699-L739) `make_records`; [department.py L35–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/department/department.py#L35-L39) `Department.autoname`
 
 **Tests cited** `TestCompany.test_default_departments_ignore_session_translations`
 
 ---
 
-<a id="e-setup-226"></a>
+<a id="e-setup-246"></a>
 
-### E-SETUP-226 · Chart of accounts source is normalised
+### E-SETUP-246 · Chart of accounts source is normalised
 
 `defaulting` · trigger `validate` · applies to Company · confidence high
 
@@ -1530,9 +1576,9 @@ If the chart is to be based on an existing company (`create_chart_of_accounts_ba
 
 ---
 
-<a id="e-setup-227"></a>
+<a id="e-setup-247"></a>
 
-### E-SETUP-227 · Perpetual inventory warnings and lock
+### E-SETUP-247 · Perpetual inventory warnings and lock
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
@@ -1548,9 +1594,9 @@ A saved company with perpetual inventory enabled but no `default_inventory_accou
 
 ---
 
-<a id="e-setup-228"></a>
+<a id="e-setup-248"></a>
 
-### E-SETUP-228 · Provisional accounting needs a provisional account
+### E-SETUP-248 · Provisional accounting needs a provisional account
 
 `validation` · trigger `validate` · applies to Company, Purchase Receipt · confidence high
 
@@ -1568,9 +1614,9 @@ For a saved company, enabling `enable_provisional_accounting_for_non_stock_items
 
 ---
 
-<a id="e-setup-229"></a>
+<a id="e-setup-249"></a>
 
-### E-SETUP-229 · Visibility of the provisional expense account field
+### E-SETUP-249 · Visibility of the provisional expense account field
 
 `state` · trigger `called-by:Company validate and Company on_trash` · applies to Purchase Receipt, Company · confidence high
 
@@ -1582,9 +1628,9 @@ The field `provisional_expense_account` of Purchase Receipt is hidden only when 
 
 ---
 
-<a id="e-setup-230"></a>
+<a id="e-setup-250"></a>
 
-### E-SETUP-230 · Country and parent change detection
+### E-SETUP-250 · Country and parent change detection
 
 `state` · trigger `validate` · applies to Company · confidence high
 
@@ -1596,9 +1642,9 @@ Two request flags are reset and then set for saved companies only: `country_chan
 
 ---
 
-<a id="e-setup-231"></a>
+<a id="e-setup-251"></a>
 
-### E-SETUP-231 · Subsidiaries take the chart and reporting currency of the parent
+### E-SETUP-251 · Subsidiaries take the chart and reporting currency of the parent
 
 `defaulting` · trigger `validate` · applies to Company · confidence high
 
@@ -1607,6 +1653,7 @@ A company with a `parent_company` gets its chart basis set to Existing Company w
 **Edge cases**
 
 - This runs after the chart input was normalised, so a template name filled in by that step stays on the record.
+- A parent without a reporting currency leaves the field of the subsidiary empty, and later changes on the parent reach a subsidiary only when the subsidiary is saved again.
 
 **Evidence** [company.py L705–709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L705-L709) `Company.set_chart_of_accounts`; [company.py L718–724](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L718-L724) `Company.set_reporting_currency`
 
@@ -1614,9 +1661,9 @@ A company with a `parent_company` gets its chart basis set to Existing Company w
 
 ---
 
-<a id="e-setup-232"></a>
+<a id="e-setup-252"></a>
 
-### E-SETUP-232 · Parent company must be a group
+### E-SETUP-252 · Parent company must be a group
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
@@ -1630,9 +1677,9 @@ A company that names a parent company (`parent_company`) can be saved only when 
 
 ---
 
-<a id="e-setup-233"></a>
+<a id="e-setup-253"></a>
 
-### E-SETUP-233 · Freezing accounts waits for pending stock reposting
+### E-SETUP-253 · Freezing accounts waits for pending stock reposting
 
 `validation` · trigger `validate` · applies to Company · confidence high
 
@@ -1646,49 +1693,49 @@ When the accounts frozen date (`accounts_frozen_till_date`) of a saved company i
 
 ---
 
-<a id="e-setup-234"></a>
+<a id="e-setup-254"></a>
 
-### E-SETUP-234 · Default accounts filled for a new company
+### E-SETUP-254 · Default accounts filled for a new company
 
-`defaulting` · trigger `called-by:Company.on_update` · applies to Company, Account · confidence high
+`defaulting` · trigger `called-by:Company.on_update; also run by the chart of accounts importer (E-SETUP-273)` · applies to Company, Account · confidence high
 
-Only for a newly created company, each empty default is filled with the first non-group account of the company having the matching account type: cash, bank, round off, accumulated depreciation, depreciation, capital work in progress, asset received but not billed, and expense (type Cost of Goods Sold). With perpetual inventory, also stock received but not billed, inventory (type Stock) and stock adjustment. Filled fields and missing matches are left unchanged.
+For a newly created company, each empty default is filled with the first non-group account of the company having the matching account type: cash, bank, round off, accumulated depreciation, depreciation, capital work in progress, asset received but not billed, and expense (type Cost of Goods Sold). With perpetual inventory, also stock received but not billed, inventory (type Stock) and stock adjustment. Filled fields and missing matches are left unchanged. The chart of accounts importer runs the same step on an existing company by setting the new-record flag (`update_default_account`) itself.
 
-**Evidence** [company.py L731–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L731-L757) `Company.set_default_accounts`; [company.py L802–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L802-L811) `Company._set_default_account`
+**Evidence** [company.py L731–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L731-L757) `Company.set_default_accounts`; [company.py L802–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L802-L811) `Company._set_default_account`; [chart_of_accounts_importer.py L535–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L535-L539) `set_default_accounts`
 
 ---
 
-<a id="e-setup-235"></a>
+<a id="e-setup-255"></a>
 
-### E-SETUP-235 · Named default accounts for a new company
+### E-SETUP-255 · Named default accounts for a new company
 
-`defaulting` · trigger `called-by:Company.on_update` · applies to Company, Account · confidence high
+`defaulting` · trigger `called-by:Company.on_update; also run by the chart of accounts importer (E-SETUP-273)` · applies to Company, Account · confidence high
 
-For a new company, an empty default income account is taken from a non-group account named Sales or Sales Account, or of account type Income Account. Empty write-off, exchange gain or loss and asset disposal accounts are taken from non-group accounts named Write Off, Exchange Gain/Loss and Gain/Loss on Asset Disposal (translated names). Where nothing matches, the field is stored empty. The payable account step only writes the empty value back and has no effect.
+For a new company, an empty default income account is taken from a non-group account named Sales or Sales Account, or of account type Income Account. Empty write-off, exchange gain or loss and asset disposal accounts are taken from non-group accounts named Write Off, Exchange Gain/Loss and Gain/Loss on Asset Disposal (translated names). Where nothing matches, the field is stored empty. The payable account step only writes the empty value back and has no effect. The chart of accounts importer runs the same step on an existing company by setting the new-record flag (`update_default_account`) itself.
 
 **Open questions**
 
 - With several matching income accounts the one chosen depends on the default list ordering.
 
-**Evidence** [company.py L759–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L759-L800) `Company.set_default_accounts`
+**Evidence** [company.py L759–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L759-L800) `Company.set_default_accounts`; [chart_of_accounts_importer.py L535–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L535-L539) `set_default_accounts`
 
 ---
 
-<a id="e-setup-236"></a>
+<a id="e-setup-256"></a>
 
-### E-SETUP-236 · Cash account linked to the cash mode of payment
+### E-SETUP-256 · Cash account linked to the cash mode of payment
 
-`automation` · trigger `called-by:Company.on_update` · applies to Company, Mode of Payment · confidence high
+`automation` · trigger `called-by:Company.on_update; also run by the chart of accounts importer (E-SETUP-273)` · applies to Company, Mode of Payment · confidence high
 
-If a Mode of Payment of type Cash exists, the company has a default cash account and that mode has no account row for the company, a row with the company and account is added. The mode of payment is locked for update and saved without permission checks.
+If a Mode of Payment of type Cash exists, the company has a default cash account and that mode has no account row for the company, a row with the company and account is added. The mode of payment is locked for update and saved without permission checks. The chart of accounts importer also calls this step after filling default accounts.
 
-**Evidence** [company.py L813–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L813-L824) `Company.set_mode_of_payment_account`
+**Evidence** [company.py L813–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L813-L824) `Company.set_mode_of_payment_account`; [chart_of_accounts_importer.py L535–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L535-L539) `set_default_accounts`
 
 ---
 
-<a id="e-setup-237"></a>
+<a id="e-setup-257"></a>
 
-### E-SETUP-237 · Default cost centers of a new company
+### E-SETUP-257 · Default cost centers of a new company
 
 `automation` · trigger `called-by:Company.on_update` · applies to Company, Cost Center · confidence high
 
@@ -1698,21 +1745,21 @@ The system creates a group cost center named like the company and under it a lea
 
 ---
 
-<a id="e-setup-238"></a>
+<a id="e-setup-258"></a>
 
-### E-SETUP-238 · Renaming a company updates its name and user defaults
+### E-SETUP-258 · Renaming a company updates its name and user defaults
 
 `state` · trigger `after_rename` · applies to Company · confidence high
 
-After a Company is renamed, `company_name` is set to the new name, every stored default with key Company pointing at the old name is changed to the new one, and the defaults cache is cleared.
+After a Company is renamed, `company_name` is set to the new name, every stored default with key Company pointing at the old name is changed to the new one, and the defaults cache is cleared. An installed application hook then renames the UAE VAT Settings and South Africa VAT Settings records that carry the old company name, when a record with the new name does not yet exist, ignoring permissions.
 
-**Evidence** [company.py L854–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L854-L863) `Company.after_rename`
+**Evidence** [company.py L854–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L854-L863) `Company.after_rename`; [hooks.py L491–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L491-L492) `<module>`; [__init__.py L18–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/__init__.py#L18-L23) `rename_vat_settings`
 
 ---
 
-<a id="e-setup-239"></a>
+<a id="e-setup-259"></a>
 
-### E-SETUP-239 · Abbreviation from initials helper
+### E-SETUP-259 · Abbreviation from initials helper
 
 `naming` · trigger `called-by:no caller found in the sources` · applies to Company · confidence high
 
@@ -1722,9 +1769,9 @@ A helper method sets the abbreviation to the upper-cased first letters of the wo
 
 ---
 
-<a id="e-setup-240"></a>
+<a id="e-setup-260"></a>
 
-### E-SETUP-240 · Conditions that block deleting a company
+### E-SETUP-260 · Conditions that block deleting a company
 
 `validation` · trigger `on_trash` · applies to Company · confidence high
 
@@ -1739,5 +1786,51 @@ A company named as the site's demo company in Global Defaults cannot be deleted 
 **Evidence** [company.py L868–883](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L868-L883) `Company.on_trash`; [nestedset.py L352–357](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L352-L357) `NestedSet.validate_if_child_exists`
 
 **Tests cited** `TestCompany.test_cannot_delete_company_with_bom`
+
+---
+
+<a id="e-setup-261"></a>
+
+### E-SETUP-261 · Data removed when a company without ledger history is deleted
+
+`state` · trigger `on_trash` · applies to Company, Account, Cost Center, Budget, Warehouse · confidence high
+
+If no GL Entry of any status exists for the company, its accounts, cost centers, budgets with their budget accounts and party account rows are deleted directly from the database. If no Stock Ledger Entry exists, item reorder rows for its warehouses are removed, references to them as warehouse group are cleared and the warehouses are deleted. When ledger entries exist, the respective records are kept.
+
+**Porting notes**
+
+- Rows are deleted without document hooks or link checks.
+
+**Evidence** [company.py L885–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L885-L900) `Company.on_trash`
+
+**Tests cited** `TestCompany.test_company_deletion_clears_item_reorder_rows`
+
+---
+
+<a id="e-setup-262"></a>
+
+### E-SETUP-262 · Settings and templates removed with a company
+
+`state` · trigger `on_trash` · applies to Company, Global Defaults, Item Default, Department · confidence high
+
+Deleting a company also clears it as a user default, deletes its Mode of Payment Account and Item Default rows, blanks the default company in Global Defaults and the company in Chart of Accounts Importer, and deletes its departments, tax withholding account rows and transaction deletion records. Its sales and purchase tax templates and item tax templates are deleted with their detail rows, including Item Tax rows that point to a deleted item tax template.
+
+**Porting notes**
+
+- Transaction deletion records of the company are removed with a direct delete whatever their state. Installed hrms and india-compliance applications add their own deletion handlers for Company.
+
+**Evidence** [company.py L902–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L902-L937) `Company.on_trash`; [hooks.py L182–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L182-L190) `<module>`; [hooks.py L177–184](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L177-L184) `<module>`
+
+---
+
+<a id="e-setup-263"></a>
+
+### E-SETUP-263 · Final cleanup on company deletion
+
+`state` · trigger `on_trash` · applies to Company, Process Deferred Accounting, Purchase Receipt · confidence high
+
+If the company has no GL Entry, its Process Deferred Accounting records are deleted. If the deleted company had provisional accounting for non-stock items enabled, the provisional expense field visibility is recalculated as if it were disabled.
+
+**Evidence** [company.py L939–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L939-L944) `Company.on_trash`
 
 ---

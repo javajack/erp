@@ -232,6 +232,8 @@ age = completed years of (today - birth date)
 
 **Evidence** [employees_by_age.py L58–66](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/dashboard_chart_source/employees_by_age/employees_by_age.py#L58-L66) `get_age_list`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-046"></a>
@@ -260,6 +262,8 @@ For one date field the chart reads employees of the company whose date lies from
 
 **Evidence** [hiring_vs_attrition_count.py L61–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/dashboard_chart_source/hiring_vs_attrition_count/hiring_vs_attrition_count.py#L61-L78) `get_records`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-048"></a>
@@ -283,6 +287,8 @@ The per-date counts are accumulated into period-ending dates. Periods start with
 A period is labelled from its ending date according to the interval: Monthly as short month name and year, Quarterly as quarter number (month minus 1, integer divided by 3, plus 1) and year, Yearly as the year, and Daily or Weekly as day, month and two digit year.
 
 **Evidence** [dateutils.py L137–147](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/dateutils.py#L137-L147) `get_period`; [hiring_vs_attrition_count.py L53–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/dashboard_chart_source/hiring_vs_attrition_count/hiring_vs_attrition_count.py#L53-L53) `get_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -499,11 +505,13 @@ The list holds, in this order: all draft requests of the employee (newest first)
 
 **Edge cases**
 
-- When several non-cancelled movements reference one request, the last one read decides, because the movement query has no ordering.
+- When several non-cancelled movements reference one request, the oldest of them by `creation` decides. The movement read names no order, so the framework applies the default sort of Asset Movement, which is `creation` descending, and each movement read overwrites the previous one for that request. If that oldest movement is submitted the request is dropped from the list, otherwise its name is shown with the request.
 
-**Evidence** [employee_profile.py L275–324](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L275-L324) `get_asset_requests`
+**Evidence** [employee_profile.py L275–324](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L275-L324) `get_asset_requests`; [query.py L1345–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1369) `Engine._apply_default_order_by`; [asset_movement.json L158–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_movement/asset_movement.json#L158-L159) `<module>`
 
 **Tests cited** `TestEmployeeProfile.test_approved_asset_request_waits_for_its_movement`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -552,6 +560,8 @@ Before a request is returned, its account number and IBAN are masked, the file n
 
 **Evidence** [employee_profile.py L399–412](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L399-L412) `prepare_bank_request`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-065"></a>
@@ -564,9 +574,9 @@ Held assets are up to 50 submitted Assets whose `custodian` is the employee. For
 
 **Edge cases**
 
-- The asset query has no ordering, so which 50 assets are taken when there are more is not determined by the code.
+- When there are more than 50 such Assets, the 50 most recently changed are taken. The asset read names no order, so the framework applies the default sort of Asset, which is `modified` descending. The later sort by `since` only reorders these, and assets with the same `since` value keep that order.
 
-**Evidence** [employee_profile.py L438–465](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L438-L465) `get_assets`
+**Evidence** [employee_profile.py L438–465](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L438-L465) `get_assets`; [query.py L1345–1369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1345-L1369) `Engine._apply_default_order_by`; [asset.json L726–727](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.json#L726-L727) `<module>`
 
 ---
 
@@ -718,6 +728,8 @@ A link address is trimmed and must use the http or https scheme. The title falls
 
 **Evidence** [employee_profile.py L636–644](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L636-L644) `clean_link`; [employee_profile.py L44–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L44-L44) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-074"></a>
@@ -757,6 +769,8 @@ A file address is accepted only if it names a File that is not a folder, was cre
 An accepted upload is attached by writing the target document type, name and optional field name directly on the File record.
 
 **Evidence** [employee_profile.py L674–679](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L674-L679) `attach_file`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -806,6 +820,7 @@ A document is uploaded for the user or, with write permission, for another emplo
 **Edge cases**
 
 - A Submitted row keeps any earlier verification date. A user without write permission saves with permission checks bypassed.
+- The document number has surrounding blanks trimmed, and a blank number is stored as empty. A re-upload for a document type that already has a row overwrites that row, so its number and expiry date are cleared when they are not sent again.
 
 **Evidence** [employee_profile.py L787–821](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L787-L821) `upload_document`; [employee_profile.py L44–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L44-L44) `<module>`; [employee_profile.py L520–527](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L520-L527) `can_manage_employee`; [employee_profile.py L656–671](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L656-L671) `get_own_upload`; [employee_profile.py L799–799](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L799-L799) `upload_document`; [employee_profile.py L788–821](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L788-L821) `upload_document`
 
@@ -845,6 +860,8 @@ A user counts as able to read all employees when there is at least one candidate
 
 **Evidence** [organizational_chart.py L74–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L74-L95) `can_read_all_employees`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-082"></a>
@@ -862,6 +879,8 @@ With a parent, the chart returns the Active employees of the company who report 
 **Evidence** [organizational_chart.py L123–139](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L123-L139) `get_children`; [organizational_chart.py L39–56](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L39-L56) `check_access`; [organizational_chart.py L233–246](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L233-L246) `get_employees`; [organizational_chart.py L124–139](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/organizational_chart/organizational_chart.py#L124-L139) `get_children`
 
 **Tests cited** `TestOrganizationalChart.test_get_children`, `TestOrganizationalChart.test_employee_with_manager_outside_chart_is_a_root`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -906,6 +925,8 @@ A user with write permission on the Employee marks an uploaded document Verified
 **Evidence** [employee_profile.py L824–843](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L824-L843) `review_document`; [employee_profile.py L43–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L43-L43) `<module>`; [employee_profile.py L825–843](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/page/employee_profile/employee_profile.py#L825-L843) `review_document`
 
 **Tests cited** `TestEmployeeProfile.test_hr_checks_and_asks_for_documents`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1173,9 +1194,11 @@ The list holds the employees the user is permitted to see whose status is Active
 
 `report` · trigger `called-by:execute` · applies to Branch, Employee Grade, Department, Designation, Employment Type · confidence high
 
-The chart categories are all record names of the parameter's document type; Grade maps to Employee Grade. This read applies no permission or company filter.
+The candidate values for the chart are all record names of the document type named by the `parameter` filter; the value Grade maps to Employee Grade. This read applies no permission or company filter. These candidates are not all shown: the chart labels are derived from them as described in rule [H-HR-RPT-117](/kb/rules/h-hr-rpt-1/#h-hr-rpt-117).
 
 **Evidence** [employee_analytics.py L60–65](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/employee_analytics/employee_analytics.py#L60-L65) `get_parameters`
+
+**Audit** round 3 (after the re-read): inaccurate, then corrected
 
 ---
 
@@ -1282,6 +1305,8 @@ With both dates the relieving date must lie between them inclusive; with only on
 With rows, a donut counts decisions: Employee Retained, Exit Confirmed, and everything else (including no interview) as Decision Pending. Without rows there is no chart.
 
 **Evidence** [employee_exits.py L183–208](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/employee_exits/employee_exits.py#L183-L208) `get_chart_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1405,6 +1430,8 @@ Names and departments of all employees in the result are read in one query witho
 **Evidence** [employee_hours_utilization_based_on_timesheet.py L181–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/employee_hours_utilization_based_on_timesheet/employee_hours_utilization_based_on_timesheet.py#L181-L197) `EmployeeHoursReport.set_employee_department_and_name`
 
 **Tests cited** `TestEmployeeUtilization.test_employee_metadata_is_fetched_in_one_query`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1582,9 +1609,11 @@ New allocation is the sum of submitted ledger leaves of type Leave Allocation or
 
 `calculation` · trigger `called-by:get_allocated_and_expired_leaves` · applies to Leave Ledger Entry · confidence high
 
-Expired leaves are the absolute value of the sum of submitted Leave Allocation expiry entries (`is_expired`) whose from date or to date lies in the period; 0 when none.
+For one employee and one leave type, both passed by the caller, the expired leaves are the absolute value of the sum of `leaves` over the submitted Leave Ledger Entry rows of transaction type Leave Allocation that are marked expired (`is_expired`) and whose `from_date` or `to_date` lies between the period's two dates. The result is 0 when no row matches.
 
 **Evidence** [employee_leave_balance.py L258–272](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/employee_leave_balance/employee_leave_balance.py#L258-L272) `get_expired_leaves`
+
+**Audit** round 3 (after the re-read): incomplete, then corrected
 
 ---
 
@@ -1929,6 +1958,8 @@ In the detailed view the browser colours the day cells: HD/P purple, HD/A orange
 
 **Evidence** [monthly_attendance_sheet.js L158–181](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js#L158-L181) `<module>`; [monthly_attendance_sheet.json L16–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.json#L16-L29) `<module>`; [monthly_attendance_sheet.js L158–181](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.js#L158-L181) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="h-hr-rpt-163"></a>
@@ -1951,6 +1982,8 @@ After the filter checks, the companies searched are the chosen `company` plus, w
 **Evidence** [monthly_attendance_sheet.py L60–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L60-L80) `execute`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`
 
 **Tests cited** `TestMonthlyAttendanceSheet.test_monthly_attendance_sheet_report`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1987,5 +2020,7 @@ With `group_by` set, the first column is the grouping field (a link to Branch, E
 **Evidence** [monthly_attendance_sheet.py L108–188](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/report/monthly_attendance_sheet/monthly_attendance_sheet.py#L108-L188) `get_columns`
 
 **Tests cited** `TestMonthlyAttendanceSheet.test_summarized_view`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

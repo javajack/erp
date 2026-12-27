@@ -137,3 +137,7 @@ The merge step left 11 ids each carried by two different rules; the consolidatio
 ## 61. Consolidation of H-HR-RPT after 19 duplicate ids in the merge step
 
 The consolidation lane folded 27 overlapping rules and moved 18 to new ids. Checked: no id is carried twice; 234 chunk rules less 27 folded equals the 207 in the final file. Read two folds the automatic check flagged for missing field names: screen-filter rule 013 into rule 157 (leave ledger) and rule 015 into rule 161 (monthly attendance). Both targets state the same defaults, required filters, company limits and choices in words. Nothing lost in the two checked.
+
+## 62. Consolidation of E-SETUP and a cross-package reference
+
+The lane judged 339 overlap pairs in about three minutes, folded 29 rules (528 to 499) and reported that rule E-ACC-BANK-426 still cited E-SETUP-473 for the exchange-rate provider chosen at setup, which is now E-SETUP-505. Read both: 473 is about reposting status, 505 is the provider rule. Re-pointed the citation by hand; E-ACC-BANK still passes. No other file cites a setup rule id that no longer exists. Read one flagged fold (holiday list total, 167 into 377): the half-day count is kept and the end-date default is referred to rule 423, which states it. A renumbered id that still exists but now means something else cannot be found mechanically; only this one was reported.

@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **664 questions in 62 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **666 questions in 62 packages**.
 
 ## Accounts controller and tax totals
 
@@ -593,14 +593,16 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-SETUP-198](/kb/rules/e-setup-2/#e-setup-198) | Only a listed approver may pass a reached threshold | Whether accepting approvers of rules with thresholds above the document value from a different company scope is intended cannot be told from the code. |
-| [E-SETUP-199](/kb/rules/e-setup-2/#e-setup-199) | Employee-based authorisation rule lookup | No caller was found in the sources; whether another application uses this method is unknown. |
-| [E-SETUP-213](/kb/rules/e-setup-2/#e-setup-213) | Company abbreviation is derived, mandatory and unique | Whether the uniqueness comparison ignores letter case depends on the database collation. |
-| [E-SETUP-235](/kb/rules/e-setup-2/#e-setup-235) | Named default accounts for a new company | With several matching income accounts the one chosen depends on the default list ordering. |
-| [E-SETUP-270](/kb/rules/e-setup-3/#e-setup-270) | Department rename keeps the company suffix | For a department without a company the code still looks up an abbreviation and appends a suffix; the value used in that case depends on the framework lookup. |
-| [E-SETUP-294](/kb/rules/e-setup-3/#e-setup-294) | Card caching attempt | Whether the deployed cache client maps the raw read to the prefixed key could not be run; the code shows no such mapping. |
-| [E-SETUP-318](/kb/rules/e-setup-3/#e-setup-318) | Preview of a digest | Whether a caller with access to the digest but not to the company records can see company totals in this preview was not tested. |
-| [E-SETUP-487](/kb/rules/e-setup-5/#e-setup-487) | Rate when only one side is pegged to the other | The one-sided pegged branches return the reciprocal of the expected rate; not executed here. A test of quotation conversion shows ratios are units per base currency. |
+| [E-SETUP-142](/kb/rules/e-setup-2/#e-setup-142) | Authorization Rule: lookup restrictions | Whether the approving role picker ends up filtered could depend on form framework behaviour outside this script; the order of the two assignments indicates it does not. |
+| [E-SETUP-200](/kb/rules/e-setup-2/#e-setup-200) | Preview of a digest | Whether a caller with access to the digest but not to the company records can see company totals in this preview was not tested. |
+| [E-SETUP-212](/kb/rules/e-setup-2/#e-setup-212) | Employee form: related bank account and naming series display | What the two shared routines do is defined outside this package. |
+| [E-SETUP-220](/kb/rules/e-setup-2/#e-setup-220) | Only a listed approver may pass a reached threshold | Whether accepting approvers of rules with thresholds above the document value from a different company scope is intended cannot be told from the code. |
+| [E-SETUP-221](/kb/rules/e-setup-2/#e-setup-221) | Employee-based authorisation rule lookup | No caller was found in the sources; whether another application uses this method is unknown. |
+| [E-SETUP-234](/kb/rules/e-setup-2/#e-setup-234) | Company abbreviation is derived, mandatory and unique | Whether the uniqueness comparison ignores letter case depends on the database collation. |
+| [E-SETUP-255](/kb/rules/e-setup-2/#e-setup-255) | Named default accounts for a new company | With several matching income accounts the one chosen depends on the default list ordering. |
+| [E-SETUP-288](/kb/rules/e-setup-3/#e-setup-288) | Department rename keeps the company suffix | For a department without a company the code still looks up an abbreviation and appends a suffix; the value used in that case depends on the framework lookup. |
+| [E-SETUP-309](/kb/rules/e-setup-3/#e-setup-309) | Card caching attempt | Whether the deployed cache client maps the raw read to the prefixed key could not be run; the code shows no such mapping. |
+| [E-SETUP-519](/kb/rules/e-setup-5/#e-setup-519) | Rate when only one side is pegged to the other | The one-sided pegged branches return the reciprocal of the expected rate; not executed here. A test of quotation conversion shows ratios are units per base currency. |
 
 ## CRM
 

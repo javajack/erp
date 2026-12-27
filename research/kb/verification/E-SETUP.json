@@ -1,23 +1,23 @@
 {
  "package": "E-SETUP",
  "source": "erpnext",
- "rules": 496,
+ "rules": 499,
  "by_kind": {
   "naming": 48,
   "permission": 61,
   "data-model": 85,
-  "defaulting": 46,
-  "validation": 90,
-  "report": 40,
-  "automation": 39,
-  "calculation": 36,
-  "integration": 17,
-  "state": 34
+  "defaulting": 51,
+  "validation": 92,
+  "report": 41,
+  "automation": 38,
+  "integration": 15,
+  "state": 37,
+  "calculation": 31
  },
  "india_specific": 0,
  "confidence": {
-  "high": 487,
-  "medium": 9
+  "high": 488,
+  "medium": 11
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -29,7 +29,7 @@
  "doctypes": 40,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1056,
+ "citations": 1186,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

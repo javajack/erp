@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,735**. Audit after the line-by-line re-read (35 core packages, a fresh random sample of 30 rules each): **944 of 1050** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **23 of 1040** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,738**. Audit after the line-by-line re-read (36 core packages, a fresh random sample of 30 rules each): **971 of 1080** sampled rules fully faithful, 3 high-severity findings; in whole-function checks **24 of 1076** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -47,14 +47,14 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-SELL-REST](/kb/trade/e-sell-rest/) | Remaining selling documents and reports | 5830 | 248 | pass | done | not run | not run | 28 of 30, 6 rules then corrected | 0 of 28 (after re-read) |
 | [E-ASSETS](/kb/assets-projects/e-assets/) | Fixed assets | 8737 | 429 | pass | done | not run | not run | 30 of 30, 146 rules then corrected | 1 of 23 (after re-read) |
 | [E-PROJECTS](/kb/assets-projects/e-projects/) | Projects and timesheets | 6479 | 344 | pass | done | not run | not run | 28 of 30, 10 rules then corrected | 0 of 23 (after re-read) |
-| [E-SETUP](/kb/setup-crm/e-setup/) | Company, masters, authorisation and setup | 8175 | 496 | pass | single pass | not run | not run | not run | not run |
+| [E-SETUP](/kb/setup-crm/e-setup/) | Company, masters, authorisation and setup | 8175 | 499 | pass | done | not run | not run | not run | not run |
 | [E-CRM](/kb/setup-crm/e-crm/) | CRM | 5744 | 441 | pass | single pass | not run | not run | not run | not run |
 | [E-SUPPORT-ETC](/kb/setup-crm/e-support-etc/) | Support, maintenance, quality and telephony | 5545 | 365 | pass | single pass | not run | not run | not run | not run |
 | [E-MISC](/kb/setup-crm/e-misc/) | Regional, utilities, integrations, portal and root modules | 10625 | 579 | pass | single pass | not run | not run | not run | not run |
 | [H-LEAVE](/kb/hr/h-leave/) | Leave management and holidays | 5860 | 404 | pass | done | not run | not run | not run | not run |
 | [H-ATTEND](/kb/hr/h-attend/) | Attendance, shifts, check-ins and overtime | 4584 | 359 | pass | done | not run | not run | not run | not run |
 | [H-CLAIMS-LIFECYCLE](/kb/hr/h-claims-lifecycle/) | Expense claims, advances, full and final settlement and employee lifecycle | 5803 | 630 | pass | done | not run | not run | not run | not run |
-| [H-HR-RPT](/kb/hr/h-hr-rpt/) | HR reports and pages | 5399 | 207 | pass | done | not run | not run | not run | not run |
+| [H-HR-RPT](/kb/hr/h-hr-rpt/) | HR reports and pages | 5399 | 207 | pass | done | not run | not run | 27 of 30, 6 rules then corrected | 1 of 36 (after re-read) |
 | [H-RECRUIT-PERF](/kb/hr/h-recruit-perf/) | Recruitment, appraisal, training and remaining HR documents | 4243 | 464 | pass | done | not run | not run | 28 of 30, 3 rules then corrected | 0 of 25 (after re-read) |
 | [H-PAY-SLIP](/kb/payroll/h-pay-slip/) | Salary structures, components and salary slip calculation | 6041 | 381 | pass | done | 46 of 70 | 7 of 20 | 29 of 30, 47 rules then corrected | 1 of 28 (after re-read) |
 | [H-PAY-RUN-TAX](/kb/payroll/h-pay-run-tax/) | Payroll runs, income tax, benefits, gratuity and payroll reports | 6068 | 619 | pass | done | 42 of 70 | not run | 29 of 30, 9 rules then corrected | 0 of 34 (after re-read) |

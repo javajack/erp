@@ -1382,7 +1382,7 @@ When `service_provider` is frankfurter.dev - v2, both child tables are emptied a
 
 **Edge cases**
 
-- This is the provider selected when the application is first set up ([E-SETUP-473](/kb/rules/e-setup-4/#e-setup-473)).
+- This is the provider selected when the application is first set up ([E-SETUP-505](/kb/rules/e-setup-4/#e-setup-505)).
 
 **Evidence** [currency_exchange_settings.py L82–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L82-L88) `CurrencyExchangeSettings.set_parameters_and_result`; [install.py L90–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L90-L96) `setup_currency_exchange`
 

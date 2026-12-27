@@ -184,9 +184,9 @@ A rate applies to buying, selling or both according to two flags. Fields: `date`
 
 `naming` · trigger `on-definition:Customer Group` · applies to Customer Group · confidence high
 
-Customer groups form a hierarchy used for pricing and reporting. Customer Group is a regular master or document, a tree linked through parent_customer_group, not submittable, named by the value of customer_group_name, change tracking is not enabled, records may be renamed, bulk import is allowed.
+Customer groups form a hierarchy used for pricing and reporting. Customer Group is a regular master or document, a tree linked through parent_customer_group, not submittable, named by the value of customer_group_name, change tracking is not enabled, records may be renamed, bulk import is allowed. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text.
 
-**Evidence** [customer_group.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L3-L5) `<module>`; [customer_group.json L147–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L147-L147) `<module>`; [customer_group.json L152–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L152-L152) `<module>`; [customer_group.json L154–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L154-L154) `<module>`; [customer_group.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.py#L14-L21) `CustomerGroup`
+**Evidence** [customer_group.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L3-L5) `<module>`; [customer_group.json L147–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L147-L147) `<module>`; [customer_group.json L152–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L152-L152) `<module>`; [customer_group.json L154–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L154-L154) `<module>`; [customer_group.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.py#L14-L21) `CustomerGroup`; [customer_group.json L239–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L239-L239) `<module>`
 
 ---
 
@@ -198,7 +198,11 @@ Customer groups form a hierarchy used for pricing and reporting. Customer Group 
 
 Permissions on Customer Group by role (anything not listed is refused to that role). Sales Manager: read, report, print, email. Sales User: read, report, print, email. Sales Master Manager: read, write, create, delete, import, export, share, report, print, email. Sales Master Manager at permission level 1: read, write. Sales User at permission level 1: read. Sales Manager at permission level 1: read. Customer: select. Accounts User: read, share, report, print, email. Item Manager: select. Maintenance Manager: select. Maintenance User: select. Purchase Manager: select. Website Manager: select.
 
-**Evidence** [customer_group.json L157–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L157-L231) `<module>`; [customer_group.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.py#L14-L21) `CustomerGroup`
+**Edge cases**
+
+- The definition grants permission level 1 rows, but no field of this record type is assigned permission level 1, so those rows control nothing in the shipped definition.
+
+**Evidence** [customer_group.json L157–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L157-L231) `<module>`; [customer_group.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.py#L14-L21) `CustomerGroup`; [customer_group.json L28–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.json#L28-L144) `<module>`
 
 ---
 
@@ -268,9 +272,9 @@ A department belongs to a company and may be disabled. Fields: `department_name`
 
 `naming` · trigger `on-definition:Designation` · applies to Designation · confidence high
 
-A Designation is a job title. Designation is a regular master or document, not submittable, named by the value of designation_name, change tracking is not enabled, records may be renamed, bulk import is allowed, quick entry form is offered.
+A Designation is a job title. Designation is a regular master or document, not submittable, named by the value of designation_name, change tracking is not enabled, records may be renamed, bulk import is allowed, quick entry form is offered. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text.
 
-**Evidence** [designation.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L3-L5) `<module>`; [designation.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L39-L39) `<module>`; [designation.json L69–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L69-L69) `<module>`; [designation.py L8–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.py#L8-L15) `Designation`
+**Evidence** [designation.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L3-L5) `<module>`; [designation.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L39-L39) `<module>`; [designation.json L69–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L69-L69) `<module>`; [designation.py L8–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.py#L8-L15) `Designation`; [designation.json L75–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/designation/designation.json#L75-L75) `<module>`
 
 ---
 
@@ -304,9 +308,9 @@ A title and free description. Fields: `designation_name` (Data; mandatory; uniqu
 
 `naming` · trigger `on-definition:Driver` · applies to Driver · confidence high
 
-A Driver record identifies a person who drives delivery vehicles. Driver is a regular master or document, not submittable, named from a naming series, changes are tracked, records may be renamed, bulk import is allowed, quick entry form is offered.
+A Driver record identifies a person who drives delivery vehicles. Driver is a regular master or document, not submittable, named from a naming series, changes are tracked, records may be renamed, bulk import is allowed, quick entry form is offered. The record is displayed by its `full_name` (title field).
 
-**Evidence** [driver.json L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L4-L6) `<module>`; [driver.json L136–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L136-L136) `<module>`; [driver.json L197–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L197-L197) `<module>`; [driver.json L205–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L205-L205) `<module>`; [driver.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.py#L11-L18) `Driver`
+**Evidence** [driver.json L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L4-L6) `<module>`; [driver.json L136–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L136-L136) `<module>`; [driver.json L197–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L197-L197) `<module>`; [driver.json L205–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L205-L205) `<module>`; [driver.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.py#L11-L18) `Driver`; [driver.json L204–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.json#L204-L204) `<module>`
 
 ---
 
@@ -724,9 +728,9 @@ These fields and buttons generate weekly offs and local holidays into the table 
 
 `naming` · trigger `on-definition:Incoterm` · applies to Incoterm · confidence high
 
-An Incoterm is a trade term code referenced by sales, buying, stock and accounting documents. Incoterm is a regular master or document, not submittable, named by the value of code, change tracking is not enabled, records may be renamed.
+An Incoterm is a trade term code referenced by sales, buying, stock and accounting documents. Incoterm is a regular master or document, not submittable, named by the value of code, change tracking is not enabled, records may be renamed. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text. Links to an Incoterm show its title field instead of the code (`show_title_field_in_link` with `title_field` set to title).
 
-**Evidence** [incoterm.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L3-L4) `<module>`; [incoterm.json L94–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L94-L94) `<module>`; [incoterm.py L8–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.py#L8-L15) `Incoterm`
+**Evidence** [incoterm.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L3-L4) `<module>`; [incoterm.json L94–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L94-L94) `<module>`; [incoterm.py L8–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.py#L8-L15) `Incoterm`; [incoterm.json L184–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L184-L184) `<module>`; [incoterm.json L179–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L179-L179) `<module>`; [incoterm.json L183–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/incoterm/incoterm.json#L183-L183) `<module>`
 
 ---
 
@@ -760,9 +764,9 @@ Three letter code, title and description. Fields: `code` (Data; mandatory; uniqu
 
 `naming` · trigger `on-definition:Item Group` · applies to Item Group · confidence high
 
-Item groups form a hierarchy used for classification, defaults and taxes. Item Group is a regular master or document, a tree linked through parent_item_group, not submittable, named by the value of item_group_name, change tracking is not enabled, records may be renamed, bulk import is allowed.
+Item groups form a hierarchy used for classification, defaults and taxes. Item Group is a regular master or document, a tree linked through parent_item_group, not submittable, named by the value of item_group_name, change tracking is not enabled, records may be renamed, bulk import is allowed. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text. At most 3 files may be attached to an item group (`max_attachments`).
 
-**Evidence** [item_group.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L3-L5) `<module>`; [item_group.json L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L139-L139) `<module>`; [item_group.json L145–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L145-L145) `<module>`; [item_group.json L147–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L147-L147) `<module>`; [item_group.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L11-L18) `ItemGroup`
+**Evidence** [item_group.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L3-L5) `<module>`; [item_group.json L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L139-L139) `<module>`; [item_group.json L145–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L145-L145) `<module>`; [item_group.json L147–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L147-L147) `<module>`; [item_group.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.py#L11-L18) `ItemGroup`; [item_group.json L215–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L215-L215) `<module>`; [item_group.json L141–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/item_group/item_group.json#L141-L141) `<module>`
 
 ---
 
@@ -904,9 +908,9 @@ Each row points to a reason. Fields: `lost_reason` (Link to Quotation Lost Reaso
 
 `naming` · trigger `on-definition:Sales Partner` · applies to Sales Partner · confidence high
 
-A Sales Partner is a distributor, dealer or reseller paid commission; it can be published as a web page. Sales Partner is a regular master or document, not submittable, named by the value of partner_name, change tracking is not enabled, records may be renamed, bulk import is allowed.
+A Sales Partner is a distributor, dealer or reseller paid commission; it can be published as a web page. Sales Partner is a regular master or document, not submittable, named by the value of partner_name, change tracking is not enabled, records may be renamed, bulk import is allowed. The definition also allows guests to view records (`allow_guest_to_view`), which is what lets a published partner page be opened without signing in.
 
-**Evidence** [sales_partner.json L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.json#L4-L6) `<module>`; [sales_partner.json L201–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.json#L201-L201) `<module>`; [sales_partner.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.py#L14-L21) `SalesPartner`
+**Evidence** [sales_partner.json L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.json#L4-L6) `<module>`; [sales_partner.json L201–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.json#L201-L201) `<module>`; [sales_partner.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.py#L14-L21) `SalesPartner`; [sales_partner.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/sales_partner/sales_partner.json#L3-L3) `<module>`
 
 ---
 
@@ -1000,9 +1004,9 @@ A sales person may be linked to an employee whose department is copied. The comm
 
 `naming` · trigger `on-definition:Supplier Group` · applies to Supplier Group · confidence high
 
-Supplier groups form a hierarchy. Supplier Group is a regular master or document, a tree linked through parent_supplier_group, not submittable, named by the value of supplier_group_name, change tracking is not enabled, records may be renamed, bulk import is allowed.
+Supplier groups form a hierarchy. Supplier Group is a regular master or document, a tree linked through parent_supplier_group, not submittable, named by the value of supplier_group_name, change tracking is not enabled, records may be renamed, bulk import is allowed. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text.
 
-**Evidence** [supplier_group.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L3-L5) `<module>`; [supplier_group.json L115–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L115-L115) `<module>`; [supplier_group.json L120–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L120-L120) `<module>`; [supplier_group.json L122–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L122-L122) `<module>`; [supplier_group.py L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.py#L13-L20) `SupplierGroup`
+**Evidence** [supplier_group.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L3-L5) `<module>`; [supplier_group.json L115–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L115-L115) `<module>`; [supplier_group.json L120–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L120-L120) `<module>`; [supplier_group.json L122–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L122-L122) `<module>`; [supplier_group.py L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.py#L13-L20) `SupplierGroup`; [supplier_group.json L190–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L190-L190) `<module>`
 
 ---
 
@@ -1014,7 +1018,11 @@ Supplier groups form a hierarchy. Supplier Group is a regular master or document
 
 Permissions on Supplier Group by role (anything not listed is refused to that role). Purchase Manager: read, report, print, email. Purchase User: read, report, print, email. Purchase Master Manager: read, write, create, delete, import, export, share, report, print, email. Purchase Master Manager at permission level 1: read, write. Purchase Manager at permission level 1: read. Purchase User at permission level 1: read. Accounts User: read, share, report, print, email. Sales Manager: select. Website Manager: select.
 
-**Evidence** [supplier_group.json L125–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L125-L183) `<module>`; [supplier_group.py L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.py#L13-L20) `SupplierGroup`
+**Edge cases**
+
+- The definition grants permission level 1 rows, but no field of this record type is assigned permission level 1, so those rows control nothing in the shipped definition.
+
+**Evidence** [supplier_group.json L125–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L125-L183) `<module>`; [supplier_group.py L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.py#L13-L20) `SupplierGroup`; [supplier_group.json L25–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.json#L25-L112) `<module>`
 
 ---
 
@@ -1096,9 +1104,9 @@ Terms text is a template; flags limit it to selling or buying and can copy its a
 
 `naming` · trigger `on-definition:Territory` · applies to Territory · confidence high
 
-Territories form a hierarchy of sales regions. Territory is a regular master or document, a tree linked through parent_territory, not submittable, named by the value of territory_name, change tracking is not enabled, records may be renamed, bulk import is allowed.
+Territories form a hierarchy of sales regions. Territory is a regular master or document, a tree linked through parent_territory, not submittable, named by the value of territory_name, change tracking is not enabled, records may be renamed, bulk import is allowed. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text.
 
-**Evidence** [territory.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L3-L5) `<module>`; [territory.json L128–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L128-L128) `<module>`; [territory.json L133–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L133-L133) `<module>`; [territory.json L135–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L135-L135) `<module>`; [territory.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L14-L21) `Territory`
+**Evidence** [territory.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L3-L5) `<module>`; [territory.json L128–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L128-L128) `<module>`; [territory.json L133–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L133-L133) `<module>`; [territory.json L135–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L135-L135) `<module>`; [territory.py L14–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.py#L14-L21) `Territory`; [territory.json L208–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/territory/territory.json#L208-L208) `<module>`
 
 ---
 
@@ -1145,6 +1153,10 @@ A submitted request that deletes a company's transactions while keeping masters.
 `permission` · trigger `on-access:Transaction Deletion Record` · applies to Transaction Deletion Record · confidence high
 
 Permissions on Transaction Deletion Record by role (anything not listed is refused to that role). System Manager: read, write, export, share, report, print, email.
+
+**Edge cases**
+
+- No role row grants create, submit, cancel, amend or delete, although the record type is submittable and its form offers a Submit action; how a deployment grants these is outside this definition.
 
 **Evidence** [transaction_deletion_record.json L183–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json#L183-L192) `<module>`; [transaction_deletion_record.py L111–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L111-L118) `TransactionDeletionRecord`
 
@@ -1228,9 +1240,9 @@ Each row records the company field used to filter, a record count, child tables 
 
 `naming` · trigger `on-definition:UOM` · applies to UOM · confidence high
 
-A unit of measure. UOM is a regular master or document, not submittable, named by the value of uom_name, change tracking is not enabled, records may be renamed, bulk import is allowed, quick entry form is offered.
+A unit of measure. UOM is a regular master or document, not submittable, named by the value of uom_name, change tracking is not enabled, records may be renamed, bulk import is allowed, quick entry form is offered. The record type is marked for translation (`translated_doctype`), so its record names are treated as translatable text.
 
-**Evidence** [uom.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L3-L5) `<module>`; [uom.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L84-L84) `<module>`; [uom.json L138–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L138-L138) `<module>`; [uom.py L20–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.py#L20-L27) `UOM`
+**Evidence** [uom.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L3-L5) `<module>`; [uom.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L84-L84) `<module>`; [uom.json L138–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L138-L138) `<module>`; [uom.py L20–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.py#L20-L27) `UOM`; [uom.json L144–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.json#L144-L144) `<module>`
 
 ---
 
@@ -1337,6 +1349,10 @@ Identity, odometer, value and custody data. Fields: `license_plate` (Data; manda
 `data-model` · trigger `on-definition:Vehicle` · applies to Vehicle · confidence high
 
 Insurance policy period, fuel and body details. Fields: `insurance_company` (Data); `policy_no` (Data); `start_date` (Date); `end_date` (Date); `fuel_type` (Select; choices Petrol, Diesel, Natural Gas, Electric; mandatory); `uom` (Link to UOM; mandatory); `carbon_check_date` (Date); `color` (Data); `wheels` (Int); `doors` (Int); `amended_from` (Link to Vehicle; read-only; not carried to copies).
+
+**Edge cases**
+
+- The definition carries an amended_from field although the Vehicle record type is not submittable.
 
 **Evidence** [vehicle.json L120–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/vehicle/vehicle.json#L120-L129) `<module>`; [vehicle.json L134–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/vehicle/vehicle.json#L134-L143) `<module>`; [vehicle.json L149–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/vehicle/vehicle.json#L149-L170) `<module>`; [vehicle.json L175–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/vehicle/vehicle.json#L175-L198) `<module>`; [vehicle.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/vehicle/vehicle.py#L11-L18) `Vehicle`
 
